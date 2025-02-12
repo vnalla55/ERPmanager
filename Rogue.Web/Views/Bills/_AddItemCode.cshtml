@@ -1,0 +1,122 @@
+﻿@model Rogue.Common.Models.ItemCodeViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "ItemCodes", FormMethod.Post, new { @id = "formItemCodes" }))
+{
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Item Category <samp class="text-danger">*</samp></label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.ItemCategoryId, new SelectList(Model.ListOfCategory, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.ItemCategoryId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Item Class <samp class="text-danger">*</samp></label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.HiddenFor(p => p.ItemCodeId)
+                    @Html.HiddenFor(p => p.ApprovedStatus)
+                    <label for=@Model.ItemCodeName>Item Code <samp class="text-danger">*</samp></label>
+                    @Html.TextBoxFor(p => p.ItemCodeName, "", new { @class = "form-control", @maxlength = "50" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Item description <samp class="text-danger">*</samp></label>
+                    <input type="hidden" id="hdnItemDescription" value="@Model.ItemDescription">
+                    @Html.TextBoxFor(p => p.ItemDescription, "", new { @class = "form-control ItemDescription", @maxlength = "250" })
+                    @Html.DropDownListFor(m => m.ItemDescriptionTitle, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescriptionTitle", style = "display: none;" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Status<samp class="text-danger">*</samp></label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.Status, new SelectList(Model.ListOfStatus, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.Status, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Stocked Items <samp class="text-danger">*</samp></label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.StockedItems, new SelectList(Model.ListOfStockedItems, "Value", "Text"), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.StockedItems, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Serial Number <samp class="text-danger">*</samp></label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.SerialNumber, new SelectList(Model.ListOfSerialNumber, "Value", "Text"), new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.SerialNumber, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Attach to customer rate? <samp class="text-danger">*</samp></label>
+                    <div class="clearfix">
+                        <label>
+                            @Html.RadioButtonFor(model => model.IsCustomerRate, true) Yes
+                        </label>
+                        <label>
+                            @Html.RadioButtonFor(model => model.IsCustomerRate, false) No
+                        </label>
+                    </div>
+                </div>
+            </div>
+              <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1"> <b>Select GL Code - Income</b> <samp class="text-danger">*</samp> </label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.GLCodeIdIncome, new SelectList(Model.ListOfGLCodeIncome, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.GLCodeIdIncome, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+              <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1"><b>Select GL Code - Expense</b> <samp class="text-danger">*</samp> </label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.GLCodeIdExpense, new SelectList(Model.ListOfGLCodeExpense, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.GLCodeIdExpense, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    <label for="IsTaxable">Is Taxable <samp class="text-danger">*</samp></label>
+                    <div class="clearfix">
+                        <label>
+                            @Html.RadioButtonFor(model => model.IsTaxable, true) Yes
+                        </label>
+                        <label>
+                            @Html.RadioButtonFor(model => model.IsTaxable, false) No
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+        <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+    </div>
+}

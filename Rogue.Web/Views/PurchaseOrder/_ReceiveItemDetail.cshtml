@@ -1,0 +1,115 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.PurchaseOrderReceiveItemsDetailViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("PurchaseOrderReceiveItems"))
+    {
+        <td width="35%">
+            <div class="form-group item">
+                @*@Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItem, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%"})*@
+                <div class="form-group">
+                    <select id="ItemCodeId" class="form-control itemDes" name="ItemCodeId" onchange="SetTotalQty(this)">
+                        @if (Model.ListOfItem != null)
+                        {
+                            <option value="">-- Select --</option>
+                            foreach (var item in Model.ListOfItem)
+                            {
+                                    if (Model.ItemCodeId == item.ItemCodeId)
+                                    {
+                                    <option attr-qty="@item.TotalQty" attr-remqty="@item.QtyRemaining" value="@item.ItemCodeId" selected="selected">
+                                        @item.ItemDescription
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                    <option attr-qty="@item.TotalQty" attr-remqty="@item.QtyRemaining" value="@item.ItemCodeId">
+                                        @item.ItemDescription
+                                        </option>
+                                    }
+                            }
+                        }
+                    </select>
+                    @Html.ValidationMessageFor(a => a.ItemCodeId, "", new { @style = "color:red" })
+                </div>
+            </div>
+        </td>
+        <td width="17%">
+            @Html.TextBoxFor(p => p.ReceiveQty, "{0:0.00}", new { @type = "number", @step = "any", @min = "0", @class = "form-control text-right POItemPlaces" })
+        </td>
+        <td width="17%">
+            @Html.TextBoxFor(p => p.RemainingQty, "{0:0.00}", new { @class = "form-control ttlRecQty text-right", @readonly = "readonly" })
+        </td>
+
+        <td width="16%" class="text-right">
+            @Html.TextBoxFor(p => p.TotalQty, "", new { @class = "form-control ttlQty text-right", @readonly = "readonly" })
+        </td>
+        <td width="15%" class="text-center">
+            <a href="#" onclick="DeletePOItem(this)" class="grid-icon" title="Delete"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id, new { @class = "id" })
+        @Html.HiddenFor(p => p.POReceiveItemId, new { @class = "poReceiveItemId" })
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "itemCodeId" })
+        @Html.HiddenFor(p => p.QtyRemaining, new { @class = "remainingQty" })
+    }
+</tr>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $('.POItemPlaces').on('input', function () {
+            if ($(this).val() < 0) {
+                $(this).val('0.00'); // Clear the input if a negative value is entered
+            }
+            else
+            {
+                var currentObj = $(this);
+                var currentVal = currentObj.val();
+
+                var totalQty = parseFloat($(this).closest('tr').find('.remainingQty').val())
+
+                //if (parseFloat(currentVal) > totalQty) {
+                //    currentObj.val(0.00);
+                //    $(this).focus();
+                //    toastr.info("Please enter less then or equal to Remaining Quantity.", "Info");
+                //    $(this).closest('tr').find('.ttlRecQty').val(parseFloat(totalQty).toFixed(2))
+                //    return;
+                //}
+
+                if (!isNaN(currentVal)) {
+                    //var updatedVal = parseFloat(currentVal).toFixed(2);
+                    //currentObj.val(updatedVal);
+                    var remaningQty = totalQty - currentVal;
+                    $(this).closest('tr').find('.ttlRecQty').val(parseFloat(remaningQty).toFixed(2))
+                }
+                else {
+                    currentObj.val("");
+                }
+            }
+        });
+
+        $(".POItemPlaces").on('blur', function () {
+
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+
+            var totalQty = parseFloat($(this).closest('tr').find('.remainingQty').val())
+
+            if (parseFloat(currentVal) > totalQty)
+            {
+                currentObj.val(0.00);
+                $(this).focus();
+                toastr.info("Please enter less then or equal to Remaining Quantity.", "Info");
+                $(this).closest('tr').find('.ttlRecQty').val(parseFloat(totalQty).toFixed(2))
+                return;
+            }
+
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(2);
+                currentObj.val(updatedVal);
+                var remaningQty = totalQty - currentVal;
+                $(this).closest('tr').find('.ttlRecQty').val(parseFloat(remaningQty).toFixed(2))
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+    });
+</script>

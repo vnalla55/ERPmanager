@@ -1,0 +1,38 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.BundleItemMappingViewModel
+<tr class="data-bundle-item">
+    @using (Html.BeginCollectionItem("BundleItems"))
+    {
+        <td width="80%" class="text-left">
+            @*  <div class="form-group item">
+        @Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItem, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100% !important;white-space: normal !important;"/* , @onchange = "GetItemDetail(this)" */ })
+        </div> *@
+            <div id="dropdown-container">
+                <select id="ItemCodeId" class="form-control lstItem ItemId ItemIdSelect2" name="ItemCodeId" onchange="SetItemIdValue(this)">
+                    <option value="">-- Select --</option>
+                    @if (Model.ItemCodeId != null && !string.IsNullOrEmpty(Model.ItemDescription))
+                    {
+                        <option selected value="@Model.ItemCodeId">@Model.ItemDescription</option>
+                    }
+                </select>
+            </div>
+        </td>
+        <td width="10%">
+            @*  @Html.TextBoxFor(p => p.Qty, "{0:0.00}", new { @type = "number", @step = "any", @class = "form-control text-right txtquantity" }) *@
+            @Html.TextBoxFor(p => p.Qty, new { @type = "number", @class = "form-control text-right txtquantity" })
+        </td>
+        <td width="10%" class="text-center">
+            <a href="#" onclick="DeleteLineItem(this)" class="grid-icon" title="Delete"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id, new { @class = "hdnId" })
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "ItemCodeId" })
+        @Html.HiddenFor(p => p.Qty, new { @class = "hdnQty" })
+    }
+</tr>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+
+    });
+
+</script>

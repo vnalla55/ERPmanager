@@ -1,0 +1,140 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | PO Release Log";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+<head>
+    <style>
+        #ReleaseAndTransferLogGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
+                            PO Release Log</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option selected data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Log Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Release Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">PO#</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">User</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">GL Code</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Hauler</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","purchases")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend"> <a href="#" onclick="SearchReleaseAndTransferLog()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                                @(Html.Kendo().Grid<Rogue.Common.Models.ReleaseAndTransferLogViewModel>
+    ()
+    .Name("ReleaseAndTransferLogGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.LogDate).Width("17%").Title("Log Date").ClientTemplate("#= LogDate ? kendo.toString(kendo.parseDate(LogDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.ReleaseTransferDate).Width("17%").Title("Release Date").ClientTemplate("#= ReleaseTransferDate ? kendo.toString(kendo.parseDate(ReleaseTransferDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.PoNumber).Width("17%").Title("PO#").Filterable(f => f.UI("POReleaseNumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.CreatedByName).Width("17%").Title("User").Filterable(f => f.UI("POReleaseUserNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.GLCode).Width("16%").Title("GL Code").Filterable(f => f.UI("POReleaseGLCodeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        //columns.Bound(c => c.ReleasedTransferredType).Title("Released");
+        columns.Bound(c => c.HaulerName).Width("16%").Title("Hauler").Filterable(f => f.UI("POReleaseHaulerNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Scrollable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    //.Model(model => model.Id(p => p.Id))
+    .Read(read => read.Action("POReleaseLog", "POReleaseLog").Data("ReadParamTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    @*<script src="@Url.Content("~/js/Custome/Purchase.js")" asp-append-version="true"></script>*@
+    <script src="~/js/Custome/POReleaseLog.js" asp-append-version="true"></script>
+}
+

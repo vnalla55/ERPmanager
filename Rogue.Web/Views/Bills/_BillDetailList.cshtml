@@ -1,0 +1,141 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.PurchaseOrderInvoiceDetailViewModel
+@{
+    int i = ViewBag.Index;
+}
+
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("PurchaseOrderInvoiceDetailViewModels"))
+    {
+        <td id="RowIndex" style="text-align:right" width="5%">
+            @* <a class="cursor-pointer" onclick="AddServiceDate(this)" title="Click to expand row"><i class='fas fa-angle-right fa-lg expand'></i></a>*@
+            @i
+        </td>
+        <td width="8%">
+            @*@Model.ItemCodeName*@
+           @*  old error code *@
+            @* <div class="form-group item">
+                @Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItemDescription, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)",@controlname = "Item Code" })
+            </div> *@
+            <div class="form-group item">
+                <select style="min-width:500px" id="ItemCodeId" class="form-control ItemCodeId ItemDescription" name="ItemCodeId" onchange="GetItemDetail(this)" controlname="Item Code">
+                    <option value="">-- Select --</option>
+                    @if (Model.ItemCodeId != null && !string.IsNullOrEmpty(Model.ItemCodeName))
+                    {
+                        <option selected value="@Model.ItemCodeId">@Model.ItemCodeName</option>
+                    }
+                </select>
+            </div>
+        </td>
+        <td style="text-align:left" width="12%">
+            <div class="form-group position-relative">
+                <div class="input-group datetimepicker1 StartDate" id="datetimepicker1" style="width:140px;">
+                    @Html.TextBoxFor(p => p.ServiceStartDate, "", new { @class = "form-control ServiceStartDate", @controlname = "Service Start Date" })
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td width="12%">
+            <div class="form-group position-relative">
+                <div class="input-group datetimepicker2" id="datetimepicker2" style="width:140px;">
+                    @Html.TextBoxFor(p => p.ServiceEndDate, "", new { @class = "form-control ServiceEndDate", @controlname = "Service End Date"  })
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td width="12%" style="text-align:left">
+            <div class="form-group item">
+               @*  @Html.DropDownListFor(p => p.GLCodeId, new SelectList(Model.ListOfGLCode, "Value", "Text"), "-- Select --", new { @class = "form-control GLCode", @controlname = "GL Code",@style = "width:300px;" })
+                @Html.ValidationMessageFor(p => p.GLCodeId, "", new { @style = "color:red" })  *@
+
+                <select style="min-width:400px" id="GlCodeId" class="form-control GLCodeId" name="GlCodeId" onchange="SetGlCodeValue(this)" controlname="GL Code">
+                    <option value="">-- Select --</option>
+                   @*  <option value="-1">+ Add New GLCode</option>  *@
+                    @if (Model.GLCodeId.HasValue && Model.GLCodeId.Value != Guid.Empty)
+                    {
+                        <option selected value="@Model.GLCodeId">@Model.GLCode - @Model.GLName</option>
+                    }
+                </select>
+            </div>
+        </td>
+        <td width="6%" style="text-align:right">
+           @*  @Html.TextBoxFor(p => p.Total, "", new { @class = "form-control text-right ttl", @readonly = "readonly", @controlname = "Total", @style = "width:150px;" }) *@
+            @Html.TextBoxFor(p => p.Total, "{0:0.00}", new { @class = "form-control text-right ttl", @controlname = "Total", @style = "width:150px;", @onblur = "TotalCaluculation(this)" })
+        </td>
+        <td width="15%" style="text-align:left">
+            @Html.TextBoxFor(p=>p.Note,new { @class = "form-control billNote",@controlname = "Note", @style = "width:300px;" })
+        </td>
+       
+        @*<td> @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control employeeTitle" })</td>*@
+         @* <td width="6%" style="text-align:left">
+            @Html.DropDownListFor(p => p.UOMforCustomerAndVendorId, new SelectList(Model.ListOfUOMVendor, "Value", "Text"), "-- Select --", new { @class = "form-control UOMforCustomerAndVendor", @onchange = "GetItemRates(this)",@controlname = "Unit of Measure" })
+            @Html.ValidationMessageFor(p => p.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+        </td>
+        <td width="6%" style="text-align:right">
+            @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @type = "number", @step = "any", @class = "form-control text-right POItemPlaces txtquantity", @onblur = "TotalCaluculation(this)" ,@controlname = "Quantity"})
+        </td>
+        <td width="6%" style="text-align:right">
+            @Html.TextBoxFor(p => p.UnitPrice, "", new { @class = "form-control text-right POItemPlaces unitPrice", @onblur = "TotalCaluculation(this)",@controlname = "Unit Price"})
+        </td> 
+       
+        <td width="6%" style="text-align:right">
+            @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right taxPercentage POItemPlaces", @type = "number", @step = "any", @readonly = "readonly",@controlname = "Tax" })
+        </td> *@
+        <td width="6%" style="text-align:left">
+            @Html.DropDownListFor(p => p.LocationId, new SelectList(Model.ListOfLocation, "Value", "Text"), "-- Select --", new { @class = "form-control branchLoc", @style = "width:200px;" })
+            @Html.ValidationMessageFor(p => p.LocationId, "", new { @style = "color:red" })
+        </td>
+        <td width="6%" style="text-align:left">
+            @Html.DropDownListFor(p => p.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control customer", @style = "width:200px;" })
+            @Html.ValidationMessageFor(p => p.CustomerId, "", new { @style = "color:red" })
+        </td>
+        <td width="6%" style="text-align:left">
+            @Html.DropDownListFor(p => p.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control itemclass" ,@style = "width:200px;" })
+            @Html.ValidationMessageFor(p => p.ItemClassId, "", new { @style = "color:red" })
+        </td>
+        <td width="6%" style="text-align:left">
+            @Html.CheckBoxFor(p => p.IsBillable, new { @class = "form-control IsBillable" })
+        </td>
+        <td width="6%" class="text-center">
+            <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.InvoiceDetailId)
+        @Html.HiddenFor(p => p.InvoiceId)
+        @Html.HiddenFor(p => p.PurchaseOrderDetailId)
+        @Html.HiddenFor(p => p.ItemCodeId,new{@class="hdnItemCodeId"})
+        @Html.HiddenFor(p => p.VendorId,new{@class="hdnVendorId"})
+        @Html.HiddenFor(p => p.ItemCodeName,new{@class="hdnItemCodeName"})
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId,new{@class="hdnUOMforCustomerAndVendorId"})
+        @Html.HiddenFor(p => p.UOMName,new{@class="hdnUOMName"})
+        @Html.HiddenFor(p => p.UnitPrice,new{@class="UnitPrice"})
+        @Html.HiddenFor(p => p.Total,new{@class="hdnTotal"})
+        @Html.HiddenFor(p => p.TaxPercentage,new{@class="hdnTaxPercentage"})
+        @Html.HiddenFor(p => p.Tax,new{@class="hdnTax"})
+        @Html.HiddenFor(p => p.ItemCode,new{@class="hdnItemCode"})
+        @Html.HiddenFor(p => p.LocationId, new { @class = "hdnLocationId" })
+        @Html.HiddenFor(p => p.CustomerId, new { @class = "hdnCustomerId" })
+        @Html.HiddenFor(p => p.ItemClassId, new { @class = "hdnItemClassId" })
+        @Html.HiddenFor(p => p.GLCodeId, new { @class = "clsGlCode" })
+    }
+</tr>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $(".POItemPlaces").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(2);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+    });
+</script>

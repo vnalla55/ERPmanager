@@ -1,0 +1,153 @@
+﻿@model Rogue.Common.Models.EmployeeTitleViewModel
+@{
+    if (ViewBag.IsViewOnly)
+        ViewData["Title"] = "Solo Manager | Employee Title";
+    else if (Model.EmployeeTitleId != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Employee Title";
+    else
+        ViewData["Title"] = "Solo Manager | Add Employee Title";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isListLocation = TempData["IsListLocation"];
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (ViewBag.IsViewOnly)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Employee Title</h1>
+                            @Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
+                        }
+                        else if (Model.EmployeeTitleId != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href="@Url.Action("Index","ManageEmployees")" class="text-danger">Employees Titles List</a> &gt;
+                                Edit Employee Title
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.EmployeeTitleName </span>
+                        }
+                        else
+                        {
+                            @if (isListLocation.ToString() == "No")
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                    <a href="@Url.Action("Index","ManageEmployees")" class="text-danger">Employees Titles List</a> &gt;
+                                    Add Employee Title
+                                </h1>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                    Add Employee Title
+                                </h1>
+                            }
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        @if (isListLocation.ToString() == "No")
+                        {
+                            <a class="ml-1 roundbtn" href=@Url.Action("Index","ManageEmployees") title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "Hr")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "ManageEmployees", FormMethod.Post, new { @id = "formEquipmentTitle", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.EmployeeTitleId)
+                                            @Html.LabelFor(p => p.EmployeeTitleName, "Title")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control", @maxlength = "50" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-3 col-md-3 col-lg-2 col-xl-2">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Supervisor</label>
+                                            <div class="clearfix">
+                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                    <label class="btn btn-outline-dark active">
+                                                        @*<input type="radio" value="@Model.IsReleaseOption" name="IsReleaseOption" id="IsReleaseOption"> Yes*@
+                                                        @Html.RadioButtonFor(model => model.IsSupervisor, true) Yes
+                                                    </label>
+                                                    <label class="btn  btn-outline-dark">
+                                                        @*<input type="radio" value="@Model.IsReleaseOption" name="IsReleaseOption" id="IsReleaseOption"> No*@
+                                                        @Html.RadioButtonFor(model => model.IsSupervisor, false) No
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @*<div class="col-sm-5 col-md-4 supervisor" style="@(Model.IsSupervisor? "display:block;" : "display:none;")">
+                                <div class="form-group position-relative">
+                                <label for="">Select Supervisor</label>
+                                <div class="form-group">
+                                @Html.DropDownListFor(m => m.SupervisorId, new SelectList(Model.ListOfSupervisors, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                @Html.ValidationMessageFor(a => a.SupervisorId, "", new { @style = "color:red" })
+                                </div>
+                                </div>
+                                </div>*@
+                                    @*<div class="col-sm-5 col-md-4">
+                                <div class="form-group position-relative">
+                                <label for="">Select Supervisor</label>
+                                <select class="form-control">
+                                <option selected="" value="Select Supervisor">Select Supervisor</option>
+                                <option value="Bob">Bob</option>
+                                <option value="Alex">Alex</option>
+                                <option value="Albert">Albert</option>
+                                </select>
+                                </div>
+                                </div>*@
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                @if (isListLocation.ToString() == "No")
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ManageEmployees/Index'">Cancel</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Hr/Index'">Cancel</button>
+                }
+                @if (!ViewBag.IsViewOnly)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+                }
+            </div>
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/ManageEmployees.js")" asp-append-version="true"></script>
+}
+
+

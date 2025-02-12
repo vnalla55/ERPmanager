@@ -1,0 +1,44 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model IEnumerable<Rogue.Common.Models.UserAssetViewModel>
+<div class="col-md-12">
+    <div style="height:500px;overflow-y:scroll">
+        <table id="tblAsset" class="table table-bordered table-style text-nowrap mbp0">
+            <thead>
+                <tr>
+                    <th class="text-center">Select</th>
+                    <th>Asset ID</th>
+                    <th>Item Description</th>
+                    <th>Year</th>
+                    <th>Make</th>
+                    <th>Model</th>
+                    <th>Serial</th>
+                    <th class="text-right">Quantity</th>
+                    <th class="text-right">Total Cost</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="text-center"><input id="selectedAssets" name="selectedAssets" type="checkbox" /></td>
+                        <td><a class="pointer" target="_blank" href="/manageasset/edit?assetId=@item.AssetId">@item.AssignAssetNo</a></td>
+                        <td>@item.AssetName</td>
+                        <td>@item.Year</td>
+                        <td>@item.Make</td>
+                        <td>@item.Model</td>
+                        <td>@item.SerialOrVin</td>
+                        <td class="text-right">@item.Quantity</td>
+                        <td class="text-right">@item.TotalCost</td>
+                       <input type="hidden" value="@item.AssetId" class="assignAssetId"/>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="col-md-12">
+    <div class="card-footer text-right">
+        <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+        <button type="button" id="assignButton" class="ml-2 btn btn-danger">Assign</button>
+    </div>
+</div>

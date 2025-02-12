@@ -1,0 +1,86 @@
+﻿@model Rogue.Common.Models.BidClassMasterViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Project Bid Class";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "projects")" class="text-danger">Projects</a>  &gt;
+                            <a href="@Url.Action("Index", "ProjectBidClass")" class="text-danger">Project Bid Class</a>  &gt;
+                            Project Bid Class &nbsp;
+                        </h1>
+                        <span>&nbsp;&nbsp; : @Model.BidClassName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","ProjectBidClass") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "ProjectBidClass", FormMethod.Post, new { @id = "formBidClassTypes", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.BidClassId)
+                                            @Html.LabelFor(p => p.BidClassNo, "Project Bid Class #")
+                                            @Html.TextBoxFor(p => p.BidClassNo, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.BidClassName, "Project Bid Class Name")
+                                            @Html.TextBoxFor(p => p.BidClassName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="p-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Description / Note</label>
+                                    @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ProjectBidClass/Index'">Cancel</button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            var f = document.forms['formBidClassTypes'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+        });
+    </script>
+}
+

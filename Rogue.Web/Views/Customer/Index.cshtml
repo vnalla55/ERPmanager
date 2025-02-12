@@ -1,0 +1,247 @@
+﻿@using Kendo.Mvc.UI;
+@model Rogue.Common.Models.CustomerViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Customer List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    bool isDetailviewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "DetailView" && m.IsAccess).Any());
+    bool isCustomerRatesPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "Customer Rates" && m.IsAccess).Any());
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    int isCustomerRatesPermInt = isCustomerRatesPerm == true ? 1 : 0;
+    int isDetailviewPermInt = isDetailviewPerm == true ? 1 : 0;
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    var IsNAdmin = UserSession.UserRoles.Contains("Admin");
+}
+<style>
+    .k-grid td {
+        white-space: normal;
+    }
+
+    #gridCustomer table {
+        min-width: 100%;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+                            Customers
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-4">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="ccolumname" name="ccolumname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected>Customer/Company Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected>Phone</option>
+                        <option data-icon="fas fa-ellipsis-v" selected>Email</option>
+                        <option data-icon="fas fa-ellipsis-v" selected>Branch Locations</option>
+                        <option data-icon="fas fa-ellipsis-v" selected>Parent Customer</option>
+                        <option data-icon="fas fa-ellipsis-v" selected>Address</option>
+                        <option data-icon="fas fa-ellipsis-v" selected>Date Added</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="CgridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-4 text-sm-right text-left mt-1 mt-sm-0">
+            @if (IsAdmin || IsNAdmin)
+            {
+
+                <div class="form-inline mb-2">
+                    <input type="file" id="FileUpload" name="FileUpload" class="form-control" style="width:280px;">
+                    <button type="button" id="btnImportCustomer" class="ml-2 btn btn-danger">Import</button>
+                    <a class="ml-1 roundbtn download" href="#" title="Export" onclick="exportAllPages()"><i class="fas fa-file-export"></i></a>
+                </div>
+            }
+        </div>
+        <div class="col-sm-4 text-sm-right text-left mt-1 mt-sm-0">
+            @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+            {
+                <button type="submit" class="btn btn-dark btn-width-md greenbg btn-sm" onclick="location.href='/JobTicket/InvoiceTracker?location=Customer'">Customer Invoices</button>
+            }
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @*<button type="button" id="btnDelete" class="btn btn-dark btn-width-md greenbg">Delete</button>*@
+            @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("AddCustomer","Customer",new { isListlocation="No" })" title="Add New"><i class="fas fa-plus"></i></a>
+            }
+            @if (IsAdmin)
+            {
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllDelete()" title="Delete"><i class='fas fa-trash-alt'></i></a>
+            }
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchCustomer()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                                @(Html.Kendo().Grid<Rogue.Common.Models.CustomerViewModel>
+    ()
+    .Name("gridCustomer")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.CustomerId).Hidden();
+                        if (IsAdmin)
+                        {
+                            columns.Bound(c => c.CustomerId).Width("5%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                        }
+        //columns.Select().Width(30);
+        //columns.Bound(c => c.CustomerName).Title("Customer/Company Name");
+        if (isUpdatePerm)
+        {
+            columns.Bound(c => c.CustomerName).Width("20%").Title("Customer/Company Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #", isListlocation = "No", IsViewOnly = false }) + "' " + "" +
+                                            "" +
+                                            "> #= CustomerName #</a>" + "#} #");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        }
+        else
+        {
+            columns.Bound(c => c.CustomerName).Width("20%").Title("Customer/Company Name");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        }
+        columns.Bound(c => c.Phone).Width("7%").Title("Phone");
+        columns.Bound(c => c.Email).Width("10%").Title("Email");
+        columns.Bound(c => c.BranchNames).Width("10%").Title("Branch Locations").ClientTemplate("#=showBranchNameList(data)#").Filterable(false); //.Filterable(f => f.UI("VendorClassTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.ParentCustomerName).Width("13%").Title("Parent Customer");
+        columns.Bound(c => c.Address).Width("12%").Title("Address");
+        columns.Bound(c => c.CreatedDate).Width("7%").Title("Date Added").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+        //columns.Bound(u => u.CustomerId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #",isListlocation = "No", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #",isListlocation = "No",IsViewOnly =true  }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "<a class='grid-icon' href='" + Url.Action("CustomerPriceSheet", "Customer", new { customerId = "#= CustomerId #"}) + "' " + " class='k-button k-button-icontext' title='Customer Rates'><i class='fas fa-file-invoice-dollar'></i></a>" + "<span class='grid-icon text-danger' onclick='deleteVendorRecord(\"${ CustomerId }\");'><i class='fas fa-trash-alt'></i></span> ##").Filterable(false).Sortable(false);
+        columns.Bound(u => u.CustomerId).Width("9%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #", isListlocation = "No", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + " #if(" + isDetailviewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Views", "Customer", new { eqCusid = "#= CustomerId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a> #}#" + "#if(" + isCustomerRatesPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("CustomerPriceSheet", "Customer", new { customerId = "#= CustomerId #" }) + "' " + " class='k-button k-button-icontext' title='Customer Rates'><i class='fas fa-file-invoice-dollar'></i></a> #}#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteVendorRecord(\"${ CustomerId }\");'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+    .Sortable()
+    .Scrollable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Model(model => model.Id(p => p.CustomerId))
+    .Read(read => read.Action("GetAllCustomer", "Customer").Data("ReadParamTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="CustomberTbl" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Invalid Data</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ViewMoreBranches">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">View </h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="table-container " style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-striped table-bordered table-hover" id="tblViewMoreBranches">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Branch Location</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/Customer.js")" asp-append-version="true"></script>
+}

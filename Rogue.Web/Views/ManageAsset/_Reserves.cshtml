@@ -1,0 +1,44 @@
+﻿@using Kendo.Mvc.UI;
+        @(Html.Kendo().Grid<Rogue.Common.Models.EditAssetReservationListViewModel>
+    ()
+    .Name("ManageResrveGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.ReserveAssetId).Hidden();
+        columns.Bound(c => c.DateReserved).Width(150).Title("Date Reserved").ClientTemplate("#= DateReserved ? kendo.toString(kendo.parseDate(DateReserved), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.ReserveTypeName).Width(150).Title("Reserve Type").Filterable(f => f.UI("ReserveTabReserveTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.CustomerName).Width(150).Title("Customer").Filterable(f => f.UI("ReserveTabCustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.CustomerRepresentativeName).Width(150).Title("Customer Rep.").Filterable(f => f.UI("ReserveTabCustomerRepresentativeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.StartDate).Width(150).Title("Start Date").ClientTemplate("#= StartDate ? kendo.toString(kendo.parseDate(StartDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.EndDate).Width(150).Title("End Date").ClientTemplate("#= EndDate ? kendo.toString(kendo.parseDate(EndDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.BranchLocationName).Width(150).Title("Branch Location").Filterable(f => f.UI("ReserveTabBranchLocationFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.AssetLocationName).Width(150).Title("Asset Location").Filterable(f => f.UI("ReserveTabAssetLocationFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.AssignedToName).Width(150).Title("Assigned To").Filterable(f => f.UI("ReserveTabAssignedToFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.Notes).Width(150);
+        // columns.Bound(u => u.ItemClassId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "ItemClass", new { eqclassid = "#= ItemClassId #", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "ItemClass", new { eqclassid = "#= ItemClassId #", IsViewOnly = true }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "##").Filterable(false).Sortable(false);
+
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Scrollable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Model(model => model.Id(p => p.ReserveAssetId))
+    .Read(read => read.Action("GetEditAssetReservationList", "ManageAsset").Data("ReadParamResTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )
+    

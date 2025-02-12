@@ -1,0 +1,52 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.PurchaseOrderDetailViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("PurchaseOrderDetailViewModels"))
+    {
+        <td>
+            <div class="form-group item">
+                @Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItemDescription, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)" })
+            </div>
+            @*<input class="form-control form-control-sm grid-input-min-w" type="text" placeholder="Search & Select">*@
+        </td>
+        <td>
+            @Html.CheckBox("IsRogueAsset", new { @class = "form-control " })
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.Qty, "", new { @class = "form-control txtquantity", @onblur = "TotalCalculation(this)" })
+            @*<input class="form-control form-control-sm grid-input-min-w" type="text" value="2">*@
+        </td>
+        <td>
+            <div class="form-group">
+                @Html.DropDownListFor(p => p.UOMforCustomerAndVendorId, new SelectList(Model.ListOfUOMVendor, "Value", "Text"), "-- Select --", new { @class = "form-control MeasureUnitId", @onchange = "GetItemRates(this)" })
+                @Html.ValidationMessageFor(p => p.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.GLCode, "", new { @class = "form-control GLCode", @readonly = "readonly" })
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.UnitPrice, "", new { @class = "form-control txtUnitPrice", @onblur = "TotalCalculation(this)" })
+            @*<input class="form-control form-control-sm grid-input-min-w" type="text" value="$ 100">*@
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.ReceivedQty, "", new { @class = "form-control txtReceivedQty" })
+            @*<input class="form-control form-control-sm grid-input-min-w" type="text" value="$ 100">*@
+        </td>
+        @*<td class="text-right">@Html.TextBoxFor(p => p.Tax, "", new { @readonly = "readonly", @class = "form-control tax" })</td>
+            <td class="text-right">@Html.TextBoxFor(p => p.AdditionalFees, "", new { @readonly = "readonly", @class = "form-control additionalFees" })</td>*@
+        <td class="text-right">@Html.TextBoxFor(p => p.Total, "", new { @readonly = "readonly", @class = "form-control ttl" })</td>
+        @*<td class="text-center">
+                <a href="#" onclick="RemoveRow(this)" class="grid-icon" title="Delete"><i class="far fa-trash-alt"></i></a>
+            </td>*@
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "itemCodeId" })
+        @Html.HiddenFor(p => p.PurchaseOrderDetailId)
+        @Html.HiddenFor(p => p.Tax, new { @class = "tax" })
+        @Html.HiddenFor(p => p.CitySalesTax, new { @class = "CitySalesTax" })
+        @Html.HiddenFor(p => p.SalesTax, new { @class = "SalesTax" })
+        @Html.HiddenFor(p => p.TerpTax, new { @class = "TerpTax" })
+        @Html.HiddenFor(p => p.StateTax, new { @class = "StateTax" })
+        @Html.HiddenFor(p => p.AdditionalFees, new { @class = "AdditionalFees" })
+        @Html.HiddenFor(p => p.EnvironmentalFees, new { @class = "EnvironmentalFees" })
+    }
+</tr>

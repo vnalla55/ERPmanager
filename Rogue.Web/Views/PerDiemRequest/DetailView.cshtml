@@ -1,0 +1,148 @@
+﻿@model Rogue.Common.Models.PerDiemRequestViewModel
+@{
+    ViewData["Title"] = "Solo Manager | PerDiem";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            <a href="@Url.Action("Index", "PerDiemRequest")" class="text-danger">Per Diem Request List</a>  &gt;
+                            View Per Diem
+                        </h1>
+                        <span>&nbsp;: @Model.EmployeeName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","PerDiemRequest")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3 mb-2">
+        @using (Html.BeginForm("", "", FormMethod.Post, new { @id = "formViewPerDiemRequest", @class = "w-100" }))
+        {
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <div class="row gutter-20">
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Select Employee<samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="pddates">Date</label>
+                                        <div class="input-group" id="datetimepickers">
+                                            <input type="text" value="@Model.Date" class="form-control" name="Date">
+                                            <div class="input-group-prepend">
+                                                <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Select Per Diem<samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.PerDiemSettingId, new SelectList(Model.ListOfPerDiem, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.PerDiemSettingId, "", new { @style = "color:red" })
+                                            <input type="hidden" id="hdnPerDiem" name="PerDiem" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row gutter-20" id="dvperdiem" style="@(Model.PerDiemSettingId!=Guid.Empty)?"display:block" :"display:none;">
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Billable</label>
+                                        <div class="form-group">
+                                            @Html.HiddenFor(p => p.Billable, new { @id = "hfBillable" })
+                                            <input type="text" class="form-control" value="@Model.Billable" name="Billable" id="Billable" disabled="disabled">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Pay Diem Rate</label>
+                                        <div class="form-group">
+                                            <input type="text" class="form-control" value="@Model.PayDiemRate" name="PayDiemRate" id="PayDiemRate" disabled="disabled">
+                                            @Html.HiddenFor(p => p.PayDiemRate, new { @id = "hfPayDiemRate" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Customer</label>
+                                        <div class="form-group">
+                                            <input type="text" class="form-control" value="@Model.CustomerName" name="CustomerName" id="CustomerName" disabled="disabled">
+                                            @Html.HiddenFor(p => p.CustomerId, new { @id = "hfCustomerId" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Billable Rate</label>
+                                        <div class="form-group">
+                                            <input type="text" class="form-control" value="@Model.BillableRate" name="BillableRate" id="BillableRate" disabled="disabled">
+                                            @Html.HiddenFor(p => p.BillableRate, new { @id = "hfBillableRate" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">UOM</label>
+                                        <div class="form-group">
+                                            <input type="text" class="form-control" value="@Model.UOMName" name="UOMName" id="UOMName" disabled="disabled">
+                                            @Html.HiddenFor(p => p.UOMId, new { @id = "hfUOMId" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row gutter-20">
+                                <div class="col-sm-12 col-md-12">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Notes</label>
+                                        <div class="form-group">
+                                            @Html.TextAreaFor(p => p.Notes, new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/PerDiemRequest/Index'">Cancel</button>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts{
+    <script>
+        $(document).ready(function () {
+            var f = document.forms['formViewPerDiemRequest'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+
+        });
+    </script>
+}
+
+

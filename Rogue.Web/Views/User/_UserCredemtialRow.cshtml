@@ -1,0 +1,31 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.UserThirdPartyCredentialViewModel
+
+@{
+    var Views = ViewData["ViewOnly"];
+}
+
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("UserThirdPartyCredentials"))
+    {
+        <td>@Model.SoftwareName</td>
+        <td>@Model.SoftwareLocation</td>
+        <td>@Model.UserName</td>
+        <td>@Model.Password</td>
+        <td>@Model.AccessLevel</td>
+        if (Convert.ToBoolean(Views) != true)
+        {
+            <td class="text-center">
+                @*<a href="#" onclick="EditDocument(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+                <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        @Html.HiddenFor(p => p.Id, new { @class = "id" })
+        @Html.HiddenFor(p => p.UserId)
+        @Html.HiddenFor(p => p.SoftwareName)
+        @Html.HiddenFor(p => p.SoftwareLocation)
+        @Html.HiddenFor(p => p.UserName)
+        @Html.HiddenFor(p => p.Password)
+        @Html.HiddenFor(p => p.AccessLevel)
+    }
+</tr>

@@ -1,0 +1,1244 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Bills";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isPOUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isBatchInvoicePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "Batch Invoices" && m.IsAccess).Any());
+    bool IsBillsAdd = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName.ToLower() == "add" && m.IsAccess).Any());
+    bool isSendToBillDotComPerm  = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "Send To Bill.Com" && m.IsAccess).Any());
+
+    bool isBatchInvoiceApproveRejectPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "Batch Invoice Approve/Reject" && m.IsAccess).Any());
+    int isBatchInvoiceApproveRejectPermInt = isBatchInvoiceApproveRejectPerm == true ? 1 : 0;
+
+    int isPOUpdatePermInt = isPOUpdatePerm == true ? 1 : 0;
+
+    var isAddNewBill = TempData["IsAddNewBill"];
+
+    //bool isSuperAdmin = UserSession.UserRoles.Contains("Super Admin") ? true: false;
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+}
+<style type="text/css">
+    .pointer {
+        cursor: pointer;
+    }
+
+    .k-pager-info {
+        display: block !important;
+    }
+
+    #ProcessListGrid table {
+        min-width: 100%;
+    }
+
+    #InvoicesOnHoldListGrid table {
+        min-width: 100%;
+    }
+
+    #InvoicesReadyToBatchListGrid table {
+        min-width: 100%;
+    }
+
+    #SendToBillListGrid table {
+        min-width: 100%;
+    }
+
+    #BillsClosedListGrid table {
+        min-width: 100%;
+    }
+
+    .drag-area {
+        width: 100%;
+        height: 50px;
+        border: 2px dashed #ccc;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0 20px;
+        text-align: center;
+        background-color: #f9f9f9;
+        transition: border-color 0.3s ease;
+        flex-wrap: wrap;
+    }
+
+
+        .drag-area.drag-over {
+            border-color: #0066ff; /* Change border color on drag */
+        }
+
+        .drag-area h3, .drag-area p, .drag-area button {
+            margin: 0px 10px; /* Add some spacing between elements */
+        }
+
+
+
+    /*    #selectFileBtn {
+                    padding: 10px 20px;
+                    background-color: #0066ff;
+                    color: white;
+                    border: none;
+                    cursor: pointer;
+                }*/
+
+    #selectFileBtn:hover {
+        background-color: #0052cc;
+    }
+
+    /* Base Styling for the Bill List */
+    #billListPanel {
+        border-right: 1px solid #ddd;
+        padding-right: 0;
+        max-height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .list-group-item {
+        padding: 15px;
+        border: none;
+        border-bottom: 1px solid #ddd;
+        transition: background-color 0.3s ease;
+        cursor: pointer;
+    }
+
+        .list-group-item:hover {
+            background-color: #f1f3f5;
+        }
+
+        .list-group-item.active {
+            background-color: #d3d8dd;
+            border: 1px solid #007bff;
+        }
+
+        /* Aligning Bill Information */
+        .list-group-item .d-flex {
+            width: 100%;
+        }
+
+        /* Adjust the text styling */
+        .list-group-item small {
+            font-size: 12px;
+        }
+
+    .text-muted {
+        color: #6c757d !important;
+    }
+
+    .split__left {
+        width: 40%;
+    }
+
+    .split__right {
+        flex: 1;
+    }
+
+    .split__bar {
+        background-color: #023047;
+        width: 10px;
+        cursor: col-resize;
+        height: 600px;
+        margin: 0 5px;
+    }
+
+    .file-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .badge-danger {
+        margin-left: auto;
+    }
+
+</style>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
+                                Bills
+                            </h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "Purchases")"><i class="fas fa-arrow-left" title="Back"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="parentHorizontalTab" class="mt-3">
+            <ul class="resp-tabs-list hor_1">
+
+                <li id="tabProcessBills">Process Bills</li>
+                <li id="tabWaitingforApproval">Waiting for Approval</li>
+                <li id="tabInvoicesonHold">Bills On Hold</li>
+                <li id="tabInvoicesreadytoBatch">Unpaid Bills</li>
+                @*<li id="tabApprover">Batched Bills</li>*@
+                <li id="tabPartiallyPaidBills">Partially Paid Bills</li>
+                <li id="tabBillsClosed">Paid Bills</li>
+            </ul>
+            <div class="resp-tabs-container hor_1 boxshadow">
+                <div class="p-3">
+                    <div class="row mt-1 mt-xl-1 mb-2">
+                       @* <div class="col-md-3">
+                            <div class="form-inline mb-2">
+                                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                <input type="hidden" id="IsAddNewBill" value="@isAddNewBill"></input>
+                                <select id="columnameProcessBills" name="columnameProcessBills" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                    @if (ViewBag.columnameProcessBills != null && ViewBag.columnameProcessBills.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.columnameProcessBills)
+                                        {
+                                            if (item.IsVisible == true)
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill No</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Vendor</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Invoice No</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Po No</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Total ($)</option>
+                                    }
+                                </select>
+                                <a class="btn btn-primary btn-dark ml-2" onclick="ProcessBillsSaveColumn()">Save</a>
+                            </div>
+                        </div>*@
+                        @if (IsBillsAdd)
+                        {
+                            <div class="col-md-12">
+                                <div class="form-inline drag-area" id="dragArea">
+                                    <h3 style="color: #bbb; font-weight: lighter;">Drag & drop your Bills here</h3>
+                                    <p>or</p>
+                                    <button class="btn btn-danger" id="selectFileBtn">Select File(s)</button>
+                                    <input type="file" id="fileInput" hidden multiple accept="application/pdf" />
+                                </div>
+                            </div>
+                        }
+                        @* <div class="col-sm-1 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="#" data-toggle="modal" id="AddNewBill" data-target="#FileModel" title="Add Bills" title="Add New"><i class="fas fa-plus"></i></a>
+                        </div>*@
+                    </div>
+                    @if (IsBillsAdd)
+                    {
+                        <div class="row">
+                            <div class="col-sm-6 text-sm-left text-left mt-sm-0">
+                                <div class="form-group position-relative ml-2">
+                                    <input type="checkbox" id="SelectAll" name="SelectAll" class="mr-2 mt-2" />
+                                    <label for="SelectAll">Select All</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 text-sm-right text-left mt-sm-0">
+                                <button id="btnReviewBill" class="btn btn-danger mb-1">Enter Bill</button>
+                                <button id="btnDelete" class="btn btn-danger mb-1">Delete Selected Bills</button>
+                            </div>
+                        </div>
+                    }
+                    <div class="row">
+                        <!-- Left Side: Bill List -->
+                        <div class="container-fluid split">
+                            <div class="row">
+                                <!-- Left Panel: List of Bills -->
+                                <div class="split__left" id="billListPanel" style="height:600px">
+                                    <div class="list-group">
+                                    </div>
+                                </div>
+                                <div class="split__bar"></div>
+                                <!-- Right Panel: PDF Viewer -->
+                               @* <div class="split__right" style="padding: 0;">
+                                    <!-- Canvas where PDF will be rendered -->
+                                    <canvas id="pdfCanvas" style="width: 100%; height: 600px; border: 1px solid black;"></canvas>
+                                </div>*@
+                                <div class="split__right" style="padding: 0;">
+                                    <iframe id="pdfViewer" style="width:100%;height:600px" frameborder="0"></iframe>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="p-3">
+                    <div class="row mt-1 mt-xl-1 mb-2">
+                        <div class="col-md-7">
+                            <div class="form-inline mb-2">
+                                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                <select id="columnameWaitingforApproval" name="columnameWaitingforApproval" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                    @if (ViewBag.CloumnWaitingforApproval != null && ViewBag.CloumnWaitingforApproval.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.CloumnWaitingforApproval)
+                                        {
+                                            if (item.IsVisible == true)
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Total ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Vendor</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Status</option>
+                                    }
+                                </select>
+                                <a class="btn btn-primary btn-dark ml-2" onclick="WaitingforApprovalGridSaveColumn()">Save</a>
+                            </div>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @if (IsAdmin)
+                            {
+                                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllINVApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
+                                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllINVApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
+                            }
+                            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchsix" role="button" aria-expanded="false" aria-controls="searchsix" title="Filter"><i class="fas fa-filter"></i></a>
+                        </div>
+                    </div>
+                    <div class="multi-collapse collapse pb-2" id="searchsix">
+                        <div class="row mt-3">
+                            <div class="col-sm-12">
+                                <div class="bg-white boxshadow p-3">
+                                    <div class="row gutter-20 align-items-end">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SerchTextWaitingforApproval" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchWaitingforApprovalList()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <div class="form-group mb-sm-0">
+                                                    <button type="button" onclick="ClearSearchWaitingforApprovalList()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+
+                        @(Html.Kendo().Grid<Rogue.Common.Models.InvoicesReadyToBatchListViewModel>
+                            ()
+                            .Name("WaitingforApprovalListGrid")
+                            .Columns(columns =>
+                            {
+                                columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                columns.Bound(c => c.InvoiceId).Hidden();
+                                if (IsAdmin)
+                                {
+                                    columns.Bound(c => c.PurchaseOrderId).Width(30).Title("Select").Filterable(false).Sortable(false).ClientTemplate("#if(InvoiceApprovedStatus==1) { #" + "<input type='checkbox' class='k-checkbox checkbox check-box-inner' />" + "#} else { #" + "" + "#} #").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                                }
+                                columns.Bound(c => c.InvoiceNo).Width("15%").Title("Bill #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isOpenFromBillClosed = true, tabIndex = 2 }) + "' " + "" +
+                                "" +
+                                "> #= InvoiceNo #</a>" + "#} #"); //.Filterable(f => f.UI("UnPaidBillsNoFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                if (isPOUpdatePerm)
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width("10%").Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isOpenFromBillClosed = true, tabIndex = 2 }) + "' " + "" +
+                                    "" +
+                                    "> #= PurchaseOrderNo #</a>" + "#} #"); //.Filterable(f => f.UI("UnPaidHoldBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                else
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width("10%").Title("PO #"); //.Filterable(f => f.UI("UnPaidHoldBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+
+                                columns.Bound(c => c.InvoiceAmount).Width("13%").Title("Bill Total ($)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-right" });
+                                columns.Bound(c => c.InvoiceDate).Width("12%").Title("Bill Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.VendorName).Width("12%").Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("UnPaidHoldBillVendorNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.DueDate).Width("12%").Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.InvoiceApprovedStatus).Width("12%").Title("Bill Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>On Hold / Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(false).Sortable(false);
+                                @* columns.Bound(c => c.BillPaymentStatus)
+                                .Width("12%")
+                                .Title("Bill Payment Status")
+                                .HtmlAttributes(new { @class = "text-center" })
+                                .HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" })
+                                .ClientTemplate(
+                                "# if (BillPaymentStatus == 1) { #" +
+                                "<span class='badge badge-warning'>Pending</span>" +
+                                "# } else if (BillPaymentStatus == 2) { #" +
+                                "<span onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")' class='badge badge-success'>Paid</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Payment Information' onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")'><i class='fas fa-info-circle'></i></span>" +
+                                "# } else if (BillPaymentStatus == 3) { #" +
+                                "<span onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")' class='badge badge-info'>Partially Paid</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Payment Information' onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")'><i class='fas fa-info-circle'></i></span>" +
+                                "# } #"
+                                ).Filterable(false).Sortable(false); *@
+                                columns.Bound(u => u.InvoiceId).Width("12%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus==1){#  #if(" + IsAdminPermInt + "== 1){# <a class='grid-icon text-danger' class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ InvoiceId }\",2)' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ InvoiceId }\",3)' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "##" + "<a class='grid-icon' href='" + Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" , isOpenFromBillClosed = true, tabIndex = 2}) + "' " + " class='k-button k-button-icontext' title='Edit Bill'><i class='far fa-edit'></i></a> ##").Filterable(false).Sortable(false);
+                            })
+                            .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                            .Sortable()
+                            .Scrollable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                            })
+                            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                            .Contains("Contains")
+                            .DoesNotContain("Does Not Contain")
+                            .StartsWith("Starts With")
+                            .EndsWith("Ends With")
+                            .IsEqualTo("Is Equal To")
+                            .IsNotEqualTo("Is Not Equal To")
+                            )))
+                            .DataSource(dataSource => dataSource.Ajax()
+                            .Model(model => model.Id(p => p.InvoiceId))
+                            .Read(read => read.Action("GetWaitingforApprovalList", "Bills").Data("ReadParamWaitingforApprovalList"))
+                            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .ServerOperation(true)
+                            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                            )
+                    </div>
+                </div>
+                <div class="p-3">
+                    <div class="row mt-1 mt-xl-1 mb-2">
+                        <div class="col-md-7">
+                            <div class="form-inline mb-2">
+                                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                <select id="columnameInvoicesOnHold" name="columnameInvoicesOnHold" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                    @if (ViewBag.CloumnInvoiceOnHold != null && ViewBag.CloumnInvoiceOnHold.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.CloumnInvoiceOnHold)
+                                        {
+                                            if (item.IsVisible == true)
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Total ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Vendor</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Status</option>
+                                    }
+                                </select>
+                                <a class="btn btn-primary btn-dark ml-2" onclick="InvoiceOnHoldListGridSaveColumn()">Save</a>
+                            </div>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchthree" role="button" aria-expanded="false" aria-controls="searchthree" title="Filter"><i class="fas fa-filter"></i></a>
+                        </div>
+                    </div>
+                    <div class="multi-collapse collapse pb-2" id="searchthree">
+                        <div class="row mt-3">
+                            <div class="col-sm-12">
+                                <div class="bg-white boxshadow p-3">
+                                    <div class="row gutter-20 align-items-end">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SerchTextInvoiceOnHold" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchInvoicesOnHoldList()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <button type="button" onclick="ClearSearchInvoicesOnHoldList()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        @*<div class="row gutter-20 align-items-end mb-1">
+                        <div class="col-sm-6 col-md-3">
+                        <div class="form-group mb-md-0">
+                        <label for="exampleInputEmail1" class="">Search</label>
+                        <div class="input-group">
+                        <input type="text" class="form-control" id="SerchTextInvoiceOnHold" placeholder="Search...">
+                        <div class="input-group-prepend"> <a href="#" onclick="SearchInvoicesOnHoldList()" class="input-group-text"><i class="fas fa-search"></i></a> </div>
+                        </div>
+                        </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                        <div class="form-group mb-sm-0 mb-0">
+                        <button type="button" onclick="ClearSearchInvoicesOnHoldList()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                        </div>
+                        </div>
+                        </div>*@
+                    </div>
+                    <div>
+                        @(Html.Kendo().Grid<Rogue.Common.Models.InvoicesOnHoldListViewModel>
+                            ()
+                            .Name("InvoicesOnHoldListGrid")
+                            .Columns(columns =>
+                            {
+                                columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                columns.Bound(c => c.InvoiceId).Hidden();
+                                //columns.Bound(c => c.InvoiceNo).Title("Bill #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' href='javascript:void(0);' onclick='RedirectPOInvoiceTab(\"${ PurchaseOrderId }\")' >#= InvoiceNo #</a>" + "#} #");
+                                columns.Bound(c => c.InvoiceNo).Width("15%").Title("Bill #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isOpenFromBillClosed = true, tabIndex = 2 }) + "' " + "" +
+                                "" +
+                                "> #= InvoiceNo #</a>" + "#} #"); //.Filterable(f => f.UI("HoldBillsNoFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+
+                                if (isPOUpdatePerm)
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width("15%").Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + "" +
+                                    "" +
+                                    "> #= PurchaseOrderNo #</a>" + "#} #"); //.Filterable(f => f.UI("HoldBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                else
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width("15%").Title("PO #"); //.Filterable(f => f.UI("HoldBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                columns.Bound(c => c.InvoiceAmount).Width("15%").Title("Bill Total ($)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @class = "text-right" });
+                                columns.Bound(c => c.InvoiceDate).Width("15%").Title("Bill Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.VendorName).Width("15%").Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("HoldBillVendorNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.DueDate).Width("10%").Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.InvoiceStatus).Width("15%").Title("Bill Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>On Hold / Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(false).Sortable(false);
+                            })
+                            .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                            .Sortable()
+                            .Scrollable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                            })
+                            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                            .Contains("Contains")
+                            .DoesNotContain("Does Not Contain")
+                            .StartsWith("Starts With")
+                            .EndsWith("Ends With")
+                            .IsEqualTo("Is Equal To")
+                            .IsNotEqualTo("Is Not Equal To")
+                            )))
+                            .DataSource(dataSource => dataSource.Ajax()
+                            .Model(model => model.Id(p => p.InvoiceId))
+                            .Read(read => read.Action("GetInvoicesOnHoldList", "Bills").Data("ReadParamInvoicesOnHoldList"))
+                            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .ServerOperation(true)
+                            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                            )
+                    </div>
+                </div>
+                <div class="p-3">
+                    <div class="row mt-1 mt-xl-1 mb-2">
+                        <div class="col-md-7">
+                            <div class="form-inline mb-2">
+                                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                <select id="columnameInvoicesReadyToBatch" name="columnameInvoicesReadyTBatch" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                    @if (ViewBag.CloumnInvoiceReadyToBatch != null && ViewBag.CloumnInvoiceReadyToBatch.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.CloumnInvoiceReadyToBatch)
+                                        {
+                                            if (item.IsVisible == true)
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Total ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Vendor</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Status</option>
+                                    }
+                                </select>
+                                <a class="btn btn-primary btn-dark ml-2" onclick="InvoiceReadyToBatchGridSaveColumn()">Save</a>
+                            </div>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchthree" role="button" aria-expanded="false" aria-controls="searchthree" title="Filter"><i class="fas fa-filter"></i></a>
+                        </div>
+                    </div>
+                    <div class="multi-collapse collapse pb-2" id="searchthree">
+                        <div class="row mt-3">
+                            <div class="col-sm-12">
+                                <div class="bg-white boxshadow p-3">
+                                    <div class="row gutter-20 align-items-end">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SerchTextInvoiceReadyToBatch" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchInvoicesReadyToBatchList()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <div class="form-group mb-sm-0">
+                                                    <button type="button" onclick="ClearSearchInvoicesReadyToBatchList()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+
+                        @(Html.Kendo().Grid<Rogue.Common.Models.InvoicesReadyToBatchListViewModel>
+                            ()
+                            .Name("InvoicesReadyToBatchListGrid")
+                            .Columns(columns =>
+                            {
+                                @*columns.Select().Width("2%");*@
+                                columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                columns.Bound(c => c.InvoiceId).Hidden();
+                                //columns.Bound(c => c.InvoiceNo).Title("Bill #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' href='javascript:void(0);' onclick='RedirectPOInvoiceTab(\"${ PurchaseOrderId }\")' >#= InvoiceNo #</a>" + "#} #");
+                                columns.Bound(c => c.InvoiceNo).Width("15%").Title("Bill #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isOpenFromBillClosed = true, tabIndex = 3 }) + "' " + "" +
+                                "" +
+                                "> #= InvoiceNo #</a>" + "#} #"); //.Filterable(f => f.UI("UnPaidBillsNoFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                if (isPOUpdatePerm)
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width("10%").Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + "" +
+                                    "" +
+                                    "> #= PurchaseOrderNo #</a>" + "#} #"); //.Filterable(f => f.UI("UnPaidHoldBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                else
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width("10%").Title("PO #"); //.Filterable(f => f.UI("UnPaidHoldBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+
+                                columns.Bound(c => c.InvoiceAmount).Width("13%").Title("Bill Total ($)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-right" });
+                                columns.Bound(c => c.InvoiceDate).Width("12%").Title("Bill Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.VendorName).Width("12%").Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("UnPaidHoldBillVendorNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.DueDate).Width("12%").Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.InvoiceApprovedStatus).Width("12%").Title("Bill Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>On Hold / Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(false).Sortable(false);
+                                columns.Bound(c => c.BillPaymentStatus)
+                                .Width("12%")
+                                .Title("Bill Payment Status")
+                                .HtmlAttributes(new { @class = "text-center" })
+                                .HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" })
+                                .ClientTemplate(                                
+                                "# if (BillPaymentStatus == 1) { #" +
+                                "<span class='badge badge-warning'>Pending</span>" +
+                                "# } else if (BillPaymentStatus == 2) { #" +
+                                "<span onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")' class='badge badge-success'>Paid</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Payment Information' onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")'><i class='fas fa-info-circle'></i></span>" +
+                                "# } else if (BillPaymentStatus == 3) { #" +
+                                "<span onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")' class='badge badge-info'>Partially Paid</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Payment Information' onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")'><i class='fas fa-info-circle'></i></span>" +
+                                "# } #"
+                                )
+                                .Filterable(false)
+                                .Sortable(false);
+                                ////columns.Bound(u => u.InvoiceId).Width("12%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "<a class='grid-icon' href='" + Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" }) + "' " + " class='k-button k-button-icontext' title='Edit Bill'><i class='far fa-edit'></i></a>" + "#if(InvoiceApprovedStatus==1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApproveEdit(\"${ InvoiceId }\")' title='Invoice Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceRejectEdit(\"${ InvoiceId }\")' title='Invoice Reject'><i class='far fa-times-circle'></i></a>#}#" + "<a href='javascript:void(0);' title='Add Payment Information' onclick='AddPaymentInfoFromInvoice(\"${ InvoiceId }\",\"${ PurchaseOrderId }\")' class='grid-icon'><i class='fab fa-cc-mastercard'></i></a>##").Filterable(false).Sortable(false);
+                                columns.Bound(u => u.InvoiceId).Width("12%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "<a class='grid-icon' href='" + Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" }) + "' " + " class='k-button k-button-icontext' title='Edit Bill'><i class='far fa-edit'></i></a>" + "<a href='" + Url.Action("PaymentInformation", "Bills", new { invoiceId = "#= InvoiceId #", IsListLocation = "No", Type = "PaidBills" }) + "' title = 'Add Payment Information' class='grid-icon'><i class='fab fa-cc-mastercard'></i></a>##").Filterable(false).Sortable(false);
+                            })
+                            .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                            .Sortable()
+                            .Scrollable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                            })
+                            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                            .Contains("Contains")
+                            .DoesNotContain("Does Not Contain")
+                            .StartsWith("Starts With")
+                            .EndsWith("Ends With")
+                            .IsEqualTo("Is Equal To")
+                            .IsNotEqualTo("Is Not Equal To")
+                            )))
+                            .DataSource(dataSource => dataSource.Ajax()
+                            .Model(model => model.Id(p => p.InvoiceId))
+                            .Read(read => read.Action("GetInvoicesReadyToBatchList", "Bills").Data("ReadParamInvoicesReadyToBatchList"))
+                            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .ServerOperation(true)
+                            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                            )
+                    </div>
+                </div>
+
+                <div class="p-3">
+                    <div class="row mt-1 mt-xl-1 mb-2">
+                        <div class="col-md-7">
+                            <div class="form-inline mb-2">
+                                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                <select id="columnamePartiallypaid" name="columnamePartiallypaid" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                   @*  @if (ViewBag.CloumnInvoiceReadyToBatch != null && ViewBag.CloumnInvoiceReadyToBatch.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.CloumnInvoiceReadyToBatch)
+                                        {
+                                            if (item.IsVisible == true)
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                            }
+                                        }
+                                    } *@
+                                    @* else
+                                    { *@
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Total ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Vendor</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Status</option>
+                                   @*  } *@
+                                </select>
+                                <a class="btn btn-primary btn-dark ml-2" @* onclick="InvoiceReadyToBatchGridSaveColumn()" *@>Save</a>
+                            </div>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+
+                            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchthree" role="button" aria-expanded="false" aria-controls="searchthree" title="Filter"><i class="fas fa-filter"></i></a>
+                        </div>
+                    </div>
+                    <div class="multi-collapse collapse pb-2" id="searchthree">
+                        <div class="row mt-3">
+                            <div class="col-sm-12">
+                                <div class="bg-white boxshadow p-3">
+                                    <div class="row gutter-20 align-items-end">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SerchTextPatiallyPaid" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchInvoicesReadyToBatchList()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <div class="form-group mb-sm-0">
+                                                    <button type="button" onclick="ClearSearchInvoicesPartillyPaidList()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        @(Html.Kendo().Grid<Rogue.Common.Models.InvoicesPartiallyPaidListViewModel>
+                            ()
+                            .Name("InvoicesPartiallyPaidListGrid")
+                            .Columns(columns =>
+                            {
+                               
+                                columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                columns.Bound(c => c.InvoiceId).Hidden();
+                                columns.Bound(c => c.InvoiceNo).Width("15%").Title("Bill #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isOpenFromBillClosed = true, tabIndex = 4 }) + "' " + "" +
+                                "" +
+                                "> #= InvoiceNo #</a>" + "#} #")@* .Filterable(f => f.UI("UnPaidBillsNoFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))) *@.Filterable(true);
+                                if (isPOUpdatePerm)
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width("10%").Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + "" +
+                                    "" +
+                                    "> #= PurchaseOrderNo #</a>" + "#} #")@* .Filterable(f => f.UI("UnPaidHoldBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))) *@.Filterable(true);
+                                }
+                                else
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width("10%").Title("PO #")@* .Filterable(f => f.UI("UnPaidHoldBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))) *@.Filterable(true);
+                                }
+
+                                columns.Bound(c => c.InvoiceAmount).Width("13%").Title("Bill Total ($)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-right" });
+                                columns.Bound(c => c.InvoiceDate).Width("12%").Title("Bill Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.VendorName).Width("12%").Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" }))@* .Filterable(f => f.UI("UnPaidHoldBillVendorNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))) *@.Filterable(true);
+                                columns.Bound(c => c.DueAmount).Width("13%").Title("Due Amount ($)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-right" });
+                                columns.Bound(c => c.DueDate).Width("12%").Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.InvoiceApprovedStatus).Width("12%").Title("Bill Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>On Hold / Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(false).Sortable(false);
+                                columns.Bound(c => c.BillPaymentStatus)
+                                .Width("12%")
+                                .Title("Bill Payment Status")
+                                .HtmlAttributes(new { @class = "text-center" })
+                                .HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" })
+                                .ClientTemplate(
+                                "# if (BillPaymentStatus == 1) { #" +
+                                "<span class='badge badge-warning'>Pending</span>" +
+                                "# } else if (BillPaymentStatus == 2) { #" +
+                                "<span onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")' class='badge badge-success'>Paid</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Payment Information' onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")'><i class='fas fa-info-circle'></i></span>" +
+                                "# } else if (BillPaymentStatus == 3) { #" +
+                                "<span onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")' class='badge badge-info'>Partially Paid</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Payment Information' onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")'><i class='fas fa-info-circle'></i></span>" +
+                                "# } #"
+                                )
+                                .Filterable(false)
+                                .Sortable(false);
+                                columns.Bound(u => u.InvoiceId).Width("12%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "<a class='grid-icon' href='" + Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" }) + "' " + " class='k-button k-button-icontext' title='Edit Bill'><i class='far fa-edit'></i></a>" + "<a href='" + Url.Action("PaymentInformation", "Bills", new { invoiceId = "#= InvoiceId #", IsListLocation = "No", Type = "PartiallyPaidBills" }) + "' title = 'Add Payment Information' class='grid-icon'><i class='fab fa-cc-mastercard'></i></a>##").Filterable(false).Sortable(false);
+                            })
+                            .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                            .Sortable()
+                            .Scrollable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                            })
+                            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                            .Contains("Contains")
+                            .DoesNotContain("Does Not Contain")
+                            .StartsWith("Starts With")
+                            .EndsWith("Ends With")
+                            .IsEqualTo("Is Equal To")
+                            .IsNotEqualTo("Is Not Equal To")
+                            )))
+                            .DataSource(dataSource => dataSource.Ajax()
+                            .Model(model => model.Id(p => p.InvoiceId))
+                            .Read(read => read.Action("GetInvoicesPartiallyPaidList", "Bills").Data("ReadParamInvoicesPartiallyPaidList"))
+                            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .ServerOperation(true)
+                            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                            )
+                    </div>
+                </div>
+                @* <div class="p-3">
+                <div class="row mt-1 mt-xl-1 mb-2">
+                <div class="col-md-7">
+                <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columnamePOBatchList" name="columnamePOBatchList" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                @if (ViewBag.CloumnPOBatchList != null && ViewBag.CloumnPOBatchList.Count > 0)
+                {
+                @foreach (var item in ViewBag.CloumnPOBatchList)
+                {
+                if (item.IsVisible == true)
+                {
+                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                }
+                else
+                {
+                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                }
+                }
+                }
+                else
+                {
+                <option data-icon="fas fa-ellipsis-v" selected="">Batch #</option>
+                <option data-icon="fas fa-ellipsis-v" selected="">Submitted Date</option>
+                <option data-icon="fas fa-ellipsis-v" selected="">Submitted By</option>
+                <option data-icon="fas fa-ellipsis-v" selected="">Bill Quantity</option>
+                <option data-icon="fas fa-ellipsis-v" selected="">Total Batch Cost ($)</option>
+                <option data-icon="fas fa-ellipsis-v" selected="">Bill out Total ($)</option>
+                <option data-icon="fas fa-ellipsis-v" selected="">Net Profit Margin %</option>
+                <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="POBatchListGridSaveColumn()">Save</a>
+                </div>
+                </div>
+                <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                @if (isSendToBillDotComPerm)
+                {
+                <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnSendToBill" onclick="location.href='#'">Send to Bill.com</button>
+                }
+                <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchfour" role="button" aria-expanded="false" aria-controls="searchfour" title="Filter"><i class="fas fa-filter"></i></a>
+                </div>
+                </div>
+                <div class="multi-collapse collapse pb-2" id="searchfour">
+                <div class="row mt-3">
+                <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                <div class="row gutter-20 align-items-end">
+                <div class="col-sm-6 col-md-3">
+                <div class="form-group mb-md-0">
+                <label for="exampleInputEmail1" class="">Search</label>
+                <div class="input-group">
+                <input type="text" class="form-control" id="SerchTextSendToBillList" placeholder="Search...">
+                <div class="input-group-prepend"> <a href="#" onclick="SearchSendToBillList()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                </div>
+                </div>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                <div class="form-group mb-md-0">
+                <div class="form-group mb-sm-0">
+                <button type="button" onclick="ClearSearchSendToBillList()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                </div>
+                </div>
+                </div>
+                </div>
+                </div>
+                </div>
+                </div>
+                </div>
+                <div>
+                @(Html.Kendo().Grid<Rogue.Common.Models.POBatchListViewModel>
+                ()
+                .Name("SendToBillListGrid")
+                .Columns(columns =>
+                {
+                columns.Select().Width("2%");
+                columns.Bound(c => c.BatchId).Hidden();
+                columns.Bound(c => c.BatchNo).Width("10%").Title("Batch #").ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("BatchInvoices", "PurchaseOrder", new { batchId = "#= BatchId #", batchNo = "#=BatchNo#" }) + "'> #= BatchNo #</a>" + "#} #").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("BatchBillsBatchNoFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                columns.Bound(c => c.SubmittedDate).Width("10%").Title("Submitted Date").ClientTemplate("#= SubmittedDate ? kendo.toString(kendo.parseDate(SubmittedDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                columns.Bound(c => c.SubmittedBy).Width("10%").Title("Submitted By").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("BatchBillSubmitedByNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                columns.Bound(c => c.InvoiceQty).Width("10%").Title("Bill Quantity").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @class = "text-right" });
+                columns.Bound(c => c.TotalBatchCost).Width("10%").Title("Total Batch Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @class = "text-right" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(TotalBatchCost)) #");
+                columns.Bound(c => c.BillOutTotal).Width("10%").Title("Bill out Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @class = "text-right" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(BillOutTotal)) #");
+                columns.Bound(c => c.Markup).Width("10%").Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @class = "text-right" }).ClientTemplate("#{ #" + "<a " + "" +
+                "" +
+                "> #= Markup # %</a>" + "#} #");
+                columns.Bound(c => c.BatchStatusText).Width("18%").Title("Status").Filterable(false).HeaderHtmlAttributes((new { @class = "text-center" }));
+                columns.Bound(u => u.BatchId).Width("10%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "<a class='text-danger pointer' href='" + Url.Action("BatchInvoices", "PurchaseOrder", new { batchId = "#= BatchId #", batchNo = "#=BatchNo#" }) + "' title='View Bills'><i class='fas fa-file-invoice'></i></a>" + "#if(" + isBatchInvoiceApproveRejectPermInt + "==1){#" + "#if(BatchStatus==1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='BatchInvoiceApprove(\"${ BatchId }\",\"2\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='BatchInvoiceReject(\"${ BatchId }\",\"3\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}# ##").Filterable(false).Sortable(false);
+
+                })
+                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                .Sortable()
+                .Scrollable()
+                .Pageable(pageable =>
+                {
+                pageable.Refresh(true);
+                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                })
+                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                .Contains("Contains")
+                .DoesNotContain("Does Not Contain")
+                .StartsWith("Starts With")
+                .EndsWith("Ends With")
+                .IsEqualTo("Is Equal To")
+                .IsNotEqualTo("Is Not Equal To")
+                )))
+                .DataSource(dataSource => dataSource.Ajax()
+                .Model(model => model.Id(p => p.BatchId))
+                .Read(read => read.Action("GetAllSendToBill", "Bills").Data("ReadParamTransportSendToBillList"))
+                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                .ServerOperation(true)
+                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                )
+                </div>
+                </div>*@
+                <div class="p-3">
+                    <div class="row mt-1 mt-xl-1 mb-2">
+                        <div class="col-md-7">
+                            <div class="form-inline mb-2">
+                                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                <select id="columnameBillsClosed" name="columnameBillsClosed" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                    @if (ViewBag.columnameBillsClosed != null && ViewBag.columnameBillsClosed.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.columnameBillsClosed)
+                                        {
+                                            if (item.IsVisible == true)
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Amount ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Vendor Name</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">Bill Status</option>
+                                    }
+                                </select>
+                                <a class="btn btn-primary btn-dark ml-2" onclick="BillsClosedSaveColumn()">Save</a>
+                            </div>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchBillCloseTab" role="button" aria-expanded="false" aria-controls="searchBillCloseTab" title="Filter"><i class="fas fa-filter"></i></a>
+                        </div>
+                    </div>
+                    <div class="multi-collapse collapse pb-2" id="searchBillCloseTab">
+                        <div class="row mt-3">
+                            <div class="col-sm-12">
+                                <div class="bg-white boxshadow p-3">
+                                    <div class="row gutter-20 align-items-end">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SerchTextBillsClosed" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchBillsClosedList()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <div class="form-group mb-sm-0">
+                                                    <button type="button" onclick="ClearSearchBillsClosed()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        @(Html.Kendo().Grid<Rogue.Common.Models.BillsClosedViewModel>
+                            ()
+                            .Name("BillsClosedListGrid")
+                            .Columns(columns =>
+                            {
+                                columns.Bound(c => c.InvoiceId).Hidden();
+                                //if (isSuperAdmin)
+                                //{
+                                columns.Bound(c => c.InvoiceNo).Width("15%").Title("Bill #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("EditPurchaseOrderInvoice", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isOpenFromBillClosed = true, tabIndex = 5 }) + "' " + "" +
+                                "" +
+                                "> #= InvoiceNo #</a>" + "#} #"); //.Filterable(f => f.UI("ClosedBillsNoFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                //}
+                                //else
+                                //{
+                                //    columns.Bound(c => c.InvoiceNo).Title("Bill #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                //}
+                                //columns.Bound(c => c.PONo).Title("PO #");
+                                if (isPOUpdatePerm)
+                                {
+                                    columns.Bound(c => c.PONo).Width("15%").Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" })).ClientTemplate("#{ #" + "<a class='pointer' target='_blank' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseId #", isListlocation = "No" }) + "' " + "" +
+                                    "" +
+                                    "> #= PONo #</a>" + "#} #"); //.Filterable(f => f.UI("ClosedBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                else
+                                {
+                                    columns.Bound(c => c.PONo).Width("15%").Title("PO #"); //.Filterable(f => f.UI("ClosedBillPONumberFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                columns.Bound(c => c.InvoiceAmount).Width("15%").Title("Bill Amount ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @class = "text-right" });
+                                columns.Bound(c => c.InvoiceDate).Width("13%").Title("Bill Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.VendorName).Width("15%").Title("Vendor Name").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("CloseddBillVendorNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.DueDate).Width("13%").Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.InvoiceApprovedStatus).Width("14%").Title("Bill Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>On Hold / Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==4) { #" + "<span class='badge badge-success'>Closed</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Closed By: #= InvoiceApprovedBy #'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(false).Sortable(false);
+                                columns.Bound(c => c.BillPaymentStatus)
+                                .Width("12%")
+                                .Title("Bill Payment Status")
+                                .HtmlAttributes(new { @class = "text-center" })
+                                .HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" })
+                                .ClientTemplate(
+                                "# if (BillPaymentStatus == 1) { #" +
+                                "<span class='badge badge-warning'>Pending</span>" +
+                                "# } else if (BillPaymentStatus == 2) { #" +
+                                "<span onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")' class='badge badge-success'>Paid</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Payment Information' onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")'><i class='fas fa-info-circle'></i></span>" +
+                                "# } else if (BillPaymentStatus == 3) { #" +
+                                "<span onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")' class='badge badge-info'>Partially Paid</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Payment Information' onclick='GetBatchDetail(\"${ InvoiceId }\",\"${ PaidAmount }\")'><i class='fas fa-info-circle'></i></span>" +
+                                "# } #"
+                                )
+                                .Filterable(false)
+                                .Sortable(false);
+                                //columns.Bound(c => c.InvoiceId).Title("Action").Filterable(false).HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#{ #" + "<a class='pointer' onclick='BPrivewFileInvoice(\"${ InvoiceFullPath }\",\"${ InvoiceId }\",\"${InvoiceNo}\",\"{InvoiceApprovedStatus}\")' title='View Invoice'><i class='far fa-eye'></i></a> " + " <a class='grid-icon' class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='On Hold'><i class='far fa-times-circle'></i></a>" + "#} #");
+
+                            })
+                            .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                            .Sortable()
+                            .Scrollable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                            })
+                            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                            .Contains("Contains")
+                            .DoesNotContain("Does Not Contain")
+                            .StartsWith("Starts With")
+                            .EndsWith("Ends With")
+                            .IsEqualTo("Is Equal To")
+                            .IsNotEqualTo("Is Not Equal To")
+                            )))
+                            .DataSource(dataSource => dataSource.Ajax()
+                            .Model(model => model.Id(p => p.InvoiceId))
+                            .Read(read => read.Action("GetAllBillsClosed", "Bills").Data("ReadParamBillsClosedList"))
+                            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .ServerOperation(true)
+                            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                            )
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="duplicateModal" tabindex="-1" role="dialog" aria-labelledby="duplicateModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="duplicateModalLabel">Duplicate Invoice Detected</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                The following uploaded bills have been detected as possible duplicate.
+                Do you want to proceed with uploading below bills?
+                <div id="divDuplicatefilename">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="noAnywayBtn">No</button>
+                <button type="button" class="btn btn-primary" id="continueAnywayBtn">Yes</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modal-commons">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="ModalReason"></h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div class="form-group position-relative">
+                        <input type="hidden" id="statusCode" name="statusCode" value="" />
+                        <input type="hidden" id="id" name="id" value="" />
+                        <input type="hidden" id="statusid" name="statusid" value="" />
+                        <input type="hidden" id="IsCustomer" name="IsCustomer" value="" />
+                        <label for="txtReason">Reason <samp class="text-danger">*</samp></label>
+                        <textarea id="txtReason" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="ml-2 btn btn-danger" id="btnDone">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="modal-BatchInvoice">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Reject Reason</h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div class="form-group position-relative">
+                        <input type="hidden" id="statusCode" name="statusCode" value="" />
+                        <input type="hidden" id="id" name="id" value="" />
+                        <input type="hidden" id="IsCustomer" name="IsCustomer" value="" />
+                        <label for="lblReason" id="lblReason">Reject Reason <samp class="text-danger">*</samp></label>
+                        <textarea id="txtReason" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="ml-2 btn btn-danger" id="btnBatchInvoiceOk">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="FileModel" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Bills</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            @using (Html.BeginForm("Bills", "Bills", FormMethod.Post, new { @id = "formPurchaseOrderInvoicePopulate", enctype = "multipart/form-data" }))
+            {
+                <div class="modal-body">
+
+                    <input type="file" id="Invoices" name="Invoices" multiple accept=".pdf" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">OK</button>
+                    <button type="button" class="btn btn-primary btn-dark mr-1" data-dismiss="modal">Close</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="AddPaymentInfo" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Payment Information</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade ml-xl-n3" id="ItemDetails" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Item Detail</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.form/3.51/jquery.form.min.js"></script>*@
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.12.313/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.12.313/pdf.worker.min.js"></script>
+    <script src="@Url.Content("~/js/Custome/Bills.js")" asp-append-version="true"></script>
+}

@@ -1,0 +1,30 @@
+﻿@model Rogue.Common.Models.AccountDetailTypeViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "AccountDetailType", FormMethod.Post, new { @id = "formAccountDetailType" }))
+{
+
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">Account Type</label>
+        <samp class="text-danger">*</samp>
+        <div class="form-group">
+            @Html.DropDownListFor(p => p.AccountId, new SelectList(Model.ListOfAccountDetailType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(p => p.AccountId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.HiddenFor(p => p.AccountDetailTypeId)
+            @Html.LabelFor(p => p.AccountDetailTypeName, "Account Detail Type")
+            <samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.AccountDetailTypeName, "", new { @class = "form-control", @maxlength = "250" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

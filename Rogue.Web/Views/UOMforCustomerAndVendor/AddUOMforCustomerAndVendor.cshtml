@@ -1,0 +1,211 @@
+﻿@model Rogue.Common.Models.UOMforCustomerAndVendorViewModel
+@{
+    if (Model.Id != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Unit of measure";
+    else
+        ViewData["Title"] = "Solo Manager | Add Unit of measure";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (ViewBag.IsViewOnly)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                                <a href="@Url.Action("Index", "uomforcustomerandvendor")" class="text-danger">Unit of Measure</a>  &gt;
+
+                            Unit of Measure</h1>
+                            @Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
+                        }
+                        else if (Model.Id != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                                <a href="@Url.Action("Index", "uomforcustomerandvendor")" class="text-danger">Unit of Measure</a>  &gt;
+
+                            Edit Unit of Measure</h1>
+                            <span>&nbsp;&nbsp; : @Model.UnitOfMeasureName </span>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                                <a href="@Url.Action("Index", "uomforcustomerandvendor")" class="text-danger">Unit of Measure</a>  &gt;
+
+                            Add Unit of Measure</h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="ml-1 roundbtn" href="@Url.Action("Index","UOMforCustomerAndVendor")" title="Back"><i class="fas fa-arrow-left"></i></a> </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "UOMforCustomerAndVendor", FormMethod.Post, new { @id = "formUOMforCustomerAndVendor", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    @Html.HiddenFor(p => p.Id)
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for=@Model.UnitOfMeasureName>Unit Of Measure Name <samp class="text-danger">*</samp></label>
+                                            @Html.TextBoxFor(p => p.UnitOfMeasureName, "", new { @class = "form-control", @maxlength = "300" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <label for="exampleInputEmail1">Select Measure Type <samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.MeasureTypeId, new SelectList(Model.ListOfMeasureType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.MeasureTypeId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <label for="exampleInputEmail1">Select Base Unit Of Measure <samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.BaseUnitOfMeasureId, new SelectList(Model.ListOfBaseUnitOfMeasure, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.BaseUnitOfMeasureId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+
+                                    @*<div class="col-sm-6 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="">Select Unit of Measure (Name)</label>
+                                                <samp class="text-danger">*</samp>
+                                                <div class="form-group">
+                                                    @Html.HiddenFor(p => p.Id)
+                                                    @Html.DropDownListFor(m => m.UnitOfMeasureId, new SelectList(Model.ListOfUnitOfMeasure, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(a => a.UnitOfMeasureId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>*@
+                                    @*<div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <div class="form-group position-relative">
+                                                    <label for=@Model.MeasureTypeName>Main UOM Type</label>
+                                                    @Html.TextBoxFor(p => p.MeasureTypeName, "", new { @class = "form-control measureTypeName", @disabled = "disabled" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <div class="form-group position-relative">
+                                                    <label for=@Model.BaseUnitOfMeasureName>Base UOM Type</label>
+                                                    @Html.TextBoxFor(p => p.BaseUnitOfMeasureName, "", new { @class = "form-control", @disabled = "disabled" })
+                                                </div>
+                                            </div>
+                                        </div>*@
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for=@Model.NoOfBaseUnitOfMeasure>No Of Base Unit Of Measure <samp class="text-danger">*</samp></label>
+                                            @Html.TextBoxFor(p => p.NoOfBaseUnitOfMeasure, "", new { @class = "form-control noOfBaseUnitOfMeasure", @type = "Number", @step = "any" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="">Price Type</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.PriceListTypeId, new SelectList(Model.ListOfPriceListType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.PriceListTypeId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-4">
+                                        @*<div class="form-group position-relative">
+                                                <label for="">Customer / Vendor Name</label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.CustomerIdOrVendorId, new SelectList(Model.ListOfCustomerOrVendor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(a => a.CustomerIdOrVendorId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>*@
+                                        <div class="form-group position-relative multireadonly custvendorlist">
+                                            @Html.LabelFor(p => p.CustomerIdOrVendorIds, "Customer / Vendor Name")
+                                            <samp class="text-danger">*</samp>
+                                            @if (Model.Id == Guid.Empty)
+                                            {
+                                                <select id="CustomerIdOrVendorIds" multiple="multiple" class="chosen-select-no-results form-control ignore" name="CustomerIdOrVendorIds" tabindex="11">
+                                                    @if (Model.ListOfCustomerOrVendor != null)
+                                                    {
+                                                        foreach (var item in Model.ListOfCustomerOrVendor)
+                                                        {
+                                                            if (item.Text != null)
+                                                            {
+                                                                if (item.Selected)
+                                                                {
+                                                                    <option value="@item.Value" selected="selected">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@item.Value">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <select id="CustomerIdOrVendorIds" class="form-control ignore" name="CustomerIdOrVendorIds" tabindex="11">
+                                                    @if (Model.ListOfCustomerOrVendor != null)
+                                                    {
+                                                        foreach (var item in Model.ListOfCustomerOrVendor)
+                                                        {
+                                                            if (item.Text != null)
+                                                            {
+                                                                if (item.Selected)
+                                                                {
+                                                                    <option value="@item.Value" selected="selected">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@item.Value">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                            }
+                                            @*@Html.ListBoxFor(m => m.userRoles, new SelectList(ViewBag.Roles, "Value", "Text", Model.RoleId), new { @class = "form-control" })*@
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/UOMforCustomerAndVendor/Index'">Cancel</button>
+                @if (!ViewBag.IsViewOnly)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+                }
+            </div>
+        </div>
+    }
+
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/UOMforCustomerAndVendor.js")" asp-append-version="true"></script>
+}

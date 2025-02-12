@@ -1,0 +1,169 @@
+﻿
+@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Timesheet & Payroll Report";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .pointer {
+        cursor: pointer;
+    }
+
+    #TimesheetPayrollReportGrid table {
+        min-width: 100%;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            Timesheet Report
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Pay Schedule Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Frequency</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Beginning of Pay Period</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Current Pay Schedule Start Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Current Pay Schedule End Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Current Pay Schedule Payday Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Employee Assigned</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            <a class="ml-1 roundbtn" href="@Url.Action("Index", "HR")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchTimesheetPayrollReport()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                                @(Html.Kendo().Grid<Rogue.Common.Models.PayScheduleViewModel>()
+                                    .Name("TimesheetPayrollReportGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.PayScheduleId).Hidden();
+                                        columns.Bound(c => c.PayScheduleName).Width(200).Title("Pay Schedule Name").Filterable(f => f.UI("TimesheetReportPaySchedulerNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        columns.Bound(c => c.PayFrequencyName).Width(160).Title("Frequency").Filterable(f => f.UI("FrequencyStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(true).Filterable(true);
+                                        columns.Bound(c => c.BeginningNextPayPeriodDate).Width(200).Title("Beginning of Pay Period").ClientTemplate("#= BeginningNextPayPeriodDate ? kendo.toString(kendo.parseDate(BeginningNextPayPeriodDate), 'MM-dd-yyyy') : '' #");
+                                        columns.Bound(c => c.CurrentPayScheduleStartDate).Width(260).Title("Current Pay Schedule Start Date").ClientTemplate("#= CurrentPayScheduleStartDate ? kendo.toString(kendo.parseDate(CurrentPayScheduleStartDate), 'MM-dd-yyyy') : '' #");
+                                        columns.Bound(c => c.CurrentPayScheduleEndDate).Width(250).Title("Current Pay Schedule End Date").ClientTemplate("#= CurrentPayScheduleEndDate ? kendo.toString(kendo.parseDate(CurrentPayScheduleEndDate), 'MM-dd-yyyy') : '' #");
+                                        columns.Bound(c => c.CurrentPaySchedulePaydayDate).Width(270).Title("Current Pay Schedule Payday Date").ClientTemplate("#= CurrentPaySchedulePaydayDate ? kendo.toString(kendo.parseDate(CurrentPaySchedulePaydayDate), 'MM-dd-yyyy') : '' #");
+                                        columns.Bound(c => c.EmployeeAssigned).Width(180).Title("Employee Assigned")
+                                   .ClientTemplate("#{ #" + "<a class='pointer' onClick='GetEmployeeAssigend(\"${ PayScheduleId }\")' " + "" +
+                                   "" +
+                                   "> #= EmployeeAssigned #</a>" + "#} #").HeaderHtmlAttributes((new { @class = "text-center" }));
+                                        ////columns.Bound(u => u.PayScheduleId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(1==1){# <a class='' href='" + Url.Action("TimeSheetDetail", "TimeSheetReport", new { PayScheduleId = "#= PayScheduleId #", IsWithPay = true }) + "' " + " class='k-button k-button-icontext' title='Edit'>Timesheet - With Pay</a> #}#" + " #if(1==1){# <a class='' style='margin-left: 50px;' href='" + Url.Action("TimeSheetDetail", "TimeSheetReport", new { PayScheduleId = "#= PayScheduleId #", IsWithPay = false }) + "' " + " class='k-button k-button-icontext' title='View'>Timesheet - Without Pay</a> #}###").Filterable(false).Sortable(false);
+                                        columns.Bound(u => u.PayScheduleId).Width(350).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#= accountLinkTemplate(data) #").Filterable(false).Sortable(false);
+                                    })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.PayScheduleId))
+                                .Read(read => read.Action("GetAllPayScheduleTimeSheet", "TimeSheetReport").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+            </div>
+        </div>
+    </div>
+    <div class="modal fade ml-xl-n3" id="EmployeeAssigend" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Employee Assigned</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/TimeSheetReport.js")" asp-append-version="true"></script>
+}
+

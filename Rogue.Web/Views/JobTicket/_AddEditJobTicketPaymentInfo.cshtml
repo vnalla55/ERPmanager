@@ -1,0 +1,79 @@
+﻿@model Rogue.Common.Models.ReceivePaymentViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateJobTicketInvoicePayment", "JobTicket", FormMethod.Post, new { @id = "formJobTicketInvoicePayment" }))
+{
+    @Html.HiddenFor(p => p.ReceivePaymentId)
+    @Html.HiddenFor(p => p.InvoiceId)
+    @Html.HiddenFor(p => p.CustomerId)
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">Payment Type</label>
+        <samp class="text-danger">*</samp>
+        <div class="form-group">
+            @Html.DropDownListFor(p => p.PaymentMethodId, new SelectList(Model.ListOfPaymentMethod, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(p => p.PaymentMethodId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.PaymentDate, "Payment Date")
+            <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepickerPaymentDate">
+                <input type="text" value="@Model.PaymentDate" class="form-control" name="PaymentDate" id="PaymentDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.DueDate, "Due Date")
+            <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepickerDueDate">
+                <input type="text" value="@Model.DueDate" class="form-control" name="DueDate" id="DueDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.ConfirmationNo, "Confirmation Number")
+            @Html.TextBoxFor(p => p.ConfirmationNo, "", new { @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.Amount, "Amount")
+            <samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control DecimalsFixed", @Type = "number", @step = "any" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.AFENumberOrRefNo, "Reference Number")
+            @Html.TextBoxFor(p => p.AFENumberOrRefNo, "", new { @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}
+<script>
+    $('#datetimepickerDueDate').datetimepicker({
+        useCurrent: false,
+        format: 'MM/DD/YYYY'
+    });
+    $('#datetimepickerPaymentDate').datetimepicker({
+        useCurrent: false,
+        format: 'MM/DD/YYYY'
+    });
+</script>
+
+

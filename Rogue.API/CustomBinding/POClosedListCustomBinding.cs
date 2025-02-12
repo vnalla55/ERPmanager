@@ -1,0 +1,489 @@
+﻿using Rogue.Common.Enums;
+using Rogue.Common.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Rogue.API.CustomBinding
+{
+    public static class POClosedListCustomBinding
+    {
+        public enum POClosedFields
+        {
+            PurchaseOrderNo,
+            Item,
+            //ItemClass,
+            VendorName,
+            TotalPrice,
+            MarkUp,
+            RequestedDate,
+            InvoiceDate,
+            ReceivedDate,
+            InvoiceApprovalDate,
+            BatchDate,
+            BatchApprovalDate,
+        }
+
+        public static IQueryable<POClosedListViewModel> ApplyFiltering(this IQueryable<POClosedListViewModel> data, IList<FilterDescriptorModel> filterDescriptors)
+        {
+            if (filterDescriptors.Any())
+            {
+                foreach (var filterDescriptor in filterDescriptors)
+                {
+                    data = ApplyFilter(data, filterDescriptor);
+                }
+            }
+            return data;
+        }
+
+        private static IQueryable<POClosedListViewModel> ApplyFilter(IQueryable<POClosedListViewModel> source, FilterDescriptorModel filterDescriptor)
+        {
+            POClosedFields FilterEnum = (POClosedFields)Enum.Parse(typeof(POClosedFields), filterDescriptor.Field);
+            switch (FilterEnum)
+            {
+                case POClosedFields.PurchaseOrderNo:
+                    string purchaseOrderNo = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.Contains(purchaseOrderNo));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && !o.PurchaseOrderNo.Contains(purchaseOrderNo));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && Equals(o.PurchaseOrderNo, purchaseOrderNo) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && Equals(o.PurchaseOrderNo, purchaseOrderNo) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.StartsWith(purchaseOrderNo) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.EndsWith(purchaseOrderNo) == true);
+                            break;
+                    }
+                    break;
+                case POClosedFields.Item:
+                    string item = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && o.Item.Contains(item));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && !o.Item.Contains(item));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && Equals(o.Item, item) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && Equals(o.Item, item) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && o.Item.StartsWith(item) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && o.Item.EndsWith(item) == true);
+                            break;
+                    }
+                    break;
+                //case POClosedFields.ItemClass:
+                //    string itemClass = Convert.ToString(filterDescriptor.Value);
+                //    switch (filterDescriptor.OperatorType)
+                //    {
+                //        case (int)FilterOperatorType.Contains:
+                //            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClass) && o.ItemClass.Contains(itemClass));
+                //            break;
+                //        case (int)FilterOperatorType.DoesNotContain:
+                //            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClass) && !o.ItemClass.Contains(itemClass));
+                //            break;
+                //        case (int)FilterOperatorType.IsEqualTo:
+                //            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClass) && Equals(o.ItemClass, itemClass) == true);
+                //            break;
+                //        case (int)FilterOperatorType.IsNotEqualTo:
+                //            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClass) && Equals(o.ItemClass, itemClass) == false);
+                //            break;
+                //        case (int)FilterOperatorType.StartsWith:
+                //            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClass) && o.ItemClass.StartsWith(itemClass) == true);
+                //            break;
+                //        case (int)FilterOperatorType.EndsWith:
+                //            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClass) && o.ItemClass.EndsWith(itemClass) == true);
+                //            break;
+                //    }
+                //    break;
+                case POClosedFields.VendorName:
+                    string vendorName = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && o.VendorName.Contains(vendorName));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && !o.VendorName.Contains(vendorName));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && Equals(o.VendorName, vendorName) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && Equals(o.VendorName, vendorName) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && o.VendorName.StartsWith(vendorName) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && o.VendorName.EndsWith(vendorName) == true);
+                            break;
+                    }
+                    break;
+                case POClosedFields.TotalPrice:
+                    decimal totalPrice = Convert.ToDecimal(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => o.TotalPrice == totalPrice);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.TotalPrice > totalPrice);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.TotalPrice >= totalPrice);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.TotalPrice < totalPrice);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.TotalPrice <= totalPrice);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => o.TotalPrice != totalPrice);
+                            break;
+                    }
+                    break;
+                case POClosedFields.MarkUp:
+                    decimal markUp = Convert.ToDecimal(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => o.MarkUp == markUp);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.MarkUp > markUp);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.MarkUp >= markUp);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.MarkUp < markUp);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.MarkUp <= markUp);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => o.MarkUp != markUp);
+                            break;
+                    }
+                    break;
+                case POClosedFields.RequestedDate:
+                    DateTime requestedDate = Convert.ToDateTime(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => Equals(o.RequestedDate.Date, requestedDate.Date) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => Equals(o.RequestedDate.Date, requestedDate.Date) == false);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.RequestedDate.Date > requestedDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.RequestedDate.Date >= requestedDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.RequestedDate.Date < requestedDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.RequestedDate.Date <= requestedDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsNull:
+                            source = source.Where(o => o.RequestedDate == null);
+                            break;
+                        case (int)FilterOperatorType.IsNotNull:
+                            source = source.Where(o => o.RequestedDate != null);
+                            break;
+                    }
+                    break;
+                case POClosedFields.InvoiceDate:
+                    DateTime invoiceDate = Convert.ToDateTime(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => Equals(o.InvoiceDate.Date, invoiceDate.Date) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => Equals(o.InvoiceDate.Date, invoiceDate.Date) == false);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.InvoiceDate.Date > invoiceDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.InvoiceDate.Date >= invoiceDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.InvoiceDate.Date < invoiceDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.InvoiceDate.Date <= invoiceDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsNull:
+                            source = source.Where(o => o.InvoiceDate == null);
+                            break;
+                        case (int)FilterOperatorType.IsNotNull:
+                            source = source.Where(o => o.InvoiceDate != null);
+                            break;
+                    }
+                    break;
+                case POClosedFields.ReceivedDate:
+                    DateTime receivedDate = Convert.ToDateTime(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => Equals(o.ReceivedDate.Date, receivedDate.Date) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => Equals(o.ReceivedDate.Date, receivedDate.Date) == false);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.ReceivedDate.Date > receivedDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.ReceivedDate.Date >= receivedDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.ReceivedDate.Date < receivedDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.ReceivedDate.Date <= receivedDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsNull:
+                            source = source.Where(o => o.ReceivedDate == null);
+                            break;
+                        case (int)FilterOperatorType.IsNotNull:
+                            source = source.Where(o => o.ReceivedDate != null);
+                            break;
+                    }
+                    break;
+                case POClosedFields.InvoiceApprovalDate:
+                    DateTime invoiceApprovalDate = Convert.ToDateTime(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => (o.InvoiceApprovalDate.HasValue && Equals(o.InvoiceApprovalDate.Value.Date, invoiceApprovalDate.Date)) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => (o.InvoiceApprovalDate.HasValue && Equals(o.InvoiceApprovalDate.Value.Date, invoiceApprovalDate.Date)) == false);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.InvoiceApprovalDate.HasValue && o.InvoiceApprovalDate.Value.Date > invoiceApprovalDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.InvoiceApprovalDate.HasValue && o.InvoiceApprovalDate.Value.Date >= invoiceApprovalDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.InvoiceApprovalDate.HasValue && o.InvoiceApprovalDate.Value.Date < invoiceApprovalDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.InvoiceApprovalDate.HasValue && o.InvoiceApprovalDate.Value.Date <= invoiceApprovalDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsNull:
+                            source = source.Where(o => o.InvoiceApprovalDate == null);
+                            break;
+                        case (int)FilterOperatorType.IsNotNull:
+                            source = source.Where(o => o.InvoiceApprovalDate != null);
+                            break;
+                    }
+                    break;
+                case POClosedFields.BatchDate:
+                    DateTime batchDate = Convert.ToDateTime(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => (o.BatchDate.HasValue && Equals(o.BatchDate.Value.Date, batchDate.Date)) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => (o.BatchDate.HasValue && Equals(o.BatchDate.Value.Date, batchDate.Date)) == false);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.BatchDate.HasValue && o.BatchDate.Value.Date > batchDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.BatchDate.HasValue && o.BatchDate.Value.Date >= batchDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.BatchDate.HasValue && o.BatchDate.Value.Date < batchDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.BatchDate.HasValue && o.BatchDate.Value.Date <= batchDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsNull:
+                            source = source.Where(o => o.BatchDate == null);
+                            break;
+                        case (int)FilterOperatorType.IsNotNull:
+                            source = source.Where(o => o.BatchDate != null);
+                            break;
+                    }
+                    break;
+                case POClosedFields.BatchApprovalDate:
+                    DateTime batchApprovalDate = Convert.ToDateTime(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => (o.BatchApprovalDate.HasValue && Equals(o.BatchApprovalDate.Value.Date, batchApprovalDate.Date)) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => (o.BatchApprovalDate.HasValue && Equals(o.BatchApprovalDate.Value.Date, batchApprovalDate.Date)) == false);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.BatchApprovalDate.HasValue && o.BatchApprovalDate.Value.Date > batchApprovalDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.BatchApprovalDate.HasValue && o.BatchApprovalDate.Value.Date >= batchApprovalDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.BatchApprovalDate.HasValue && o.BatchApprovalDate.Value.Date < batchApprovalDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.BatchApprovalDate.HasValue && o.BatchApprovalDate.Value.Date <= batchApprovalDate.Date);
+                            break;
+                        case (int)FilterOperatorType.IsNull:
+                            source = source.Where(o => o.BatchApprovalDate == null);
+                            break;
+                        case (int)FilterOperatorType.IsNotNull:
+                            source = source.Where(o => o.BatchApprovalDate != null);
+                            break;
+                    }
+                    break;
+            }
+            return source;
+        }
+
+        public static IQueryable<POClosedListViewModel> ApplyPaging(this IQueryable<POClosedListViewModel> data, int currentPage, int pageSize)
+        {
+            if (pageSize > 0 && currentPage > 0)
+            {
+                data = data.Skip((currentPage - 1) * pageSize);
+            }
+            data = data.Take(pageSize);
+            return data;
+        }
+
+        public static IQueryable<POClosedListViewModel> ApplySorting(this IQueryable<POClosedListViewModel> data, IList<SortDescriptorModel> sortDescriptors)
+        {
+            if (sortDescriptors.Any())
+            {
+                foreach (SortDescriptorModel sortDescriptor in sortDescriptors)
+                {
+                    data = AddSortExpression(data, sortDescriptor.Direction, sortDescriptor.Field);
+                }
+            }
+            return data;
+        }
+
+        private static IQueryable<POClosedListViewModel> AddSortExpression(IQueryable<POClosedListViewModel> data, int sortDirection, string memberName)
+        {
+            POClosedFields expressionFields = GetFieldEnum(memberName);
+            if (sortDirection == (int)SortDirectionType.Ascending)
+            {
+                switch (expressionFields)
+                {
+                    case POClosedFields.PurchaseOrderNo:
+                        data = data.OrderBy(order => order.PurchaseOrderNo);
+                        break;
+                    case POClosedFields.Item:
+                        data = data.OrderBy(order => order.Item);
+                        break;
+                    //case POClosedFields.ItemClass:
+                    //    data = data.OrderBy(order => order.ItemClass);
+                    //break;
+                    case POClosedFields.VendorName:
+                        data = data.OrderBy(order => order.VendorName);
+                        break;
+                    case POClosedFields.TotalPrice:
+                        data = data.OrderBy(order => order.TotalPrice);
+                        break;
+                    case POClosedFields.MarkUp:
+                        data = data.OrderBy(order => order.MarkUp);
+                        break;
+                    case POClosedFields.RequestedDate:
+                        data = data.OrderBy(order => order.RequestedDate);
+                        break;
+                    case POClosedFields.InvoiceDate:
+                        data = data.OrderBy(order => order.InvoiceDate);
+                        break;
+                    case POClosedFields.ReceivedDate:
+                        data = data.OrderBy(order => order.ReceivedDate);
+                        break;
+                    case POClosedFields.InvoiceApprovalDate:
+                        data = data.OrderBy(order => order.InvoiceApprovalDate);
+                        break;
+                    case POClosedFields.BatchDate:
+                        data = data.OrderBy(order => order.BatchDate);
+                        break;
+                    case POClosedFields.BatchApprovalDate:
+                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        break;
+                }
+            }
+            else
+            {
+                switch (expressionFields)
+                {
+                    case POClosedFields.PurchaseOrderNo:
+                        data = data.OrderByDescending(order => order.PurchaseOrderNo);
+                        break;
+                    case POClosedFields.Item:
+                        data = data.OrderByDescending(order => order.Item);
+                        break;
+                    //case POClosedFields.ItemClass:
+                    //    data = data.OrderByDescending(order => order.ItemClass);
+                    //break;
+                    case POClosedFields.VendorName:
+                        data = data.OrderByDescending(order => order.VendorName);
+                        break;
+                    case POClosedFields.TotalPrice:
+                        data = data.OrderByDescending(order => order.TotalPrice);
+                        break;
+                    case POClosedFields.MarkUp:
+                        data = data.OrderByDescending(order => order.MarkUp);
+                        break;
+                    case POClosedFields.RequestedDate:
+                        data = data.OrderByDescending(order => order.RequestedDate);
+                        break;
+                    case POClosedFields.InvoiceDate:
+                        data = data.OrderByDescending(order => order.InvoiceDate);
+                        break;
+                    case POClosedFields.ReceivedDate:
+                        data = data.OrderByDescending(order => order.ReceivedDate);
+                        break;
+                    case POClosedFields.InvoiceApprovalDate:
+                        data = data.OrderByDescending(order => order.InvoiceApprovalDate);
+                        break;
+                    case POClosedFields.BatchDate:
+                        data = data.OrderByDescending(order => order.BatchDate);
+                        break;
+                    case POClosedFields.BatchApprovalDate:
+                        data = data.OrderByDescending(order => order.BatchApprovalDate);
+                        break;
+                }
+            }
+            return data;
+        }
+
+        private static POClosedFields GetFieldEnum(string FieldValue)
+        {
+            return (POClosedFields)Enum.Parse(typeof(POClosedFields), FieldValue);
+        }
+    }
+}

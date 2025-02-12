@@ -1,0 +1,38 @@
+﻿@model IEnumerable<Rogue.Common.Models.PurchaseItemDetailReceivedQtyViewModel>
+<h5 style="margin-bottom:10px">@ViewBag.ItemDescription</h5>
+@{
+    int i = 1;
+}
+<table class="table tblPoItemQty table-bordered table-striped">
+    <thead>
+        <tr>
+            <th scope="col">#</th>
+            <th scope="col">Receive Date</th>
+            <th scope="col">Receive By</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                @Html.HiddenFor(p => item.Id, new { @class = "Id" })
+                @Html.HiddenFor(p => item.PurchaseOrderId, new { @class = "PurchaseOrderId" })
+                @*@Html.HiddenFor(p => item.ReceivedDate, new { @class = "ReceivedDate" })*@
+                @Html.HiddenFor(p => item.ItemCodeId, new { @class = "ItemCodeId" })
+                @Html.HiddenFor(p => item.ReceivedBy, new { @class = "ReceivedBy" })
+                <td>@i</td>
+                @*<td>@item.ReceivedDate</td>*@
+                <td>
+                    <div class="input-group datetimepickerReceivedDate" id="datetimepickerReceivedDate">
+                        <input type="text" value="@item.ReceivedDate" class="form-control ReceivedDate" name="ReceivedDate" id="ReceivedDate">
+                        <div class="input-group-prepend">
+                            <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                        </div>
+                    </div>
+                </td>
+                <td>@item.ReceivedByName</td>
+            </tr>
+            i++;
+        }
+    </tbody>
+</table>

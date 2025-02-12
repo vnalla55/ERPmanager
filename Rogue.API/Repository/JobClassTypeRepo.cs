@@ -1,0 +1,572 @@
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Rogue.API.CustomBinding;
+using Rogue.API.Data;
+using Rogue.Common.DBModels;
+using Rogue.Common.Enums;
+using Rogue.Common.Helper;
+using Rogue.Common.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+
+namespace Rogue.API.Repository
+{
+    public interface IJobClassTypeRepo
+    {
+        /// <summary>
+        /// Get all job class type from database
+        /// </summary>
+        /// <param name="searchRequest"><see cref="SearchRequestModel"/>Search request model include like pagination,filte,sort etc.</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetAllJobClassType(SearchRequestModel searchRequest);
+
+        /// <summary>
+        /// Get job class type by perticular job class type id from database.
+        /// </summary>
+        /// <param name="jobClassTypeId">The JobClassType identifier.</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetJobClassType(Guid jobClassTypeId);
+
+        /// <summary>
+        /// Insert or update job class type in database.
+        /// </summary>
+        /// <param name="request"><see cref="JobClassTypeViewModel"/>The JobClassType model.</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel SaveJobClassType(JobClassTypeViewModel request, string changesMadeBy);
+
+        /// <summary>
+        /// Delete job class type by perticular job class type id from database.
+        /// </summary>
+        /// <param name="jobClassTypeId">The JobClassType identifier.</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel DeleteJobClassType(Guid jobClassTypeId);
+        ApiResponseModel AllDelete(List<Guid> ids);
+
+        /// <summary>
+        /// Check job class type duplicate exist or not in database
+        /// </summary>
+        /// <param name="jobClassTypeName">The job class type name identifier.</param>
+        /// <param name="jobClassTypeId">The job class type identifier.</param>
+        /// <returns>if exist then return true else false</returns>
+        bool IsDuplicateJobClassTypeName(string jobClassTypeName, Guid jobClassTypeId);
+
+        /// <summary>
+        /// Get dropdown list data
+        /// </summary>
+        /// <returns>
+        ///The <see cref="JobClassTypeViewModel"/> object.
+        /// </returns>
+        JobClassTypeViewModel Add();
+
+        /// <summary>
+        /// This is use for grid column job class type name dropdown filter
+        /// </summary>
+        /// <returns> 
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel JobClassTypeNameFilter();
+
+        /// <summary>
+        /// This is use for grid column approveby dropdown filter
+        /// </summary>
+        /// <returns> 
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetApproveBy();
+        ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId);
+    }
+
+    public class JobClassTypeRepo : IJobClassTypeRepo
+    {
+        private readonly ILogger<JobClassTypeRepo> _logger;
+        public RogueDbContext db;
+        private readonly ICommonRepo _CommonRepo;
+        private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+
+
+        public JobClassTypeRepo(ILogger<JobClassTypeRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
+        {
+            _logger = logger;
+            db = _db;
+            _CommonRepo = commonRepo;
+            _ApprovalsRequests = approvalsRequests;
+        }
+
+        public ApiResponseModel GetAllJobClassType(SearchRequestModel searchRequest)
+        {
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                JobClassTypeViewModelData jobClassTypeViewModelData = new JobClassTypeViewModelData();
+                IQueryable<JobClassTypeViewModel> jobClassTypeViewModels = (from j in db.JobClassType
+                                                                            where j.Status != (int)StatusEnum.Deleted
+                                                                            select new JobClassTypeViewModel()
+                                                                            {
+                                                                                JobClassTypeId = j.JobClassTypeId,
+                                                                                JobClassTypeName = j.JobClassTypeName.Trim(),
+                                                                                TaxApplicable = j.TaxApplicable,
+                                                                                Note = j.Note,
+                                                                                CreatedBy = j.CreatedBy,
+                                                                                CreatedDate = j.CreatedDate,
+                                                                                UpdatedBy = j.UpdatedBy,
+                                                                                UpdatedDate = j.UpdatedDate,
+                                                                                Status = j.Status,
+                                                                                BranchesName = string.Join(" @,@ ", (from b in db.BranchLocation
+                                                                                                                     join blm in db.JobClassTypeBranchMapping on b.BranchId equals blm.BranchId
+                                                                                                                     where blm.JobClassTypeId == j.JobClassTypeId
+                                                                                                                     select b.BranchLocationName)),
+                                                                                ApprovedStatus = j.ApprovedStatus,
+                                                                                ApprovedBy = j.ApprovedBy,
+                                                                                RejectReason = j.RejectReason ?? ""
+                                                                            });
+
+                if (!string.IsNullOrEmpty(searchRequest.searchText))
+                {
+                    jobClassTypeViewModels = jobClassTypeViewModels.Where(l => l.JobClassTypeName.ToLower().Contains(searchRequest.searchText.ToLower()) ||
+                                            (l.TaxApplicable != null && l.TaxApplicable.ToLower().Contains(searchRequest.searchText.ToLower()))
+                                            // || (l.BranchesName.ToLower().Contains(searchRequest.searchText.ToLower()))
+                                            );
+                }
+                jobClassTypeViewModels = jobClassTypeViewModels.ApplyFiltering(searchRequest.request.Filters);
+                jobClassTypeViewModelData.Total = jobClassTypeViewModels.Count();
+                jobClassTypeViewModels = jobClassTypeViewModels.ApplySorting(searchRequest.request.Sorts);
+                jobClassTypeViewModels = jobClassTypeViewModels.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                jobClassTypeViewModelData.Data = jobClassTypeViewModels.ToList();
+                response.Data = jobClassTypeViewModelData;
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo GetAllJobClassType - {ex}");
+                return null;
+            }
+        }
+
+        public ApiResponseModel GetJobClassType(Guid jobClassTypeId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                JobClassTypeViewModel jobClassTypeViewModel = (from j in db.JobClassType
+                                                               where j.Status != (int)StatusEnum.Deleted
+                                                               && j.JobClassTypeId == jobClassTypeId
+                                                               select new JobClassTypeViewModel()
+                                                               {
+                                                                   JobClassTypeId = j.JobClassTypeId,
+                                                                   JobClassTypeName = j.JobClassTypeName,
+                                                                   TaxApplicable = j.TaxApplicable,
+                                                                   Note = j.Note,
+                                                                   CreatedBy = j.CreatedBy,
+                                                                   CreatedDate = j.CreatedDate,
+                                                                   UpdatedBy = j.UpdatedBy,
+                                                                   UpdatedDate = j.UpdatedDate,
+                                                                   Status = j.Status,
+                                                                   ApprovedStatus = j.ApprovedStatus,
+                                                                   ApprovedBy = j.ApprovedBy,
+                                                                   RejectReason = j.RejectReason ?? ""
+                                                               }).FirstOrDefault();
+                if (jobClassTypeViewModel != null)
+                {
+                    jobClassTypeViewModel.BranchsIds = (from am in db.JobClassTypeBranchMapping
+                                                        where am.JobClassTypeId == jobClassTypeViewModel.JobClassTypeId
+                                                        select am.BranchId).ToList();
+
+                    jobClassTypeViewModel.ListOfBranchs = (from r in db.BranchLocation
+                                                           where r.Status == (int)StatusEnum.Active
+                                                           orderby r.BranchLocationName ascending
+                                                           select new SelectListItem()
+                                                           {
+                                                               Text = r.BranchLocationName,
+                                                               Value = r.BranchId.ToString(),
+                                                           }).ToList();
+                    foreach (long selectedValue in jobClassTypeViewModel.BranchsIds)
+                    {
+                        foreach (SelectListItem item in jobClassTypeViewModel.ListOfBranchs)
+                        {
+                            if (selectedValue.ToString() == item.Value.ToLower())
+                                item.Selected = true;
+                        }
+                    }
+                    response.Data = jobClassTypeViewModel;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo GetJobClassType - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
+        }
+
+        public JobClassTypeViewModel Add()
+        {
+            try
+            {
+                JobClassTypeViewModel jobClassTypeViewModel = new JobClassTypeViewModel
+                {
+                    ListOfBranchs = (from r in db.BranchLocation
+                                     where r.Status == (int)StatusEnum.Active
+                                     orderby r.BranchLocationName ascending
+                                     select new SelectListItem()
+                                     {
+                                         Text = r.BranchLocationName,
+                                         Value = r.BranchId.ToString(),
+                                     }).ToList()
+                };
+                return jobClassTypeViewModel;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo Add - {ex}");
+                return null;
+            }
+        }
+
+        public ApiResponseModel SaveJobClassType(JobClassTypeViewModel request, string changesMadeBy)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                JobClassType jobClassType;
+                if (request.JobClassTypeId != Guid.Empty)//Update
+                {
+                    jobClassType = db.JobClassType.FirstOrDefault(p => p.JobClassTypeId == request.JobClassTypeId);
+                    jobClassType.UpdatedBy = request.UpdatedBy;
+                    jobClassType.UpdatedDate = request.UpdatedDate;
+                    db.Entry(jobClassType).State = EntityState.Modified;
+
+                    #region Delete & Insert  JobClassTypeBranchMapping
+
+                    List<JobClassTypeBranchMapping> oldJobClassTypeBranchMappingList = db.JobClassTypeBranchMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
+                    if (oldJobClassTypeBranchMappingList != null && oldJobClassTypeBranchMappingList.Count > 0)
+                    {
+                        db.JobClassTypeBranchMapping.RemoveRange(oldJobClassTypeBranchMappingList);
+                    }
+                    if (request.BranchsIds != null)
+                    {
+                        List<JobClassTypeBranchMapping> jobClassTypeBranchMappings = request.BranchsIds.Select(p => new JobClassTypeBranchMapping
+                        {
+                            JobClassTypeId = jobClassType.JobClassTypeId,
+                            BranchId = p,
+                        }).ToList();
+                        if (jobClassTypeBranchMappings != null && jobClassTypeBranchMappings.Count > 0)
+                        {
+                            db.JobClassTypeBranchMapping.AddRange(jobClassTypeBranchMappings);
+                        }
+                    }
+                    #endregion
+                }
+                else //Insert
+                {
+                    jobClassType = new JobClassType
+                    {
+                        JobClassTypeId = Guid.NewGuid(),
+                        CreatedBy = request.CreatedBy,
+                        CreatedDate = request.CreatedDate,
+                        Status = (int)StatusEnum.Active
+                    };
+                    db.JobClassType.Add(jobClassType);
+                }
+                jobClassType.JobClassTypeName = request.JobClassTypeName;
+                jobClassType.TaxApplicable = request.TaxApplicable;
+                jobClassType.Note = request.Note;
+                jobClassType.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+                db.SaveChanges();
+
+
+                if (request.JobClassTypeId == Guid.Empty)
+                {
+                    #region Insert In  BranchLocationCustomerMapping
+                    if (request.BranchsIds != null)
+                    {
+                        List<JobClassTypeBranchMapping> jobClassTypeBranchMappings = request.BranchsIds.Select(p => new JobClassTypeBranchMapping
+                        {
+                            JobClassTypeId = jobClassType.JobClassTypeId,
+                            BranchId = p,
+                        }).ToList();
+                        if (jobClassTypeBranchMappings != null && jobClassTypeBranchMappings.Count > 0)
+                        {
+                            db.JobClassTypeBranchMapping.AddRange(jobClassTypeBranchMappings);
+                        }
+                        db.SaveChanges();
+                    }
+                    #endregion
+
+                }
+                response.Message = $"Job Class Type {CommonString.SaveMsg}";
+                response.Data = jobClassType.JobClassTypeId;
+
+                _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.TicketClassApproval, jobClassType.JobClassTypeId.ToString(), request.JobClassTypeId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.JobClassTypeId == Guid.Empty ? false : true);
+
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo SaveJobClassType - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
+        }
+
+        public ApiResponseModel DeleteJobClassType(Guid jobClassTypeId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                int usedCount = 0;
+                string message = "";
+                usedCount = db.JobTicket.Count(p => p.JobClassTypeId == jobClassTypeId);
+                if (usedCount > 0)
+                    message = "Job Ticket";
+                if (usedCount > 0)
+                {
+                    response.Code = (int)HttpStatusCode.Forbidden;
+                    response.Message = $"Can not delete Job Class Type because it is already used in {message}.";
+                    return response;
+                }
+
+                #region Delete   BranchLocationCustomerMapping
+
+                List<JobClassTypeBranchMapping> oldJobClassTypeBranchMappingList = db.JobClassTypeBranchMapping.Where(p => p.JobClassTypeId == jobClassTypeId).ToList();
+                if (oldJobClassTypeBranchMappingList != null && oldJobClassTypeBranchMappingList.Count > 0)
+                {
+                    db.JobClassTypeBranchMapping.RemoveRange(oldJobClassTypeBranchMappingList);
+                }
+                #endregion
+
+                JobClassType jobClassType = db.JobClassType.FirstOrDefault(p => p.JobClassTypeId == jobClassTypeId);
+                if (jobClassType != null)
+                {
+                    jobClassType.Status = (int)StatusEnum.Deleted;
+                    db.Entry(jobClassType).State = EntityState.Modified;
+                    db.SaveChanges();
+                    response.Message = $"Job Class Type {CommonString.DeleteMsg}";
+                    response.Data = jobClassType.JobClassTypeId;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo DeleteJobClassType - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
+        }
+
+        public ApiResponseModel AllDelete(List<Guid> ids)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                foreach (var jobClassTypeId in ids)
+                {
+                    int usedCount = 0;
+                    string message = "";
+                    usedCount = db.JobTicket.Count(p => p.JobClassTypeId == jobClassTypeId);
+                    if (usedCount > 0)
+                        message = "Job Ticket";
+                    if (usedCount > 0)
+                    {
+                        response.Code = (int)HttpStatusCode.Forbidden;
+                        response.Message = $"Can not delete Job Class Type because it is already used in {message}.";
+                        return response;
+                    }
+
+                    #region Delete   BranchLocationCustomerMapping
+
+                    List<JobClassTypeBranchMapping> oldJobClassTypeBranchMappingList = db.JobClassTypeBranchMapping.Where(p => p.JobClassTypeId == jobClassTypeId).ToList();
+                    if (oldJobClassTypeBranchMappingList != null && oldJobClassTypeBranchMappingList.Count > 0)
+                    {
+                        db.JobClassTypeBranchMapping.RemoveRange(oldJobClassTypeBranchMappingList);
+                    }
+                    #endregion
+
+                    JobClassType jobClassType = db.JobClassType.FirstOrDefault(p => p.JobClassTypeId == jobClassTypeId);
+                    if (jobClassType != null)
+                    {
+                        jobClassType.Status = (int)StatusEnum.Deleted;
+                        db.Entry(jobClassType).State = EntityState.Modified;
+                        db.SaveChanges();
+                        response.Data = jobClassType.JobClassTypeId;
+                    }
+                    else
+                    {
+                        response.Code = (int)HttpStatusCode.NotFound;
+                        response.Message = CommonString.NoRecordFound;
+                    }
+                }
+                if (string.IsNullOrEmpty(response.Message))
+                {
+                    response.Message = $"Job Class Type {CommonString.DeleteMsg}";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo AllDelete - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
+        }
+
+        public bool IsDuplicateJobClassTypeName(string jobClassTypeName, Guid jobClassTypeId)
+        {
+            try
+            {
+                bool Isdup = false;
+                if (jobClassTypeId != Guid.Empty)
+                    Isdup = db.JobClassType.Any(p => p.JobClassTypeName == jobClassTypeName && p.JobClassTypeId != jobClassTypeId && p.Status != (int)StatusEnum.Deleted);
+                else
+                    Isdup = db.JobClassType.Any(p => p.JobClassTypeName == jobClassTypeName && p.Status != (int)StatusEnum.Deleted);
+                return Isdup;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo IsDuplicateJobClassTypeName - {ex}");
+                return false;
+            }
+        }
+
+
+        public ApiResponseModel JobClassTypeNameFilter()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var ListOfFilter = (from j in db.JobClassType
+                                    where j.Status != (int)StatusEnum.Deleted
+                                    orderby j.JobClassTypeName
+                                    select new SelectListItem()
+                                    {
+                                        Text = j.JobClassTypeName.Trim(),
+                                    }).Distinct().ToList();
+                ListOfFilter = ListOfFilter.Where(p => p.Text != null).Distinct().ToList();
+                if (ListOfFilter == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = new List<SelectListItem>();
+                }
+                else
+                {
+                    response.Data = ListOfFilter;
+                    response.Message = " JobClassTypeNameFilter Success.";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo JobClassTypeNameFilter - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"JobClassTypeNameFilter failed.";
+                response.Data = new List<SelectListItem>();
+                return response;
+            }
+        }
+
+        public ApiResponseModel GetApproveBy()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var ListOfSupervisor = (from a in db.JobClassType
+                                        where a.Status != (int)StatusEnum.Deleted && a.ApprovedBy != null
+                                        group a by a.ApprovedBy into g
+                                        select new SelectListItem()
+                                        {
+                                            Text = g.Key,
+                                            Value = g.Key.ToString(),
+                                        }).Distinct().ToList();
+
+                if (ListOfSupervisor == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = new List<SelectListItem>();
+                }
+                else
+                {
+                    response.Data = ListOfSupervisor;
+                    response.Message = "ApproveByList Success.";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCategoryRepo GetApproveBy - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"ApproveBy failed.";
+                response.Data = new List<SelectListItem>();
+                return response;
+            }
+        }
+
+        public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                List<JTApprovedModel> jtmvLst = new List<JTApprovedModel>();
+
+                foreach (var itemId in request.IdSList)
+                {
+
+                    JobClassType po = db.JobClassType.FirstOrDefault(p => p.JobClassTypeId == itemId);
+
+                    ApproveRejectViewModel arvm = new ApproveRejectViewModel();
+                    arvm.Id = itemId;
+                    arvm.ApprovedStatus = request.ApprovedStatus;
+                    arvm.RejectReason = request.RejectReason;
+                    arvm.NewId = request.NewId;
+
+                    response = _ApprovalsRequests.ChangeApprovedStatus(arvm, adminUserId, CommonString.TicketClassApproval, true);
+
+                    JTApprovedModel jtmv = new JTApprovedModel();
+                    jtmv.Id = itemId;
+                    jtmv.Name = po.JobClassTypeName;
+                    jtmv.Status = response.Code == 404 ? 3 : response.Code == 500 ? 5 : 1;
+                    jtmv.Code = response.Code;
+                    jtmv.Message = response.Message;
+
+                    response.Data = jtmv;
+                    jtmvLst.Add(response.Data);
+                }
+                response.Data = jtmvLst;
+                response.Code = (int)HttpStatusCode.OK;
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo ChangeApprovedStatus - {ex}");
+
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                return response;
+            }
+        }
+
+    }
+}

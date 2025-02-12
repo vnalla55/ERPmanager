@@ -1,0 +1,22 @@
+﻿@model IEnumerable<Rogue.Common.Models.VendorItemDetailListViewModel>
+
+<h2>Item Name: @ViewBag.ItemName</h2>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th scope="col">Unit Of Measure Name</th>
+            <th scope="col">Price</th>
+            <th scope="col">Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.UnitOfMeasureName</td>
+                <td>@item.Price</td>
+                <td>@item.ApprovedStatusText</td>
+            </tr>
+        }
+    </tbody>
+</table>

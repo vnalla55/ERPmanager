@@ -1,0 +1,32 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.HaulRateViewModel
+<tr>
+    @using (Html.BeginCollectionItem("HaulRateViewModels"))
+    {
+
+        <td>@Model.ItemDescription</td>
+        <td>
+            @Html.TextBoxFor(p => p.HourlyRate, "", new { @class = "form-control txtHHourlyRate" })
+            @Html.ValidationMessageFor(a => a.HourlyRate, "", new { @style = "color:red" })
+            @*<input class="form-control form-control-sm grid-input-min-w d-inline-block" type="text" placeholder="$">*@
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.DailyRate, "", new { @class = "form-control txtHDailyRate" })
+            @Html.ValidationMessageFor(a => a.DailyRate, "", new { @style = "color:red" })
+            @*<input class="form-control form-control-sm grid-input-min-w d-inline-block" type="text" placeholder="$">*@
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.WeeklyRate, "", new { @class = "form-control txtHWeeklyRate" })
+            @Html.ValidationMessageFor(a => a.WeeklyRate, "", new { @style = "color:red" })
+            @*<input class="form-control form-control-sm grid-input-min-w d-inline-block" type="text" placeholder="$">*@
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.MonthlyRate, "", new { @class = "form-control txtHMonthlyRate" })
+            @Html.ValidationMessageFor(a => a.MonthlyRate, "", new { @style = "color:red" })
+            @*<input class="form-control form-control-sm grid-input-min-w d-inline-block" type="text" placeholder="$">*@
+        </td>
+        @Html.HiddenFor(p => p.HaulId)
+        @Html.HiddenFor(p => p.CustomerPriceSheetId)
+        @Html.HiddenFor(p => p.HaulRateId)
+    }
+</tr>

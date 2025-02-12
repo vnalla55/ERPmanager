@@ -1,0 +1,222 @@
+﻿@using Kendo.Mvc.UI;
+@using Rogue.Common.Models;
+@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.AddMoreItemViewModal
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("MoreItems"))
+    {
+        <td>
+            <div class="form-group">
+                @Html.TextBoxFor(p => p.MItemCodeName, "", new { @class = "form-control MItemCodeName", @maxlength = "50", @readonly = "readonly", @style = "width:auto !important;" })
+            </div>
+        </td>
+        <td>
+            <div class="form-group item">
+                <div id="parentCategoryContainer">
+                    <div class="form-group">
+                        @functions {
+                        async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null)
+                        {
+                            foreach (var item in categories)
+                            {
+                                // Indentation for each level using non-breaking spaces
+                                string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                string currentParentLabel = parentName == null ? /* item.CategoryName */ string.Empty : $"Sub of {parentName}";
+                                //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                // Render the option element with data attributes for self and parent labels
+                                <text>
+                                    @if (Convert.ToString(Model.MItemCategoryId).ToLower() == Convert.ToString(item.Id))
+                                    {
+                                        <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                            @Html.Raw(indent)@item.CategoryName
+                                        </option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                            @Html.Raw(indent)@item.CategoryName
+                                        </option>
+                                    }
+                                </text>
+
+                                // Recursively render child items
+                                var childItems = Model.MListOfCategories.Where(x => x.ParentId == item.Id);
+                                if (childItems.Any())
+                                {
+                                    await RenderOptions(childItems, selectedId, level + 1, item.CategoryName);
+                                }
+                            }
+                            await Task.CompletedTask;
+                        }
+                    }
+
+                    <select id="MItemCategoryId" class="form-control mitemcatid" name="MItemCategoryId" onchange="ddlitemcat(this)" style="width:100%">
+                        <option value="">-- Select --</option>
+                        @{
+                                var rootItemscat = Model.MListOfCategories.Where(x => x.ParentId == null);
+                                await RenderOptions(rootItemscat, Model.MItemCategoryId);
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.MItemClassId, new SelectList(Model.MListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control MItemClassId", @style = "width:auto !important;" })
+                @Html.ValidationMessageFor(a => a.MItemClassId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td>
+            <div class="form-group">
+                @functions {
+                async Task RenderOptions(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
+                {
+                    foreach (var item in glCodes)
+                    {
+                        // Indentation for each level using non-breaking spaces
+                        string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                        string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                        //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                        // Render the option element with data attributes for self and parent labels
+                        <text>
+                            @if (Convert.ToString(Model.MGLCodeIdIncome).ToLower() == Convert.ToString(item.Id).ToLower())
+                            {
+                                <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                    @Html.Raw(indent)@item.GLCode
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                    @Html.Raw(indent)@item.GLCode
+                                </option>
+                            }
+                        </text>
+
+                        // Recursively render child items
+                        var childItems = Model.MListOfGLCodeIncome.Where(x => x.ParentId == item.Id);
+                        if (childItems.Any())
+                        {
+                            await RenderOptions(childItems, selectedId, level + 1, item.GLCode);
+                        }
+                    }
+                    await Task.CompletedTask;
+                }
+            }
+
+            <select id="MGLCodeIdIncome" class="form-control mglincome" name="MGLCodeIdIncome" onchange="ddlglinc(this)" style="width:100%">
+                <option value="">-- Select --</option>
+                @{
+                        var rootItems = Model.MListOfGLCodeIncome.Where(x => x.ParentId == null);
+                        await RenderOptions(rootItems, Model.MGLCodeIdIncome);
+                    }
+                </select>
+            </div>
+        </td>
+        <td>
+            <div class="form-group">
+                @functions {
+                async Task RenderOptionsExpense(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
+                {
+                    foreach (var item in glCodes)
+                    {
+                        // Indentation for each level using non-breaking spaces
+                        string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                        string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                        //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                        // Render the option element with data attributes for self and parent labels
+                        <text>
+                            @if (Convert.ToString(Model.MGLCodeIdExpense).ToLower() == Convert.ToString(item.Id).ToLower())
+                            {
+                                <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                    @Html.Raw(indent)@item.GLCode
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                    @Html.Raw(indent)@item.GLCode
+                                </option>
+                            }
+                        </text>
+
+                        // Recursively render child items
+                        var childItems = Model.MListOfGLCodeExpense.Where(x => x.ParentId == item.Id);
+                        if (childItems.Any())
+                        {
+                            await RenderOptionsExpense(childItems, selectedId, level + 1, item.GLCode);
+                        }
+                    }
+                    await Task.CompletedTask;
+                }
+            }
+
+            <select id="MGLCodeIdExpense" class="form-control mglexpense" name="MGLCodeIdExpense" onchange="ddlglexp(this)" style="width:100%">
+                <option value="">-- Select --</option>
+                @{
+                        var rootItemsExpense = Model.MListOfGLCodeExpense.Where(x => x.ParentId == null);
+                        await RenderOptionsExpense(rootItemsExpense, Model.MGLCodeIdExpense);
+                    }
+                </select>
+            </div>
+        </td>
+        <td>
+            <div class="form-group">
+                <input type="hidden" id="mhdnItemDescription" value="@Model.MItemDescription">
+                @Html.TextBoxFor(p => p.MItemDescription, "", new { @class = "form-control MItemDescription", @maxlength = "250" })
+                @Html.DropDownListFor(m => m.MItemDescriptionTitle, new SelectList(Model.MListOfEmployeeTitle, "Value", "Text"), "-- Select --", new { @class = "form-control MItemDescriptionTitle", style = "display: none;width:auto !important;" })
+
+            </div>
+        </td>
+        <td>
+                @Html.DropDownListFor(m => m.MSerialNumber, new SelectList(Model.MListOfSerialNumber, "Value", "Text"), new { @class = "form-control", @style = "width:auto !important;" })
+                @Html.ValidationMessageFor(a => a.MSerialNumber, "", new { @style = "color:red" })
+        </td>
+        <td>
+            @Html.DropDownListFor(m => m.MStockedItems, new SelectList(Model.MListOfStockedItems, "Value", "Text"), new { @class = "form-control", @style = "width:auto !important;" })
+                @Html.ValidationMessageFor(a => a.MStockedItems, "", new { @style = "color:red" })
+        </td>
+        <td>
+            <div class="clearfix">
+                <label>
+                    @Html.RadioButtonFor(model => model.MIsCustomerRate, true) Yes
+                </label>
+                <label>
+                    @Html.RadioButtonFor(model => model.MIsCustomerRate, false) No
+                </label>
+            </div>
+        </td>
+        <td>
+            <div class="clearfix">
+                <label>
+                    @Html.RadioButtonFor(model => model.MIsTaxable, true) Yes
+                </label>
+                <label>
+                    @Html.RadioButtonFor(model => model.MIsTaxable, false) No
+                </label>
+            </div>
+        </td>
+        <td>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.Status, new SelectList(Model.MListOfStatus, "Value", "Text"), "-- Select --", new { @class = "form-control mstatus", @style = "width:auto !important;" })
+                @Html.ValidationMessageFor(a => a.Status, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td class="text-center">
+            <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.MId, new { @class = "mid" })
+        @Html.HiddenFor(p => p.MItemCodeName, new { @class = "MItemCodeName" })
+        @Html.HiddenFor(p => p.MGLCodeIdIncome, new { @class = "MGLCodeIdIncome" })
+        @Html.HiddenFor(p => p.MGLCodeIdExpense, new { @class = "MGLCodeIdExpense" })
+        @Html.HiddenFor(p => p.MItemCategoryId, new { @class = "MItemCategoryId" })
+        @Html.HiddenFor(p => p.MItemClassId, new { @class = "MItemClassId" })
+        @Html.HiddenFor(p => p.MItemDescription, new { @class = "MItemDescription" })
+        @Html.HiddenFor(p => p.MItemDescriptionTitle, new { @class = "MItemDescriptionTitle" })
+
+    }
+</tr>

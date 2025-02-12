@@ -1,0 +1,167 @@
+﻿
+@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Mileage Request List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "mileagerequest" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDetailViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "mileagerequest" && m.MenuItemActionName == "DetailView" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "mileagerequest" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    bool isApproveOrRejectPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "mileagerequest" && m.MenuItemActionName == "Approve/Reject" && m.IsAccess).Any());
+
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDetailViewPermInt = isDetailViewPerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    int isApproveOrRejectInt = isApproveOrRejectPerm == true ? 1 : 0;
+
+}
+<head>
+    <style>
+        #MileageRequestGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            Mileage Request List
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Employee Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Mileage</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Billable</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Rate Per Mile ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Billable Rate ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Field Ticket Number</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumnMileage()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "mileagerequest" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("AddMileageRequest", "MileageRequest",new {isListlocation="No"})" title="Add New"><i class="fas fa-plus"></i></a>
+            }
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","HR")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchMileageRequest()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearchMileageRequest()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                @(Html.Kendo().Grid<Rogue.Common.Models.MileageRequestListViewModel>
+                                    ().Name("MileageRequestGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.Id).Hidden();
+                                        columns.Bound(c => c.Date).Width("10%").Title("Date").ClientTemplate("#= Date ? kendo.toString(kendo.parseDate(Date), 'MM-dd-yyyy') : '' #"); ;
+                                        columns.Bound(c => c.Employeename).Width("10%").Title("Employee Name").Filterable(f => f.UI("GetEmployeeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        columns.Bound(c => c.Mileage).Width("15%").Title("Mileage").Filterable(f => f.UI("GetMileageFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        columns.Bound(c => c.Billable).Width("10%").Title("Billable").Filterable(f => f.UI("BillableStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(true).Filterable(true);
+                                        columns.Bound(c => c.RatePerMile).Width("10%").Title("Rate Per Mile ($)").Format("{0:0.00}").HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }));
+                                        columns.Bound(c => c.BillableRate).Width("10%").Title("Billable Rate ($)").Format("{0:0.00}").HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }));
+                                        columns.Bound(c => c.FieldTicketNumber).Width("15%").Title("Field Ticket Number");
+                                        columns.Bound(c => c.ApprovedStatus).Width("10%").Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)' title='Approved By: #= ApprovedBy #'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("MileageRequestApprovedStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false).Filterable(true);
+                        columns.Bound(u => u.Id).Width("10%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "MileageRequest", new { Id = "#= Id #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "MileageRequest", new { id = "#= Id #" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isApproveOrRejectInt + "==1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='MileageRequestRejectApprove(\"${ Id }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='MileageRequestReject(\"${ Id }\")' class='ml-1' title='Reject'><i class='far fa-times-circle'></i></a> #}#" + "#} " + "#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger' onclick='deleteMileageRequest(\"${ Id }\");' title='Delete' style='cursor:pointer;'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+                                    })
+                                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                                    .Sortable()
+                                    .Scrollable()
+                                    .Pageable(pageable =>
+                                    {
+                                        pageable.Refresh(true);
+                                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                    })
+                                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                    .Contains("Contains")
+                                    .DoesNotContain("Does Not Contain")
+                                    .StartsWith("Starts With")
+                                    .EndsWith("Ends With")
+                                    .IsEqualTo("Is Equal To")
+                                    .IsNotEqualTo("Is Not Equal To")
+                                    )))
+                                    .DataSource(dataSource => dataSource.Ajax()
+                                    .Model(model => model.Id(p => p.Id))
+                                    .Read(read => read.Action("GetAllMileageRequest", "MileageRequest").Data("ReadParamTransport"))
+                                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                    .ServerOperation(true)
+                                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>")))
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    @*<script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+        <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />*@
+    <script src="@Url.Content("~/js/Custome/MileageRequest.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+    $(document).ready(function () {
+    if ('@ViewBag.Message' != 'null' && '@ViewBag.Message' != '') {
+        toastr.success('@ViewBag.Message', "Success");
+        }
+    });
+    </script>
+}
+
+

@@ -1,0 +1,551 @@
+﻿@using Kendo.Mvc.UI;
+@model Rogue.Common.Models.StateAgencyTaxReportsViewModel
+
+@{
+    ViewData["Title"] = "Solo Manager | State Agency Tax Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isRecordPaymentPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "stateagencytaxreports" && m.MenuItemActionName == "Add RecordPayment" && m.IsAccess).Any());
+    int isRecordPaymentPermInt = isRecordPaymentPerm == true ? 1 : 0;
+}
+<head>
+    <style>
+        #StateAgencyTaxGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+
+                            State Agency Tax Reports</h1>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">State Agency</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Period</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Tax Amount ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Total Paid ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","Configuration")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-3 col-md-2">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchStateAgencyTax()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 col-md-2">
+                            <div class="form-group mb-sm-0">
+                                <label for="fStatus" class="">Status</label>
+                                @Html.DropDownListFor(p => p.FilterTaxStatusId, new SelectList(Model.FilterTaxStatus, "Value", "Name", Model.FilterTaxStatusId), "- All -", new { @class = "form-control" })
+                            </div>
+                        </div>
+                        <div class="col-sm-3 col-md-2">
+                        </div>
+                        <div class="col-sm-3 col-md-2">
+                            <div class="form-group mb-sm-0">
+                                <label for="DueStartDate">Due Start Date</label>
+                                <div class="input-group" id="datetimepicker">
+                                    <input type="text" class="form-control" name="DateOfBirth" id="DueStartDate">
+                                    <div class="input-group-prepend">
+                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 col-md-2">
+                            <div class="form-group mb-sm-0">
+                                <label for="DueStartDate">Due End Date</label>
+                                <div class="input-group" id="datetimepickerde">
+                                    <input type="text" class="form-control" name="DateOfBirth" id="DueEndDate">
+                                    <div class="input-group-prepend">
+                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 col-md-2">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                                @(Html.Kendo().Grid<Rogue.Common.Models.StateAgencyTaxReportsViewModel>
+    ()
+    .Name("StateAgencyTaxGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.StateAgencyId).Hidden();
+        columns.Bound(c => c.StateAgency).Width("15%").Title("State Agency").Filterable(f => f.UI("StateAgencyNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.Period).Width("20%").Title("Period");
+        columns.Bound(c => c.DueDate).Width("15%").Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.TaxAmount).Width("15%").Title("Tax Amount ($)").Format("$ {0:0.00}").HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }));
+        columns.Bound(c => c.TotalPaid).Width("15%").Title("Total Paid ($)").Format("$ {0:0.00}").HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }));
+        columns.Bound(c => c.TaxStatus).Width("10%").Title("Status").Filterable(f => f.UI("TaxStatusFilter"));
+        columns.Bound(u => u.StateAgencyId).Width("10%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + isRecordPaymentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' id='${StateAgencyId}' onClick='AddRecordPayment(event)' title='Add Record Payment'><i class='fa fa-money'></i></a>#}# ##").Filterable(false).Sortable(false);
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Scrollable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Model(model => model.Id(p => p.StateAgencyId))
+    .Read(read => read.Action("GetAllStateAgencyTaxReports", "StateAgencyTaxReports").Data("ReadParamTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade ml-xl-n3" id="AddRecordPayment" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color:#9cd6e4;">
+                <h5 class="modal-title" id="exampleModalLongTitle">Record Payment</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            @using (Html.BeginForm("SaveRecordPayment", "StateAgencyTaxReports", FormMethod.Post, new { @id = "formAddRecordPayment", enctype = "multipart/form-data" }))
+            {
+                <div class="container">
+                    <div class="modal-body">
+                        <div class="col-md-12">
+                            <div class="form-group position-relative">
+                                <label for="exampleInputEmail1">Status : </label>
+                                <label id="lblstatus"></label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group position-relative">
+                                <label for="exampleInputEmail1">Total Tax Amount: </label>
+                                <label id="totaltaxamount"></label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group position-relative">
+                                <label for="exampleInputEmail1">Total Paid:</label>
+                                <input type="number" id="totalpaid" name="totalpaid" class="form-control" placeholder="$" />
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-group position-relative">
+                                <input type="hidden" id="StateAgencyId" name="StateAgencyId" />
+                                <input type="hidden" id="Period" name="Period" />
+                                <label for="exampleInputEmail1">Note</label>
+                                <textarea class="form-control" maxlength="500" rows="4" id="note" name="note"></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="ml-2 btn btn-danger">Save</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+}
+<script type="text/javascript">
+    $(function () {
+        $('#datetimepicker, #datetimepickerde').datetimepicker({
+            format: 'MM/DD/YYYY'
+        });
+    });
+
+    $(document).ready(function () {
+        $(".filter").click(function () {
+            $(this).toggleClass("active");
+        });
+
+        $("#FilterTaxStatusId").change(function () {
+            SearchStatusTax();
+        });
+
+        $(document).on("submit", "#formAddRecordPayment", function (e) {
+            AddRecordPayValidation();
+            e.preventDefault();
+            var form = $(this);
+            form.ajaxSubmit({
+                beforeSubmit: function () {
+                    if (!form.valid()) {
+                        return false;
+                    }
+                    else {
+                        return true;
+                    }
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        toastr.success(res.Message, "Success");
+                        window.location.reload();
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                Errors: function () {
+                    toastr.error("Server get error response.", "Error");
+                }
+            });
+            return false;
+        });
+
+        $(".dropdown-toggle").on("click", function () {
+            $(".inner").sortable();
+        });
+
+        $(document).on("change", "#columname", function (e) {
+            var grid = $("#StateAgencyTaxGrid").data("kendoGrid");
+            var ColumnName = $("#columname").val();
+            if (findValueInArray("State Agency", ColumnName)) {
+                grid.showColumn("StateAgency");
+            }
+            else {
+                grid.hideColumn("StateAgency");
+            }
+            if (findValueInArray("Period", ColumnName)) {
+                grid.showColumn("Period");
+            }
+            else {
+                grid.hideColumn("Period");
+            }
+            if (findValueInArray("Due Date", ColumnName)) {
+                grid.showColumn("DueDate");
+            }
+            else {
+                grid.hideColumn("DueDate");
+            }
+            if (findValueInArray("Tax Amount ($)", ColumnName)) {
+                grid.showColumn("TaxAmount");
+            }
+            else {
+                grid.hideColumn("TaxAmount");
+            }
+            if (findValueInArray("Total Paid ($)", ColumnName)) {
+                grid.showColumn("TotalPaid");
+            }
+            else {
+                grid.hideColumn("TotalPaid");
+            }
+            if (findValueInArray("Status", ColumnName)) {
+                grid.showColumn("TaxStatus");
+            }
+            else {
+                grid.hideColumn("TaxStatus");
+            }
+
+        });
+        gridLoadHideColumn();
+    });
+
+
+    function gridLoadHideColumn() {
+        var _url = '/StateAgencyTaxReports/GetGridColumnDynamic';
+        $.ajax({
+            url: _url,
+            type: "Get",
+            dataType: "json",
+            traditional: true,
+            contentType: "application/json; charset=utf-8",
+            success: function (response, Status, xhr) {
+                if (response.Code == 200 && response.Data != null) {
+                    response.Data.forEach(function (item) {
+                        var grid = $("#StateAgencyTaxGrid").data("kendoGrid");
+                        if (grid != undefined) {
+                            var ColumnName = item.ColumnName;
+                            if (item.IsVisible) {
+                                grid.showColumn(ColumnName);
+                            } else {
+                                grid.hideColumn(ColumnName);
+                            }
+                        }
+                    });
+
+                    var newOrder = response.Data;
+                    var grid = $("#StateAgencyTaxGrid").data("kendoGrid");
+
+                    for (var i = 0; i < newOrder.length; i++) {
+                        var field = newOrder[i];
+                        if (grid != undefined) {
+                            $(grid.columns).each(function () {
+                                if (this.field === field.ColumnName) {
+                                    grid.reorderColumn(i, this);
+                                }
+                            });
+                        }
+                    }
+
+                }
+            },
+            error: function () {
+            }
+        });
+    }
+
+
+    function gridSaveColumn() {
+
+        var grid = $("#StateAgencyTaxGrid").data("kendoGrid");
+        var columns = grid.columns;
+
+        var arr = new Array();
+        var i = 0;
+        $(".inner li").each(function () {
+            var data = {};
+            i++;
+            let obj = columns.find(x => x.title === $(this).find('span').text());
+
+            if ($(this).hasClass('selected')) {
+                data.ColumnName = obj.field;
+                data.DisplayName = $(this).find('span').text();
+                data.IsVisible = true;
+                data.SortOrder = i;
+                arr.push(data);
+            } else {
+                data.ColumnName = obj.field;
+                data.DisplayName = $(this).find('span').text();
+                data.IsVisible = false;
+                data.SortOrder = i;
+                arr.push(data);
+            }
+        });
+
+        if (arr.length > 0) {
+            var _url = '/StateAgencyTaxReports/SaveGridColumnDynamic';
+            $.ajax({
+                url: _url,
+                type: "POST",
+                data: { columnList: arr },
+                success: function (response, Status, xhr) {
+                    if (response.Code == 200) {
+                        toastr.success("Grid Column save sucessfully.", "Success");
+                        location.reload();
+                    } else {
+                        toastr.error("some error accured.", "Error");
+                    }
+                },
+                error: function () {
+                }
+            });
+        } else {
+            //toastr.info("Please select Setup Columns.", "Info");
+            toastr.success("Grid Column save sucessfully.", "Success");
+            location.reload();
+        }
+    }
+    $("#columname").selectpicker({
+        liveSearch: true
+    });
+
+    //function findValueInArray(value, arr) {
+    //    for (var i = 0; i < arr.length; i++) {
+    //        var name = arr[i];
+    //        if (name == value) {
+    //            return true;
+    //        }
+    //    }
+    //    return false;
+    //}
+
+    function AddRecordPayValidation() {
+        $("#formAddRecordPayment").validate({
+            rules: {
+                totalpaid: { required: true },
+                //note: { required: true }
+            },
+            highlight: function (element) {
+                $(element).closest('.form-group').addClass('has-error');
+            },
+            unhighlight: function (element) {
+                $(element).closest('.form-group').removeClass('has-error');
+            },
+            errorPlacement: function (error, element) {
+                if (element.parent('.input-group').length) {
+                    error.insertAfter(element.parent());
+                } else {
+                    error.insertAfter(element);
+                }
+            }
+        });
+    }
+
+    function SearchStatusTax() {
+        $("#StateAgencyTaxGrid").data("kendoGrid").dataSource.page(1);
+    }
+
+    function AddRecordPayment(e) {
+        var grid = $("#StateAgencyTaxGrid").data("kendoGrid");
+        var model = grid.dataItem($(e.target).closest("tr"));
+        $('#lblstatus').text(model.TaxStatus);
+        $('#totaltaxamount').text('$ ' + model.TaxAmount);
+        $('#StateAgencyId').val(model.StateAgencyId);
+        $('#Period').val(model.Period);
+        $("#AddRecordPayment").modal('show');
+    }
+
+    function ReadParamTransport() {
+        var SearchText = document.getElementById('SearchText').value;
+        var taxStatus = document.getElementById('FilterTaxStatusId').value;
+        //var taxPeriod = document.getElementById('TaxPeriodId').value;
+        var dueDateStart = document.getElementById('DueStartDate').value;
+        var dueDateEnd = document.getElementById('DueEndDate').value;
+
+        return {
+            SearchText: SearchText,
+            TaxStatus: taxStatus,
+            //TaxPeriod: taxPeriod,
+            DueDateStart: dueDateStart,
+            DueDateEnd: dueDateEnd,
+            "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+        }
+    }
+
+    function SearchStateAgencyTax() {
+        //if (document.getElementById('SearchText').value != null && document.getElementById('SearchText').value.trim() != '') {
+        $("#StateAgencyTaxGrid").data("kendoGrid").dataSource.page(1);
+        //}
+    }
+
+    $("#SearchText").keypress(function (event) {
+        if (event.which == 13) {
+            SearchStateAgencyTax();
+        }
+    });
+
+    function ClearSearch() {
+        $("#SearchText").val('');
+        $('#DueStartDate').val('');
+        $('#DueEndDate').val('');
+        ClearAllFilters("StateAgencyTaxGrid");
+    }
+
+
+    function ClearAllFilters(gridName) {
+        if ($("form.k-filter-menu button[type='reset']").length > 0) {
+            $("form.k-filter-menu button[type='reset']").trigger("click");
+        } else if (gridName != undefined && gridName != null && gridName != '') {
+            //$("#" + gridName).data("kendoGrid").dataSource.read();
+            if ($("#" + gridName).data("kendoGrid").dataSource.pageSize() != undefined && parseInt($("#" + gridName).data("kendoGrid").dataSource.pageSize()) > 0) {
+                $("#" + gridName).data("kendoGrid").dataSource.page(1);
+            } else {
+                $("#" + gridName).data("kendoGrid").dataSource.read();
+            }
+        }
+    }
+
+    function TaxStatusFilter(element) {
+        var form = element.closest("form");
+        form.find("select").remove();
+
+        element.kendoDropDownList({
+            dataTextField: "Name",
+            dataValueField: "Value",
+            dataSource: {
+                transport: {
+                    read: "/StateAgencyTaxReports/TaxStatusFilter"
+                }
+            },
+            optionLabel: "--Select--"
+        });
+    }
+
+    function StateAgencyNameFilter(element) {
+        var form = element.closest("form");
+        form.find("select").remove();
+
+        element.kendoDropDownList({
+            dataTextField: "Text",
+            dataValueField: "Text",
+            dataSource: {
+                transport: {
+                    read: "/StateAgencyTaxReports/StateAgencyNameFilter"
+                }
+            },
+            optionLabel: "--Select--"
+        });
+    }
+
+</script>

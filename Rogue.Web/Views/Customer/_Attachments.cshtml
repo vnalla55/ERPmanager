@@ -1,0 +1,49 @@
+﻿@model Rogue.Common.Models.CustomerAttachmentViewModel
+@using HtmlHelpers.BeginCollectionItemCore
+@{
+    Layout = null;
+}
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("Attachments"))
+    {
+        <td>
+            @Html.HiddenFor(p => p.AttachmentId, new { @class = "AttachmentId" })
+            @Html.HiddenFor(p => p.CustomerId, new { @class = "CustomerId" })
+            @Html.TextBoxFor(p => p.AttachmentName, "", new { @class = "form-control AttachmentsNameValid" })
+        </td>
+        <td>
+            <div class="form-group position-relative">
+                <div class="input-group">
+                    @if (!string.IsNullOrEmpty(Model.AttachmentPath))
+                    {
+                        <a href="@Model.AttachmentPath" class="fileName fileNamelink mr-2">@Model.DisplayName</a>
+                        @Html.TextBoxFor(p => p.DisplayName, new { @class = "form-control mr-2 d-none fileName fileNameText AttachmentsDisplayNameValid" })
+                    }else
+                    {
+                    @Html.TextBoxFor(p => p.DisplayName, new {@class = "form-control  fileName fileNameText AttachmentsDisplayNameValid" })
+                    }
+                    <label class="input-group-prepend">
+                        <span class="btn darkgraybg">
+                              Browse @Html.TextBoxFor(p => p.Attachment, new { @type = "file", @class = "form-control", @style = "display: none;", @onchange = "ShowImagePreview(this);" })
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </td>
+
+        <td>
+            @if (Model.AttachmentDate != DateTime.MinValue)
+                @Html.DisplayFor(p => p.AttachmentDate)
+
+        </td>
+        <td class="text-center">
+            <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            @*  @if (Model.DateAdded != null)
+        {
+        <a href="@Url.Action("DownloadDocument", "ManageVendor",new { vendorId=Model.VendorId,documentMappinigId=Model.DocumentMappingId})" class="grid-icon"><i class="far fa-file"></i></a>
+        } *@
+        </td>
+    }
+</tr>
+
+

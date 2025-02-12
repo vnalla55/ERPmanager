@@ -1,0 +1,44 @@
+﻿@model Rogue.Common.Models.AssetCategoryViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "AssetType", FormMethod.Post, new { @id = "formAssetType" }))
+{
+    <div class="col-md-12 mb-3">
+        <span>@Model.AssetCategoryName </span>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.HiddenFor(p => p.AssetCategoryId)
+            @Html.LabelFor(p => p.AssetCategoryName, "Asset Category")
+            <samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.AssetCategoryName, "", new { @class = "form-control", @maxlength = "250" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">
+            Item Category
+        </label>
+        <samp class="text-danger">*</samp>
+        <div class="form-group">
+            @Html.DropDownListFor(m => m.ItemCategoryId, new SelectList(Model.ListOfItemCategory, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.ItemCategoryId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    @*<div class="col-md-12">
+            <label for="exampleInputEmail1">
+                Item Class
+            </label>
+            <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
+            </div>
+        </div>*@
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

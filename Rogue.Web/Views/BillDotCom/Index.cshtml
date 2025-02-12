@@ -1,0 +1,561 @@
+﻿@model Rogue.Common.Models.SoloToBillDotComEnableViewModel
+@{
+    ViewData["Title"] = "Bill.Com";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10 mb-1">
+                <h1 class="font-size20 text-danger d-inline-block">
+                    <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                    Bill.Com
+                </h1>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "BillDotCom", FormMethod.Post, new { @id = "frmBillComSetting", enctype = "multipart/form-data" }))
+    {
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Bills from Solo Manager to Bill.com ?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCBillEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCBillEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCBillEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCBillEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Bill Attchements from Solo Manager to Bill.com ?</label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCBillAttachementsEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCBillAttachementsEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCBillAttachementsEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCBillAttachementsEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Bill Notes Solo To Bill.com ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCBillNotesEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCBillNotesEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCBillNotesEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCBillNotesEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Payment Terms Solo Manager To Bill.com ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCPaymentTermsEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCPaymentTermsEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCPaymentTermsEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCPaymentTermsEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Branch Location Solo Manager To Bill.com ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCLocationEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCLocationEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCLocationEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCLocationEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Item Class Solo Manager To Bill.com ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCItemClassEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCItemClassEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCItemClassEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCItemClassEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync GLCode Solo To Bill.com ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCGlCodeEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCGlCodeEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCGlCodeEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCGlCodeEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Customer Solo To Bill.com ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCCustomerEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCCustomerEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToBDCCustomerEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDCCustomerEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Vendor Solo To Bill.com ? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SoloToBDVendorEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDVendorEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SoloToBDVendorEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SoloToBDVendorEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">Sync Vendor Payment Bill.Com? </label>
+                    <div class="clearfix">
+                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                            <label class="btn btn-outline-dark @(Model.SyncVendorPaymentBillEnable == false ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SyncVendorPaymentBillEnable, false) No
+                            </label>
+                            <label class="btn btn-outline-dark @(Model.SyncVendorPaymentBillEnable == true ? "active" : "")">
+                                @Html.RadioButtonFor(model => model.SyncVendorPaymentBillEnable, true) Yes
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+
+        </div>
+        <div class="col-md-12 mt-3 text-center">
+            <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/configuration/Index'">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Save</button>
+        </div>
+    }
+
+
+    <div class="col-sm-12 mt-3 text-center d-none">
+        <button id="btnSncVendor" type="button" class="ml-2 btn btn-danger">Sync Bill.Com Vendor</button>
+        <button id="btnSncPaymentTerms" type="button" class="ml-2 btn btn-danger">Sync Bill.Com Payment Terms</button>
+        <button id="btnSncLocation" type="button" class="ml-2 btn btn-danger">Sync Bill.Com Locations</button>
+        <button id="btnSncChartOfAcc" type="button" class="ml-2 btn btn-danger">Sync Bill.Com Chart of Account</button>
+        @* <button id="btnPeriodicSncChartOfAcc" type="button" class="ml-2 btn btn-danger">Periodic Sync Bill.Com ChartofAccount Add/Update/Delete</button> *@
+        <button id="btnSncBill" type="button" class="ml-2 btn btn-danger">Sync Bill.Com Bills</button>
+        <button id="btnSncBillPay" type="button" class="ml-2 btn btn-danger">Sync Bill.Com Bill Pay</button>
+        <button id="btnSncBillAttachements" type="button" class="ml-2 btn btn-danger">Sync Bill.Com Bill Attachements</button>
+        <button id="btnSncBillNotes" type="button" class="ml-2 mt-2 btn btn-danger">Sync Bill.Com Bill Notes</button>
+        <button id="btnSncActgClass" type="button" class="ml-2 mt-2 btn btn-danger">Sync Bill.Com Accounting Class</button>
+        <button id="btnSncCustomers" type="button" class="ml-2 mt-2 btn btn-danger">Sync Bill.Com Customers</button>
+        <button id="btnSncBillApprovers" type="button" class="ml-2 mt-2 btn btn-danger">Sync Bill.Com Bill Approvers List</button>
+
+        <button id="btnUpdateBillsIdsData" type="button" class="ml-2 mt-2 btn btn-danger">Update Bill Line Items Ids</button>
+
+    </div>
+</div>
+
+@section Scripts{
+<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+<script type="text/javascript">
+
+  $(document).ready(function () {
+
+        $(document).on("submit", "#frmBillComSetting", function (e) {
+            e.preventDefault();
+            var form = $(this);
+            form.ajaxSubmit({
+                beforeSubmit: function () {
+                    if (!form.valid()) {
+                        return false;
+                    }
+                    else {
+                        return true;
+                    }
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        toastr.success(res.Message, "Success");
+                    }
+                    else if (res.Code == 400) {
+                        toastr.info(res.Message, "Validation");
+                    }
+                    else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                Errors: function () {
+                    toastr.error("Server get error response.", "Error");
+                }
+            });
+            return false;
+        });
+
+        $(document).on("click", "#btnSncVendor", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComVendor';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response, Status, xhr) {
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function () {
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+        $(document).on("click", "#btnSncPaymentTerms", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComPaymentTerms';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+        $(document).on("click", "#btnSncLocation", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComLocations';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+        $(document).on("click", "#btnSncChartOfAcc", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComChartOfAccounts';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+        //Periodic Snc ChartOfAcc [ GL Code ]
+        $(document).on("click", "#btnPeriodicSncChartOfAcc", function (e) {
+            var _url = '/BillDotCom/PeriodicSyncBillComChartOfAccountsAddUpdate';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+        $(document).on("click", "#btnSncBill", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComBills';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+        $(document).on("click", "#btnSncBillPay", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComBillPay';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+
+        $(document).on("click", "#btnSncBillAttachements", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComBillAttachements';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+        $(document).on("click", "#btnSncBillNotes", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComBillNotes';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+        $(document).on("click", "#btnSncActgClass", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComAccountingClass';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+        $(document).on("click", "#btnSncCustomers", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComCustomer';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+
+
+        $(document).on("click", "#btnSncBillApprovers", function (e) {
+            var _url = '/BillDotCom/SyncBillDotComBillApprovers';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+
+        $(document).on("click", "#btnUpdateBillsIdsData", function (e) {
+            var _url = '/BillDotCom/UpdateBillsIdsData';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response) {
+                    console.log(response);
+                    if (response.Code == 200) {
+                        toastr.success(response.Message, "Success");
+                    }
+                    else {
+                        toastr.error(response.Message, "Error");
+                    }
+                },
+                error: function (err) {
+                    console.log(err);
+                    toastr.error("Something went wrong.", "Error");
+                }
+            });
+        });
+
+
+  });
+</script>
+}
+

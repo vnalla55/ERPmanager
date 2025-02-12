@@ -1,0 +1,146 @@
+﻿@model Rogue.Common.Models.QuoteFormatViewModel
+@{
+    Layout = null;
+}
+
+<!doctype html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+    <!-- Bootstrap CSS -->
+    @*<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">*@
+    <link href="@Url.Content("~/css/bootstrap.min.css")" rel="stylesheet" />
+    <title>Template Format2</title>
+    <!-- <style> -->
+    <!-- hr{ -->
+    <!-- height: 2px; -->
+    <!-- background-color: #ccc; -->
+    <!-- border: none; -->
+    <!-- } -->
+    <!-- </style> -->
+</head>
+<body>
+
+
+
+    <div class="container mt-2">
+        <table class="table mt-2" style="background-color: lightgray;border-radius: 10px;">
+            <tbody>
+
+                <tr style="border-top:none">
+                    <td style="border-top:unset;" align="left">To :</td>
+                    <th style="border-top:unset;" align="left">@Model.CustomerName</th>
+                    <td style="border-top:unset;" align="left">Date :</td>
+                    <td style="border-top:unset;" align="left">@Model.CreatedDate</td>
+                </tr>
+                <tr>
+                    <td style="border-top:unset;" align="left">Attn : </td>
+                    <th style="border-top:unset;" align="left">@Model.CustomerRelativeName</th>
+                    <td style="border-top:unset;" align="left">From : </td>
+                    <th style="border-top:unset;" align="left">@Model.From</th>
+                </tr>
+                <tr>
+                    <td style="border-top:unset;" align="left">RE : </td>
+                    <th style="border-top:unset;" align="left">@Model.ProjectName</th>
+                    <td style="border-top:unset;" align="left">Plans Dated : </td>
+                    <th style="border-top:unset;" align="left">@Model.StartingDate</th>
+                </tr>
+
+
+                <tr>
+                    <td style="border-top:unset;" align="left">Phone : </td>
+                    <th style="border-top:unset;" align="left">@Model.Phone</th>
+                    <td style="border-top:unset;" align="left">Addendum Received :</td>
+                    <th style="border-top:unset;" align="left">@Model.AddendumReceived</th>
+                </tr>
+                <tr>
+                    <td style="border-top:unset;" align="left">Email :</td>
+                    <th style="border-top:unset;" align="left">@Model.Email</th>
+                    <td style="border-top:unset;" align="left"></td>
+                    <th style="border-top:unset;" align="left"></th>
+                </tr>
+            </tbody>
+        </table>
+
+
+        <table class="table table-bordered mt-2">
+            <thead>
+                <tr>
+                    <th scope="col">Item No.</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Unit</th>
+                    <th scope="col">Quantity</th>
+                    <th scope="col">Unit Price</th>
+                    <th scope="col">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.BidClasses)
+                {
+                    <tr>
+                        <td></td>
+                        <th><center>@item.BidClassName</center></th>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    foreach (var items in item.BidItems)
+                    {
+                        <tr>
+                            <td align="center">@items.BidItemNo</td>
+                            <th>@items.BidItemName</th>
+                            <td align="center"></td>
+                            <td align="center">@items.BidItemQty</td>
+                            <td align="center">@items.UnitPrice</td>
+                            <td align="right">$ @items.TotalPrice</td>
+                        </tr>
+                    }
+                    <tr>
+                        <td></td>
+                        <th></th>
+                        <td></td>
+                        <td></td>
+                        <td align="right"><b>Subotal :</b></td>
+                        <td align="right"><b>$ @item.SubTotal</b></td>
+                    </tr>
+                }
+                <tr>
+                    <td></td>
+                    <th></th>
+                    <td></td>
+                    <td></td>
+                    <td align="right"><b>Total :</b></td>
+                    <td align="right"><b>$ @Model.Total</b></td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+    <div class="container mt-5">
+        <table class="table mt-2">
+            <tbody>
+
+                <tr style="border-top:none">
+                    <td style="border-top:unset;" align="left">Accepted by : </td>
+                    <th align="left">Name</th>
+                    <th style="border-top:unset;" align="left"></th>
+                    <th align="left">Date</th>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Optional JavaScript -->
+    <!-- jQuery first, then Popper.js, then Bootstrap JS -->
+    @*<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>*@
+    <script src="@Url.Content("~/js/slim.min.js")" asp-append-version="true"></script>
+    @* <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>*@
+    <script src="@Url.Content("~/js/popper.min.js")" asp-append-version="true"></script>
+    @*<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>*@
+    <script src="@Url.Content("~/js/bootstrap.min.js")" asp-append-version="true"></script>
+</body>
+</html>

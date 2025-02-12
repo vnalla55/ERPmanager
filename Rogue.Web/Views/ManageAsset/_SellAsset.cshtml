@@ -1,0 +1,58 @@
+﻿@model Rogue.Common.Models.SellAssetViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateSellAsset", "ManageAsset", FormMethod.Post, new { @id = "formSellAsset" }))
+{
+    <div class="col-md-12">
+        @for (int i = 0; i < Model.AssignAssetIds.Count; i++)
+        {
+            @Html.HiddenFor(model => Model.AssignAssetIds[i])
+        }
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Sale Date</label> <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.SaleDate" class="form-control" name="SaleDate" id="SaleDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1"><b>Sold To :</b></label>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group position-relative">
+                    <label for="">Customer</label> <samp class="text-danger">*</samp>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control CusId" })
+                        @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group position-relative">
+                    <label for="">Customer Representative</label>
+                    <div class="form-group">
+                        @Html.DropDownListFor(m => m.CustomerRepresentativeId, new SelectList(Model.ListOfCustomerRepresentative, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                        @Html.ValidationMessageFor(a => a.CustomerRepresentativeId, "", new { @style = "color:red" })
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+    <div class="col-md-6">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.SaleAmount, "Sale Amount") <samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.SaleAmount, "", new { @type = "Number", @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

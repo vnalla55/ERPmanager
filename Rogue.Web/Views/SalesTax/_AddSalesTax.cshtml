@@ -1,0 +1,46 @@
+﻿@model Rogue.Common.Models.SalesTaxViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "SalesTax", FormMethod.Post, new { @id = "formSalesTax" }))
+{
+    @if (Model.SalesTaxId != Guid.Empty)
+    {
+        @*<span>&nbsp;&nbsp; <b>@Model.SalesTaxName</b> </span>*@
+    }
+    <div class="col-md-12">
+        @Html.HiddenFor(p => p.SalesTaxId)
+        @Html.LabelFor(p => p.SalesTaxName, "Sales Tax Name")
+        <samp class="text-danger">*</samp>
+        @Html.TextBoxFor(p => p.SalesTaxName, "", new { @class = "form-control", @maxlength = "250" })
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.Tax, "Tax")
+            <samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.Tax, "{0:0.000}", new { @class = "form-control JTTaxPer", @Type = "number", @step = "any", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $(".JTTaxPer").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(3);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+    });
+</script>

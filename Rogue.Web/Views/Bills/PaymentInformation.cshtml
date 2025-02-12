@@ -1,0 +1,240 @@
+﻿@using Kendo.Mvc.UI;
+@using Rogue.Common.Models;
+@model Rogue.Common.Models.PaymentInformationViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Payment Information";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var BackButton = Convert.ToString(TempData["IsListLocation"]);
+    int ApprovedTickets = Convert.ToInt32(TempData["IsApprovedTickets"]);
+}
+<style>
+
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "purchases")" class="text-danger">purchases</a>  &gt;
+                            @if (ViewBag.Type == "PaidBills")
+                            {
+                                <a href="@Url.Action("Index", "Bills",new { isListlocation="Yes",isApprovedTickets = @ApprovedTickets})#parentHorizontalTab4" class="text-danger">Unpaid Bills</a>
+                            }
+                            else if (ViewBag.Type == "PartiallyPaidBills")
+                            {
+                                <a href="@Url.Action("Index", "Bills",new { isListlocation="Yes",isApprovedTickets = @ApprovedTickets})#parentHorizontalTab5" class="text-danger">Partially Paid Bills</a>
+                            }
+                            &gt;
+                            Payment Information
+                        </h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        @if (ViewBag.Type == "PaidBills")
+                        {
+                            <a class="ml-1 roundbtn" onclick="location.href='/Bills/Index#parentHorizontalTab4'" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else if (ViewBag.Type == "PartiallyPaidBills")
+                        {
+                            <a class="ml-1 roundbtn" onclick="location.href='/Bills/Index#parentHorizontalTab5'" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdateVendorPayment", "Bills", FormMethod.Post, new { @id = "formVendorPayment", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.PurchaseOrderId)
+                                            @Html.HiddenFor(p => p.InvoiceId)
+                                            <label for="">Vendor</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.VendorId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Payment Date <samp class="text-danger">*</samp></label>
+                                            <div class="input-group datetimepickerInvoiceDate" id="datetimepicker1">
+                                                <input type="text" value="@Model.PaymentDate" class="form-control" name="PaymentDate" id="PaymentDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                   @*  <div class="col-sm-6 col-md-8 text-right">
+                                        <div class="form-group position-relative">
+                                            <h5>VENDOR AMOUNT</h5>
+                                            <h4 id="VendorAmount">$84.00</h4>
+                                            <h6 class="mt-2">Customer balance</h6>
+                                            <h6 id="ttlCustomerBalance">$12,030.00</h6>
+                                        </div>
+                                    </div> *@
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Due Date <samp class="text-danger">*</samp></label>
+                                            <div class="input-group datetimepickerDueDate" id="datetimepicker2">
+                                                <input type="text" value="@Model.DueDate" class="form-control" name="DueDate" id="DueDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">Payment method</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.PaymentMethodId, new SelectList(Model.ListOfPaymentMethod, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.PaymentMethodId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label>Confirmation No.</label>
+                                            @Html.TextBoxFor(p => p.ConfirmationNo, "", new { @class = "form-control", @maxlength = "50" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label>Amount</label>
+                                            @Html.TextBoxFor(p => p.Amount, "", new { @class = "form-control", @maxlength = "50" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4 pb-2">
+                                        @Html.LabelFor(p => p.ReferenceNumber, "Reference Number")
+                                        @Html.TextBoxFor(p => p.ReferenceNumber, "", new { @class = "form-control" })
+                                    </div>
+                                    <div class="multi-collapse collapse pb-2" id="searchone">
+                                        <div class="row mt-3">
+                                            <div class="col-sm-12">
+                                                <div class="bg-white boxshadow p-3">
+                                                    <div class="row gutter-20 align-items-end">
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group mb-md-0">
+                                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                                <div class="input-group">
+                                                                    <input type="text" class="form-control" id="SearchText1" placeholder="Search...">
+                                                                    <div class="input-group-prepend">
+                                                                        <a href="#" onclick="SearchJobTicket()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group mb-sm-0 mb-0">
+                                                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white boxshadow h-100 table-bordered">
+                                        @(Html.Kendo().Grid<Rogue.Common.Models.VendorPaymentViewModel>()
+                                            .Name("InvoiceGrid")
+                                            .Columns(columns =>
+                                            {
+                                                columns.Bound(c => c.InvoiceId).Width("2%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("#if(InvoiceSelected==true) { #" + "<input type='checkbox' checked class='k-checkbox checkbox check-box-inner' />" + "#} else { #" + "<input type='checkbox' class='k-checkbox checkbox check-box-inner' />" + "#} #").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                                                columns.Bound(c => c.InvoiceId).Hidden();
+                                                columns.Bound(c => c.PaymentInfoId).Hidden();
+                                                columns.Bound(c => c.InvoiceNo).Width("35%").Title("DESCRIPTION").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                                .ClientTemplate(
+                                                "<a class='pointer' href='" + Url.Action("editpurchaseorderinvoice", "purchaseorder") + "?invoiceId=#= InvoiceId #'>Invoice \\# #= InvoiceNo # <span style='font-size: 0.9em;'>(#= kendo.toString(kendo.parseDate(InvoiceDate), 'MM/dd/yyyy') #)</span></a>"
+                                                )
+                                                .Filterable(true);
+                                                columns.Bound(c => c.DueDate).Width("12%").Title("Due Date").Filterable(false).Format("{0:MM/dd/yyyy}");
+                                                columns.Bound(c => c.GrandTotal).Width("15%").Title("Original Amount").Format("{0:C}").HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }));
+                                                columns.Bound(c => c.OpenAmount).Width("15%").Title("Open Balance").Format("{0:C}").HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }));
+                                                columns.Bound(c => c.AmountPaid).Width("14%").Title("Payment").Filterable(false).HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }))
+                                                .EditorTemplateName("NumericTextBox")
+                                                .ClientTemplate(
+                                                "<input type='text' style='width:100%' class='k-input k-textbox payment-input' value='#= AmountPaid != null ? kendo.toString(AmountPaid, 'c') : '' #' />" // Always visible textbox
+                                                );
+                                            })
+                                            .HtmlAttributes(new { style = "max-height: 550px; overflow-y: auto; width: 100%; overflow-x: auto;" })
+                                            .Sortable()
+                                            .Events(e => e.DataBound("DataBound"))
+                                            .Scrollable()
+                                            //.Scrollable(sc => sc.Endless(true))
+                                            .Pageable(pageable =>
+                                            {
+                                                pageable.PageSizes(true);
+                                                pageable.Refresh(true);
+                                                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                            })
+                                            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                            .Contains("Contains")
+                                            .DoesNotContain("Does Not Contain")
+                                            .StartsWith("Starts With")
+                                            .EndsWith("Ends With")
+                                            .IsEqualTo("Is Equal To")
+                                            .IsNotEqualTo("Is Not Equal To")
+                                            )))
+                                            .DataSource(dataSource => dataSource.Ajax()
+                                            .Read(read => read.Action("GetAllInvoiceForPayment", "Bills").Data("ReadParamVendorPayment"))
+                                            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                            .ServerOperation(true)
+                                            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>")))
+
+                                    </div>
+
+                                    <div class="col-sm-12 col-md-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description / Note</label>
+                                            @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <div class="col-md-12 mt-4">
+                    <div class="mt-3 text-right">
+                        @if (ViewBag.Type == "PaidBills")
+                        {
+                            <a class="btn btn-primary btn-dark mr-1" onclick="location.href='/Bills/Index#parentHorizontalTab4'">Cancel</a>
+                        }
+                        else if (ViewBag.Type == "PartiallyPaidBills")
+                        {
+                            <a class="btn btn-primary btn-dark mr-1" onclick="location.href='/Bills/Index#parentHorizontalTab5'">Cancel</a>
+                        }
+                  
+                        <button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='/PurchaseOrder/PurchaseOrderList'"*@>Save</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/VendorPayment.js")" asp-append-version="true"></script>
+}
+

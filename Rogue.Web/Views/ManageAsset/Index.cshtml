@@ -1,0 +1,246 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Manage Asset / Track Assets";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "manageasset" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "manageasset" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+}
+<head>
+    <style>
+        #ManageAssetGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-8 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Assets")" class="text-danger">Assets</a>  &gt;
+                                Manage Asset / Track Assets
+                            </h1>
+                        </div>
+                        @*<div class="col-sm-2 text-sm-right text-left mt-1 mt-sm-0">
+                        @Html.DropDownList("-1", new SelectList(ViewBag.AssetStatus, "Value", "Name"), "More Action", new { @id = "AssetEvent", @class = "form-control" })
+                        </div>
+                        <div class="col-sm-2 text-sm-left text-left mt-1 mt-sm-0">
+                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1"><i class="fas fa-filter"></i></a>
+                        @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "manageasset" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                        {
+                        <a class="ml-1 roundbtn" href="@Url.Action("AddAsset", "ManageAsset")"><i class="fas fa-plus"></i></a>
+                        }
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","Assets")"><i class="fas fa-arrow-left"></i></a>
+                        </div>*@
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row mt-3 mt-xl-3 mb-2">
+            <div class="col-sm-7">
+                <div class="form-inline mb-2">
+                    <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                    <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                        @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                        {
+                            @foreach (var item in ViewBag.CloumnList)
+                            {
+                                if (item.IsVisible == true)
+                                {
+                                    <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                }
+                                else
+                                {
+                                    <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                }
+                            }
+                        }
+                        else
+                        {
+                            <option data-icon="fas fa-ellipsis-v" selected="">Asset ID</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Item Description</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Brand</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Purchase Date</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">cost ($)</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Purchased From</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Model</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Serial</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Branch Location</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Asset Location</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Category</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Department</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Assigned To</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Relation</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Leased To</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Customer Location</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Check Out Date</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Notes</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Date Created</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Created By</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Approve Status</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+
+                        }
+                    </select>
+                    <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+                </div>
+            </div>
+            <div class="col-sm-1 text-sm-right text-left mt-1 mt-sm-0"></div>
+            <div class="col-sm-2 text-sm-right text-left mt-1 mt-sm-0">
+                @Html.DropDownList("-1", new SelectList(ViewBag.AssetStatus, "Value", "Name"), "More Action", new { @id = "AssetEvent", @class = "form-control" })
+            </div>
+            <div class="col-sm-2 text-sm-left text-left mt-1 mt-sm-0">
+                @if (IsAdmin)
+                {
+                    <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
+                    <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
+                }
+                <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "manageasset" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                {
+                    <a class="ml-1 roundbtn" href="@Url.Action("AddAsset", "ManageAsset",new { isListLocation = "No" })" title="Add New"><i class="fas fa-plus"></i></a>
+                }
+                <a class="ml-1 roundbtn" href="@Url.Action("Index","Assets")" title="Back"><i class="fas fa-arrow-left"></i></a>
+            </div>
+        </div>
+        <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+            <div class="row mt-3">
+                <div class="col-sm-12">
+                    <div class="bg-white boxshadow p-3">
+                        <div class="row gutter-20 align-items-end">
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <label for="exampleInputEmail1" class="">Search</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                        <div class="input-group-prepend">
+                                            <a href="#" onclick="SearchManageAsset()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group mb-sm-0 mb-0">
+                                    <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 mt-3 mt-xl-3 mb-2">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                @(Html.Kendo().Grid<Rogue.Common.Models.ManageAssetListViewModel>
+                    ()
+                    .Name("ManageAssetGrid")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.Id).Width(60).Title("Select").Filterable(false).Sortable(false).ClientTemplate("#if(IsTransactAsWhole==false || ApprovedStatus==1) { #" + "<input type='checkbox' class='k-checkbox checkbox' />" + "#} else { #" + "-" + "#} #");
+                        columns.Bound(c => c.Id).Hidden();
+                        //columns.Bound(c => c.AssetId).Title("Asset ID");
+                        if (isUpdatePerm)
+                        {
+                            columns.Bound(c => c.AssetId).Width(100).Title("Asset ID").HeaderHtmlAttributes((new { @class = "text-center" }))
+                            .ClientTemplate("#{ #" + "<a class='pointer' href='" + Url.Action("Edit", "ManageAsset", new { assetId = "#= Id #" }) + "' " + "" +
+                            "" +
+                            "> #= AssetId #</a>" + "#} #").Filterable(f => f.UI("ManageAssetIdsListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true); ;
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.AssetId).Width(100).Title("Asset ID").Filterable(f => f.UI("ManageAssetIdsListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+
+                        columns.Bound(c => c.ItemDescription).Width(180).Title("Item Description").Filterable(f => f.UI("ManageAseetItemDescriptionListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        //.ClientTemplate("#{ #" + "<a href='" + Url.Action("Edit", "ManageAsset", new { assetId = "#= Id #" }) + "'" + "" +
+                        //    "" +
+                        //    "> #= AssetId #</a><i class='fa fa-link text-info' title='Linked as child'></i>" + "#} #");
+                        columns.Bound(c => c.Brand).Width(100).Title("Brand").Filterable(f => f.UI("ManageAssetBrandListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.PurchaseDate).Width(150).Title("Purchase Date").ClientTemplate("#= PurchaseDate ? kendo.toString(kendo.parseDate(PurchaseDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.Cost).Width(100).Title("Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" }));
+                        columns.Bound(c => c.PurchasedFrom).Width(150).Title("Purchased From").Filterable(f => f.UI("ManageAssetPurchasedFromListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.Model).Width(120).Title("Model").Filterable(f => f.UI("ManageAssetModelListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.SerialOrVin).Width(130).Title("Serial").Filterable(f => f.UI("ManageAssetSerialListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.BranchLocationName).Width(150).Title("Branch Location").Filterable(f => f.UI("ManageAssetBranchLocationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.AssetLocationName).Width(150).Title("Asset Location").Filterable(f => f.UI("ManageAssetLocationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.AssetCategoryName).Width(130).Title("Category").Filterable(f => f.UI("ManageAssetCategoryListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.DepartmentName).Width(120).Title("Department").Filterable(f => f.UI("ManageAssetDepartmentListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.AssignedToName).Width(150).Title("Assigned To").Filterable(f => f.UI("ManageAssetAssignedToListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.Status).Width(120).Title("Status").ClientTemplate("#{ #" + "<a> #= Status # <br> #= EventName # </a>" + "#} #").Filterable(f => f.UI("ManageAssetStatusListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.Relation).Width(120).Title("Relation").Filterable(f => f.UI("ManageAssetRelationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.LeasedTo).Width(120).Title("Leased To").Filterable(f => f.UI("ManageAssetLeaseToListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.CustomerLocationName).Width(170).Title("Customer Location").Filterable(f => f.UI("ManageAssetCustomerLocationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.CheckOutDate).Width(150).Title("Check Out Date").ClientTemplate("#= CheckOutDate ? kendo.toString(kendo.parseDate(CheckOutDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.DueDate).Width(120).Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.Notes).Width(120).Title("Notes");
+                        columns.Bound(c => c.CreatedDate).Width(130).Title("Date Created").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.CreatedByName).Width(130).Title("Created By").Filterable(f => f.UI("ManageAssetCreatedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);                       
+                        columns.Bound(c => c.ApprovedStatus).Width(100).Title("Approve Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                        //columns.Bound(u => u.Id).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "ManageAsset", new { assetId = "#= Id #" }) + "'" + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "#if(IsShowDeleteAction==1){#<span class='grid-icon text-danger' onclick='DeleteAsset(\"${ Id }\");'><i class='fas fa-trash-alt'></i></span>#}###").Filterable(false).Sortable(false);
+                        columns.Bound(u => u.Id).Width(130).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "ManageAsset", new { assetId = "#= Id #", editFromPage = "ManageAsset" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#  #if(" + IsAdminPermInt + "== 1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ Id }\",2)' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ Id }\",3)' class='ml-1' title='Reject'><i class='far fa-times-circle'></i></a> #}#" + "#}#" + "#if(" + @isDeletePermInt + "==1){# #if(IsShowDeleteAction==1){#<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='DeleteAsset(\"${ Id }\");'><i class='fas fa-trash-alt'></i></span>#}# #}# ##").Filterable(false).Sortable(false);
+                        // columns.Bound(u => u.ItemClassId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "ItemClass", new { eqclassid = "#= ItemClassId #", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "ItemClass", new { eqclassid = "#= ItemClassId #", IsViewOnly = true }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "##").Filterable(false).Sortable(false);
+
+                    })
+                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                    .Sortable()
+                    .Scrollable()
+                    .Pageable(pageable =>
+                    {
+                        pageable.Refresh(true);
+                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                    })
+                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                    .Contains("Contains")
+                    .DoesNotContain("Does Not Contain")
+                    .StartsWith("Starts With")
+                    .EndsWith("Ends With")
+                    .IsEqualTo("Is Equal To")
+                    .IsNotEqualTo("Is Not Equal To")
+                    )))
+                    .DataSource(dataSource => dataSource.Ajax()
+                    .Model(model => model.Id(p => p.Id))
+                    .Read(read => read.Action("GetAllAsset", "ManageAsset").Data("ReadParamTransport"))
+                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                    .ServerOperation(true)
+                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                    )
+            </div>
+        </div>
+
+    </div>
+</section>
+<div class="modal fade" id="StatusModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/ManageAsset.js")" asp-append-version="true"></script>
+}

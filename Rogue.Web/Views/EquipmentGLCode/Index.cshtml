@@ -1,0 +1,231 @@
+﻿@using Kendo.Mvc.UI;
+@model Rogue.Common.Models.EquipmentGLCodeViewModel
+
+@{
+    ViewData["Title"] = "Solo Manager | GL Codes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "equipmentglcode" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "equipmentglcode" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    var IsNAdmin = UserSession.UserRoles.Contains("Admin");
+
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+}
+<head>
+    <style>
+        #EquipmentGLGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Payables")" class="text-danger">Payables</a>  &gt;
+                            GL Codes
+                        </h1>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-4">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">GL Code</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">GL Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Account Type</option>
+                      @*   <option data-icon="fas fa-ellipsis-v" selected="">Sub Type</option> *@
+                        <option data-icon="fas fa-ellipsis-v" selected="">GL Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Detail Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Is Billable</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Release Option</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Rental Tracking</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Truck Code</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Approved By</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            @if (IsAdmin || IsNAdmin)
+            {
+
+                <div class="form-inline mb-2">
+                    <input type="file" id="FileUpload" name="FileUpload" class="form-control" style="width:280px;">
+                    <button type="button" id="btnImportGLCode" class="ml-2 btn btn-danger">Import</button>
+                    <a class="ml-1 roundbtn download" href="#" title="Export" onclick="GLCodeexportAllPages()"><i class="fas fa-file-export"></i></a>
+                </div>
+            }
+        </div>
+        <div class="col-sm-3 text-sm-right text-left mt-1 mt-sm-0">
+            @if (IsAdmin)
+            {
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllDelete()" title="Delete"><i class='fas fa-trash-alt'></i></a>
+            }
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "equipmentglcode" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("AddEquipmentGLCode", "EquipmentGLCode",new { isListlocation="Yes" }))" title="Add New">
+                    <i class="fas fa-plus"></i>
+
+                </a>
+            }
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","Payables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchGLCode()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                @(Html.Kendo().Grid<Rogue.Common.Models.EquipmentGLCodeViewModel>()
+                    .Name("EquipmentGLGrid")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.EquipmentGLCodeId).Hidden();
+                        if (IsAdmin)
+                        {
+                            columns.Bound(c => c.EquipmentGLCodeId).Width("3%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' data-approvedstatus='#= ApprovedStatus #' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                        }
+                        //columns.Select().Width(30);
+                        //columns.Bound(c => c.GLCode).Title("GL Code");
+                        if (isUpdatePerm)
+                        {
+                            columns.Bound(c => c.GLCode).Width("9%").Title("GL Code").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "EquipmentGLCode", new { eqid = "#= EquipmentGLCodeId #" }) + "' " + "" +
+                            "" +
+                            "> #= GLCode #</a>" + "#} #"); //.Filterable(f => f.UI("GLCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.GLCode).Width("9%").Title("GL Code"); //.Filterable(f => f.UI("GLCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        if (isUpdatePerm)
+                        {
+                            //columns.Bound(c => c.GLName).Title("GL Name");
+                            columns.Bound(c => c.GLName).Width("29%").Title("GL Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "EquipmentGLCode", new { eqid = "#= EquipmentGLCodeId #" }) + "' " + "" +
+                            "" +
+                            "> #= GLName #</a>" + "#} #"); //.Filterable(f => f.UI("GLNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.GLName).Width("29%").Title("GL Name"); //.Filterable(f => f.UI("GLNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        columns.Bound(c => c.AccountTypeName).Width("12%").Title("Account Type").Filterable(f => f.UI("AccountTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                       //columns.Bound(c => c.SubTypeName).Width("12%").Title("Sub Type").Filterable(f => f.UI("SubTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.IncomeTypeOrExpenseType).Width("7%").Title("GL Type").Filterable(f => f.UI("GLTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.AccountDetailTypeName).Width("11%").Title("Detail Type").Filterable(f => f.UI("AccountDetailTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.IsBillable).Width("7%").Title("Is Billable").HtmlAttributes((new { @class = "text-left" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsBillable) { # Yes #} else { # No #} #").Filterable(false).Sortable(false);
+                        columns.Bound(c => c.IsReleaseOption).Width("8%").Title("Release Option").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsReleaseOption) { #" + "<span class='grid-icon text-danger font-size20'><i class='fas fa-check'></i></span>" + "#} else { # - #} #").Filterable(false).Sortable(false);
+                        columns.Bound(c => c.IsRentalTracking).Width("8%").Title("Rental Tracking").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsRentalTracking) { #" + "<span class='grid-icon text-danger font-size20'><i class='fas fa-check'></i></span>" + "#} else { # - #} #").Filterable(false).Sortable(false);
+                        columns.Bound(c => c.IsTruckCode).Width("8%").Title("Truck Code").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsTruckCode) { #" + "<span class='grid-icon text-danger font-size20'><i class='fas fa-check'></i></span>" + "#} else { # - #} #").Filterable(false).Sortable(false);
+                        columns.Bound(c => c.ApprovedStatus).Width("9%").Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                        ////columns.Bound(c => c.ApprovedBy).Width("15%").Title("Approved By").Filterable(f => f.UI("ApproveByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(u => u.EquipmentGLCodeId).Width("7%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "EquipmentGLCode", new { eqid = "#= EquipmentGLCodeId #" }) + "'" + " class='k-button k-button-icontext'  title = 'Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#  #if(" + IsAdminPermInt + "== 1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ EquipmentGLCodeId }\",2)' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ EquipmentGLCodeId }\",3)' class='ml-1' title='Reject'><i class='far fa-times-circle'></i></a> #}#" + "#}#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteGlCode(\"${ EquipmentGLCodeId }\");'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+                        // columns.Bound(u => u.EquipmentGLCodeId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if("+ @isUpdatePermInt +"==1){# <a class='grid-icon' href='" + Url.Action("Edit", "EquipmentGLCode", new { eqid = "#= EquipmentGLCodeId #", location= "EquipmentGLCode" }) + "'" + " class='k-button k-button-icontext'  title = 'Edit'><i class='far fa-edit'></i></a> #}#" +  "<span class='grid-icon text-danger' onclick='deleteGlCode(\"${ EquipmentGLCodeId }\");'><i class='fas fa-trash-alt'></i></span> ##").Filterable(false).Sortable(false);
+                    })
+                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                    .Sortable()
+                    .Scrollable()
+                    .Pageable(pageable =>
+                    {
+                        pageable.Refresh(true);
+                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                    })
+                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                    .Contains("Contains")
+                    .DoesNotContain("Does Not Contain")
+                    .StartsWith("Starts With")
+                    .EndsWith("Ends With")
+                    .IsEqualTo("Is Equal To")
+                    .IsNotEqualTo("Is Not Equal To")
+                    )))
+                    .DataSource(dataSource => dataSource.Ajax()
+                    .Model(model => model.Id(p => p.EquipmentGLCodeId))
+                    .Read(read => read.Action("GetAllEquipmentGLCode", "EquipmentGLCode").Data("ReadParamTransport"))
+                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                    .ServerOperation(true)
+                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                    )
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="GLCodeTbl" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Invalid Data</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/EquipmentGLCode.js")" asp-append-version="true"></script>
+}

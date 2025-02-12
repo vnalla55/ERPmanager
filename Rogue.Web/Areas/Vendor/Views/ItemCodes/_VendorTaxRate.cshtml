@@ -1,0 +1,53 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ItemTaxRatesDetailViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("ItemTaxRatesDetailViewModels"))
+    {
+        @*<td>@Model.VendorName</td>*@
+        <td>@Model.TaxName</td>
+        <td>@Model.TaxRatePercentage</td>
+        <td>
+            @if (Model.ApprovedStatus == 1)
+            {
+                <span class='badge badge-warning'>Pending</span>
+            }
+            else if (Model.ApprovedStatus == 0)
+            {
+                <span class='badge badge-dark'>Draft</span>
+            }
+            else if (Model.ApprovedStatus == 2)
+            {
+                <span class='badge badge-success'>Approved</span>
+                <span data-toggle='tooltip' data-placement='top' title='Approved By: @Model.ApprovedBy' class='ml-1' data-original-title='Approved By: @Model.ApprovedBy'><i class='fas fa-info-circle'></i></span>
+            }
+            else if (Model.ApprovedStatus == 3)
+            {
+                <span class='badge badge-danger'>Rejected</span>
+                <span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: @Model.ApprovedBy &#013;Reason: @Model.RejectReason'><i class='fas fa-info-circle'></i></span>
+            }
+        </td>
+        @*<td class="text-center">
+            <a href="#" onclick="EditVendorTaxRate(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+            @if (Model.Id != Guid.Empty && (Model.ApprovedStatus == 1 || Model.ApprovedStatus == 0))
+            {
+                if (Model.ApprovedStatus != 2)
+                {
+                    <a href="#" onclick="VendorTaxRateApprove(`@Model.Id`)" class="grid-icon" title='Approve'><i class='fas fa-check'></i></a>
+                }
+
+                if (Model.ApprovedStatus != 3)
+                {
+                    <a href="#" onclick="VendorTaxRateReject(`@Model.Id`)" class="grid-icon" title='Reject'><i class='far fa-times-circle'></i></a>
+                }
+            }
+        </td>*@
+        @Html.HiddenFor(p => p.Id, new { @class = "Id" })
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "Id" })
+        @Html.HiddenFor(p => p.VendorName, new { @class = "VendorName" })
+        @Html.HiddenFor(p => p.VendorId, new { @class = "VendorId" })
+        @Html.HiddenFor(p => p.TaxId, new { @class = "TaxId" })
+        @Html.HiddenFor(p => p.TaxName, new { @class = "TaxName" })
+        @Html.HiddenFor(p => p.TaxRatePercentage, new { @class = "TaxRatePercentage" })
+        @Html.HiddenFor(p => p.ApprovedStatus)
+    }
+</tr>

@@ -1,0 +1,22 @@
+﻿
+
+@model Rogue.Common.Models.HistoryDetailListViewModel
+
+@if (Model.HistoryDetails.Count > 0)
+{
+    @foreach (var item in Model.HistoryDetails)
+    {
+        <tr>
+            <td width="30%">@Html.Raw(@item.ColumnName)</td>
+            <td width="35%">@item.OldValue</td>
+            <td width="35%">@item.NewValue</td>
+        </tr>
+    }
+}
+else
+{
+    <tr>
+        <td colspan="3"> No changes were made</td>
+    </tr>
+}
+

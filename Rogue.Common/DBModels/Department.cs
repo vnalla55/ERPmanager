@@ -1,0 +1,34 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace Rogue.Common.DBModels
+{
+    public class Department
+    {
+        [Key]
+        public Guid DepartmentId { get; set; }
+
+        public string DepartmentName { get; set; }
+
+        public string DepartmentNumber { get; set; }
+
+        public long BranchLocationId { get; set; }
+
+        public Guid DepartmentManagerId { get; set; }
+
+        public Guid AlternateApproverId { get; set; }
+
+        public Guid CreatedBy { get; set; }
+
+        public DateTime CreatedDate { get; set; }
+
+        public Nullable<Guid> UpdatedBy { get; set; }
+
+        public Nullable<DateTime> UpdatedDate { get; set; }
+
+        public int Status { get; set; }
+        public int ApprovedStatus { get; set; }
+        public string ApprovedBy { get; set; }
+        public string RejectReason { get; set; }
+    }
+}

@@ -1,0 +1,61 @@
+﻿@model Rogue.Common.Models.AddChangeOrderInvoiceViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("CreateInvoice", "ChangeOrderInvoice", FormMethod.Post, new { @id = "formAddProjectinvoice" }))
+{
+    <div class="row mt-2" style=" display: flex; align-items: center; justify-content: center; flex-direction: column;">
+        <h4>How much do you want to invoice?</h4>
+    </div>
+    for (int i = 0; i < Model.JobTicketId.Count; i++)
+    {
+        @Html.HiddenFor(p => p.JobTicketId[i])
+    }
+    <div class="row mt-4">
+        <div class="col-md-1">
+            <input type="radio" id="IsRemainingTotal" checked name="ProjectAmount">
+        </div>
+        <div class="col-md-11">
+            @Html.HiddenFor(p => p.RemainingTotal)
+            @Html.HiddenFor(p => p.ChangeOrderId)
+            <input asp-for="ChangeOrderAmounts" value="@Model.RemainingTotal" hidden />
+            @*@Html.HiddenFor(p => p.ProjectAmounts, new { @Value = @Model.RemainingTotal })*@
+            <label for="lblRemainingTotal">Remaining total of Project = $ @Model.RemainingTotal  </label>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-md-1">
+            <input type="radio" id="IsPercentageOfChangeOrder" name="ProjectAmount">
+        </div>
+        <div class="col-md-3">
+            <input type="text" asp-for="PercentageOfChangeOrder" name="PercentageOfChangeOrder" class="form-control" readonly>
+        </div>
+        <div class="col-md-3">
+            <label>&percnt; of Project </label>
+        </div>
+        <div class="col-md-5">
+            <input type="text" id="PercetageAmount" name="PercetageAmount" class="form-control" readonly>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-md-1">
+            <input type="radio" id="IsCustomAmount" name="ProjectAmount">
+        </div>
+        <div class="col-md-5">
+            <label for="lblCustomAmount">Custom Amount Of Project</label>
+        </div>
+        <div class="col-md-5">
+            <input type="text" asp-for="CustomAmount" name="CustomAmount" class="form-control" readonly>
+        </div>
+        <div class="col-md-1">
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-md-12">
+            <div class="card-footer text-right">
+                <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+                <button type="submit" class="ml-2 btn btn-danger" id="ChangeOrderInvoiceSave">Create Invoice</button>
+            </div>
+        </div>
+    </div>
+}

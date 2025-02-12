@@ -1,0 +1,119 @@
+﻿@model Rogue.Common.Models.JobClassTypeViewModel
+@{
+    ViewData["Title"] = "Solo Manager | View Job Types";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
+                            <a href=@Url.Action("Index","JobClassTypes") class="text-danger">Job Types</a> &gt;
+                            View Job Type
+                            </h1>
+                        <span>&nbsp;&nbsp; : @Model.JobClassTypeName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","JobClassTypes") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "JobClassTypes", FormMethod.Post, new { @id = "formViewJobClassTypes", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.JobClassTypeId)
+                                            @Html.LabelFor(p => p.JobClassTypeName, "Job Type Name")
+                                            @Html.TextBoxFor(p => p.JobClassTypeName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Tax Applicable</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.TaxApplicable, new SelectList(@ViewBag.TaxApplicable, "Value", "Text"), new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.TaxApplicable, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label>Branch Location</label>
+                                            <div class="form-group">
+                                                <select id="BranchsIds" multiple="multiple" class="chosen-select-no-results form-control" name="BranchsIds" disabled>
+                                                    @if (Model.ListOfBranchs != null)
+                                                    {
+                                                        foreach (var item in Model.ListOfBranchs)
+                                                        {
+                                                            if (item.Text != null)
+                                                            {
+                                                                if (item.Selected)
+                                                                {
+                                                                    <option value="@item.Value" selected="selected">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@item.Value">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="p-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Description / Note</label>
+                                    @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/JobClassTypes/Index'">Back</button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts{
+    <script>
+        var f = document.forms['formViewJobClassTypes'];
+        for (var i = 0, fLen = f.length; i < fLen; i++) {
+            f.elements[i].disabled = true;
+        }
+        $('button').prop('disabled', false);
+    </script>
+
+}
+
+
+

@@ -1,0 +1,10 @@
+﻿@model Rogue.Common.Models.ChangeOrderEmployeeMappingViewModel
+<div class="col-sm-4 col-md-4 col-lg-4 Employee @Model.EmployeeTitleId" id="@Model.EmployeeTitleId">
+    <div class="row">
+        <B>@Model.EmployeeTitleName</B>
+    </div>
+    @foreach (var item in Model.EmployeeList)
+    {
+       @Html.Partial("_EmployeeTitle",item)
+    }
+</div>

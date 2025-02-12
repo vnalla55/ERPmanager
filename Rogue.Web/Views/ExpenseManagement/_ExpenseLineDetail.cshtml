@@ -1,0 +1,56 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@using Rogue.Common.Models;
+@model Rogue.Common.Models.ExpenseDetailViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("ExpenseDetailViewModels"))
+    {
+        <td width="39%">
+            <div class="form-group item">
+                <select id="GlCodeId" class="form-control GLCodeId" name="GlCodeId" onchange="SetGlCodeValue(this)">
+                    <option value="">-- Select --</option>
+                    @if (Model.GlCodeId != null && !string.IsNullOrEmpty(Model.GLCode))
+                    {
+                        <option selected value="@Model.GlCodeId">@Model.GLCode - @Model.GLName</option>
+                    }
+                </select>
+            </div>
+        </td>
+        <td width="22%">@Html.TextBoxFor(p => p.Description, "", new { @class = "form-control note" })</td>
+        <td width="9%">
+            @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @type = "number", @step = "any", @class = "form-control text-right POItemPlaces"})
+        </td>
+        <td width="12%">
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new {@class = "form-control", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td width="12%">
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new {@class = "form-control", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td width="4%" class="text-center">
+            <a href="javascript:void(0)" onclick="DeleteExpenseItem(this)" class="grid-icon" title="Delete"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p=>p.GlCodeId,new {@class="clsGlCode"})
+    }
+</tr>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $(".POItemPlaces").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(2);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+            updateTotalAmount();
+        });
+    });
+</script>

@@ -1,0 +1,26 @@
+﻿@model Rogue.Common.Models.HaulerViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "HaulerManagement", FormMethod.Post, new { @id = "formHaulerManagement" }))
+{
+    <div class="col-md-12 mb-3">
+        <span>@Model.HaulerName </span>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.HiddenFor(p => p.Id)
+            @Html.HiddenFor(p => p.VendorId)
+            @Html.LabelFor(p => p.HaulerName, "Hauler Name")
+            <samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.HaulerName, "", new { @class = "form-control", @maxlength = "500" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}
+

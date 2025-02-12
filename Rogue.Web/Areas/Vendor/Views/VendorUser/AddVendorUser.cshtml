@@ -1,0 +1,210 @@
+﻿@model Rogue.Common.Models.VendorUserViewModel
+@{
+    if (Model.Id != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit User";
+    else
+        ViewData["Title"] = "Solo Manager | Add User";
+
+    Layout = "~/Areas/Vendor/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        @if (Model.Id != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Edit User</h1>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Add User</h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","VendorUser")><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    @using (Html.BeginForm("SaveOrUpdate", "VendorUser", FormMethod.Post, new { @id = "formUser", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">User Details</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @Html.LabelFor(p => p.Status)
+                                            <samp class="text-danger">*</samp>
+                                            @Html.DropDownListFor(p => p.Status, new SelectList(Model.ListOfStatus, "Value", "Text", Model.Status), "All User", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.FirstName, "First Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.FirstName, "", new { @class = "form-control", @placeholder = "Enter First Name" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.LastName, "Last Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.LastName, "", new { @class = "form-control", @placeholder = "Enter Last Name" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.PhoneNumber, "Phone Number")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.PhoneNumber, "", new { @class = "form-control", @placeholder = "Enter Phone Number", @maxlength = "10", @onkeypress = "return /[0-9]/i.test(event.key)" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Email)
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.Email, "", new { @class = "form-control", @placeholder = "Enter Email" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3 @(Model.Id== Guid.Empty?"":"d-none")">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Password, "Password")
+                                            @Html.PasswordFor(p => p.Password, new { @class = "form-control", @placeholder = "Enter Password" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.VendorUserRoleIds, "Select Role")
+                                            <select id="VendorUserRoleIds" multiple="multiple" class="chosen-select-no-results form-control" name="VendorUserRoleIds" tabindex="11">
+                                                @if (Model.ListOfVendorUserRole != null)
+                                                {
+                                                    foreach (var item in Model.ListOfVendorUserRole)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-md-12 mt-4">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">Address Details</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Address, "Address?")
+                                            @Html.TextBoxFor(p => p.Address, "", new { @class = "form-control", @placeholder = "Enter Address" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">State</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.StateId, new SelectList(Model.ListOfState, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.StateId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">County</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.CountyId, new SelectList(Model.ListOfCounty, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.CountyId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">City</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.CityId, new SelectList(Model.ListOfCity, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.CityId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.ZipCode)
+                                            @Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control", @placeholder = "ZipCode", @maxlength = "10" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Vendor/VendorUser/Index'">Back</button>
+                @*@if (Model.IsShowSaveButton)
+                    {*@
+                <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+                @*}*@
+            </div>
+        </div>
+    }
+
+
+</div>
+@section Scripts{
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.form/3.51/jquery.form.min.js"></script>*@
+<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />*@
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>*@
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/VendorUser.js")"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+}
+

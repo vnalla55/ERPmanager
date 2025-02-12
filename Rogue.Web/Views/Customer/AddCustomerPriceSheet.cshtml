@@ -1,0 +1,211 @@
+﻿@using Rogue.Common.Models
+@model Rogue.Common.Models.CustomerPriceSheetDetailViewModel
+@{
+    if (Model.Id != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Customer Price Sheet";
+    else
+        ViewData["Title"] = "Solo Manager | Add Customer Price Sheet";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.Id != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
+                                <a href="@Url.Action("Index","Customer")" class="text-danger">Customers</a> &gt;
+                                <a href="@Url.Action("customerpricesheet", "Customer",new {customerId=@Model.CustomerId})" class="text-danger">Customer Price Sheet</a> &gt;
+                            Edit </h1>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
+                                <a href="@Url.Action("Index","Customer")" class="text-danger">Customers</a> &gt;
+                                <a href="@Url.Action("customerpricesheet", "Customer",new {customerId=@ViewBag.CustId})" class="text-danger">Customer Price Sheet</a> &gt;
+                            Add </h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="ml-1 roundbtn btnReturnLst" id="btnReturnLst" href="#" title="Back"><i class="fas fa-arrow-left"></i></a> </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdateCustomerPriceSheet", "Customer", FormMethod.Post, new { @id = "formCustProceSheet", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-4" id="parentCategoryContainer">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @Html.HiddenFor(p => p.CustomerPriceSheetId)
+                                            @Html.HiddenFor(p => p.CustomerId)
+                                            <label for="">Item Category</label> <samp class="text-danger">*</samp>
+                                            @*<div class="form-group">
+                                        @Html.DropDownListFor(m => m.ItemCategoryId, new SelectList(Model.ListOfItemCategory, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.ItemCategoryId, "", new { @style = "color:red" })
+                                        </div>*@
+
+                                            @functions {
+                                            async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null)
+                                            {
+                                                foreach (var item in categories)
+                                                {
+                                                    // Indentation for each level using non-breaking spaces
+                                                    string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                    string currentParentLabel = parentName == null ? /* item.CategoryName */ string.Empty : $"Sub of {parentName}";
+                                                    //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                    // Render the option element with data attributes for self and parent labels
+                                                    <text>
+                                                        @if (Convert.ToString(Model.ItemCategoryId).ToLower() == Convert.ToString(item.Id))
+                                                        {
+                                                            <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                                @Html.Raw(indent)@item.CategoryName
+                                                            </option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                                @Html.Raw(indent)@item.CategoryName
+                                                            </option>
+                                                        }
+                                                    </text>
+
+                                                    // Recursively render child items
+                                                    var childItems = Model.ListOfItemCategory.Where(x => x.ParentId == item.Id);
+                                                    if (childItems.Any())
+                                                    {
+                                                        await RenderOptions(childItems, selectedId, level + 1, item.CategoryName);
+                                                    }
+                                                }
+                                                await Task.CompletedTask;
+                                            }
+                                        }
+
+                                        <select id="ItemCategoryId" class="form-control ItemCategoryId" name="ItemCategoryId">
+                                            <option value="">-- Select --</option>
+                                            @{
+                                                    var rootItemscat = Model.ListOfItemCategory.Where(x => x.ParentId == null);
+                                                    await RenderOptions(rootItemscat, Model.ItemCategoryId);
+                                                }
+                                            </select>
+
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="">Item Class</label> <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-5">
+                                        <div class="form-group position-relative">
+                                            <label for="">Item</label> <samp class="text-danger">*</samp>
+                                            <div class="form-group" id="dropdown-container">
+                                                @*@Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItem, "Value", "Text"), "-- Select --", new { @class = "form-control" })*@
+                                                @Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItem, "id", "text"), "-- Select --", new { @class = "form-control lstItem ItemId ItemIdSelect2", @style = "width:100%" })
+                                                @Html.ValidationMessageFor(a => a.ItemCodeId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">Unit of Measure</label> <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.UOMForCustomerAndVendorId, new SelectList(Model.ListOfUOMForCustomerAndVendor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.UOMForCustomerAndVendorId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Price, "Price")
+                                            @Html.TextBoxFor(p => p.Price, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @type = "number", @step = "any" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">Taxable</label> <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.Taxable, new SelectList(Model.ListOfTaxable, "Value", "Text"), new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.Taxable, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @*<div class="col-sm-6 col-md-4">
+                                <div class="form-group position-relative">
+                                <label for="">Status</label> <samp class="text-danger">*</samp>
+                                <div class="form-group">
+                                @Html.DropDownListFor(m => m.ApprovedStatus, new SelectList(Model.ListOfApprovedStatus, "Value", "Text"),  new { @class = "form-control" })
+                                @Html.ValidationMessageFor(a => a.ApprovedStatus, "", new { @style = "color:red" })
+                                </div>
+                                </div>
+                                </div>*@
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark btnReturnLst">Back</button>
+                <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/easyResponsiveTabs.js"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/CustomerPriceSheet.js")" asp-append-version="true"></script>
+    <script>
+        $('#parentHorizontalTab').easyResponsiveTabs({
+            type: 'default', //Types: default, vertical, accordion
+            width: 'auto', //auto or any width like 600px
+            fit: true, // 100% fit in a container
+            tabidentify: 'hor_1', // The tab groups identifier
+            activate: function (event) { // Callback function if tab is switched
+                var $tab = $(this);
+                var $info = $('#nested-tabInfo');
+                var $name = $('span', $info);
+                $name.text($tab.text());
+                $info.show();
+            }
+        });
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+            $(".chosen-select").chosen({
+                no_results_text: "Oops, nothing found!"
+            });
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip()
+            })
+        });
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+    </script>
+}
+

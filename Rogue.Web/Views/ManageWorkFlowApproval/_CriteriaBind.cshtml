@@ -1,0 +1,14 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ApprovalCriteriasModel
+@using (Html.BeginCollectionItem("ApprovalCriteriaViewModel"))
+{
+    <div class="col-sm-6 col-md-3 cls"@Model.CriteriaName.Replace(" ","")>
+        <div class="form-group position-relative">
+            @Html.LabelFor(r=>r.CriteriaId, Model.CriteriaName)<samp class="text-danger">*</samp>
+            @* @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.BranchLocationId, "", new { @style = "color:red" }) *@
+        </div>
+    </div>
+        @Html.HiddenFor(p => p.CriteriaId)
+        
+}

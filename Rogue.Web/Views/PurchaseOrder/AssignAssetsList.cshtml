@@ -1,0 +1,538 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Assigned Assets List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "manageasset" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (ViewBag.PurchaseOrederId != Guid.Empty && ViewBag.ItemCodeId != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
+                                <a href="@Url.Action("POToAssets", "PurchaseOrder",new { isListlocation="purchases"})" class="text-danger">POs To Assets</a>  &gt;
+                                <a href="@Url.Action("potoassetsconvert", "PurchaseOrder",new { isListlocation="purchases"})" class="text-danger">Convert POs To Assets</a>  &gt;
+                                Assigned Assets
+                            </h1>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Assets")" class="text-danger">Assets</a>  &gt;
+                                Assigned Assets
+                            </h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm d-none" @*id="btnCmndGeberateInvoice" onclick="location.href='#'"*@>Assign Asset</button>
+                        <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm d-none" @*id="btnGeberateInvoice" onclick="location.href='#'"*@>Check Out Asset Request</button>
+                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                        @*<a class="ml-1 roundbtn" href="@Url.Action("AddEquipmentGLCode","EquipmentGLCode")"><i class="fas fa-plus"></i></a>*@
+                        @if (ViewBag.PurchaseOrederId != Guid.Empty && ViewBag.ItemCodeId != Guid.Empty)
+                        {
+                            <a class="ml-1 roundbtn btnBack" href="@Url.Action("potoassetsconvert","purchaseorder",new {purchaseId = ViewBag.PurchaseOrederId,itemCodeId =  ViewBag.ItemCodeId})" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else
+                        {
+                            <a class="ml-1 roundbtn btnBack" href="@Url.Action("index","assets")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchAssignAssets()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-sm-6 col-md-3">
+                        <div class="form-group mb-md-0">
+                        <label for="exampleInputEmail1">Filter 1</label>
+                        <input class="form-control" type="text">
+                        </div>
+                        </div>*@
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-3">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Asset ID</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Description</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Asset Category</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Receive Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Department</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Assigned To</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Assigned Qty</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Current Admin</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Billable</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <a class="btn btn-primary btn-dark" onclick="gridSaveColumn()">Save</a>
+        </div>
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                @(Html.Kendo().Grid<Rogue.Common.Models.AssignedAssetListViewModel>()
+                    .Name("AssignAssetsGrid")
+                    .Columns(columns =>
+                    {
+                        @*columns.Select().Width(31);*@
+                        columns.Bound(c => c.PurchaseOrderId).Hidden();
+                        if (isUpdatePerm)
+                        {
+                            columns.Bound(c => c.AssignAssetNo).Width(150).Title("Asset ID")
+                            .ClientTemplate("#{ #" + "<a class='pointer' href='" + Url.Action("Edit", "ManageAsset", new { assetId = "#= Id #", editFromPage = "AssignAssets" }) + "' " + "" +
+                            "" +
+                            "> #= AssignAssetNo #</a>" + "#} #").Filterable(f => f.UI("AssignAssetIDSListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true); ;
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.AssignAssetNo).Width(100).Title("Asset ID").Filterable(f => f.UI("AssignAssetIDSListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        //columns.Bound(c => c.AssetCategory).Width(150).Title("Asset Category").Filterable(f => f.UI("AssignAssetCategoryListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.ReceiveDate).Width(150).Title("Receive Date").ClientTemplate("#= ReceiveDate ? kendo.toString(kendo.parseDate(ReceiveDate), 'MM-dd-yyyy') : '' #");
+                        //columns.Bound(c => c.PlacedInServiceDate).Title("Placed in Service Date").Filterable(false).ClientTemplate("#= PlacedInServiceDate ? kendo.toString(kendo.parseDate(PlacedInServiceDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.DepartmentName).Width(150).Title("Department").Filterable(f => f.UI("AssignAssetDepartmentListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.AssignmentType).Width(150).Title("Assignment Type");
+                        columns.Bound(c => c.AssignedTo).Width(150).Title("Assigned To").Filterable(f => f.UI("AssignAssetAssignToListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        //columns.Bound(c => c.AssignmentTypeName).Title("Assignment Type");
+                        columns.Bound(c => c.AssignedQty).Width(150).Title("Assigned Qty");
+                        columns.Bound(c => c.CurrentAdmin).Width(150).Title("Current Admin").Filterable(f => f.UI("AssignAssetCurrentAdminListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.IsBillableAsset).Width(150).Title("Billable").Filterable(f => f.UI("AssignAssetBillableListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                    })
+                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                    .Sortable()
+                    .Scrollable()
+                    .Pageable(pageable =>
+                    {
+                        pageable.Refresh(true);
+                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                    })
+                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                    .Contains("Contains")
+                    .DoesNotContain("Does Not Contain")
+                    .StartsWith("Starts With")
+                    .EndsWith("Ends With")
+                    .IsEqualTo("Is Equal To")
+                    .IsNotEqualTo("Is Not Equal To")
+                    )))
+                    .DataSource(dataSource => dataSource.Ajax()
+                    .Model(model => model.Id(p => p.PurchaseOrderId))
+                    .Read(read => read.Action("GetAssignAssetsList", "PurchaseOrder").Data("ReadParamTransport"))
+                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                    .ServerOperation(true)
+                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                    )
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        function ReadParamTransport() {
+            var SearchText = document.getElementById('SearchText').value;
+            return {
+                SearchText: SearchText,
+                "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+        }
+
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+            $(".dropdown-toggle").on("click", function () {
+                $(".inner").sortable();
+            });
+
+            //$(".btnBack").click(function () {
+            //    window.location.href = "/purchaseorder/potoassetsconvert?purchaseId="+
+            //});
+
+            $(document).on("change", "#columname", function (e) {
+                var grid = $("#AssignAssetsGrid").data("kendoGrid");
+                var ColumnName = $("#columname").val();
+                if (findValueInArray("Asset ID", ColumnName)) {
+                    grid.showColumn("AssignAssetNo");
+                }
+                else {
+                    grid.hideColumn("AssignAssetNo");
+                }
+                if (findValueInArray("Description", ColumnName)) {
+                    grid.showColumn("ItemDescription");
+                }
+                else {
+                    grid.hideColumn("ItemDescription");
+                }
+                if (findValueInArray("Asset Category", ColumnName)) {
+                    grid.showColumn("AssetCategory");
+                }
+                else {
+                    grid.hideColumn("AssetCategory");
+                }
+                if (findValueInArray("Receive Date", ColumnName)) {
+                    grid.showColumn("ReceiveDate");
+                }
+                else {
+                    grid.hideColumn("ReceiveDate");
+                }
+                if (findValueInArray("Department", ColumnName)) {
+                    grid.showColumn("DepartmentName");
+                }
+                else {
+                    grid.hideColumn("DepartmentName");
+                }
+                if (findValueInArray("Assigned To", ColumnName)) {
+                    grid.showColumn("AssignedTo");
+                }
+                else {
+                    grid.hideColumn("AssignedTo");
+                }
+                if (findValueInArray("Assigned Qty", ColumnName)) {
+                    grid.showColumn("AssignedQty");
+                }
+                else {
+                    grid.hideColumn("AssignedQty");
+                }
+                if (findValueInArray("Current Admin", ColumnName)) {
+                    grid.showColumn("CurrentAdmin");
+                }
+                else {
+                    grid.hideColumn("CurrentAdmin");
+                }
+                if (findValueInArray("Billable", ColumnName)) {
+                    grid.showColumn("IsBillableAsset");
+                }
+                else {
+                    grid.hideColumn("IsBillableAsset");
+                }
+
+            });
+            gridLoadHideColumn();
+        });
+        //function gridLoadHideColumn() {
+        //    var _url = '/PurchaseOrder/GetGridColumnAssignAssetsDynamic';
+        //    $.ajax({
+        //        url: _url,
+        //        type: "Get",
+        //        dataType: "json",
+        //        traditional: true,
+        //        contentType: "application/json; charset=utf-8",
+        //        success: function (response, Status, xhr) {
+        //            if (response.Code == 200 && response.Data != null) {
+        //                response.Data.forEach(function (item) {
+        //                    var grid = $("#AssignAssetsGrid").data("kendoGrid");
+        //                    if (grid != undefined) {
+        //                        var ColumnName = item.ColumnName;
+        //                        if (item.IsVisible) {
+        //                            grid.showColumn(ColumnName);
+        //                        } else {
+        //                            grid.hideColumn(ColumnName);
+        //                        }
+        //                    }
+        //                });
+
+        //                var newOrder = response.Data;
+        //                var grid = $("#AssignAssetsGrid").data("kendoGrid");
+
+        //                for (var i = 0; i < newOrder.length; i++) {
+        //                    var field = newOrder[i];
+        //                    if (grid != undefined) {
+        //                        $(grid.columns).each(function () {
+        //                            if (this.field === field.ColumnName) {
+        //                                grid.reorderColumn(i, this);
+        //                            }
+        //                        });
+        //                    }
+        //                }
+
+        //            }
+        //        },
+        //        error: function () {
+        //        }
+        //    });
+        //}
+        function gridLoadHideColumn() {
+            var _url = '/PurchaseOrder/GetGridColumnAssignAssetsDynamic';
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response, Status, xhr) {
+                    if (response.Code == 200 && response.Data != null) {
+                        var grid = $("#AssignAssetsGrid").data("kendoGrid");
+
+                        if (grid != undefined) {
+                            // Exclude the selection column from reordering
+                            var selectionColumn = grid.columns[0]; // Assuming the selection column is the first one
+                            var selectionColumnIndex = grid.columns.indexOf(selectionColumn);
+                            response.Data.forEach(function (item, index) {
+                                var columnName = item.ColumnName;
+                                if (columnName !== 'select') {
+                                    // Show or hide columns
+                                    if (item.IsVisible) {
+                                        grid.showColumn(columnName);
+                                    } else {
+                                        grid.hideColumn(columnName);
+                                    }
+                                    var newIndex = index < selectionColumnIndex ? index : index + 1;
+                                    grid.reorderColumn(newIndex, grid.columns.find(c => c.field === columnName));
+                                }
+                            });
+                        }
+                    }
+                },
+                error: function () {
+                    // Handle errors here
+                }
+            });
+        }
+
+
+        function gridSaveColumn() {
+
+            var grid = $("#AssignAssetsGrid").data("kendoGrid");
+            var columns = grid.columns;
+
+            var arr = new Array();
+            var i = 0;
+            $(".inner li").each(function () {
+                var data = {};
+                i++;
+                let obj = columns.find(x => x.title === $(this).find('span').text());
+
+                if ($(this).hasClass('selected')) {
+                    data.ColumnName = obj.field;
+                    data.DisplayName = $(this).find('span').text();
+                    data.IsVisible = true;
+                    data.SortOrder = i;
+                    arr.push(data);
+                } else {
+                    data.ColumnName = obj.field;
+                    data.DisplayName = $(this).find('span').text();
+                    data.IsVisible = false;
+                    data.SortOrder = i;
+                    arr.push(data);
+                }
+            });
+
+            if (arr.length > 0) {
+                var _url = '/PurchaseOrder/SaveGridColumnAssignAssetsDynamic';
+                $.ajax({
+                    url: _url,
+                    type: "POST",
+                    data: { columnList: arr },
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200) {
+                            toastr.success("Grid Column save sucessfully.", "Success");
+                            location.reload();
+                        } else {
+                            toastr.error("some error accured.", "Error");
+                        }
+                    },
+                    error: function () {
+                    }
+                });
+            } else {
+                //toastr.info("Please select Setup Columns.", "Info");
+                toastr.success("Grid Column save sucessfully.", "Success");
+                location.reload();
+            }
+        }
+        $("#columname").selectpicker({
+            liveSearch: true
+        });
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        function SearchAssignAssets() {
+            if (document.getElementById('SearchText').value != null && document.getElementById('SearchText').value.trim() != '') {
+                $("#AssignAssetsGrid").data("kendoGrid").dataSource.page(1);
+            }
+        }
+
+        $("#SearchText").keypress(function (event) {
+            if (event.which == 13) {
+                SearchAssignAssets();
+            }
+        });
+
+        function ClearSearch() {
+            $("#SearchText").val('');
+            ClearAllFilters("AssignAssetsGrid");
+        }
+
+        function ClearAllFilters(gridName) {
+            if ($("form.k-filter-menu button[type='reset']").length > 0) {
+                $("form.k-filter-menu button[type='reset']").trigger("click");
+            } else if (gridName != undefined && gridName != null && gridName != '') {
+                //$("#" + gridName).data("kendoGrid").dataSource.read();
+                if ($("#" + gridName).data("kendoGrid").dataSource.pageSize() != undefined && parseInt($("#" + gridName).data("kendoGrid").dataSource.pageSize()) > 0) {
+                    $("#" + gridName).data("kendoGrid").dataSource.page(1);
+                } else {
+                    $("#" + gridName).data("kendoGrid").dataSource.read();
+                }
+            }
+        }
+
+        function AssignAssetIDSListFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/PurchaseOrder/AssignAssetIDSListFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+        function AssignAssetDescListFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/PurchaseOrder/AssignAssetDescListFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+        function AssignAssetCategoryListFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/PurchaseOrder/AssignAssetCategoryListFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+        function AssignAssetDepartmentListFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/PurchaseOrder/AssignAssetDepartmentListFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+        function AssignAssetAssignToListFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/PurchaseOrder/AssignAssetAssignToListFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+        function AssignAssetCurrentAdminListFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/PurchaseOrder/AssignAssetCurrentAdminListFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+        function AssignAssetBillableListFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/PurchaseOrder/AssignAssetBillableListFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+    </script>
+}
+

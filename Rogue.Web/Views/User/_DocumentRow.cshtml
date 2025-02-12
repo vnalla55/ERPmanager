@@ -1,0 +1,46 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.UserCertificateMappingViewModel
+
+@{
+    var Views = ViewData["ViewOnly"];
+}
+
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("UserCertificatesMappings"))
+    {
+        <td>@Model.DisplayName</td>
+        <td>@Model.DocumentTypeName</td>
+        <td>@Model.strIssueDate</td>
+        <td>@Model.strExpirationDate</td>
+        <td>@Model.strSubmittedDate</td>
+        <td class="text-right">@Model.ExpiringInDays</td>
+        <td>@Model.Comments</td>
+        @*@if (Model.CertificateMappingId != Guid.Empty)
+            {*@
+        if (Convert.ToBoolean(Views) != true)
+        {
+            <td class="text-center">
+                <a href="#" onclick="EditDocument(this)" class="grid-icon"><i class="far fa-edit"></i></a>
+                <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        <!--}
+        else
+        {
+            <td class="text-center">-->
+        @*<a href="#" onclick="EditDocument(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+        <!--<a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }-->
+        @Html.HiddenFor(p => p.CertificateMappingId, new { @class = "certificateId" })
+        @Html.HiddenFor(p => p.UserId)
+        @Html.HiddenFor(p => p.ImageBase64)
+        @Html.HiddenFor(p => p.DocumentTypeId, new { @class = "DocumentTypeId" })
+        @Html.HiddenFor(p => p.DisplayName, new { @class = "DisplayName" })
+        @Html.HiddenFor(p => p.DocumentTypeName)
+        @Html.HiddenFor(p => p.ExpirationDate, new { @class = "ExpirationDate" })
+        @Html.HiddenFor(p => p.IssueDate, new { @class = "IssueDate" })
+        @Html.HiddenFor(p => p.SubmittedDate)
+        @Html.HiddenFor(p => p.Comments, new { @class = "Comments" })
+    }
+</tr>

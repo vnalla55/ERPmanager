@@ -1,0 +1,50 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ProjectContractEmployeeDetailViewModel
+@*@{var Markuprate = Model.AdditionalMarkup;}*@
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("ProjectContractEmployees"))
+    {
+        <td width="17%">
+            <div class="form-group item">
+                @*@Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @onchange = "GetContractEmployeeRate(this);", @class = "form-control lstEmployee", @style = "width:100%" })*@
+                @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @onchange = "GetContractEmployeeRate(this);", @class = "form-control lstEmployee", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        @*<td> @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control employeeTitle" })</td>*@
+        <td width="16%">
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text"), "-- Select --", new { @class = "form-control employeeTitle", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.EmployeeTitleId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td width="5%"> @Html.TextBoxFor(p => p.Hours, "", new { @class = "form-control qty text-right", @onchange = "TotalCostCalculation(this)", @Type = "Number", @min = "1" })</td>
+        @if (Model.IsRateFromMarkup == false)
+        {
+            <td width="15%">
+                <div class="form-group">
+                    @* @Html.DropDownListFor(m => m.UOMForCustomerAndVendorId, new SelectList(Model.ListOfRateType, "Value", "Text"), "-- Select --", new { @onchange = "SetContractEmployeeRate(this);", @class = "form-control rateType", @style = "width:100%" })*@
+                    @Html.DropDownListFor(m => m.UOMForCustomerAndVendorId, new SelectList(Model.ListOfRateType, "Value", "Text"), "-- Select --", new { @onchange = "GetContractEmployeeRate(this);", @class = "form-control rateType", @style = "width:100%" })
+                    @Html.ValidationMessageFor(a => a.UOMForCustomerAndVendorId, "", new { @style = "color:red" })
+                </div>
+            </td>
+        }
+        <td width="8%"> @Html.TextBoxFor(p => p.RawUnitCost, "", new { @class = "form-control rawUnitCost text-right", @onchange = "TotalCostCalculation(this)", @Type = "number", step = "any" })</td>
+        <td width="12%"> @Html.TextBoxFor(p => p.TotalCost, "", new { @class = "form-control totalCost text-right", @Type = "number", step = "any", @readonly = "readonly" })</td>
+        @*<td>@Html.Raw(Markuprate)</td>*@
+        <td width="2%"> @Html.TextBoxFor(p => p.ExtraMarkupPercentage, "", new { @onchange = "GetContractEmployeeRate(this);", @class = "form-control extraMarkup text-right", @Type = "number", step = "any" })</td>
+        <td width="8%"> @Html.TextBoxFor(p => p.UnitPrice, "", new { @class = "form-control unitPrice text-right", @onchange = "TotalPriceCalculation(this)", @Type = "number", step = "any" })</td>
+        <td width="12%"> @Html.TextBoxFor(p => p.TotalPrice, "", new { @class = "form-control totalPrice text-right", @Type = "number", step = "any", @readonly = "readonly" })</td>
+        <td width="5%" class="text-center">
+            @*<a href="#" onclick="AddInToFleet(this)" title="Add Into Fleet Tab" class="grid-icon"><i class="far fa-save"></i></a>*@
+            <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id, new { @class = "id" })
+        @Html.HiddenFor(p => p.ProjectId, new { @class = "projectId" })
+        //@Html.HiddenFor(p => p.AdditionalMarkup)
+        @Html.HiddenFor(p => p.AdditionalMarkupPercentage)
+        @Html.HiddenFor(p => p.ProjectBidItemDetailId)
+        @Html.HiddenFor(p => p.RefId, new { @class = "refId" })
+        @Html.HiddenFor(p => p.EmployeeId, new { @class = "contractEmployeeId" })
+    }
+</tr>

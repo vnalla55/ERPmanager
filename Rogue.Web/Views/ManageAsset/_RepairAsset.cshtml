@@ -1,0 +1,67 @@
+﻿@model Rogue.Common.Models.RepairAssetViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateRepairAsset", "ManageAsset", FormMethod.Post, new { @id = "formRepairAsset" }))
+{
+
+    <div class="col-md-12">
+        @for (int i = 0; i < Model.AssignAssetIds.Count; i++)
+        {
+            @Html.HiddenFor(model => Model.AssignAssetIds[i])
+        }
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Schedule</label> <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.ScheduleOn" class="form-control" name="ScheduleOn" id="ScheduleOn">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Assign to</label>
+            <div class="clearfix">
+                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                    <label class="btn btn-outline-dark active">
+                        @Html.RadioButtonFor(model => model.IsAssignedToEmp, true) Employee
+                    </label>
+                    <label class="btn  btn-outline-dark">
+                        @Html.RadioButtonFor(model => model.IsAssignedToEmp, false)Vendor
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.RepairCost, "Repair Cost") <samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.RepairCost, "", new { @type = "Number", @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative custom-checkbox">
+                @Html.CheckBoxFor(p => p.IsCompleted)
+                <label for="IsCompleted">Is Completed ?</label>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Completed</label> <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.CompletedOn" class="form-control" name="CompletedOn" id="CompletedOn">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

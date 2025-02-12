@@ -1,0 +1,22 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace Rogue.Common.DBModels
+{
+    public class GridViewColumnDynamic
+    {
+        [Key]
+        public Guid Id { get; set; }
+
+        public Guid UserId { get; set; }
+
+        public string GridName { get; set; }
+
+        public string ColumnName { get; set; }
+
+        public bool IsVisible { get; set; }
+
+        public string DisplayName { get; set; }
+        public int SortOrder { get; set; }
+    }
+}

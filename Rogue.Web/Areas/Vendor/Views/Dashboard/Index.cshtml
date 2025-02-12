@@ -1,0 +1,32 @@
+﻿@model Rogue.Common.Models.VendorDashboardViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Dashboard";
+    Layout = "~/Areas/Vendor/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10 mb-1">
+                <h1 class="font-size20 text-danger d-inline-block">Dashboard</h1>
+            </div>
+        </div>
+    </div>
+    <div class="row gutter-20">
+        <div class="col-sm-4 col-xl-2 mt-3">
+            <div class="bg-white boxshadow p-2 borderright h-100">
+                <h2 class="font-size34">$ @Model.TotalNewPurchaseOrder</h2>
+                <span class="font-size14 mt-1 text-darkgray d-block">New Purchase Orders </span>
+            </div>
+        </div>
+        <div class="col-sm-4 col-xl-2 mt-3">
+            <div class="bg-white boxshadow p-2 borderright h-100">
+                <h2 class="font-size34">$ @Model.TotalUnBilledPurchaseOrder</h2>
+                <span class="font-size14 mt-1 text-darkgray d-block">
+                    Unbilled Purchase Orders 
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+

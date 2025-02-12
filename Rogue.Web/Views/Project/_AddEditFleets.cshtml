@@ -1,0 +1,51 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ProjectFleetDetailViewModel
+@*@{var Markuprate = Model.AdditionalMarkup;}*@
+<tr class="data-item" data-id="@Model.RefId">
+    @using (Html.BeginCollectionItem("ProjectFleets"))
+    {
+        <td>
+            <div class="form-group item">
+                @* @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @onchange = "GetAndSetRate(this);", @class = "form-control lstVendor", @style = "width:100%" })*@
+                @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @onchange = "GetAssetRate(this);", @class = "form-control lstVendor", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.VendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        @*<td>
+            <div class="form-group item">*@
+        @* @Html.DropDownListFor(m => m.AssignAssetId, new SelectList(Model.ListOfAsset, "Value", "Text"), "-- Select --", new { @onchange = "GetAndSetRate(this);", @class = "form-control listFleet", @style = "width:100%" })*@
+        @*@Html.DropDownListFor(m => m.AssignAssetId, new SelectList(Model.ListOfAsset, "Value", "Text"), "-- Select --", new { @onchange = "GetAssetRate(this);", @class = "form-control listFleet", @style = "width:100%" })
+            @Html.ValidationMessageFor(a => a.AssignAssetId, "", new { @style = "color:red" })*@
+        @*</div>
+            </td>*@
+        <td>
+            <div class="form-group">
+                @*  @Html.DropDownListFor(m => m.UOMForCustomerAndVendorId, new SelectList(Model.ListOfRateType, "Value", "Text"), "-- Select --", new { @onchange = "GetAndSetRate(this)", @class = "form-control lstRateType", @style = "width:100%" })*@
+                @Html.DropDownListFor(m => m.UOMForCustomerAndVendorId, new SelectList(Model.ListOfRateType, "Value", "Text"), "-- Select --", new { @onchange = "GetAssetRate(this)", @class = "form-control lstRateType", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.UOMForCustomerAndVendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td width="7%"> @Html.TextBoxFor(p => p.Qty, "{0:0.00}", new { @class = "form-control qty", @onchange = "Calculation(this)", @Type = "number", @min = "1", @step = "any" })</td>
+        <td width="7%"> @Html.TextBoxFor(p => p.RawUnitCost, "{0:0.00}", new { @class = "form-control rawUnitCost", @onchange = "Calculation(this)", @Type = "number", @step = "any" })</td>
+        <td width="7%"> @Html.TextBoxFor(p => p.TotalCost, "{0:0.00}", new { @class = "form-control totalCost", @onchange = "Calculation(this)", @Type = "number", @step = "any" })</td>
+        @*<td>@Html.Raw(Markuprate)</td>*@
+        <td width="7%"> @Html.TextBoxFor(p => p.ExtraMarkupPercentage, "{0:0.00}", new { @class = "form-control", @Type = "number", @step = "any" })</td>
+        <td width="7%"> @Html.TextBoxFor(p => p.UnitPrice, "{0:0.00}", new { @class = "form-control unitPrice", @onchange = "Calculation(this)", @Type = "number", @step = "any" })</td>
+        <td width="7%"> @Html.TextBoxFor(p => p.TotalPrice, "{0:0.00}", new { @class = "form-control totalPrice", @onchange = "Calculation(this)", @Type = "number",@step="any" })</td>
+        <td class="text-center">
+            <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id, new { @class = "id" })
+        @Html.HiddenFor(p => p.ProjectId, new { @class = "projectId" })
+        @*@Html.HiddenFor(p => p.AdditionalMarkup)*@
+        @Html.HiddenFor(p => p.AdditionalMarkupPercentage)
+        @Html.HiddenFor(p => p.RefId)
+        @Html.HiddenFor(p => p.ProjectBidItemDetailId)
+        @Html.HiddenFor(p => p.IsTaxApply)
+        @Html.HiddenFor(p => p.TaxAmount)
+        @Html.HiddenFor(p => p.IsRateFromMarkup, new { @class = "isRateFromMarkup" })
+        @Html.HiddenFor(p => p.SubTotal, new { @class = "subTotal" })
+        @Html.HiddenFor(p => p.UOMType, new { @class = "UOMType" })
+        @Html.HiddenFor(p => p.VendorUOMType, new { @class = "VendorUOMType" })
+    }
+</tr>

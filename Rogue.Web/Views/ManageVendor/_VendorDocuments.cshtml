@@ -1,0 +1,42 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.VendorDocumentsMappingViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("VendorDocumentsMappingViewModels"))
+    {
+        <td>
+            @*@Model.FileName*@
+            @Model.DocumentTypeName
+        </td>
+        <td>
+            <div class="form-group position-relative">
+                <div class="input-group">
+                    @Html.TextBoxFor(p => p.DisplayName, new { @class = "form-control fileName" })
+                    <label class="input-group-prepend">
+                        <span class="btn darkgraybg">
+                            Browse @Html.TextBoxFor(p => p.DocumentFile, new { @type = "file", @class = "form-control", @style = "display: none;", @onchange = "ShowImagePreview(this);" })
+                            @*<input type="file" id="DocumentFile" name="DocumentFile" multiple class="form-control" style="display: none;" />*@
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </td>
+        <td>
+            @Model.StrDateAdded
+        </td>
+        <td class="text-center">
+            <a href="#" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            @if (Model.DateAdded != null)
+            {
+                <a href="@Url.Action("DownloadDocument", "ManageVendor",new { vendorId=Model.VendorId,documentMappinigId=Model.DocumentMappingId})" class="grid-icon"><i class="far fa-file"></i></a>
+            }
+        </td>
+        @Html.HiddenFor(p => p.DocumentMappingId)
+        @Html.HiddenFor(p => p.FileName)
+        @Html.HiddenFor(p => p.DocumentTypeName)
+        @Html.HiddenFor(p => p.DocumentId)
+        @Html.HiddenFor(p => p.DateAdded)
+        @Html.HiddenFor(p => p.DateEdited)
+        @Html.HiddenFor(p => p.VendorId)
+        @Html.HiddenFor(p => p.DisplayName)
+    }
+</tr>

@@ -1,0 +1,58 @@
+﻿@model Rogue.Common.Models.VendorUploadedInvoiceViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateInvoice", "PurchaseOrder", FormMethod.Post, new { @id = "frmInvoice", enctype = "multipart/form-data" }))
+{
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Add Invoice</label>
+            <div class="input-group">
+                @*<input type="text" class="form-control">*@
+                <label class="input-group-prepend">
+                    @*<span class="btn darkgraybg">
+                        Browse <input type="file" style="display: none;" multiple>*@
+                    <input type="file" name="DocumentFile" id="DocumentFile" />
+                    @*</span>*@
+                </label>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.HiddenFor(p => p.PurchaseOrderId)
+            @Html.HiddenFor(p => p.InvoiceId)
+            @Html.LabelFor(p => p.InvoiceAmount, "Invoice Amount")
+            @Html.TextBoxFor(p => p.InvoiceAmount, "", new { @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.LabelFor(p => p.InvoiceNo, "Invoice No")
+            @Html.TextBoxFor(p => p.InvoiceNo, "", new { @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Service Date</label>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.ServiceDate" class="form-control" name="ServiceDate" id="ServiceDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Comments</label>
+            @Html.TextAreaFor(m => m.Comments, new { @rows = "4", @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

@@ -1,0 +1,214 @@
+﻿@model Rogue.Common.Models.BillInvoiceListViewModelData
+@{
+    ViewData["Title"] = "Solo Manager | Bills";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var previous = ViewBag.Previous;
+    string activeClass = "active";
+}
+<style type="text/css">
+    .bootstrap-datetimepicker-widget table {
+        border: none;
+    }
+
+    .table-responsive {
+        overflow-x: inherit;
+    }
+
+    .span-selected {
+        background-color: #93CCEA;
+    }
+
+    .span-dropped {
+        background-color: none;
+    }
+
+    .invoice-word {
+        cursor: pointer;
+    }
+
+    .frmInvoice {
+        overflow: hidden;
+        overflow-x: scroll;
+    }
+
+    .mainDiv {
+        width: 1200px;
+    }
+
+    .maillist {
+        margin: 0px;
+        padding: 0px;
+        list-style: none;
+    }
+
+        .maillist li {
+            border: solid 1px transparent;
+            padding: 15px;
+            border-bottom: solid 1px #ccc;
+        }
+
+            .maillist li a i {
+                color: #CCCCCC;
+            }
+
+            .maillist li:hover, .maillist li.active {
+                background: #e5e5e5;
+                border: solid 1px #d4d4d4;
+            }
+
+                .maillist li:hover a i {
+                    color: #000;
+                }
+
+            .maillist li input[type="checkbox"] {
+                margin-top: 5px;
+            }
+
+    .mailmain {
+        clear: both;
+        margin: 3px 0px;
+    }
+
+    .mailleft {
+        float: left;
+        width: 70%;
+    }
+
+    .mailright {
+        float: left;
+        width: 30%;
+        text-align: right;
+    }
+
+</style>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            @*  @if (Model.InvoiceId != Guid.Empty)
+                            {
+                            <h1 class="font-size20 text-danger d-inline-block">Edit Purchase Order Invoice &nbsp;</h1>
+                            <span>&nbsp;&nbsp;PO# : @Model.PurchaseOrderNo </span>
+                            }
+                            else
+                            {*@
+                            <h1 class="font-size20 text-danger d-inline-block">Bills</h1>
+                            @*}*@
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @* @if (Convert.ToString(isListLocation) == "Yes")
+                            {*@
+                            <a class="ml-1 roundbtn" onclick="location.href='/bills/Index'" title="Back"><i class="fas fa-arrow-left"></i></a>
+                            @*   }
+                            else
+                            {
+                            <a class="ml-1 roundbtn" onclick="location.href='/PurchaseOrder/Edit?purchaseOrderId=@Model.PurchaseOrderId&isListlocation=Yes#parentHorizontalTab2'"><i class="fas fa-arrow-left"></i></a>
+                            }*@
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12  mt-3 text-right">
+              @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+              {
+                <button class="btn btn-primary btn-dark" onclick="CreateBill()">Create Bill</button>
+              }
+        </div>
+        <div class="row mt-3 mb-2">
+            <div class="col-md-4">
+                <ul class="maillist">
+                    @foreach (var item in Model.BillInvoiceListViewModel)
+                    {
+                        <li class="@activeClass" onclick="GetInvoice(this)">
+                            <input type="hidden" id="fileName" value="@item.FileName" />
+                            <input type="hidden" id="vendorName" value="@item.VendorName" />
+                            <div class="media">
+                                <div class="media-body">
+                                    <div class="mailmain">
+                                        <div class="mailleft">
+                                            <div class="font-size16"><i class="fa fa-bolt mr-2"></i> <strong>@item.VendorName</strong></div>
+                                        </div>
+                                        <div class="mailright">
+                                            <div class="font-size16 font-w700">USD @item.Amount</div>
+                                        </div>
+                                    </div>
+                                    <div class="mailmain">
+                                        <div class="mailleft">
+                                            <div>@item.PdfName</div>
+                                        </div>
+                                        <div class="mailright">
+                                            @{
+                                                var dueDate = string.Empty;
+                                                if (@item.DueDate != null)
+                                                {
+                                                    dueDate = @item.DueDate.Value.ToString("MM/dd/yyyy");
+                                                }
+                                            }
+
+                                            <div>Due @dueDate</div>
+                                        </div>
+                                    </div>
+                                    @* <div class="mailmain">
+                                <div class="mailleft">
+                                <div>Uploaded try kyle barta 09/22/2023 00:12 AM</div>
+                                </div>
+                                <div class="mailright">
+                                <div><a href="#" class="mr-4"><i class="fas fa-comment-alt"></i></a> <a href="#" class="mr-4"><i class="fas fa-bookmark"></i></a></div>
+                                </div>
+                                </div>*@
+                                </div>
+                            </div>
+                        </li>
+                        activeClass = string.Empty;
+                    }
+                </ul>
+            </div>
+            <div class="col-md-8" id="InvDetail">
+            </div>
+        </div>
+        @*   @using (Html.BeginForm("BillInvoiceSave", "Bill", FormMethod.Post, new { @id = "frmBillInvoiceSave", enctype = "multipart/form-data" }))
+        {
+        @foreach (var item in Model.FileName)
+        {
+        var totalItem = Model.FileName.Count();
+
+        <div class="MainDiv" id="div_@item">
+        <input type="hidden" value="@item" id="FileName" />
+        <div class="invoiceDetail"></div>
+        <div class="text-right">
+        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/bills/Index'">Cancel</button>
+        @if (i != 0)
+        {
+        var preFile = Model.FileName[i - 1];
+        <button type="button" onclick="GetInvoice(`@preFile`)" class="btn btn-warning" id="btnPrev">Prev</button>
+        }
+        @if (totalItem != (i + 1))
+        {
+        var nextFile = Model.FileName[i + 1];
+        <button type="button" onclick="GetInvoice(`@nextFile`)" class="btn btn-primary" id="btnNext">Next</button>
+        }
+        @if (totalItem == (i + 1))
+        {
+        <button type="submit" class="btn btn-danger">Submit</button>
+        }
+        </div>
+        </div>
+        i++;
+        }
+        }*@
+
+    </div>
+</section>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/BillInvoice.js")" asp-append-version="true"></script>
+    <script src="https://code.jquery.com/ui/1.11.4/jquery-ui.min.js"></script>
+
+}

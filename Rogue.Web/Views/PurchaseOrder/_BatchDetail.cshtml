@@ -1,0 +1,22 @@
+﻿@model IEnumerable<Rogue.Common.Models.PurchaseOrderBillableListViewModel>
+
+<h2>Batch No: @ViewBag.BatchNo</h2>
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th scope="col">Purchase Order No.</th>
+            <th scope="col">Billable Name</th>
+            <th scope="col">Grand Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.PurchaseOrderNo</td>
+                <td>@item.BillableName</td>
+                <td>@item.GrandTotal</td>
+            </tr>
+        }
+    </tbody>
+</table>

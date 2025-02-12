@@ -1,0 +1,207 @@
+﻿@model Rogue.Common.Models.RoleModel
+@{
+    if (Model.RoleId != 0)
+        ViewData["Title"] = "Solo Manager | Edit Role";
+    else
+        ViewData["Title"] = "Solo Manager | Add Role";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .horiz {
+        display: inline;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.RoleId != 0)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                                <a href="@Url.Action("Index", "rolepermission")" class="text-danger">Roles & Permissions</a>  &gt;
+
+                            Edit Role</h1>
+                            <span>&nbsp;&nbsp; : @Model.RoleName </span>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                                <a href="@Url.Action("Index", "rolepermission")" class="text-danger">Roles & Permissions</a>  &gt;
+
+                            Add Role</h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","RolePermission") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "RolePermission", FormMethod.Post, new { @id = "formRolePermission", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12 col-md-6">
+                                        @Html.HiddenFor(p => p.RoleId)
+                                        @Html.HiddenFor(p => p.Status)
+                                        @if (Model.RoleId != 0 && Model.RoleName.ToLower() == "super admin")
+                                        {
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.RoleName, "Role")
+                                                <samp class="text-danger">*</samp>
+                                                @Html.TextBoxFor(p => p.RoleName, "", new { @class = "form-control", @maxlength = "50", @disabled = "disabled" })
+                                                @Html.HiddenFor(p => p.RoleName)
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.RoleName, "Role")
+                                                <samp class="text-danger">*</samp>
+                                                @Html.TextBoxFor(p => p.RoleName, "", new { @class = "form-control", @maxlength = "50" })
+                                            </div>
+                                        }
+
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Description, "Description")
+                                            @Html.TextAreaFor(p => p.Description, new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-4">
+                <div class="bg-white h-100">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="table-responsive">
+                                <table border="0" cellspacing="0" cellpadding="0" class="table table-bordered">
+                                    <tbody>
+
+                                        @foreach (var item in Model.RolePermissionViewModel)
+                                        {
+                                            { await Html.RenderPartialAsync("_MenuItem", item, new ViewDataDictionary(this.ViewData) { { "RoleName", Model.RoleName } }); }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/RolePermission/Index'">Cancel</button>
+                <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/RolePermission.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+
+
+                    //$(':checkbox').on('change', checkUncheck);
+
+                    //function checkUncheck(e) {
+                    //    // The tag the user checked/unchecked
+                    //    const $this = $(this);
+                    //    // Reference to the closest <tr>
+                    //    const $row = $this.closest('tr');
+                    //    /*
+                    //    If the user clicked a .parent...
+                    //    ...and if it is checked...
+                    //    ... .find() all the <td> of $row...
+                    //    ...and check them all...
+                    //    ...otherwise uncheck them all
+                    //    */
+                    //    if ($this.is('.parent')) {
+                    //        if ($this.is(':checked')) {
+                    //            $row.find('.child').prop('checked', true);
+                    //        } else {
+                    //            $row.find('.child').prop('checked', false);
+                    //        }
+                    //    }
+                    //    /*
+                    //    If the user checked/unchecked a .child...
+                    //    ... .makeArray() of all of $row .child and...
+                    //    ... if .every() <td> is .checked then check .parent
+                    //    ... and if .some() <td> are .checked then .parent is...
+                    //    ... indeterminate, otherwise uncheck .parent
+                    //    */
+                    //    if ($this.is('.child')) {
+                    //        $row.find('.parent').prop('indeterminate', false);  //*️⃣
+                    //        const chxArray = jQuery.makeArray($row.find('.child'));
+                    //        let rowChecked = chxArray.every(cb => cb.checked);  //*️⃣
+                    //        let someChecked = chxArray.some(cb => cb.checked);
+                    //        if (rowChecked) {    /* if (someChecked) { */       //*️⃣
+                    //            $row.find('.parent').prop('checked', true);
+                    //        } else if (someChecked) {
+                    //            $row.find('.parent').prop('indeterminate', true); //*️⃣
+                    //        } else {
+                    //            $row.find('.parent').prop('checked', false);
+                    //        }
+                    //    }
+                    //    /*
+                    //    If the user clicked #all...
+                    //    ...and if it is checked...
+                    //    ... .find() all the <td> of $tB...
+                    //    ...and check them all...
+                    //    ...otherwise uncheck them all
+                    //    */
+                    //    if ($this.is('.MainParent')) {
+                    //        $('.parent').prop('indeterminate', false); //*️⃣
+                    //        if ($this.is(':checked')) {
+                    //            $(':checkbox').prop('checked', true);
+                    //        } else {
+                    //            $(':checkbox').prop('checked', false);
+                    //        }
+                    //    }
+                    //    /*
+                    //    If the user checked/unchecked a .child or .parent...
+                    //    ... .makeArray() of all of <td> in <tbody> and...
+                    //    ... if .every() <td> is checked...
+                    //    ... #all is checked and if .some() <td> are checked...
+                    //    ... then #all is indeterminate...
+                    //    ... otherwise uncheck #all
+                    //    */
+                    //    let allArray = jQuery.makeArray($(':checkbox').not('.MainParent'));
+                    //    if (allArray.every(cb => cb.checked)) {
+                    //        $('.MainParent').prop('indeterminate', false); //*️⃣
+                    //        $('.MainParent').prop('checked', true); /* Move to: ✳️ */
+                    //    } else if (allArray.some(cb => cb.checked)) {
+                    //        $('.MainParent').prop('indeterminate', true);  //*️⃣ ✳️
+                    //    } else {
+                    //        $('.MainParent').prop('indeterminate', false); //*️⃣
+                    //        $('.MainParent').prop('checked', false);
+                    //    }
+                    //}
+    </script>
+}
+
+

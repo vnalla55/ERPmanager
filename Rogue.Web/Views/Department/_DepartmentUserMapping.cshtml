@@ -1,0 +1,11 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.UnAssignedDepartmentsUser
+@using (Html.BeginCollectionItem("UnAssignedDepartmentsUsers"))
+{
+        <div class="custom-control custom-checkbox">
+            @Html.CheckBoxFor(p => p.IsChecked)
+            <label for=@Model.IsChecked>@Model.EmployeeName</label>
+            @Html.HiddenFor(p => p.EmployeeId)
+            @Html.HiddenFor(p => p.EmployeeName)
+        </div>
+}

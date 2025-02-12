@@ -1,0 +1,72 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.EmployeeAsignTaskViewModel
+@using (Html.BeginCollectionItem("EmployeeAsignTaskModel"))
+{
+    <div class="row gutter-20 mb-2 mt-2">
+        <div class="col-md-8">
+            @if (Model.AssignEmpId == UserSession.UserID || Model.EmpOnboardingId == Guid.Empty || UserSession.UserRoles.Contains("Super Admin"))
+            {
+                @*<label>@Html.CheckBoxFor(x => x.IsComplete, new { @name = Model.Task }) @Model.Task</label>*@
+                <span>@Html.CheckBoxFor(x => x.IsComplete, new { @name = Model.Task }) @Model.Task</span>
+            }
+            else
+            {
+                @*<label>@Html.CheckBoxFor(x => x.IsComplete, new { @name = Model.Task, @disabled = "disabled" }) @Model.Task</label>*@
+                <span>@Html.CheckBoxFor(x => x.IsComplete, new { @name = Model.Task, @disabled = "disabled" }) @Model.Task</span>
+                @Html.HiddenFor(p => p.IsComplete)
+            }
+        </div>
+        <div class="col-md-2">
+            @if (Model.AssignEmpId == UserSession.UserID && Model.EmpOnboardingId != Guid.Empty)
+            {
+                @Html.DropDownListFor(m => m.AssignEmpId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control", @disabled = "disabled" })
+                @Html.HiddenFor(p => p.AssignEmpId)
+            }
+            else if (Model.AssignEmpId == UserSession.UserID || Model.EmpOnboardingId == Guid.Empty || UserSession.UserRoles.Contains("Super Admin"))
+            {
+                @Html.DropDownListFor(m => m.AssignEmpId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.AssignEmpId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control", @disabled = "disabled" })
+                @Html.HiddenFor(p => p.AssignEmpId)
+            }
+        </div>
+        <div class="col-md-2">
+            @if (Model.AssignEmpId == UserSession.UserID && Model.EmpOnboardingId != Guid.Empty)
+            {
+                <div class="input-group ddatetimepickers">
+                    <input type="text" value="@Model.Duedate" class="form-control" name="Duedate"  disabled="disabled">
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+                @Html.HiddenFor(p => p.Duedate)
+            }
+            else if (Model.AssignEmpId == UserSession.UserID || Model.EmpOnboardingId == Guid.Empty || UserSession.UserRoles.Contains("Super Admin"))
+            {
+                <div class="input-group ddatetimepickers">
+                    @*<input type="text" value="@Model.Duedate" class="form-control" name="Duedate">*@
+                    @Html.TextBoxFor(p=>p.Duedate,new {@class="form-control" })
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="input-group ddatetimepickers">
+                    <input type="text" value="@Model.Duedate" class="form-control" name="Duedate"  disabled="disabled">
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+                @Html.HiddenFor(p => p.Duedate)
+            }
+
+        </div>
+        @Html.HiddenFor(p => p.Id)
+        @Html.HiddenFor(p => p.Task)
+        @Html.HiddenFor(p => p.SectionName)
+    </div>
+}

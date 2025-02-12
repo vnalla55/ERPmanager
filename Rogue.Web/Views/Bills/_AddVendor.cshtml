@@ -1,0 +1,69 @@
+﻿@model Rogue.Common.Models.VendorMasterViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "ManageVendor", FormMethod.Post, new { @id = "formAddVendor" }))
+{
+
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.HiddenFor(p => p.Id)
+                    @Html.HiddenFor(p => p.NewPaymentTerms)
+                    @Html.HiddenFor(p => p.IsShowVendorPortal)
+                    @Html.HiddenFor(p => p.PaymentTermSelectedOption)
+                    @Html.LabelFor(p => p.VendorID, "Vendor ID")
+                    <samp class="text-danger">*</samp>
+                    @Html.TextBoxFor(p => p.VendorID, new { @class = "form-control", @placeholder = "", @maxlength = "100", autocomplete = "off" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.VendorName, "Vendor Name")
+                    <samp class="text-danger">*</samp>
+                    @Html.TextBoxFor(p => p.VendorName, "", new { @class = "form-control", @placeholder = "", @maxlength = "100" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.Email, "Email")
+                    <samp class="text-danger">*</samp>
+                    @Html.TextBoxFor(p => p.Email, "", new { @class = "form-control", @placeholder = "", @maxlength = "100" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.Status)
+                    <samp class="text-danger">*</samp>
+                    @Html.DropDownListFor(p => p.Status, new SelectList(Model.ListOfStatus, "Value", "Text", Model.Status), "-- Select --", new { @class = "form-control" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.Password, "Password")
+                    <samp class="text-danger">*</samp>
+                    @Html.PasswordFor(p => p.Password, new { @class = "form-control Pass", @placeholder = "Enter Password", @maxlength = "150",@autocomplete="off" })
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative">
+                    @Html.LabelFor(p => p.PaymentCycleId, "Payment Terms")
+                    @Html.DropDownListFor(m => m.PaymentCycleId, new SelectList(Model.ListOfPaymentCycle, "Value", "Text"), "", new { @class = "form-control", @placeholder = "-- Select --" })
+                    <input type="hidden" id="PaymentCycleIdValue" value="@Model.PaymentCycleId?.ToString()?.ToUpper()" />
+                </div>
+            </div>
+            <div class="col-sm-6 col-md-6">
+                <div class="form-group position-relative ml-4">
+                    @Html.CheckBox("IsAccessVendorPannel", new { @class = "form-check-input mrchk" })<label class="form-check-label" for="IsAccessVendorPannel" style="margin-left:20px;">Has vendor panel access</label>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+        <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+    </div>
+}
+

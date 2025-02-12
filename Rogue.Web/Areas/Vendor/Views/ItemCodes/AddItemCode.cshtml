@@ -1,0 +1,268 @@
+﻿@using Kendo.Mvc.UI;
+@model Rogue.Common.Models.ItemCodeViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Add Item Code";
+    Layout = "~/Areas/Vendor/Views/Shared/_Layout.cshtml";
+}
+<head>
+    <style>
+        table #itemCodeHistory th {
+            display: block !important;
+        }
+    </style>
+</head>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7">
+                            <h1 class="font-size20 text-danger d-inline-block">Add Item Code</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "General")"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @using (Html.BeginForm("SaveOrUpdate", "ItemCodes", FormMethod.Post, new { @id = "formItemCodes", enctype = "multipart/form-data" }))
+        {
+            <div id="parentHorizontalTab" class="mt-3">
+                <ul class="resp-tabs-list hor_1">
+                    <li class="tab1">Add Item Code</li>
+                    <li id="PriceCostInfo" class="tab2">Price Cost Info</li>
+                    <li id="VendorTax" class="tab3">
+                        Vendor Tax & additional rates
+                    </li>
+                </ul>
+                <div class="resp-tabs-container hor_1 boxshadow">
+                    <div class="page1 p-3">
+                        <div class="row gutter-20">
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    @Html.HiddenFor(p => p.ItemCodeId)
+                                    <label for=@Model.ItemCodeName>Item Code <samp class="text-danger">*</samp></label>
+                                    @Html.TextBoxFor(p => p.ItemCodeName, "", new { @class = "form-control" })
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Status<samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.Status, new SelectList(Model.ListOfStatus, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.Status, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Item Category <samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.ItemCategoryId, new SelectList(Model.ListOfCategory, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.ItemCategoryId, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Item Class <samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Item description <samp class="text-danger">*</samp></label>
+                                    @Html.TextBoxFor(p => p.ItemDescription, "", new { @class = "form-control" })
+                                </div>
+                            </div>
+
+                            @*<div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">GL Code Billable<samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.GLCodeBillableId, new SelectList(Model.ListOfGLCodeBillable, "Value", "Text"), "- Select GL Code Billable -", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.GLCodeBillableId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">GL Code Non billable <samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.GLCodeNonBillableId, new SelectList(Model.ListOfGLCodeNonBillable, "Value", "Text"), "- Select GL Code Non billable -", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.GLCodeNonBillableId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>*@
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Stocked Items <samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.StockedItems, new SelectList(Model.ListOfStockedItems, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.StockedItems, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+                            @*<div class="col-sm-6 col-md-6">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Serial Number<samp class="text-danger">*</samp></label>
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-6">
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.IsSerialNumber, new SelectList(Model.ListOfSerialNumber, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.IsSerialNumber, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            @Html.TextBoxFor(p => p.SerialNumber, "", new { @class = "form-control", @placeholder = "Serial #" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>*@
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Attach to customer rate? <samp class="text-danger">*</samp></label>
+                                    <div class="clearfix">
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsCustomerRate, true) Yes
+                                        </label>
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsCustomerRate, false) No
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            @*<div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Select Employee Title</label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.EmployeeTitleId, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>*@
+                            <div class="col-sm-6 col-md-1">
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1"> <b>Select GLCode - Income</b> </label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.GLCodeIdIncome, new SelectList(Model.ListOfGLCodeIncome, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.GLCodeIdIncome, "", new { @style = "color:red" })
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1"><b>Select GLCode - Expense</b> </label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.GLCodeIdExpense, new SelectList(Model.ListOfGLCodeExpense, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.GLCodeIdExpense, "", new { @style = "color:red" })
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                    <div class="page2 p-3">
+                        <div class="row align-items-center mb-2">
+                            <div class="col-12 text-sm-right text-right mt-1 mt-sm-0">
+                                <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddPriceCost" onclick="location.href='#'">Add New</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-style text-nowrap mbp0" id="tblPriceCost">
+                                <thead>
+                                    <tr>
+                                        @*<th>Vendor Name</th>*@
+                                        @*<th>Item<th>*@
+                                        <th>Unit of Measure</th>
+                                        <th>Price</th>
+                                        <th>Status</th>
+                                        @*<th width="10%" class="text-center">Action</th>*@
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.ItemPriceCostInfos)
+                                    {
+                                        { await Html.RenderPartialAsync("_PriceCostInfos", item); }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="page3 p-3">
+                        <div class="row align-items-center mb-2">
+                            <div class="col-12 text-sm-right text-right mt-1 mt-sm-0">
+                                <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddVendorTaxRate" onclick="location.href='#'">Add New</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-style text-nowrap mbp0" id="tblVendorTaxRate">
+                                <thead>
+                                    <tr>
+                                        @*<th>Vendor Name</th>*@
+                                        <th>Tax Name</th>
+                                        <th>Tax Rate (%)</th>
+                                        <th>Status</th>
+                                        @*<th width="10%" class="text-center">Action</th>*@
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.ItemTaxRatesDetailViewModels)
+                                    {
+                                        { await Html.RenderPartialAsync("_VendorTaxRate", item); }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-md-12 mt-3 text-right">
+
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ItemCodes/Index'">Cancel</button>
+
+                    <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+                </div>
+            </div>
+        }
+
+    </div>
+</section>
+<div class="modal fade" id="StatusModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/Vendor/ItemCodes.js")" asp-append-version="true"></script>
+}
+

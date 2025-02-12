@@ -1,0 +1,1800 @@
+﻿@model Rogue.Common.Models.JobTicketViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Job Ticket";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isListLocation = TempData["IsListLocation"];
+    int ApprovedTickets = TempData["IsApprovedTickets"] != null ? Convert.ToInt32(TempData["IsApprovedTickets"]) : -1;
+    string tablocation = TempData["TabLocation"] != null ? Convert.ToString(TempData["TabLocation"]) : "p1";
+}
+
+<style type="text/css">
+    .item {
+        display: block;
+    }
+
+    .ItemDescription {
+        float: left;
+        width: 100% !important;
+    }
+
+    .item .error {
+        float: right;
+        margin-top: 32px;
+    }
+</style>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+                                <a href="@Url.Action("Index", "JobTicket",new { isListlocation="Yes",isApprovedTickets = @ApprovedTickets})" class="text-danger">@(ApprovedTickets == 2 ? "Approved Field Tickets" : ApprovedTickets == 1 ? "Review Tickets" : ApprovedTickets == (int)ApprovedStatusEnum.Rejected ? "Rejected Field Tickets" : "Show Tickets")</a> &gt;
+                                View Job Ticket
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.JobTicketNo </span>
+                            @Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @if (isListLocation.ToString() == "No")
+                            {
+                                <a class="ml-1 roundbtn" href="@Url.Action("Index", "JobTicket",new { isListlocation="Yes"})" title="Back"><i class="fas fa-arrow-left"></i></a>
+                            }
+                            else
+                            {
+                                <a class="ml-1 roundbtn" href="@Url.Action("Index", "Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3 mb-2">
+            @using (Html.BeginForm("Views", "JobTicket", FormMethod.Post, new { @id = "formJobTicket", enctype = "multipart/form-data", @class = "w-100" }))
+            {
+                <div class="col-md-12">
+                    <div class="accordion" id="accordionExample">
+                        <div class="bg-white boxshadow h-100">
+                            <div class="border-bottom pl-3 pr-3" id="headingOne">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black acstyle ptp10 pbp10" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">Job Ticket Details <i class="fas fa-chevron-down float-right mt-1"></i> <i class="fas fa-chevron-up float-right mt-1"></i></div>
+                                </div>
+                            </div>
+                            <div class="row collapse show" id="collapseOne" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="row gutter-20">
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Job Date <samp class="text-danger">*</samp></label>
+                                                    <div class="input-group" id="datetimepicker1">
+                                                        <input type="text" value="@Model.JobDate.ToString("MM/dd/yyyy")" class="form-control" name="JobDate" id="JobDate">
+                                                        @*@Html.TextBoxFor(p => p.RequestDate, new { @class = "form-control" })*@
+                                                        <div class="input-group-prepend">
+                                                            <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.JobTicketNo, "Job Ticket No")
+                                                    <samp class="text-danger">*</samp>
+                                                    @Html.TextBoxFor(p => p.JobTicketNo, "", new { @class = "form-control", placeholder = "Job Ticket No" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Branch Locations <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.BranchLocationId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Supervisor <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.SupervisorId, new SelectList(Model.ListOfSupervisor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.SupervisorId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Customers<samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @*<input type="hidden" class="hndEqipmentPOIds" value="@Model.EquipmentsPOListIds" />
+                                                    <input type="hidden" class="hndHaulPOIds" value="@Model.HaulPOListIds" />
+                                                    <input type="hidden" class="hndServicePOIds" value="@Model.ServicesPOListIds" />
+                                                    <input type="hidden" class="hndMaterialPOIds" value="@Model.MaterialPOListIds" />*@
+                                                        <input type="hidden" class="hdnCustomerForemanId" value="@Model.CustomerForemanId" />
+                                                        @Html.HiddenFor(p => p.JobTicketId)
+                                                        @Html.HiddenFor(p => p.JobTicketNo)
+                                                        <input type="hidden" class="hndCustomerSalesTaxTypeId" value="@Model.CustomerSalesTaxTypeId" />
+                                                        <input type="hidden" class="hndTaxPercentage" value="@Model.TaxPercentage" />
+                                                        @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Billing Type <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.BillingTypeId, new SelectList(Model.ListOfBilingType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.BillingTypeId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-6 col-md-3 projectDetail">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Project </label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.ProjectId, new SelectList(Model.ListOfProjects, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.ProjectId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3 projectDetail projectChangeDetail">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Change Order </label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.ChangeOrderId, new SelectList(Model.ListChangeOrderRequest, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.ChangeOrderId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3 projectDetail">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Bid Class </label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.ProjectBidClassId, new SelectList(Model.ListOfProjectBidClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.ProjectBidClassId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3 projectDetail">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Bid Item </label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.ProjectBidItemId, new SelectList(Model.ListOfProjectBidItems, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.ProjectBidItemId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Customer's Representative <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.CustomerForemanId, new SelectList(Model.ListOfCustomerForeman, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.CustomerForemanId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Select Lease Location <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfLeaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.AFENumber, "AFE/Property #")
+                                                    @Html.TextBoxFor(p => p.AFENumber, "", new { @class = "form-control", @maxlength = "100" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Job Type <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.JobClassTypeId, new SelectList(Model.ListOfJobClassType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.JobClassTypeId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-4 col-md-3 col-lg-3 col-xl-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="">Customer Sales Tax Type</label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.CustomerSalesTaxTypeId, new SelectList(ViewBag.CustomerSalesTaxTypeList, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.CustomerSalesTaxTypeId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            @{
+                                                var IsCustomeTax = Model.CustomerSalesTaxTypeId == 4 ? "" : "d-none";
+                                            }
+                                            <div class="col-sm-4 col-md-3 col-lg-3 col-xl-3 divddlCusTax @IsCustomeTax">
+                                                <div class="form-group position-relative">
+                                                    <label for="">Select Custom Tax Name</label>
+                                                    <div class="form-group">
+                                                        <select id="CustomTaxRatesId" class="form-control" name="CustomTaxRatesId">
+                                                            @if (Model.ListOfCustomTaxRates != null)
+                                                            {
+                                                                <option value="">-- Select --</option>
+                                                                foreach (var item in Model.ListOfCustomTaxRates)
+                                                                {
+                                                                    if (item.CustomTaxName != null)
+                                                                    {
+                                                                        if (Model.CustomTaxRatesId == item.Id)
+                                                                        {
+                                                                            <option attr-tax="@item.TaxPercentage" value="@item.Id" selected="selected">
+                                                                                @item.CustomTaxName
+                                                                            </option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option attr-tax="@item.TaxPercentage" value="@item.Id">
+                                                                                @item.CustomTaxName
+                                                                            </option>
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        </select>
+                                                        @Html.ValidationMessageFor(a => a.CustomTaxRatesId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Tax Percentage</label>
+                                                    <div class="form-group">
+                                                        @Html.TextBoxFor(p => p.TaxPercentage, "", new { @class = "form-control", @type = "number", @step = "any" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Description</label>
+                                                    @Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="parentHorizontalTab" class="mt-3">
+                            <ul class="resp-tabs-list hor_1">
+                                <li>Employee</li>
+                                <li>Fleet</li>
+                                <li>Equipment</li>
+                                <li>Haul</li>
+                                <li>Service</li>
+                                <li>Material</li>
+                                <li id="tabSummary">Summary</li>
+                            </ul>
+                            <div class="resp-tabs-container hor_1 boxshadow">
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-7">
+                                            <h4 class="font-w400 font-size16">Employees</h4>
+                                        </div>
+                                        @*<div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                    <a href="javascript:;" id="btnAddEmployee" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                    </div>*@
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEmployee" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    @*<th id="id" width="1px" style="visibility:hidden">ID</th>*@
+                                                    <th style="text-align:center" width="17%">Employee</th>
+                                                    <th style="text-align:center" width="11%">Title Name</th>
+                                                    <th style="text-align:center" width="15%">UOM</th>
+                                                    <th style="text-align:center" width="8%">Start Time</th>
+                                                    <th style="text-align:center" width="8%">End Time</th>
+                                                    <th style="text-align:center" width="7%">Quantity</th>
+                                                    <th style="text-align:center" width="8%">Rate ($)</th>
+                                                    <th style="text-align:center" width="5%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="15%">Note</th>
+                                                    <th style="text-align:center" width="5%">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.JobTicketEmployeeDetailViewModels)
+                                                {
+                                                    { await Html.RenderPartialAsync("_AddEditEmployee", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    @*     <div class="row align-items-center mt-3 mb-2">
+                                <div class="col-7">
+                                <h4 class="font-w400 font-size16">Contract Employee</h4>
+                                </div>
+                                <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                <a href="javascript:;" id="btnAddContractEmployee" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                </div>
+                                </div>
+                                <div class="table-responsive">
+                                <table id="tblContractEmployee" class="table table-bordered table-style text-nowrap mbp0">
+                                <thead>
+                                <tr>
+                                <th style="text-align:center" width="17%">Select Employee</th>
+                                <th style="text-align:center" width="12%">Title Name</th>
+                                <th style="text-align:center" width="7%">Quantity</th>
+                                <th style="text-align:center" width="15%">UOM</th>
+                                <th style="text-align:center" width="8%">Rate ($)</th>
+                                <th style="text-align:center" width="5%">Tax</th>
+                                <th style="text-align:center" width="20%">Note</th>
+                                <th style="text-align:center" width="10%" class="text-center">Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var item in Model.JobTicketContractEmployeeViewModels)
+                                {
+                                { await Html.RenderPartialAsync("_AddContractEmployee", item); }
+                                }
+                                </tbody>
+                                </table>
+                                </div>
+
+
+                                <div class="row align-items-center mt-3 mb-2">
+                                <div class="col-7">
+                                <h4 class="font-w400 font-size16">Per Diem Requests</h4>
+                                </div>
+                                <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                <a href="javascript:;" id="btnAddPerDiemRequest" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                </div>
+                                </div>
+                                <div class="table-responsive">
+                                <table id="tblPerDiemRequest" class="table table-bordered table-style text-nowrap mbp0">
+                                <thead>
+                                <tr>
+                                <th style="text-align:center" width="20%">Select Employee</th>
+                                <th style="text-align:center" width="20%">Select Date</th>
+                                <th style="text-align:center" width="20%">Per Diem Name</th>
+                                <th style="text-align:center" width="8%">Per Diem Rate ($)</th>
+                                <th style="text-align:center" width="8%">Billable Rate</th>
+                                <th style="text-align:center" width="15%">UOM</th>
+                                <th style="text-align:center" width="10%" class="text-center">Action</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var item in Model.JobTicketPerDiemRequestViewModels)
+                                {
+                                { await Html.RenderPartialAsync("_AddPerDiemRequest", item); }
+                                }
+                                </tbody>
+                                </table>
+                                </div>*@
+
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-10">
+                                            <h4 class="font-w400 font-size16">Fleet</h4>
+                                        </div>
+                                        @*<div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+                                    <a href="javascript:;" id="btnAddNewFleet" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                    </div>*@
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblFleet" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:center" width="22%">Fleet</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="20%">UOM</th>
+                                                    <th style="text-align:center" width="9%">Quantity</th>
+                                                    <th style="text-align:center" width="10%">Rate ($)</th>
+                                                    <th style="text-align:center" width="6%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="23%">Note</th>
+                                                    <th style="text-align:center" width="5%">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.JobTicketFleetDetailViewModels)
+                                                {
+                                                    { await Html.RenderPartialAsync("_AddFleets", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-10">
+                                            <h4 class="font-w400 font-size16">Equipments</h4>
+                                        </div>
+                                        @*  <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+                                    <a href="javascript:;" id="btnAddNewEquipments" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                    </div>*@
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEquipments" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:center" width="22%">Equipment</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="20%">UOM</th>
+                                                    <th style="text-align:center" width="9%">Quantity</th>
+                                                    <th style="text-align:center" width="10%">Rate ($)</th>
+                                                    <th style="text-align:center" width="6%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="23%">Note</th>
+                                                    <th style="text-align:center" width="5%">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.JobTicketEquipmentsDetailViewModels)
+                                                {
+                                                    { await Html.RenderPartialAsync("_AddEquipments", item); }
+                                                }
+                                                @*@if (Model.JobTicketEquipmentsDetailViewModels != null)
+                                            {
+                                            { await Html.RenderPartialAsync("_AddEquipments", Model.JobTicketEquipmentsDetailViewModels); }
+                                            }*@
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-10">
+                                            <h4 class="font-w400 font-size16">Haul</h4>
+                                        </div>
+                                        @*  <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+                                    <a href="javascript:;" id="btnAddNewHaul" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                    </div>*@
+                                        @*<div class="col-1 text-sm-right text-right mt-1 mt-sm-0">
+                                    <a href="javascript:;" id="btnAddHaul" class="btn btn-primary btn-dark">Add New</a>
+                                    </div>*@
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblHaul" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:center" width="22%">Haul</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="20%">UOM</th>
+                                                    <th style="text-align:center" width="9%">Quantity</th>
+                                                    <th style="text-align:center" width="10%">Rate ($)</th>
+                                                    <th style="text-align:center" width="6%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="23%">Note</th>
+                                                    <th style="text-align:center" width="5%">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.JobTicketHaulDetailViewModels)
+                                                {
+                                                    { await Html.RenderPartialAsync("_AddHaul", item); }
+                                                }
+                                                @*@if (Model.JTHaulDetailViewModels != null)
+                                            {
+                                            { await Html.RenderPartialAsync("_AddHaul", Model.JTHaulDetailViewModels); }
+                                            }*@
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-10">
+                                            <h4 class="font-w400 font-size16">Services</h4>
+                                        </div>
+                                        @* <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+                                    <a href="javascript:;" id="btnAddNewService" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                    </div>*@
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblServices" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:center" width="22%">Service</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="20%">UOM</th>
+                                                    <th style="text-align:center" width="9%">Quantity</th>
+                                                    <th style="text-align:center" width="10%">Rate ($)</th>
+                                                    <th style="text-align:center" width="6%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="23%">Note</th>
+                                                    <th style="text-align:center" width="5%">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.JobTicketServiceDetailViewModels)
+                                                {
+                                                    { await Html.RenderPartialAsync("_AddService", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-10">
+                                            <h4 class="font-w400 font-size16">Material</h4>
+                                        </div>
+                                        @* <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+                                    <a href="javascript:;" id="btnAddNewMaterial" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+                                    </div>*@
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblMaterial" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:center" width="22%">Material</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="20%">UOM</th>
+                                                    <th style="text-align:center" width="9%">Quantity</th>
+                                                    <th style="text-align:center" width="10%">Rate ($)</th>
+                                                    <th style="text-align:center" width="6%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="23%">Note</th>
+                                                    <th style="text-align:center" width="5%">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.JobTicketMaterialDetailViewModels)
+                                                {
+                                                    { await Html.RenderPartialAsync("_AddMaterial", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="p-3">
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Employee Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEmployeesSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align:center" width="17%">Employee Name</th>
+                                                    <th style="text-align:center" width="12%">Title Name</th>
+                                                    <th style="text-align:center" width="15%">UOM</th>
+                                                    <th style="text-align:center" width="8%">Start Time</th>
+                                                    <th style="text-align:center" width="8%">End Time</th>
+                                                    <th style="text-align:center" width="7%">Quantity</th>
+                                                    <th style="text-align:center" width="8%">Rate ($)</th>
+                                                    <th style="text-align:center" width="5%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="15%">Note</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Fleet Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblFleetSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align:center" width="25%">Fleet</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="15%">UOM</th>
+                                                    <th style="text-align:center" width="7%">Hours</th>
+                                                    <th style="text-align:center" width="12%">Rate ($)</th>
+                                                    <th style="text-align:center" width="7%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="25%">Note</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Equipment Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblEquipmentsSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align:center" width="25%">Equipment</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="15%">UOM</th>
+                                                    <th style="text-align:center" width="7%">Quantity</th>
+                                                    <th style="text-align:center" width="12%">Rate ($)</th>
+                                                    <th style="text-align:center" width="7%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="25%">Note</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Haul Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblHaulSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align:center" width="25%">Haul</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="15%">UOM</th>
+                                                    <th style="text-align:center" width="7%">Quantity</th>
+                                                    <th style="text-align:center" width="12%">Rate ($)</th>
+                                                    <th style="text-align:center" width="7%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="25%">Note</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Service Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblServicesSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align:center" width="25%">Service</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="15%">UOM</th>
+                                                    <th style="text-align:center" width="7%">Quantity</th>
+                                                    <th style="text-align:center" width="12%">Rate ($)</th>
+                                                    <th style="text-align:center" width="7%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="25%">Note</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-8">
+                                            <h4 class="font-w400 font-size16"><b>Material Details</b></h4>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblMaterialsSumary" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th style="text-align:center" width="25%">Material</th>
+                                                    <th style="text-align:center" width="5%">Markup</th>
+                                                    <th style="text-align:center" width="15%">UOM</th>
+                                                    <th style="text-align:center" width="7%">Quantity</th>
+                                                    <th style="text-align:center" width="12%">Rate ($)</th>
+                                                    <th style="text-align:center" width="7%">Tax</th>
+                                                    <th style="text-align:center" width="9%">Total ($)</th>
+                                                    <th style="text-align:center" width="25%">Note</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-9 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Sub Total</b></h4>
+                                        </div>
+                                        <div class="col-3 text-center">
+                                            <h4 class="font-w400 font-size16"><label id="lblSubTotal"><b>0</b></label></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-9 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Total Tax</b></h4>
+                                        </div>
+                                        <div class="col-3 text-center">
+                                            <h4 class="font-w400 font-size16"><label id="lblTaxTotal"><b>0</b></label></h4>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2 mt-3">
+                                        <div class="col-9 text-right">
+                                            <h4 class="font-w400 font-size16"><b>Grand Total</b></h4>
+                                        </div>
+                                        <div class="col-3 text-center">
+                                            <h4 class="font-w400 font-size16"><label id="lblGrandTotal"><b>0</b></label></h4>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mt-3 text-right">
+                    @if (isListLocation.ToString() == "No")
+                    {
+                        if (ApprovedTickets == (int)ApprovedStatusEnum.Rejected)
+                        {
+                        //no approve/reject button not show
+                            <button type="button" class="btn btn-primary btn-dark" onclick="location.href='@Url.Action("RejectedTickets", "JobTicket")'">Cancel</button>
+                        }
+                        else
+                        {
+                            if (Model.ApprovedStatus != 2)
+                            {
+                                <button type="button" class="btn btn-success approve" onclick="ApproveOrReject(`@Model.JobTicketId`,2)">Approve</button>
+                                <button type="button" class="btn btn-danger reject" onclick="ApproveOrReject(`@Model.JobTicketId`,3)">Reject</button>
+                            }
+                            else if (Model.ApprovedStatus == 2)
+                            {
+                                <button type="button" class="btn btn-primary unapprove" onclick="ApproveOrReject(`@Model.JobTicketId`,1)">Unapprove</button>
+                            }
+                            <button type="button" class="btn btn-primary btn-dark" onclick="location.href='@Url.Action("Index", "JobTicket")'">Cancel</button>
+                        }
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receivables/Index'">Cancel</button>
+                    }
+                </div>
+            }
+            <div class="col-md-12 mt-4">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-12 font-size18 dark-black">Edit History</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-style text-nowrap mbp0">
+                                        <thead>
+                                            <tr>
+                                                <th width="15%">Date</th>
+                                                <th width="10%">Action</th>
+                                                <th width="15%">User</th>
+                                                <th width="60%">Notes</th>
+                                            </tr>
+                                        </thead>
+                                        @foreach (var item in Model.JobTicketHistoryViewModels)
+                                        {
+                                            <tr>
+                                                <td width="15%">@item.EffectDate</td>
+                                                @if (@item.Action.ToLower() == "edited")
+                                                {
+                                                    <td width="10%"><a href="javascript:void(0)" onclick="showHideRowJTView(`@item.JobTicketHistoryId`)">@item.Action</a></td>
+                                                }
+                                                else
+                                                {
+                                                    <td width="10%">@item.Action</td>
+                                                }
+                                                <td width="15%">@item.ChangesMadeBy</td>
+                                                <td style="white-space:normal;" width="60%">@item.Notes</td>
+                                            </tr>
+                                            <tr id="@item.JobTicketHistoryId" style="display:none;background: #f2e5ff;">
+                                                <td colspan="4">
+                                                    <table class="table table-style text-wrap mbp0" id="tbl-@item.JobTicketHistoryId">
+                                                        <thead>
+                                                            <tr>
+                                                                <th width="30%">Field Name</th>
+                                                                <th width="35%">Old Value</th>
+                                                                <th width="35%">New Value</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+            $("#tblEmployee tbody tr").each(function () {
+                var selectedText = $(this).closest('tr').find(".listEmpCharges option:selected").text();
+                if (selectedText.toLowerCase().startsWith("hourly")) {
+                    $(this).closest('tr').find('.startTime').css("display", "block")
+                    $(this).closest('tr').find('.endTime').css("display", "block")
+
+                }
+                else {
+                    $(this).closest('tr').find('.startTime').css("display", "none");
+                    $(this).closest('tr').find('.endTime').css("display", "none");
+                }
+            });
+
+            $(".fa-trash-alt").hide()
+
+            var f = document.forms['formJobTicket'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+
+            $('button').prop('disabled', false);
+
+            //$(document).on("change", "#BillingTypeId", function (e) {
+            //    var SelectedText = $(this).find(":selected").text();
+            //    if (SelectedText != undefined && (SelectedText == "Bid" || SelectedText == "ChangeOrder")) {
+            //        $(".projectDetail").show();
+            //    }
+            //    else {
+            //        $('#ProjectId').val('');
+            //        $(".projectDetail").hide();
+            //    }
+            //});
+
+            $(document).on("change", "#BillingTypeId", function (e) {
+                projectList();
+
+                //$('#ProjectId').val('');
+                //$('#ProjectBidClassId').val(''); //new Code
+                //$('#ProjectBidItemId').val('');
+
+                var SelectedText = $(this).find(":selected").text();
+                if (SelectedText != undefined && (SelectedText == "Bid" || SelectedText == "ChangeOrder")) {
+
+                    $(".projectDetail").show();
+                    if (SelectedText == "ChangeOrder") {
+                        $(".projectChangeDetail").show();
+                    }
+                    else {
+                        $(".projectChangeDetail").hide();
+                    }
+                }
+                else {
+                    $('#ProjectId').val('');
+                    $('#ProjectBidClassId').val(''); //new Code
+                    $('#ProjectBidItemId').val('');
+                    $(".projectDetail").hide();
+                    $('#LeaseLocationId').css('pointer-events', 'unset');
+                    $('#LeaseLocationId').attr('readonly', false);
+                }
+                if ($('#JobTicketId').val() == "00000000-0000-0000-0000-000000000000" || $('#JobTicketId').val() == "") {
+                    dvHidetblclearAll();
+                }
+            });
+
+            $("#BillingTypeId").trigger("change");
+
+            $(document).on("change", "#ProjectId", function (e) {
+
+                dvHidetblclearAll();
+                if ($(this).val() == '' || $(this).val() == undefined) {
+                    $("#ProjectBidClassId").empty();
+                    $("#ProjectBidClassId").append("<option value>-- Select --</option>");
+                    $("#ProjectBidItemId").empty();
+                    $("#ProjectBidItemId").append("<option value>-- Select --</option>");
+                    return;
+                }
+                var SelectedText = $("#BillingTypeId").find(":selected").text();
+                if (SelectedText != undefined && SelectedText == "ChangeOrder") {
+                    var _url = '/JobTicket/FillChangeOrderDdl?projectId=' + $(this).val();
+                    $.ajax({
+                        url: _url,
+                        type: "Get",
+                        dataType: "json",
+                        traditional: true,
+                        contentType: "application/json; charset=utf-8",
+                        success: function (response, Status, xhr) {
+                            if (response.Code == 200 && response.Data != undefined) {
+                                $("#ProjectBidClassId").empty();
+                                $("#ProjectBidClassId").append("<option value>-- Select --</option>");
+                                $("#ProjectBidItemId").empty();
+                                $("#ProjectBidItemId").append("<option value>-- Select --</option>");
+                                $("#ChangeOrderId").empty();
+                                $("#ChangeOrderId").append("<option value>-- Select --</option>");
+                                if (response.Data.ListOfChangeOrder.length > 0) {
+                                    for (var i = 0; i < response.Data.ListOfChangeOrder.length; i++) {
+                                        $("#ChangeOrderId").append("<option value='" + response.Data.ListOfChangeOrder[i].Value + "'>" + response.Data.ListOfChangeOrder[i].Text + "</option>");
+                                    }
+                                }
+                                if (response.Data.LeaseLocationId == undefined && response.Data.LeaseLocationId == '' && response.Data.LeaseLocationId == "00000000-0000-0000-0000-000000000000") {
+                                    $('#LeaseLocationId').css('pointer-events', 'unset');
+                                    $('#LeaseLocationId').attr('readonly', false);
+                                }
+                                else {
+                                    $("#LeaseLocationId").val(response.Data.LeaseLocationId.toUpperCase());
+                                    $('#LeaseLocationId').css('pointer-events', 'none');
+                                    $('#LeaseLocationId').attr('readonly', true);
+                                }
+                                GetAfeNumber();
+                            }
+                        },
+                        error: function () {
+                        }
+                    });
+                }
+                else {
+                    var _url = '/JobTicket/FillProjectBidClassDdl?projectId=' + $(this).val();
+                    $.ajax({
+                        url: _url,
+                        type: "Get",
+                        dataType: "json",
+                        traditional: true,
+                        contentType: "application/json; charset=utf-8",
+                        success: function (response, Status, xhr) {
+                            if (response.Code == 200 && response.Data != undefined) {
+                                $("#ProjectBidClassId").empty();
+                                $("#ProjectBidClassId").append("<option value>-- Select --</option>");
+                                $("#ProjectBidItemId").empty();
+                                $("#ProjectBidItemId").append("<option value>-- Select --</option>");
+                                if (response.Data.ListOfBidClass.length > 0) {
+                                    for (var i = 0; i < response.Data.ListOfBidClass.length; i++) {
+                                        $("#ProjectBidClassId").append("<option value='" + response.Data.ListOfBidClass[i].Value + "'>" + response.Data.ListOfBidClass[i].Text + "</option>");
+                                    }
+                                }
+                                if (response.Data.LeaseLocationId == undefined && response.Data.LeaseLocationId == '' && response.Data.LeaseLocationId == "00000000-0000-0000-0000-000000000000") {
+                                    $('#LeaseLocationId').css('pointer-events', 'unset');
+                                    $('#LeaseLocationId').attr('readonly', false);
+                                }
+                                else {
+                                    $("#LeaseLocationId").val(response.Data.LeaseLocationId.toUpperCase());
+                                    $('#LeaseLocationId').css('pointer-events', 'none');
+                                    $('#LeaseLocationId').attr('readonly', true);
+                                }
+                                GetAfeNumber();
+                            }
+                        },
+                        error: function () {
+                        }
+                    });
+                }
+
+            });
+
+            $(document).on("change", "#ChangeOrderId", function (e) {
+
+                dvHidetblclearAll();
+                if ($(this).val() == '' || $(this).val() == undefined) {
+                    $("#ProjectBidClassId").empty();
+                    $("#ProjectBidClassId").append("<option value>-- Select --</option>");
+                    $("#ProjectBidItemId").empty();
+                    $("#ProjectBidItemId").append("<option value>-- Select --</option>");
+                    return;
+                }
+                var _url = '/JobTicket/FillChangeOrderBidClassDdl?changeOrderId=' + $(this).val();
+                $.ajax({
+                    url: _url,
+                    type: "Get",
+                    dataType: "json",
+                    traditional: true,
+                    contentType: "application/json; charset=utf-8",
+                    success: function (response, Status, xhr) {
+                        if (response.Code == 200 && response.Data != undefined) {
+                            $("#ProjectBidClassId").empty();
+                            $("#ProjectBidClassId").append("<option value>-- Select --</option>");
+                            $("#ProjectBidItemId").empty();
+                            $("#ProjectBidItemId").append("<option value>-- Select --</option>");
+                            if (response.Data.ListOfBidClass.length > 0) {
+                                for (var i = 0; i < response.Data.ListOfBidClass.length; i++) {
+                                    $("#ProjectBidClassId").append("<option value='" + response.Data.ListOfBidClass[i].Value + "'>" + response.Data.ListOfBidClass[i].Text + "</option>");
+                                }
+                            }
+                        }
+                    },
+                    error: function () {
+                    }
+                });
+
+            });
+
+            $(document).on("change", "#ProjectBidClassId", function (e) {
+                if ($(this).val() == '' || $(this).val() == undefined) {
+                    $("#ProjectBidItemId").empty();
+                    $("#ProjectBidItemId").append("<option value>-- Select --</option>");
+                    return;
+                }
+
+                var SelectedText = $("#BillingTypeId").find(":selected").text();
+                if (SelectedText != undefined && SelectedText == "ChangeOrder") {
+
+                    var _url = '/JobTicket/FillChangeOrderBidItemDdl?changeOrderId=' + $("#ChangeOrderId").val() + '&changeOrderBidClassId=' + $(this).val();
+                    $.ajax({
+                        url: _url,
+                        type: "Get",
+                        dataType: "json",
+                        traditional: true,
+                        contentType: "application/json; charset=utf-8",
+                        success: function (response, Status, xhr) {
+                            if (response.Code == 200 && response.Data != undefined) {
+                                $("#ProjectBidItemId").empty();
+                                $("#ProjectBidItemId").append("<option value>-- Select --</option>");
+                                if (response.Data.length > 0) {
+                                    for (var i = 0; i < response.Data.length; i++) {
+                                        $("#ProjectBidItemId").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
+                                    }
+                                }
+                            }
+                        },
+                        error: function () {
+                            //NotifyMsg("An error has occured!!!", "danger");
+                        }
+                    });
+                }
+                else {
+                    var _url = '/JobTicket/FillProjectBidItemDdl?projectId=' + $("#ProjectId").val() + '&projectBidClassId=' + $(this).val();
+                    $.ajax({
+                        url: _url,
+                        type: "Get",
+                        dataType: "json",
+                        traditional: true,
+                        contentType: "application/json; charset=utf-8",
+                        success: function (response, Status, xhr) {
+                            if (response.Code == 200 && response.Data != undefined) {
+                                $("#ProjectBidItemId").empty();
+                                $("#ProjectBidItemId").append("<option value>-- Select --</option>");
+                                if (response.Data.length > 0) {
+                                    for (var i = 0; i < response.Data.length; i++) {
+                                        $("#ProjectBidItemId").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
+                                    }
+                                }
+                            }
+                        },
+                        error: function () {
+                            //NotifyMsg("An error has occured!!!", "danger");
+                        }
+                    });
+                }
+
+            });
+
+            $(document).on("click", "#tabSummary", function (e) {
+                $('#tblEmployeesSumary tbody tr').html("");
+                var TotalTax = 0;
+                var SubTotal = 0;
+
+                $("#tblEmployee tbody tr").each(function () {
+                    var row = $(this);
+                    var Employee = {};
+                    var skillsSelect = row.find("td .listEmployee");
+                    var skillsETSelect = row.find("td .employeeTitle");
+                    var RateSelectText = row.find("td .listEmpCharges")
+                    Employee.Employee = skillsSelect.find(':selected').text();
+                    if (Employee.Employee == "" || Employee.Employee == undefined || Employee.Employee == "-- Select --") {
+                        Employee.Employee = row.find("td").eq(0).html();
+                        if (Employee.Employee.length > 1000) {
+                            Employee.Employee = "";
+                        }
+                    }
+                    Employee.TitleName = skillsETSelect.find(':selected').text();
+                    if (Employee.TitleName == "" || Employee.TitleName == undefined) {
+                        Employee.TitleName = row.find("td").eq(1).html();
+                        if (Employee.TitleName.length > 250) {
+                            Employee.TitleName = "";
+                        }
+                    }
+                    Employee.Hours = row.find("td .empHours").val();
+                    if (Employee.Hours == "" || Employee.Hours == undefined) {
+                        Employee.Hours = row.find("td").eq(2).html();
+                    }
+                    Employee.RateType = RateSelectText.find(':selected').text(); /*$("td .listEmpCharges option:selected").text();*/
+                    if (Employee.RateType == "" || Employee.RateType == undefined || Employee.RateType == "- Type and select -") {
+                        Employee.RateType = row.find("td").eq(3).html();
+                        if (Employee.RateType.length > 1000) {
+                            Employee.RateType = "";
+                        }
+                    }
+                    Employee.Rate = row.find("td .employeeRate").val();
+                    if (Employee.Rate == "" || Employee.Rate == undefined) {
+                        Employee.Rate = row.find("td").eq(4).html();
+                    }
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        Employee.Tax = row.find("td .lblTaxAmount").text();
+                    }
+                    else
+                        Employee.Tax = '';
+                    Employee.StartTime = row.find("td .startTime").val();
+                    Employee.EndTime = row.find("td .endTime").val();
+
+                    Employee.Total = row.find("td .ttlItem").val();
+                    if (Employee.Total == "" || Employee.Total == undefined) {
+                        Employee.Total = row.find("td").eq(6).html();
+                    }
+
+                    Employee.Note = row.find("td .note").val();
+                    if (Employee.Note == "" || Employee.Note == undefined) {
+                        Employee.Note = row.find("td").eq(7).html();
+                        if (Employee.Note.length > 210) {
+                            Employee.Note = "";
+                        }
+                    }
+                    var html = '';
+                    html = '<tr>' +
+                        '<td>' + Employee.Employee + '</td>' +
+                        '<td>' + Employee.TitleName + '</td>' +
+                        '<td>' + Employee.RateType + '</td>' +
+                        '<td>' + Employee.StartTime + '</td>' +
+                        '<td>' + Employee.EndTime + '</td>' +
+                        '<td class="text-right">' + Employee.Hours + '</td>' +
+                        '<td class="text-right">' + Employee.Rate + '</td>' +
+                        '<td class="text-right">' + Employee.Tax + '</td>' +
+                        '<td class="text-right">' + Employee.Total + '</td>' +
+                        '<td>' + Employee.Note + '</td>' +
+                        '</tr>';
+                    $('#tblEmployeesSumary').append(html);
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
+                    }
+                    SubTotal = SubTotal + (parseFloat(Employee.Hours) * parseFloat(Employee.Rate));
+                });
+
+                //$('#tblContractEmployeesSumary tbody tr').html("");
+                //$("#tblContractEmployee tbody tr").each(function () {
+                //    var row = $(this);
+                //    var ContractEmployee = {};
+                //    var skillsSelect = row.find("td .listConEmployee");
+                //    var skillsCETSelect = row.find("td .employeeTitle");
+                //    var RateSelectText = row.find("td .listConEmpCharges")
+                //    ContractEmployee.Employee = skillsSelect.find(':selected').text();
+                //    if (ContractEmployee.Employee == "" || ContractEmployee.Employee == undefined || ContractEmployee.Employee == "-- Select --") {
+                //        ContractEmployee.Employee = row.find("td").eq(0).html();
+                //        if (ContractEmployee.Employee.length > 1000) {
+                //            ContractEmployee.Employee = "";
+                //        }
+                //    }
+                //    ContractEmployee.TitleName = skillsCETSelect.find(':selected').text();
+                //    if (ContractEmployee.TitleName == "" || ContractEmployee.TitleName == undefined) {
+                //        ContractEmployee.TitleName = row.find("td").eq(1).html();
+                //        if (ContractEmployee.TitleName.length > 250) {
+                //            ContractEmployee.TitleName = "";
+                //        }
+                //    }
+                //    ContractEmployee.Hours = row.find("td .empHours").val();
+                //    if (ContractEmployee.Hours == "" || ContractEmployee.Hours == undefined) {
+                //        ContractEmployee.Hours = row.find("td").eq(2).html();
+                //    }
+                //    ContractEmployee.RateType = RateSelectText.find(':selected').text(); /*$("td .listConEmpCharges option:selected").text();*/
+                //    if (ContractEmployee.RateType == "" || ContractEmployee.RateType == undefined || ContractEmployee.RateType == "-- Select --") {
+                //        ContractEmployee.RateType = row.find("td").eq(3).html();
+                //        if (ContractEmployee.RateType.length > 1000) {
+                //            ContractEmployee.RateType = "";
+                //        }
+                //    }
+                //    ContractEmployee.Rate = row.find("td .employeeRate").val();
+                //    if (ContractEmployee.Rate == "" || ContractEmployee.Rate == undefined) {
+                //        ContractEmployee.Rate = row.find("td").eq(4).html();
+                //    }
+
+                //    ContractEmployee.Tax = row.find("td .lblTaxAmount").text();
+
+                //    ContractEmployee.Note = row.find("td .note").val();
+                //    if (ContractEmployee.Note == "" || ContractEmployee.Note == undefined) {
+                //        ContractEmployee.Note = row.find("td").eq(6).html();
+                //        if (ContractEmployee.Note.length > 210) {
+                //            ContractEmployee.Note = "";
+                //        }
+                //    }
+                //    var html = '';
+                //    html = '<tr>' +
+                //        '<td>' + ContractEmployee.Employee + '</td>' +
+                //        '<td>' + ContractEmployee.TitleName + '</td>' +
+                //        '<td class="text-right">' + ContractEmployee.Hours + '</td>' +
+                //        '<td>' + ContractEmployee.RateType + '</td>' +
+                //        '<td class="text-right">' + ContractEmployee.Rate + '</td>' +
+                //        '<td class="text-right">' + ContractEmployee.Tax + '</td>' +
+                //        '<td>' + ContractEmployee.Note + '</td>' +
+                //        '</tr>';
+                //    $('#tblContractEmployeesSumary').append(html);
+                //});
+
+                //$('#tblPerDiemRequestsSumary tbody tr').html("");
+                //$("#tblPerDiemRequest tbody tr").each(function () {
+                //    var row = $(this);
+                //    var PerDiemRequest = {};
+                //    var skillsSelect = row.find("td .PerDiemRequestEmployee");
+                //    var skillsCETSelect = row.find("td .Date");
+                //    PerDiemRequest.Employee = skillsSelect.find(':selected').text();
+                //    if (PerDiemRequest.Employee == "" || PerDiemRequest.Employee == undefined || PerDiemRequest.Employee == "-- Select --") {
+                //        PerDiemRequest.Employee = row.find("td").eq(0).html();
+                //        if (PerDiemRequest.Employee.length > 1000) {
+                //            PerDiemRequest.Employee = "";
+                //        }
+                //    }
+                //    PerDiemRequest.TitleName = skillsCETSelect.find(':selected').text();
+                //    if (PerDiemRequest.TitleName == "" || PerDiemRequest.TitleName == undefined) {
+                //        PerDiemRequest.TitleName = row.find("td").eq(1).html();
+                //        if (PerDiemRequest.TitleName.length > 250) {
+                //            PerDiemRequest.TitleName = "";
+                //        }
+                //    }
+                //    PerDiemRequest.PerDiemName = row.find("td .PerDiemName").val();
+                //    if (PerDiemRequest.PerDiemName == "" || PerDiemRequest.PerDiemName == undefined) {
+                //        PerDiemRequest.PerDiemName = row.find("td").eq(2).html();
+                //    }
+
+                //    PerDiemRequest.PayDiemRate = row.find("td .PayDiemRate").text();
+
+                //    PerDiemRequest.BillableRate = row.find("td .BillableRate").text();
+
+                //    PerDiemRequest.UOM = row.find("td .UOM").text();
+
+                //    var html = '';
+                //    html = '<tr>' +
+                //        '<td>' + PerDiemRequest.Employee + '</td>' +
+                //        '<td>' + PerDiemRequest.TitleName + '</td>' +
+                //        '<td>' + PerDiemRequest.PerDiemName + '</td>' +
+                //        '<td class="text-right">' + PerDiemRequest.PayDiemRate + '</td>' +
+                //        '<td class="text-right">' + PerDiemRequest.BillableRate + '</td>' +
+                //        '<td>' + PerDiemRequest.UOM + '</td>' +
+                //        '</tr>';
+                //    $('#tblPerDiemRequestsSumary').append(html);
+                //});
+
+                $('#tblEquipmentsSumary tbody tr').html("");
+                $("#tblEquipments tbody tr").each(function () {
+                    var row = $(this);
+                    var Equipments = {};
+                    var skillsSelect = row.find("td #EquipmentsPOListIds");
+                    Equipments.POName = skillsSelect.find(':selected').text();
+                    if (Equipments.POName == "" || Equipments.POName == undefined || Equipments.POName == "-- Select --") {
+                        Equipments.POName = row.find("td").eq(0).html();
+                        if (Equipments.POName.length > 1000) {
+                            Equipments.POName = "";
+                        }
+                    }
+                    var RateSelectText = row.find("td .listEquipCharges")
+                    //Equipments.Equipment = row.find("td").eq(1).html();
+                    Equipments.Quantity = row.find("td .qty").val();
+                    Equipments.IsMarkUp = row.find("td .IsMarkUp").is(":checked");
+                    Equipments.RateType = RateSelectText.find(':selected').text(); /*$("td .listEquipCharges option:selected").text();*/ /*row.find("td .listEquipCharges option: selected").text();*/ /*$("td .listEquipCharges option:selected").text();*/
+
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        Equipments.Tax = row.find("td .lblTaxAmount").text();
+                    }
+                    else
+                        Equipments.Tax = '';
+
+                    /*Equipments.Tax = row.find("td .lblTaxAmount").text();*/
+                    Equipments.Rate = row.find("td .employeeRate").val();
+                    Equipments.Note = row.find("td .note").val();
+                    Equipments.Total = row.find("td .ttlItem").val();
+                    var html = '';
+                    html = '<tr>' +
+                        '<td>' + Equipments.POName + '</td>' +
+                        //'<td>' + Equipments.Equipment + '</td>' +
+                        '<td>' + Equipments.IsMarkUp + '</td>' +
+                        '<td>' + Equipments.RateType + '</td>' +
+                        '<td class="text-right">' + Equipments.Quantity + '</td>' +
+                        '<td class="text-right">' + Equipments.Rate + '</td>' +
+                        '<td class="text-right">' + Equipments.Tax + '</td>' +
+                        '<td class="text-right">' + Equipments.Total + '</td>' +
+                        '<td>' + Equipments.Note + '</td>' +
+                        '</tr>';
+                    $('#tblEquipmentsSumary').append(html);
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
+                    }
+                    SubTotal = SubTotal + (parseFloat(Equipments.Quantity) * parseFloat(Equipments.Rate));
+                });
+
+                $('#tblFleetSumary tbody tr').html("");
+                $("#tblFleet tbody tr").each(function () {
+                    var row = $(this);
+                    var Fleet = {};
+                    var skillsSelect = row.find("td #FleetPOListIds");
+                    Fleet.POName = skillsSelect.find(':selected').text();
+                    if (Fleet.POName == "" || Fleet.POName == undefined || Fleet.POName == "-- Select --") {
+                        Fleet.POName = row.find("td").eq(0).html();
+                        if (Fleet.POName.length > 1000) {
+                            Fleet.POName = "";
+                        }
+                    }
+                    //var skillsSelect = row.find("td .ddllistFleet");
+                    var skillsUOMSelect = row.find("td .listFleetCharges ");
+                    //Fleet.FleetName = skillsSelect.find(':selected').text();
+                    //if (Fleet.FleetName == "" || Fleet.FleetName == undefined || Fleet.FleetName == "-- Select --") {
+                    //    Fleet.FleetName = row.find("td").eq(0).html();
+                    //    if (Fleet.FleetName.length > 1000) {
+                    //        Fleet.FleetName = "";
+                    //    }
+                    //}
+                    Fleet.Hours = row.find("td .fleetHours").val();
+                    if (Fleet.Hours == "" || Fleet.Hours == undefined) {
+                        Fleet.Hours = row.find("td").eq(1).html();
+                    }
+                    Fleet.RateType = skillsUOMSelect.find(':selected').text();
+                    Fleet.Rate = row.find("td .fleetRate").val();
+                    if (Fleet.Rate == "" || Fleet.Rate == undefined) {
+                        Fleet.Rate = row.find("td").eq(2).html();
+                    }
+                    /*Fleet.Tax = row.find("td .lblTaxAmount").text();*/
+
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        Fleet.Tax = row.find("td .lblTaxAmount").text();
+                    }
+                    else
+                        Fleet.Tax = '';
+
+                    Fleet.IsMarkUp = row.find("td .IsMarkUp").is(":checked");
+
+                    Fleet.Total = row.find("td .ttlItem").val();
+                    if (Fleet.Total == "" || Fleet.Total == undefined) {
+                        Fleet.Total = row.find("td").eq(4).html();
+                    }
+
+                    Fleet.Note = row.find("td .note").val();
+                    if (Fleet.Note == "" || Fleet.Note == undefined) {
+                        Fleet.Note = row.find("td").eq(5).html()
+                        if (Fleet.Note.length > 210) {
+                            Fleet.Note = "";
+                        }
+                    }
+                    var html = '';
+                    html = '<tr>' +
+                        '<td>' + Fleet.POName + '</td>' +
+                        //'<td>' + Fleet.FleetName + '</td>' +
+                        '<td>' + Fleet.IsMarkUp + '</td>' +
+                        '<td>' + Fleet.RateType + '</td>' +
+                        '<td class="text-right">' + Fleet.Hours + '</td>' +
+                        '<td class="text-right">' + Fleet.Rate + '</td>' +
+                        '<td class="text-right">' + Fleet.Tax + '</td>' +
+                        '<td class="text-right">' + Fleet.Total + '</td>' +
+                        '<td>' + Fleet.Note + '</td>' +
+                        '</tr>';
+                    $('#tblFleetSumary').append(html);
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
+                    }
+                    SubTotal = SubTotal + (parseFloat(Fleet.Hours) * parseFloat(Fleet.Rate));
+                });
+
+                $('#tblHaulSumary tbody tr').html("");
+                $("#tblHaul tbody tr").each(function () {
+                    var row = $(this);
+                    var Haul = {};
+                    var skillsSelect = row.find("td #HaulPOListIds");
+                    Haul.POName = skillsSelect.find(':selected').text();
+                    if (Haul.POName == "" || Haul.POName == undefined || Haul.POName == "-- Select --") {
+                        Haul.POName = row.find("td").eq(0).html();
+                        if (Haul.POName.length > 1000) {
+                            Haul.POName = "";
+                        }
+                    }
+                    var RateSelectText = row.find("td .listEquipCharges")
+                    //Haul.Haul = row.find("td").eq(1).html();
+                    Haul.Quantity = row.find("td .qty").val();
+                    Haul.IsMarkUp = row.find("td .IsMarkUp").is(":checked");
+                    Haul.RateType = RateSelectText.find(':selected').text(); /*$("td .listEquipCharges option:selected").text();*/ /*row.find("td .listEquipCharges option: selected").text();*/ /*$("td .listEquipCharges option:selected").text();*/
+
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        Haul.Tax = row.find("td .lblTaxAmount").text();
+                    }
+                    else
+                        Haul.Tax = '';
+
+                    /*Haul.Tax = row.find("td .lblTaxAmount").text();*/
+                    Haul.Rate = row.find("td .employeeRate").val();
+                    Haul.Note = row.find("td .note").val();
+                    Haul.Total = row.find("td .ttlItem").val();
+                    var html = '';
+                    html = '<tr>' +
+                        '<td>' + Haul.POName + '</td>' +
+                        //'<td>' + Haul.Haul + '</td>' +
+                        '<td>' + Haul.IsMarkUp + '</td>' +
+                        '<td>' + Haul.RateType + '</td>' +
+                        '<td class="text-right">' + Haul.Quantity + '</td>' +
+                        '<td class="text-right">' + Haul.Rate + '</td>' +
+                        '<td class="text-right">' + Haul.Tax + '</td>' +
+                        '<td class="text-right">' + Haul.Total + '</td>' +
+                        '<td>' + Haul.Note + '</td>' +
+                        '</tr>';
+                    $('#tblHaulSumary').append(html);
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
+                    }
+                    SubTotal = SubTotal + (parseFloat(Haul.Quantity) * parseFloat(Haul.Rate));
+                });
+
+                $('#tblServicesSumary tbody tr').html("");
+                $("#tblServices tbody tr").each(function () {
+                    var row = $(this);
+                    var Service = {};
+                    var skillsSelect = row.find("td #ServicesPOListIds");
+                    Service.POName = skillsSelect.find(':selected').text();
+                    if (Service.POName == "" || Service.POName == undefined || Service.POName == "-- Select --") {
+                        Service.POName = row.find("td").eq(0).html();
+                        if (Service.POName.length > 1000) {
+                            Service.POName = "";
+                        }
+                    }
+                    var RateSelectText = row.find("td .listEquipCharges")
+                    //Service.Services = row.find("td").eq(1).html();
+                    Service.Quantity = row.find("td .qty").val();
+                    Service.IsMarkUp = row.find("td .IsMarkUp").is(":checked");
+                    Service.RateType = RateSelectText.find(':selected').text(); /*$("td .listEquipCharges option:selected").text();*/ /*row.find("td .listEquipCharges option: selected").text();*/ /*$("td .listEquipCharges option:selected").text();*/
+
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        Service.Tax = row.find("td .lblTaxAmount").text();
+                    }
+                    else
+                        Service.Tax = '';
+
+                    /*Service.Tax = row.find("td .lblTaxAmount").text();*/
+                    Service.Rate = row.find("td .employeeRate").val();
+                    Service.Note = row.find("td .note").val();
+                    Service.Total = row.find("td .ttlItem").val();
+                    var html = '';
+                    html = '<tr>' +
+                        '<td>' + Service.POName + '</td>' +
+                        //'<td>' + Service.Services + '</td>' +
+                        '<td>' + Service.IsMarkUp + '</td>' +
+                        '<td>' + Service.RateType + '</td>' +
+                        '<td class="text-right">' + Service.Quantity + '</td>' +
+                        '<td class="text-right">' + Service.Rate + '</td>' +
+                        '<td class="text-right">' + Service.Tax + '</td>' +
+                        '<td class="text-right">' + Service.Total + '</td>' +
+                        '<td>' + Service.Note + '</td>' +
+                        '</tr>';
+                    $('#tblServicesSumary').append(html);
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
+                    }
+                    SubTotal = SubTotal + (parseFloat(Service.Quantity) * parseFloat(Service.Rate));
+                });
+
+                $('#tblMaterialsSumary tbody tr').html("");
+                $("#tblMaterial tbody tr").each(function () {
+                    var row = $(this);
+                    var Material = {};
+                    var skillsSelect = row.find("td #MaterialPOListIds");
+                    Material.POName = skillsSelect.find(':selected').text();
+                    if (Material.POName == "" || Material.POName == undefined || Material.POName == "-- Select --") {
+                        Material.POName = row.find("td").eq(0).html();
+                        if (Material.POName.length > 1000) {
+                            Material.POName = "";
+                        }
+                    }
+                    var RateSelectText = row.find("td .listEquipCharges")
+                    //Material.Material = row.find("td").eq(1).html();
+                    Material.Quantity = row.find("td .qty").val();
+                    Material.IsMarkUp = row.find("td .IsMarkUp").is(":checked");
+                    Material.RateType = RateSelectText.find(':selected').text(); /*$("td .listEquipCharges option:selected").text();*/ /*row.find("td .listEquipCharges option: selected").text();*/ /*$("td .listEquipCharges option:selected").text();*/
+
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        Material.Tax = row.find("td .lblTaxAmount").text();
+                    }
+                    else
+                        Material.Tax = '';
+
+                    /*Material.Tax = row.find("td .lblTaxAmount").text();*/
+                    Material.Rate = row.find("td .employeeRate").val();
+                    Material.Note = row.find("td .note").val();
+                    Material.Total = row.find("td .ttlItem").val();
+                    var html = '';
+                    html = '<tr>' +
+                        '<td>' + Material.POName + '</td>' +
+                        //'<td>' + Material.Material + '</td>' +
+                        '<td>' + Material.IsMarkUp + '</td>' +
+                        '<td>' + Material.RateType + '</td>' +
+                        '<td class="text-right">' + Material.Quantity + '</td>' +
+                        '<td class="text-right">' + Material.Rate + '</td>' +
+                        '<td class="text-right">' + Material.Tax + '</td>' +
+                        '<td class="text-right">' + Material.Total + '</td>' +
+                        '<td>' + Material.Note + '</td>' +
+                        '</tr>';
+                    $('#tblMaterialsSumary').append(html);
+                    if (row.find(".IsTaxApply").is(":checked")) {
+                        TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
+                    }
+                    SubTotal = SubTotal + (parseFloat(Material.Quantity) * parseFloat(Material.Rate));
+                });
+
+                $("#lblTaxTotal").text(TotalTax);
+                $("#lblSubTotal").text(SubTotal);
+                $("#lblGrandTotal").text(TotalTax + SubTotal);
+            });
+
+        });
+
+        function RemovePoItemRow(that, id) {
+            toastr.error("You can not delete this record.");
+            return;
+        }
+
+        $('#parentHorizontalTab').easyResponsiveTabs({
+            type: 'default', //Types: default, vertical, accordion
+            width: 'auto', //auto or any width like 600px
+            fit: true, // 100% fit in a container
+            tabidentify: 'hor_1', // The tab groups identifier
+            activate: function (event) { // Callback function if tab is switched
+                var $tab = $(this);
+                var $info = $('#nested-tabInfo');
+                var $name = $('span', $info);
+                $name.text($tab.text());
+                $info.show();
+            }
+        });
+
+        function GetAfeNumber() {
+            var cusId = $("#CustomerId").val();
+            if (cusId == undefined || cusId == "") {
+                /*toastr.error("Please select Customer", "error");*/
+                return;
+            }
+            var leaseId = $("#LeaseLocationId").val();
+            //if (leaseId == undefined || leaseId == "") {
+            //    /*toastr.error("Please select Lease Location", "error");*/
+            //    return;
+            //}
+            var _url = '/JobTicket/GetAfeNumber';
+            $.ajax({
+                url: _url,
+                type: 'POST',
+                dataType: 'json',
+                data: { custId: cusId, leaseLocId: leaseId },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        if (res.Data.AFENumber != undefined || res.Data.AFENumber != null || res.Data.AFENumber != '') {
+
+                        }
+                        else {
+                            $("#AFENumber").val(res.Data.AFENumber);
+                        }
+                        if ($(".hndCustomerSalesTaxTypeId").val() == undefined || $(".hndCustomerSalesTaxTypeId").val() == '')
+                            $("#CustomerSalesTaxTypeId").val(res.Data.CustomerSalesTaxTypeId)
+                        if ($(".hndTaxPercentage").val() == undefined || $(".hndTaxPercentage").val() == '' || $(".hndTaxPercentage").val() <= 0) {
+                            $("#lblTaxPercentage").val(res.Data.TaxPercentage);
+                            $("#TaxPercentage").val(res.Data.TaxPercentage);
+                        }
+                        if (res.Data.IsCustomTax) {
+                            $(".divCustomTaxName").removeClass("d-none");
+                            $("#CustomTaxName").val(res.Data.CustomTaxName);
+
+                        }
+                        else {
+                            $(".divCustomTaxName").addClass("d-none");
+                            $("#CustomTaxName").val('');
+                        }
+
+                        if (res.Data.ListOfLeaseLocation != undefined && res.Data.ListOfLeaseLocation != null) {
+                            $("#LeaseLocationId").empty();
+                            $("#LeaseLocationId").append("<option value>-- Select --</option>");
+                            if (res.Data.ListOfLeaseLocation.length > 0) {
+                                for (var i = 0; i < res.Data.ListOfLeaseLocation.length; i++) {
+                                    $("#LeaseLocationId").append("<option value='" + res.Data.ListOfLeaseLocation[i].Value + "'>" + res.Data.ListOfLeaseLocation[i].Text + "</option>");
+                                }
+                                if (res.Data.LeaseLocationId != "00000000-0000-0000-0000-000000000000")
+                                    $("#LeaseLocationId").val(res.Data.LeaseLocationId.toUpperCase());
+                            }
+                        }
+
+                        if (res.Data.ListOfCustomerForeman != undefined && res.Data.ListOfCustomerForeman != null) {
+                            $("#CustomerForemanId").empty();
+                            $("#CustomerForemanId").append("<option value>-- Select --</option>");
+                            if (res.Data.ListOfCustomerForeman.length > 0) {
+                                for (var i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
+                                    $("#CustomerForemanId").append("<option value='" + res.Data.ListOfCustomerForeman[i].Value + "'>" + res.Data.ListOfCustomerForeman[i].Text + "</option>");
+                                }
+                                var custForemanId = $('.hdnCustomerForemanId').val();
+                                if (custForemanId != undefined && custForemanId != "00000000-0000-0000-0000-000000000000")
+                                    $("#CustomerForemanId").val(custForemanId.toUpperCase());
+                            }
+                        }
+
+
+                    } else {
+                        //toastr.error("Error while get AFE Number data", "error");
+                    }
+                },
+                error: function () {
+                    /*toastr.error("Error while inserting data");*/
+                }
+            });
+        }
+
+
+        $(document).on("click", "#btnOk", function (e) {
+            var txtReason = $("#txtReason").val();
+            var status = parseInt($("#statusCode").val());
+            if (status == 3) {
+                if (txtReason == "" || txtReason == undefined || txtReason == null) {
+                    toastr.info("Please enter reject reason.", "Validation");
+                    return false;
+                }
+            }
+            var Id = $("#id").val();
+            var statuscode = 3;
+            $.ajax({
+                type: "POST",
+                url: '/JobTicket/ChangeApprovedStatus',
+                data: { jobTicketId: Id, approvedStatus: status, reason: txtReason },
+                dataType: "json",
+                success: function (res) {
+                    if (res.Code == 200) {
+                        toastr.success(res.Message, "Success");
+                        $("#txtReason").val("");
+                        $("#modal-common").modal('hide');
+                        location.reload();
+                    } else {
+                        toastr.error(res.Msg, "Error");
+                    }
+                },
+                error: function () {
+                }
+            });
+            $("#modal-common").modal('hide');
+        });
+
+        function ApproveOrReject(JobTicketId, status) {
+            var statusText = "";
+            if (status == "2") {
+                if (!confirm('Are you sure, you want to Approve this Job Ticket?')) {
+                    return;
+                }
+                else {
+                    $("#modal-common").modal('show');
+                    $("#id").val(JobTicketId);
+                    $("#statusCode").val(2);
+                    $("#lblReason").text("Approve Reason ")
+                    $("#modal-common .modal-title").text("Approve Reason");
+                    return;
+                }
+                status = 2;
+                statusText = "Approve";
+            }
+            else if (status == "1") {
+                if (!confirm('Are you sure, you want to Unapprove this Job Ticket?')) {
+                    return;
+                }
+                else {
+                    $("#modal-common").modal('show');
+                    $("#id").val(JobTicketId);
+                    $("#statusCode").val(1);
+                    $("#lblReason").text("Unapprove Reason ")
+                    $("#modal-common .modal-title").text("Unapprove Reason");
+                    return;
+                }
+                status = 1;
+                statusText = "Unapprove";
+            }
+            else {
+                if (!confirm('Are you sure, you want to Reject ?')) {
+                    return;
+                }
+                else {
+                    $("#modal-common").modal('show');
+                    $("#id").val(JobTicketId);
+                    $("#statusCode").val(3)
+                    $("#lblReason").text("Reject Reason ")
+                    $("#modal-common .modal-title").text("Reject Reason");
+                    return;
+                }
+            }
+
+            var result = confirm("Are you sure want to " + statusText + "?");
+            if (result) {
+                $.ajax({
+                    type: "POST",
+                    url: '/JobTicket/ChangeApprovedStatus',
+                    data: { jobTicketId: JobTicketId, approvedStatus: status },
+                    dataType: "json",
+                    success: function (res) {
+                        if (res.Code == 200) {
+                            $('#JobTicketGrid').data('kendoGrid').dataSource.read();
+                            toastr.success(res.Message, "Success");
+                        } else {
+                            toastr.error(res.Msg, "Error");
+                        }
+                    },
+                    error: function () {
+                        /*toastr.error("Error while inserting data", "Error");*/
+                    }
+                });
+                return false;
+            }
+        }
+
+        function showHideRowJTView(row) {
+            if ($("#" + row).is(':visible')) {
+                $("#" + row).toggle();
+            } else {
+                var _url = '/JobTicket/ViewHistoryDetail';
+                $.ajax({
+                    url: _url,
+                    type: 'GET',
+                    data: { id: row },
+                    success: function (result) {
+                        $("#tbl-" + row + " tbody").html(result);
+                        $("#" + row).toggle();
+                    },
+                    error: function (jqXHR) {
+                    },
+                    complete: function (jqXHR, status) {
+                    }
+                });
+            }
+        }
+
+        function projectList() {
+            var proId = $("#ProjectId").val();
+            var ChangeOrderId = $("#ChangeOrderId").val();
+            var ProjectBidClassId = $("#ProjectBidClassId").val();
+            var ProjectBidItemId = $("#ProjectBidItemId").val();
+
+            var cusId = $("#CustomerId").val();
+            if (cusId == undefined || cusId == "") {
+                //toastr.error("Please select Customer", "error");
+                return;
+            }
+            var type = 'B';
+            var SelectedText = $("#BillingTypeId").find(":selected").text();
+            if (SelectedText == "ChangeOrder") {
+                type = 'C';
+            }
+            else {
+                type = 'B';
+            }
+
+            var _url = '/JobTicket/FillProject?custId=' + cusId + '&type=' + type;
+            $.ajax({
+                url: _url,
+                type: "Get",
+                dataType: "json",
+                traditional: true,
+                contentType: "application/json; charset=utf-8",
+                success: function (response, Status, xhr) {
+                    if (response.Code == 200 && response.Data != undefined) {
+                        $("#ProjectId").empty();
+                        $("#ProjectId").append("<option value>-- Select --</option>");
+                        //$("#ProjectBidClassId").empty();
+                        //$("#ProjectBidClassId").append("<option value>-- Select --</option>");
+                        //$("#ProjectBidItemId").empty();
+                        //$("#ProjectBidItemId").append("<option value>-- Select --</option>");
+                        if (response.Data.length > 0) {
+                            for (var i = 0; i < response.Data.length; i++) {
+                                $("#ProjectId").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
+                            }
+                        }
+                    }
+                    $("#ProjectId").val(proId);
+                    $("#ChangeOrderId").val(ChangeOrderId);
+                    $("#ProjectBidClassId").val(ProjectBidClassId);
+                    $("#ProjectBidItemId").val(ProjectBidItemId);
+                },
+                error: function () {
+                    //NotifyMsg("An error has occured!!!", "danger");
+                }
+            });
+        }
+    </script>
+}
+
+

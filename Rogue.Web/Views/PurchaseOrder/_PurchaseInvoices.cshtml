@@ -1,0 +1,88 @@
+﻿@model IEnumerable<Rogue.Common.Models.PurchaseOrderInvoiceListViewModel>
+@{
+    bool isDownloadInvoicePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "Download Invoice" && m.IsAccess).Any());
+    bool isInvoiceApproveOrReject = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "Invoice Approve/Reject" && m.IsAccess).Any());
+    bool isAddCommentPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "Add Comment" && m.IsAccess).Any());
+    bool isViewCommentPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "View Comment" && m.IsAccess).Any());
+    bool isUploadInvoicePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "Upload Invoice" && m.IsAccess).Any());
+    int isDownloadInvoicePermInt = isDownloadInvoicePerm == true ? 1 : 0;
+    int isInvoiceApproveOrRejectInt = isInvoiceApproveOrReject == true ? 1 : 0;
+    int isAddCommentPermInt = isAddCommentPerm == true ? 1 : 0;
+    int isViewCommentPermInt = isViewCommentPerm == true ? 1 : 0;
+    int isUploadInvoicePermInt = isUploadInvoicePerm == true ? 1 : 0;
+}
+<h2>Purchase Order : @ViewBag.PoName  [@ViewBag.PoNo]</h2>
+<table class="table tblpoitem table-bordered table-striped">
+    <thead>
+        <tr>
+            <th scope="col">Invoice No</th>
+            <th scope="col">Invoice Amount</th>
+            <th scope="col">Invoice Date</th>
+            <th scope="col">Vendor Name</th>
+            <th scope="col">Status</th>
+            <th scope="col">Invoice Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td><input type="hidden" class="PurchaseOrderDetailId" value="@item.InvoiceId" />@item.InvoiceNo</td>
+                <td>@item.InvoiceAmount</td>
+                <td>@item.InvoiceDate.ToString("MM/dd/yyyy")</td>
+                <td>@item.VendorName</td>
+                <td>
+                    @if (item.InvoiceApprovedStatus == 1)
+                    {
+                        <span class='badge badge-warning'>Pending</span>
+                    }
+                    else if (item.InvoiceApprovedStatus == 0)
+                    {
+                        <span class='badge badge-dark'>Draft</span>
+                    }
+                    else if (item.InvoiceApprovedStatus == 2)
+                    {
+                        <span class='badge badge-success' onclick='AproveRejectReason(`@item.InvoiceApprovedBy`,`@item.InvoiceRejectReason`,1)'>Approved</span>
+                        <span data-toggle='tooltip' data-placement='top' title='Approved By: @item.InvoiceApprovedBy &#013;Reason:@item.InvoiceRejectReason' class='ml-1' onclick='AproveRejectReason(`@item.InvoiceApprovedBy`,`@item.InvoiceRejectReason`,1)'><i class='fas fa-info-circle'></i></span>
+                    }
+                    else if (item.InvoiceApprovedStatus == 3)
+                    {
+                        <span class='badge badge-danger' onclick='AproveRejectReason(`@item.InvoiceApprovedBy`,`@item.InvoiceRejectReason`,0)'>Rejected</span>
+                        <span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: @item.InvoiceApprovedBy # &#013;Reason: @item.InvoiceRejectReason' onclick='AproveRejectReason(`@item.InvoiceApprovedBy`,`@item.InvoiceRejectReason`,0)'><i class='fas fa-info-circle'></i></span>
+                    }
+                </td>
+                <td>
+                    @if (@item.InvoiceApprovedStatus != 2)
+                    {
+                        if (@isUploadInvoicePermInt == 1)
+                        {
+                            <a class='grid-icon pointer' onclick='UploadInvoice(`@item.PurchaseOrderId`,"0",`@item.InvoiceAmount`,`@item.InvoiceId`,`@item.InvoiceNo`,`@item.InvoiceDate`);' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>
+                        }
+                    }
+                    @if (@isDownloadInvoicePermInt == 1)
+                    {
+                        <a class='grid-icon' title='Download Invoice' href='\PurchaseOrder\DownloadDocument?invoiceId=@item.InvoiceId'><i class='far fa-file'></i></a>
+                    }
+                    @if (@item.InvoiceApprovedStatus == 1)
+                    {
+                        if (@isInvoiceApproveOrRejectInt == 1)
+                        {
+                            <a class='grid-icon text-danger' href='javascript:void(0);' onclick='InvoiceApprove(`@item.InvoiceId`)' title='Approve'><i class='fas fa-check'></i></a>
+                            <a class='grid-icon'  href='javascript:void(0);' onclick='InvoiceReject(`@item.InvoiceId`)' title='Reject'><i class='far fa-times-circle'></i></a>
+                        }
+                    }
+                    @if (@isViewCommentPermInt == 1)
+                    {
+                        <a class='grid-icon pointer' title='View Comments:- @item.InvoiceCommentsCount' onClick='GetCommentDetail(`@item.InvoiceId`,`@ViewBag.PoNo`,`@item.InvoiceNo`)'><i class='fas fa-comments'></i></a>                        
+                    }
+                    @if (isAddCommentPermInt == 1)
+                    {
+                        <a class='grid-icon pointer' onClick='AddComment(`@item.InvoiceId`)'  title = 'Add Comment'><i class='fa fa-comment'></i></a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+

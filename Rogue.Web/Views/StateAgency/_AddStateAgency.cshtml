@@ -1,0 +1,28 @@
+﻿@model Rogue.Common.Models.StateAgencyViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "StateAgency", FormMethod.Post, new { @id = "formStateAgency" }))
+{
+
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">Select State</label>
+        <div class="form-group">
+            @Html.HiddenFor(p => p.StateAgencyId)
+            @Html.DropDownListFor(m => m.StateId, new SelectList(Model.ListOfState, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.StateId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.TaxDepartmentName, "Tax Department Name")
+            @Html.TextBoxFor(p => p.TaxDepartmentName, "", new { @class = "form-control", @maxlength = "150" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

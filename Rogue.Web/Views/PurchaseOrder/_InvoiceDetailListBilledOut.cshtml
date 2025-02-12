@@ -1,0 +1,164 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.PurchaseOrderInvoiceDetailViewModel
+@{
+    int i = ViewBag.Index;
+}
+
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("PurchaseOrderInvoiceDetailViewModels"))
+    {
+        <td id="RowIndex" style="text-align:right" width="5%">
+           @*  <a class="cursor-pointer" onclick="AddServiceDate(this)" title="Click to expand row"><i class='fas fa-angle-right fa-lg expand'></i></a> *@
+            @i
+        </td>
+        <td width="8%">
+            @*@Model.ItemCodeName*@
+            @* <div class="form-group item">
+                @Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItemDescription, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)" })
+            </div> *@
+            @* <select style="min-width:500px" id="ItemCodeId" class="form-control ItemCodeId ItemDescription" name="ItemCodeId">
+                <option value="">-- Select --</option>
+                @if (Model.ItemCodeId != null && !string.IsNullOrEmpty(Model.ItemCodeName))
+                {
+                    <option selected value="@Model.ItemCodeId">@Model.ItemCodeName</option>
+                }
+            </select> *@
+            @* here name & fully qualified name show in below filed*@
+            <input type="text" value="@Model.ItemCodeName" style="min-width:500px" class="form-control" readonly />
+        </td>
+        <td style="text-align:left" width="6%">
+           @*  <div class="form-group position-relative">
+                <div class="input-group datetimepicker1 StartDate" id="datetimepicker1" style="width:140px;">
+                    @Html.TextBoxFor(p => p.ServiceStartDate, "", new { @class = "form-control ServiceStartDate", @controlname = "Service Start Date" })
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+            </div> *@
+
+            <input type="text" value="@(Model.ServiceStartDate.HasValue && Model.ServiceStartDate.Value!=DateTime.MinValue? Model.ServiceStartDate.Value.ToString("MM/dd/yyyy"):string.Empty) " class="form-control" readonly />
+        </td>
+        <td width="6%">
+            @* <div class="form-group position-relative">
+                <div class="input-group datetimepicker2" id="datetimepicker2" style="width:140px;">
+                    @Html.TextBoxFor(p => p.ServiceEndDate, "", new { @class = "form-control ServiceEndDate", @controlname = "Service End Date" })
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>
+            </div> *@
+           @*  @Html.TextBoxFor(p => p.ServiceEndDate, "", new { @class = "form-control ServiceEndDate", @controlname = "Service End Date" }) *@
+            <input type="text" value="@(Model.ServiceEndDate.HasValue && Model.ServiceEndDate.Value!=DateTime.MinValue? Model.ServiceEndDate.Value.ToString("MM/dd/yyyy"):string.Empty)" class="form-control" readonly />
+        </td>
+        <td width="12%">
+            <div class="form-group item">
+                @* <select style="min-width:400px" id="GlCodeId" class="form-control GLCodeId" name="GlCodeId">
+                    <option value="">-- Select --</option>
+                    @if (Model.GLCodeId.HasValue && Model.GLCodeId.Value != Guid.Empty)
+                    {
+                        <option selected value="@Model.GLCodeId">@Model.GLCode - @Model.GLName</option>
+                    }
+                </select> *@
+                <input type="text" style="min-width:400px" value="@(Model.GLCode+" - "+@Model.GLName)" class="form-control" readonly  />
+            </div>
+        </td>
+        <td width="6%" style="text-align:right">
+            @Html.TextBoxFor(p => p.Total, "", new { @class = "form-control text-right ttl", @readonly = "readonly",  @style = "width:150px;" }) 
+        </td>
+        <td width="15%" style="text-align:left">
+            @Html.TextBoxFor(p => p.Note, new { @class = "form-control billNote", @controlname = "Note", @style = "width:300px;" , @readonly = "readonly" })
+        </td>
+        <td width="6%" style="text-align:left">
+            @* @Html.DropDownListFor(p => p.LocationId, new SelectList(Model.ListOfLocation, "Value", "Text"), "-- Select --", new { @class = "form-control", @style = "min-width:200px;" })
+            @Html.ValidationMessageFor(p => p.LocationId, "", new { @style = "color:red" }) *@
+            @Html.TextBoxFor(p => p.LocationName, new { @class = "form-control", @readonly = "readonly", @style = "min-width:200px;" })
+        </td>
+        <td width="8%" style="text-align:left">
+            @*  @Html.DropDownListFor(p => p.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control customer", @style = "width:max-content;" }) *@
+           @*  @Html.DropDownListFor(p => p.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control", @style = "min-width:200px;" }) *@
+           @*  @Html.ValidationMessageFor(p => p.CustomerId, "", new { @style = "color:red" }) *@
+            @Html.TextBoxFor(p => p.CustomerName, new { @class = "form-control", @readonly = "readonly", @style = "min-width:200px;" })
+        </td>
+        <td width="8%" style="text-align:left">
+            @* @Html.DropDownListFor(p => p.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control", @style = "min-width:200px;" })
+            @Html.ValidationMessageFor(p => p.ItemClassId, "", new { @style = "color:red" }) *@
+            @Html.TextBoxFor(p => p.ItemClassName, new { @class = "form-control", @readonly = "readonly", @style = "min-width:200px;" })
+        </td>
+        <td width="8%" style="text-align:left">
+            @Html.CheckBoxFor(p => p.IsBillable, new { @class = "form-control IsBillable" })
+        </td>
+
+        @Html.HiddenFor(p => p.InvoiceDetailId)
+        @Html.HiddenFor(p => p.InvoiceId)
+        @Html.HiddenFor(p => p.PurchaseOrderDetailId)
+        @Html.HiddenFor(p => p.ItemCodeId,new{@class="hdnItemCodeId"})
+        @Html.HiddenFor(p => p.ItemCodeName,new{@class="hdnItemCodeName"})
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId,new{@class="hdnUOMforCustomerAndVendorId"})
+        @Html.HiddenFor(p => p.UOMName,new{@class="hdnUOMName"})
+        @Html.HiddenFor(p => p.UnitPrice,new{@class="UnitPrice"})
+        @Html.HiddenFor(p => p.Total,new{@class="hdnTotal"})
+        @Html.HiddenFor(p => p.TaxPercentage,new{@class="hdnTaxPercentage"})
+        @Html.HiddenFor(p => p.Tax,new{@class="hdnTax"})
+        @Html.HiddenFor(p => p.ItemCode,new{@class="hdnItemCode"})
+
+
+   @*  <tr class="ItemQtyDetailRow" style="display:none; background: #f2e5ff;">
+        <td style="background-color: white;"></td>
+        <td class="text-center" colspan="6">
+            <table class="table tblPoItemQty table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th scope="col">Qty#</th>
+                        <th scope="col">Service Start Date</th>
+                        <th scope="col">Service End Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                        @foreach (var items in Model.PurchaseItemDetailQtyViewModel)
+                        {
+                        <tr>
+                                @Html.HiddenFor(p => items.ItemCodeId, new { @class = "ItemCodeId" })
+                            <td>@i</td>
+                            <td>
+                                <div class="input-group datetimepickerReceivedDate" id="datetimepickerReceivedDate">
+                                    <input type="text" value="@items.ServiceStartDate" class="form-control ServiceStartDate" name="ServiceStartDate" id="ServiceStartDate">
+                                    <div class="input-group-prepend">
+                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="input-group datetimepickerReceivedDate" id="datetimepickerReceivedDate">
+                                    <input type="text" value="@items.ServiceEndDate" class="form-control ServiceEndDate" name="ServiceEndDate" id="ServiceEndDate">
+                                    <div class="input-group-prepend">
+                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                            i++;
+                        }
+                </tbody>
+            </table>
+        </td>
+    </tr>*@
+    } 
+</tr>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        $(".POItemPlaces").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(2);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+    });
+</script>

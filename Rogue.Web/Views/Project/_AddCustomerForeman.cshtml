@@ -1,0 +1,146 @@
+﻿@model Rogue.Common.Models.CustomerForemanViewModel
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        @*<h1 class="font-size20 text-danger d-inline-block">Add Job Commissioner / (Customer's Representative)</h1>*@
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "CustomerRepresentative", FormMethod.Post, new { @id = "formAddCustomRepresentative", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="">Select Customers</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.HiddenFor(p => p.CustomerForemanId)
+                                                @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-6">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.FirstName, "First Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.FirstName, "", new { @class = "form-control", @maxlength = "100" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.LastName, "Last Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.LastName, "", new { @class = "form-control", @maxlength = "100" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Phone, "Phone")
+                                            @Html.TextBoxFor(p => p.Phone, "", new { @class = "form-control", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "10" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Email, "Email")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.Email, "", new { @class = "form-control", @maxlength = "100" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description / Note</label>
+                                            @Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-4">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-7 font-size18 dark-black">Address Details</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.Address, "Address")
+                                            @Html.TextBoxFor(p => p.Address, "", new { @class = "form-control", @maxlength = "250" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">State</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.StateId, new SelectList(Model.ListOfState, "Value", "Text"), "-- Select --", new { @class = "form-control CrStateId" })
+                                                @Html.ValidationMessageFor(a => a.StateId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                        <div class="form-group position-relative">
+                                            <div class="form-group">
+                                                <label for="exampleInputEmail1">County</label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.CountyId, new SelectList(Model.ListOfCounty, "Value", "Text"), "-- Select --", new { @class = "form-control CrCountyId" })
+                                                    @Html.ValidationMessageFor(a => a.CountyId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                        <div class="form-group position-relative">
+                                            <div class="form-group">
+                                                <label for="exampleInputEmail1">City</label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.CityId, new SelectList(Model.ListOfCity, "Value", "Text"), "-- Select --", new { @class = "form-control CrCity" })
+                                                    @Html.ValidationMessageFor(a => a.CityId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-6">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.ZipCode, "Zip Code")
+                                            @Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control", @maxlength = "10" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+                <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+            </div>
+        </div>
+    }
+</div>

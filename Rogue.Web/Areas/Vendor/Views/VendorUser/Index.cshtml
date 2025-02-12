@@ -1,0 +1,113 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | User List";
+    Layout = "~/Areas/Vendor/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7">
+                        <h1 class="font-size20 text-danger d-inline-block">User List</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1"><i class="fas fa-filter"></i></a>
+                        <a class="ml-1 roundbtn" href="@Url.Action("AddVendorUser","VendorUser")"><i class="fas fa-plus"></i></a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchUser()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-sm-6 col-md-3">
+                                <div class="form-group mb-md-0">
+                                    <label for="exampleInputEmail1">Filter 1</label>
+                                    <input class="form-control" type="text">
+                                </div>
+                            </div>*@
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="table-responsive text-nowrap">
+                    <table class="table table-bordered table-style">
+                        <tr>
+                            <td>
+                                @(Html.Kendo().Grid<Rogue.Common.Models.VendorUsersListViewModel>()
+                                    .Name("UserGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.Id).Hidden();
+                                        //columns.Select().Width(30);
+                                        columns.Bound(c => c.FullName).Title("Name");
+                                        columns.Bound(c => c.PhoneNumber).Title("Phone Number");
+                                        columns.Bound(c => c.Email).Title("Email");
+                                        columns.Bound(c => c.DisplayVendorUserRoleNames).Title("User Roles");
+                                        columns.Bound(c => c.City).Title("City");
+                                        columns.Bound(c => c.State).Title("State");
+                                        columns.Bound(c => c.ZipCode).Title("Zip-Code");
+                                        columns.Bound(c => c.County).Title("County");
+                                        columns.Bound(u => u.Id).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "VendorUser", new { id = "#= Id #" }) + "'" + " class='k-button k-button-icontext'  title = 'Edit'><i class='far fa-edit'></i></a>" + "##").Filterable(false).Sortable(false);
+                                    })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.Id))
+                                .Read(read => read.Action("GetAllUsers", "VendorUser").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/js/Custome/VendorUser.js")" asp-append-version="true"></script>
+}
+

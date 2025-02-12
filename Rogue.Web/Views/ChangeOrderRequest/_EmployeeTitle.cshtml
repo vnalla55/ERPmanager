@@ -1,0 +1,15 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ChangeOrderEmployeeViewModel
+@using (Html.BeginCollectionItem("ChangeOrderRequestEmployeeMappingViewModels"))
+{
+    <div class="form-check">
+        @Html.CheckBoxFor(p => p.IsUsed)
+        <label class="form-check-label" for="@Model.IsUsed">
+            @Model.EmployeeName
+        </label>
+        @Html.HiddenFor(p => p.EmployeeId)
+        @Html.HiddenFor(p => p.EmployeeTitleId)
+        @Html.HiddenFor(p => p.ChangeOrderRequestId)
+        @Html.HiddenFor(p => p.MappingId)
+    </div>
+}

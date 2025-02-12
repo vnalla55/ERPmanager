@@ -1,0 +1,18 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.FleetRateViewModel
+<tr>
+    @using (Html.BeginCollectionItem("FleetRateViewModels"))
+    {
+
+        <td>@Model.EmployeeName - @Model.FleetName</td>
+        <td>
+            @Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control txtFRate" })
+            @Html.ValidationMessageFor(a => a.Rate, "", new { @style = "color:red" })
+            @*<input class="form-control form-control-sm grid-input-min-w d-inline-block" type="text" placeholder="$">*@
+        </td>
+        
+        @Html.HiddenFor(p => p.FleetRateId)
+        @Html.HiddenFor(p => p.CustomerPriceSheetId)
+        @Html.HiddenFor(p => p.FleetId)
+    }
+</tr>

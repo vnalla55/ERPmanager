@@ -1,0 +1,145 @@
+﻿@model Rogue.Common.Models.EmployeeAssignOnboardingTaskViewModel
+@{
+    ViewData["Title"] = "Solo Manager | View Employee Onboarding";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .progress {
+        background-color: #d8d8d8;
+        border-radius: 20px;
+        position: relative;
+        margin: 10px 0;
+        height: 20px;
+        width: 260px;
+    }
+
+    .progress-done {
+        background: linear-gradient(to left, #62A634, #50DA3C);
+        box-shadow: 0 3px 3px -5px #A5F270, 0 2px 5px #5DA543;
+        border-radius: 20px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        width: 0;
+        opacity: 0;
+        transition: 1s ease 0.3s;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            <a href="@Url.Action("Index", "EmployeeOnboarding")" class="text-danger">Employee Onboarding</a> &gt;
+                            View Employee Onboarding</h1>
+                        <span>&nbsp;&nbsp; : @Model.EmpName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","EmployeeOnboarding") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @using (Html.BeginForm("Views", "EmployeeOnboarding", FormMethod.Post, new { @id = "formEmployeeOnboarding", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-12 col-md-2">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.Id)
+                                            <label><b>Employee</b></label> <br />
+                                            @Html.DisplayFor(p => p.EmpName)
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-2">
+                                        <div class="form-group position-relative">
+                                            <label><b>Supervisor</b></label> <br />
+                                            @Html.DisplayFor(p => p.SupvisorName)
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label><b>Onboarding Template</b></label> <br />
+                                            @Html.DisplayFor(p => p.TemplateName)
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label><b> Status : </b></label> @Model.OnboardingStatus <br />
+                                            <label><b> Progress : </b> @Model.CompleteTaskCount / @Model.TotalTaskcount (@Model.completePercentage %) </label> <br />
+                                            <div class="progress"><div class="progress-done" data-done="@Model.completePercentage">@Model.completePercentage%</div></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-6 col-lg-6">
+                        <h4 class="font-w600 font-size16">Task List</h4>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                @if (Model.EmployeeAssignOnboardTaskModel.Count() > 0)
+                                {
+                                    @foreach (var item in Model.EmployeeAssignOnboardTaskModel)
+                                    {
+                                        <div class="col-md-12">
+                                            @*<h3 class="mb-2">@item.SectionName</h3>*@
+                                            <b>@item.SectionName</b>
+                                            @Html.HiddenFor(p => p.Id)
+                                            @foreach (var titem in item.EmployeeAsignTaskModel)
+                                            {
+                                                <div class="row gutter-20 mb-2 mt-2">
+                                                    <div class="col-md-8">
+                                                        @*<label>@Html.CheckBoxFor(x => titem.IsComplete, new { @name = titem.Task }) @titem.Task</label>*@
+                                                        <span>@Html.CheckBoxFor(x => titem.IsComplete, new { @name = titem.Task }) @titem.Task</span>
+                                                        @Html.HiddenFor(p => p.Id)
+                                                        @Html.HiddenFor(p => titem.Task)
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        @Html.DropDownListFor(m => titem.AssignEmpId, new SelectList(titem.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    </div>
+                                                    <div class="col-md-2">
+                                                        @Html.TextBoxFor(m => titem.Duedate, "{0:yyyy-MM-dd}", new { type = "date", @class = "form-control", @disabled = "disabled" })
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var f = document.forms['formEmployeeOnboarding'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+
+        });
+
+        const progress = document.querySelector('.progress-done');
+        progress.style.width = progress.getAttribute('data-done') + '%';
+        progress.style.opacity = 1;
+    </script>
+}

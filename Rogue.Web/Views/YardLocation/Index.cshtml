@@ -1,0 +1,158 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Yard Locations";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<head>
+    <style>
+        #YardLocationGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">Yard Locations</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1"><i class="fas fa-filter"></i></a> <a class="ml-1 roundbtn" href="@Url.Action("AddYardLocation", "YardLocation")"><i class="fas fa-plus"></i></a> </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend"> <a href="#" onclick="SearchYardLocation()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1">Filter 1</label>
+                                <input class="form-control" type="text">
+                            </div>
+                        </div>*@
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-style text-nowrap mbp0">
+                        <tr>
+                            <td>
+                                @(Html.Kendo().Grid<Rogue.Common.Models.YardLocationViewModel>
+    ()
+    .Name("YardLocationGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.YardLocationId).Hidden();
+        columns.Select().Width(31);
+        columns.Bound(c => c.YardLocationName);
+        columns.Bound(c => c.CreatedDate).Title("Date Added").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(u => u.YardLocationId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "YardLocation", new { yardid = "#= yardLocationId #", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "YardLocation", new { yardid = "#= yardLocationId #", IsViewOnly=true }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "##").Filterable(false).Sortable(false);
+
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Model(model => model.Id(p => p.YardLocationId))
+    .Read(read => read.Action("GetAllYardLocation", "YardLocation").Data("ReadParamTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script>
+        function ReadParamTransport() {
+            var SearchText = document.getElementById('SearchText').value;
+            return {
+                SearchText: SearchText,
+                "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+        }
+
+
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+        });
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        function SearchYardLocation() {
+            if (document.getElementById('SearchText').value != null && document.getElementById('SearchText').value.trim() != '') {
+                $("#YardLocationGrid").data("kendoGrid").dataSource.page(1);
+            }
+        }
+
+        $("#SearchText").keypress(function (event) {
+            if (event.which == 13) {
+                SearchYardLocation();
+            }
+        });
+
+        function ClearSearch() {
+            $("#SearchText").val('');
+            ClearAllFilters("YardLocationGrid");
+        }
+
+        function ClearAllFilters(gridName) {
+            if ($("form.k-filter-menu button[type='reset']").length > 0) {
+                $("form.k-filter-menu button[type='reset']").trigger("click");
+            } else if (gridName != undefined && gridName != null && gridName != '') {
+                //$("#" + gridName).data("kendoGrid").dataSource.read();
+                if ($("#" + gridName).data("kendoGrid").dataSource.pageSize() != undefined && parseInt($("#" + gridName).data("kendoGrid").dataSource.pageSize()) > 0) {
+                    $("#" + gridName).data("kendoGrid").dataSource.page(1);
+                } else {
+                    $("#" + gridName).data("kendoGrid").dataSource.read();
+                }
+            }
+        }
+    </script>
+}

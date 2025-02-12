@@ -1,0 +1,28 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.UserAssetViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("UserAssetViewModels"))
+    {
+        <td><a class="pointer" target="_blank" href="/manageasset/edit?assetId=@Model.AssetId">@Model.AssignAssetNo</a></td>
+        <td>@Model.AssetName</td>
+        <td>@Model.Year</td>
+        <td>@Model.Make</td>
+        <td>@Model.Model</td>
+        <td>@Model.SerialOrVin</td>
+        <td class="text-right">@Model.Quantity</td>
+        <td class="text-right">@Model.TotalCost</td>
+        <td class="text-center">
+        </td>
+        @Html.HiddenFor(p => p.UserId)
+        @Html.HiddenFor(p => p.PurchaseOrderId)
+        @Html.HiddenFor(p => p.ItemCodeId)
+        @Html.HiddenFor(p => p.AssetId)
+        @Html.HiddenFor(p => p.AssetName)
+        @Html.HiddenFor(p => p.Year)
+        @Html.HiddenFor(p => p.Make)
+        @Html.HiddenFor(p => p.Model)
+        @Html.HiddenFor(p => p.SerialOrVin)
+        @Html.HiddenFor(p => p.Quantity)
+        @Html.HiddenFor(p => p.TotalCost)
+    }
+</tr>

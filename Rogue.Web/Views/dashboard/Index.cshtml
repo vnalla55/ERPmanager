@@ -1,0 +1,163 @@
+﻿@model Rogue.Common.Models.UserDashboardViewModel
+@{
+    ViewBag.Title = "Solo Manager | Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10 mb-1">
+                <h1 class="font-size20 text-danger d-inline-block">Dashboard</h1>
+            </div>
+        </div>
+    </div>
+    <div class="row gutter-20">
+        <div class="col-sm-4 col-xl-2 mt-3">
+            <div class="bg-white boxshadow p-2 borderright h-100">
+                <h2 class="font-size34">$ 0</h2>
+                <span class="font-size14 mt-1 text-darkgray d-block">Total Revenue</span>
+            </div>
+        </div>
+        <div class="col-sm-4 col-xl-2 mt-3">
+            <div class="bg-white boxshadow p-2 borderright h-100">
+                <h2 class="font-size34">$ 0</h2>
+                <span class="font-size14 mt-1 text-darkgray d-block">Expenses </span>
+            </div>
+        </div>
+        <div class="col-sm-4 col-xl-2 mt-3">
+            <div class="bg-white boxshadow p-2 borderright h-100">
+                <h2 class="font-size34">@Model.TotalCustomersCount</h2>
+                <span class="font-size14 mt-1 text-darkgray d-block">Customers</span>
+            </div>
+        </div>
+        <div class="col-sm-4 col-xl-2 mt-3">
+            <div class="bg-white boxshadow p-2 borderright h-100">
+                <h2 class="font-size34">@Model.OutstandingInvoicesCount</h2>
+                <span class="font-size14 mt-1 text-darkgray d-block">Outstanding Invoices</span>
+            </div>
+        </div>
+        <div class="col-sm-4 col-xl-2 mt-3">
+            <div class="bg-white boxshadow p-2 borderright h-100">
+                <h2 class="font-size34">@Model.UnbilledPurchaseOrders</h2>
+                <span class="font-size14 mt-1 text-darkgray d-block">Unbilled Purchase Orders</span>
+            </div>
+        </div>
+        <div class="col-sm-4 col-xl-2 mt-3">
+            <div class="bg-white boxshadow p-2 borderright h-100">
+                <h2 class="font-size34">@Model.TicketsPendingForInvoice</h2>
+                <span class="font-size14 mt-1 text-darkgray d-block">Tickets pending for Invoice</span>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mt-4 mb-2">
+            <div class="bg-white boxshadow h-100">
+                <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-6 col-md-12 col-lg-6 font-size18 dark-black">Revenue Growth Chart</div>
+                        <div class="col-sm-6 col-md-12 col-lg-6 text-sm-right text-md-left text-lg-right">
+                            <div class="btn-group btn-group-sm groupbtn" role="group" aria-label="Basic example">
+                                <button type="button" class="btn active">Weekly</button>
+                                <button type="button" class="btn">Monthly</button>
+                                <button type="button" class="btn">Yearly</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <img src="~/images/graph.jpg" class="img-fluid">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mt-4 mb-2">
+            <div class="bg-white boxshadow h-100">
+                <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-12 font-size18 dark-black">Users Checklist</div>
+                        <!--<div class="col-sm-6 text-sm-right">
+                            <div class="btn-group btn-group-sm groupbtn" role="group" aria-label="Basic example">
+                                <button type="button" class="btn active">Due</button>
+                                <button type="button" class="btn">Overdue</button>
+                                <button type="button" class="btn">Completed</button>
+                            </div>
+                        </div>-->
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-style text-nowrap mbp0">
+                                    <thead>
+                                        <tr>
+                                            <th>Checklist Name</th>
+                                            <th class="text-center">Status</th>
+                                            <th class="text-center" width="150">View</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Checklist 1</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Checklist 2</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Checklist 3</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Checklist 4</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Checklist 5</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Checklist 6</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Checklist 7</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Checklist 8</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Checklist 9</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Checklist 10</td>
+                                            <td class="text-center">Due</td>
+                                            <td class="text-center"><a href="#" class="icon-link"><i class="far fa-eye"></i></a></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

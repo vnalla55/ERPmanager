@@ -1,0 +1,39 @@
+﻿@using Kendo.Mvc.UI;
+@(Html.Kendo().Grid<Rogue.Common.Models.AssetDetailViewModel>
+    ()
+    .Name("ManageAssetDetailGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.Date).Width(120).ClientTemplate("#= Date ? kendo.toString(kendo.parseDate(Date), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.Status).Width(120).Filterable(f => f.UI("DetailTabStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.CustomerName).Width(150).Title("Customer").Filterable(f => f.UI("DetailTabCustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.CustomerRepName).Width(180).Title("Customer Rep.").Filterable(f => f.UI("DetailTabCustomerRepresenatativeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.StartDate).Width(150).Title("Start Date").ClientTemplate("#= StartDate ? kendo.toString(kendo.parseDate(StartDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.EndDate).Width(150).Title("End Date").ClientTemplate("#= EndDate ? kendo.toString(kendo.parseDate(EndDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.BranchLocationName).Width(200).Title("Branch Location").Filterable(f => f.UI("DetailTabBranchLocationFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.AssetLocationName).Width(200).Title("Asset Location").Filterable(f => f.UI("DetailTabAssetLocationFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.AssignedToName).Width(200).Title("Assigned To").Filterable(f => f.UI("DetailTabAssignedToFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+        columns.Bound(c => c.Notes).Width(200);
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Scrollable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Read(read => read.Action("GetEditAssetDetailList", "ManageAsset").Data("ReadParamTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )

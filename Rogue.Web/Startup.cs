@@ -1,0 +1,223 @@
+using AspNetCoreHero.ToastNotification;
+using AspNetCoreHero.ToastNotification.Extensions;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Newtonsoft.Json.Serialization;
+using Rogue.Web.Helpers;
+using Rogue.Web.Models;
+using Rogue.Web.Service;
+using Rotativa.AspNetCore;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net.Http;
+
+namespace Rogue.Web
+{
+    public class Startup
+    {
+        public Startup(IWebHostEnvironment env)
+        {
+            Configuration = new ConfigurationBuilder()
+                .SetBasePath(env.ContentRootPath)
+                .AddJsonFile("appsettings.json")
+                .Build();
+        }
+
+        public IConfiguration Configuration { get; }
+
+        public void ConfigureServices(IServiceCollection services)
+        {
+            var sessionTimeout = !string.IsNullOrEmpty(Configuration.GetSection("SessionTimeOut").Value) ?
+                TimeSpan.FromMinutes(double.Parse(Configuration.GetSection("SessionTimeOut").Value)) :
+                TimeSpan.FromHours(24);
+
+            services.AddMvc().AddSessionStateTempDataProvider();
+
+            services.AddNotyf(config => { config.DurationInSeconds = 10; config.IsDismissable = true; config.Position = NotyfPosition.TopRight; });
+
+            services.AddScoped<IClaimsHelper, ClaimsHelper>();
+            services.AddScoped<IApiHelper, ApiHelper>();
+            services.AddScoped<HttpClient, HttpClient>();
+            services.AddDistributedMemoryCache();
+            services.AddSignalR(options =>
+            {
+                options.KeepAliveInterval = TimeSpan.FromMinutes(60); // Send keep-alive ping every 5 minutes
+                options.ClientTimeoutInterval = TimeSpan.FromMinutes(60); // Client considered disconnected if no response within 10 min
+            });
+            services.AddHostedService<InactivityMonitorService>();
+
+            //services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            //       .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme,
+            //       options =>
+            //       {
+            //           options.LoginPath = "/home/login";
+            //           options.LogoutPath = "/home/logout";
+            //           options.Cookie.HttpOnly = true;
+            //           options.Cookie.Name = "rogue.web";
+            //           options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            //           options.Cookie.MaxAge = sessionTimeout;
+            //           options.ExpireTimeSpan = sessionTimeout;
+            //           options.SlidingExpiration = true;
+            //       });
+
+            //services.AddSession(options =>
+            //{
+            //    options.IdleTimeout = sessionTimeout;
+            //    options.Cookie.MaxAge = sessionTimeout;
+            //    options.Cookie.HttpOnly = true; // For better security
+            //    options.Cookie.IsEssential = true;
+            //});
+
+            services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                     .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme,
+                     options =>
+                     {
+                         
+                         options.Cookie.Name = "rogue.web";
+                         options.SlidingExpiration = true;
+                         options.Cookie.HttpOnly = true;
+                         options.ExpireTimeSpan = sessionTimeout; // Total session timeout duration
+                        
+                     });
+            services.AddSession(options =>
+            {
+                options.IdleTimeout = sessionTimeout;
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
+
+
+            services.AddKendo();
+
+            services.AddControllers().AddNewtonsoftJson(options =>
+            {
+                options.SerializerSettings.ContractResolver = new DefaultContractResolver();
+            });
+
+            services.AddControllersWithViews().AddRazorRuntimeCompilation();
+
+            services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
+            services.AddSingleton<IActionContextAccessor, ActionContextAccessor>();
+            services.AddSingleton<IClaimsHelper, ClaimsHelper>();
+
+            services.AddRouting(options => options.LowercaseUrls = true);
+        }
+
+        public void Configure(IApplicationBuilder app,
+                              ILoggerFactory loggerFactory,
+                              IWebHostEnvironment env)
+        {
+            loggerFactory.AddFile(Configuration.GetSection("Logging:PathFormat").Value,
+                outputTemplate: Configuration.GetSection("Logging:OutputTemplate").Value);
+
+            if (env.IsDevelopment())
+            {
+                app.UseDeveloperExceptionPage();
+            }
+            else
+            {
+                app.UseExceptionHandler("/Home/Error");
+                app.UseHsts();
+            }
+
+
+            var cultureInfo = new CultureInfo("en-US");
+            cultureInfo.DateTimeFormat.ShortDatePattern = "MM/dd/yyyy";
+            cultureInfo.DateTimeFormat.DateSeparator = "/";
+
+            app.UseRequestLocalization(new RequestLocalizationOptions
+            {
+                DefaultRequestCulture = new Microsoft.AspNetCore.Localization.RequestCulture(cultureInfo),
+                SupportedCultures = new List<CultureInfo>() { cultureInfo },
+                SupportedUICultures = new List<CultureInfo>() { cultureInfo },
+            });
+
+            app.UseNotyf();
+           
+            app.UseHttpsRedirection();
+
+            //Resources - If Resources Folder Inside files Exists then delete it.
+            //if (Directory.Exists(Path.Combine(env.ContentRootPath, "Resources")))
+            //{
+            //    System.IO.DirectoryInfo di = new DirectoryInfo(Path.Combine(env.ContentRootPath, "Resources"));
+            //    foreach (FileInfo file in di.GetFiles())
+            //    {
+            //        file.Delete();
+            //    }
+            //}
+
+
+
+            app.UseStaticFiles();
+
+            app.UseRouting();
+
+            app.UseSession();
+
+            app.UseAuthentication();
+
+            app.UseAuthorization();
+            
+
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllerRoute("areas", "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+                endpoints.MapControllerRoute(
+                    name: "default",
+                    pattern: "{controller=Home}/{action=Index}/{id?}");
+                endpoints.MapHub<NotificationHub>("/notificationHub");
+
+
+               
+                    // Custom route for Save action
+                    endpoints.MapControllerRoute(
+                        name: "customSaveRoute",
+                        pattern: "JobTypes/Index",
+                        defaults: new { controller = "JobClassTypes", action = "Index" }
+                    );
+
+                    // Custom route for Edit action
+                    endpoints.MapControllerRoute(
+                        name: "customEditRoute",
+                        pattern: "JobTypes/Edit/{id?}",
+                        defaults: new { controller = "JobClassTypes", action = "Edit" }
+                    );
+
+                    // Custom route for Delete action
+                    endpoints.MapControllerRoute(
+                        name: "customDeleteRoute",
+                        pattern: "JobTypes/Delete/{id?}",
+                        defaults: new { controller = "JobClassTypes", action = "Delete" }
+                    );
+
+                    endpoints.MapControllerRoute(
+                       name: "customAddJobTypeRoute",
+                       pattern: "Add",
+                       defaults: new { controller = "JobClassTypes", action = "AddJobClassTypes" }
+                   );
+
+                    endpoints.MapControllerRoute(
+                        name: "customDetailViewRoute",
+                        pattern: "JobTypes/DetailView/{id?}",
+                        defaults: new { controller = "JobClassTypes", action = "DetailView" }
+                    );
+
+
+            });
+
+            UserSession.Configure(app.ApplicationServices.GetRequiredService<IHttpContextAccessor>());
+            VendorSession.Configure(app.ApplicationServices.GetRequiredService<IHttpContextAccessor>());
+
+            RotativaConfiguration.Setup(env.WebRootPath, "Rotativa");
+        }
+    }
+}

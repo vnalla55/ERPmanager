@@ -1,0 +1,68 @@
+﻿@model Rogue.Common.Models.AssetDocumentViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateDocument", "ManageAsset", FormMethod.Post, new { @id = "formDocument", enctype = "multipart/form-data" }))
+{
+
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.HiddenFor(p => p.AssignAssetId)
+            @Html.HiddenFor(p => p.DocumentId)
+            <label for="">Document Type</label>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.DocumentTypeId, new SelectList(Model.ListOfDocumentType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.DocumentTypeId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Document</label>
+            <div class="input-group">
+                @*<input type="text" class="form-control">*@
+                <label class="input-group-prepend">
+                    @*<span class="btn darkgraybg">
+                        Browse <input type="file" style="display: none;" multiple>*@
+                    <input type="file" name="File" id="File" />
+                    @*</span>*@
+                </label>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            <label for="exampleInputEmail1">Issue Date</label>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.StartDate" class="form-control" name="StartDate" id="StartDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            <label for="exampleInputEmail1">Expiring Date</label>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.ExpirationDate" class="form-control" name="ExpirationDate" id="ExpirationDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Description</label>
+            @Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control", @maxlength = "200" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

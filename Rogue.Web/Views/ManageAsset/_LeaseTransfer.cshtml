@@ -1,0 +1,94 @@
+﻿@model Rogue.Common.Models.LeaseTransferAssetViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateLeaseTransferAsset", "ManageAsset", FormMethod.Post, new { @id = "formLeaseTransferAsset" }))
+{
+    <div class="col-md-12">
+        @for (int i = 0; i < Model.AssignAssetIds.Count; i++)
+        {
+            @Html.HiddenFor(model => Model.AssignAssetIds[i])
+        }
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Lease Begins Date</label> <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.LeaseBeginsDate" class="form-control" name="LeaseBeginsDate" id="LeaseBeginsDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Lease End Date</label> <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.LeaseEndDate" class="form-control" name="LeaseEndDate" id="LeaseEndDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for=""><b>Lease Transfer To:</b></label>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group position-relative">
+                        <label for="">Customer</label> <samp class="text-danger">*</samp>
+                        <div class="form-group">
+                            @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control LTCus" })
+                            @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group position-relative">
+                        <label for="">Customer Representative</label>
+                        <div class="form-group">
+                            @Html.DropDownListFor(m => m.CustomerRepresentativeId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control LTCusRep" })
+                            @Html.ValidationMessageFor(a => a.CustomerRepresentativeId, "", new { @style = "color:red" })
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group position-relative">
+                        <label for="">Customer Location</label> <samp class="text-danger">*</samp>
+                        <div class="form-group">
+                            @Html.DropDownListFor(m => m.CustomerLocationId, new SelectList(Model.ListOfCustomerLocation, "Value", "Text"), "-- Select --", new { @class = "form-control LTCusLoc" })
+                            @Html.ValidationMessageFor(a => a.CustomerLocationId, "", new { @style = "color:red" })
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for=""><b>Asset Assign to Employee</b> (Asset will be assign from current user to following user)</label>
+        </div>
+    </div>
+    <div class="col-md-12 CusRep">
+        <div class="form-group position-relative">
+            <label for="">Select Employee</label> <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.SupervisorId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.SupervisorId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Note</label>
+            @Html.TextAreaFor(m => m.Notes, new { @rows = "4", @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

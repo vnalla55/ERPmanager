@@ -1,0 +1,154 @@
+﻿@model Rogue.Common.Models.ExpenseViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Expense";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Payables")" class="text-danger">Payables</a>  &gt;
+                            <a class="text-danger" href="@Url.Action("Index", "ExpenseManagement")">
+                                Expense Management
+                            </a> &gt;
+                            Expense
+                        </h1>
+                </div>
+                <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","ExpenseManagement")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+@using (Html.BeginForm("Views", "ExpenseManagement", FormMethod.Post, new { @id = "formExpense", enctype = "multipart/form-data" }))
+{
+    <div class="row mt-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <div class="row gutter-20">
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Expense Date <samp class="text-danger">*</samp></label>
+                                        <div class="input-group" id="datetimepicker1">
+                                            <input type="text" value="@Model.ExpenseDate" class="form-control" name="ExpenseDate" id="ExpenseDate">
+                                            <div class="input-group-prepend">
+                                                <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Expense Type </label>
+                                        <div class="form-group">
+                                            @Html.HiddenFor(p => p.ExpenseId)
+                                            @Html.DropDownListFor(m => m.ExpenseTypeId, new SelectList(Model.ListOfExpenseType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.ExpenseTypeId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Reason / Note </label>
+                                        @Html.TextBoxFor(p => p.Reason, new { @class = "form-control" })
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Amount</label>
+                                        @Html.TextBoxFor(p => p.Amount, new { @class = "form-control", @placeholder = "$" })
+                                    </div>
+                                </div>
+                                @*<div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Reference Job Ticket # </label>
+                                            <select class="form-control">
+                                                <option selected="" value="Select">Select</option>
+                                                <option value="Select">Travling</option>
+                                                <option value="Colgate">Fuel</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Reference PO # </label>
+                                            <select class="form-control">
+                                                <option selected="" value="Select">Select</option>
+                                                <option value="Select">Travling</option>
+                                                <option value="Colgate">Fuel</option>
+                                            </select>
+                                        </div>
+                                    </div>*@
+                            </div>
+                            <div class="row gutter-20">
+                                <div class="col-sm-6">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Upload Expense Receipt</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control">
+                                            <label class="input-group-prepend">
+                                                <span class="btn darkgraybg">
+                                                    Browse<input type="file" id="fUpload" name="files" multiple class="form-control" style="display: none;" />
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="documents" class="col-sm-12">
+                                    @for (int i = 0; i < Model.ExpenseReceiptsViewModels.Count; i++)
+                                    {
+                                        <div class="img-box mtp5">
+                                            <a href="#" onClick="removeDiv(this,'@Model.ExpenseReceiptsViewModels[i].ExpenseReceiptId.ToString()');" id="@Model.ExpenseReceiptsViewModels[i].ExpenseReceiptId" class="closeimg"><i class="fas fa-times"></i></a>
+                                            <div class="file-img align-items-center d-table text-center w-100">
+                                                <div class="d-table-cell align-middle"> <i class="far fa-file-pdf"></i> </div>
+                                            </div>
+                                            <div class="img-name" id=@Model.ExpenseReceiptsViewModels[i].FileName>@Model.ExpenseReceiptsViewModels[i].FileName</div>
+                                        </div>
+                                    }
+                                        <label class="btn btn-primary btn-dark browsebtn mtp5">
+                                        <div class="d-table text-center w-100">
+                                            <span class="d-table-cell align-middle">
+                                                <i class="fas fa-plus"></i> <input type="file" name="files" id="singleDoc" style="display: none;">
+                                            </span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 mt-3 text-right">
+            <button type="button" class="btn btn-primary btn-dark mr-1" onclick="location.href='@Url.Action("Index", "ExpenseManagement")'">Cancel</button>
+        </div>
+    </div>
+}
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var f = document.forms['formExpense'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+
+        });
+    </script>
+}

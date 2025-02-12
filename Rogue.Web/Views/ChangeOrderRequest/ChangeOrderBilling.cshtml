@@ -1,0 +1,185 @@
+﻿@using Kendo.Mvc.UI;
+
+@{
+    ViewData["Title"] = "Solo Manager | Change Order Billing";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isUpdatePermChangeOrder = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+}
+<head>
+    <style>
+        #ChangeOrderBillingGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "projects")" class="text-danger">Projects</a> &gt;
+                            Change Order Billing
+                        </h1>
+                        @*<h1 class="font-size20 text-danger d-inline-block">Change Order Billing</h1>*@
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Change Order Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Project Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Total ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Cost ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Margin (%)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Current Total ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Current Cost ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Current Profit Margin (%)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Remaining Total ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Remaining Cost ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Tickets</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Total Invoiced ($)</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Remaining ($)</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            <a class="ml-1 roundbtn" onclick="ExportCOBillAllPages()" title="Export"><i class="fas fa-file-export"></i></a>
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","Projects")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="Search()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                                @(Html.Kendo().Grid<Rogue.Common.Models.ChangeOrderBillingViewModel>
+                         ()
+                         .Name("ChangeOrderBillingGrid")
+                         .Columns(columns =>
+                         {
+                             columns.Bound(c => c.ChangeOrderId).Hidden();
+                             if (isUpdatePermChangeOrder)
+                             {
+                                 columns.Bound(c => c.ChangeOrderName).Width(200).Title("Change Order Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                                                 .ClientTemplate("#{ #" + "<a target='_blank' class='cursor-pointer' href='" + Url.Action("Edit", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #", location = "list" }) + "' " + "" +
+                                                                 "" +
+                                                                 "> #= ChangeOrderName #</a>" + "#} #").Filterable(f => f.UI("ChangeOrderNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                             }
+                             else
+                             {
+                                 columns.Bound(c => c.ChangeOrderName).Width(200).Title("Change Order Name").HtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("ChangeOrderNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                             }
+                             //columns.Bound(c => c.ChangeOrderName).Title("ChangeOrder Name").Filterable(f => f.UI("ChangeOrderNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                             if (isUpdatePerm)
+                             {
+                                 columns.Bound(c => c.ProjectName).Width(200).Title("Project Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            .ClientTemplate("#{ #" + "<a target='_blank' class='pointer' href='" + Url.Action("Edit", "Project", new { projectId = "#= ProjectId #", location = "ChangeOrderBilling" }) + "' " + "" +
+                                     "" +
+                                     "> #= ProjectName #</a>" + "#} #").Filterable(f => f.UI("ProjectNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                             }
+                             else
+                             {
+                                 columns.Bound(c => c.ProjectName).Width(200).Title("Project Name").Filterable(f => f.UI("ProjectNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                             }
+                             //columns.Bound(c => c.ProjectName).Title("Project Name").Filterable(f => f.UI("ProjectNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                             columns.Bound(c => c.ProjectTotal).Width(160).Title("Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                             columns.Bound(c => c.ProjectCost).Width(160).Title("Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                             columns.Bound(c => c.Profitmargin).Width(160).Title("Margin (%)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                             columns.Bound(c => c.CurrentProjectTotal).Width(180).Title("Current Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                             columns.Bound(c => c.CurrentProjectCost).Width(180).Title("Current Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                             columns.Bound(c => c.CurrentProfitMargin).Width(200).Title("Current Profit Margin (%)").Format("{0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                             columns.Bound(c => c.RemainingTotal).Width(180).Title("Remaining Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                             columns.Bound(c => c.RemainingCost).Width(180).Title("Remaining Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                             columns.Bound(c => c.Tickets).Width(100).Title("Tickets")
+                                                             .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("BidTicketsBilledOut", "ChangeOrderRequest", new { changeOrderId = "#= ChangeOrderId #" }) + "' " + "" +
+                                                             "" +
+                                                        "> #= Tickets #</a>" + "#} #").HeaderHtmlAttributes((new { @class = "text-left" }));
+                             columns.Bound(c => c.TotalBilledOut).Width(160).Title("Total Billed Out ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                             columns.Bound(c => c.RemainingBillOut).Width(180).Title("Remaining Bill Out ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+
+                         })
+                         .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                         .Sortable()
+                         .Scrollable()
+                         .Pageable(pageable =>
+                         {
+                             pageable.Refresh(true);
+                             pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                         })
+                         .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                         .Contains("Contains")
+                         .DoesNotContain("Does Not Contain")
+                         .StartsWith("Starts With")
+                         .EndsWith("Ends With")
+                         .IsEqualTo("Is Equal To")
+                         .IsNotEqualTo("Is Not Equal To")
+                         )))
+                         .DataSource(dataSource => dataSource.Ajax()
+                         .Model(model => model.Id(p => p.ChangeOrderId))
+                         .Read(read => read.Action("GetChangeOrderBilling", "ChangeOrderRequest").Data("ReadParamTransport"))
+                         .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                         .ServerOperation(true)
+                         ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                         )
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/ChangeOrderBilling.js")" asp-append-version="true"></script>
+}

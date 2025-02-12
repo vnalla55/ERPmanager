@@ -1,0 +1,213 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Branch Profiles";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "branchlocation" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "branchlocation" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    bool isviewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "branchlocation" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isDetailviewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "branchlocation" && m.MenuItemActionName == "DetailView" && m.IsAccess).Any());
+    bool isAddPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "branchlocation" && m.MenuItemActionName == "Add" && m.IsAccess).Any());
+    bool isBranchUserPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "branchlocation" && m.MenuItemActionName == "Branch User" && m.IsAccess).Any());
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    int isViewPermInt = isviewPerm == true ? 1 : 0;
+    int isDetailViewPermInt = isDetailviewPerm == true ? 1 : 0;
+    int isAddPermInt = isAddPerm == true ? 1 : 0;
+    int isBranchUserPermInt = isBranchUserPerm == true ? 1 : 0;
+}
+
+<style>
+    .k-grid td {
+        white-space: normal;
+    }
+
+    #BranchLocationGrid table {
+        min-width: 100%;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            Branch Profiles
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Branch Profile Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Address</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">City</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Zip Code</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Date Added</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Customers</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Billing Types</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Job Types</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Item Class</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @if (isAddPerm)
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("AddBranchLocation", "BranchLocation")" title="Add New"><i class="fas fa-plus"></i></a>
+            }
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","HR")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend"> <a href="#" onclick="SearchBranchLocation()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                @(Html.Kendo().Grid<Rogue.Common.Models.BranchLocationViewModel>
+                    ()
+                    .Name("BranchLocationGrid")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.BranchId).Hidden();
+                        //columns.Select().Width(30);
+                        //columns.Bound(c => c.BranchProfileName).Title("Branch Profile Name");
+                        if (isUpdatePerm)
+                        {
+                            columns.Bound(c => c.BranchProfileName).Width("20%").Title("Branch Profile Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "BranchLocation", new { branchid = "#= BranchId #" }) + "' " + "" +
+                            "" +
+                            "> #= BranchProfileName #</a>" + "#} #").Filterable(f => f.UI("BranchLocationBrnachNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.BranchProfileName).Width("20%").Title("Branch Profile Name").Filterable(f => f.UI("BranchLocationBrnachNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        columns.Bound(c => c.CustomerName).Width("12%").Title("Customers").ClientTemplate("#=ShowMoreDetail(data,'Cust')#");
+                        columns.Bound(c => c.BillingTypeName).Width("12%").Title("Billing Types").ClientTemplate("#=ShowMoreDetail(data,'BillType')#");
+                        columns.Bound(c => c.JobTypeName).Width("12%").Title("Job Types").ClientTemplate("#=ShowMoreDetail(data,'JobType')#");
+                        columns.Bound(c => c.ItemClassName).Width("12%").Title("Item Class").ClientTemplate("#=ShowMoreDetail(data,'Itemclass')#");
+                        columns.Bound(c => c.Address).Width("15%").Title("Address");
+                        columns.Bound(c => c.City).Width("8%").Title("City").Filterable(f => f.UI("BranchLocationCityFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.ZipCode).Width("7%").Title("Zip Code");
+                        columns.Bound(c => c.CreatedDate).Width("8%").Title("Date Added").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+                        //columns.Bound(u => u.BranchId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "BranchLocation", new { branchid = "#= BranchId #", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "BranchLocation", new { branchid = "#= BranchId #", IsViewOnly=true }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "<a class='grid-icon' href='" + Url.Action("BranchUserList", "BranchLocation") + "' " + " class='k-button k-button-icontext' title='Branch Users'><i class='fa fa-users'></i></a>" + "<a href='javascript:void(0);' class='grid-icon text-danger' onclick='deleteBranchRecord(\"${ BranchId }\");'  title='Delete'><i class='fas fa-trash-alt'></i></a>##").Filterable(false).Sortable(false);
+                        //columns.Bound(u => u.BranchId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "BranchLocation", new { branchid = "#= BranchId #", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(" + @isViewPermInt + "==1){#<a class='grid-icon' href='" + Url.Action("Edit", "BranchLocation", new { branchid = "#= BranchId #", IsViewOnly=true }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(" + @isBranchUserPermInt + "==1){#<a class='grid-icon' href='" + Url.Action("BranchUserList", "BranchLocation") + "' " + " class='k-button k-button-icontext' title='Branch Users'><i class='fa fa-users'></i></a>#}#" + "#if(" + @isDeletePermInt + "==1){#<a href='javascript:void(0);' class='grid-icon text-danger' onclick='deleteBranchRecord(\"${ BranchId }\");'  title='Delete'><i class='fas fa-trash-alt'></i></a>#}###").Filterable(false).Sortable(false);
+                        columns.Bound(u => u.BranchId).Width("10%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "BranchLocation", new { branchid = "#= BranchId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(" + @isDetailViewPermInt + "==1){#<a class='grid-icon' href='" + Url.Action("DetailView", "BranchLocation", new { branchid = "#= BranchId #" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(" + @isBranchUserPermInt + "==1){#<a class='grid-icon' href='" + Url.Action("BranchUserList", "BranchLocation", new { branchid = "#= BranchId #" }) + "' " + " class='k-button k-button-icontext' title='Branch Users'><i class='fa fa-users'></i></a>#}#" + "#if(" + @isDeletePermInt + "==1){#<a href='javascript:void(0);' class='grid-icon text-danger' onclick='deleteBranchRecord(\"${ BranchId }\");'  title='Delete'><i class='fas fa-trash-alt'></i></a>#}###").Filterable(false).Sortable(false);
+
+                    })
+                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                    .Sortable()
+                    .Scrollable()
+                    .Pageable(pageable =>
+                    {
+                        pageable.Refresh(true);
+                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                    })
+                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                    .Contains("Contains")
+                    .DoesNotContain("Does Not Contain")
+                    .StartsWith("Starts With")
+                    .EndsWith("Ends With")
+                    .IsEqualTo("Is Equal To")
+                    .IsNotEqualTo("Is Not Equal To")
+                    )))
+                    .DataSource(dataSource => dataSource.Ajax()
+                    .Model(model => model.Id(p => p.BranchId))
+                    .Read(read => read.Action("GetAllBranchLocation", "BranchLocation").Data("ReadParamTransport"))
+                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                    .ServerOperation(true)
+                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                    )
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ViewNote">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Full Note</h5>
+                </div>
+                <button type="button" class="close viewModelClose" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" value="" id="cateId" />
+                <input type="hidden" value="" id="cateName" />
+                <div class="table-container " style="max-height: 300px; overflow-y: auto;">
+                    <table class="table table-striped table-bordered table-hover" id="BranchTable">
+                        <thead class="table-dark">
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn viewModelClose btn-primary btn-dark" data-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/BranchLocation.js")" asp-append-version="true"></script>
+}
+

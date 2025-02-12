@@ -1,0 +1,41 @@
+﻿@using Kendo.Mvc.UI;
+    @(Html.Kendo().Grid<Rogue.Common.Models.AssetDocumentViewModel>
+    ()
+    .Name("ManageDocumentGrid")
+    .Columns(columns =>
+    {
+    columns.Bound(c => c.DocumentId).Hidden();
+    columns.Bound(c => c.CreatedDate).Width("10").Title("Date Added").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+    columns.Bound(c => c.Description).Width("15").Title("Description");
+    columns.Bound(c => c.FileExtension).Width("5").Title("File Type").Filterable(f => f.UI("DocumentTabFileTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+    columns.Bound(c => c.DisplayName).Width("15").Title("File Name").Filterable(f => f.UI("DocumentTabFileNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+    columns.Bound(c => c.DocumentTypeName).Width("15").Title("Document Type").Filterable(f => f.UI("DocumentTabDocumentTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+    columns.Bound(c => c.StartDate).Width("10").Title("Start Date").ClientTemplate("#= StartDate ? kendo.toString(kendo.parseDate(StartDate), 'MM-dd-yyyy') : '' #");
+    columns.Bound(c => c.ExpirationDate).Width("10").Title("Expiration Date").ClientTemplate("#= ExpirationDate ? kendo.toString(kendo.parseDate(ExpirationDate), 'MM-dd-yyyy') : '' #");
+    columns.Bound(c => c.AddedByName).Width("10").Title("Added By").Filterable(f => f.UI("DocumentTabAddedByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+    columns.Bound(u => u.DocumentId).Width("10").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("DownloadDocument", "ManageAsset", new { path = "#= FullFilePath #" }) + "' " + " class='k-button k-button-icontext' title='Download'><i class='far fa-file'></i></a>" + "<span class='grid-icon text-danger' onclick='DeleteDocument(\"${ DocumentId }\");'><i class='fas fa-trash-alt'></i></span>" + "##").Filterable(false).Sortable(false);
+    // columns.Bound(u => u.ItemClassId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "ItemClass", new { eqclassid = "#= ItemClassId #", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "ItemClass", new { eqclassid = "#= ItemClassId #", IsViewOnly = true }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "##").Filterable(false).Sortable(false);
+
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Pageable(pageable =>
+    {
+    pageable.Refresh(true);
+    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Model(model => model.Id(p => p.DocumentId))
+    .Read(read => read.Action("GetEditAssetDocumentList", "ManageAsset").Data("ReadParamDocumentTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )

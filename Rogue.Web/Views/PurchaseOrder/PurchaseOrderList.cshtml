@@ -1,0 +1,237 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Purchase Order List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
+                            Purchase Order</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <button type="submit" class="btn btn-dark btn-width-md greenbg btn-sm" onClick="location.href='/PurchaseOrder/POBilling'">PO Billing</button>
+                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                        <a class="ml-1 roundbtn" href="@Url.Action("CreatePurchaseOrder","PurchaseOrder")"><i class="fas fa-plus"></i></a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchPurchaseOrder()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        @*<div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1">Filter 1</label>
+                                <input class="form-control" type="text">
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0">
+                                <label for="exampleInputEmail1">Filter 2</label>
+                                <input class="form-control" type="text">
+                            </div>
+                        </div>*@
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-style text-nowrap mbp0">
+                        <tr>
+                            <td>
+                                @(Html.Kendo().Grid<Rogue.Common.Models.PurchaseOrderListViewModel>
+    ()
+    .Name("PurchaseOrderGrid")
+    .Columns(columns =>
+    {
+        columns.Bound(c => c.PurchaseOrderId).Hidden();
+        columns.Bound(c => c.PurchaseOrderNo).Title("PO#");
+        columns.Bound(c => c.RequestDate).Title("Request Date").Filterable(false).ClientTemplate("#= RequestDate ? kendo.toString(kendo.parseDate(RequestDate), 'MM-dd-yyyy') : '' #");
+        columns.Bound(c => c.RequestBy).Title("Request By");
+        columns.Bound(c => c.CustomerName).Title("Customer Account");
+        columns.Bound(c => c.BillableName).Title("Billable");
+        //columns.Bound(c => c.JobTicketNo).Title("Job Ticket #");
+        columns.Bound(c => c.GLCode).Title("GL Code");
+        columns.Bound(c => c.VendorName).Title("Vendor");
+        columns.Bound(c => c.SupervisorName).Title("Assigned to");
+        columns.Bound(c => c.LeaseLocationName).Title("Location / Unit");
+        columns.Bound(c => c.SupervisorName).Title("Assigned to");
+        columns.Bound(c => c.POType).Title("PO Type");
+        columns.Bound(c => c.ApprovedStatus).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>"+ "<span data-toggle='tooltip' data-placement='top' title='' class='ml-1' data-original-title='Aapproved By: Stephen'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger'>Rejected</span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                        columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon text-danger'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>##").Filterable(false).Sortable(false);
+
+    })
+    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+    .Sortable()
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+    })
+    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+    .Contains("Contains")
+    .DoesNotContain("Does Not Contain")
+    .StartsWith("Starts With")
+    .EndsWith("Ends With")
+    .IsEqualTo("Is Equal To")
+    .IsNotEqualTo("Is Not Equal To")
+    )))
+    .DataSource(dataSource => dataSource.Ajax()
+    .Model(model => model.Id(p => p.PurchaseOrderId))
+    .Read(read => read.Action("GetAllPurchaseOrder", "PurchaseOrder").Data("ReadParamTransport"))
+    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+    .ServerOperation(true)
+    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+    )
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts
+{
+    <script>
+        function ReadParamTransport() {
+            var SearchText = document.getElementById('SearchText').value;
+            return {
+                SearchText: SearchText,
+                "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+        }
+
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+
+        });
+        $(function () {
+            $('[data-toggle="tooltip"]').tooltip()
+        })
+
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        function StatusFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Name",
+                dataValueField: "Value",
+                dataSource: {
+                    transport: {
+                        read: "/PurchaseOrder/StatusFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+
+        function SearchPurchaseOrder() {
+            if (document.getElementById('SearchText').value != null && document.getElementById('SearchText').value.trim() != '') {
+                $("#PurchaseOrderGrid").data("kendoGrid").dataSource.page(1);
+            }
+        }
+
+        $("#SearchText").keypress(function (event) {
+            if (event.which == 13) {
+                SearchPurchaseOrder();
+            }
+        });
+
+        function ClearSearch() {
+            $("#SearchText").val('');
+            ClearAllFilters("PurchaseOrderGrid");
+        }
+
+        function ClearAllFilters(gridName) {
+            if ($("form.k-filter-menu button[type='reset']").length > 0) {
+                $("form.k-filter-menu button[type='reset']").trigger("click");
+            } else if (gridName != undefined && gridName != null && gridName != '') {
+                //$("#" + gridName).data("kendoGrid").dataSource.read();
+                if ($("#" + gridName).data("kendoGrid").dataSource.pageSize() != undefined && parseInt($("#" + gridName).data("kendoGrid").dataSource.pageSize()) > 0) {
+                    $("#" + gridName).data("kendoGrid").dataSource.page(1);
+                } else {
+                    $("#" + gridName).data("kendoGrid").dataSource.read();
+                }
+            }
+        }
+
+        function PurchaseOrderApprove(Id) {
+            var statuscode = 2;
+              $.ajax({
+                    url: '@Url.Action("PurchaseOrderApproveReject", "PurchaseOrder")',
+                    type: 'POST',
+                    dataType: 'json',
+                  data: { id: Id, status: statuscode },
+                  success: function (res) {
+                      if (res.Code == 200) {
+                          $('#PurchaseOrderGrid').data('kendoGrid').dataSource.read();
+                          toastr.success(res.Message, "Success");
+                      } else {
+                          toastr.error(res.Message, "Error");
+                      }
+                  },or: function (err) {
+                      toastr.error(err, "Error");
+                    }
+                });
+        }
+
+        function PurchaseOrderReject(Id) {
+            var statuscode = 3;
+              $.ajax({
+                    url: '@Url.Action("PurchaseOrderApproveReject", "PurchaseOrder")',
+                    type: 'POST',
+                    dataType: 'json',
+                  data: { id: Id, status: statuscode },
+                  success: function (res) {
+                      if (res.Code == 200) {
+                          $('#PurchaseOrderGrid').data('kendoGrid').dataSource.read();
+                          toastr.success(res.Message, "Success");
+                      } else {
+                          toastr.error(res.Message, "Error");
+                      }
+                  },or: function (err) {
+                      toastr.error(err, "Error");
+                    }
+                });
+        }
+    </script>
+}

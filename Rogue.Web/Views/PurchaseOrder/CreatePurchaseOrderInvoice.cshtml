@@ -1,0 +1,1134 @@
+﻿@model Rogue.Common.Models.PurchaseOrderInvoiceViewModel
+@{
+    if (Model.InvoiceId != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Purchase Order Bill";
+    else
+        ViewData["Title"] = "Solo Manager | Create Purchase Order Bill";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var isListLocation = TempData["IsListLocationInvoice"];
+    bool isSuperAdmin = UserSession.UserRoles.Contains("Super Admin") ? true : false;
+    bool isOpenFromBillClosed = @ViewBag.IsOpenFromBillClosed == null ? false : @ViewBag.IsOpenFromBillClosed;
+    var location = TempData["location"];
+    var isFromPayable = TempData["IsFromPayable"] as bool? ?? false;
+    var tabIndex = TempData["TabIndex"] ?? 2;
+}
+<style type="text/css">
+    .bootstrap-datetimepicker-widget table {
+        border: none;
+    }
+
+    .span-selected {
+        background-color: #93CCEA;
+    }
+
+    .span-dropped {
+        background-color: none;
+    }
+
+    .invoice-word {
+        cursor: pointer;
+    }
+
+    .frmInvoice {
+        /*overflow: hidden;
+                                overflow-x: scroll;*/
+        overflow: auto;
+        height: 875px;
+    }
+
+    /* .frmInvoice {
+                     height: 100%;
+                     overflow: unset !important;
+
+                }*/
+
+    .mainDiv {
+        width: 1400px;
+    }
+
+    .item {
+        display: block;
+    }
+
+    .GLCode {
+        float: left;
+    }
+
+
+    .split__left {
+        width: 40%;
+    }
+
+    .split__right {
+        flex: 1;
+    }
+
+    .split__bar {
+        background-color: #023047;
+        width: 10px;
+        cursor: col-resize;
+        height: 1000px;
+        margin: 0 5px;
+    }
+
+
+
+    .drag-drop-area {
+        border: 2px dashed #ccc;
+        border-radius: 5px;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+    }
+
+        .drag-drop-area p {
+            margin: 0;
+            font-size: 16px;
+            color: #666;
+        }
+
+    .browse-link {
+        color: blue;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .selected-item {
+        background-color: #f0f0f0; /* Light grey background for the selected item */
+        color: #2476e3; /* Text color */
+    }
+
+    #dropdown-container .select2-dropdown {
+        min-width: 500px !important; /* Adjust width as needed */
+    }
+
+    #vlnoteaaprover {
+        border: 0; /* Removes default border */
+        height: 2px; /* Set thickness of the line */
+        background-color: #000; /* Set line color */
+        margin: 20px 0; /* Add spacing above and below the line */
+    }
+
+
+    #pdfContainer {
+        position: relative;
+        overflow: auto;
+    }
+
+    #pdfCanvas {
+        border: 1px solid #ccc;
+    }
+
+    #textLayer span {
+        position: absolute;
+        white-space: pre; /* Prevent text wrapping */
+        color: transparent; /* Keep text invisible (for positioning only) */
+    }
+
+        #textLayer span:hover {
+            background-color: rgba(255, 255, 0, 0.5); /* Highlight text more on hover */
+        }
+
+    #tooltip {
+        position: absolute;
+        background: #000;
+        color: #fff;
+        padding: 5px;
+        display: none;
+        cursor: pointer;
+        z-index: 1000; /* Ensure the tooltip stays on top */
+        white-space: nowrap; /* Prevent tooltip from wrapping */
+    }
+
+    .view-mode-circle {
+        position: relative;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1.5px solid #96948e;
+        border-radius: 100%;
+        height: 24px;
+        width: 26px;
+        line-height: 23px;
+        background-color: #fff;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+</style>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            @if (Model.InvoiceId != Guid.Empty)
+                            {
+                                @if (Model.VendorId != 0 && Convert.ToString(location) == "Bills")
+                                {
+                                    <h1 class="font-size20 text-danger d-inline-block">
+                                        <a href="@Url.Action("Index", "Payables")" class="text-danger">Payables</a>  &gt;
+
+                                        <a href="@Url.Action("Index", "ManageVendor",new { isListlocation="Yes" })" class="text-danger">Manage Vendors</a>  &gt;
+                                        <a href="/ManageVendor/edit/@Model.VendorId?isListlocation=No#parentHorizontalTab6" class="text-danger">Edit Vendor</a> &gt;
+                                        Edit Bill &nbsp;
+                                    </h1>
+                                }
+                                else
+                                {
+                                    <h1 class="font-size20 text-danger d-inline-block">Edit Bill &nbsp;</h1>
+                                    <span>&nbsp;&nbsp;Bill# : @Model.InvoiceNo </span>
+                                }
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">Create Bill</h1>
+                            }
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @if (isOpenFromBillClosed)
+                            {
+                                <a title="Back" class="ml-1 roundbtn" style="cursor: pointer;" onclick="location.href='/Bills/Index#parentHorizontalTab@(tabIndex)'"><i class="fas fa-arrow-left"></i></a>
+                            }
+                            else if (Convert.ToString(isListLocation) == "Yes")
+                            {
+                                // <a class="ml-1 roundbtn" style="cursor: pointer;" onclick="location.href='/purchaseorder/Index?isListlocation=Yes&isFromPayable=@isFromPayable'"><i class="fas fa-arrow-left"></i></a>
+                                <a title="Back" class="ml-1 roundbtn" style="cursor: pointer;" onclick="location.href='/purchaseorder/Index?isListlocation=Yes&isFromPayable=@isFromPayable#parentHorizontalTab@(tabIndex)'"><i class="fas fa-arrow-left"></i></a>
+                            }
+                            else if (Model.VendorId != 0 && Convert.ToString(location) == "Bills")
+                            {
+                                <a title="Back" class="ml-1 roundbtn" style="cursor: pointer;" onclick="location.href='/ManageVendor/edit/@Model.VendorId?isListlocation=No#parentHorizontalTab6'"><i class="fas fa-arrow-left"></i></a>
+                            }
+                            else
+                            {
+                // <a class="ml-1 roundbtn" style="cursor: pointer;" onclick="location.href='/PurchaseOrder/Edit?purchaseOrderId=@Model.PurchaseOrderId&isListlocation=No#parentHorizontalTab2'"><i class="fas fa-arrow-left"></i></a>
+                                <a title="Back" class="ml-1 roundbtn" style="cursor: pointer;" onclick="location.href='/PurchaseOrder/Edit?purchaseOrderId=@Model.PurchaseOrderId&isListlocation=No&isFromPayable=@isFromPayable&tabIndex=@(tabIndex)#parentHorizontalTab@(tabIndex)'"><i class="fas fa-arrow-left"></i></a>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="container-fluid split">
+                <div class="row gutter-20">
+                    <div class="split__left" id="InvDetail">
+                        @if (Model.AttachmentViewModels != null && Model.AttachmentViewModels.Any())
+                        {
+                            @foreach (var item in Model.AttachmentViewModels)
+                            {
+                                <div class="d-flex" style="padding:2px">
+                                    <h6 class="w-100 cursor-pointer" onclick="updateIframeSrc(`@item.AttachementUrl`)">@item.OriginalAttchementName</h6>
+                                    <a href="@Url.Action("DownloadFile", "PurchaseOrder", new { fileUrl = @item.AttachementUrl })" title="Download File">
+                                        <i class="fa fa-download" style="font-size: 20px; color: black; cursor: pointer;"></i>
+                                    </a>
+                                </div>
+                            }
+
+                            <iframe id="pdfViewer" src="@Model.AttachmentViewModels?.FirstOrDefault()?.AttachementUrl#toolbar=0" style="width:100%;height:1000px;position:relative;z-index:-1" frameborder="0"></iframe>
+                        }
+                        else
+                        {
+                            <div id="pdfContainer" style="position: relative; height: 878px; width: 100%; border: 1px solid #ccc;" class="d-none">
+                                <canvas id="pdfCanvas" style="position: absolute; top: 0; left: 0;" class="d-none"></canvas>
+                                <div id="textLayer" style="position: absolute; top: 0; left: 0;" class="d-none"></div>
+                            </div>
+
+                            <div id="tooltip" style="position: absolute; background: #000; color: #fff; padding: 5px; display: none; cursor: pointer;" class="d-none"></div>
+
+
+                            <div id="divShowFileNames" class="d-none">
+                            </div>
+                            <iframe id="pdfViewerAddMode" style="width:100%;height:1000px;position:relative;z-index:-1" frameborder="0" class="d-none"></iframe>
+
+
+                            <div id="dropArea" class="drag-drop-area" style="display: table;min-height:700px;vertical-align: middle;text-align: center;width: 100%;">
+                                <p style="display: table-cell;vertical-align: middle;">Drag & drop files here, or <span class="browse-link" onclick="triggerFileInput()">browse</span> to select files</p>
+                                <input type="file" id="fileInput" style="display: none;" multiple onchange="handleFileSelect(event)" />
+                            </div>
+                        }
+                    </div>
+                    <div class="split__bar pl-2"></div>
+                    <div class="split__right" style="height:1060px;min-width:300px">
+                        @using (Html.BeginForm("PurchaseOrderInvoiceSave", "PurchaseOrder", FormMethod.Post, new { @id = "formPurchaseOrderInvoiceSave", enctype = "multipart/form-data" }))
+                        {
+                            <div class="col-md-12 frmInvoice">
+                                <div class="accordion" style="min-width:900px" id="accordionExample">
+                                    <div class="bg-white boxshadow h-100 @(Model.IsPopulated ? "mainDiv" : "")">
+                                        <div class="border-bottom pl-3 pr-3" id="headingOne">
+                                            <div class="row align-items-center">
+                                                <div class="col-sm-12 font-size18 dark-black acstyle ptp10 pbp10" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">Bill Details <i class="fas fa-chevron-down float-right mt-1"></i> <i class="fas fa-chevron-up float-right mt-1"></i></div>
+                                            </div>
+                                        </div>
+                                        <div class="row collapse show" id="collapseOne" aria-labelledby="headingOne" data-parent="#accordionExample">
+                                            <div class="col-12">
+                                                <div class="p-3">
+                                                    @if (Model.InvoiceId == null || Model.InvoiceId == Guid.Empty)
+                                                    {
+                                                        <div class="row">
+                                                            <div class="col-md-12 text-left" style="margin-bottom: 10px;">
+                                                                <button type="button" class="btn btn-primary btn-dark" data-toggle="modal" data-target="#FileModel">Populate through a File</button>
+                                                                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/PurchaseOrder/CreatePurchaseOrderInvoice?purchaseId=@Model.PurchaseOrderId&vendorId=@Model.VendorId'">Populate Bill with PO Details</button>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    <div class="row gutter-20">
+
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group position-relative">
+                                                                @Html.HiddenFor(p => p.InvoiceFileName)
+                                                                @Html.HiddenFor(p => p.PurchaseOrderId)
+                                                                @Html.HiddenFor(p => p.PurchaseOrderNo)
+                                                                @Html.HiddenFor(p => p.InvoiceId)
+                                                                @Html.HiddenFor(p => p.VendorId)
+                                                                @Html.HiddenFor(p => p.VendorName)
+                                                                @Html.HiddenFor(p => p.SubTotal)
+                                                                @Html.HiddenFor(p => p.TaxTotal)
+                                                                @Html.HiddenFor(p => p.Total)
+                                                                @Html.HiddenFor(p => p.GrandTotal)
+                                                                @Html.LabelFor(p => p.VendorName, "Vendor")
+                                                                @Html.HiddenFor(p => p.PhoneNo)
+                                                                @Html.HiddenFor(p => p.Website)
+                                                                @Html.HiddenFor(p => p.Email)
+                                                                @Html.HiddenFor(p => p.OrderBy)
+                                                                @Html.HiddenFor(p => p.LeaseLocation)
+                                                                @Html.HiddenFor(p => p.AFE)
+                                                                @Html.HiddenFor(p => p.Terms)
+                                                                @Html.HiddenFor(p => p.TotalDiscount)
+                                                                @Html.HiddenFor(p => p.PaymentCycleText)
+                                                                @Html.HiddenFor(p => p.SalesTaxAmount, new { @class = "SalesTaxAmount" })
+                                                                @Html.HiddenFor(p => p.SalesTaxPercentage, new { @class = "SalesTaxPercentage" })
+                                                                @Html.HiddenFor(p => p.AttchedFileName)
+                                                                @Html.HiddenFor(p => p.AttchementBase64)
+                                                                <input type="hidden" id="hdnisFromPayable" value="@isFromPayable.ToString().ToLower()" />
+                                                                <input type="hidden" id="hdntabIndex" value="@tabIndex" />
+                                                                <input type="hidden" id="hdnIsPopulateThroughFile" value="false" />
+                                                                <samp class="text-danger">*</samp>
+                                                                @if (Model.IsPopulated)
+                                                                {
+                                                                    @Html.TextBoxFor(p => p.VendorName, "", new { @class = "form-control", @placeholder = "Vendor Name" })
+                                                                }
+                                                                else
+                                                                {
+                                                                    @Html.TextBoxFor(p => p.VendorName, "", new { @class = "form-control", @placeholder = "Vendor Name", @disabled = "disabled " })
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group position-relative">
+                                                                <label for="exampleInputEmail1">
+                                                                    Terms<samp class="text-danger">*</samp>
+                                                                </label>
+                                                                <div class="form-group">
+                                                                    @Html.DropDownListFor(m => m.PaymentCycleId, new SelectList(Model.ListOfPaymentCycle, "Value", "Text"), "-- Select --", new { @class = "form-control", @controlname = "Terms" })
+                                                                    @Html.ValidationMessageFor(a => a.PaymentCycleId, "", new { @style = "color:red" })
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group position-relative">
+                                                                @Html.LabelFor(p => p.PurchaseOrderNo, "PO No.")
+                                                                @if (Model.IsPopulated)
+                                                                {
+                                                                    @Html.TextBoxFor(p => p.PurchaseOrderNo, "", new { @class = "form-control", placeholder = "Purchase Order No", @maxlength = "300" })
+                                                                }
+                                                                else
+                                                                {
+                                                                    @Html.TextBoxFor(p => p.PurchaseOrderNo, "", new { @class = "form-control", placeholder = "Purchase Order No", @maxlength = "300", @disabled = "disabled " })
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group position-relative">
+                                                                <label for="exampleInputEmail1">
+                                                                    Receipt
+                                                                </label>
+                                                                <div class="form-group">
+                                                                    @Html.DropDownListFor(m => m.ReceiptId, new SelectList(Model.ListOfReceipt, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                                    @Html.ValidationMessageFor(a => a.ReceiptId, "", new { @style = "color:red" })
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group position-relative">
+                                                                <label for="exampleInputEmail1">Bill Date <samp class="text-danger">*</samp></label>
+                                                                <div class="input-group datetimepicker1" id="datetimepicker1">
+                                                                    <input type="text" value="@Model.InvoiceDate" class="form-control" name="InvoiceDate" id="InvoiceDate" controlname="Invoice Date">
+                                                                    <div class="input-group-prepend">
+                                                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group position-relative">
+                                                                @Html.LabelFor(p => p.InvoiceNo, "Bill No.")
+                                                                <samp class="text-danger">*</samp>
+                                                                @Html.TextBoxFor(p => p.InvoiceNo, "", new { @class = "form-control", placeholder = "Bill No", @maxlength = "300", @controlname = "Invoice No" })
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group position-relative">
+                                                                <label for="exampleInputEmail1">Due Date <samp class="text-danger">*</samp></label>
+                                                                <div class="input-group datetimepicker1" id="datetimepicker1">
+                                                                    <input type="text" value="@Model.DueDate" class="form-control" name="DueDate" id="DueDate" controlname="Due Date">
+                                                                    <div class="input-group-prepend">
+                                                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4 col-md-4">
+                                                            <div class="form-group position-relative">
+                                                                <label for="exampleInputEmail1">Billing Address</label>
+                                                                @Html.TextAreaFor(m => m.BillingAddress, new { @rows = "4", @class = "form-control", @controlname = "Billing Address" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4 col-md-4">
+                                                            <div class="form-group position-relative">
+                                                                <label for="exampleInputEmail1">Bill Description</label>
+                                                                @Html.TextAreaFor(m => m.BillDescription, new { @rows = "4", @class = "form-control", @controlname = "Bill Description" })
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-sm-4 col-md-4">
+                                                        </div>
+                                                        <div class="col-sm-4 col-md-4">
+                                                        </div>
+                                                        <div class="col-sm-6 col-md-3">
+                                                            <div class="form-group position-relative">
+                                                                @Html.CheckBoxFor(m => m.IsUseThisExpenseDescription, new { })
+                                                                <label for="IsUseThisExpenseDescription">Use this for expense description</label>
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+                                                    <hr class="@(Model.InvoiceId != Guid.Empty ? "" : "d-none")">
+                                                    <div class="row @(Model.InvoiceId != Guid.Empty ? "" : "d-none")">
+                                                        <div class="col-md-6" style="border-right: 2px solid #e5e5e5;">
+                                                            <div class="position-relative">
+                                                                @Html.HiddenFor(p => p.BillApproverCount, new { @class = "hdnBillApproverCount" })
+                                                                <div class="row">
+                                                                    <label for="exampleInputEmail1" class="col-12"><b class="lblBillApproverCount">Approvers (@Model.BillApproverCount)</b></label>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <p style="font-size:14px;" class="col-12">All must approve before paying this bill</p>
+                                                                </div>
+                                                                <div class="divBillApproverList">
+                                                                    @{
+                                                                        int indexNumber = 1;
+
+                                                                                    @foreach (var item in Model.BillApproverList)
+                                                                        {
+                                                                                        <div class="row mb-4">
+                                                                                            <div class="col-1">
+                                                                                                @if (item.BillcomStatus == (int)BillComApproverStatus.Waiting || item.BillcomStatus == (int)BillComApproverStatus.Upcoming)
+                                                                                    {
+                                                                                                    <div class="view-mode-circle">
+                                                                                                        <span>@indexNumber</span>
+                                                                                                    </div>
+                                                                                        {
+                                                                                            indexNumber = indexNumber + 1;
+                                                                                        }
+                                                                                    }
+                                                                                    else if (item.BillcomStatus == (int)BillComApproverStatus.Approved)
+                                                                                    {
+                                                                                                    <i class="fa fa-check-circle" style="font-size: 26px;color:#006736"></i>
+                                                                                    }
+                                                                                    else if (item.BillcomStatus == (int)BillComApproverStatus.Denied)
+                                                                                    {
+                                                                                                    <i class="fa fa-minus-circle" style="font-size:26px;color:#df0000"></i>
+                                                                                    }
+                                                                                            </div>
+                                                                                            <div class="col-5">
+                                                                                                <p style="font-size:16px;"><b>@item.UserName</b></p>
+                                                                                                <p style="font-size:12px;">Manually added</p>
+                                                                                            </div>
+                                                                                            <div class="col-5">
+                                                                                                @if (item.BillcomStatus == (int)BillComApproverStatus.Waiting || item.BillcomStatus==(int)BillComApproverStatus.Upcoming)
+                                                                                    {
+                                                                                                    <span style="font-size:12px;color:#af5c0f">@item.BillComStatusText</span>
+                                                                                    }
+                                                                                    else if (item.BillcomStatus == (int)BillComApproverStatus.Viewed)
+                                                                                    {
+                                                                                                    <span style="font-size:12px;color:lightskyblue">@item.BillComStatusText</span>
+                                                                                    }
+                                                                                    else if (item.BillcomStatus == (int)BillComApproverStatus.Approved)
+                                                                                    {
+                                                                                                    <span style="font-size:12px;color:#006736;" title="@($"{item.BillComStatusText} on {item.BillcomStatusChangeDateStr}")">@item.BillComStatusText</span>
+                                                                                    }
+                                                                                    else if (item.BillcomStatus == (int)BillComApproverStatus.Denied)
+                                                                                    {
+                                                                                                    <span style="font-size:12px;color:#df0000;" title="@($"{item.BillComStatusText} on {item.BillcomStatusChangeDateStr}")">@item.BillComStatusText</span>
+                                                                                    }
+                                                                                    else if (item.BillcomStatus == (int)BillComApproverStatus.Rerouted)
+                                                                                    {
+                                                                                                    <span style="font-size:12px;color:lightgreen">@item.BillComStatusText</span>
+                                                                                    }
+                                                                                    else if (item.BillcomStatus == (int)BillComApproverStatus.Stale)
+                                                                                    {
+                                                                                                    <span style="font-size:12px;color:lightpink">@item.BillComStatusText</span>
+                                                                                    }
+                                                                                            </div>
+                                                                                        </div>
+                                                                        }
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6">
+                                                            <div class="position-relative">
+                                                                @Html.HiddenFor(p => p.BillNotesCount, new { @class = "hdnBillNotesCount" })
+                                                                <div class="row">
+                                                                    <label for="exampleInputEmail1" class="col-7"><b class="lblnotescount">Notes on this bill (@Model.BillNotesCount)</b></label>
+                                                                    <div class="col-5 text-right mt-1 mt-sm-0"><a id="btnAddNewBillNote" class="btn btn-dark btn-sm ptp3 pbp3">Add New</a> </div>
+                                                                </div>
+                                                                <div class="d-none" id="divAddBillNote">
+                                                                    <textarea class="form-control mt-1 mb-1" rows="2" id="txtAddNote" name="txtAddNote"></textarea>
+                                                                    <div class="text-right">
+                                                                        <button type="button" id="btnAddNotesToBill" class="ml-2 btn btn-danger">Add Note</button>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="divBillNotesList">
+                                                                    @foreach (var item in Model.BillNotesList)
+                                                                    {
+                                                                        <div class="row mb-4">
+                                                                            <div class="col-md-6">
+                                                                                <p><b>@item.CommentedBy</b></p>
+                                                                                <p>@item.Comments</p>
+                                                                            </div>
+                                                                            <div class="col-md-6">
+                                                                                <span style="font-size:12px;">@item.CommentDateStr</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    <hr class="@(Model.InvoiceId != Guid.Empty ? "" : "d-none")">
+
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="p-3">
+                                            <div class="row align-items-center mb-2">
+                                                <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+                                                    <a href="javascript:;" id="btnAddNewItem" class="btn btn-dark btn-sm ptp3 pbp3 float-left mb-2">Add New</a>
+                                                </div>
+                                                <div class="col-10">
+                                                </div>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table id="tblItems" class="table table-bordered table-style text-nowrap mbp0" style="width:100%">
+                                                    <thead>
+                                                        <tr>
+                                                            <th style="text-align:right" width="5%">#</th>
+                                                            <th style="text-align:left" width="8%">Item</th>
+                                                            <th style="text-align:left" width="6%">Service Start Date</th>
+                                                            <th style="text-align:left" width="6%">Service End Date</th>
+                                                            <th style="text-align:left" width="12%">GL Code</th>
+                                                            <th style="text-align:right" width="6%">Total ($)</th>
+                                                            <th style="text-align:left" width="15%">Description</th>
+                                                            @*<th style="text-align:right" width="6%">Quantity</th>*@
+                                                            @*<th style="text-align:right" width="6%">Unit Price ($)</th>*@
+                                                            @*<th style="text-align:left" width="12%">Unit of Measure </th>*@
+                                                            @*<th style="text-align:right" width="6%">Tax ($)</th>*@
+                                                            <th style="text-align:left" width="6%">Location</th>
+                                                            <th style="text-align:left" width="6%">Customer</th>
+                                                            <th style="text-align:left" width="6%">Item Class</th>
+                                                            <th style="text-align:left" width="6%">Billable</th>
+                                                            <th style="text-align:center" width="6%">Action</th>
+
+                                                            @*<th style="text-align:right;width:50px;">#</th>
+                                                        <th style="text-align:left;width:300px">Item</th>
+                                                        <th style="text-align:left;width:300px">Description</th>
+                                                        <th style="text-align:left;width:200px">Service Start Date</th>
+                                                        <th style="text-align:left;width:200px">Service End Date</th>
+                                                        <th style="text-align:left;width:200px">Unit of Measure </th>
+                                                        <th style="text-align:right;width:100px;">Quantity</th>
+                                                        <th style="text-align:right;width:150px;">Unit Price ($)</th>
+                                                        <th style="text-align:right;width:180px;">Total ($)</th>
+                                                        <th style="text-align:right;width:100px;">Tax ($)</th>
+                                                        <th style="text-align:left;width:300px">Location</th>
+                                                        <th style="text-align:left;width:300px">Customer</th>
+                                                        <th style="text-align:left;width:300px">Item Class</th>
+                                                        <th style="text-align:center;width:60px;" width="6%">Action</th>*@
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="tblItemsBody">
+                                                        @{
+                                                            int i = 1;
+                                                        }
+                                                        @foreach (var item in Model.PurchaseOrderInvoiceDetailViewModels)
+                                                        {
+                                                            ViewBag.Index = @i;
+                                                            { await Html.RenderPartialAsync("_InvoiceDetailList", item); }
+                                                            i++;
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                        <div class="p-3">
+                                            <div class="row">
+                                                <div class="col-md-5">
+                                                    <div class="form-group position-relative @(Model.InvoiceId == Guid.Empty ? "" : "d-none")">
+                                                        <label for="exampleInputEmail1">Notes on this bill</label>
+                                                        @Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control", @controlname = "Description / Note" })
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 col-lg-7 text-right">
+                                                    <div class="row align-items-center justify-content-end mb-2 mt-3">
+                                                        <div class="col-9 text-right">
+                                                            <h4 class="font-w400 font-size16"><b>Sub Total</b></h4>
+                                                        </div>
+                                                        <div class="col-3 text-right">
+                                                            <h4 class="font-w400 font-size16"><label id="lblSubTotal">$ @Model.SubTotal.ToString("0.00")</label></h4>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row align-items-center justify-content-end mb-2 mt-3">
+
+                                                        <div class="col-3">
+                                                            <b>Sales Tax</b>
+                                                        </div>
+                                                        <div class="col-3 text-right">
+                                                            @Html.DropDownListFor(m => m.SalesTaxId, new SelectList(Model.ListOfSalesTax, "Value", "Text"), null, new { @class = "form-control" })
+                                                            @*@Html.DropDownListFor(m => m.SalesTaxId, new SelectList(Model.ListOfSalesTax, "Value", "Text"), null, new { @class = "form-control", @placeholder = "-- Select --" })*@
+                                                            <input type="hidden" id="SalesTaxIdValue" value="@Model.SalesTaxId?.ToString()?.ToUpper()" />
+                                                        </div>
+                                                        <div class="col-3 text-right">
+                                                            <label class="text-right" id="hdnSalesTaxPercentage">@Model.SalesTaxPercentage.ToString("0.000")</label><span> %</span>
+                                                        </div>
+                                                        <div class="col-3 text-right">
+                                                            <h4 class="font-w400 font-size16"><label id="hdnSalesTaxAmount">$ @Model.SalesTaxAmount.ToString("0.00")</label></h4>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="row align-items-center justify-content-end mb-2 mt-3">
+                                                        <div class="col-9 text-right">
+                                                            <h4 class="font-w400 font-size16"><b>Total Tax</b></h4>
+                                                        </div>
+                                                        <div class="col-3 text-right">
+                                                            <h4 class="font-w400 font-size16"><label id="lblTaxTotal">$ @Model.TaxTotal.ToString("0.00")</label></h4>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row align-items-center justify-content-end mb-2 mt-3">
+                                                        <div class="col-9 text-right">
+                                                            <h4 class="font-w400 font-size16"><b>Total</b></h4>
+                                                        </div>
+                                                        <div class="col-3 text-right">
+                                                            <h4 class="font-w400 font-size16"><label id="lblTotal">$ @Model.Total.ToString("0.00")</label></h4>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row align-items-center justify-content-end mb-2 mt-3" style="
+    justify-content: flex-end;
+                    ">
+
+                                                        <div class="col-3 text-right">
+                                                            @Html.DropDownListFor(m => m.DiscountType, new SelectList(Model.ListOfDiscountType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        </div>
+                                                        <div class="col-3 text-center">
+                                                            @Html.TextBoxFor(p => p.Discount, "{0:0.00}", new { @class = "form-control", @style = "text-align:right", @type = "number", @step = "any" })
+                                                        </div>
+                                                        <div class="col-3 text-right">
+                                                            <h4 class="font-w400 font-size16"><label id="lblDiscount">$ @Model.Discount.ToString("0.00")</label></h4>
+                                                        </div>
+                                                    </div>
+                                                    <div class="row align-items-center justify-content-end mb-2 mt-3">
+                                                        <div class="col-9 text-right">
+                                                            <h4 class="font-w400 font-size16"><b>Grand Total</b></h4>
+                                                        </div>
+                                                        <div class="col-3 text-right">
+                                                            <h4 class="font-w400 font-size16">
+                                                                <label id="lblGrandTotal" style="font-weight: bold;">$ @Model.GrandTotal.ToString("0.00")</label>
+                                                            </h4>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12 mt-4">
+                                <div class="mt-3 text-right">
+                                    @if (isOpenFromBillClosed)
+                                    {
+                                        <a class="btn btn-primary btn-dark mr-1" onclick="location.href='/Bills/Index#parentHorizontalTab@(tabIndex)'">Cancel</a>
+                                    }
+                                    else if (Model.VendorId != 0 && Convert.ToString(location) == "Bills")
+                                    {
+                                        <a class="btn btn-primary btn-dark mr-1" onclick="location.href='/ManageVendor/edit/@Model.VendorId?isListlocation=No#parentHorizontalTab6'">Cancel</a>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn btn-primary btn-dark mr-1" onclick="location.href = '/PurchaseOrder/Edit?purchaseOrderId=@Model.PurchaseOrderId&isListlocation=No&isFromPayable=@isFromPayable&tabIndex=@tabIndex#parentHorizontalTab2'">Cancel</a>
+                                    }
+                                    @if ((isOpenFromBillClosed == false) || (isOpenFromBillClosed == true && isSuperAdmin == true))
+                                    {
+                                        <button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='/PurchaseOrder/PurchaseOrderList'"*@>Submit</button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="modal fade" id="AddSalesTaxPopUp" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="FileModel" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Bills</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            @* @using (Html.BeginForm("PurchaseOrderInvoicePopulate", "PurchaseOrder", FormMethod.Post, new { @id = "formPurchaseOrderInvoicePopulate", enctype = "multipart/form-data" }))
+            *@
+            @using (Html.BeginForm("POInvoicePopulateFile", "PurchaseOrder", FormMethod.Post, new { @id = "formPurchaseOrderInvoicePopulate", enctype = "multipart/form-data" }))
+            {
+                <div class="modal-body">
+
+                    <input type="file" id="Invoice" name="Invoice" accept=".pdf" required />
+                    @Html.HiddenFor(p => p.PurchaseOrderId)
+                    @Html.HiddenFor(p => p.VendorId)
+                </div>
+                <div class="modal-footer">
+                    @*<button type="submit" class="btn btn-danger">OK</button>*@
+                    <button type="button" class="btn btn-danger" id="btnOkPopFile">OK</button>
+                    <button type="button" class="btn btn-primary btn-dark mr-1" data-dismiss="modal">Close</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/PurchaseInvoice.js")" asp-append-version="true"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.12.313/pdf.min.js"></script>
+
+    <script src="https://code.jquery.com/ui/1.11.4/jquery-ui.min.js"></script>
+
+    <script type="text/javascript">
+        var ocrData = new Array();
+        var isTooltipVisible = false;
+        var focusedInput;
+        function bindDraggable() {
+            $(".invoice-word").draggable({
+                cursor: 'pointer',
+                helper: 'clone',
+                opacity: 0.01
+            }).click(function () {
+                $(this).toggleClass('span-selected');
+            });
+        }
+
+
+
+        $(document).ready(function () {
+            $(".form-control").droppable({
+                tolerance: 'pointer'
+            });
+
+            $(".select2").droppable({
+                tolerance: 'pointer'
+            });
+
+            $('#formPurchaseOrderInvoiceSave').on('drop', '.form-control , .select2', function (event, ui) {
+                var data = {};
+
+                var $destination = $('#' + event.target.getAttribute('id'));
+                var value = '';
+
+                data.childField = new Array()
+
+                if ($destination.attr('id') != undefined) {
+                    $('body #' + $destination.attr('id')).each(function () {
+                        $(this).val('');
+                    });
+                }
+
+                if ($('span.span-selected').length > 0) {
+                    $('span.span-selected').not('span.ui-draggable-dragging').each(function () {
+                        value += $(this).text();
+                        var innerData = {};
+                        innerData.left = $(this).position().left.toFixed(2);
+                        innerData.Top = $(this).position().top.toFixed(2);
+                        data.childField.push(innerData);
+                    });
+                }
+                else {
+
+                    value = $('#' + ui.draggable.attr('id')).text();
+                    var innerData = {};
+                    innerData.left = $('#' + ui.draggable.attr('id')).position().left.toFixed(2);
+                    innerData.Top = $('#' + ui.draggable.attr('id')).position().top.toFixed(2);
+                    data.childField.push(innerData);
+                }
+
+                if ($destination.attr('id') == undefined) {
+                    ocrData = ocrData.filter(function (obj) {
+                        return obj.DestinationField !== $(this).prev('select').attr('id');
+                    });
+                    data.DestinationField = $(this).prev('select').attr('id');
+                    select2_search($($('#' + $(this).prev('select').attr('id'))), value.trim());
+
+                    //var mainId = $(this).closest('tr').find('.referenceId').attr('id');
+                    //mainId = mainId.replace('PurchaseOrderInvoiceDetailViewModels_', '');
+                    //mainId = mainId.replace('__ReferenceId', '');
+                    //var ddlId = 'select2-PurchaseOrderInvoiceDetailViewModels_6f2b69ad-95e3-4c30-a71f-772fb5c4d1a8__ItemCodeId-results';
+                    var $results = $('.select2-results__option');
+                    var visibleItemCount = $results.length;
+                    if ($(this).prev('select').attr('id').indexOf('ItemCodeId') != -1) {
+                        if (visibleItemCount == 1 && $('.select2-results__option').first().text() == 'No results found') {
+                            $(this).parent().parent().find("#addMessage").text('Item not found. Please add an Item in Item Codes.')
+                        }
+                        else {
+                            $(this).parent().parent().find("#addMessage").text('')
+                        }
+                    }
+
+                }
+                else {
+                    ocrData = ocrData.filter(function (obj) {
+                        return obj.DestinationField !== $destination.attr('id');
+                    });
+                    data.DestinationField = $destination.attr('id');
+                    $('body #' + $destination.attr('id')).each(function () {
+                        var parentId = $destination.parent('div').attr('id');
+                        if (parentId == 'datetimepicker1' || parentId == 'datetimepicker2') {
+                            var dateObj = new Date(value.trim());
+
+                            // Format the date in "MM/dd/yyyy" format
+                            value = ('0' + (dateObj.getMonth() + 1)).slice(-2) + '/' +
+                                ('0' + dateObj.getDate()).slice(-2) + '/' +
+                                dateObj.getFullYear();
+                        }
+
+                        $(this).val(value.trim());
+                    });
+                }
+
+                $('span.span-selected').each(function () {
+                    $(this).removeClass('span-selected');
+                });
+
+                ocrData.push(data);
+            });
+
+            //$(".form-control").on("drop", function (event, ui) {
+            //    var $destination = $('#' + event.target.getAttribute('id'));
+            //    var value = '';
+
+            //    $('body #' + $destination.attr('id')).each(function (){
+            //        $(this).val('');
+            //    });
+
+            //    if ($('span.span-selected').length > 0) {
+            //        $('span.span-selected').not('span.ui-draggable-dragging').each(function () {
+            //            value += $(this).text();
+            //        });
+            //    }
+            //    else {
+            //        value = $('#' + ui.draggable.attr('id')).text();
+            //    }
+
+            //    $('body #' + $destination.attr('id')).each(function () {
+            //        $(this).val(value.trim());
+            //    });
+
+            //    $('span.span-selected').each(function () {
+            //        $(this).removeClass('span-selected');
+            //    });
+            //});
+
+            $(document).on("click", "#FileModel #btnOkPopFile", function (e) {
+
+
+                var formData = new FormData($('#formPurchaseOrderInvoicePopulate')[0]);
+
+
+                $.ajax({
+                    url: '@Url.Action("POInvoicePopulateFile", "PurchaseOrder")',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false, // Let jQuery handle content type
+                    processData: false, // Do not process the data (important for file uploads)
+                    success: function (res) {
+                        if (res != undefined && res.Data != null) {
+                            // console.log(res);
+                            $('#FileModel').modal('hide');
+                            $("#pdfContainer").removeClass('d-none');
+                            $("#pdfCanvas").removeClass('d-none');
+                            $("#textLayer").removeClass('d-none');
+                            $("#tooltip").removeClass('d-none');
+                            $("#dropArea").addClass('d-none');
+
+                            LoadHighlightPdf(res.Data.InvoiceFullPath);
+
+                            var attchmentBase64 = res.Data.AttchementBase64;
+                            if (attchmentBase64 != undefined && attchmentBase64 != null && attchmentBase64 != '') {
+                                $("#AttchementBase64").val(attchmentBase64);
+                            }
+                            var attachFileName = res.Data.AttchedFileName;
+                            if (attachFileName != undefined && attachFileName != null && attachFileName != '') {
+                                $("#AttchedFileName").val(attachFileName);
+                            }
+                            
+                            /*ocr Data set into input */
+                            $("#hdnIsPopulateThroughFile").val(true);
+                            $("#tblItems tbody").html('');
+
+                           
+                            if (res.Data.OcrTermName != null && res.Data.OcrTermName != '') {
+                                var desiredText = res.Data.OcrTermName;
+
+                                var optionValue = $('#PaymentCycleId option').filter(function () { return $(this).text().toLowerCase() === desiredText; }).val();
+                                // Set the value in Select2if (optionValue) {
+                                $('#PaymentCycleId').val(optionValue).trigger('change');
+                            }
+
+                            if (res.Data.InvoiceDate != null || res.Data.InvoiceDate != '') {
+                                var ocrInvoiceDate = new Date(res.Data.InvoiceDate);
+                                var ocrInvoiceDateValue = (ocrInvoiceDate.getMonth() + 1) + "/" + ocrInvoiceDate.getDate() + "/" + ocrInvoiceDate.getFullYear();
+                                var parts = ocrInvoiceDateValue.split('/');
+                                var month = parts[0].padStart(2, '0');    // Ensure day has 2 digits
+                                var day = parts[1].padStart(2, '0');
+                                var year = parts[2];
+
+                                var formattedInvDate = `${month}/${day}/${year}`;
+                                $("#InvoiceDate").val(formattedInvDate || "");
+                            }
+                            if (res.Data.DueDate != null || res.Data.DueDate != '') {
+                                var ocrDueDate = new Date(res.Data.DueDate);
+                                var ocrDueDateValue = (ocrDueDate.getMonth() + 1) + "/" + ocrDueDate.getDate() + "/" + ocrDueDate.getFullYear();
+                                var parts = ocrDueDateValue.split('/');
+                                var month = parts[0].padStart(2, '0');    // Ensure day has 2 digits
+                                var day = parts[1].padStart(2, '0');
+                                var year = parts[2];
+                                var formattedDueDate = `${month}/${day}/${year}`;
+                                $("#DueDate").val(formattedDueDate || "");
+                            }
+                            $("#InvoiceNo").val(res.Data.InvoiceNo ? res.Data.InvoiceNo : "");
+                            $("#BillingAddress").val(res.Data.BillingAddress ? res.Data.BillingAddress.trim() : "");
+                            if (res.Data.GrandTotal != null && res.Data.GrandTotal != '') {
+                                $("#GrandTotal").val(res.Data.GrandTotal.toFixed(2));
+                                $("#lblGrandTotal").text(res.Data.GrandTotal.toFixed(2));
+                            }
+                            $('#lblSubTotal').text('$ 0.00');
+                            $('#lblTaxTotal').text('$ 0.00');
+                            $('#lblTotal').text('$ 0.00');
+
+                            $("#SalesTaxId").val('');
+                            $("#hdnSalesTaxPercentage").text('0.000');
+                            $("#hdnSalesTaxAmount").text('0.00');
+
+                            $(".SalesTaxPercentage").val(0);
+                            $(".SalesTaxAmount").val(0);
+                            $('#TaxTotal').val(0);
+
+                           
+                        }
+                        
+                    },
+                    error: function (xhr, status, error) {
+                        // Handle error
+                        alert("Error uploading file: " + error);
+                    }
+                });
+
+            });
+
+
+            // Copy text to focused textbox when clicking the tooltip
+            tooltip.addEventListener('click', function () {
+                if (focusedInput) {
+                    if ($(focusedInput).hasClass('select2-hidden-accessible')) {
+                        select2_search($($('#' + $(focusedInput).attr('id'))), tooltip.getAttribute("actualtext").trim());
+                    }
+                    if (!$(focusedInput).parent().hasClass('datetimepicker1') && !$(focusedInput).parent().hasClass('datetimepicker2') && $(focusedInput).attr('type') != 'number' && !$(focusedInput).hasClass('POItemPlaces')) {
+                        //focusedInput.value = focusedInput.value + ' ' + tooltip.getAttribute("actualtext");  // Copy tooltip text to focused input
+                        focusedInput.value = tooltip.getAttribute("actualtext");
+                    }
+                    else {
+                        if ($(focusedInput).attr('type') == 'number' || $(focusedInput).hasClass('POItemPlaces')) {
+                            tooltip.setAttribute("actualtext", tooltip.getAttribute("actualtext").replace(/,/g, ''));
+                        }
+                        focusedInput.value = tooltip.getAttribute("actualtext");
+                    }
+                }
+                hideTooltip();  // Hide tooltip after click
+            });
+
+            document.querySelectorAll('input[type="text"],input[type="number"], textarea,select').forEach(function (input) {
+                input.addEventListener('focus', function () {
+                    focusedInput = input;  // Set the currently focused input
+                });
+            });
+
+        });
+
+        // function select2_search($el, term) {
+        //     $el.select2('open');
+        //     $("input.select2-search__field").eq(0).val(term).trigger("input");
+        //     // Get the search box within the dropdown or the selection
+        //     // Dropdown = single, Selection = multiple
+        //     //var $search = $el.data('select2').dropdown.$search || $el.data('select2').selection.$search;
+        //     //// This is undocumented and may change in the future
+
+        //     //$search.val(term);
+        //     //$search.trigger('input');
+        // }
+
+        function select2_search($el, term) {
+            $el.select2('open'); // Open the select2 dropdown
+
+            // Set the search term in the search input field
+            $("input.select2-search__field").eq(0).val(term).trigger("input");
+
+            // Wait for the dropdown to populate the search results
+            setTimeout(function () {
+                // Find the first result and trigger a click to select it
+                $('.select2-results__option').not('.select2-results__message').first().trigger({
+                    type: 'mouseup'
+                });
+            }, 100); // Adjust the timeout value if needed based on load speed
+        }
+
+        function LoadHighlightPdf(fileUrl) {
+            //var url = '@Url.Action("GetInvoicePDF", "Bills", new { filePath = Model.InvoiceFullPath })';
+            var url = '@Url.Action("GetInvoicePDF", "PurchaseOrder", new { filePath = "__fileUrl__" })'.replace('__fileUrl__', fileUrl);
+
+
+            var pdfContainer = document.getElementById('pdfContainer');
+            var pdfCanvas = document.getElementById('pdfCanvas');
+            var textLayerDiv = document.getElementById('textLayer');
+            var tooltip = document.getElementById('tooltip');
+            var isTooltipVisible = false; // Keep track of tooltip visibility
+
+            // Load the PDF
+            pdfjsLib.getDocument(url).promise.then(function (pdf) {
+                // Get the first page
+                pdf.getPage(1).then(function (page) {
+                    var scale = 1.5;
+                    var viewport = page.getViewport({ scale: scale });
+
+                    // Set canvas size to PDF dimensions
+                    pdfCanvas.height = viewport.height;
+                    pdfCanvas.width = viewport.width;
+
+                    // Set text layer size to match the canvas
+                    textLayerDiv.style.height = pdfCanvas.height + 'px';
+                    textLayerDiv.style.width = pdfCanvas.width + 'px';
+
+                    // Render PDF on the canvas
+                    var renderContext = {
+                        canvasContext: pdfCanvas.getContext('2d'),
+                        viewport: viewport
+                    };
+                    page.render(renderContext).promise.then(function () {
+                        // PDF has been rendered
+                    });
+
+                    // Add text layer (for hoverable text)
+                    page.getTextContent().then(function (textContent) {
+                        // Render the text layer over the PDF
+                        pdfjsLib.renderTextLayer({
+                            textContent: textContent,
+                            container: textLayerDiv,
+                            viewport: viewport,
+                            textDivs: []
+                        }).promise.then(function () {
+                            // Add hover and click events to text spans
+                            textLayerDiv.querySelectorAll('span').forEach(function (span) {
+                                span.style.cursor = 'pointer'; // Indicate clickable text
+                                span.addEventListener('mouseover', function (e) {
+                                    var message = 'Click to copy '
+                                    if (focusedInput)
+                                        message = message + ' in ' + $(focusedInput).attr('controlname')
+
+                                    showTooltip(e, span.textContent, message);
+                                });
+
+                                span.addEventListener('click', function () {
+                                    if (focusedInput) {
+                                        if ($(focusedInput).hasClass('select2-hidden-accessible')) {
+                                            select2_search($($('#' + $(focusedInput).attr('id'))), tooltip.getAttribute("actualtext").trim());
+                                        }
+                                        else if (!$(focusedInput).parent().hasClass('datetimepicker1') && !$(focusedInput).parent().hasClass('datetimepicker2') && $(focusedInput).attr('type') != 'number' && !$(focusedInput).hasClass('POItemPlaces')) {
+                                            //focusedInput.value = focusedInput.value + ' ' + tooltip.getAttribute("actualtext");  // Copy tooltip text to focused input
+                                            focusedInput.value = tooltip.getAttribute("actualtext"); // Copy tooltip text to focused input
+                                        }
+                                        else {
+                                            if ($(focusedInput).attr('type') == 'number' || $(focusedInput).hasClass('POItemPlaces')) {
+                                                tooltip.setAttribute("actualtext", tooltip.getAttribute("actualtext").replace(/,/g, ''));
+                                            }
+                                            focusedInput.value = tooltip.getAttribute("actualtext");
+                                        }
+                                    }
+                                    hideTooltip();  // Hide tooltip after click
+                                });
+                            });
+
+                            // Hide tooltip only if the mouse leaves both the text and the tooltip areas
+                            pdfContainer.addEventListener('mousemove', function (e) {
+                                if (!e.target.closest('#textLayer') && !e.target.closest('#tooltip')) {
+                                    hideTooltip();
+                                }
+                            });
+                        });
+                    });
+                });
+            });
+        }
+
+        // Tooltip functions
+        function showTooltip(event, text, msg) {
+            tooltip.style.display = 'block';
+            tooltip.style.left = event.pageX + 'px';
+            tooltip.style.top = (event.pageY - 120) + 'px';
+            tooltip.textContent = msg;
+            tooltip.setAttribute("actualtext", text);
+            isTooltipVisible = true;
+        }
+
+        // Hide tooltip when leaving both text and tooltip areas
+        function hideTooltip() {
+            if (!isTooltipVisible) return;
+            tooltip.style.display = 'none';
+            isTooltipVisible = false;
+        }
+
+
+    </script>
+}

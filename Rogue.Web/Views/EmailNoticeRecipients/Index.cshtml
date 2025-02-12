@@ -1,0 +1,255 @@
+﻿@model Rogue.Common.Models.EmailNoticeRecipientsViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Email Notice Recipients";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+
+                            Email Notice Recipients</h1>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0"> <a class="ml-1 roundbtn" href="@Url.Action("Index","Configuration")" title="Back"><i class="fas fa-arrow-left"></i></a> </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("SaveOrUpdateEmailNoticeRecipients", "EmailNoticeRecipients", FormMethod.Post, new { @id = "formEmailNoticeRecipients", enctype = "multipart/form-data" }))
+    {
+        <div class="bg-white boxshadow h-100">
+            <div class="modal-body">
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">AFE Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="AFEreview" class="form-control" id="AFEreview" name="AFEreview" />
+                        @Html.ValidationMessageFor(a => a.AFEreview, "", new { @style = "color:red" })
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Excessive Hours Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="ExcessiveHours" class="form-control" id="ExcessiveHours" name="ExcessiveHours" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Field Ticket Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="FieldTicketReview" class="form-control" id="FieldTicketReview" name="FieldTicketReview" />
+                        @Html.ValidationMessageFor(a => a.FieldTicketReview, "", new { @style = "color:red" })
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">PO Archived Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="POArchived" class="form-control" id="POArchived" name="POArchived" />
+                        @Html.ValidationMessageFor(a => a.POArchived, "", new { @style = "color:red" })
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">PO Request Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="PORequestReview" class="form-control" id="PORequestReview" name="PORequestReview" />
+                        @Html.ValidationMessageFor(a => a.POArchived, "", new { @style = "color:red" })
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">PO Unbilled Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="POUnbilled" class="form-control" id="POUnbilled" name="POUnbilled" />
+                    </div>
+                </div>
+
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Vendors Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="ManageVendors" class="form-control" id="ManageVendors" name="ManageVendors" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Expense Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="ExpenseManagement" class="form-control" id="ExpenseManagement" name="ExpenseManagement" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Lease Location Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="LeaseLocation" class="form-control" id="LeaseLocation" name="LeaseLocation" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">PO Transfer Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="POTransferRequests" class="form-control" id="POTransferRequests" name="POTransferRequests" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Item Codes Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="ItemCodes" class="form-control" id="ItemCodes" name="ItemCodes" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Batch Bills Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="BatchBills" class="form-control" id="BatchBills" name="BatchBills" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">PO Bills Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="POBills" class="form-control" id="POBills" name="POBills" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Time Off Request Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="TimeOffRequest" class="form-control" id="TimeOffRequest" name="TimeOffRequest" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Clock In/Clock Out Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="ClockInClockOut" class="form-control" id="ClockInClockOut" name="ClockInClockOut" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Per Diem Setting Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="PerDiemSetting" class="form-control" id="PerDiemSetting" name="PerDiemSetting" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Per Diem Request Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="PerDiemRequest" class="form-control" id="PerDiemRequest" name="PerDiemRequest" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Mileage Setting Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="MileageSetting" class="form-control" id="MileageSetting" name="MileageSetting" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Mileage Request Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="MileageRequest" class="form-control" id="MileageRequest" name="MileageRequest" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Driver Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="DriverManagement" class="form-control" id="DriverManagement" name="DriverManagement" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Unit of Measure Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="UnitofMeasure" class="form-control" id="UnitofMeasure" name="UnitofMeasure" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Projects Quotes Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="ProjectsQuotes" class="form-control" id="ProjectsQuotes" name="ProjectsQuotes" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Change Orders Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="ChangeOrders" class="form-control" id="ChangeOrders" name="ChangeOrders" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Project Customer Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="ProjectsQuotesCustomer" class="form-control" id="ProjectsQuotesCustomer" name="ProjectsQuotesCustomer" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-2">
+                        <label for="exampleInputEmail1">Change Order Customer Review</label> <samp class="text-danger">*</samp>
+                    </div>
+                    <div class="col-md-7">
+                        <input type="text" asp-for="ChangeOrdersCustomer" class="form-control" id="ChangeOrdersCustomer" name="ChangeOrdersCustomer" />
+                    </div>
+                </div>
+                <div class="row form-group position-relative">
+                    <div class="col-md-9 mt-3 text-right">
+                        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Configuration/Index'">Cancel</button>
+                        @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "emailnoticerecipients" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                        {
+                            <button type="submit" class="ml-2 btn btn-danger">Save</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @*<div id="EmailNoticeRecipientsList">
+
+            </div>*@
+
+    }
+</div>
+@section Scripts{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="~/js/Custome/EmailNoticeRecipients.js"></script>
+}

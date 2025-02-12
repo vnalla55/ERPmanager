@@ -1,0 +1,42 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.JobTicketHaulDetailViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("JobTicketHaulDetailViewModels"))
+    {
+        <td>
+            <div class="form-group item">
+                @Html.DropDownListFor(m => m.HaulId, new SelectList(Model.ListOfHaul, "Value", "Text"), "-- Select --", new { @onchange = "GetHaulRate(this);", @class = "form-control listHaul", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.HaulId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td> @Html.TextBoxFor(p => p.Quantity, "", new { @class = "form-control" })</td>
+        <td>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetHaulRate(this);", @class = "form-control listEquipCharges", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td>@Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control employeeRate" })</td>
+        <td>@Html.TextBoxFor(p => p.Note, "", new { @class = "form-control" })</td>
+        if (Model.Id == 0)
+        {
+            <td class="text-center">
+                @*<a href="#" onclick="EditEmpoloyee(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+                <a href="javascript:void(0)" onclick="RemoveRow(this,'HaulPOListIds')" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        else
+        {
+            <td class="text-center">
+                @*<a href="#" onclick="EditHaul(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+                <a href="javascript:void(0)" onclick="RemoveRow(this,'HaulPOListIds')" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        @Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
+        @Html.HiddenFor(p => p.HaulId, new { @class = "haulId" })
+        @Html.HiddenFor(p => p.Quantity)
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId)
+        @Html.HiddenFor(p => p.Rate)
+        @Html.HiddenFor(p => p.Note)
+    }
+</tr>

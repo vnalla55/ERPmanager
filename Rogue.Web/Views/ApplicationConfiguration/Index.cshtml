@@ -1,0 +1,357 @@
+﻿@model Rogue.Common.Models.ApplicationConfigurationViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Application Configuration";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .upload-logo {
+        margin-top: 15px;
+    }
+
+        .upload-logo .input-file {
+            position: relative;
+            display: inline-block;
+            margin: 0px;
+            padding: 0px;
+        }
+
+            .upload-logo .remove-file,
+            .upload-logo .input-file span {
+                position: relative;
+                display: inline-block;
+                margin: 0 0 0px;
+                padding: 0 20px;
+                min-width: 100px;
+                font-size: 14px;
+                vertical-align: middle;
+                color: rgb(255 255 255);
+                text-align: center;
+                border-radius: 4px;
+                background-color: #419152;
+                line-height: 35px;
+                box-sizing: border-box;
+                border: none;
+                cursor: pointer;
+                outline: none;
+                text-decoration: none;
+                transition: background-color 0.2s;
+            }
+
+            .upload-logo .input-file input[type=file] {
+                position: absolute;
+                z-index: -1;
+                opacity: 0;
+                display: block;
+                width: 0;
+                height: 0;
+            }
+            /* Hover/Active */
+            .upload-logo .remove-file:hover,
+            .upload-logo .input-file:hover span {
+                background-color: #59be6e;
+            }
+
+    .imgrounded {
+        width: 225px;
+        height: 225px;
+        overflow: hidden;
+        border-radius: 50%;
+        border: solid 1px #eee;
+        position: relative;
+        text-align: center;
+        line-height: 225px;
+        margin: 0 auto 5px;
+    }
+
+        .imgrounded img {
+            position: inherit;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: auto;
+            width: 100%;
+            max-width: 200px;
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
+            padding: 10px;
+        }
+
+    [type='color'] {
+        -moz-appearance: none;
+        -webkit-appearance: none;
+        appearance: none;
+        padding: 0;
+        width: 15px;
+        height: 15px;
+        border: none;
+    }
+
+        [type='color']::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        [type='color']::-webkit-color-swatch {
+            border: none;
+        }
+
+    .color-picker {
+        padding: 5px 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        background-color: #f8f9f9;
+    }
+
+        .color-picker .form-control {
+            float: left;
+            margin-right: 5px;
+            margin-top: 1px;
+            display: inline-block;
+            border:1px solid #ddd;
+        }
+
+    .inpbox .col-form-label{
+        margin-top:-8px;
+    }
+</style>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+
+                                Application Configuration</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href=@Url.Action("Index","Configuration") title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @using (Html.BeginForm("SaveOrUpdate", "ApplicationConfiguration", FormMethod.Post, new { @id = "formAppConfiguration", enctype = "multipart/form-data" }))
+        {
+            <div class="row mt-3 mb-2">
+                <div class="col-md-12">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <div class="p-3">
+                                    <div class="row gutter-20 justify-content-center">
+                                        @Html.HiddenFor(p => p.Id)
+                                        <div class="col-sm-12 col-md-12">
+                                            <div class="form-group position-relative text-center">
+                                                <div class="row gutter-20 justify-content-center">
+                                                    <div class="col-sm-12 col-md-3">
+                                                        <div class="imgrounded"><img src="@Model.LogoUrl" class="img-fluid logodelete" id="logooutput" /></div>
+                                                        @Html.HiddenFor(p => p.LogoUrl)
+                                                        <strong>Logo dimension:</strong>&nbsp;<span>220 x 54 pixels</span>
+                                                    </div>
+                                                </div>
+                                                <div class="upload-logo">
+                                                    <label class="input-file">
+                                                        <input type="file" name="logofile" id="logofile" accept="image/*" onchange="loadFile(event)">
+                                                        <span>Add Logo</span>
+                                                    </label>
+                                                    <button type="button" class="ml-2 btn btn-danger removelogo">Delete Logo</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row inpbox">
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Header Background <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="HeaderColor">
+                                                            @*  <input type="color" value="#1DB8CE" id="colorPicker"> *@
+                                                            @Html.TextBoxFor(m => m.HeaderColor, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                    @Html.ValidationMessageFor(a => a.HeaderColor, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Header Icons <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="HeaderIconColor">
+                                                            @Html.TextBoxFor(m => m.HeaderIconColor, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                   
+                                    <div class="row inpbox">
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Menu Links <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="MenuLinkColor">
+                                                            @Html.TextBoxFor(p => p.MenuLinkColor, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Side Menu Button Hover <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="MenuButtonColor">
+                                                            @Html.TextBoxFor(p => p.MenuButtonColor, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                     <div class="row inpbox">
+                                       
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Button Font <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="ButtonFontColor">
+                                                            @Html.TextBoxFor(p => p.ButtonFontColor, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Side Menu Font <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="MenuFontColor">
+                                                            @Html.TextBoxFor(p => p.MenuFontColor, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                     <div class="row inpbox">
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Primary Button <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="PrimaryButtonColor">
+                                                            @Html.TextBoxFor(p => p.PrimaryButtonColor, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Side Menu Background <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="SideMenuBackgroundColor">
+                                                            @Html.TextBoxFor(p => p.SideMenuBackgroundColor, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                     <div class="row inpbox">
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Primary Button Hover <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="PrimaryButtonHover">
+                                                            @Html.TextBoxFor(p => p.PrimaryButtonHover, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Navigation Links <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="NavigationLink">
+                                                            @Html.TextBoxFor(p => p.NavigationLink, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row inpbox">
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                                <label for="staticEmail" class="col-sm-5 col-form-label">Grid Action Icons <samp class="text-danger">*</samp></label>
+                                                <div class="col-sm-7">
+                                                    <span class="color-picker">
+                                                        <label for="ActionIconGrid">
+                                                            @Html.TextBoxFor(p => p.ActionIconGrid, "", new { @class = "form-control", type = "color" })
+                                                        </label>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3 row">
+                                               
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 mt-3 text-right">
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/configuration'">Back</button>
+                    <button type="button" id="resetdefault" class="ml-2 btn btn-danger">Reset Default</button>
+                    <button type="submit" class="ml-2 btn btn-danger">Save</button>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts
+{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/applicationconfiguration.js")" asp-append-version="true"></script>
+}
+<script type="text/javascript">
+    document.querySelectorAll('input[type=color]').forEach(function (picker) {
+        var targetLabel = document.querySelector('label[for="' + picker.id + '"]'),
+            codeArea = document.createElement('span');
+
+        codeArea.innerHTML = picker.value;
+        targetLabel.appendChild(codeArea);
+
+        picker.addEventListener('change', function () {
+            codeArea.innerHTML = picker.value;
+            targetLabel.appendChild(codeArea);
+            navigator.clipboard.writeText(picker.value);
+            ////alert("HEX code " + picker.value + " coppied!");
+        });
+    });
+</script>

@@ -1,0 +1,106 @@
+﻿@model Rogue.Common.Models.ReserveAssetViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateLeaseReserveAsset", "ManageAsset", FormMethod.Post, new { @id = "formLeaseReserveAsset" }))
+{
+    <div class="col-md-12">
+        @for (int i = 0; i < Model.AssignAssetIds.Count; i++)
+        {
+            @Html.HiddenFor(model => Model.AssignAssetIds[i])
+        }
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Reserve Begins</label> <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.ReserveBeginsDate" class="form-control" name="ReserveBeginsDate" id="ReserveBeginsDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="">Reserve Type</label> <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.ReserveTypeId, new SelectList(Model.ReserveTypeList, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.ReserveTypeId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Reserve for</label>
+            <div class="clearfix">
+                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                    <label class="btn btn-outline-dark active">
+                        @Html.RadioButtonFor(model => model.IsReserveForCustomer, true) Customer
+                    </label>
+                    <label class="btn  btn-outline-dark">
+                        @Html.RadioButtonFor(model => model.IsReserveForCustomer, false)Employee
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 CusRep">
+        <div class="form-group position-relative">
+            <label for="">Customer Representative</label> <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.CustomerRepresentativeId, new SelectList(Model.CustomerRepresentativeList, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.CustomerRepresentativeId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 CusLoc">
+        <div class="form-group position-relative">
+            <label for="">Customer Location</label> <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.CustomerLocationId, new SelectList(Model.CustomerLocationList, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.CustomerLocationId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12 EmpName">
+        <div class="form-group position-relative">
+            <label for="">Employee Names</label> <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.EmployeeList, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 EmpAsset">
+        <div class="form-group position-relative">
+            <label for="">Asset Location</label> <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.AssetLocationId, new SelectList(Model.AssetLocationList, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.AssetLocationId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Reserve Ends</label> <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.ReserveEndsDate" class="form-control" name="ReserveEndsDate" id="ReserveEndsDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Note</label>
+            @Html.TextAreaFor(m => m.Notes, new { @rows = "4", @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

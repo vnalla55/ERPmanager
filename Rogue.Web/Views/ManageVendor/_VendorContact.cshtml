@@ -1,0 +1,63 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.VendorContactsViewModel
+<tr class="data-item contactRow">
+    @using (Html.BeginCollectionItem("VendorContactsViewModels"))
+    {
+        <td>
+            @Html.TextBoxFor(p => p.CompanyName, "", new { @class = "form-control txtVCCompanyName", @maxlength = "150" })
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.Name, "", new { @class = "form-control txtVCName", @maxlength = "200" })
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.JobTitle, "", new { @class = "form-control txtVCJobTitle", @maxlength = "200" })
+        </td>
+        @*<td>
+            @Html.TextBoxFor(p => p.City, "", new { @class = "form-control txtVCCity" })
+        </td>*@
+        <td>
+            <div class="form-group">
+               @* @Html.DropDownListFor(p => p.State, new SelectList(Model.ListOfState, "Value", "Text"), "-- Select --", new { @class = "form-control ddlVCState" })*@
+                @Html.DropDownListFor(p => p.StateId, new SelectList(Model.ListOfState, "Value", "Text"), "-- Select --", new { @class = "form-control ddlVCState" })
+            </div>
+        </td>
+        <td>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.CountyId, new SelectList(Model.ListOfCounty, "Value", "Text"), "-- Select --", new { @class = "form-control ddlVCCounty" })
+            </div>
+        </td>
+        <td>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.CityId, new SelectList(Model.ListOfCity, "Value", "Text"), "-- Select --", new { @class = "form-control ddlVCCity" })
+            </div>
+        </td>
+
+
+        <td>
+            @Html.TextBoxFor(p => p.Email, "", new { @class = "form-control txtVCEmail", @maxlength = "100" })
+        </td>
+        <td>
+            @Html.TextBoxFor(p => p.Phone, "", new { @class = "form-control txtVCPhone", @maxlength = "10", @onkeypress = "return /[0-9]/i.test(event.key)" })
+        </td>
+        <td>
+            <div class="form-group">
+                @Html.DropDownListFor(p => p.IsContactPersonNotification, new SelectList(Model.ListOfContactPersonNotification, "Value", "Text"), "-- Select --", new { @class = "form-control ddlVCNotification" })
+            </div>
+        </td>
+        <td class="text-center">
+            <a href="#" onclick="RemoveRow(this)" class="grid-icon" title="Delete"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.CompanyName, new { @class = "HdnCompanyName" })
+        @Html.HiddenFor(p => p.Name, new { @class = "HdnName" })
+        @Html.HiddenFor(p => p.JobTitle, new { @class = "HdnJobTitle" })
+        @*@Html.HiddenFor(p => p.City, new { @class = "HdnCity" })
+        @Html.HiddenFor(p => p.State, new { @class = "HdnState" })*@
+        @Html.HiddenFor(p => p.StateId, new { @class = "HdnStateId" })
+        @Html.HiddenFor(p => p.CountyId, new { @class = "HdnCountyId" })
+        @Html.HiddenFor(p => p.CityId, new { @class = "HdnCityId" })
+        @Html.HiddenFor(p => p.Email, new { @class = "HdnEmail" })
+        @Html.HiddenFor(p => p.Phone, new { @class = "HdnPhone" })
+        @Html.HiddenFor(p => p.IsContactPersonNotification, new { @class = "HdnIsContactPersonNotification" })
+    }
+</tr>
+

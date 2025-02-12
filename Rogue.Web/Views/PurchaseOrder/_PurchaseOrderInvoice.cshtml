@@ -1,0 +1,194 @@
+﻿@model Rogue.Common.Models.PurchaseOrderInvoiceViewModel
+@{
+    Layout = null;
+}
+<head>
+    @*<link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css">*@
+    <link href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" rel="stylesheet" />
+    @*<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.bundle.min.js"></script>*@
+    <script src="@Url.Content("~/lib/bootstrap/dist/js/bootstrap.bundle.min.js")" asp-append-version="true"></script>
+    @*<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>*@
+    <script src="@Url.Content("~/lib/jquery/dist/jquery.min.js")" asp-append-version="true"></script>
+    <meta charset="utf-8">
+    <title></title>
+    <style>
+        body {
+        }
+
+        .padding {
+            padding: 2rem !important
+        }
+
+        .card {
+            margin-bottom: 30px;
+            border: none;
+            -webkit-box-shadow: 0px 1px 2px 1px rgba(154, 154, 204, 0.22);
+            -moz-box-shadow: 0px 1px 2px 1px rgba(154, 154, 204, 0.22);
+            box-shadow: 0px 1px 2px 1px rgba(154, 154, 204, 0.22)
+        }
+
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e6e6f2
+        }
+
+        h3 {
+            font-size: 20px
+        }
+
+        h5 {
+            font-size: 15px;
+            line-height: 26px;
+            color: #3d405c;
+            margin: 0px 0px 15px 0px;
+            font-family: 'Circular Std Medium'
+        }
+
+        .img {
+            height: 150px;
+        }
+
+        .text-dark {
+            color: #3d405c !important
+        }
+    </style>
+</head>
+<section class="content-topspace">
+    <div class="container-fluid">
+
+        <div class="row mt-3 mt-xl-3 mb-2">
+            <div class="offset-xl-2 col-xl-8 col-lg-12 col-md-12 col-sm-12 col-12 padding">
+                <div class="card">
+                    <div class="card-header p-4">
+
+                        <!-- <div class="float-right">
+
+                            INVOICE
+                        </div> -->
+                        <table style="border-collapse: collapse;width:100%">
+                            <tr>
+                                @*<th><img class="pt-2 d-inline-block img" src="~/images/logo.jpg"></th>*@
+                                <td>
+                                    <b>@Model.VendorName</b><br>
+                                    @Model.PhoneNo<br>
+                                    @Model.Website<br>
+                                    @Model.Email<br>
+                                </td>
+                                <th style="font-size: 40px;text-align:right"><b>INVOICE</b></th>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6">
+                            </div>
+                            <div class="col-6">
+                                <table class="table-responsive-sm" style="border: 2px solid black;" cellpadding="5">
+                                    <tbody>
+                                        <tr><th style="border: 2px solid black; text-align:left;">INVOICE #</th><td style="border: 2px solid black;">@Model.InvoiceNo</td></tr>
+                                        <tr><th style="border: 2px solid black; text-align:left;">DATE</th><td style="border: 2px solid black;">@Model.InvoiceDate.ToString("MM/dd/yyyy")</td></tr>
+                                        <tr><th style="border: 2px solid black; text-align:left;">DUE DATE</th><td style="border: 2px solid black;">@Model.DueDate.ToString("MM/dd/yyyy")</td></tr>
+                                        <tr><th style="border: 2px solid black; text-align:left;">TERMS</th><td style="border: 2px solid black;">@Model.Terms</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="table-responsive-sm" style="margin-top: 20px;">
+                            <table style="border: 2px solid black;border-collapse: collapse;width:100%" cellpadding="5">
+                                <tr>
+                                    <th style="border: 2px solid black;border-collapse: collapse; text-align: left;">ORDERED BY</th>
+                                    <th style="border: 2px solid black;border-collapse: collapse; text-align: left;">LEASE</th>
+                                    <th style="border: 2px solid black;border-collapse: collapse; text-align: left;">AFE/LOE/PO</th>
+                                </tr>
+                                <tr>
+                                    <td style="border: 2px solid black;border-collapse: collapse;">@Model.OrderBy</td>
+                                    <td style="border: 2px solid black;border-collapse: collapse;">@Model.LeaseLocation</td>
+                                    <td style="border: 2px solid black;border-collapse: collapse;">@Model.AFE</td>
+                                </tr>
+                            </table>
+                        </div>
+
+
+                        <div style="margin-top:50px;">
+                            <div class="table-responsive-sm">
+                                <table style="border: 2px solid black;border-collapse: collapse;width:100%" cellpadding="5">
+                                    <tr>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray; text-align: left;">ITEM</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray; text-align: left;">DESCRIPTION</th>
+                                        @*<th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray; text-align: left;">SERVICE DATE</th>*@
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray; text-align: right;">Quantity</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray; text-align: right;">RATE</th>
+                                        <th style="border: 2px solid black;border-collapse: collapse;background-color: lightgray; text-align: right;">AMOUNT</th>
+                                    </tr>
+                                    @foreach (var item in Model.PurchaseOrderInvoiceDetailViewModels)
+                                    {
+                                        <tr>
+                                            <td style="border: 2px solid black;border-collapse: collapse;">@item.ItemCode</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse;">@item.ItemCodeName</td>
+                                            @*<td style="border: 2px solid black;border-collapse: collapse;">@item.ServiceStartDate.ToString("MM/dd/yyyy") - @item.ServiceEndDate.ToString("MM/dd/yyyy")</td>*@
+                                            <td style="border: 2px solid black;border-collapse: collapse; text-align:right;">@item.Quantity.ToString("0.00")</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse; text-align:right;">$ @item.UnitPrice.ToString("0.00")</td>
+                                            <td style="border: 2px solid black;border-collapse: collapse; text-align:right;">$ @item.Total.ToString("0.00")</td>
+                                        </tr>
+                                    }
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-8">
+                            </div>
+                            <div class="col-4 ml-auto">
+                                <table class="table table-clear">
+                                    <tbody>
+                                        <tr>
+                                            <td class="left">
+                                                <strong class="text-dark">SUB TOTAL</strong>
+                                            </td>
+                                            <td class="text-right">$ @Model.SubTotal.ToString("0.00")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="left">
+                                                <strong class="text-dark">SALES TAX</strong>
+                                            </td>
+                                            <td class="text-right">$ @Model.SalesTaxAmount.ToString("0.00")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="left">
+                                                <strong class="text-dark">TAX</strong>
+                                            </td>
+                                            <td class="text-right">$ @Model.TaxTotal.ToString("0.00")</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="left">
+                                                <strong class="text-dark">TOTAL</strong>
+                                            </td>
+                                            <td class="text-right">$ @Model.Total.ToString("0.00")</td>
+                                        </tr>
+                                        @if (Model.Discount > 0)
+                                        {
+                                            <tr>
+                                                <td class="left">
+                                                    <strong class="text-dark">DISCOUNT</strong>
+                                                </td>
+                                                <td class="text-right">$ -@Model.TotalDiscount.ToString("0.00")</td>
+                                            </tr>
+                                        }
+                                        <tr>
+                                            <td class="left">
+                                                <strong style="text-align:right;" class="text-dark">AMOUNT DUE</strong>
+                                            </td>
+                                            <td class="text-right">
+                                                <strong style="text-align:right;" class="text-dark">$ @Model.GrandTotal.ToString("0.00")</strong>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

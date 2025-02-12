@@ -1,0 +1,202 @@
+﻿@using Rogue.Common.Models
+@model Rogue.Common.Models.FieldTicketBilingTypeViewModel
+@{
+     ViewData["Title"] = "Solo Manager | View Billing Types";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    #parentGLCodeContainer .select2-container {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .option-text {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .parent-label {
+        color: #666; /* Optional: change color for clarity */
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
+                            <a href=@Url.Action("Index","BillingType") class="text-danger">Billing Types</a> &gt;
+                            View Billing Type
+                            </h1>
+                        <span>&nbsp;&nbsp; : @Model.BilingTypeName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href=@Url.Action("Index","BillingType") title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "BillingType", FormMethod.Post, new { @id = "formBillingTypes", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.BilingTypeId)
+                                            @Html.HiddenFor(p=>p.IsSystemRecord)
+                                            @Html.LabelFor(p => p.BilingTypeName, "Billing Type Name")
+                                            @Html.TextBoxFor(p => p.BilingTypeName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.CodeName, "Code Name")
+                                            @Html.TextBoxFor(p => p.CodeName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label>Branch Location <samp class="text-danger">*</samp></label>
+                                            <select id="BranchsIds" multiple="multiple" class="chosen-select-no-results form-control BranchsIds" disabled name="BranchsIds">
+                                                @if (Model.ListOfBranchs != null)
+                                                {
+                                                    foreach (var item in Model.ListOfBranchs)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1"> <b>GL Code - Income</b> </label>
+                                            <div class="form-group">
+                                                @functions {
+                                                async Task RenderOptions(IEnumerable<GlCodeSelectListItem> glCodes, List<Guid>? selectedIds, int level = 0, string parentName = null)
+                                                {
+                                                    foreach (var item in glCodes)
+                                                    {
+                                                        // Indentation for each level using non-breaking spaces
+                                                        string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                        string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                                                        //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                        bool isSelected = selectedIds != null && selectedIds.Contains(item.Id);
+                                                            @if (isSelected)
+                                                        {
+                                                                <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                                    @Html.Raw(indent)@item.GLCode
+                                                                </option>
+                                                        }
+                                                        else
+                                                        {
+                                                                <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                                    @Html.Raw(indent)@item.GLCode
+                                                                </option>
+                                                        }
+
+                                                        // Recursively render child items
+                                                        var childItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == item.Id);
+                                                        if (childItems.Any())
+                                                        {
+                                                            await RenderOptions(childItems, selectedIds, level + 1, item.GLCode);
+                                                        }
+                                                    }
+                                                    await Task.CompletedTask;
+                                                }
+                                            }
+
+                                            <select id="GLCodeIdIncomeIds" class="form-control GlCodeIncomeIds" name="GLCodeIdIncomeIds" multiple>
+                                                @{
+                                                        var rootItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == null);
+                                                        await RenderOptions(rootItems, Model.GLCodeIdIncomeIds);
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description / Note</label>
+                                            @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                   
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark btnBack" onclick="location.href='/BillingType/Index'">Back</button>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+    <script src="~/js/select2.min.js"></script>
+    <link href="~/css/select2.min.css" rel="stylesheet" />
+    <script>
+        $(document).ready(function () {
+            $("#GLCodeIdIncomeIds").select2({
+                templateResult: function (option) {
+                    if (!option.id) {
+                        return option.text;
+                    }
+                    // Get the parent label from the data attribute
+                    var parentLabel = $(option.element).data('parent-label');
+                    var $option = $(
+                        '<div style="display: flex; justify-content: space-between;">' +
+                        '<span>' + option.text + '</span>' +
+                        '<span style="color: #666;">' + parentLabel + '</span>' +
+                        '</div>'
+                    );
+                    return $option;
+                },
+                templateSelection: function (option) {
+                    return option.text;
+                }
+            });
+
+        });
+        var f = document.forms['formBillingTypes'];
+        for (var i = 0, fLen = f.length; i < fLen; i++) {
+            f.elements[i].disabled = true;
+        }
+        $('button').prop('disabled', true);
+        $('.btnBack').prop('disabled', false);
+    </script>
+
+}
+

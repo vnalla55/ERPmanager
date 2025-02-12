@@ -1,0 +1,43 @@
+﻿@model Rogue.Common.Models.ItemPriceCostInfoViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdatePriceCost", "ItemCodes", FormMethod.Post, new { @id = "formPriceCost" }))
+{
+
+
+    @*<div class="col-md-12">
+        <label for="exampleInputEmail1">
+            Vendor Name
+        </label>
+        <div class="form-group">
+            @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.VendorId, "", new { @style = "color:red" })
+        </div>
+    </div>*@
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">
+            Unit of Measure
+        </label>
+        <div class="form-group">
+            @*@Html.DropDownListFor(m => m.UnitOfMeasureId, new SelectList(Model.ListOfUnitOfMeasure, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+        @Html.ValidationMessageFor(a => a.UnitOfMeasureId, "", new { @style = "color:red" })*@
+           @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfUOMForCustomerAndVendor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+        @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.HiddenFor(p => p.PriceCostInfoId)
+            @Html.HiddenFor(p => p.ItemCodeId)
+            @Html.LabelFor(p => p.Price, "Price")
+            @Html.TextBoxFor(p => p.Price, "", new { @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

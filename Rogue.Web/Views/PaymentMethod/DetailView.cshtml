@@ -1,0 +1,86 @@
+﻿@model Rogue.Common.Models.EquipmentPaymentMethodViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Vendor Payment Methods";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+                            <a href="@Url.Action("Index", "paymentmethod")" class="text-danger">Payment Methods</a>  &gt;
+                            Vendor Payment Methods</h1>
+                        <span>&nbsp;&nbsp; : @Model.PaymentMethodName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                       @* <a class="ml-1 roundbtn" href="@Url.Action("Index", "EquipmentPaymentMethod")"><i class="fas fa-arrow-left"></i></a>*@
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","paymentmethod")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("", "", FormMethod.Post, new { @id = "formViewEquipmentPayment" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.EquipmentPaymentId)
+                                            @Html.LabelFor(p => p.PaymentMethodName, "Add Payment Name")
+                                            @Html.TextBoxFor(p => p.PaymentMethodName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                      <div class="col-sm-6 col-md-3">
+                                        <label for="exampleInputEmail1">
+                                            Payment Method Location
+                                        </label>
+                                        <samp class="text-danger">*</samp>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.PaymentLocationId, new SelectList(Model.ListOfPaymentLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.PaymentLocationId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description / Note</label>
+                                            @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                @*<button type="button" class="btn btn-primary btn-dark" onclick="location.href='/EquipmentPaymentMethod/Index'">Cancel</button>*@
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/PaymentMethod/Index'">Cancel</button>
+
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var f = document.forms['formViewEquipmentPayment'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+        });
+    </script>
+}
+
+
+

@@ -1,0 +1,19 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.BundleItemMappingViewModel
+<tr class="data-bundle-item">
+    @using (Html.BeginCollectionItem("BundleItems"))
+    {
+        <td width="85%">
+            @Model.ItemDescription
+        </td>
+        <td width="15%" class="text-center">
+            @Model.Qty
+        </td>
+    }
+</tr>
+<script type="text/javascript">
+    $(document).ready(function () {
+
+
+    });
+</script>

@@ -1,0 +1,132 @@
+﻿@{
+    ViewBag.Title = "Solo Manager | Projects";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isProjectBidClass = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "projectbidclass" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isProjectBidItem = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "projectbiditem" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isProject = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Project View" && m.IsAccess).Any());
+    bool isProjectQuotes = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Bid Quotes" && m.IsAccess).Any());
+    bool isProjectBilling = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Project Billing" && m.IsAccess).Any());
+    bool isChangeOrderRequest = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isChangeOrderBilling = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "ChangeOrder Billing" && m.IsAccess).Any());
+    bool isProjectOverview = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "projectoverview" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+}
+
+<section class="content-topspace">
+    <div class="container-fluid">
+
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">Projects</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @*<a class="ml-1 roundbtn" href="#"><i class="fas fa-cog"></i></a>*@
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index","Dashboard")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+        @*<div class="row gutter-20">
+        <div class="col-sm-12 mt-3">
+        <a href="@Url.Action("CreateNewTicket", "JobTicket")" class="boxshadow p-2 borderbox font-size14">
+        <i class="fas fa-ticket-alt rt"></i> <span>Create new ticket</span>
+        </a>
+        <a href="@Url.Action("Index", "JobTicket")" class="boxshadow p-2 borderbox font-size14">
+        <i class="fas fa-receipt"></i> <span>Review ticket</span>
+        </a>
+        <a href="customer-invoices.html" class="boxshadow p-2 borderbox font-size14">
+        <i class="fas fa-file-invoice"></i> <span>Invoice tracker</span>
+        </a>
+        </div>
+
+        </div>*@
+        <div class="row mt-3 mt-xl-3 mb-2 gutter-20">
+            <div class="col-sm-12 mb-4">
+                <div class="bg-white boxshadow h-100 pl-3 -pb-3 pt-1 pb-1">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5">
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Projects </div>
+                            <ul class="linklist">
+                                @if (isProjectQuotes)
+                                {
+                                    <li><a href="@Url.Action("Index", "Project")">Bid Quotes</a></li>
+                                }
+                                @if (isProject)
+                                {
+                                    <li><a href="@Url.Action("Project", "Project")">Projects</a></li>
+                                }
+                                @if (isChangeOrderRequest)
+                                {
+                                    <li><a href="@Url.Action("Index", "ChangeOrderRequest")">Change Orders</a></li>
+                                }
+                                @if (isProjectBidClass)
+                                {
+                                    <li><a href="@Url.Action("Index", "ProjectBidClass")">Bid Class</a></li>
+                                }
+                                @if (isProjectBidItem)
+                                {
+                                    <li><a href="@Url.Action("Index", "ProjectBidItem")">Bid Items</a></li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Requests </div>
+                            <ul class="linklist">
+                                @if (isChangeOrderRequest)
+                                {
+                                    <li><a href="@Url.Action("CreateChangeOrderRequest", "ChangeOrderRequest")">Change Order Request</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "projectbidclass" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddProjectBidClass", "ProjectBidClass",new {isListlocation= "Yes"})">Add Bid Class</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "projectbiditem" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("AddProjectBidItem","ProjectBidItem",new {isListlocation= "Yes"})">Add Bid Item</a></li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">
+                                Billing
+                            </div>
+                            <ul class="linklist">
+                                @if (isProjectBilling)
+                                {
+                                    <li><a href="@Url.Action("ProjectBilling", "Project")">Project Billing</a></li>
+                                }
+                                @if (isChangeOrderBilling)
+                                {
+                                    <li><a href="@Url.Action("ChangeOrderBilling", "ChangeOrderRequest")">Change Order Billing</a></li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Projects Overview</div>
+
+                            <ul class="linklist">
+                                @if (isProjectOverview)
+                                {
+                                    <li><a href="@Url.Action("Index","ProjectOverview")">Project Overview</a></li>
+                                }
+                            </ul>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+

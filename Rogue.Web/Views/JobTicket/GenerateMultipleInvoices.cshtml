@@ -1,0 +1,122 @@
+﻿@model Rogue.Common.Models.MultiplJobTicketInvoiceViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Create Job Ticket Invoice";
+    Layout = null;
+}
+<style type="text/css">
+    label.error {
+        display: block;
+    }
+
+    .dvemptbl .table-responsive {
+        overflow: inherit;
+    }
+
+    .bootstrap-datetimepicker-widget table td {
+        border: none !important;
+    }
+
+    .bootstrap-datetimepicker-widget table td {
+        height: 20px;
+        line-height: 20px;
+        width: 20px;
+    }
+
+        .bootstrap-datetimepicker-widget table td i {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            margin: 2px 1.5px;
+            cursor: pointer;
+            border-radius: 0.25rem;
+        }
+
+    .bootstrap-datetimepicker-widget .timepicker-hour, .bootstrap-datetimepicker-widget .timepicker-minute, .bootstrap-datetimepicker-widget .timepicker-second {
+        width: 20px;
+        font-weight: bold;
+        font-size: 1.2em;
+        margin: 0;
+    }
+
+    .bootstrap-datetimepicker-widget table td span, .bootstrap-datetimepicker-widget table td i {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+        margin: 2px 1.5px;
+        cursor: pointer;
+        border-radius: 0.25rem;
+    }
+
+    .bootstrap-datetimepicker-widget table td, .bootstrap-datetimepicker-widget table th {
+        text-align: center;
+        border-radius: 0.25rem;
+        padding: 0.15em;
+    }
+
+    #dropdown-container .select2-dropdown {
+        min-width: 500px !important; /* Adjust width as needed */
+    }
+
+    table#tblItems tr th,
+    table#tblItems tr td {
+        font-size: 12px !important;
+    }
+
+    table#tblItems .form-control {
+        font-size: 12px !important;
+        min-height: 38px;
+    }
+
+    table#tblItems .select2-container--default .select2-selection--single .select2-selection__rendered {
+        font-size: 12px !important;
+    }
+
+    @@media only screen and (max-width: 1200px) {
+        table#tblItems tr th,
+        table#tblItems tr td {
+            font-size: 10px !important;
+        }
+
+        table#tblItems .form-control {
+            font-size: 10px !important;
+            min-height: 38px;
+        }
+
+        table#tblItems .select2-container--default .select2-selection--single .select2-selection__rendered {
+            font-size: 10px !important;
+        }
+    }
+</style>
+@using (Html.BeginForm("JobTicketMultiInvoiceSave", "JobTicket", FormMethod.Post, new { @id = "formJobTicketInvoiceMultiSave", enctype = "multipart/form-data" }))
+{
+    <input type="hidden" id="mainCurrentId" name="mainCurrentId" />
+    int i = 1;
+    int ttlCount = Model.JobTicketInvoiceViewModels.Count();
+    @foreach (var item in Model.JobTicketInvoiceViewModels)
+    {
+        item.TabIndex = i;
+        if (i == 1)
+            item.IsPrevious = false;
+        else
+            item.IsPrevious = true;
+
+        if (i < ttlCount)
+            item.IsNext = true;
+        else
+            item.IsNext = false;
+
+        if (i == ttlCount)
+            item.IsSave = true;
+        { await Html.RenderPartialAsync("MultipleInvoice", item); }
+        i++;
+    }
+}
+@section Scripts {
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    @*<script src="@Url.Content("~/js/Custome/MultiJobTicketInvoice.js")" asp-append-version="true"></script>*@
+}

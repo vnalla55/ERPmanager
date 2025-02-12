@@ -1,0 +1,199 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Time Off Request List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "timeoffrequest" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "timeoffrequest" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    //bool isDetailViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "timeoffrequest" && m.MenuItemActionName == "DetailView" && m.IsAccess).Any());
+    bool isApproveOrRejectPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "timeoffrequest" && m.MenuItemActionName == "Approve/Reject" && m.IsAccess).Any());
+
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    //int isDetailViewPermInt = isDetailViewPerm == true ? 1 : 0;
+    int isApproveOrRejectInt = isApproveOrRejectPerm == true ? 1 : 0;
+
+    //int isUpdatePermInt = 1;
+    //int isDeletePermInt = 1;
+    //int isDetailViewPermInt = 1;
+    //int isApproveOrRejectInt = 1;
+
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+}
+<head>
+    <style>
+        #TimeOffRequestGrid table {
+            min-width: 100%;
+        }
+    </style>
+</head>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            Time Off Request List
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-sm-7">
+            <div class="form-inline mb-2">
+                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                    @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+                    {
+                        @foreach (var item in ViewBag.CloumnList)
+                        {
+                            if (item.IsVisible == true)
+                            {
+                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                            }
+                            else
+                            {
+                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option data-icon="fas fa-ellipsis-v" selected="">Employee Name</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Start Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">End Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Duration</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Time Off Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Submitted On</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                    }
+                </select>
+                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+            </div>
+        </div>
+        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+            @if (IsAdmin)
+            {
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
+            }
+            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "timeoffrequest" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+            {
+                <a class="ml-1 roundbtn" href="@Url.Action("AddTimeOffRequest", "TimeOffRequest")" title="Add New"><i class="fas fa-plus"></i></a>
+            }
+            <a class="ml-1 roundbtn" href="@Url.Action("Index","HR")" title="Back"><i class="fas fa-arrow-left"></i></a>
+        </div>
+    </div>
+    <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+        <div class="row mt-3">
+            <div class="col-sm-12">
+                <div class="bg-white boxshadow p-3">
+                    <div class="row gutter-20 align-items-end">
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-md-0">
+                                <label for="exampleInputEmail1" class="">Search</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="SearchTextTOR" placeholder="Search...">
+                                    <div class="input-group-prepend">
+                                        <a href="#" onclick="SearchTimeOffRequest()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-3">
+                            <div class="form-group mb-sm-0 mb-0">
+                                <button type="button" onclick="ClearSearchTimeOffRequest()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100 table-bordered">
+                @(Html.Kendo().Grid<Rogue.Common.Models.TimeOffRequestListViewModel>
+                    ()
+                    .Name("TimeOffRequestGrid")
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.Id).Hidden();
+                        if (IsAdmin)
+                        {
+                            columns.Bound(c => c.Id).Width(30).Title("Select").Filterable(false).Sortable(false).ClientTemplate("#if(ApprovedStatus==1) { #" + "<input type='checkbox' class='k-checkbox checkbox check-box-inner' />" + "#} else { #" + "" + "#} #").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                        }
+                        //columns.Bound(c => c.EmployeeName).Title("Employee Name");
+                        if (isUpdatePerm)
+                        {
+                            columns.Bound(c => c.EmployeeName).Width("15%").Title("Employee Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "TimeOffRequest", new { id = "#= Id #" }) + "' " + " " +
+                            " " +
+                            "> #= EmployeeName #</a>" + "#} #").Filterable(f => f.UI("TimeOffRequestEmployeeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        else
+                        {
+                            columns.Bound(c => c.EmployeeName).Width("15%").Title("Employee Name").Filterable(f => f.UI("TimeOffRequestEmployeeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        }
+                        columns.Bound(c => c.StartDate).Width("10%").Title("Start Date").ClientTemplate("#= StartDate ? kendo.toString(kendo.parseDate(StartDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.EndDate).Width("10%").Title("End Date").ClientTemplate("#= EndDate ? kendo.toString(kendo.parseDate(EndDate), 'MM-dd-yyyy') : '' #");
+                        //columns.Bound(c => c.Duration).Title("Duration").Sortable(false);
+                        columns.Bound(c => c.Duration).Width("15%").Title("Duration").Filterable(f => f.UI("DurationFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear())));
+                        //columns.Bound(c => c.TimeOffType).Title("Time Off Type").Filterable(false).Sortable(false);
+                        columns.Bound(c => c.TimeOffType).Width("15%").Title("Time Off Type").Filterable(f => f.UI("TimeOffRequestTimeOffTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.SubmittedOn).Width("10%").Title("Submitted On").ClientTemplate("#= SubmittedOn ? kendo.toString(kendo.parseDate(SubmittedOn), 'MM-dd-yyyy') : '' #"); ;
+                        columns.Bound(c => c.ApprovedStatus).Width("10%").Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)' title='Approved By: #= ApprovedBy #'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("TimeOffRequestApprovedStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false).Filterable(true);
+                        //columns.Bound(u => u.Id).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "TimeOffRequest", new { id = "#= Id #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "TimeOffRequest", new { id = "#= Id #" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#"+ "#if(ApprovedStatus==1){#  #if(" + @isApproveOrRejectInt + "==1){#<a class='grid-icon text-success' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='TimeOffRequestApprove(\"${ Id }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='TimeOffRequestReject(\"${ Id }\")' class='ml-1' title='Reject'><i class='far fa-times-circle'></i></a> #}#" + "#} " + "#"+ "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' onclick='deleteTimeOffRequest(\"${ Id }\");' title='Delete'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+                        columns.Bound(u => u.Id).Width("15%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "TimeOffRequest", new { id = "#= Id #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isApproveOrRejectInt + "==1 && " + IsAdminPermInt + "== 1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ Id }\",2)' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ Id }\",3)' class='ml-1' title='Reject'><i class='far fa-times-circle'></i></a> #}#" + "#} " + "#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' onclick='deleteTimeOffRequest(\"${ Id }\");' title='Delete'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+                        ////columns.Bound(u => u.Id).Width("15%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "TimeOffRequest", new { id = "#= Id #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' onclick='deleteTimeOffRequest(\"${ Id }\");' title='Delete'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+                    })
+                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                    .Sortable()
+                    .Scrollable()
+                    .Pageable(pageable =>
+                    {
+                        pageable.Refresh(true);
+                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                    })
+                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                    .Contains("Contains")
+                    .DoesNotContain("Does Not Contain")
+                    .StartsWith("Starts With")
+                    .EndsWith("Ends With")
+                    .IsEqualTo("Is Equal To")
+                    .IsNotEqualTo("Is Not Equal To")
+                    )))
+                    .DataSource(dataSource => dataSource.Ajax()
+                    .Model(model => model.Id(p => p.Id))
+                    .Read(read => read.Action("GetTimeOffRequests", "TimeOffRequest").Data("ReadParamTransport"))
+                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                    .ServerOperation(true)
+                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                    )
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Scripts {
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/jquery.mask.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/timeOffrequest.js")" asp-append-version="true"></script>
+}
+
+
+
+
+
+

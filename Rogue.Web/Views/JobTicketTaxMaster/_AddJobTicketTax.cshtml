@@ -1,0 +1,61 @@
+﻿@model Rogue.Common.Models.JobTicketTaxMasterViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate","JobTicketTaxMaster", FormMethod.Post, new { @id = "formJobTicketTax" }))
+{
+
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">Select State Agency<samp class="text-danger">*</samp></label>
+        <div class="form-group">
+            @Html.HiddenFor(p => p.Id)
+            @Html.DropDownListFor(m => m.StateAgencyId, new SelectList(Model.ListOfStateAgency, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.StateAgencyId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">
+            Select County<samp class="text-danger">*</samp>
+        </label>
+        <div class="form-group">
+            @Html.DropDownListFor(m => m.CountyId, new SelectList(Model.ListOfCounty, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.CountyId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">Select City<samp class="text-danger">*</samp></label>
+        <div class="form-group">
+            @Html.DropDownListFor(m => m.CityId, new SelectList(Model.ListOfCity, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.CityId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            @Html.LabelFor(p => p.TotalTaxPercentage, "Total Tax")
+            <samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.TotalTaxPercentage, "{0:0.000}", new { @class = "form-control JTTaxPer", @Type = "number",@step = "any" , @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        $(".JTTaxPer").on('blur', function () {
+            var currentObj = $(this);
+            var currentVal = currentObj.val();
+            if (!isNaN(currentVal)) {
+                var updatedVal = parseFloat(currentVal).toFixed(3);
+                currentObj.val(updatedVal);
+            }
+            else {
+                currentObj.val("");
+            }
+        });
+    });
+</script>

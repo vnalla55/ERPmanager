@@ -1,0 +1,195 @@
+﻿@{
+    ViewBag.Title = "Solo Manager | Purchases";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isItemCodeViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcodes" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isVendorPaymentMethodViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "equipmentpaymentmethod" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isItemCategoryViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcategory" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isReportViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "report" && m.MenuItemActionName == "View" && m.ParentMenuName.ToLower() == "purchases" && m.IsAccess).Any());
+    bool isItemClassViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemclass" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isPOViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isPORelease = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "poreleaselog" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isPOtransfer = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "potransferlog" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isPOArchived = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "ArchivedPOList" && m.IsAccess).Any());
+    bool isPOsToAsset = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "purchaseorder" && m.MenuItemActionName == "POs To Asset" && m.IsAccess).Any());
+    bool isBundleViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bundle" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+}
+
+<section class="content-topspace">
+    <div class="container-fluid">
+
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">Purchases</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @*<a class="ml-1 roundbtn" href="#"><i class="fas fa-cog"></i></a>*@
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index","Dashboard")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+        <div class="row gutter-20">
+            <div class="col-sm-12 mt-3">
+                @if (isPOViewPerm)
+                {
+                    <a href="@Url.Action("CreatePurchaseOrder", "PurchaseOrder", new { isListlocation = "Yes" })" class="boxshadow p-2 borderbox font-size14">
+                        <i class="fas fa-cash-register"></i> <span>Create purchase orders</span>
+                    </a>
+                    <a href="@Url.Action("Index", "PurchaseOrder", new { isListlocation = "Yes" })" class="boxshadow p-2 borderbox font-size14">
+                        <i class="fas fa-shopping-cart"></i> <span>Purchase orders</span>
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="row mt-3 mt-xl-3 mb-2 gutter-20">
+            <div class="col-sm-12 mb-4">
+                <div class="bg-white boxshadow h-100 pl-3 -pb-3 pt-1 pb-1">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5">
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Purchase Orders </div>
+                            <ul class="linklist">
+                                @if (isPOViewPerm)
+                                {
+                                    <li><a href="@Url.Action("CreatePurchaseOrder", "PurchaseOrder", new { isListlocation = "Yes" })">Create PO</a></li>
+                                    <li><a href="@Url.Action("Index", "PurchaseOrder", new { isListlocation = "Yes" })">Purchase Orders</a></li>
+                                }
+                                @if (isPORelease)
+                                {
+                                    <li><a href="@Url.Action("POReleaseLog", "POReleaseLog")">PO Release Log</a></li>
+                                }
+                                @if (isPOArchived)
+                                {
+                                    <li><a href="@Url.Action("ArchivedPurchaseOrder", "PurchaseOrder")">Archived POs</a></li>
+                                }
+                                @if (isPOsToAsset)
+                                {
+                                    <li><a href="@Url.Action("POToAssets", "PurchaseOrder",new { isListlocation="purchases"})">POs to Asset</a></li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Items </div>
+                            <ul class="linklist">
+                                @if (isItemCodeViewPerm)
+                                {
+                                    <li><a href="@Url.Action("Index", "ItemCodes", new { isListlocation = "Yes" })">Items</a></li>
+                                }
+                                @if (isItemClassViewPerm)
+                                {
+                                    <li><a href="@Url.Action("Index", "ItemClass", new { isListlocation = "Yes" })">Item Classes</a></li>
+                                }
+                                @if (isItemCategoryViewPerm)
+                                {
+                                    <li><a href="@Url.Action("Index", "ItemCategory")">Item Categories</a></li>
+                                }
+                                @if (isBundleViewPerm)
+                                {
+                                    <li><a href="@Url.Action("Index", "Bundle")">Bundles</a></li>
+                                }
+                            </ul>
+                        </div>
+
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Requests </div>
+                            <ul class="linklist">
+                                @if (isItemCodeViewPerm)
+                                {
+                                    <li><a href="@Url.Action("AddItemCode", "ItemCodes", new { isListlocation = "Yes" })">Add Item</a></li>
+                                }
+                                @if (isItemClassViewPerm)
+                                {
+                                    <li><a href="@Url.Action("AddEquipmentClass", "ItemClass", new { isListlocation = "Yes" })">Add Item Class</a></li>
+                                }
+                                @if (isItemCategoryViewPerm)
+                                {
+                                    <li><a href="@Url.Action("AddItemCategory", "ItemCategory", new { isListlocation = "Yes" })">Add Item Category</a></li>
+                                }
+                                @if (isPOtransfer)
+                                {
+                                    <li><a href="@Url.Action("POTransferLog", "POTransferLog")">PO Transfer Requests</a></li>
+                                }
+                                @if (isBundleViewPerm)
+                                {
+                                    <li><a href="@Url.Action("AddBundle", "Bundle", new { isListlocation = "Yes" })">Add Bundle</a></li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Bills</div>
+                            <ul class="linklist">
+                                @* @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                <li><a href="/Bills/Index?isAddNewBill=YES#parentHorizontalTab1">Add Bill</a></li>
+                                }*@
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="/Bills/Index#parentHorizontalTab1">Process Bills</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="/Bills/Index#parentHorizontalTab2">Waiting for Approval</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="/Bills/Index#parentHorizontalTab3">Bills on Hold</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="/Bills/Index#parentHorizontalTab4">Unpaid Bills</a></li>
+                                }
+                                @* @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                <li><a href="/Bills/Index#parentHorizontalTab4">Batched Bills</a></li>
+                                }*@
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="/Bills/Index#parentHorizontalTab5">Partially Paid Bills</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "bills" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="/Bills/Index#parentHorizontalTab6">Paid Bills</a></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="modal fade" id="FileModel" role="dialog">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Bills</h4>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            @using (Html.BeginForm("Bills", "Bills", FormMethod.Post, new { @id = "formPurchaseOrderInvoicePopulate", enctype = "multipart/form-data" }))
+            {
+                <div class="modal-body">
+
+                    <input type="file" id="Invoices" name="Invoices" multiple accept=".pdf" required />
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">OK</button>
+                    <button type="button" class="btn btn-primary btn-dark mr-1" data-dismiss="modal">Close</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    @*<script src="@Url.Content("~/js/Custome/Bills.js")" asp-append-version="true"></script>*@
+}
+

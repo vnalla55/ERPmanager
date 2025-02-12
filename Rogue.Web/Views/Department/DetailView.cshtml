@@ -1,0 +1,136 @@
+﻿@model Rogue.Common.Models.DepartmentViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Department";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            <a href="@Url.Action("Index","Department")" class="text-danger">Departments</a>  &gt;
+                            View Department
+                        </h1>
+                        <span>&nbsp;&nbsp; : @Model.DepartmentName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","Department")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "Department", FormMethod.Post, new { @id = "formDepartment", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">Department Details</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.DepartmentId)
+                                            @Html.LabelFor(p => p.DepartmentName, "Name")
+                                            @Html.TextBoxFor(p => p.DepartmentName, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(p => p.DepartmentNumber, "Department Number")
+                                            @Html.TextBoxFor(p => p.DepartmentNumber, "", new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Select Branch Location <samp class="text-danger">*</samp></label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.BranchLocationId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Status <samp class="text-danger">*</samp></label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.Status, new SelectList(Model.ListOfStatus, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.Status, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Department Manager <samp class="text-danger">*</samp></label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.DepartmentManagerId, new SelectList(Model.ListOfDepartmentManager, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.DepartmentManagerId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Alternative Approver</label>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.AlternateApproverId, new SelectList(Model.ListOfAlternateApprover, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.AlternateApproverId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1"><b>Note :</b> Please ensure the selected user has the correct view permissions to access requisitions from this Department</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Departments Users (List of employee/user which are not associated with any department yet)</label>
+                                            <div class="form-group">
+                                                <div class="col-sm-8 col-md-8 col-lg-8">
+                                                    @foreach (var item in Model.UnAssignedDepartmentsUsers)
+                                                    {
+                                                        { await Html.RenderPartialAsync("_DepartmentUserMapping", item); }
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Department/Index'">Cancel</button>
+            </div>
+
+
+        </div>
+    }
+
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var f = document.forms['formDepartment'];
+            for (var i = 0, fLen = f.length; i < fLen; i++) {
+                f.elements[i].disabled = true;
+            }
+            $('button').prop('disabled', false);
+        });
+    </script>
+}
+

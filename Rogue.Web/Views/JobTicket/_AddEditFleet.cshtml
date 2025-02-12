@@ -1,0 +1,51 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.JobTicketFleetDetailViewModel
+<tr class="data-item" id="@Model.RefId" data-id="@Model.RefId">
+    @using (Html.BeginCollectionItem("JobTicketFleetDetailViewModels"))
+    {
+        <td>
+            <div class="form-group item">
+                @* OLD @Html.DropDownListFor(m => m.AssignAssetId, new SelectList(Model.ListOfAsset, "Value", "Text"), "-- Select --", new { @onchange = "GetSetFleetRate(this);", @class = "form-control listFleet", @style = "width:100%" })*@
+                @Html.DropDownListFor(m => m.FleetId, new SelectList(Model.ListOfEquipment, "Value", "Text"), "-- Select --", new { @class = "form-control listFleet", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.FleetId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td> @Html.TextBoxFor(p => p.Hours, "", new { @class = "form-control fleetHours", @onchange = "CalculationTaxForFleet(this);" })</td>
+        <td width="8%">@Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp" })</td>
+        <td>
+            <div class="form-group item">
+                @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfRateType, "Value", "Text"), "-- Select --", new { @onchange = "SetFleetRate(this);", @class = "form-control listFleetCharges", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td>@Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control fleetRate", @onchange = "CalculationTaxForFleet(this);" })</td>
+        <td>@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply" })  &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label></td>
+        <td>@Html.TextBoxFor(p => p.Note, "", new { @class = "form-control note" })</td>
+        if (Model.Id == 0)
+        {
+            <td class="text-center">
+                @*<a href="#" onclick="EditEmpoloyee(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+                <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        else
+        {
+            <td class="text-center">
+                @*<a href="#" onclick="EditFleet(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+                <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        @Html.HiddenFor(p => p.IsPoRemove, new { @class = "IsPoRemove" })
+        @Html.HiddenFor(p => p.PurchaseOrderId, new { @class = "RemovePurchaseOrderId" })
+        @Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
+        @Html.HiddenFor(p => p.PurchaseOrderId, new { @class = "PoId" })
+        @Html.HiddenFor(p => p.FleetId, new { @class = "fleetId" })
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId)
+        @Html.HiddenFor(p => p.Hours)
+        @Html.HiddenFor(p => p.Rate)
+        @Html.HiddenFor(p => p.IsTaxApply)
+        @Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
+        @Html.HiddenFor(p => p.Note)
+        @Html.HiddenFor(p => p.RefId, new { @class = "refId" })
+    }
+</tr>

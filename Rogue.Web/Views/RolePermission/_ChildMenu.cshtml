@@ -1,0 +1,47 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.ChildMenuModel
+
+@{ var TotalAction = Model.MenuItemActionList.Count();
+    var IsallAccess = Model.MenuItemActionList.Where(x => x.IsChecked == true).Count();
+    string RoleName = (ViewData["MenuRoleName"] ?? string.Empty) as string;
+
+}
+
+@using (Html.BeginCollectionItem("ChildMenuList"))
+{
+    <tr class="childrow-@Model.ParentID">
+        <td width="20%" style="padding-left:50px;">
+            @if (!string.IsNullOrEmpty(RoleName) && ViewData["MenuRoleName"].ToString().ToLower() == "super admin")
+            {
+                if (TotalAction == IsallAccess)
+                {
+                    <label><input type="checkbox" class="parent parent-@Model.ParentID" name='@Model.MenuItemName' @(TotalAction == IsallAccess ? "checked" : "") disabled ></label>
+                }
+                else
+                {
+                    <label><input type="checkbox" class="parent parent-@Model.ParentID" name='@Model.MenuItemName'  onchange="checkUncheckAction(this,@Model.ParentID,'@ViewData["MenuRoleName"].ToString()')"></label>
+                }
+            }
+            else
+            {
+                <label><input type="checkbox" class="parent parent-@Model.ParentID" name='@Model.MenuItemName' @(TotalAction == IsallAccess ? "checked" : "") onchange="checkUncheckAction(this,@Model.ParentID, '@RoleName')"></label>
+            }
+            <span style="font-weight:500;">
+                @Model.MenuItemName
+                @Html.HiddenFor(p => p.MenuItemId)
+            </span>
+        </td>
+        <td>
+            <div class="row">
+                @foreach (var subitem in Model.MenuItemActionList)
+                {
+                    { await Html.RenderPartialAsync("_MenuItemAction", subitem, new ViewDataDictionary(this.ViewData) { { "MenuActionRoleName", RoleName } }); }
+                }
+            </div>
+        </td>
+    </tr>
+
+
+}
+
+

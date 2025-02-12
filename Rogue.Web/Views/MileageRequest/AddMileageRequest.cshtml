@@ -1,0 +1,207 @@
+﻿@model Rogue.Common.Models.MileageRequestViewModel
+@{
+    var headingTitle = "";
+    if (Model.Id != Guid.Empty)
+    {
+        ViewData["Title"] = "Solo Manager | Edit Mileage Request";
+        headingTitle = "Edit Mileage Request";
+    }
+    else
+    {
+        ViewData["Title"] = "Solo Manager | Add Mileage Request";
+        headingTitle = "Add Mileage Request";
+    }
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var isListLocation = TempData["IsListLocation"] != null ? Convert.ToString(TempData["IsListLocation"]) : "Yes";
+}
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (isListLocation == "No")
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href="@Url.Action("Index", "MileageRequest")" class="text-danger">Mileage Request List</a>  &gt;
+                                @headingTitle
+                            </h1>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                @headingTitle
+                            </h1>
+                        }
+
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        @if (isListLocation == "No")
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index","MileageRequest")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index","HR")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3 mb-2">
+        @using (Html.BeginForm("SaveOrUpdate", "MileageRequest", FormMethod.Post, new { @id = "formMileageRequest", @class = "w-100" }))
+        {
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <div class="row gutter-20">
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Select Employee<samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.HiddenFor(p => p.Id)
+                                            @if (UserSession.UserRoles.Contains("Super Admin"))
+                                            {
+                                                @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            }
+                                            else
+                                            {
+                                                @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control", @disabled = "disabled" })
+                                                @Html.HiddenFor(p => p.EmployeeId)
+                                            }
+                                            @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="pddates">Date</label>
+                                        <samp class="text-danger">*</samp>
+                                        <div class="input-group" id="datetimepickers">
+                                            <input type="text" value="@Model.Date" class="form-control" name="Date">
+                                            <div class="input-group-prepend">
+                                                <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Select Mileage Setting<samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.MileageSettingId, new SelectList(Model.ListOfMileageSetting, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.MileageSettingId, "", new { @style = "color:red" })
+                                            @*<input type="hidden" id="hdnPerDiem" name="PerDiem" />*@
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row gutter-20" id="dvMileageSetting" style="@(Model.Id!=Guid.Empty?"":"display:none;")">
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Billable</label>
+                                        <div class="form-group">
+                                            <input type="text" class="form-control" asp-for="Billable" readonly>
+                                            @*@Html.HiddenFor(p => p.Billable, new { @id = "hdnBillable" })
+                                        <input type="text" class="form-control" name="Billable" id="Billable" disabled="disabled" value="@Model.Billable">*@
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Rate Per Mile ($)</label>
+                                        <div class="form-group">
+                                            @*<input type="text" class="form-control DecimalsTwoFixedCost" asp-for="RatePerMile" readonly>*@
+                                            @Html.TextBoxFor(p => p.RatePerMile, "{0:0.00}", new { @class = "form-control DecimalsTwoFixedCost", @Type = "number", @step = "any", @readonly = "readonly" })
+                                            @*<input type="text" class="form-control" name="RatePerMile" id="RatePerMile" disabled="disabled" value="@Model.RatePerMile">
+                                        @Html.HiddenFor(p => p.RatePerMile, new { @id = "hdnRatePerMile" })*@
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Customer</label>
+                                        <div class="form-group">
+                                            @Html.HiddenFor(p => p.CustomersRequestIds, new { @class = "hdnCustomerIds" })
+                                            <select id="Customers" class="Customers hdnCustomerIds form-control" multiple="multiple" name="Customers" disabled>
+                                                @if (Model.ListOfCustomer != null)
+                                                {
+                                                    foreach (var item in Model.ListOfCustomer)
+                                                    {
+                                                        if (item.Text != null)
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">
+                                                                    @item.Text
+                                                                </option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Billable Rate</label>
+                                        <div class="form-group">
+                                            @*<input type="text" class="form-control DecimalsTwoFixedCost" asp-for="BillableRate" readonly>*@
+                                            @Html.TextBoxFor(p => p.BillableRate, "{0:0.00}", new { @class = "form-control DecimalsTwoFixedCost", @Type = "number", @step = "any", @readonly = "readonly" })
+                                            @*<input type="text" class="form-control" name="BillableRate" id="BillableRate" disabled="disabled" value="@Model.BillableRate">
+                                        @Html.HiddenFor(p => p.BillableRate, new { @id = "hdnBillableRate" })*@
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row gutter-20">
+                                <div class="col-sm-12 col-md-12">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Notes</label>
+                                        <div class="form-group">
+                                            @Html.TextAreaFor(p => p.Notes, new { @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                @if (isListLocation == "No")
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/MileageRequest/Index'">Cancel</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/HR/Index'">Cancel</button>
+                }
+                <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/MileageRequest.js")" asp-append-version="true"></script>
+}
+
+

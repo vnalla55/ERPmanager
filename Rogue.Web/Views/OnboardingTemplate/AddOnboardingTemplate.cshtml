@@ -1,0 +1,246 @@
+﻿@model Rogue.Common.Models.OnboardingTemplateViewModel
+@{
+    if (Model.Id != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Onboarding Template";
+    else
+        ViewData["Title"] = "Solo Manager | Create Onboarding Template";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .row-item {
+        display: flex;
+        align-items: center;
+        justify-content: start;
+        gap: 10px;
+        margin-left: 2px;
+    }
+
+        .row-item i {
+            width: 20px;
+            height: 20px;
+            background-color: #7f7f7f;
+            border-radius: 5px;
+            text-align: center;
+            vertical-align: middle;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+
+    .genIcon {
+        position: relative;
+        display: inline-block;
+        color: #000 !important;
+        font-size: 20px;
+        /*padding: 4px 12px;*/
+        padding: 6px 12px;
+        vertical-align: middle;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.Id != Guid.Empty)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href="@Url.Action("Index","OnboardingTemplate")" class="text-danger">Onboarding Template</a>  &gt;
+                                Edit Onboarding Template
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.TemplateName </span>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href="@Url.Action("Index","OnboardingTemplate")" class="text-danger">Onboarding Template</a>  &gt;
+                                Create Onboarding Template
+                            </h1>
+                        }
+
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index", "OnboardingTemplate")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    @using (Html.BeginForm("SaveOrUpdate", "OnboardingTemplate", FormMethod.Post, new { @id = "formOnboardingTemplate" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row form-group position-relative">
+                                    <div class="col-sm-5 col-xl-3">
+                                        @Html.HiddenFor(p => p.Id)
+                                        @Html.LabelFor(p => p.TemplateName, "Onboarding Template Name")
+                                        <samp class="text-danger">*</samp>
+                                    </div>
+                                    <div class="col-sm-7">
+                                        @Html.TextBoxFor(p => p.TemplateName, "", new { @class = "form-control", @maxlength = "150" })
+                                    </div>
+                                </div>
+                                <div class="row form-group position-relative">
+                                    <div class="col-sm-6 col-xl-3">
+                                        @Html.LabelFor(p => p.Note, "Note")
+                                    </div>
+                                    <div class="col-sm-7">
+                                        @Html.TextAreaFor(p => p.Note, 3, 4, new { @class = "form-control" })
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-12 col-md-12 col-lg-12">
+                                    <hr />
+                                </div>
+                                <div class="col-sm-6 col-md-6 col-lg-6">
+                                    <h4 class="font-w600 font-size16">Add Section & Task for Template</h4>
+                                </div>
+                                <div class="col-sm-12 col-md-12 col-lg-12 text-right">
+                                    <button class="btn btn-info" type="button" data-toggle="modal" data-target="#modalAddEditSection" style="border-radius:5px;" id="btnAddSection">Add Section</button>
+                                </div>
+
+                                <div class="col-sm-12 col-md-12 col-lg-12">
+                                    <div class="sectionList">
+                                        @{
+                                            long secCount = 0;
+                                        }
+                                        @foreach (var item in Model.OnboardingTemplateSectionViewModel)
+                                        {
+                                            var index = "main" + secCount;
+                                            var bid = "sec" + secCount;
+                                            var temp = "sectask-" + secCount;
+                                            <div class="col-sm-12 col-md-12 col-lg-12 section" id="@index">
+                                                <div class="row">
+                                                    <div class="col-sm-12 col-md-12 col-lg-12">
+                                                        <b id="@bid">@item.SectionName</b>
+                                                        <span class="genIcon" role="button" id="not" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-ellipsis-h"></i></span>
+                                                        <div class='dropdown-menu hddropdown' aria-labelledby='not'>
+                                                            <a class="dropdown-item" style="cursor: pointer;" onclick="RenameSection(@secCount);"><i class="fas fa-pen"></i> Rename Section</a><a class="dropdown-item" style="cursor: pointer;" onclick="DeleteSection(@secCount);"><i class="fas fa-solid fa-trash"></i> Delete Section</a>
+                                                        </div>
+                                                        @{
+                                                            long TaskCount = 0;
+                                                        }
+                                                        <div id="@temp" class="row gutter-20 mb-2 taskList">
+                                                            @foreach (var item1 in item.OnboardingTemplateTaskViewModel)
+                                                            {
+                                                                var taskId = "task-" + TaskCount;
+                                                                //ViewBag.taskCount = TaskCount;
+                                                                <div id='@taskId' class="col-md-8">
+                                                                    <span id="@taskId" class="task">@item1.Task</span>
+                                                                    <span class="genIcon" role="button" id="@taskId" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-ellipsis-h"></i></span>
+                                                                    <div class='dropdown-menu hddropdown' aria-labelledby='not' id="@taskId">
+                                                                        <a class="dropdown-item" style="cursor: pointer;" onclick="RenameTask(@secCount,@TaskCount);"><i class="fas fa-pen"></i> Rename Task</a><a class="dropdown-item" style="cursor: pointer;" onclick="DeleteTask(@secCount,@TaskCount);"><i class="fas fa-solid fa-trash"></i> Delete Task</a>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="col-md-2">
+                                                                    @*<select class="form-control assignedTo" id="@item1.EmployeeId" name="@item1.EmployeeId" value="@item1.EmployeeId" asp-items="@(new SelectList(Model.ListOfEmployee, "Value", "Text"))">
+                                                        <option value="">-- Select --</option>
+                                                        </select>*@
+                                                                    @Html.DropDownListFor(m => item1.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control assignedTo" })
+                                                                </div>
+                                                                TaskCount++;
+                                                            }
+                                                        </div>
+                                                        <div class="row row-item" style='font-weight:bold;cursor:pointer' onclick="AddTask(@secCount)">
+                                                            <i class="fa fa-plus"></i><span>Add Task</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <br id="@index">
+                                            secCount++;
+                                        }
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/OnboardingTemplate/Index'">Cancel</button>
+                <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+            </div>
+        </div>
+    }
+</div>
+<div class="modal fade" id="modalAddEditSection" tabindex="-1" role="dialog" aria-labelledby="modalAddEditSection" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modaltitle">Add Section</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group position-relative">
+                    <input type="hidden" id="hdnid">
+                    <label>Section Name</label>
+                    <input type="text" id="txtSection" name="txtSection" placeholder="Enter Section Name" class="form-control" maxlength="100" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+                <input type="button" name="btnSaveSection" id="btnSaveSection" value="Save" class="ml-2 btn btn-danger" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalAddEditTask" tabindex="-1" role="dialog" aria-labelledby="modalAddEditTask" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modaltitle">Add Task</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group position-relative">
+                    <input type="hidden" id="hdnid">
+                    <input type="hidden" id="hdnTaskId">
+                    <input type="hidden" id="hdnTaskMode">
+                    <label>Task</label>
+                    <input type="text" id="txtTask" name="txtTask" placeholder="Enter Task" class="form-control" />
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+                <input type="button" name="btnSaveTask" id="btnSaveTask" value="Save" class="ml-2 btn btn-danger" />
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/OnboardingTemplate.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        function FillEmployee(sectionId, taskId) {
+            var empList = @Html.Raw(@ViewBag.EmployeeList);
+            empList.forEach(function (item, index) {
+                var html = "<option value=" + item.Value + ">" + item.Text + "</option>";
+                $('div #' + 'sectask-' + sectionId + ' .taskdropdown-' + taskId + ' .assignedTo').append(html);
+            });
+        }
+
+    </script>
+}
+
+
+

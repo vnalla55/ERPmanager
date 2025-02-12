@@ -1,0 +1,895 @@
+﻿@*@{ var UserType = Convert.ToInt32(Rogue.Web.Models.IClaimsHelper. ClaimHelper.GetUserType(User)); }*@
+@{
+    List<string> budgetMenuControllerList = new List<string> { "report", "budgets" };
+    bool isBudgets = (UserSession.MenuPermissions != null && UserSession.MenuPermissions.Where(m => (budgetMenuControllerList.Contains(m.MenuItemController.ToLower())) && m.MenuItemActionName == "View" && m.IsAccess).Any()) ? true : false;
+
+    List<string> payablesMenuControllerList = new List<string> { "managevendor", "expensemanagement", "accounttype", "accountdetailtype", "equipmentglcode", "haulermanagement" };
+    bool isPayables = (UserSession.MenuPermissions != null && UserSession.MenuPermissions.Where(m => (payablesMenuControllerList.Contains(m.MenuItemController.ToLower())) && m.MenuItemActionName == "View" && m.IsAccess).Any()) ? true : false;
+    // bool isPayables = (UserSession.MenuPermissions.Where(m => (m.MenuItemController.ToLower() == "managevender" || m.MenuItemController.ToLower() == "expensemanagement" || m.MenuItemController.ToLower() == "report") && m.ParentMenuName == "Payables" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+    List<string> receivablesMenuControllerList = new List<string> { "jobticket", "afenumber", "leaselocation", "customer", "customerrepresentative", "manageemployees", "ticketcategorymapping", "jobclasstypes", "billingtype" };
+    //bool isReceivables = (UserSession.MenuPermissions.Where(m => (m.MenuItemController.ToLower() == "jobticket" || m.MenuItemController.ToLower() == "afenumber" || m.MenuItemController.ToLower() == "leaselocation" || m.MenuItemController.ToLower() == "customer" || m.MenuItemController.ToLower() == "jobcommissioner" || m.MenuItemController.ToLower() == "manageemployees") && m.ParentMenuName == "Receivables" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isReceivables = (UserSession.MenuPermissions != null && UserSession.MenuPermissions.Where(m => (receivablesMenuControllerList.Contains(m.MenuItemController.ToLower())) && m.MenuItemActionName == "View" && m.IsAccess).Any()) ? true : false;
+    List<string> purchasesMenuControllerList = new List<string> { "itemcodes", "purchaseorder", "itemcategory", "equipmentpaymentmethod", "itemclass", "poreleaselog", "potransferlog", "bundle" };
+    //bool isPurchasesMenuPerm = (UserSession.MenuPermissions.Where(m => (m.MenuItemController.ToLower() == "itemcodes" || m.MenuItemController.ToLower() == "purchaseorder" || m.MenuItemController.ToLower() == "report" || m.MenuItemController.ToLower() == "itemcategory" || m.MenuItemController.ToLower() == "equipmentpaymentmethod" || m.MenuItemController.ToLower() == "itemclass") && m.ParentMenuName == "Purchases" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isPurchasesMenuPerm = (UserSession.MenuPermissions != null && UserSession.MenuPermissions.Where(m => (purchasesMenuControllerList.Contains(m.MenuItemController.ToLower())) && m.ParentMenuName == "Purchases" && m.MenuItemActionName == "View" && m.IsAccess).Any()) ? true : false;
+
+    List<string> assetMenuList = new List<string> { "assettype", "assetlocation", "manageasset", "purchaseorder" };
+    // bool isAsset = (UserSession.MenuPermissions.Where(m => (m.MenuItemController.ToLower() == "assettype" || m.MenuItemController.ToLower() == "assetlocation" || m.MenuItemController.ToLower() == "report" || m.MenuItemController.ToLower() == "manageasset") && m.ParentMenuName == "Assets" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isAsset = (UserSession.MenuPermissions != null && UserSession.MenuPermissions.Where(m => (assetMenuList.Contains(m.MenuItemController.ToLower())) && m.MenuItemActionName == "View" && m.IsAccess).Any()) ? true : false;
+
+    List<string> hrMenuList = new List<string> { "employeecertificate", "branchlocation", "department", "perdiemsetting", "perdiemrequest", "onboardingtemplate", "employeeonboarding", "companyprofile", "employeeuser", "clockinclockout", "timeoffrequest", "mileagerequest", "mileagesetting" };
+    //bool isHR = (UserSession.MenuPermissions.Where(m => (m.MenuItemController.ToLower() == "employeecertificate" || m.MenuItemController.ToLower() == "branchlocation" || m.MenuItemController.ToLower() == "department" || m.MenuItemController.ToLower() == "perdiemdetting" || m.MenuItemController == "onboardingtemplate" || m.MenuItemController == "employeeonboarding" || m.MenuItemController=="companyprofile" || m.MenuItemController== "perdiemsetting" || m.MenuItemController== "perdiemrequest") && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isHR = (UserSession.MenuPermissions != null && UserSession.MenuPermissions.Where(m => (hrMenuList.Contains(m.MenuItemController.ToLower())) && m.MenuItemActionName == "View" && m.IsAccess).Any()) ? true : false;
+
+    List<string> projectQuoteList = new List<string> { "projectbidclass", "projectbiditem", "project", "changeorderrequest", "projectoverview" };
+    bool isProjectQuote = (UserSession.MenuPermissions != null && UserSession.MenuPermissions.Where(m => (projectQuoteList.Contains(m.MenuItemController.ToLower())) && m.MenuItemActionName == "View" && m.IsAccess).Any()) ? true : false;
+    //bool isProjectQuote = (UserSession.MenuPermissions.Where(m => (m.MenuItemController.ToLower() == "projectbidclass" || m.MenuItemController.ToLower() == "projectbiditem" || m.MenuItemController.ToLower() == "project") && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+    List<string> configurationMenuList = new List<string> { "rolepermission", "user", "alerts", "authlog", "performancereview", "emailnoticerecipients", "unitofmeasuretype", "baseunitofmeasure", "uomforcustomerandvendor", "tax", "stateagencytaxreports", "holiday", "jobtickettaxmaster", "documenttype", "stateagency", "customtaxrates", "salestax" }; //"unitofmeasure",
+    bool isConfiguration = (UserSession.MenuPermissions != null && UserSession.MenuPermissions.Where(m => (configurationMenuList.Contains(m.MenuItemController.ToLower())) && m.MenuItemActionName == "View" && m.IsAccess).Any()) ? true : false;
+    //bool isConfiguration = (UserSession.MenuPermissions.Where(m => (m.MenuItemController.ToLower() == "rolepermission" || m.MenuItemController.ToLower() == "user" || m.MenuItemController.ToLower() == "alerts" || m.MenuItemController.ToLower() == "authlog" || m.MenuItemController.ToLower() == "performancereview" || m.MenuItemController.ToLower() == "emailnoticerecipients" || m.MenuItemController.ToLower() == "unitofmeasuretype" || m.MenuItemController.ToLower() == "baseunitofmeasure" || m.MenuItemController.ToLower() == "unitofmeasure" || m.MenuItemController.ToLower() == "uomforcustomerandvendor" || m.MenuItemController.ToLower() == "tax" || m.MenuItemController.ToLower()== "stateagencytaxreports" || m.MenuItemController.ToLower()== "holiday" || m.MenuItemController.ToLower() == "pricesheet" || m.MenuItemController.ToLower() == "jobtickettaxmaster") && m.ParentMenuName == "Configuration" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+
+
+}
+<!DOCTYPE html>
+<html lang="en">
+@{
+    var c = ViewContext.RouteData.Values["controller"].ToString().ToLower();
+    var a = ViewContext.RouteData.Values["action"].ToString().ToLower();
+}
+<head>
+    <style type="text/css">
+        /* Center modal content vertically */
+        #session-expiry-modal .modal-dialog-centered {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Center body text horizontally */
+        #session-expiry-modal .modal-body {
+            text-align: center;
+        }
+
+        /* Large countdown timer */
+        #countdown {
+            font-size: 2.5rem; /* Make the countdown timer large */
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Center the modal buttons */
+        #session-expiry-modal .modal-footer {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Optional: adjust the modal size if needed */
+        #session-expiry-modal .modal-lg {
+            max-width: 600px;
+        }
+
+
+        .loading {
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 9;
+            position: fixed;
+            left: 0;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            display: none;
+        }
+
+        .vhmain {
+            display: table;
+            text-align: center;
+            height: 100vh;
+            width: 100%;
+        }
+
+        .vhin {
+            vertical-align: middle;
+            text-align: center;
+            display: table-cell;
+            width: 100%;
+        }
+
+        .ldbox {
+            background: #000;
+            padding: 15px;
+            min-width: 150px;
+            display: inline-block;
+            border-radius: 10px;
+        }
+
+            .ldbox span {
+                display: block;
+                margin-top: 15px;
+                color: #fff;
+                font-weight: bold;
+                font-size: 15px;
+                font-family: Arial;
+            }
+
+        #divLoading {
+            margin: 0px;
+            padding: 0px;
+            position: fixed;
+            right: 0px;
+            top: 0px;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(102, 102, 102,1);
+            z-index: 30001;
+            opacity: 0.9;
+        }
+
+            #divLoading > p {
+                position: absolute;
+                color: White;
+                top: 40%;
+                left: 40%;
+                text-align: center;
+            }
+
+        ul.ui-autocomplete {
+            z-index: 99999;
+        }
+
+        .ui-autocomplete {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            z-index: 1000;
+            display: none;
+            float: left;
+            min-width: 160px;
+            padding: 5px 0;
+            margin: 2px 0 0;
+            list-style: none;
+            font-size: 14px;
+            text-align: left;
+            background-color: #ffffff;
+            border: 1px solid #cccccc;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+            -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+            background-clip: padding-box;
+        }
+
+            .ui-autocomplete > li > div {
+                display: block;
+                padding: 3px 20px;
+                clear: both;
+                font-weight: normal;
+                line-height: 1.42857143;
+                color: #333333;
+                white-space: nowrap;
+            }
+
+        .ui-state-hover,
+        .ui-state-active,
+        .ui-state-focus {
+            text-decoration: none;
+            color: #262626;
+            background-color: #f5f5f5;
+            cursor: pointer;
+        }
+
+        .ui-helper-hidden-accessible {
+            border: 0;
+            clip: rect(0 0 0 0);
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            padding: 0;
+            position: absolute;
+            width: 1px;
+        }
+
+        .far.fa-bell .fas fa-sign-out-alt {
+            color: #ffffff !important;
+        }
+
+            .far.fa-bell .fas fa-sign-out-alt:hover {
+                color: #ffb703 !important;
+            }
+
+
+        .notifymessage a {
+            color: #000;
+            text-decoration: none;
+            font-weight: normal;
+            font-size: 14px;
+        }
+
+            .notifymessage a:hover {
+                color: #000;
+                text-decoration: none;
+                font-weight: normal;
+            }
+
+            .notifymessage a:active {
+                color: #000;
+                text-decoration: none;
+                font-weight: normal;
+            }
+
+            .notifymessage a:visited {
+                color: #000;
+            }
+
+        .readmessage a {
+            font-weight: bold !important;
+        }
+    </style>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+    <title>@ViewBag.Title</title>
+    @* <link rel="icon" href="~/images/logo.jpg"> *@
+    @*<link rel="icon" class="logo-icon" href="@UserSession.CompanyProfile">*@
+    <link rel="icon" href="~/images/favicon-32x32.png" sizes="32x32">
+    <link rel="icon" href="~/images/favicon-192x192.png" sizes="192x192">
+    <link rel="apple-touch-icon" href="~/images/favicon-180x180.png">
+    <meta name="msapplication-TileImage" content="~/images/favicon-270x270.png">
+    <link href="@Url.Content("~/css/fonts/fontawesome-5.10.2.css")" rel="stylesheet" />
+    <!-- Bootstrap core CSS -->
+    <link href="@Url.Content("~/css/bootstrap.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/css/bootstrap-theme.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/css/bootstrap-select.css")" rel="stylesheet" />
+    <!-- Datetimepicker plugin -->
+    <link href="@Url.Content("~/css/bootstrap-datetimepicker.css")" rel="stylesheet" />
+
+    <script src="@Url.Content("~/js/jquery-1.11.1.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/popper.min.js")" asp-append-version="true" type="text/javascript"></script>
+    <script src="@Url.Content("~/js/bootstrap.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/bootstrap-select.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+
+    <link href="@Url.Content("~/lib/kendo-ui/styles/kendo.common.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/lib/kendo-ui/styles/kendo.bootstrap.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/lib/kendo-ui/js/kendo.all.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/kendo-ui/js/kendo.aspnetmvc.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/jszip.min.js")" asp-append-version="true"></script>
+
+    <!-- Scrollbar Custom CSS -->
+    <link href="@Url.Content("~/css/jquery.mCustomScrollbar.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/css/left-menu.css")" type="text/css" rel="stylesheet" />
+    <link href="@Url.Content("~/css/easy-responsive-tabs.css")" type="text/css" rel="stylesheet" />
+    <link href="@Url.Content("~/css/chosen.css")" rel="stylesheet" />
+    <!-- Custom -->
+    <link href="@Url.Content("~/css/style.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/css/toastr.min.css")" rel="stylesheet" />
+
+    @* Dynamic Theme Color CSS apply By Application Configuration *@
+    <style type="text/css">
+
+        /* Header Background Color */
+        header.fixed-top.w-100 {
+            background-color: @UserSession.ThemeColor.HeaderColor !important;
+        }
+
+        /* Icon Color */
+        .hd-icon {
+            color: @UserSession.ThemeColor.HeaderIconColor !important;
+        }
+
+        .logobg + .text-danger {
+            color: @UserSession.ThemeColor.HeaderIconColor !important;
+        }
+
+        .borderright {
+            border-right: solid 4px @UserSession.ThemeColor.HeaderIconColor !important;
+        }
+
+
+        /* Side Menu Background Color */
+        #sidebar {
+            background: @UserSession.ThemeColor.SideMenuBackgroundColor !important;
+        }
+
+        #dismiss {
+            background: @UserSession.ThemeColor.SideMenuBackgroundColor !important;
+        }
+
+        /* Side Menu Button Background Color  */
+
+        .sm > li a.active, .sm > li a:hover {
+            background: @UserSession.ThemeColor.MenuButtonColor !important;
+            color: @UserSession.ThemeColor.MenuFontColor !important;
+        }
+
+        /* All Form Links List Color  */
+
+        .linklist a {
+            color: @UserSession.ThemeColor.MenuLinkColor !important;
+        }
+
+        /* Top of the Page Navigation Menu Link Color */
+        .headNavigation h1, .headNavigation h1 a {
+            color: @UserSession.ThemeColor.NavigationLink !important;
+        }
+
+
+        /* Primary Button Color */
+
+        .btn-danger {
+            background-color: @UserSession.ThemeColor.PrimaryButtonColor !important;
+            border-color: @UserSession.ThemeColor.PrimaryButtonColor !important;
+            color: @UserSession.ThemeColor.ButtonFontColor !important;
+        }
+
+            /* Primary Button Hover Color */
+
+            .btn-danger:hover {
+                background-color: @UserSession.ThemeColor.PrimaryButtonHover !important;
+                border-color: @UserSession.ThemeColor.PrimaryButtonHover !important;
+            }
+
+        /* Grid Action Icons Color */
+        a.grid-icon {
+            color: @UserSession.ThemeColor.ActionIconGrid !important;
+        }
+
+        .notifiscroll {
+            height: 500px;
+            overflow-x: hidden;
+            overflow-y: scroll;
+        }
+    </style>
+</head>
+
+<body>
+    @*<div id="divLoader" style="display:none; margin:0px auto; vertical-align:middle;text-align:center"> <img src="~/images/Loader.gif" style="text-align:center" alt="Loader" /> </div>*@
+    @*<div class="loading" id="divLoader">
+    <div class="vhmain">
+    <div class="vhin"><img src="~/images/loading.gif"></div>
+    </div>
+    </div>*@
+    <div id="divLoading" style="display:none;">
+        <p>
+            <img src='@Url.Content("~/images/ajax-loader.gif")' style="margin-bottom:5px;"> <br />
+            <span>Please wait while we process your request...</span>
+        </p>
+    </div>
+    <!-- Sidebar  -->
+    <nav id="sidebar">
+        <div id="dismiss"> <i class="fas fa-times"></i> </div>
+        <div id="main-nav">
+            <div class="profilebox  mt-3">
+                @*<a class="pro-edit" href="@Url.Action("Index", "MyAccount")"><i class="fas fa-pencil-alt"></i></a>*@
+                <a class="pro-edit" href="@Url.Action("Index", "MyAccount")" title="My Account"><i class="fas fa-pencil-alt"></i></a>
+                <div class="clearfix text-center profilephoto"><img src="@UserSession.Profile" height="75" width="75"></div>
+                <div class="clearfix text-center text-light ptp5">
+                    <a href="javascript:void(0)" class="text-light font-size12 font-w400">@UserSession.Email</a>
+                    <div class="font-w500 font-size14">@UserSession.FullName</div>
+                </div>
+            </div>
+            <ul id="main-menu" class="sm sm-blue">
+                <li> <a href="@Url.Action("Index", "Dashboard")" class="@(c=="dashboard"?"active":"")"><i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+                @if (isBudgets)
+                {
+                    <li> <a href="@Url.Action("Index", "Budgets")" class="@(c=="budgets"?"active":"")"><i class="fas fa-money-check-alt"></i>Budgets</a></li>
+                }
+                @if (isPayables)
+                {
+                    <li> <a href="@Url.Action("Index", "Payables")" class="@(c == "payables" ? "active" : "")"><i class="fas fa-file-invoice-dollar"></i>Payables</a></li>
+                }
+                @if (isReceivables)
+                {
+                    <li> <a href="@Url.Action("Index", "Receivables")" class="@(c == "receivables" ? "active" : "")"><i class="fas fa-receipt"></i>Receivables</a></li>
+                }
+                @if (isPurchasesMenuPerm)
+                {
+                    <li> <a href="@Url.Action("Index", "Purchases")" class="@(c == "purchases" ? "active" : "")"><i class="fas fa-shopping-basket"></i>Purchases</a></li>
+                }
+                @*<li> <a href="@Url.Action("Index", "Projects")" class="@(c=="projects"?"active":"")"><i class="fas fa-project-diagram"></i>Projects</a></li>*@
+
+                @if (isAsset)
+                {
+                    <li> <a href="@Url.Action("Index", "Assets")" class="@(c=="assets"?"active":"")"><i class="fas fa-hourglass-start"></i>Assets</a></li>
+                }
+                @if (isHR)
+                {
+                    <li> <a href="@Url.Action("Index", "HR")" class="@(c=="hr"?"active":"")"><i class="fas fa-users"></i>HR</a></li>
+                }
+                <li> <a href="@Url.Action("Index", "Configuration")" class="@(c=="configuration"?"active":"")"><i class="fas fa-clipboard-check"></i>Configuration</a></li>
+                @if (isProjectQuote)
+                {
+                    <li> <a href="@Url.Action("Index", "Projects")" class="@((c == "projects" && a == "index") ? "active" : "")"><i class="fas fa-project-diagram"></i>Projects</a></li>
+                }
+                <li> <a href="@Url.Action("Index", "WorkFlowApproval")" class="@(c=="workflowapproval"?"active":"")"><i class="fas fa-clipboard-check"></i>Workflow Approvals</a></li>
+
+                @*@if (isGLCode || isAccountDetailType || isAccountType)
+                {
+                <li>
+                <a href="#"><i class="fas fa-book"></i>General</a>
+                <ul>
+                @if (isGLCode)
+                {
+                <li> <a href="@Url.Action("Index", "EquipmentGLCode",new { location = "Dashboard" })" class="@(c=="equipmentglcode"?"active":"")"><i class="fa fa-bank"></i>GL Code</a></li>
+                }
+                @if (isAccountDetailType)
+                {
+                <li> <a href="@Url.Action("Index", "AccountDetailType")" class="@(c=="accountdetailtype"?"active":"")"><i class="fa fa-bank"></i>Account Detail Types</a></li>
+                }
+                @if (isAccountType)
+                {
+                <li> <a href="@Url.Action("Index", "AccountType")" class="@(c=="accounttype"?"active":"")"><i class="fa fa-bank"></i>Account Types</a></li>
+                }
+                </ul>
+                </li>
+                }*@
+
+                @*@if (isDocumentType)
+                {
+                <li> <a href="@Url.Action("Index", "DocumentType")" class="@((c=="documenttype" && a=="index")?"active":"")"><i class="fa fa-file"></i>Document Type</a></li>
+                }*@
+                @*<li> <a href="@Url.Action("Index", "DocumentLocation")" class="@((c=="documentlocation" && a=="index")?"active":"")"><i class="fa fa-book"></i>Document Location</a></li>*@
+                @*@if (isStateAgency)
+                {
+                <li> <a href="@Url.Action("Index", "StateAgency")" class="@((c=="stateagency" && a=="index")?"active":"")"><i class="fa fa-book"></i>State Agency</a></li>
+                }
+                @if (iscustomTaxRates)
+                {
+                <li> <a href="@Url.Action("Index", "CustomTaxRates")" class="@((c=="customtaxrates" && a=="index")?"active":"")"><i class="fa fa-book"></i>Custom Tax Rates</a></li>
+                }*@
+            </ul>
+            <!-- Sample menu definition -->
+            @*<ul id="main-menu" class="sm sm-blue">
+            <li><a href="@Url.Action("Index", "Dashboard")" class="@(c=="dashboard"?"active":"")"> <i class="fas fa-tachometer-alt"></i>Dashboard</a></li>
+            <li>
+            <a href="@Url.Action("Index", "User")" class="@(c=="user"?"open" : ""))"><i class="far fa-user"></i>User Management</a>
+            <ul>
+            <li><a href="@Url.Action("Index", "User")" class="@(c=="user"?"active":"")">Users List</a></li>
+            <li><a href="@Url.Action("Index", "RolePermission")" class="d-none">Roles & Permissions</a></li>
+            <li><a href="@Url.Action("Index", "AuthLog")" class="d-none">Auth Log</a></li>
+            <li> <a href="@Url.Action("Index", "ManageEmployees")" class="@(c=="manageemployees"?"active":"")">Manage Employees Titles</a></li>
+            </ul>
+            </li>
+            <li>
+            <a href="@Url.Action("Index", "JobFieldTickets")" class="d-none"><i class="fas fa-ticket-alt"></i>Job Field Tickets</a>
+            <ul>
+            <li><a href=@Url.Action("CreateNewTicket","JobFieldTickets") class="d-none">Create New Ticket</a></li>
+            </ul>
+            </li>
+            <li>
+            <a href=@Url.Action("Index","JobBinds") class="d-none"><i class="fas fa-list-ul"></i>Job Bids</a>
+            <ul>
+            <li><a href=@Url.Action("CreateJobBinds","JobBinds") class="d-none">Create Job Bids</a></li>
+            </ul>
+            </li>
+            <li>
+            <a href="@Url.Action("PurchaseOrderList", "PurchaseOrder")" class="d-none"><i class="fas fa-shopping-basket"></i>Purchase Order</a>
+            <ul>
+            <li><a href="@Url.Action("CreatePurchaseOrder","PurchaseOrder")" class="d-none">Create Purchase Order</a></li>
+            <li><a href="@Url.Action("POBilling", "PurchaseOrder")" class="d-none">PO Billing</a></li>
+            </ul>
+            </li>
+            <li>
+            <a href="@Url.Action("Index", "Equipment")" class="@(c=="equipment"?"active":"")"><i class="fas fa-toolbox"></i>Equipment</a>
+            <ul>
+            <li><a href="@Url.Action("Index", "EquipmentClass")" class="@(c=="equipmentclass"?"active":"")">Equipment Classes</a></li>
+            <li><a href="@Url.Action("Index", "EquipmentPaymentMethod")" class="@(c=="equipmentpaymentmethod"?"active":"")">Equipment Payment Methods</a></li>
+            <li><a href="@Url.Action("Index", "EquipmentGLCode")" class="@(c=="equipmentglCode"?"active":"")">Equipment GL Codes</a></li>
+            </ul>
+            </li>
+            <li> <a href="@Url.Action("Index", "ExpenseManagement")" class="d-none"><i class="fas fa-user-friends"></i>Expense Management</a></li>
+            <li>
+            <a href="@Url.Action("Index","Customer")" class="@(c=="customer"?"active":"")"><i class="fas fa-users"></i>Customers</a>
+            <ul>
+            <li><a href="@Url.Action("Index", "JobCommissioner")" class="@(c=="jobcommissioner"?"active":"")">Job Commissioners / Foreman</a></li>
+            </ul>
+            </li>
+            <li> <a href="@Url.Action("Index", "FieldTicketBillingTypes")" class="@(c=="fieldticketbillingtypes"?"active":"")"><i class="fas fa-money-bill"></i>Field Ticket Billing Types</a></li>
+            <li> <a href="@Url.Action("Index", "ManageVender")" class="d-none"><i class="fas fa-user-friends"></i>Manage Vendors</a></li>
+            <li> <a href="@Url.Action("Index", "LeaseLocation")" class="@(c=="leaselocation"?"active":"")"><i class="fas fa-map-marker-alt"></i>Lease Locations</a></li>
+            <li> <a href="@Url.Action("Index", "YardLocation")" class="@(c=="yardlocation"?"active":"")"><i class="fas fa-location-arrow"></i>Yard Locations</a></li>
+            <li> <a href="@Url.Action("Index", "AFENumber")" class="@(c=="afenumber"?"active":"")"><i class="fas fa-list-ol"></i>AFE Numbers</a></li>
+            <li> <a href="@Url.Action("Index", "BranchLocation")" class="@(c=="branchlocation"?"active":"")"><i class="fas fa-location-arrow"></i>Branch Locations</a></li>
+            <li> <a href="@Url.Action("Index", "JobClassTypes")" class="@(c=="jobclasstypes"?"active":"")"><i class="fas fa-location-arrow"></i>Job Types</a></li>
+            <li> <a href="@Url.Action("Index", "Alert")" class="d-none"><i class="fas fa-exclamation-triangle"></i>Alerts</a></li>
+            <li> <a href="@Url.Action("Index", "Report")" class="d-none"><i class="fas fa-clipboard-list"></i>Reports</a></li>
+            <li> <a href="@Url.Action("Index", "MyAccount")" class="d-none"><i class="fas fa-user-tie "></i>My Account</a></li>
+            </ul>*@
+        </div>
+    </nav>
+    <!-- Page Content  -->
+    <div id="content">
+        <header class="fixed-top w-100">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-4">
+                        @* <a href=@Url.Action("Index","dashboard") class="logobg"><img src="@Url.Content("~/images/logo.jpg")" alt="" class="img-fluid"></a> *@
+                        <a href=@Url.Action("Index","dashboard") class="logobg"><img style="width:210px;height:52px" alt="" class="img-fluid logo-image" src="@UserSession.CompanyProfile"></a>
+                        <button type="button" id="sidebarCollapse" class="btn btn-link text-danger"> <i class="fas fa-bars"></i> </button>
+                    </div>
+                    <div class="col-4 text-center d-flex justify-content-end align-items-center" style="padding:10px;">
+                        <input type="search" name="menusearch" id="menusearch" onfocus=autocomplateforbox(this); placeholder="search menu" class="form-control" />
+                    </div>
+                    <div class="col-4 d-flex text-right justify-content-end align-items-center">
+                        @* <div class="timezone mr-3">
+                        <span style="font-weight:bold">Session Time Remaining &nbsp; </span>
+                        <span style="font-weight:bold" id="hours">00</span> :
+                        <span style="font-weight:bold" id="minutes">00</span> :
+                        <span style="font-weight:bold" id="seconds">00</span>
+                        </div>*@
+                        <div class="dropdown d-inline-block">
+                            <a href="#" class="hd-icon" role="button" id="not" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Notifications">
+                                <i class="far fa-bell"></i><span class="count d-none" id="notifiCount"></span>
+                            </a>
+                            <div class="dropdown-menu hddropdown notifiscroll" aria-labelledby="not" id="notifylist">
+                                @* <a class="dropdown-item" href="#"><b>Notification 1</b></a>
+                                <a class="dropdown-item" href="#">Notification 2</a>
+                                <a class="dropdown-item" href="#">Lorem ipsum dolor sit amet Notification 3</a> *@
+                            </div>
+                        </div>
+                        <a href=@Url.Action("Logout","Home") class="hd-icon" title="Log Out"> <i class="fas fa-sign-out-alt"></i></a>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <section class="content-topspace">
+            @RenderBody()
+        </section>
+        <footer class="fixed-bottom bg-light text-center py-3">
+            <div class="col-sm-12">
+                <a class="d-inline" target="_blank" asp-action="EUP" asp-controller="Compliance">End User Policy</a>
+                <p class="d-inline mx-2">|</p>
+                <a class="d-inline" target="_blank" asp-action="PrivacyPolicy" asp-controller="Compliance">Privacy Policy</a>
+            </div>
+        </footer>
+
+    </div>
+    <div class="modal fade" id="modal-common">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <h5 class="modal-title" id="exampleModalLongTitle">Reject Reason</h5>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="col-sm-12">
+                        <div class="form-group position-relative">
+                            <input type="hidden" id="statusCode" name="statusCode" value="" />
+                            <input type="hidden" id="id" name="id" value="" />
+                            <input type="hidden" id="idsList" name="idsList" value="" />
+                            <input type="hidden" id="IsCustomer" name="IsCustomer" value="" />
+                            <input type="hidden" id="IsInvoice" name="IsInvoice" value="" />
+                            <input type="hidden" id="aptype" name="aptype" value="" />
+                            <label for="lblReason" id="lblReason">Reject Reason <samp class="text-danger">*</samp></label>
+                            <textarea id="txtReason" class="form-control"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                        Cancel
+                    </button>
+                    <button type="button" class="ml-2 btn btn-danger" id="btnOk">
+                        Ok
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-common-aprprej">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <h5 class="modal-title" id="exampleModalLongTitle">Reject Reason</h5>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="col-sm-12">
+                        <div class="form-group position-relative">
+                            <label for="lblAprRejBy" id="lblAprRejBy">Reject Reason <samp class="text-danger">*</samp></label>
+                            <label id="txtAprRejBy" class="form-control"></label>
+                        </div>
+                    </div>
+                    <div class="col-sm-12">
+                        <div class="form-group position-relative">
+                            <label for="lblReason" id="lblReason">Reject Reason <samp class="text-danger">*</samp></label>
+                            <textarea disabled id="txtReason" class="form-control"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="session-expiry-modal" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <!-- Centered vertically -->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalLabel">Session Timeout</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body text-center">
+                    <!-- Center content horizontally -->
+                    <p>Your session is about to expire. You will be automatically signed out in:</p>
+                    <h2 id="countdown"></h2> <!-- Timer in large font -->
+                    <p>To continue your session, please click <b>Stay Signed In</b>.</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <!-- Center buttons -->
+                    <button type="button" class="btn btn-primary" id="stay-signed-in">Stay Signed In</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" id="cancel-popup">Sign Out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <div class="menuoverlay"></div>
+
+    <script src="@Url.Content("~/js/jquery.mCustomScrollbar.concat.min.js")" asp-append-version="true" type="text/javascript"></script>
+    <script src="@Url.Content("~/js/jquery.smartmenus.js")" asp-append-version="true" type="text/javascript"></script>
+    <!-- Datetimepicker plugin -->
+    <script src="@Url.Content("~/js/moment.min.js")" asp-append-version="true" type="text/javascript"></script>
+    <script src="@Url.Content("~/js/bootstrap-datetimepicker.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/chosen.jquery.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/init.js")" asp-append-version="true" type="text/javascript"></script>
+    <script src="@Url.Content("~/js/easyResponsiveTabs.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/common.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/toastr.min.js")" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/signalr.min.js"></script>
+    <script src="~/js/custome/signalrsessionexpiry.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // Get the logo URL from localStorage
+            // var logoUrl = localStorage.getItem("LogoImageUrl");
+            // if (logoUrl) {
+            //     $(".logo-image").attr("src", logoUrl);
+            //     $(".logo-icon").attr("href", logoUrl);
+            // }
+            // else {
+            //     var defaultlogourl = "/images/NoImage103x52.png"
+            //     $(".logo-image").attr("src", defaultlogourl);
+            //     $(".logo-icon").attr("href", defaultlogourl);
+            // }
+
+
+            var warningTime = 1 * 60 * 1000; // 1 minute in milliseconds
+            var sessionExpiration;
+
+            // Function to check the session status
+            // function checkSession() {
+            //     var now = new Date().getTime();
+            //     var timeLeft = sessionExpiration - now;
+
+            //     if (timeLeft <= warningTime && timeLeft > 0) {
+            //         showModal();
+            //     } else if (timeLeft <= 0) {
+            //         // Session expired, force reload or redirect
+            //         window.location.reload();
+            //     }
+            // }
+
+            // // Function to show the modal popup
+            // function showModal() {
+            //     $('#session-expiry-modal').modal('show');
+
+            //     var countdownInterval = setInterval(function () {
+            //         var now = new Date().getTime();
+            //         var timeLeft = sessionExpiration - now;
+
+            //         if (timeLeft <= 0) {
+            //             clearInterval(countdownInterval);
+            //             window.location.href = '/Home/Logout'// Force reload if session expires
+            //         } else {
+            //             var minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+            //             var seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            //             $('#countdown').text(minutes + "m " + seconds + "s ");
+            //         }
+            //     }, 1000);
+            // }
+
+            // // AJAX call to get the session timeout from the server
+            // $.ajax({
+            //     url: '/Home/GetSessionTimeout',
+            //     method: 'GET',
+            //     success: function (data) {
+            //         var sessionTimeoutMinutes = parseInt(data.sessionTimeout, 10);
+            //         var sessionTimeoutMilliseconds = sessionTimeoutMinutes * 60 * 1000;
+            //         sessionExpiration = new Date().getTime() + sessionTimeoutMilliseconds;
+            //         warningTime = parseInt(data.sessionTimeoutWarning) * 60 * 1000;
+            //         // Start checking the session every second
+            //         setInterval(checkSession, 1000);
+            //     },
+            //     error: function () {
+            //         console.error('Failed to retrieve session timeout.');
+            //     }
+            // });
+
+            // Stay signed in button action
+            $('#stay-signed-in').click(function () {
+                // Optionally, make an AJAX request to keep the session alive
+                $('#session-expiry-modal').modal('hide');
+                window.location.reload();
+            });
+
+            // Cancel the popup
+            $('#cancel-popup').click(function () {
+                $('#session-expiry-modal').modal('hide');
+                window.location.href = '/Home/Logout'
+            });
+        });
+
+
+
+        function showPopup(timeLeft) {
+            $('#session-expiry-modal').modal('show')
+            var countdownInterval = setInterval(function () {
+                //var now = new Date().getTime();
+                //var timeLeft = sessionExpiration - now;
+
+                if (timeLeft <= 0) {
+                    window.location.reload();
+                } else {
+                    var minutes = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                    var seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+                    $('#countdown').text(minutes + "m " + seconds + "s ");
+                }
+            }, 1000);
+        }
+
+        $('#reload-page').click(function () {
+            window.location.reload();
+        });
+
+        $('#cancel-popup').click(function () {
+            $('#session-expiry-modal').modal('hide')
+        });
+
+        // Check session every second
+        //setInterval(checkSession, 1000);
+
+        //AutoComplate For Box Code
+        function autocomplateforbox(that) {
+            $("#menusearch").autocomplete({
+                source: function (request, response) {
+                    var _url = "/Dashboard/GetMenuNames?menuName=" + $('#menusearch').val();
+                    $.ajax({
+                        url: _url,
+                        success: function (data) {
+                            if (data != undefined && data.length > 0) {
+                                response($.map(data, function (item) {
+                                    return { lable: item.Value, value: item.Text }
+                                }))
+                            }
+                        },
+                        error: function (XMLHttpRequest, textStatus, errorThrown) {
+                            var err = eval("(" + XMLHttpRequest.responseText + ")");
+                            alert(err.Message)
+                        },
+                        complete: function (jqXHR, status) {
+                        }
+                    });
+                },
+                select: function (event, ui) {
+                    window.location.href = ui.item.lable;
+                },
+                minLength: 2
+            })
+        }
+
+        LoadNotification();
+
+        function LoadNotification() {
+            $.ajax({
+                type: "GET",
+                async: true,
+                url: "/Common/GetIconNotificationList",
+                contentType: false,
+                processData: false,
+                success: function (resp) {
+                    if (resp != null && resp.Code == 200) {
+                        if (resp.Data != null) {
+                            BindNotifyList(resp.Data, resp.message);
+                        }
+                    }
+                    else {
+                        $("#notifiCount").text('');
+                        $("#notifylist").empty();
+                    }
+                }
+            })
+        }
+
+        function BindNotifyList(model, message) {
+            if (model.Total != null && parseInt(model.Total) != 0) {
+                $("#notifiCount").removeClass('d-none');
+                $("#notifiCount").html(model.Total);
+            }
+
+            if (model.Data != null) {
+                $("#notifylist").empty();
+                var response = ``;
+                for (var i = 0; i < model.Data.length; i++) {
+                    var item = model.Data[i];
+
+                    if (!item.IsRead) {
+                        response += `<div class="notifymessage readmessage" onclick="MarkasRead('${item.Id}')" style="
+                                                                    font-weight: bold !important;
+                                                                    border-color: white;
+                                                                    border-bottom-style: ridge;
+                                                                                    "
+                                                                                            ><a class="dropdown-item " style="
+                                                                            font-weight: bold !important;">
+                                                                                        ${item.Message}
+                                                                                            </a></div>`
+                    }
+                    else {
+                        response += `<div class="notifymessage" style="
+                                                                            border-color: white;
+                                                                            border-bottom-style: ridge;
+                                                                                        "><a class="dropdown-item notifymessage" >${item.Message}</a></div>`
+                    }
+                }
+                if (response != '') {
+                    response += "<hr>"
+                    $("#notifylist").append(response);
+                }
+            }
+            else {
+                $("#notifylist").empty();
+            }
+
+        }
+
+        function MarkasRead(id) {
+            if (id == undefined) {
+                return;
+            }
+            $.ajax({
+                type: "Post",
+                url: "/Notification/MarkAsRead",
+                data: { id: id },
+                success: function (resp) {
+                    if (resp.Code == 200) {
+                        LoadNotification();
+                        toastr.success(resp.Message, 'Success');
+                    }
+                    else {
+                        toastr.error(resp.Message, 'Error');
+                    }
+                }
+            })
+        }
+
+    </script>
+    @await Component.InvokeAsync("Notyf")
+    @RenderSection("Scripts", required: false)
+    @RenderSection("Loader", false)
+</body>
+
+
+</html>

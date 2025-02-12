@@ -1,0 +1,85 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.UserPTOVacationViewModel
+@{
+    //var currentBalance = Model.CurrentBalance == null ? 0 : Model.CurrentBalance;
+    var currentBalance = @Model.CurrentBalance.HasValue ? Model.CurrentBalance.Value.ToString("0.00"):"0.00";
+}
+
+@using (Html.BeginCollectionItem("UserPTOVacationModel"))
+{
+    @*<div class="col-12">
+        <div class="table-responsive">
+            <table class="table table-bordered table-style text-nowrap mbp0">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Pay Type</th>
+                        <th>Rule</th>
+                        <th>Current Balance(Hours)</th>
+                        <th>Maximum Allowed(hr)</th>
+                    </tr>
+                </thead>
+                <tbody>*@
+    <tr>
+        <td>
+            @if (Model.PayType == (int)PayrollEnums.PayType.PTOPay)
+            {
+                @Html.CheckBoxFor(m => m.IsPTOPay);
+                @Html.HiddenFor(p => p.PayType)
+            }
+            else if (Model.PayType == (int)PayrollEnums.PayType.VacationPay)
+            {
+                @Html.CheckBoxFor(m => m.IsVacationPay);
+                @Html.HiddenFor(p => p.PayType)
+            }
+            else
+            {
+                @Html.CheckBoxFor(m => m.IsSickLeavePay);
+                @Html.HiddenFor(p => p.PayType)
+            }
+
+        </td>
+        <td>
+            @if (Model.PayType == (int)PayrollEnums.PayType.PTOPay)
+            {
+                <label>PTO </label>
+            }
+            else if (Model.PayType == (int)PayrollEnums.PayType.VacationPay)
+            {
+                <label>Vacation</label>
+            }
+            else
+            {
+                <label>Sick Leave</label>
+            }
+        </td>
+        <td>
+            @*<p>
+                    accumlated hours based off the rule selected below and how many hours are rewarded per year. <br />
+                    Maximum allowed column will stop accumalation of the hours once it has reached the total allowed. <br />
+                    It will continue once hours have been used.
+                </p><br />*@
+            <div class="row">
+                <div class="col-md-6 col-sm-6">
+                    @Html.HiddenFor(p=>p.Id)
+                    @Html.DropDownListFor(p => p.PayRuleId, new SelectList(Model.PayRuleTypes, "Value", "Name", Model.PayRuleId), "-Select pay rule-", new { @class = "form-control" })
+                </div>
+                <div class="col-md-6 col-sm-6">
+                    @*<input type="number" asp-format="{0:0.00}" placeholder="Assign Hours" asp-for="Hours" class="form-control" />*@
+                    @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @placeholder = "Assign Hours", @type = "number", @step = "any" })
+                </div>
+            </div>
+        </td>
+        <td>
+            <label asp-for="CurrentBalance"> @currentBalance</label>
+        </td>
+        <td>
+            @*<input type="number" asp-format="{0:0.00}" asp-for="MaxAllowedHrs" class="form-control" />*@
+            @Html.TextBoxFor(p => p.MaxAllowedHrs, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @placeholder = "", @type = "number", @step = "any" })
+        </td>
+    </tr>
+    @*</tbody>
+                </table>
+            </div>
+        </div>*@
+}

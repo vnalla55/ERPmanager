@@ -1,0 +1,23 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.EmployeeTitlesRateViewModel
+<tr>
+    @using (Html.BeginCollectionItem("EmployeeTitlesRateViewModels"))
+    {
+
+        <td>@Model.EmployeeTitleName</td>
+        <td>
+            @Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control txtRate" })
+            @Html.ValidationMessageFor(a => a.Rate, "", new { @style = "color:red" })
+            @*<input class="form-control form-control-sm grid-input-min-w d-inline-block" type="text" placeholder="$">*@
+        </td>
+        /*<td>
+            @Html.TextBoxFor(p => p.OvertimeRate, "", new { @class = "form-control txtOverTimeRate" })
+            @Html.ValidationMessageFor(a => a.OvertimeRate, "", new { @style = "color:red" })
+            @*<input class="form-control form-control-sm grid-input-min-w d-inline-block" type="text" placeholder="$">*@
+        </td>*/
+        @Html.HiddenFor(p => p.EmployeeTitleId)
+        @Html.HiddenFor(p => p.CustomerPriceSheetId)
+        @Html.HiddenFor(p => p.EmployeeTitleRateId)
+    }
+</tr>
+

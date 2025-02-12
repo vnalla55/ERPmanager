@@ -1,0 +1,77 @@
+﻿@model Rogue.Common.Models.POTransferViewModel
+@{
+    Layout = null;
+}
+
+@using (Html.BeginForm("SaveTransfer", "PurchaseOrder", FormMethod.Post, new { @id = "formAddTransfer", enctype = "multipart/form-data" }))
+{
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Transfer Date</label>
+            @*<div class="input-group" id="DatePickerTransferDate">
+                    <input type="text" class="form-control" name="TransferDate" asp-for="TransferDate" id="TransferDate">
+                    <div class="input-group-prepend">
+                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                    </div>
+                </div>*@
+            @Html.HiddenFor(p => p.PurchaseOrderId, new { @class = "hdnPurchaseOrderId" })
+            <div class="input-group" id="DatePickerTransferDate">
+                <input type="text" value="@Model.TransferDate" class="form-control" name="TransferDate" id="TransferDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Transfer To <samp class="text-danger">*</samp></label>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Billing Type<samp class="text-danger">*</samp></label>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.BillingTypeId, new SelectList(Model.ListOfBillingType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.BillingTypeId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12 projectDetail">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Select Project </label>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.ProjectId, new SelectList(Model.ListOfProject, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.ProjectId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="submit" class="ml-2 btn btn-danger">Save</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+}
+<script>
+    $(".projectDetail").hide();
+
+    $(document).on("change", "#BillingTypeId", function (e) {
+        var SelectedText = $(this).find(":selected").text();
+        if (SelectedText != undefined && (SelectedText == "Bid" || SelectedText == "ChangeOrder")) {
+            $(".projectDetail").show();
+            $("#ProjectId").addClass('ProjectValidation');
+
+        }
+        else {
+            $('#ProjectId').val('');
+            $(".projectDetail").hide();
+            $("#ProjectId").removeClass('ProjectValidation');
+        }
+    });
+
+    $("#BillingTypeId").trigger("change");
+</script>

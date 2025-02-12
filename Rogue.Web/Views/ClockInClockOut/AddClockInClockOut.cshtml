@@ -1,0 +1,222 @@
+﻿@model Rogue.Common.Models.ClockInClockOutModel
+
+@{
+    if (Model.Id > 0)
+        ViewData["Title"] = "Solo Manager | Edit Timesheet";
+    else
+        ViewData["Title"] = "Solo Manager | Add Timesheet";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .bootstrap-datetimepicker-widget table td {
+        height: 20px;
+        line-height: 20px;
+        width: 20px;
+    }
+
+        .bootstrap-datetimepicker-widget table td i {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            margin: 2px 1.5px;
+            cursor: pointer;
+            border-radius: 0.25rem;
+        }
+
+    .bootstrap-datetimepicker-widget .timepicker-hour, .bootstrap-datetimepicker-widget .timepicker-minute, .bootstrap-datetimepicker-widget .timepicker-second {
+        width: 20px;
+        font-weight: bold;
+        font-size: 1.2em;
+        margin: 0;
+    }
+
+    .bootstrap-datetimepicker-widget table td span, .bootstrap-datetimepicker-widget table td i {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+        margin: 2px 1.5px;
+        cursor: pointer;
+        border-radius: 0.25rem;
+    }
+
+    .bootstrap-datetimepicker-widget table td, .bootstrap-datetimepicker-widget table th {
+        text-align: center;
+        border-radius: 0.25rem;
+        padding: 0.15em;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (Model.Id > 0)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href="@Url.Action("Index", "ClockInClockOut")" class="text-danger">Clock In/Clock Out</a>  &gt;
+                                Edit Timesheet
+                            </h1>
+                            <span>&nbsp;: @Model.EmployeeName </span>
+                        }
+                        else
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                <a href="@Url.Action("Index", "ClockInClockOut")" class="text-danger">Clock In/Clock Out</a>  &gt;
+                                Add Timesheet
+                            </h1>
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index", "ClockInClockOut")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    @using (Html.BeginForm("SaveOrUpdate", "ClockInClockOut", FormMethod.Post, new { @id = "formClockInClockOut", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">Timesheet Details</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Job Date <samp class="text-danger">*</samp></label>
+                                            <div class="input-group" id="datetimepicker1">
+                                                <input type="text" value="@Model.JobDate" class="form-control" name="JobDate" id="JobDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @Html.HiddenFor(p => p.Id)
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Select Employee <samp class="text-danger">*</samp></label>
+                                            <div class="form-group">
+                                                @if (UserSession.UserRoles.Contains("Super Admin"))
+                                                {
+                                                    @Html.DropDownListFor(p => p.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                }
+                                                else
+                                                {
+                                                    @Html.DropDownListFor(p => p.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control", @disabled = "disabled" })
+                                                    @Html.HiddenFor(p => p.EmployeeId, new { @class = "EmpId" })
+                                                }
+                                                @Html.ValidationMessageFor(p => p.EmployeeId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Supervisor</label>
+                                            <div class="form-group">
+                                                @Html.TextBoxFor(p => p.SupervisorName, "", new { @class = "form-control", @disabled = "disabled" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-2">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Start Time</label>
+                                            @*<div class="form-group">
+                                        @Html.TextBoxFor(p => p.StartTime, "", new { @class = "form-control startTime", @type = "time", onfocus = "this.showPicker()" })
+                                        @Html.ValidationMessageFor(a => a.StartTime, "", new { @style = "color:red" })
+                                        </div>*@
+                                            <div class="input-group" id="StarttimePicker">
+                                                @Html.TextBoxFor(p => p.StartTime, "", new { @class = "form-control startTime", @type = "text", @autocomplete = "off" })
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-clock-o"></i></a>
+                                                </div>
+                                                @Html.ValidationMessageFor(a => a.StartTime, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-2">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Break Start Time</label>
+                                            <!--<div class="form-group">
+                                                <input type="time" value="@Model.BreakStartTime" class="form-control @(Model.BreakStartTime == null ? "" : "breakstartTime")" name="BreakStartTime" id="BreakStartTime" onfocus="this.showPicker()">-->
+                                            @*@Html.TextBoxFor(p => p.BreakStartTime, "", new { @class = "form-control breakstartTime", @type = "time", onfocus = "this.showPicker()" })*@
+                                            <!--</div>-->
+                                            <div class="input-group" id="BreakStarttimePicker">
+                                                <input type="text" value="@Model.BreakStartTime" class="form-control brkstrttime @(Model.BreakStartTime ==null ? "" : "breakstartTime")" name="BreakStartTime" id="BreakStartTime" , autocomplete="off">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-clock-o"></i></a>
+                                                </div>
+                                                @Html.ValidationMessageFor(a => a.BreakStartTime, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-2">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Break End Time</label>
+                                            <!--<div class="form-group">
+                                            <input type="time" value="@Model.BreakEndTime" class="form-control @(Model.BreakEndTime == null ? "" : "breakendTime")" name="BreakEndTime" id="BreakEndTime" onfocus="this.showPicker()">-->
+                                            @*@Html.TextBoxFor(p => p.BreakEndTime, "", new { @class = "form-control breakendTime", @type = "time", onfocus = "this.showPicker()" })*@
+                                            <!--</div>-->
+                                            <div class="input-group" id="BreakEndtimePicker">
+                                                <input type="text" value="@Model.BreakEndTime" class="form-control brkendtime @(Model.BreakEndTime == null ? "" : "breakendTime")" name="BreakEndTime" id="BreakEndTime" , autocomplete="off">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-clock-o"></i></a>
+                                                </div>
+                                                @Html.ValidationMessageFor(a => a.BreakEndTime, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-2">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">End Time</label>
+                                            @*<div class="form-group">
+                                        @Html.TextBoxFor(p => p.EndTime, "", new { @class = "form-control endTime", @type = "time", onfocus = "this.showPicker()" })
+                                        @Html.ValidationMessageFor(a => a.EndTime, "", new { @style = "color:red" })
+                                        </div>*@
+                                            <div class="input-group" id="EndtimePicker">
+                                                @Html.TextBoxFor(p => p.EndTime, "", new { @class = "form-control endTime", @type = "text", @autocomplete = "off" })
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-clock-o"></i></a>
+                                                </div>
+                                                @Html.ValidationMessageFor(a => a.EndTime, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description</label>
+                                            @Html.TextAreaFor(p => p.Description, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ClockInClockOut/Index'">Cancel</button>
+                <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/ClockInClockOut.js")" asp-append-version="true"></script>
+}

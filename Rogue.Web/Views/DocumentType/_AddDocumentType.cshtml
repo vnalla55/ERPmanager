@@ -1,0 +1,34 @@
+﻿@model Rogue.Common.Models.DocumentTypeViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdate", "DocumentType", FormMethod.Post, new { @id = "formDocumentType" }))
+{
+    <div class="col-md-12 mb-3">
+        <span>@Model.DocumentTypeName</span>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.HiddenFor(p => p.Id)
+            @Html.LabelFor(p => p.DocumentTypeName, "Account Detail Type")
+            <samp class="text-danger">*</samp>
+            @Html.TextBoxFor(p => p.DocumentTypeName, "", new { @class = "form-control", @maxlength = "250" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <label for="exampleInputEmail1">
+            Document Location
+        </label>
+        <samp class="text-danger">*</samp>
+        <div class="form-group">
+            @Html.DropDownListFor(m => m.DocumentLocationId, new SelectList(Model.ListOfDocumentLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+            @Html.ValidationMessageFor(a => a.DocumentLocationId, "", new { @style = "color:red" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

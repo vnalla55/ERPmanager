@@ -1,0 +1,55 @@
+﻿
+@{
+    ViewBag.Title = "Solo Manager | Projects";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<section class="content-topspace">
+    <div class="container-fluid">
+
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">Projects</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href="#"><i class="fas fa-cog"></i></a>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+        <div class="row gutter-20">
+            <div class="col-sm-12 mt-3">
+                <a href="job-bids.html" class="boxshadow p-2 borderbox font-size14">
+                    <i class="fas fa-briefcase"></i> <span>Bid jobs</span>
+                </a>
+                <a href="create-job-bids.html" class="boxshadow p-2 borderbox font-size14">
+                    <i class="fas fa-calendar-plus"></i> <span>Create Bid Jobs</span>
+                </a>
+            </div>
+        </div>
+        <div class="row mt-3 mt-xl-3 mb-2 gutter-20">
+            <div class="col-sm-12 mb-4">
+                <div class="bg-white boxshadow h-100 pl-3 -pb-3 pt-1 pb-1">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5">
+                        <div class="col mt-3 mb-3">
+                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Heading 1 </div>
+                            <ul class="linklist">
+                                <li><a href="@Url.Action("Index", "JobBinds")">Bid jobs</a></li>
+                                <li><a href="@Url.Action("CreateJobBinds", "JobBinds")">Create Bid Jobs</a></li>
+                                <li><a href="@Url.Action("CreateJobBinds", "JobBinds")">Create Bid quotes</a></li>
+                                <li><a href="@Url.Action("Index", "Report")">Reports</a></li>
+                            </ul>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+

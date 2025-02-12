@@ -1,0 +1,144 @@
+﻿@model Rogue.Common.Models.PayScheduleViewModel
+
+@{
+    ViewData["Title"] = "Solo Manager | Pay Schedule Setting";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <h1 class="font-size20 text-danger d-inline-block">
+                            <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                            <a href="@Url.Action("Index","PaySchedule")" class="text-danger">Pay Schedule Setting</a> &gt;
+                            Pay Schedule</h1>
+                        <span>&nbsp;&nbsp; : @Model.PayScheduleName </span>
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@Url.Action("Index","PaySchedule")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    @using (Html.BeginForm("SaveOrUpdate", "PaySchedule", FormMethod.Post, new { @id = "formPaySchedule", enctype = "multipart/form-data" }))
+    {
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-sm-12 font-size18 dark-black">Pay Schedule Details</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.HiddenFor(p => p.PayScheduleId)
+                                            @Html.LabelFor(p => p.PayScheduleName, "Pay Schedule Name")
+                                            <samp class="text-danger">*</samp>
+                                            @Html.TextBoxFor(p => p.PayScheduleName, "", new { @class = "form-control", @maxlength = "250" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Pay Schedule Setting</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.DropDownListFor(m => m.PayFrequency, new SelectList(Model.FrequencyTypes, "Value", "Name"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.PayFrequency, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="Date">Beginning of Next Pay Period</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="input-group" id="datetimepickerBeginningNextPayPeriodDate">
+                                                <input type="text" value="@Model.BeginningNextPayPeriodDate" class="form-control" name="BeginningNextPayPeriodDate" id="BeginningNextPayPeriodDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    @*<div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="Date">Payroll End</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="input-group" id="datetimepickerPayrollEndDate">
+                                                <input type="text" value="@Model.PayrollEndDate" class="form-control" name="PayrollEndDate" id="PayrollEndDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>*@
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="Date">Next Payday</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="input-group" id="datetimepickerPaySchedule">
+                                                <input type="text" value="@Model.NextPaydayDate" class="form-control" name="NextPaydayDate" id="NextPaydayDate">
+                                                <div class="input-group-prepend">
+                                                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-8 col-md-6">
+                                        <div class="form-group position-relative">
+                                            <div class="clearfix mtp10">
+                                                <div class="custom-control custom-checkbox form-check mbp0 custom-control-inline float-left" style="margin-top: 20px;">
+                                                    @Html.CheckBoxFor(p => p.IsDefaultPaySchedule, new { @class = "custom-control-input" })
+                                                    <label class="custom-control-label" for="IsDefaultPaySchedule">Use this pay schedule for employees you add after this one/Default?</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/PaySchedule/Index'">Cancel</button>
+            </div>
+        </div>
+    }
+</div>
+@section Scripts{
+    <script>
+        var f = document.forms['formPaySchedule'];
+        for (var i = 0, fLen = f.length; i < fLen; i++) {
+            f.elements[i].disabled = true;
+        }
+        $('button').prop('disabled', false);
+
+        $('#datetimepickerBeginningNextPayPeriodDate').datetimepicker({
+            useCurrent: false,
+            format: 'MM/DD/YYYY',
+        });
+        $('#datetimepickerPayrollEndDate').datetimepicker({
+            useCurrent: false,
+            format: 'MM/DD/YYYY'
+        });
+
+        $('#datetimepickerPaySchedule').datetimepicker({
+            useCurrent: false,
+            format: 'MM/DD/YYYY'
+        });
+    </script>
+}
+

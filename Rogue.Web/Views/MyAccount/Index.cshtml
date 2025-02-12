@@ -1,0 +1,364 @@
+﻿@model Rogue.Common.Models.UserProfileViewModel
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style type="text/css">
+    .upload-logo {
+        margin-top: 15px;
+    }
+
+        .upload-logo .input-file {
+            position: relative;
+            display: inline-block;
+            margin: 0px;
+            padding: 0px;
+        }
+
+            .upload-logo .remove-file,
+            .upload-logo .input-file span {
+                position: relative;
+                display: inline-block;
+                margin: 0 0 0px;
+                padding: 0 20px;
+                min-width: 100px;
+                font-size: 14px;
+                vertical-align: middle;
+                color: rgb(255 255 255);
+                text-align: center;
+                border-radius: 4px;
+                background-color: #419152;
+                line-height: 35px;
+                box-sizing: border-box;
+                border: none;
+                cursor: pointer;
+                outline: none;
+                text-decoration: none;
+                transition: background-color 0.2s;
+            }
+
+            .upload-logo .input-file input[type=file] {
+                position: absolute;
+                z-index: -1;
+                opacity: 0;
+                display: block;
+                width: 0;
+                height: 0;
+            }
+            /* Hover/Active */
+            .upload-logo .remove-file:hover,
+            .upload-logo .input-file:hover span {
+                background-color: #59be6e;
+            }
+
+    .imgrounded {
+        width: 225px;
+        height: 225px;
+        overflow: hidden;
+        border-radius: 50%;
+        border: solid 1px #eee;
+        position: relative;
+        text-align: center;
+        line-height: 225px;
+    }
+
+        .imgrounded img {
+            position: inherit;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: auto;
+            width: 100%;
+            max-width: 200px;
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
+            padding: 10px;
+        }
+</style>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">My Profile</h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href=@Url.Action("Index","Dashboard") title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @using (Html.BeginForm("SaveOrUpdate", "MyAccount", FormMethod.Post, new { @id = "formMyProfile", enctype = "multipart/form-data" }))
+        {
+            <div class="row mt-3 mb-2">
+                <div class="col-md-12">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <div class="p-3">
+                                    <div class="row gutter-20 justify-content-center">
+                                        @Html.HiddenFor(p => p.ID)
+                                        <div class="col-sm-12 col-md-12">
+                                            <div class="form-group position-relative text-center">
+                                                <div class="row gutter-20 justify-content-center">
+                                                    <div class="col-sm-12 col-md-3">
+                                                        <div class="imgrounded"><img src="@Model.ProfilePhoto" class="img-fluid logodelete" id="logooutput" /></div>
+                                                        @Html.HiddenFor(p => p.ProfilePhoto)
+
+                                                    </div>
+                                                </div>
+                                                <div class="upload-logo">
+                                                    <label class="input-file">
+                                                        <input type="file" name="logofile" id="logofile" accept="image/*" onchange="loadFile(event)">
+                                                        <span>Add Photo</span>
+                                                    </label>
+                                                    <button type="button" class="ml-2 btn btn-danger removelogo">Delete Photo</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-4 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">First Name <samp class="text-danger">*</samp></label>
+                                                <div class="form-group">
+                                                    @Html.TextBoxFor(m => m.FirstName, "", new { @class = "form-control", @maxlength = "150" })
+                                                    @Html.ValidationMessageFor(a => a.FirstName, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Last Name <samp class="text-danger">*</samp></label>
+                                                <div class="form-group">
+                                                    @Html.TextBoxFor(m => m.LastName, "", new { @class = "form-control", @maxlength = "150" })
+                                                    @Html.ValidationMessageFor(a => a.LastName, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-4">
+                                            <div class="form-group position-relative mb-0">
+                                                <label for="" class="d-none d-md-block">&nbsp;</label> <a href="#" id="cndPassword" class="form-control-plaintext text-primary font-italic">Change Password</a>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-12">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Address <samp class="text-danger">*</samp></label>
+                                                @Html.TextBoxFor(p => p.Address, "", new { @class = "form-control", @maxlength = "250" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-4">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.PhoneNumber, "Phone Number")
+                                                @*@Html.TextBoxFor(p => p.PhoneNo, "", new { @class = "form-control", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "20" })*@
+                                                @Html.TextBoxFor(p => p.PhoneNumber, "", new { @class = "form-control"/*,@pattern=@"^(\d{3}|\(\d{3}\))[\s\-]?\d{3}[\s\-]?\d{4}$"*/, @maxlength = "10", @onkeypress = "return /[0-9]/i.test(event.key)" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Date of Birth</label>
+                                                <div class="input-group" id="datetimepicker1">
+                                                    <input type="text" value="@Model.DateOfBirth" class="form-control" name="DateOfBirth" id="DateOfBirth">
+                                                    <div class="input-group-prepend">
+                                                        <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-4">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.SocialSecurityNo, "Social Security #")
+                                                @Html.TextBoxFor(p => p.SocialSecurityNo, "", new { @class = "form-control", @placeholder = "Social Security No", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "20" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="">State</label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.StateId, new SelectList(Model.ListOfState, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(a => a.StateId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="">County</label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.CountyId, new SelectList(Model.ListOfCounty, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(a => a.CountyId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="">City</label>
+                                                <div class="form-group">
+                                                    @Html.DropDownListFor(m => m.CityId, new SelectList(Model.ListOfCity, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(a => a.CityId, "", new { @style = "color:red" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 mt-3 text-right">
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Dashboard'">Cancel</button>
+                    <button type="submit" class="ml-2 btn btn-danger">Update</button>
+                </div>
+            </div>
+        }
+        @*<div class="row mt-3 mb-2">
+                <div class="col-md-12">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                            <div class="row align-items-center">
+                                <div class="col-10 font-size18 dark-black">Login Information</div>
+                                <div class="col-2 font-size18 dark-black text-right"><a href="#" class="text-danger"><i class="far fa-edit"></i></a></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="p-3">
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-6 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="">Email</label>
+                                                <input class="form-control" type="email" value="XXXX@gmail.com" disabled>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="">Password</label>
+                                                <input class="form-control" type="password" value="abcdefghijk" disabled>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-12 col-md-4">
+                                            <div class="form-group position-relative mb-0">
+                                                <label for="" class="d-none d-md-block">&nbsp;</label> <a href="#" id="cndPassword" class="form-control-plaintext text-primary font-italic">Change Password</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 mt-4">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                            <div class="row align-items-center">
+                                <div class="col-10 font-size18 dark-black">Last Login</div>
+                                <div class="col-2 font-size18 dark-black text-right"><a href="#" class="text-danger"><i class="far fa-edit"></i></a></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="p-3">
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-6 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="">Last Login Time</label>
+                                                <input class="form-control" type="email" value="12-12-15  12:12" disabled>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-4">
+                                            <div class="form-group position-relative">
+                                                <label for="">Location</label>
+                                                <input class="form-control" type="text" value="xxxx" disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 mt-4">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                            <div class="row align-items-center">
+                                <div class="col-10 font-size18 dark-black">Dashboard Items</div>
+                                <div class="col-2 font-size18 dark-black text-right"><a href="#" class="text-danger"><i class="far fa-edit"></i></a></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="p-3">
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-4 col-md-3 mb-1">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
+                                                <label class="form-check-label" for="inlineCheckbox1">Total Numbers</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-3 mb-1">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="option1">
+                                                <label class="form-check-label" for="inlineCheckbox2">Graph</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-3 mb-1">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox3" value="option1">
+                                                <label class="form-check-label" for="inlineCheckbox3">Standard Chart</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-3 mb-1">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox4" value="option1">
+                                                <label class="form-check-label" for="inlineCheckbox4">Standard Numbers</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-3 mb-1">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox5" value="option1">
+                                                <label class="form-check-label" for="inlineCheckbox5">Perspiciatis</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4 col-md-3 mb-1">
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="checkbox" id="inlineCheckbox6" value="option1">
+                                                <label class="form-check-label" for="inlineCheckbox6">Malorum</label>
+                                            </div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mt-3 text-right">
+                    <button type="submit" class="ml-2 btn btn-danger" onclick="location.href='#'">Save</button>
+                </div>
+            </div>*@
+    </div>
+    <div class="modal fade" id="modelCngpassword" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts{
+    <script src="~/js/easyResponsiveTabs.js"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/MyAccount.js")" asp-append-version="true"></script>
+    <script>     
+        $(function () {
+            $('#datetimepicker1').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+    </script>
+}
+

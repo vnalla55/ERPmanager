@@ -1,0 +1,42 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.JobTicketEquipmentsDetailViewModel
+<tr class="data-item">
+    @using (Html.BeginCollectionItem("JobTicketEquipmentsDetailViewModels"))
+    {
+        <td width="25%">
+            <div class="form-group item">
+                @Html.DropDownListFor(m => m.EquipmentId, new SelectList(Model.ListOfEquipment, "Value", "Text"), "-- Select --", new { @onchange = "GetEquipmentRate(this);", @class = "form-control listEquipment", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.EquipmentId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td width="8%"> @Html.TextBoxFor(p => p.Quantity, "", new { @class = "form-control" })</td>
+        <td width="25%">
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetEquipmentRate(this);", @class = "form-control listEquipCharges", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td width="8%">@Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control employeeRate" })</td>
+        <td width="26%">@Html.TextBoxFor(p => p.Note, "", new { @class = "form-control" })</td>
+        if (Model.Id == 0)
+        {
+            <td width="25%" class="text-center">
+                @*<a href="#" onclick="EditEmpoloyee(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+                <a href="javascript:void(0)" onclick="RemoveRow(this,'EquipmentsPOListIds')" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        else
+        {
+            <td width="25%" class="text-center">
+                @*<a href="#" onclick="EditHaul(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+                <a href="javascript:void(0)" onclick="RemoveRow(this,'EquipmentsPOListIds')" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        @Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
+        @Html.HiddenFor(p => p.EquipmentId, new { @class = "equipmentId" })
+        @Html.HiddenFor(p => p.Quantity)
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId)
+        @Html.HiddenFor(p => p.Rate)
+        @Html.HiddenFor(p => p.Note)
+    }
+</tr>

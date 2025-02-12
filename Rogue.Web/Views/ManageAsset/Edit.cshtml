@@ -1,0 +1,653 @@
+﻿@model Rogue.Common.Models.EditAssetHeaderDetailsViewModel
+@{
+    ViewData["Title"] = "Solo Manager | Asset View";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string editFromPage = TempData["EditFromPage"] != null ? Convert.ToString(TempData["EditFromPage"]) : "ManageAsset";
+}
+<head>
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+</head>
+<style type="text/css">
+    .pointer {
+        cursor: pointer;
+    }
+
+    .ui-front {
+        z-index: 1100 !important;
+    }
+
+    .item {
+        display: block;
+    }
+
+    .txtAsset {
+        float: left;
+        width: 100% !important;
+    }
+
+    .item .error {
+        float: right;
+        margin-top: 32px;
+    }
+</style>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            @if (@editFromPage.ToString() == "AssignAssets")
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "Assets")" class="text-danger">Assets</a>  &gt;
+                                    <a href="@Url.Action("AssignAssetsList", "PurchaseOrder")" class="text-danger">Assigned Assets</a>  &gt;
+                                    Asset View
+                                </h1>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "Assets")" class="text-danger">Assets</a>  &gt;
+                                    <a href="@Url.Action("Index", "ManageAsset")" class="text-danger">Manage Assets</a>  &gt;
+                                    Asset View
+                                </h1>
+                            }
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            @if (@editFromPage.ToString() == "AssignAssets")
+                            {
+                                <a class="ml-1 roundbtn" href="@Url.Action("AssignAssetsList","PurchaseOrder")" title="Back">
+                                    <i class="fas fa-arrow-left"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <a class="ml-1 roundbtn" href="@Url.Action("Index","ManageAsset")" title="Back">
+                                    <i class="fas fa-arrow-left"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="accordion" id="accordionExample">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="border-bottom pl-3 pr-3" id="headingOne">
+                            <div class="row align-items-center">
+                                <div class="col-sm-12 font-size18 dark-black acstyle ptp10 pbp10" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">Asset Detail<i class="fas fa-chevron-down float-right mt-1"></i> <i class="fas fa-chevron-up float-right mt-1"></i></div>
+                            </div>
+                        </div>
+                        <div class="row collapse show" id="collapseOne" aria-labelledby="headingOne" data-parent="#accordionExample">
+                            <div class="col-12">
+                                <div class="p-3">
+                                    <div class="row gutter-20">
+                                        <div class="container">
+                                            <div class="row">
+                                                <div class="col-sm">
+                                                    <table class="table table-bordered table-sm">
+                                                        <tbody>
+                                                            <tr>
+                                                                @Html.HiddenFor(p => p.Id)
+                                                                <td>Asset Tag ID</td>
+                                                                <th>@Model.AssignAssetNo</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Item Description</td>
+                                                                <th>@Model.ItemDescription</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Purchase Date</td>
+                                                                <th>@Model.PurchaseDate</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Cost</td>
+                                                                <th>$@Model.Cost.ToString("0.00")</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Brand</td>
+                                                                <th>@Model.Make</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Model</td>
+                                                                <th>@Model.Model</th>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                                <div class="col-sm">
+                                                    <table class="table table-bordered table-sm">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td>Site</td>
+                                                                <th>@Model.BranchLocationName</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Location</td>
+                                                                <th>@Model.AssetLocationName</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Category</td>
+                                                                <th>@Model.AssetCategoryName</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Department</td>
+                                                                <th>@Model.DepartmentName</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Assigned to</td>
+                                                                <th>@Model.AssignedToName</th>
+                                                            </tr>
+                                                            <tr>
+                                                                <td>Status</td>
+                                                                <th style="background-color:lightgreen;">@Model.Status</th>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="parentHorizontalTab" class="mt-3">
+                        <ul class="resp-tabs-list hor_1">
+                            <li id="tabDetails">DETAILS</li>
+                            <li id="tabPhotos">PHOTOS</li>
+                            <li id="tabDocument">DOCUMENTS</li>
+                            <li id="tabMergeAsset">MERGE ASSET</li>
+                            <li id="tabReserve">RESERVE</li>
+                            <li id="tabIncome">INCOME</li>
+                            <li id="tabExpense">EXPENSE</li>
+                            <li id="tabHistory">HISTORY</li>
+                        </ul>
+                        <div class="resp-tabs-container hor_1 boxshadow">
+                            <div class="p-3">
+                                <div class="row align-items-center mb-2">
+                                    <div class="col-7 text-sm-left text-left mt-1 mt-sm-0">
+                                        <div class="form-inline mb-2">
+                                            <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                            <select id="columDetails" name="columDetails" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                                @if (ViewBag.columDetails != null && ViewBag.columDetails.Count > 0)
+                                                {
+                                                    @foreach (var item in ViewBag.columDetails)
+                                                    {
+                                                        if (item.IsVisible == true)
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Customer</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Customer Rep.</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Start Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">End Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Branch Location</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Asset Location</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Assigned To</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Notes</option>
+                                                }
+                                            </select>
+                                            <a class="btn btn-primary btn-dark ml-2" onclick="ManageAssetDetailGridSaveColumn()">Save</a>
+                                        </div>
+                                    </div>
+                                    <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchone" role="button" aria-expanded="false" aria-controls="searchone" title="Filter"><i class="fas fa-filter"></i></a>
+                                    </div>
+                                </div>
+                                <div class="multi-collapse collapse pb-2" id="searchone">
+                                    <div class="row gutter-20 align-items-end mb-1">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SearchText" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchDetail()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-sm-0 mb-0">
+                                                <button type="button" onclick="ClearSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div id="tblDetail">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-3">
+                                @Html.Partial("_Photos", Model.AssetPhotosViewModel)
+                            </div>
+                            <div class="p-3">
+                                <div class="row align-items-center mb-2">
+                                    <div class="col-7 text-sm-left text-left mt-1 mt-sm-0">
+                                        <div class="form-inline mb-2">
+                                            <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                            <select id="columnDocument" name="columnDocument" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                                @if (ViewBag.ColumnDocumentList != null && ViewBag.ColumnDocumentList.Count > 0)
+                                                {
+                                                    @foreach (var item in ViewBag.ColumnDocumentList)
+                                                    {
+                                                        if (item.IsVisible == true)
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Date Added</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Description</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">File Type</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Document Type</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Start Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Expiration Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Added By</option>
+                                                }
+                                            </select>
+                                            <a class="btn btn-primary btn-dark ml-2" onclick="ManageDocumentGridSaveColumn()">Save</a>
+                                        </div>
+                                    </div>
+                                    <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchfour" role="button" aria-expanded="false" aria-controls="searchfour" title="Filter"><i class="fas fa-filter"></i></a>
+                                        <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddDocument" onclick="location.href='#'">Add New</button>
+                                    </div>
+                                </div>
+                                <div class="multi-collapse collapse pb-2" id="searchfour">
+                                    <div class="row gutter-20 align-items-end mb-1">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SearchDocumrntText" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchDocument()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-sm-0 mb-0">
+                                                <button type="button" onclick="ClearDocumentSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div id="tblDocument">
+                                    </div>
+                                </div>
+
+                                @*@Html.RenderPartialAsync("_Documents");*@
+                            </div>
+                            <div class="p-3" id="divMergeAsset">
+                                @*@Html.RenderPartialAsync("_MergeAsset");*@
+                            </div>
+                            <div class="p-3">
+                                @*@Html.RenderPartialAsync("_Reserves");*@
+                                <div class="row align-items-center mb-2">
+                                    <div class="col-7 text-sm-left text-left mt-1 mt-sm-0">
+                                        <div class="form-inline mb-2">
+                                            <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                            <select id="columnReservation" name="columnReservation" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                                @if (ViewBag.ColumnReservationList != null && ViewBag.ColumnReservationList.Count > 0)
+                                                {
+                                                    @foreach (var item in ViewBag.ColumnReservationList)
+                                                    {
+                                                        if (item.IsVisible == true)
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Date Reserved</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Reserve Type</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Customer</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Customer Rep.</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Start Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">End Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Branch Location</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Asset Location</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Assigned To</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Notes</option>
+                                                }
+                                            </select>
+                                            <a class="btn btn-primary btn-dark ml-2" onclick="ManageReserveGridSaveColumn()">Save</a>
+                                        </div>
+                                    </div>
+                                    <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchtwo" role="button" aria-expanded="false" aria-controls="searchone" title="Filter"><i class="fas fa-filter"></i></a>
+                                        <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnResrveAdd" onclick="location.href='#'">Add Reservation</button>
+                                    </div>
+                                </div>
+                                <div class="multi-collapse collapse pb-2" id="searchtwo">
+                                    <div class="row gutter-20 align-items-end mb-1">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SearchResrveText" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchResrve()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-sm-0 mb-0">
+                                                <button type="button" onclick="ClearResrveSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div id="tblReserve">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="p-3">
+                                <div class="row align-items-center mb-2">
+                                    <div class="col-7 text-sm-left text-left mt-1 mt-sm-0">
+                                        <div class="form-inline mb-2">
+                                            <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                            <select id="columnIncome" name="columnIncome" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                                @if (ViewBag.ColumnIncomeList != null && ViewBag.ColumnIncomeList.Count > 0)
+                                                {
+                                                    @foreach (var item in ViewBag.ColumnIncomeList)
+                                                    {
+                                                        if (item.IsVisible == true)
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Service Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Ticket #</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Customer Name</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Ordered By</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Supervisor</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Lease Location</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">AFE</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Ticket Total ($)</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Billing Type</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Job Type</option>
+                                                }
+                                            </select>
+                                            <a class="btn btn-primary btn-dark ml-2" onclick="ManageIncomeGridSaveColumn()">Save</a>
+                                        </div>
+                                    </div>
+                                    <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchseven" role="button" aria-expanded="false" aria-controls="searchseven" title="Filter"><i class="fas fa-filter"></i></a>
+                                    </div>
+                                </div>
+                                <div class="multi-collapse collapse pb-2" id="searchseven">
+                                    <div class="row gutter-20 align-items-end mb-1">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SearchIncomeText" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchIncome()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-sm-0 mb-0">
+                                                <button type="button" onclick="ClearIncomeSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div id="tblIncome">
+                                    </div>
+                                </div>
+                                @*@Html.RenderPartialAsync("_Income");*@
+                            </div>
+                            <div class="p-3">
+                                <div class="row align-items-center mb-2">
+                                    <div class="col-7 text-sm-left text-left mt-1 mt-sm-0">
+                                        <div class="form-inline mb-2">
+                                            <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                            <select id="columnExpense" name="columnExpense" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                                @if (ViewBag.ColumnExpenseList != null && ViewBag.ColumnExpenseList.Count > 0)
+                                                {
+                                                    @foreach (var item in ViewBag.ColumnExpenseList)
+                                                    {
+                                                        if (item.IsVisible == true)
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Expense Type Name</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Vendor Name</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Amount ($)</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Source</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Expense Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Start Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">End Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Note</option>
+                                                }
+                                            </select>
+                                            <a class="btn btn-primary btn-dark ml-2" onclick="ManageExpenseGridSaveColumn()">Save</a>
+                                        </div>
+                                    </div>
+                                    <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchsix" role="button" aria-expanded="false" aria-controls="searchsix" title="Filter"><i class="fas fa-filter"></i></a>
+                                        <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddExpense" onclick="location.href='#'">Add New</button>
+                                    </div>
+                                </div>
+                                <div class="multi-collapse collapse pb-2" id="searchsix">
+                                    <div class="row gutter-20 align-items-end mb-1">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SearchExpenseText" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchExpense()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-sm-0 mb-0">
+                                                <button type="button" onclick="ClearExpenseSearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div id="tblExpense">
+                                    </div>
+                                </div>
+                                @*@Html.RenderPartialAsync("_Expense");*@
+                            </div>
+                            <div class="p-3">
+                                <div class="row align-items-center mb-2">
+                                    <div class="col-7 text-sm-left text-left mt-1 mt-sm-0">
+                                        <div class="form-inline mb-2">
+                                            <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                            <select id="columnAssetHistory" name="columnAssetHistory" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                                @if (ViewBag.ColumnAssetHistoryList != null && ViewBag.ColumnAssetHistoryList.Count > 0)
+                                                {
+                                                    @foreach (var item in ViewBag.ColumnAssetHistoryList)
+                                                    {
+                                                        if (item.IsVisible == true)
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                                        }
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Time</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Event</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Assigned To</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Asset Location</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Notes</option>
+                                                    <option data-icon="fas fa-ellipsis-v" selected="">Action By</option>
+
+                                                }
+                                            </select>
+                                            <a class="btn btn-primary btn-dark ml-2" onclick="ManageHistoryGridSaveColumn()">Save</a>
+                                        </div>
+                                    </div>
+                                    <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                        <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchfive" role="button" aria-expanded="false" aria-controls="searchone" title="Filter"><i class="fas fa-filter"></i></a>
+                                    </div>
+                                </div>
+                                <div class="multi-collapse collapse pb-2" id="searchfive">
+                                    <div class="row gutter-20 align-items-end mb-1">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="SearchHistoryText" placeholder="Search...">
+                                                    <div class="input-group-prepend"> <a href="#" onclick="SearchHistory()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a> </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-sm-0 mb-0">
+                                                <button type="button" onclick="ClearHistorySearch()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div id="tblHistory">
+                                    </div>
+                                </div>
+                                @*@Html.RenderPartialAsync("_History");*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="modal fade" id="StatusModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ParentChildModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12">
+                    <input type="hidden" id="RealationType" value="" />
+                    <input type="hidden" id="RealationAssetId" value="" />
+                    @*<label for="txtAsset">Asset *</label>*@
+                    @*<input type="text" id="txtAsset" onfocus=autocomplateforbox(this); class="form-control  autocomplete ui-autocomplete-input" />*@
+                    <div class="form-group position-relative">
+                        <label for="exampleInputEmail1">Select Asset <samp class="text-danger">*</samp></label>
+                        <div class="form-group item">
+                            <select class="form-control txtAsset">
+                                <option value="">-- Select --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Close</button>
+                <input type="button" id="btnSaveLink" name="Submit" value="Link" class="ml-2 btn btn-danger" />
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ViewNote">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Full Note</h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div class="form-group position-relative">
+                        <textarea id="txtFullNote" disabled class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @*<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>*@
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/EditAsset.js")" asp-append-version="true"></script>
+}
+

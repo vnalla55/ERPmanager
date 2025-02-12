@@ -1,0 +1,462 @@
+﻿@using Kendo.Mvc.UI;
+@{
+    ViewData["Title"] = "Solo Manager | Project Overview";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isUpdateProjectPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isChangeOrderViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "changeorderrequest" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+}
+
+<style>
+    .k-pager-info {
+        display: block !important;
+    }
+
+    #GrossProfitByProjectGrid table {
+        min-width: 100%;
+    }
+
+    #StatusByProjectGrid table {
+        min-width: 100%;
+    }
+
+    .dropdown-column {
+        overflow: inherit !important;
+    }
+</style>
+
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "projects")" class="text-danger">Projects</a> &gt;
+                                Project Overview
+                             </h1>
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index","Projects")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="parentHorizontalTab" class="mt-3">
+            <ul class="resp-tabs-list hor_1">
+                <li id="tabGrossProfitByProject">Gross Profit By Project</li>
+                <li id="tabCostByproject">Cost By Project</li>
+                <li id="tabStatusByProject">Status By Project</li>
+            </ul>
+            <div class="resp-tabs-container hor_1 boxshadow">
+                <div class="p-3">
+                    <div class="row align-items-center mb-2">
+                        <div class="col-4 text-sm-left text-left">
+                            <div class="form-inline mb-2">
+                                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                <select id="columnameGrossProfitByProject" name="columnameGrossProfitByProject" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                    @if (ViewBag.CloumnGrossProfitByProjectList != null && ViewBag.CloumnGrossProfitByProjectList.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.CloumnGrossProfitByProjectList)
+                                        {
+                                            if (item.IsVisible == true)
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option data-icon="fas fa-ellipsis-v" selected>Project Name</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Current Project Total ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Total Project Cost ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Current Gross Profit ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Current Gross Profit %</option>
+                                    }
+                                </select>
+                                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumnDynamic('GrossProfitByProject','GrossProfitByProjectGrid')">Save</a>
+                            </div>
+
+                        </div>
+                        <div class="col-8 text-sm-right text-right mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" onclick="ExportGrossProjAllPages()" title="Export"><i class="fas fa-file-export"></i></a>
+                            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchone" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                        </div>
+                    </div>
+                    <div class="multi-collapse collapse pb-2" id="searchone">
+                        <div class="row mt-3">
+                            <div class="col-sm-12">
+                                <div class="bg-white boxshadow p-3">
+                                    <div class="row gutter-20 align-items-end">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="txtGrossProfitByProjectSearch" placeholder="Search...">
+                                                    <div class="input-group-prepend">
+                                                        <a href="#" onclick="SearchGrossProfitByProject()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-sm-0 mb-0">
+                                                <button type="button" onclick="ClearSearchGrossProfitByProject()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3 mt-xl-3 mb-2">
+                        <div class="col-md-12">
+                            <div class="bg-white boxshadow h-100 table-bordered">
+                                @(Html.Kendo().Grid<Rogue.Common.Models.GrossProfitByProjectViewModel>
+                                    ()
+                                    .Name("GrossProfitByProjectGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.ProjectId).Hidden();
+                                        if (isUpdateProjectPerm)
+                                        {
+                                            columns.Bound(c => c.ProjectName).Width(200).Title("Project Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                            .ClientTemplate("#{ #" + "<a target='_blank' class='pointer' href='" + Url.Action("Edit", "Project", new { projectId = "#= ProjectId #", location = "ProjectOverview" }) + "' " + "" +
+                                            "" +
+                                            "> #= ProjectName #</a>" + "#} #")
+                                            .Filterable(f => f.UI("GPPProjectNameFilter")
+                                            .Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        }
+                                        else
+                                        {
+                                            columns.Bound(c => c.ProjectName).Width(200).Title("Project Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                            .Filterable(f => f.UI("GPPProjectNameFilter")
+                                            .Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        }
+                                        columns.Bound(c => c.CurrentProjectTotal).Width(140).Title("Current Project Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                        columns.Bound(c => c.CurrentTotalProjectCost).Width(140).Title("Total Project Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                        columns.Bound(c => c.CurrentGrossProfit).Width(140).Title("Current Gross Profit ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                        columns.Bound(c => c.CurrentGrossProfitPercentage).Width(140).Title("Current Gross Profit %").Format("{0:0.00} %").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                    })
+                                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                                    .Sortable()
+                                    .Scrollable()
+                                    .Pageable(pageable =>
+                                    {
+                                        pageable.Refresh(true);
+                                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                    })
+                                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                    .Contains("Contains")
+                                    .DoesNotContain("Does Not Contain")
+                                    .StartsWith("Starts With")
+                                    .EndsWith("Ends With")
+                                    .IsEqualTo("Is Equal To")
+                                    .IsNotEqualTo("Is Not Equal To")
+                                    )))
+                                    .DataSource(dataSource => dataSource.Ajax()
+                                    .Model(model => model.Id(p => p.ProjectId))
+                                    .Read(read => read.Action("GetGrossProfitByProject", "ProjectOverview").Data("ReadParamGrossProfitByProject"))
+                                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                    .ServerOperation(true)
+                                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                    )
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3">
+                    <div class="row align-items-center mb-2">
+                        <div class="col-4 text-sm-left text-left">
+                            <div class="form-inline mb-2">
+                                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                <select id="columnameCostByProject" name="columnameCostByProject" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                    @if (ViewBag.CloumnCostByProjectList != null && ViewBag.CloumnCostByProjectList.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.CloumnCostByProjectList)
+                                        {
+                                            if (item.IsVisible == true)
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option data-icon="fas fa-ellipsis-v" selected>Project Name</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Total Project Cost ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Current Project Cost ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Open PO Cost ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Remaining Cost ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Remaining Cost %</option>
+                                    }
+                                </select>
+                                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumnDynamic('CostByProject','CostByProjectGrid')">Save</a>
+                            </div>
+
+                        </div>
+                        <div class="col-8 text-sm-right text-right mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" onclick="ExportCostProjAllPages()" title="Export"><i class="fas fa-file-export"></i></a>
+                            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchone" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                        </div>
+                    </div>
+                    <div class="multi-collapse collapse pb-2" id="searchone">
+                        <div class="row mt-3">
+                            <div class="col-sm-12">
+                                <div class="bg-white boxshadow p-3">
+                                    <div class="row gutter-20 align-items-end">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="txtCostByProjectSearch" placeholder="Search...">
+                                                    <div class="input-group-prepend">
+                                                        <a href="#" onclick="SearchCostByProject()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-sm-0 mb-0">
+                                                <button type="button" onclick="ClearSearchCostByProject()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3 mt-xl-3 mb-2">
+                        <div class="col-md-12">
+                            <div class="bg-white boxshadow h-100 table-bordered">
+                                @(Html.Kendo().Grid<Rogue.Common.Models.CostByProjectViewModel>
+                                    ()
+                                    .Name("CostByProjectGrid")
+                                    .Columns(columns =>
+                                    {
+                                        columns.Bound(c => c.ProjectId).Hidden();
+                                        if (isUpdateProjectPerm)
+                                        {
+                                            columns.Bound(c => c.ProjectName).Width("20%").Title("Project Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                            .ClientTemplate("#{ #" + "<a target='_blank' class='pointer' href='" + Url.Action("Edit", "Project", new { projectId = "#= ProjectId #", location = "ProjectOverview" }) + "' " + "" +
+                                            "" +
+                                            "> #= ProjectName #</a>" + "#} #")
+                                            .Filterable(f => f.UI("GPPProjectNameFilter")
+                                            .Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        }
+                                        else
+                                        {
+                                            columns.Bound(c => c.ProjectName).Width("20%").Title("Project Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                            .Filterable(f => f.UI("GPPProjectNameFilter")
+                                            .Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        }
+                                        columns.Bound(c => c.CurrentTotalProjectCost).Width("15%").Title("Total Project Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                        columns.Bound(c => c.CurrentProjectCost).Width("15%").Title("Current Project Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                        columns.Bound(c => c.OpenPOCost).Width("10%").Title("Open PO Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                        columns.Bound(c => c.RemainingCost).Width("10%").Title("Remaining Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                        columns.Bound(c => c.RemainingCostPercentage).Width("10%").Title("Remaining Cost %").Format("{0:0.00} %").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                    })
+                                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                                    .Sortable()
+                                    .Scrollable()
+                                    .Pageable(pageable =>
+                                    {
+                                        pageable.Refresh(true);
+                                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                    })
+                                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                    .Contains("Contains")
+                                    .DoesNotContain("Does Not Contain")
+                                    .StartsWith("Starts With")
+                                    .EndsWith("Ends With")
+                                    .IsEqualTo("Is Equal To")
+                                    .IsNotEqualTo("Is Not Equal To")
+                                    )))
+                                    .DataSource(dataSource => dataSource.Ajax()
+                                    .Model(model => model.Id(p => p.ProjectId))
+                                    .Read(read => read.Action("GetCostByProject", "ProjectOverview").Data("ReadParamCostByProject"))
+                                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                    .ServerOperation(true)
+                                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                    )
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3">
+                    <div class="row align-items-center mb-2">
+                        <div class="col-4 text-sm-left text-left">
+                            <div class="form-inline mb-2">
+                                <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+                                <select id="columnameStatusByProject" name="columnameStatusByProject" class="form-control selectpicker" required multiple data-selected-text-format="count">
+                                    @if (ViewBag.CloumnStatusByProjectList != null && ViewBag.CloumnStatusByProjectList.Count > 0)
+                                    {
+                                        @foreach (var item in ViewBag.CloumnStatusByProjectList)
+                                        {
+                                            if (item.IsVisible == true)
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+                                            }
+                                            else
+                                            {
+                                                <option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <option data-icon="fas fa-ellipsis-v" selected>Project Name</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Original Project Total ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Approved Change Order Total ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>No Of Change Orders</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected>Revised Project Total ($)</option>
+                                    }
+                                </select>
+                                <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumnDynamic('StatusByProject','StatusByProjectGrid')">Save</a>
+                            </div>
+
+                        </div>
+                        <div class="col-8 text-sm-right text-right mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" onclick="ExportStatusProjAllPages()" title="Export"><i class="fas fa-file-export"></i></a>
+                            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchone" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+                        </div>
+                    </div>
+                    <div class="multi-collapse collapse pb-2" id="searchone">
+                        <div class="row mt-3">
+                            <div class="col-sm-12">
+                                <div class="bg-white boxshadow p-3">
+                                    <div class="row gutter-20 align-items-end">
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-md-0">
+                                                <label for="exampleInputEmail1" class="">Search</label>
+                                                <div class="input-group">
+                                                    <input type="text" class="form-control" id="txtStatusByProjectSearch" placeholder="Search...">
+                                                    <div class="input-group-prepend">
+                                                        <a href="#" onclick="SearchStatusByProject()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group mb-sm-0 mb-0">
+                                                <button type="button" onclick="ClearSearchStatusByProject()" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3 mt-xl-3 mb-2">
+                        <div class="col-md-12">
+                            <div class="bg-white boxshadow h-100 table-bordered">
+                                @(
+                                    Html.Kendo().Grid<Rogue.Common.Models.StatusByProjectViewModel>
+                                            ()
+                                            .Name("StatusByProjectGrid")
+                                            .Columns(columns =>
+                                            {
+                                                columns.Bound(c => c.ProjectId).Hidden();
+                                                if (isUpdateProjectPerm)
+                                                {
+                                                    columns.Bound(c => c.ProjectName).Width(200).Title("Project Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                                    .ClientTemplate("#{ #" + "<a target='_blank' class='pointer' href='" + Url.Action("Edit", "Project", new { projectId = "#= ProjectId #", location = "ProjectOverview" }) + "' " + "" +
+                                                    "" +
+                                                    "> #= ProjectName #</a>" + "#} #")
+                                                    .Filterable(f => f.UI("GPPProjectNameFilter")
+                                                    .Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                }
+                                                else
+                                                {
+                                                    columns.Bound(c => c.ProjectName).Width(200).Title("Project Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                                    .Filterable(f => f.UI("GPPProjectNameFilter")
+                                                    .Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                }
+                                                columns.Bound(c => c.OriginalProjectTotal).Width(140).Title("Original Project Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                                columns.Bound(c => c.ApprovedChangeOrderTotal).Width(160).Title("Approved Change Order Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                                if (isChangeOrderViewPerm)
+                                                {
+                                                    columns.Bound(c => c.NoOfChangeOrders).Width(140).Title("No Of Change Orders")
+                                                    .ClientTemplate("# if (NoOfChangeOrders > 0) { #" +
+                                            "<a href='/ChangeOrderRequest/Index?projectname=#=encodeURIComponent(ProjectName)#&approvedStatus=2' target='_blank' class='pointer'>" +
+                                                    "#=kendo.toString(NoOfChangeOrders)#" +
+                                                    "<a>" +
+                                                    "# } else { #" +
+                                                    "#=kendo.toString(NoOfChangeOrders)#" +
+                                                    "# } #").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                                }
+                                                else
+                                                {
+                                                    columns.Bound(c => c.NoOfChangeOrders).Width(100).Title("No Of Change Orders").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                                }
+                                        
+                                        columns.Bound(c => c.RevisedProjectTotal).Width(140).Title("Revised Project Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                                    })
+                                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                                    .Sortable()
+                                    .Scrollable()
+                                    .Pageable(pageable =>
+                                    {
+                                        pageable.Refresh(true);
+                                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                    })
+                                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                    .Contains("Contains")
+                                    .DoesNotContain("Does Not Contain")
+                                    .StartsWith("Starts With")
+                                    .EndsWith("Ends With")
+                                    .IsEqualTo("Is Equal To")
+                                    .IsNotEqualTo("Is Not Equal To")
+                                    )))
+                                    .DataSource(dataSource => dataSource.Ajax()
+                                    .Model(model => model.Id(p => p.ProjectId))
+                                    .Read(read => read.Action("GetStatusByProject", "ProjectOverview").Data("ReadParamStatusByProject"))
+                                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                    .ServerOperation(true)
+                                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                    )
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts {
+    <script src="~/js/custome/projectoverview.js"></script>
+    <script>
+        $('#parentHorizontalTab').easyResponsiveTabs({
+            type: 'default', //Types: default, vertical, accordion
+            width: 'auto', //auto or any width like 600px
+            fit: true, // 100% fit in a container
+            tabidentify: 'hor_1', // The tab groups identifier
+            activate: function (event) { // Callback function if tab is switched
+                var $tab = $(this);
+                var $info = $('#nested-tabInfo');
+                var $name = $('span', $info);
+                $name.text($tab.text());
+                $info.show();
+            }
+        });
+
+        $(document).ready(function () {
+            $(".dropdown-toggle").on("click", function () {
+                $(".inner").sortable();
+            });
+        });
+    </script>
+}
+

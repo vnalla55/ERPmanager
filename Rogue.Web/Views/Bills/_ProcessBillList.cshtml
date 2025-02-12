@@ -1,0 +1,69 @@
+﻿@model IEnumerable<Rogue.Common.Models.ProcessBillViewModel>
+@{
+    var pageNumber = Convert.ToInt32(ViewBag.PageNumber);
+    var isNext = Convert.ToBoolean(ViewBag.IsNext);
+}
+@foreach (var item in Model)
+{
+    <div class="list-group-item d-flex justify-content-between align-items-start">
+        <!-- Checkbox outside the anchor tag on the top line -->
+        <input type="checkbox" id="chkBillNo_@item.BillNo" data-id="@item.ProcessBillId" class="mr-2 mt-2 chk-bill" />
+
+        <a href="#" onclick="LoadBillFile(this)" class="bill-item" data-pdf="@item.ImageName" style="flex-grow: 1;">
+            <input type="hidden" id="hdnImageName" value="@item.ImageName" />
+            <input type="hidden" id="hdnVendorName" value="@item.VendorName" />
+            <input type="hidden" id="hdnBillNo" value="@item.BillNo" />
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="align-items-center">
+                    <span style="color:black;font-weight:bold">⚡ @item.VendorName</span><br>
+                    &nbsp;&nbsp;&nbsp;<span style="color:black;font-weight:bold">Bill No#: @item.BillNo</span>
+                </div>
+                <div class="align-items-center text-right">
+                    <span style="color:black;font-weight:bold">USD @item.Total.ToString("N2")</span>
+                    <span class="text-muted d-block">
+                        Due @(item.DueDate?.ToString("MM/dd/yyyy") ?? "N/A")
+                    </span>
+                </div>
+            </div>
+            @* <div class="mt-2">
+                <span style="color:#483b3b;font-weight:bold">@item.OriginalFileName</span><br>
+                <small class="text-muted">Uploaded By @item.UploadedBy @item.UploadedDate.ToString("MM/dd/yyyy HH:MM tt")</small>  
+                @if(item.IsDuplicate)
+                {
+                    <div class="align-items-center text-right">
+                    <span class="badge-danger">Mutiple Copies</span>
+                    </div>
+                }
+            </div> *@
+
+            <div class="file-info">
+                <div>
+                    <span style="color:#483b3b;font-weight:bold">@item.OriginalFileName</span><br>
+                    <small class="text-muted">Uploaded By @item.UploadedBy @item.UploadedDate.ToString("MM/dd/yyyy HH:MM tt")</small>
+                </div>
+                <div>
+                    @if (item.IsDuplicate.HasValue && item.IsDuplicate.Value)
+                    {
+                        <i class="fas fa-flag" style="color:red;" title="Possible Duplicate"></i>
+                    }
+                </div>
+            </div>
+        </a>
+    </div>
+}
+
+@*<div class="row">
+    <div class="col-md-12">
+        <div class="pgntn">
+            @if (pageNumber > 1)
+            {
+                <button onclick="GetProcessBillList(`@(pageNumber - 1)`);" class="btn btn-danger mt-2 slide-arrow prev-arrow"><i class="fas fa-angle-double-left"></i> Previous</button>
+            }
+
+            @if (isNext)
+            {
+                <button onclick="GetProcessBillList(`@(pageNumber + 1)`);" class="btn btn-danger mt-2 slide-arrow next-arrow">Next <i class="fas fa-angle-double-right"></i></button>
+            }
+        </div>
+    </div>
+</div>*@

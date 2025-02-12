@@ -1,0 +1,190 @@
+﻿
+@{
+    ViewData["Title"] = "Solo Manager | My Account";
+    Layout = "~/Areas/Vendor/Views/Shared/_Layout.cshtml";
+}
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7">
+                            <h1 class="font-size20 text-danger d-inline-block">My Account</h1>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-10 font-size18 dark-black">Login Information</div>
+                            <div class="col-2 font-size18 dark-black text-right"><a href="#" class="text-danger"><i class="far fa-edit"></i></a></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">Email</label>
+                                            <input class="form-control" type="email" value="XXXX@gmail.com" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">Password</label>
+                                            <input class="form-control" type="password" value="abcdefghijk" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-12 col-md-4">
+                                        <div class="form-group position-relative mb-0">
+                                            <label for="" class="d-none d-md-block">&nbsp;</label> <a href="#" id="cndPassword" class="form-control-plaintext text-primary font-italic">Change Password</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-4">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-10 font-size18 dark-black">Last Login</div>
+                            <div class="col-2 font-size18 dark-black text-right"><a href="#" class="text-danger"><i class="far fa-edit"></i></a></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">Last Login Time</label>
+                                            <input class="form-control" type="email" value="12-12-15  12:12" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-4">
+                                        <div class="form-group position-relative">
+                                            <label for="">Location</label>
+                                            <input class="form-control" type="text" value="xxxx" disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-4">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-10 font-size18 dark-black">Dashboard Items</div>
+                            <div class="col-2 font-size18 dark-black text-right"><a href="#" class="text-danger"><i class="far fa-edit"></i></a></div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-4 col-md-3 mb-1">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" id="inlineCheckbox1" value="option1">
+                                            <label class="form-check-label" for="inlineCheckbox1">Total Numbers</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 col-md-3 mb-1">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" id="inlineCheckbox2" value="option1">
+                                            <label class="form-check-label" for="inlineCheckbox2">Graph</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 col-md-3 mb-1">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" id="inlineCheckbox3" value="option1">
+                                            <label class="form-check-label" for="inlineCheckbox3">Standard Chart</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 col-md-3 mb-1">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" id="inlineCheckbox4" value="option1">
+                                            <label class="form-check-label" for="inlineCheckbox4">Standard Numbers</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 col-md-3 mb-1">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" id="inlineCheckbox5" value="option1">
+                                            <label class="form-check-label" for="inlineCheckbox5">Perspiciatis</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4 col-md-3 mb-1">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" id="inlineCheckbox6" value="option1">
+                                            <label class="form-check-label" for="inlineCheckbox6">Malorum</label>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-12 mt-3 text-right">
+                <button type="submit" class="ml-2 btn btn-danger" onclick="location.href='#'">Save</button>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="modelCngpassword" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts{
+    <script src="~/js/easyResponsiveTabs.js"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/MyAccount.js")" asp-append-version="true"></script>
+    <script>
+        $('#parentHorizontalTab').easyResponsiveTabs({
+            type: 'default', //Types: default, vertical, accordion
+            width: 'auto', //auto or any width like 600px
+            fit: true, // 100% fit in a container
+            tabidentify: 'hor_1', // The tab groups identifier
+            activate: function (event) { // Callback function if tab is switched
+                var $tab = $(this);
+                var $info = $('#nested-tabInfo');
+                var $name = $('span', $info);
+                $name.text($tab.text());
+                $info.show();
+            }
+        });
+        $(document).ready(function () {
+            $(".filter").click(function () {
+                $(this).toggleClass("active");
+            });
+            $(".chosen-select").chosen({
+                no_results_text: "Oops, nothing found!"
+            });
+            $(function () {
+                $('[data-toggle="tooltip"]').tooltip()
+            })
+        });
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+    </script>
+}
+

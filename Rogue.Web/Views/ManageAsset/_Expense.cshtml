@@ -1,0 +1,43 @@
+﻿@using Kendo.Mvc.UI;
+
+    @(Html.Kendo().Grid<Rogue.Common.Models.AssetExpenseViewModel>
+        ()
+        .Name("ManageExpenseGrid")
+        .Columns(columns =>
+        {
+            columns.Bound(c => c.Id).Hidden();
+            columns.Bound(c => c.ExpenseTypeName).Width(200).Title("Expense Type Name").Filterable(f => f.UI("ExpenseTabExpenseTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            columns.Bound(c => c.VendorName).Width(160).Title("Vendor Name").Filterable(f => f.UI("ExpenseTabVendorNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            columns.Bound(c => c.Amount).Width(150).Title("Amount ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" }));
+            columns.Bound(c => c.Source).Width(180).Title("Source").ClientTemplate("#= Source==true ? 'Single Expense' : 'Recurring Expense' #").Filterable(f => f.UI("ExpenseTabSourceFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+            columns.Bound(c => c.ExpenseDate).Width(150).Title("Expense Date").ClientTemplate("#= ExpenseDate ? kendo.toString(kendo.parseDate(ExpenseDate), 'MM-dd-yyyy') : '' #");
+            columns.Bound(c => c.StartDate).Width(150).Title("Start Date").ClientTemplate("#= StartDate ? kendo.toString(kendo.parseDate(StartDate), 'MM-dd-yyyy') : '' #");
+            columns.Bound(c => c.EndDate).Width(150).Title("End Date").ClientTemplate("#= EndDate ? kendo.toString(kendo.parseDate(EndDate), 'MM-dd-yyyy') : '' #");
+            columns.Bound(c => c.Note).Width(250).Title("Note").HeaderHtmlAttributes((new { @class = "text-center" }))
+            .ClientTemplate("#=showNote(data)#");
+            columns.Bound(u => u.Id).Title("Action").Width(120).HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "<span class='grid-icon text-danger' onclick='EditExpense(\"${ Id }\");'><i class='far fa-edit'></i></span>" + "" + "<span class='grid-icon text-danger' onclick='DeleteExpense(\"${ Id }\");'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
+            // columns.Bound(u => u.ItemClassId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "ItemClass", new { eqclassid = "#= ItemClassId #", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "ItemClass", new { eqclassid = "#= ItemClassId #", IsViewOnly = true }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "##").Filterable(false).Sortable(false);
+        })
+        .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+        .Sortable()
+        .Scrollable()
+        .Pageable(pageable =>
+        {
+            pageable.Refresh(true);
+            pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+        })
+        .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+        .Contains("Contains")
+        .DoesNotContain("Does Not Contain")
+        .StartsWith("Starts With")
+        .EndsWith("Ends With")
+        .IsEqualTo("Is Equal To")
+        .IsNotEqualTo("Is Not Equal To")
+        )))
+        .DataSource(dataSource => dataSource.Ajax()
+        .Model(model => model.Id(p => p.Id))
+        .Read(read => read.Action("GetEditAssetExpenseList", "ManageAsset").Data("ReadParamExpenseTransport"))
+        .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+        .ServerOperation(true)
+        ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+        )

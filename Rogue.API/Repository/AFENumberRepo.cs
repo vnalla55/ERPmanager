@@ -1,0 +1,853 @@
+﻿using Hangfire;
+using Intuit.Ipp.Data;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Rogue.API.CustomBinding;
+using Rogue.API.Data;
+using Rogue.API.Helpers;
+using Rogue.Common.DBModels;
+using Rogue.Common.Enums;
+using Rogue.Common.Helper;
+using Rogue.Common.Models;
+using Snickler.EFCore;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Text.RegularExpressions;
+
+namespace Rogue.API.Repository
+{
+    public interface IAFENumberRepo
+    {
+        /// <summary>
+        /// Get all afenumbers from database
+        /// </summary>
+        /// <param name="searchRequest"><see cref="SearchRequestModel"/>Search request model include like pagination,filte,sort etc.</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetAllAFENumbers(SearchRequestModel searchRequest);
+
+        /// <summary>
+        /// Get afenumber by perticular afe number id from database.
+        /// </summary>
+        /// <param name="aFENumberId">The AFENumber identifier.</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetAFENumber(string aFENumberId);
+
+        /// <summary>
+        /// Insert or update afe number in database.
+        /// </summary>
+        /// <param name="request"><see cref="AFENumberViewModel"/>The AccountDetailType model.</param>
+        /// <param name="currentUserName">The Login User Name.</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel SaveAFENumber(AFENumberViewModel request, string currentUserName);
+
+        /// <summary>
+        /// Delete afenumber by perticular afe number id from database.
+        /// </summary>
+        /// <param name="aFENumberId">The AFENumber identifier.</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel DeleteAFENumber(string aFENumberId);
+        ApiResponseModel AllDelete(List<Guid> ids);
+
+        /// <summary>
+        /// Check afenumber duplicate exist or not in database
+        /// </summary>
+        /// <param name="customerId">The customer identifier.</param>
+        /// <param name="leaseLocationId">The lease location identifier.</param>
+        /// <param name="aFENumberId">The AFENumber identifier.</param>
+        /// <returns>if exist then return true else false</returns>
+        bool IsDuplicateCustomerIdAndAFENumber(long customerId, string aFENumber, Guid aFENumberId);
+
+        /// <summary>
+        /// Get dropdown list data
+        /// </summary>
+        /// <returns>
+        ///The <see cref="AFENumberViewModel"/> object.
+        /// </returns>
+        AFENumberViewModel Add();
+
+        /// <summary>
+        /// Change afe number status like approve or reject
+        /// </summary>
+        /// <param name="request">The <see cref="ApproveRejectViewModel"/> object in status, reject reasion and AFENumber identifier</param>
+        /// <param name="adminUserId">User id if user is admin then approve or reject</param>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, string adminUserId);
+
+        /// <summary>
+        /// This is use for grid column OrderBy dropdown filter
+        /// </summary>
+        /// <returns> 
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetAllJTOrderBy();
+
+        /// <summary>
+        /// This is use for grid column afenumber dropdown filter.
+        /// </summary>
+        /// <returns> 
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetAllJTAFE();
+
+        /// <summary>
+        /// This is use for grid column lease location dropdown filter
+        /// </summary>
+        /// <returns> 
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetAllLeaseLocsList();
+
+        /// <summary>
+        /// This is use for grid column customers dropdown filter
+        /// </summary>
+        /// <returns> 
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetAllCustomersList();
+
+        /// <summary>
+        /// This is use for grid column approveby dropdown filter
+        /// </summary>
+        /// <returns> 
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetApproveBy();
+
+        ApiResponseModel ImportExcelSave(List<AFENumberViewModel> request, Guid adminUserId);
+    }
+
+    public class AFENumberRepo : IAFENumberRepo
+    {
+        private readonly ILogger<AFENumberRepo> _logger;
+        public RogueDbContext db;
+        private readonly IEmailNoticeRecipientsRepo _emailNoticeRecipientsRepo;
+        private readonly IEmailHelper _emailHelper;
+        private IWebHostEnvironment _hostEnvironment;
+        private readonly ICommonRepo _commonRepo;
+        private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+
+        public AFENumberRepo(ILogger<AFENumberRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
+        {
+            _emailHelper = emailHelper;
+            _logger = logger;
+            db = _db;
+            _emailNoticeRecipientsRepo = emailNoticeRecipientsRepo;
+            _hostEnvironment = environment;
+            _commonRepo = commonRepo;
+            _ApprovalsRequests = approvalsRequests;
+
+        }
+
+        public ApiResponseModel GetAllAFENumbers(SearchRequestModel searchRequest)
+        {
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                AFENumberViewModelData aFENumberViewModelData = new AFENumberViewModelData();
+                List<AFENumberViewModel> model = new List<AFENumberViewModel>();
+                db.LoadStoredProc("dbo.SP_Datatable_AFENumber")
+                   .ExecuteStoredProc((handler) =>
+                   {
+                       model = handler.ReadToList<AFENumberViewModel>().ToList();
+                   });
+                IQueryable<AFENumberViewModel> afeNumberViewModels = model.AsQueryable<AFENumberViewModel>();
+                if (!string.IsNullOrEmpty(searchRequest.searchText))
+                {
+                    string searchTextLower = searchRequest.searchText.ToLower();
+                    afeNumberViewModels = afeNumberViewModels.Where(e => e.AFENumberOrAFEProperty.ToLower().Contains(searchTextLower) || e.CustomerName.ToLower().Contains(searchTextLower) ||
+                    e.LeaseLocationName.ToLower().Contains(searchTextLower) || (e.ApprovedBy != null && e.ApprovedBy.ToLower().Contains(searchTextLower)) || e.ApprovedStatusText.ToLower().Contains(searchTextLower) ||
+                   (e.UpdatedByName != null && e.UpdatedByName.ToLower().Contains(searchTextLower)));
+                }
+                afeNumberViewModels = afeNumberViewModels.ApplyFiltering(searchRequest.request.Filters);
+                aFENumberViewModelData.Total = afeNumberViewModels.Count();
+                afeNumberViewModels = afeNumberViewModels.ApplySorting(searchRequest.request.Sorts);
+                afeNumberViewModels = afeNumberViewModels.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                aFENumberViewModelData.Data = afeNumberViewModels.ToList();
+                response.Data = aFENumberViewModelData;
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetAllAFENumbers - {ex}");
+                return null;
+            }
+        }
+
+        public ApiResponseModel GetAFENumber(string aFENumberId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                AFENumberViewModel aFENumberViewModel = (from a in db.AFENumber
+                                                         where a.Status != (int)StatusEnum.Deleted
+                                                         && a.AFENumberId.ToString() == aFENumberId
+                                                         select new AFENumberViewModel()
+                                                         {
+                                                             AFENumberId = a.AFENumberId,
+                                                             AFENumberOrAFEProperty = a.AFENumberOrAFEProperty,
+                                                             CustomerId = a.CustomerId,
+                                                             LeaseLocationId = a.LeaseLocationId,
+                                                             Note = a.Note,
+                                                             ApprovedStatus = a.ApprovedStatus,
+                                                             ApprovedBy = a.ApprovedBy,
+                                                             RejectReason = a.RejectReason,
+                                                             CreatedBy = a.CreatedBy,
+                                                             CreatedDate = a.CreatedDate,
+                                                             UpdatedBy = a.UpdatedBy,
+                                                             UpdatedDate = a.UpdatedDate,
+                                                             Status = a.Status
+                                                         }).FirstOrDefault();
+                if (aFENumberViewModel != null)
+                {
+                    aFENumberViewModel.ListOfCustomer = (from r in db.Customer
+                                                         where r.Status == (int)StatusEnum.Active
+                                                         orderby r.CustomerName ascending
+                                                         select new SelectListItem()
+                                                         {
+                                                             Text = r.CustomerName,
+                                                             Value = r.CustomerId.ToString(),
+                                                         }).ToList();
+                    aFENumberViewModel.ListOfleaselocations = (from r in db.LeaseLocation
+                                                               where r.Status == (int)StatusEnum.Active
+                                                               && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                               && r.CustomerId == aFENumberViewModel.CustomerId
+                                                               orderby r.LeaseLocationName ascending
+                                                               select new SelectListItem()
+                                                               {
+                                                                   Text = r.LeaseLocationName,
+                                                                   Value = r.LeaseLocationId.ToString(),
+                                                               }).ToList();
+                    aFENumberViewModel.BranchIds = (from x in db.AFEBranchLocationMapping
+                                                    where x.AFENumberId == aFENumberViewModel.AFENumberId
+                                                    select x.BranchLocationId
+                                                       ).ToList();
+                    aFENumberViewModel.ListOfBranch = (from blm in db.BranchLocationCustomerMapping
+                                                       join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
+                                                       orderby bl.BranchLocationName
+                                                       where blm.CustomerId == aFENumberViewModel.CustomerId && bl.Status == (int)StatusEnum.Active
+                                                       select new SelectListItem
+                                                       {
+                                                           Text = bl.BranchLocationName,
+                                                           Value = blm.BranchId.ToString(),
+                                                       }).ToList();
+                    response.Data = aFENumberViewModel;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetAFENumber - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
+        }
+
+        public ApiResponseModel SaveAFENumber(AFENumberViewModel request, string currentUserName)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                AFENumber aFENumber;
+                if (request.AFENumberId != Guid.Empty)//Update
+                {
+                    aFENumber = db.AFENumber.FirstOrDefault(p => p.AFENumberId == request.AFENumberId);
+                    aFENumber.UpdatedBy = request.UpdatedBy;
+                    aFENumber.UpdatedDate = request.UpdatedDate;
+                    db.Entry(aFENumber).State = EntityState.Modified;
+                }
+                else //Insert
+                {
+                    aFENumber = new AFENumber
+                    {
+                        AFENumberId = Guid.NewGuid(),
+                        CreatedBy = request.CreatedBy,
+                        CreatedDate = request.CreatedDate,
+                        Status = (int)StatusEnum.Active
+                    };
+                    db.AFENumber.Add(aFENumber);
+                }
+                aFENumber.AFENumberOrAFEProperty = request.AFENumberOrAFEProperty;
+                aFENumber.CustomerId = request.CustomerId;
+                aFENumber.LeaseLocationId = request.LeaseLocationId;
+                aFENumber.Note = request.Note;
+                aFENumber.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+                db.SaveChanges();
+
+                #region Update Lease Location AFE
+
+                //var leaseLocationName = (from afe in db.AFENumber
+                //                              join ll in db.LeaseLocation  on afe.LeaseLocationId equals ll.LeaseLocationId
+                //                              where ll.CustomerId == aFENumber.CustomerId 
+                //                             select new {
+                //                                 ll.LeaseLocationName
+                //                             }).FirstOrDefault();
+                var leaseLocationUpdate = db.LeaseLocation.FirstOrDefault(p => p.CustomerId == aFENumber.CustomerId && p.LeaseLocationId == aFENumber.LeaseLocationId);
+                if (leaseLocationUpdate != null)
+                {
+                    db.Entry(leaseLocationUpdate).State = EntityState.Modified;
+                    leaseLocationUpdate.AFENumber = aFENumber.AFENumberOrAFEProperty;
+                    leaseLocationUpdate.UpdatedDate = DateTime.Now;
+                    leaseLocationUpdate.UpdatedBy = request.AFENumberId == Guid.Empty ? aFENumber.CreatedBy : aFENumber.UpdatedBy;
+                    db.SaveChanges();
+                }
+                #endregion
+
+
+                if (request.AFENumberId != Guid.Empty)
+                {
+                    List<AFEBranchLocationMapping> deleteLeaseLocationsBranchMapping =
+                                     (from x in db.AFEBranchLocationMapping
+                                      where x.AFENumberId == aFENumber.AFENumberId && !request.BranchIds.Contains(x.BranchLocationId)
+                                      select x).ToList();
+                    if (deleteLeaseLocationsBranchMapping != null && deleteLeaseLocationsBranchMapping.Count > 0)
+                    {
+                        db.AFEBranchLocationMapping.RemoveRange(deleteLeaseLocationsBranchMapping);
+                    }
+                }
+
+                if (request.BranchIds != null && request.BranchIds.Count > 0)
+                {
+                    var oldAFEBranchLocationMapping = db.AFEBranchLocationMapping.Where(s => s.AFENumberId == request.AFENumberId);
+                    var oldBranchId = oldAFEBranchLocationMapping.Select(s => s.BranchLocationId);
+                    var AfeBranchMapping = (from x in request.BranchIds
+                                            where !oldBranchId.Contains(x)
+                                            select new AFEBranchLocationMapping
+                                            {
+                                                Id = Guid.NewGuid(),
+                                                AFENumberId = aFENumber.AFENumberId,
+                                                BranchLocationId = x,
+                                            }).ToList();
+
+                    if (AfeBranchMapping != null && AfeBranchMapping.Count > 0)
+                    {
+                        db.AFEBranchLocationMapping.AddRange(AfeBranchMapping);
+                    }
+                }
+
+                response.Message = $"AFE Number/Property {CommonString.SaveMsg}";
+                response.Data = aFENumber.AFENumberId;
+
+                _commonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.AFENumerApproval, aFENumber.AFENumberId.ToString(), request.AFENumberId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, currentUserName, request.AFENumberId == Guid.Empty ? false : true);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo SaveAFENumber - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"AFE Number/Property {CommonString.SaveFailedMsg}";
+            }
+            return response;
+        }
+
+        public ApiResponseModel DeleteAFENumber(string aFENumberId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                AFENumber aFENumber = db.AFENumber.FirstOrDefault(p => p.AFENumberId.ToString() == aFENumberId);
+                if (aFENumber != null)
+                {
+                    #region Check Dependency 
+                    int usedCount = 0;
+                    string message = "";
+                    usedCount = db.JobTicket.Count(p => p.AFENumber == aFENumber.AFENumberOrAFEProperty);
+                    if (usedCount > 0)
+                        message = "Job Ticket";
+                    //else if (usedCount <= 0)
+                    //{
+                    //    usedCount = db.JobBid.Count(p => p.Status != (int)StatusEnum.Deleted && p.AFENumber == aFENumber.AFENumberOrAFEProperty);
+                    //    message = "Job Bid";
+                    //}
+                    else if (usedCount <= 0)
+                    {
+                        usedCount = db.ReceivePayment.Count(p => p.AFENumberOrRefNo == aFENumber.AFENumberOrAFEProperty);
+                        message = "Receive Payment";
+                    }
+                    if (usedCount > 0)
+                    {
+                        response.Code = (int)HttpStatusCode.Forbidden;
+                        response.Message = $"Can not delete AFENumber because it is already used in {message}.";
+                        return response;
+                    }
+                    #endregion
+
+                    aFENumber.Status = (int)StatusEnum.Deleted;
+                    db.Entry(aFENumber).State = EntityState.Modified;
+                    db.SaveChanges();
+                    response.Message = $"AFE Number/Property {CommonString.DeleteMsg}";
+                    response.Data = aFENumber.AFENumberId;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo DeleteAFENumber - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
+        }
+
+        public ApiResponseModel AllDelete(List<Guid> ids)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                foreach (var item in ids)
+                {
+                    string aFENumberId = item.ToString();
+
+                    AFENumber aFENumber = db.AFENumber.FirstOrDefault(p => p.AFENumberId.ToString() == aFENumberId);
+                    if (aFENumber != null)
+                    {
+                        #region Check Dependency 
+                        int usedCount = 0;
+                        string message = "";
+                        usedCount = db.JobTicket.Count(p => p.AFENumber == aFENumber.AFENumberOrAFEProperty);
+                        if (usedCount > 0)
+                            message = "Job Ticket";
+                        else if (usedCount <= 0)
+                        {
+                            usedCount = db.ReceivePayment.Count(p => p.AFENumberOrRefNo == aFENumber.AFENumberOrAFEProperty);
+                            message = "Receive Payment";
+                        }
+                        if (usedCount > 0)
+                        {
+                            response.Code = (int)HttpStatusCode.Forbidden;
+                            response.Message = $"Can not delete AFENumber because it is already used in {message}.";
+                            return response;
+                        }
+                        #endregion
+
+                        aFENumber.Status = (int)StatusEnum.Deleted;
+                        db.Entry(aFENumber).State = EntityState.Modified;
+                        db.SaveChanges();
+                        response.Data = aFENumber.AFENumberId;
+                    }
+                    else
+                    {
+                        response.Code = (int)HttpStatusCode.NotFound;
+                        response.Message = CommonString.NoRecordFound;
+                    }
+                }
+                if (string.IsNullOrEmpty(response.Message))
+                {
+                    response.Message = $"AFE Number/Property {CommonString.DeleteMsg}";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo DeleteAFENumber - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
+        }
+
+        public AFENumberViewModel Add()
+        {
+            try
+            {
+                AFENumberViewModel afeNumberViewModel = new AFENumberViewModel
+                {
+                    ListOfCustomer = (from r in db.Customer
+                                      where r.Status == (int)StatusEnum.Active
+                                      orderby r.CustomerName ascending
+                                      select new SelectListItem()
+                                      {
+                                          Text = r.CustomerName,
+                                          Value = r.CustomerId.ToString(),
+                                      }).ToList(),
+                };
+                return afeNumberViewModel;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo Add - {ex}");
+                return null;
+            }
+        }
+
+        public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, string adminUserId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                List<JTApprovedModel> jtmvLst = new List<JTApprovedModel>();
+
+                foreach (var itemId in request.IdSList)
+                {
+
+                    AFENumber po = db.AFENumber.FirstOrDefault(p => p.AFENumberId == itemId);
+
+                    ApproveRejectViewModel arvm = new ApproveRejectViewModel();
+                    arvm.Id = itemId;
+                    arvm.ApprovedStatus = request.ApprovedStatus;
+                    arvm.RejectReason = request.RejectReason;
+                    arvm.NewId = request.NewId;
+
+                    response = _ApprovalsRequests.ChangeApprovedStatus(arvm, Guid.Parse(adminUserId), CommonString.AFENumerApproval, true);
+
+                    JTApprovedModel jtmv = new JTApprovedModel();
+                    jtmv.Id = itemId;
+                    jtmv.Name = po.AFENumberOrAFEProperty;
+                    jtmv.Status = response.Code == 404 ? 3 : response.Code == 500 ? 5 : 1;
+                    jtmv.Code = response.Code;
+                    jtmv.Message = response.Message;
+
+                    response.Data = jtmv;
+                    jtmvLst.Add(response.Data);
+                }
+                response.Data = jtmvLst;
+                response.Code = (int)HttpStatusCode.OK;
+
+                ////UserModel userRequiredInfo = (from a in db.Users
+                ////                              where a.Status == (int)StatusEnum.Active
+                ////                               && a.ID.ToString() == adminUserId
+                ////                              select new UserModel
+                ////                              {
+                ////                                  FullName = a.FirstName + ' ' + a.LastName,
+                ////                                  userRoles = (from ua in db.UserRoleMapping
+                ////                                               join r in db.Role on ua.RoleId equals r.RoleId
+                ////                                               where ua.UserId.ToString() == adminUserId
+                ////                                               select r.RoleName
+                ////                                                                ).ToList(),
+                ////                              }).FirstOrDefault();
+                ////if (userRequiredInfo == null || userRequiredInfo.userRoles == null)
+                ////{
+                ////    response.Message = CommonString.NoRecordFound;
+                ////    response.Code = (int)HttpStatusCode.NotFound;
+                ////    return response;
+                ////}
+                //////if (userRequiredInfo.userRoles.Contains("Super Admin")) //If Sub-admin Then add One more condition
+                //////{
+                ////    string approvedStatusText = request.ApprovedStatus == (int)ApprovedStatusEnum.Approved ? CommonString.Approved : CommonString.Rejected;
+                ////    AFENumber aFENumber = db.AFENumber.FirstOrDefault(p => p.AFENumberId == request.Id);
+
+                ////    if (aFENumber != null)
+                ////    {
+                ////        aFENumber.ApprovedStatus = request.ApprovedStatus;
+                ////        aFENumber.ApprovedBy = userRequiredInfo.FullName;
+                ////        aFENumber.RejectReason = request.RejectReason == null ? string.Empty : request.RejectReason;
+                ////        db.Entry(aFENumber).State = EntityState.Modified;
+                ////        db.SaveChanges();
+                ////        response.Message = $"AFE Numbers status changed  to {approvedStatusText} successfully.";
+
+                ////        var path = _hostEnvironment.ContentRootPath + @"\Emailtemplates\AFEreview.html";
+                ////        string readdata = File.ReadAllText(path);
+                ////        var body = "";
+                ////        string replaceReason = Regex.Replace(readdata, "@AFE_Review", approvedStatusText);
+                ////        string customerName = db.Customer.Where(p => p.CustomerId == aFENumber.CustomerId).Select(p => p.CustomerName).FirstOrDefault();
+                ////        string leaseLocationName = db.LeaseLocation.Where(p => p.LeaseLocationId == aFENumber.LeaseLocationId).Select(p => p.LeaseLocationName).FirstOrDefault();
+
+                ////        if ((int)ApprovedStatusEnum.Approved == request.ApprovedStatus)
+                ////        {
+                ////            var approved = " The AFE No. <b>" + aFENumber.AFENumberOrAFEProperty + "</b> is approved by <b>" + userRequiredInfo.FullName + "</b> for the customer <b>" + customerName + "</b> and lease location <b>" + leaseLocationName + "</b>.";
+                ////            body = Regex.Replace(replaceReason, "@STATUS", approved);
+                ////        }
+                ////        else
+                ////        {
+                ////            string rejectReason = request.RejectReason;
+                ////            var rejected = " The AFE No. <b>" + aFENumber.AFENumberOrAFEProperty + "</b> is rejected because <b>" + rejectReason + "</b> by <b>" + userRequiredInfo.FullName + "</b> the customer <b>" + customerName + "</b> and lease location <b>" + leaseLocationName + "</b>.";
+                ////            body = Regex.Replace(replaceReason, "@STATUS", rejected);
+                ////        }
+
+                ////        string subject = "AFE Review";
+                ////        var affreview = db.EmailNoticeRecipients.Where(p => p.Action == "AFEreview").Select(p => p.Emails).FirstOrDefault();
+                ////        //var emailsend = _emailHelper.SendEmail(affreview, subject, body, "Rogue Energy Service");
+                ////        BackgroundJob.Enqueue(() => SendEmail(affreview, subject, body, "Rogue Energy Service"));
+                ////    }
+                ////    else
+                ////    {
+                ////        response.Message = CommonString.NoRecordFound;
+                ////        response.Code = (int)HttpStatusCode.NotFound;
+                ////    }
+                //////}
+                //////else
+                //////{
+                //////    response.Message = "Only Admin User can approve or reject the AFE Number/Property.";
+                //////    response.Code = (int)HttpStatusCode.Forbidden;
+                //////}
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo ChangeApprovedStatus - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                return response;
+            }
+        }
+        public void SendEmail(string review, string subject, string body, string title)
+        {
+            _emailHelper.SendEmail(review, subject, body, title);
+        }
+        public bool IsDuplicateCustomerIdAndAFENumber(long customerId, string AfeNumber, Guid aFENumberId)
+        {
+            try
+            {
+                bool Isdup = false;
+                if (aFENumberId != Guid.Empty)
+                    Isdup = db.AFENumber.Any(p => p.CustomerId == customerId && p.AFENumberOrAFEProperty == AfeNumber && p.AFENumberId != aFENumberId && p.Status != (int)StatusEnum.Deleted);
+                else
+                    Isdup = db.AFENumber.Any(p => p.CustomerId == customerId && p.AFENumberOrAFEProperty == AfeNumber && p.Status != (int)StatusEnum.Deleted);
+                return Isdup;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo IsDuplicateCustomerIdAndAFENumber - {ex}");
+                return false;
+            }
+        }
+
+        public ApiResponseModel GetAllCustomersList()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var ListOfCustomer = (from a in db.AFENumber
+                                      join c in db.Customer on a.CustomerId equals c.CustomerId
+                                      where a.Status != (int)StatusEnum.Deleted
+                                      orderby c.CustomerName ascending
+                                      select new SelectListItem()
+                                      {
+                                          Text = c.CustomerName,
+                                          Value = c.CustomerId.ToString(),
+                                      }).Distinct().ToList();
+
+
+                if (ListOfCustomer == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = new List<SelectListItem>();
+                }
+                else
+                {
+                    response.Data = ListOfCustomer;
+                    response.Message = "CustomersList Success.";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetAllCustomersList - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"CustomersList failed.";
+                response.Data = new List<SelectListItem>();
+                return response;
+            }
+        }
+
+        public ApiResponseModel GetAllJTOrderBy()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var ListOfSupervisor = (from a in db.AFENumber
+                                        join u in db.Users on a.UpdatedBy equals u.ID
+                                        where a.Status != (int)StatusEnum.Deleted && a.UpdatedBy != null
+                                        orderby u.FirstName + ' ' + u.LastName ascending
+                                        select new SelectListItem()
+                                        {
+                                            Text = u.FirstName + ' ' + u.LastName,
+                                            Value = u.ID.ToString(),
+                                        }).Distinct().ToList();
+
+                if (ListOfSupervisor == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = new List<SelectListItem>();
+                }
+                else
+                {
+                    response.Data = ListOfSupervisor;
+                    response.Message = "SupervisorsList Success.";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetAllJTOrderBy - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"ClassTypes failed.";
+                response.Data = new List<SelectListItem>();
+                return response;
+            }
+        }
+
+        public ApiResponseModel GetApproveBy()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var ListOfSupervisor = (from a in db.AFENumber
+                                        where a.Status != (int)StatusEnum.Deleted && a.ApprovedBy != null
+                                        group a by a.ApprovedBy into g
+                                        select new SelectListItem()
+                                        {
+                                            Text = g.Key,
+                                            Value = g.Key.ToString(),
+                                        }).Distinct().ToList();
+
+                if (ListOfSupervisor == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = new List<SelectListItem>();
+                }
+                else
+                {
+                    response.Data = ListOfSupervisor;
+                    response.Message = "SupervisorsList Success.";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetApproveBy - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"ClassTypes failed.";
+                response.Data = new List<SelectListItem>();
+                return response;
+            }
+        }
+
+        public ApiResponseModel GetAllJTAFE()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var ListOfSupervisor = (from u in db.AFENumber
+                                        where u.Status == (int)StatusEnum.Active && u.ApprovedStatus != (int)ApprovedStatusEnum.Rejected
+                                        select new SelectListItem()
+                                        {
+                                            Text = u.AFENumberOrAFEProperty,
+                                            Value = u.AFENumberId.ToString(),
+                                        }).Distinct().ToList();
+
+                if (ListOfSupervisor == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = new List<SelectListItem>();
+                }
+                else
+                {
+                    response.Data = ListOfSupervisor;
+                    response.Message = "SupervisorsList Success.";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetAllJTAFE - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"ClassTypes failed.";
+                response.Data = new List<SelectListItem>();
+                return response;
+            }
+        }
+
+        public ApiResponseModel GetAllLeaseLocsList()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var ListOfLeaselocations = (from a in db.AFENumber
+                                            join r in db.LeaseLocation on a.LeaseLocationId equals r.LeaseLocationId
+                                            where a.Status != (int)StatusEnum.Deleted
+                                            orderby r.LeaseLocationName ascending
+                                            select new SelectListItem()
+                                            {
+                                                Text = r.LeaseLocationName,
+                                                Value = r.LeaseLocationId.ToString(),
+                                            }).Distinct().ToList();
+
+                if (ListOfLeaselocations == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = new List<SelectListItem>();
+                }
+                else
+                {
+                    response.Data = ListOfLeaselocations;
+                    response.Message = "LeaseLocsList Success.";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetAllLeaseLocsList - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"LeaseLocsList failed.";
+                response.Data = new List<SelectListItem>();
+                return response;
+            }
+        }
+
+        public ApiResponseModel ImportExcelSave(List<AFENumberViewModel> request, Guid adminUserId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var dataSet = new DataSet();
+
+                DataTable LeaseModelListdt = _commonRepo.ToDataTable(request.Select(p => new
+                {
+                    p.AFENumberOrAFEProperty,
+                    p.CustomerName,
+                    p.LeaseLocationName,
+                    p.Note
+                }).ToList());
+
+                // Increase the command timeout (e.g., 2 minutes = 120 seconds)
+                short commandTimeout = 120; // Timeout in seconds
+
+                List<AFENumberViewModel> model = new List<AFENumberViewModel>();
+                db.LoadStoredProc("dbo.SP_ImportAFENumber", true, commandTimeout)
+                    .WithSqlParam("@CreatedBy", adminUserId)
+                    .WithSqlParam("@AFENumsListData", LeaseModelListdt)
+                   .ExecuteStoredProc((handler) =>
+                   {
+                       model = handler.ReadToList<AFENumberViewModel>().ToList();
+                   });
+                response.Data = model;
+                response.Message = $"AFE Number {CommonString.SaveMsg}";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo ImportExcelSave - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"AFENumberRepo Import Excel {CommonString.SaveFailedMsg}";
+            }
+            return response;
+        }
+    }
+}

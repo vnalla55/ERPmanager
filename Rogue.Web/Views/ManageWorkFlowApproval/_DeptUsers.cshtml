@@ -1,0 +1,12 @@
+﻿@model Rogue.Common.Models.WorkFlowExemptedUsersMappingViewModel
+<div class="col-md-12 mb-2"> <b>@Model.DepartmentName</b> </div>
+<div class="col-md-12 mb-3">
+    <div class="row">
+        @foreach (var item in Model.ExempUserList)
+        {
+            @Html.Partial("_ExemptedUsers", item)
+        }
+    </div>
+</div>
+
+

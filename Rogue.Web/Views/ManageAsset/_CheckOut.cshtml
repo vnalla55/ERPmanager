@@ -1,0 +1,76 @@
+﻿@model Rogue.Common.Models.CheckOutAssetViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateCheckOutAsset", "ManageAsset", FormMethod.Post, new { @id = "formCheckOutAsset" }))
+{
+    <div class="col-md-12">
+        @*@for (int i = 0; i < Model.AssignAssetIds.Count; i++)
+            {*@
+        @Html.HiddenFor(model => Model.AssignAssetId)
+        @*}*@
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Check-Out Date</label> <samp class="text-danger">*</samp>
+            <div class="input-group" id="datetimepicker1">
+                <input type="text" value="@Model.CheckOutDate" class="form-control" name="CheckOutDate" id="CheckOutDate">
+                <div class="input-group-prepend">
+                    <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Check out to</label>
+            <div class="clearfix">
+                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                    <label class="btn btn-outline-dark active">
+                        @Html.RadioButtonFor(model => model.IsCheckedOutToEmployee, true) Employee
+                    </label>
+                    <label class="btn  btn-outline-dark">
+                        @Html.RadioButtonFor(model => model.IsCheckedOutToEmployee, false)Location
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 IsEmployee">
+        <div class="form-group position-relative">
+            <label for="">Employee Name</label> <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control ignore" })
+                @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12 IsLocation">
+        <div class="form-group position-relative">
+            <label for="">Branch Location</label> <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control ignore" })
+                @Html.ValidationMessageFor(a => a.BranchLocationId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="">Asset Location</label> <samp class="text-danger">*</samp>
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.AssetLocationId, new SelectList(Model.ListOfAssetLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(a => a.AssetLocationId, "", new { @style = "color:red" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group position-relative">
+            <label for="exampleInputEmail1">Note</label>
+            @Html.TextAreaFor(m => m.Notes, new { @rows = "4", @class = "form-control" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

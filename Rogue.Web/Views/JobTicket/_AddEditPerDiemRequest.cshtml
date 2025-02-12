@@ -1,0 +1,46 @@
+﻿@using HtmlHelpers.BeginCollectionItemCore
+@model Rogue.Common.Models.JobTicketPerDiemRequestViewModel
+<tr class="data-item tr-PerdiemRequest">
+    @using (Html.BeginCollectionItem("JobTicketPerDiemRequestViewModels"))
+    {
+        <td>
+            @*<div class="form-group item">*@
+            <div class="form-group">
+                @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @class = "form-control PerDiemRequestEmployee", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td>
+            <div class="form-group">
+                @*@Html.DropDownListFor(m => m.Date, new SelectList(Model.ListOfDate, "Value", "Text"), "-- Select --", new { @class = "form-control Date", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.Date, "", new { @style = "color:red" })*@
+                @Html.DropDownListFor(m => m.PerDiemRequestId, new SelectList(Model.ListOfDate, "Value", "Text"), "-- Select --", new { @class = "form-control Date", @style = "width:100%" })
+                @Html.ValidationMessageFor(a => a.PerDiemRequestId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td> <span class="PerDiemName">@Model.PerDiemName</span></td>
+        <td> <span class="PayDiemRate text-right">@Model.PayDiemRate</span></td>
+        <td><span class="BillableRate text-right">@Model.BillableRate</span></td>
+        <td><span class="UOM">@Model.UOM</span></td>
+        if (Model.Id == Guid.Empty)     
+        {
+            <td class="text-center">
+                <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        else
+        {
+            <td class="text-center">
+                <a href="javascript:void(0)" onclick="RemoveRow(this)" title="Delete" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+            </td>
+        }
+        <input class="HiddenDate" type="hidden"> 
+        @Html.HiddenFor(p => p.Id, new { @class = "Id" })
+        @Html.HiddenFor(p => p.EmployeeId, new { @class = "employeeId" })
+        @Html.HiddenFor(p => p.Date, new { @class = "Date" })
+        @*@Html.HiddenFor(p => p.HiddenDate, new { @class = "HiddenDate" })*@
+        @Html.HiddenFor(p => p.PerDiemName)
+        @Html.HiddenFor(p => p.BillableRate)
+        @Html.HiddenFor(p => p.UOM)
+    }
+</tr>

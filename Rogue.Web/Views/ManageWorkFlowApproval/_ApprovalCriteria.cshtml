@@ -1,0 +1,6 @@
+﻿@model Rogue.Common.Models.ApprovalCriteriaViewModel
+@foreach (var item in Model.ApprovalCriteriaList)
+{
+    @Html.Partial("_CriteriaBind", item)
+
+}

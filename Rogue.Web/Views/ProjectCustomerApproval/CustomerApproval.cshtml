@@ -1,0 +1,238 @@
+﻿@model Rogue.Common.Models.GetQuoteCustomerApprovalInfoViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estimate Summary</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link href="@Url.Content("~/css/toastr.min.css")" rel="stylesheet" />
+    <style>
+        /* Styling for layout */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            background-color: #ffffff;
+            border-radius: 8px;
+            width: 800px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .main-content {
+            flex: 3;
+            padding: 20px;
+            border-right: 1px solid #ddd;
+        }
+
+        .sidebar {
+            flex: 1;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 0 8px 8px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+            .header h2 {
+                font-size: 24px;
+                margin: 0;
+            }
+
+        .estimate-total {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+            .estimate-total h1 {
+                font-size: 32px;
+                color: #333;
+                margin: 0;
+            }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+            .buttons button {
+                padding: 10px 20px;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-size: 16px;
+            }
+
+        .accept {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .decline {
+            background-color: #e4e6eb;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        @if (Model.ProjectId != null && Model.ProjectId != Guid.Empty)
+        {
+            <div class="main-content maindetail">
+
+                <div class="header">
+                    <h2>@Model.CompanyData.CompanyName</h2>
+                </div>
+                <div class="estimate-total">
+                    <h1>ESTIMATE TOTAL</h1>
+                    <h1>$ @Model.QuoteTotal</h1>
+                </div>
+                <div class="merchant-details">
+                    <p>We sent you and your merchant a confirmation email</p>
+                    <p>&copy; 2024 Solo Manager. All rights reserved. Privacy | Terms of Service</p>
+                </div>
+            </div>
+            <div class="sidebar projectDetail">
+                <div class="sidebar-content">
+                    <div class="estimate-info">
+                        <h3>Estimate number</h3>
+                        <p>@Model.ProjectNumber</p>
+                        <h3>Estimate total</h3>
+                        <p>$ @Model.QuoteTotal</p>
+                    </div>
+                    <div class="view-download-container">
+                        <a href="@Model.QuotePdfUrl" target="_blank" class="view-estimate">View estimate</a>
+                        <i class="fa fa-download icon" onclick="downloadFile()"></i>
+                    </div>
+                </div>
+                <div class="sidebar-header">Merchant details</div>
+                <p>Email: @Model.CompanyData.Email</p>
+                <div class="trust-badge">
+                    <p>Information is protected and kept confidential.</p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="main-content">
+                <div class="col-12 text-center">
+                    <h3>You have already taken action for the given Quote.</h3>
+                </div>
+            </div>
+        }
+        <div class="main-content divacceptrej d-none">
+            <div class="col-12 text-center">
+                <h3 id="lblMessage">You have already approved or rejected the Project Quote.</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="modal-common" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-title">Reason</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <textarea id="txtReason" class="form-control" rows="3"></textarea>
+                        <input type="hidden" id="statusCode" value="">
+                        <input type="hidden" id="id" value="">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btnSubmit">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.11.6/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="@Url.Content("~/js/toastr.min.js")" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function () {
+            $("#btnSubmit").click(function () {
+                var reason = $("#txtReason").val();
+                var statusCode = $("#statusCode").val();
+                var id = $("#id").val();
+
+                if (statusCode == 3 && !reason) {
+                    toastr.info("Please provide a reason for rejection.", 'Validation');
+                    return;
+                }
+
+                $.ajax({
+                    url: '/ProjectCustomerApproval/ProjectCustomerApproveReject',
+                    type: 'POST',
+                    data: { id: id, status: statusCode, reason: reason },
+                    success: function (response) {
+                        if (response.Code == 200) {
+                            toastr.success(response.Message, 'Success');
+                            $(".maindetail").addClass('d-none');
+                            $(".projectDetail").addClass('d-none');
+                            $(".divacceptrej").removeClass('d-none');
+                            if (statusCode == 3) {
+                                $(".divacceptrej #lblMessage").text('Please feel free to contact us if you have any questions or if there is any reason for the decline. We are happy to assist you and address any concerns you may have.')
+                            }
+                            else {
+                                $(".divacceptrej #lblMessage").text('Thank you for your acceptance. We appreciate your response and look forward to working with you.')
+                            }
+                            $("#modal-common").modal("hide");
+                        }
+                        else {
+                            toastr.error(response.Message, 'Error');
+                        }
+                    },
+                    error: function () {
+                        alert("An error occurred. Please try again.");
+                    }
+                });
+            });
+        });
+
+        function EstimateApprove(id) {
+            $("#modal-title").text("Accept Reason (Optional)");
+            $("#statusCode").val(2); // 2 = Approved status
+            $("#id").val(id);
+            $("#modal-common").modal("show");
+        }
+
+        function EstimateReject(id) {
+            $("#modal-title").text("Decline Reason *");
+            $("#statusCode").val(3); // 3 = Rejected status
+            $("#id").val(id);
+            $("#modal-common").modal("show");
+        }
+
+        function downloadFile() {
+            const filePath = '@Model.QuotePdfUrl'; // Ensure this is a relative path within wwwroot
+            window.location.href = `/ProjectCustomerApproval/DownloadPdf?filePath=${encodeURIComponent(filePath)}`;
+        }
+    </script>
+</body>
+</html>
