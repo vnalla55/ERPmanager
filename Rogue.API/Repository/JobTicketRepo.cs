@@ -3859,8 +3859,8 @@ namespace Rogue.API.Repository
                     jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
                                                                        join au in db.Users on ic.AssignedToId equals au.ID into aa
                                                                        from au in aa.DefaultIfEmpty()
-                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
-                                                                       au.ID == userId && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                                                                       && (ic.AssignedToId == userId || ic.AssignedToId == null)
                                                                        orderby ic.FirstName + ' ' + ic.LastName ascending
                                                                        select new SelectListItem()
                                                                        {
@@ -10620,8 +10620,13 @@ namespace Rogue.API.Repository
                 jobTicketInvoice.Discount = request.Discount;
                 jobTicketInvoice.IsStandalone = request.IsStandalone;
                 jobTicketInvoice.InvoiceFileType = request.InvoiceFileType;
+                if (jobTicketInvoice.IsCustomerSigned == null || jobTicketInvoice.IsCustomerSigned == false)
+                {
+                    jobTicketInvoice.PrintFileName = "";
+                    jobTicketInvoice.PrintWithTicketFileName = "";
+                }
                 //jobTicketInvoice.PrintFileName = request.InvoiceFileType == 0 ? "" : PrintFileName.ToString() + ".pdf";
-                jobTicketInvoice.PrintFileName = "";
+
                 jobTicketInvoice.IsQuickBookInvoice = true;
                 jobTicketInvoice.DocNumber = request.DocNumber;
                 //if (request.IsStandalone == false)
@@ -10632,7 +10637,6 @@ namespace Rogue.API.Repository
                 //{
                 //    jobTicketInvoice.PrintWithTicketFileName = "";
                 //}
-                jobTicketInvoice.PrintWithTicketFileName = "";
                 jobTicketInvoice.Description = request.Description;
                 jobTicketInvoice.SalesTaxId = request.SalesTaxId;
                 jobTicketInvoice.SalesTaxAmount = request.SalesTaxAmount;
@@ -10726,11 +10730,11 @@ namespace Rogue.API.Repository
                 ////}
 
                 // Approval Request //
-                if (request.IsStandalone == true)
+                if (request.IsSaveAndSend != true && request.IsStandalone == true)
                 {
                     _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.StandAloneInvoiceApproval, jobTicketInvoice.Id.ToString(), request.Id != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.Id == Guid.Empty ? false : true);
                 }
-                else
+                else if(request.IsSaveAndSend != true)
                 {
                     _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.InvoiceApproval, jobTicketInvoice.Id.ToString(), request.Id != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.Id == Guid.Empty ? false : true);
                 }
@@ -11282,7 +11286,7 @@ namespace Rogue.API.Repository
                     string subject = $"{ftsummaryinvoicedata.CompanyDetail.CompanyName} - Invoice # {((string.IsNullOrEmpty(request.DocNumber) || request.DocNumber == "?????") ? Convert.ToString(request.InvoiceNo) : request.DocNumber)}";
                     if (!string.IsNullOrEmpty(request.CustomerEmail))
                     {
-                        _emailHelper.SendEmailMultipleAttchment(request.CustomerEmail, subject, body, "", attachments);
+                        _emailHelper.SendEmailToCustomer(request.CustomerEmail, subject, body, "", attachments);
                         response.Message = "Invoice has been successfully sent to the customer.";
                     }
                     else
@@ -11290,7 +11294,7 @@ namespace Rogue.API.Repository
                         string customerEmail = db.Customer.FirstOrDefault(p => p.CustomerId == request.CustomerId)?.Email;
                         if (!string.IsNullOrEmpty(request.CustomerEmail))
                         {
-                            _emailHelper.SendEmailMultipleAttchment(customerEmail, subject, body, "", attachments);
+                            _emailHelper.SendEmailToCustomer(customerEmail, subject, body, "", attachments);
                             response.Message = "Invoice saved successfully. Invoice has been successfully sent to the customer.";
                         }
                     }
@@ -12248,7 +12252,8 @@ namespace Rogue.API.Repository
                             tblItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.Description + "</td>");
                             if (item.ServiceDate != null)
                             {
-                                tblItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.ServiceDate.Value.ToString("MM/dd/yyyy")  + "</td>");
+                                var serviceDate = item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "";
+                                tblItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + serviceDate + "</td>");
                             }
                             else
                             {
@@ -12329,7 +12334,8 @@ namespace Rogue.API.Repository
                                 tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.Description + "</td>");
                                 if (item.ServiceDate != null)
                                 {
-                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "" + "</td>");
+                                    var serviceDate = item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "";
+                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + serviceDate + "</td>");
                                 }
                                 else
                                 {
@@ -12415,7 +12421,8 @@ namespace Rogue.API.Repository
                                 tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.Description + "</td>");
                                 if (item.ServiceDate != null)
                                 {
-                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.ServiceDate.Value.ToString("MM/dd/yyyy") + "</td>");
+                                    var serviceDate = item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "";
+                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + serviceDate + "</td>");
                                 }
                                 else
                                 {
@@ -12500,7 +12507,8 @@ namespace Rogue.API.Repository
                             tblItem.Append("<tr style='border:1px solid #000000; vertical-align:top;'>");
                             if (item.ServiceDate != null)
                             {
-                                tblItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "" + "</td>");
+                                var serviceDate = item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "";
+                                tblItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + serviceDate + "</td>");
                             }
                             else
                             {
@@ -12579,7 +12587,8 @@ namespace Rogue.API.Repository
                                 tblFTItem.Append("<tr style='border:1px solid #000000; vertical-align:top;'>");
                                 if (item.ServiceDate != null)
                                 {
-                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "" + "</td>");
+                                    var serviceDate = item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "";
+                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + serviceDate + "</td>");
                                 }
                                 else
                                 {
@@ -12662,7 +12671,8 @@ namespace Rogue.API.Repository
                                 tblFTItem.Append("<tr style='border:1px solid #000000; vertical-align:top;'>");
                                 if (item.ServiceDate != null)
                                 {
-                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "" + "</td>");
+                                    var serviceDate = item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "";
+                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + serviceDate + "</td>");
                                 }
                                 else
                                 {
@@ -12751,7 +12761,8 @@ namespace Rogue.API.Repository
                             tblItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.Description + "</td>");
                             if (item.ServiceDate != null)
                             {
-                                tblItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "" + "</td>");
+                                var serviceDate = item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "";
+                                tblItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + serviceDate + "</td>");
                             }
                             else
                             {
@@ -12830,7 +12841,8 @@ namespace Rogue.API.Repository
                                 tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.Description + "</td>");
                                 if (item.ServiceDate != null)
                                 {
-                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "" + "</td>");
+                                    var serviceDate = item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "";
+                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + serviceDate + "</td>");
                                 }
                                 else
                                 {
@@ -12914,7 +12926,8 @@ namespace Rogue.API.Repository
                                 tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.Description + "</td>");
                                 if (item.ServiceDate != null)
                                 {
-                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "" + "</td>");
+                                    var serviceDate = item.ServiceDate != null ? item.ServiceDate.Value.ToString("MM/dd/yyyy") : "";
+                                    tblFTItem.Append("<td style='border:1px solid #000000;text-align:center;'>" + serviceDate + "</td>");
                                 }
                                 else
                                 {
@@ -15441,12 +15454,12 @@ namespace Rogue.API.Repository
         {
             using (PdfSharp.Pdf.PdfDocument outputDocument = new PdfSharp.Pdf.PdfDocument())
             {
-                PdfSharp.Pdf.PdfDocument pdf1Doc = PdfSharp.Pdf.IO.PdfReader.Open(mainPdf, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
-
-                foreach (PdfSharp.Pdf.PdfPage page in pdf1Doc.Pages)
+                using (PdfSharp.Pdf.PdfDocument pdf1Doc = PdfSharp.Pdf.IO.PdfReader.Open(mainPdf, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import))
                 {
-                    //if (page.Contents.Count() > 1)
+                    foreach (PdfSharp.Pdf.PdfPage page in pdf1Doc.Pages)
+                    {
                         outputDocument.AddPage(page);
+                    }
                 }
 
                 var query = db.JobTicketInvoiceDocuments.Where(p => p.InvoiceId == invoiceId)
@@ -15463,11 +15476,12 @@ namespace Rogue.API.Repository
                 {
                     string relativePath = doc.GetImageURL(item.OriginalFileName, ImageTypeEnum.JobTicketInvoiceDocument);
                     string fullPath = Path.Combine(_hostEnvironment.ContentRootPath, relativePath.TrimStart('/').Replace("/", "\\"));
-                    PdfSharp.Pdf.PdfDocument pdf2Doc = PdfSharp.Pdf.IO.PdfReader.Open(fullPath, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
-                    foreach (PdfSharp.Pdf.PdfPage page in pdf2Doc.Pages)
+                    using (PdfSharp.Pdf.PdfDocument pdf2Doc = PdfSharp.Pdf.IO.PdfReader.Open(fullPath, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import))
                     {
-                        //if (page.Contents.Count() > 1)
+                        foreach (PdfSharp.Pdf.PdfPage page in pdf2Doc.Pages)
+                        {
                             outputDocument.AddPage(page);
+                        }
                     }
                 }
 
