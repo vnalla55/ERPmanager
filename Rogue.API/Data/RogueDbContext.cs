@@ -320,6 +320,17 @@ namespace Rogue.API.Data
         public DbSet<LeaseLocationsBranchMapping> LeaseLocationsBranchMapping { get; set; }
         public DbSet<AFEBranchLocationMapping> AFEBranchLocationMapping { get; set; }
         public DbSet<CustomerAttachment> CustomerAttachment { get; set; }
+        public DbSet<Employee> Employee { get; set; }
+        public DbSet<EmployeePayrollSetting> EmployeePayrollSetting { get; set; }
+        public DbSet<EmployeeCertificatesMapping> EmployeeCertificatesMapping { get; set; }
+        public DbSet<EmployeePTOVacation> EmployeePTOVacation { get; set; }
+        public DbSet<EmployeePerformanceReview> EmployeePerformanceReview { get; set; }
+        public DbSet<EmployeePerformanceReviewDetail> EmployeePerformanceReviewDetail { get; set; }
+        public DbSet<EmployeePayRaiseHistory> EmployeePayRaiseHistory { get; set; }
+        public DbSet<EmployeeHistory> EmployeeHistory { get; set; }
+        public DbSet<EmployeeFleetAssetMapping> EmployeeFleetAssetMapping { get; set; }
+        public DbSet<EmployeeCommisionAndBonus> EmployeeCommisionAndBonus { get; set; }
+        public DbSet<EmployeeAssignToMapping> EmployeeAssignToMapping { get; set; }
 
         #endregion
 

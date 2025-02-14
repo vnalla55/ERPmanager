@@ -594,7 +594,8 @@ namespace Rogue.API.Repository
                                                 // Upload the attachment
                                                 DataService service = new DataService(servicecontext);
                                                 Attachable addedAttachment = service.Upload(attachment, fileStream);
-                                                item.QuickBookId = addedAttachment.Id;
+                                                if (addedAttachment != null)
+                                                    item.QuickBookId = addedAttachment.Id;
                                             }
                                         }
                                     }
@@ -8293,7 +8294,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        private void SaveSyncUserWithUs(List<Employee> employees)
+        private void SaveSyncUserWithUs(List<Intuit.Ipp.Data.Employee> employees)
         {
             try
             {
