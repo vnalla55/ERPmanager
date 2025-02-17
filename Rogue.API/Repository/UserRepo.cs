@@ -2319,31 +2319,31 @@ namespace Rogue.API.Repository
                                                       Text = r.EmployeeTitleName,
                                                       Value = r.EmployeeTitleId.ToString(),
                                                   }).ToList();
-                userModel.ListOfAssignedTo = (from u in db.Users
-                                              join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                              join r in db.Role on ur.RoleId equals r.RoleId
-                                              where r.Status == (int)StatusEnum.Active
-                                              where u.Status == (int)StatusEnum.Active
-                                              && r.RoleName == "Employee"
-                                              && u.ID != currentUserId
-                                              orderby u.FirstName + ' ' + u.LastName ascending
-                                              select new SelectListItem()
-                                              {
-                                                  Text = u.FirstName + ' ' + u.LastName,
-                                                  Value = u.ID.ToString(),
-                                              }).ToList();
-                userModel.ListOfSupervisor = (from u in db.Users
-                                              join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                              join r in db.Role on ur.RoleId equals r.RoleId
-                                              where r.Status == (int)StatusEnum.Active
-                                              where u.Status == (int)StatusEnum.Active
-                                              && r.RoleName == "Employee"
-                                              orderby u.FirstName + ' ' + u.LastName ascending
-                                              select new SelectListItem()
-                                              {
-                                                  Text = u.FirstName + ' ' + u.LastName,
-                                                  Value = u.ID.ToString(),
-                                              }).ToList();
+                //userModel.ListOfAssignedTo = (from u in db.Users
+                //                              join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                //                              join r in db.Role on ur.RoleId equals r.RoleId
+                //                              where r.Status == (int)StatusEnum.Active
+                //                              where u.Status == (int)StatusEnum.Active
+                //                              && r.RoleName == "Employee"
+                //                              && u.ID != currentUserId
+                //                              orderby u.FirstName + ' ' + u.LastName ascending
+                //                              select new SelectListItem()
+                //                              {
+                //                                  Text = u.FirstName + ' ' + u.LastName,
+                //                                  Value = u.ID.ToString(),
+                //                              }).ToList();
+                //userModel.ListOfSupervisor = (from u in db.Users
+                //                              join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                //                              join r in db.Role on ur.RoleId equals r.RoleId
+                //                              where r.Status == (int)StatusEnum.Active
+                //                              where u.Status == (int)StatusEnum.Active
+                //                              && r.RoleName == "Employee"
+                //                              orderby u.FirstName + ' ' + u.LastName ascending
+                //                              select new SelectListItem()
+                //                              {
+                //                                  Text = u.FirstName + ' ' + u.LastName,
+                //                                  Value = u.ID.ToString(),
+                //                              }).ToList();
                 userModel.ListOfBranchLocation = (from bl in db.BranchLocation
                                                   where bl.Status == (int)StatusEnum.Active
                                                   orderby bl.BranchLocationName ascending
@@ -2352,14 +2352,14 @@ namespace Rogue.API.Repository
                                                       Text = bl.BranchLocationName,
                                                       Value = bl.BranchId.ToString(),
                                                   }).ToList();
-                userModel.ListOfDepartment = (from dpt in db.Department
-                                              where dpt.Status == (int)StatusEnum.Active
-                                              orderby dpt.DepartmentName ascending
-                                              select new SelectListItem()
-                                              {
-                                                  Text = dpt.DepartmentName,
-                                                  Value = dpt.DepartmentId.ToString(),
-                                              }).ToList();
+                //userModel.ListOfDepartment = (from dpt in db.Department
+                //                              where dpt.Status == (int)StatusEnum.Active
+                //                              orderby dpt.DepartmentName ascending
+                //                              select new SelectListItem()
+                //                              {
+                //                                  Text = dpt.DepartmentName,
+                //                                  Value = dpt.DepartmentId.ToString(),
+                //                              }).ToList();
                 userModel.PayScheduleTypes = (from dpt in db.PaySchedule
                                               where dpt.Status == (int)StatusEnum.Active
                                               orderby dpt.PayScheduleName ascending
