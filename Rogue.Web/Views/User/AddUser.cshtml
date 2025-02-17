@@ -33,7 +33,7 @@
 
                                         Edit User
                                     </h1>
-                                    <span>&nbsp;&nbsp; : @Model.EmailId </span>
+                                    <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                                 }
                                 else @if (location == "employeeuser")
                                 {
@@ -42,7 +42,7 @@
                                         <a href="@Url.Action("Index", "EmployeeUser")" class="text-danger">Employees</a> &gt;
                                         Edit User
                                     </h1>
-                                    <span>&nbsp;&nbsp; : @Model.EmailId </span>
+                                    <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                                 }
                                 else if (location == "driveruser")
                                 {
@@ -51,7 +51,7 @@
                                         <a href="@Url.Action("Index", "DriverUser")" class="text-danger">Driver List</a> &gt;
                                         Edit User
                                     </h1>
-                                    <span>&nbsp;&nbsp; : @Model.EmailId </span>
+                                    <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                                 }
                                 else  // from branch user list Add user
                                 {
@@ -61,7 +61,7 @@
                                         <a href=@Url.Action("BranchUserList","BranchLocation",new { BranchID=branchId}) class="text-danger">Branch Users</a> &gt;
                                         Edit User
                                     </h1>
-                                    <span>&nbsp;&nbsp; : @Model.EmailId </span>
+                                    <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                                 }
                             }
                             else
@@ -449,7 +449,31 @@
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
                                                     @Html.LabelFor(p => p.AssignedToId, "Assigned To")
-                                                    @Html.DropDownListFor(p => p.AssignedToId, new SelectList(Model.ListOfAssignedTo, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                    <div class="form-group">
+                                                        <select id="AsignedToIds" multiple="multiple" class="chosen-select-no-results form-control AsignedToIds" name="AsignedToIds" tabindex="11">
+                                                            @if (Model.ListOfAssignedTo != null)
+                                                            {
+                                                                foreach (var item in Model.ListOfAssignedTo)
+                                                                {
+                                                                    if (item.Text != null)
+                                                                    {
+                                                                        if (item.Selected)
+                                                                        {
+                                                                            <option value="@item.Value" selected="selected">
+                                                                                @item.Text
+                                                                            </option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@item.Value">
+                                                                                @item.Text
+                                                                            </option>
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        </select>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>

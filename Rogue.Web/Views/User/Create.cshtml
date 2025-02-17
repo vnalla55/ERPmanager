@@ -1,0 +1,197 @@
+﻿@model Rogue.Common.Models.UserViewModel
+@{
+    if (Model.ID != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit User";
+    else
+        ViewData["Title"] = "Solo Manager | Add User";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+}
+<head>
+    <link href="~/css/ToggleSwitch.css" rel="stylesheet" />
+</head>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            @if (Model.ID != Guid.Empty)
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+
+                                    Edit User
+                                </h1>
+                                <span>&nbsp;&nbsp; : @Model.FirstName +" "+ @Model.LastName </span>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+
+                                    Add User
+                                </h1>
+                            }
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href=@Url.Action("Index","User") title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                        <!--<div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <button type="submit" class="btn btn-dark btn-width-md greenbg btn-sm" onClick="location.href='po-billing.html'">PO Billing</button> <a class="ml-1 roundbtn" href="create-purchase-order.html"><i class="fas fa-plus"></i></a> </div>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+        @using (Html.BeginForm("SaveOrUpdate", "User", FormMethod.Post, new { @id = "formUser", enctype = "multipart/form-data" }))
+        {
+            <div class="row mt-3 mb-2">
+                <div class="col-md-12">
+                    <div class="bg-white boxshadow h-100">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="p-3">
+                                    <div class="row gutter-20">
+                                        <div class="col-sm-12">
+                                            <label>Disable</label>
+                                            <label class="switch">
+                                                @*<input type="checkbox" value="@Model.IsEnable">*@
+                                                @Html.CheckBoxFor(p => p.IsEnable)
+                                                <span class="slider round"></span>
+                                            </label>
+                                            <label>Enable</label>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <label>UserName <samp class="text-danger">*</samp></label>
+                                                @Html.TextBoxFor(p => p.UserName, "", new { @class = "form-control", @placeholder = "User Name", @maxlength = "50" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @*@Html.LabelFor(p => p.EmailId, "Email")*@
+                                                <label>Email <samp class="text-danger emaillastric">*</samp></label>
+                                                @Html.TextBoxFor(p => p.EmailId, "", new { @class = "form-control", @placeholder = "Enter Email", @maxlength = "50" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3 multireadonly">
+                                            <div class="form-group position-relative">
+                                                @*@Html.LabelFor(p => p.RoleIds, "Select Role")*@
+                                                <label>Select Role <samp class="text-danger">*</samp></label>
+                                                <select id="userRoles" multiple="multiple" class="chosen-select-no-results form-control userRoles" name="userRoles" tabindex="11">
+                                                    @if (Model.Roles != null)
+                                                    {
+                                                        foreach (var item in Model.Roles)
+                                                        {
+                                                            if (item.Text != null)
+                                                            {
+                                                                if (item.Selected)
+                                                                {
+                                                                    <option value="@item.Value" selected="selected">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@item.Value">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                                @*@Html.ListBoxFor(m => m.userRoles, new SelectList(ViewBag.Roles, "Value", "Text", Model.RoleId), new { @class = "form-control" })*@
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.HiddenFor(p => p.ID)
+                                                <label>First Name <samp class="text-danger">*</samp></label>
+                                                @Html.TextBoxFor(p => p.FirstName, "", new { @class = "form-control", @placeholder = "Enter First Name", @maxlength = "50" })
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                <label>Last Name <samp class="text-danger">*</samp></label>
+                                                @Html.TextBoxFor(p => p.LastName, "", new { @class = "form-control", @placeholder = "Enter Last Name", @maxlength = "50" })
+                                            </div>
+                                        </div>
+
+
+                                        <div class="col-sm-6 col-md-3">
+                                            <div class="form-group position-relative">
+                                                @Html.LabelFor(p => p.PhoneNumber, "Phone Number")
+                                                @Html.TextBoxFor(p => p.PhoneNumber, "", new { @class = "form-control", @placeholder = "Enter Phone Number", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "10" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row align-items-center mb-2">
+                                        <div class="col-9">
+                                            <h4 class="font-w400 font-size16"></h4>
+                                        </div>
+                                        <div class="col-3 text-sm-right text-right mt-1 mt-sm-0">
+                                            <a href="javascript:;" id="btnAddSystem" class="btn btn-dark btn-sm ptp3 pbp3 float-right ml-2 mb-2">Add New</a>
+                                            <a href="javascript:;" id="btnExort" class="btn btn-dark btn-sm ptp3 pbp3 float-right  mb-2">Export</a>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table id="tblUserSysyrem" class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Software Name</th>
+                                                    <th>Software Location</th>
+                                                    <th>Username</th>
+                                                    <th>Password</th>
+                                                    <th>Access Level</th>
+                                                    <th width="10%" class="text-center">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.UserThirdPartyCredentials)
+                                                {
+                                                    { await Html.RenderPartialAsync("_UserCredemtialRow", item); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12 mt-3 text-right">
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/User/Index'">Cancel</button>
+                    <button type="submit" class="ml-2 btn btn-danger" id="btnSave">@ViewBag.IsAddUpdateText</button>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+<div class="modal fade" id="addSystem" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Add System Credentials</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts
+{
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/user.js")" asp-append-version="true"></script>
+}
