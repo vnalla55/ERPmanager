@@ -489,7 +489,7 @@ $(document).ready(function () {
                 Status: { required: true },
                 FirstName: { required: true, maxlength: 50 },
                 LastName: { required: true, maxlength: 50 },
-                /*  EmailId: { required: true, email: true, maxlength: 50 },*/  //now new fun imp so.
+                EmailId: { required: true, email: true},
                 BranchLocationId: { required: true },
                 IsContractor: { required: true },
                 userRoles: { required: true },
@@ -1030,6 +1030,64 @@ $(document).ready(function () {
         EmailValidation();
     });
 
+    $(document).on("change", "#BranchLocationId", function (e) {
+
+        if ($("#BranchLocationId").val() == '' || $("#BranchLocationId").val() == undefined) {
+            $("#AsignedToIds").empty();
+            // Refresh the Chosen plugin
+            $("#AsignedToIds").trigger("chosen:updated");
+
+            $("#DepartmentId").empty();
+            $("#DepartmentId").append("<option value>-- Select --</option>");
+            $("#SupervisorId").empty();
+            $("#SupervisorId").append("<option value>-- Select --</option>");
+            return;
+        }
+
+        var branchLocationId = $("#BranchLocationId").val();
+        var _url = '/User/GetBranchMappingData';
+        $.ajax({
+            url: _url,
+            type: 'POST',
+            dataType: 'json',
+            data: { branchLocationId: branchLocationId },
+            success: function (response) {
+                if (response.Code == 200) {
+                    $("#AsignedToIds").empty();
+                    if (response.Data.ListOfAssignedTo.length > 0) {
+                        for (var i = 0; i < response.Data.ListOfAssignedTo.length; i++) {
+                            $("#AsignedToIds").append("<option value='" + response.Data.ListOfAssignedTo[i].Value + "'>" + response.Data.ListOfAssignedTo[i].Text + "</option>");
+                        }
+                    }
+                    // Refresh the Chosen plugin
+                    $("#AsignedToIds").trigger("chosen:updated");
+
+                    $("#DepartmentId").empty();
+                    $("#DepartmentId").append("<option value>-- Select --</option>");
+                    if (response.Data.ListOfDepartment.length > 0) {
+                        for (var i = 0; i < response.Data.ListOfDepartment.length; i++) {
+                            $("#DepartmentId").append("<option value='" + response.Data.ListOfDepartment[i].Value + "'>" + response.Data.ListOfDepartment[i].Text + "</option>");
+                        }
+                    }
+
+                    $("#SupervisorId").empty();
+                    $("#SupervisorId").append("<option value>-- Select --</option>");
+                    if (response.Data.ListOfSupervisor.length > 0) {
+                        for (var i = 0; i < response.Data.ListOfSupervisor.length; i++) {
+                            $("#SupervisorId").append("<option value='" + response.Data.ListOfSupervisor[i].Value + "'>" + response.Data.ListOfSupervisor[i].Text + "</option>");
+                        }
+                    }
+
+                } else {
+                    //toastr.error("Error while get AFE Number data", "error");
+                }
+            },
+            error: function () {
+
+            }
+        });
+
+    });
 });
 
 //Super Admin All Checked JT Approve / Reject 

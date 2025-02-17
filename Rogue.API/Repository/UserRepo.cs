@@ -44,6 +44,8 @@ namespace Rogue.API.Repository
         /// </returns>
         UserModel Add(Guid currentUserId);
 
+        UserViewModel AddUser();
+
         /// <summary>
         /// Get user by perticular user id from database.
         /// </summary>
@@ -52,6 +54,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetUser(Guid Id);
+        UserModel FillBranchMappingData(Guid currentUserId, long branchLocationId);
 
         /// <summary>
         /// Get available all assign asset list.
@@ -564,7 +567,7 @@ namespace Rogue.API.Repository
                                                                           where ua.UserId == u.ID
                                                                           select r.RoleId
                                                                                  ).ToList(),
-                                                        IsEmailVerified=u.IsEmailVerified
+                                                        IsEmailVerified = u.IsEmailVerified
                                                     });
                 if (!string.IsNullOrEmpty(searchRequest.searchText) || searchRequest.roleId != 0)
                 {
@@ -891,7 +894,7 @@ namespace Rogue.API.Repository
                                                   where r.Status == (int)StatusEnum.Active
                                                   where u.Status == (int)StatusEnum.Active
                                                   && r.RoleName == "Employee"
-                                                  && u.ID != Id
+                                                  && u.ID != Id && u.BranchLocationId == userModel.BranchLocationId
                                                   orderby u.FirstName + ' ' + u.LastName ascending
                                                   select new SelectListItem()
                                                   {
@@ -903,7 +906,7 @@ namespace Rogue.API.Repository
                                                   join r in db.Role on ur.RoleId equals r.RoleId
                                                   where r.Status == (int)StatusEnum.Active
                                                   where m.Status == (int)StatusEnum.Active && m.ID != Id
-                                                      && r.RoleName == "Employee"
+                                                      && r.RoleName == "Employee" && m.BranchLocationId == userModel.BranchLocationId
                                                   orderby m.FirstName + ' ' + m.LastName ascending
                                                   select new SelectListItem()
                                                   {
@@ -924,7 +927,7 @@ namespace Rogue.API.Repository
                                                           Value = bl.BranchId.ToString(),
                                                       }).ToList();
                     userModel.ListOfDepartment = (from bl in db.Department
-                                                  where bl.Status == (int)StatusEnum.Active
+                                                  where bl.Status == (int)StatusEnum.Active && bl.BranchLocationId == userModel.BranchLocationId
                                                   orderby bl.DepartmentName ascending
                                                   select new SelectListItem()
                                                   {
@@ -983,6 +986,18 @@ namespace Rogue.API.Repository
                         foreach (SelectListItem item in userModel.ListOfFleetAsset)
                         {
                             if (selectedValue == item.Value)
+                                item.Selected = true;
+                        }
+                    }
+
+                    userModel.AssignAssetsIds = (from am in db.EmployeeAssignToMapping
+                                                 where am.EmployeeId == userModel.ID
+                                                 select am.AssignedToId).ToList();
+                    foreach (Guid selectedValue in userModel.AssignAssetsIds)
+                    {
+                        foreach (SelectListItem item in userModel.ListOfAssignedTo)
+                        {
+                            if (Convert.ToString(selectedValue).ToUpper() == item.Value)
                                 item.Selected = true;
                         }
                     }
@@ -1386,7 +1401,23 @@ namespace Rogue.API.Repository
 
                         #endregion
 
+                        List<EmployeeAssignToMapping> oldemployeeAssignToMappings = db.EmployeeAssignToMapping.Where(p => p.EmployeeId == request.ID).ToList();
+                        if (oldemployeeAssignToMappings != null && oldemployeeAssignToMappings.Count > 0)
+                        {
+                            db.EmployeeAssignToMapping.RemoveRange(oldemployeeAssignToMappings);
+                        }
 
+                        List<EmployeeAssignToMapping> employeeAssignToMappings = request.AsignedToIds.Select(p => new EmployeeAssignToMapping
+                        {
+                            Id = Guid.NewGuid(),
+                            EmployeeId = request.ID,
+                            AssignedToId = p,
+                            UpdatedDate = request.UpdatedDate
+                        }).ToList();
+                        if (employeeAssignToMappings != null && employeeAssignToMappings.Count > 0)
+                        {
+                            db.EmployeeAssignToMapping.AddRange(employeeAssignToMappings);
+                        }
 
                         if (request.PayScheduleId != Guid.Empty)
                         {
@@ -1607,6 +1638,18 @@ namespace Rogue.API.Repository
                             IsEmailVerified = false
                         };
                         db.Users.Add(user);
+
+                        List<EmployeeAssignToMapping> employeeAssignToMappings = request.AsignedToIds.Select(p => new EmployeeAssignToMapping
+                        {
+                            Id = Guid.NewGuid(),
+                            EmployeeId = user.ID,
+                            AssignedToId = p,
+                            CreatedDate = request.CreatedDate
+                        }).ToList();
+                        if (employeeAssignToMappings != null && employeeAssignToMappings.Count > 0)
+                        {
+                            db.EmployeeAssignToMapping.AddRange(employeeAssignToMappings);
+                        }
 
                         #region User Certificate mapping
 
@@ -2387,6 +2430,75 @@ namespace Rogue.API.Repository
             catch (Exception ex)
             {
                 _logger.LogError($"UserRepo Add - {ex}");
+                return null;
+            }
+        }
+
+        public UserViewModel AddUser()
+        {
+            try
+            {
+                UserViewModel userModel = new UserViewModel();
+                userModel.Roles = (from r in db.Role
+                                   where r.Status == (int)StatusEnum.Active
+                                   orderby r.RoleName ascending
+                                   select new SelectListItem()
+                                   {
+                                       Text = r.RoleName,
+                                       Value = r.RoleId.ToString(),
+                                   }).ToList();
+                userModel.IsEnable = true;
+                return userModel;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UserRepo Add - {ex}");
+                return null;
+            }
+        }
+
+        public UserModel FillBranchMappingData(Guid currentUserId,long branchLocationId)
+        {
+            try
+            {
+                UserModel userViewModel = new UserModel();
+                userViewModel.ListOfSupervisor = (from u in db.Users
+                                                  join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                  join r in db.Role on ur.RoleId equals r.RoleId
+                                                  where r.Status == (int)StatusEnum.Active
+                                                  where u.Status == (int)StatusEnum.Active
+                                                  && r.RoleName == "Employee" && u.BranchLocationId == branchLocationId
+                                                  orderby u.FirstName + ' ' + u.LastName ascending
+                                                  select new SelectListItem()
+                                                  {
+                                                      Text = u.FirstName + ' ' + u.LastName,
+                                                      Value = u.ID.ToString(),
+                                                  }).ToList();
+                userViewModel.ListOfAssignedTo = (from u in db.Users
+                                              join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                              join r in db.Role on ur.RoleId equals r.RoleId
+                                              where r.Status == (int)StatusEnum.Active
+                                              where u.Status == (int)StatusEnum.Active
+                                              && r.RoleName == "Employee" && u.ID != currentUserId && u.BranchLocationId == branchLocationId
+                                                  orderby u.FirstName + ' ' + u.LastName ascending
+                                              select new SelectListItem()
+                                              {
+                                                  Text = u.FirstName + ' ' + u.LastName,
+                                                  Value = u.ID.ToString(),
+                                              }).ToList();
+                userViewModel.ListOfDepartment = (from dpt in db.Department
+                                              where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
+                                                  orderby dpt.DepartmentName ascending
+                                              select new SelectListItem()
+                                              {
+                                                  Text = dpt.DepartmentName,
+                                                  Value = dpt.DepartmentId.ToString(),
+                                              }).ToList();
+                return userViewModel;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UserRepo FillBranchMappingData - {ex}");
                 return null;
             }
         }
@@ -4321,13 +4433,13 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var users = db.Users.Where(p => ids.Contains(p.ID) && p.Status!=(int)StatusEnum.Deleted).ToList();
+                var users = db.Users.Where(p => ids.Contains(p.ID) && p.Status != (int)StatusEnum.Deleted).ToList();
                 List<string> msgs = new List<string>();
                 if (users != null && users.Count > 0)
                 {
                     foreach (var user in users)
                     {
-                        if (user.IsEmailVerified==false)
+                        if (user.IsEmailVerified == false)
                         {
                             if (!string.IsNullOrEmpty(user.EmailId))
                             {
@@ -4350,11 +4462,13 @@ namespace Rogue.API.Repository
                                     msgs.Add($"Failed to send an email to {user.FirstName} {user.LastName}'s registered email address.");
                                 }
                             }
-                            else {
+                            else
+                            {
                                 msgs.Add($"User email not exist, so the email was not sent to {user.FirstName} {user.LastName}'s registered email address.");
                             }
                         }
-                        else {
+                        else
+                        {
                             msgs.Add($"User is already verified, so the email was not sent to {user.FirstName} {user.LastName}'s registered email address.");
                         }
                     }

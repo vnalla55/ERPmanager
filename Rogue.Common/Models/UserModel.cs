@@ -86,6 +86,8 @@ namespace Rogue.Common.Models
 
         public List<string> userRoles { get; set; }
 
+        public List<Guid> AsignedToIds { get; set; }
+
         public bool IsEnable { get; set; }
         public string FullName
         {

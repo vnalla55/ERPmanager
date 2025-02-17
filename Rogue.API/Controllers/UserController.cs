@@ -390,6 +390,76 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+
+        [HttpGet]
+        [Route("AddUser")]
+        public IActionResult AddUser()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _userRepo.AddUser();
+                if (result == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = result;
+                }
+                else
+                {
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UserController Add - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+        #endregion
+
+        #region Branch Mapping Data
+        /// <summary>
+        /// Retrieves the branch mapping data for a specified branch location.
+        /// </summary>
+        /// <param name="branchLocationId">The unique identifier for the branch location.</param>
+        /// <returns>
+        /// An <see cref="ApiResponseModel"/> representing the outcome of the request.
+        /// <br/>Returns <see cref="HttpStatusCode.NotFound"/> if no branch mapping data is found for the given branch location ID.
+        /// <br/>Returns <see cref="HttpStatusCode.InternalServerError"/> if an exception occurs during the operation.
+        /// <br/>On successful retrieval, returns the branch mapping data with a status code of <see cref="HttpStatusCode.OK"/>.
+        /// </returns>
+        [HttpGet]
+        [Route("FillBranchMappingData")]
+        public IActionResult FillBranchMappingData(long branchLocationId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
+                var result = _userRepo.FillBranchMappingData(Guid.Parse(userId),branchLocationId);
+                if (result == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = result;
+                }
+                else
+                {
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController FillBranchMappingData - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+
         #endregion
 
         #region FillRolesForListing

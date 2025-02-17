@@ -371,6 +371,70 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        [ValidateUserPermission("Add")]
+        [HttpGet]
+        public IActionResult Create()
+        {
+            try
+            {
+                ViewBag.IsAddUpdateText = "Save";
+                ApiResponseModel response = new ApiResponseModel();
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("User/AddUser", tokenValue);
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    var userModel = JsonConvert.DeserializeObject<UserViewModel>(response.Data.ToString());
+                    return View(userModel);
+                }
+                else
+                {
+                    return View(new UserViewModel());
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UserController - Create  {ex}");
+                return View(new UserViewModel());
+            }
+        }
+
+        /// <summary>
+        /// Retrieves branch mapping data based on the specified branch location ID.
+        /// </summary>
+        /// <param name="branchLocationId">The ID of the branch location for which the mapping data is to be retrieved.</param>
+        /// <returns>A JSON response containing the branch mapping data for the specified branch location ID.
+        /// If the request is successful, it returns the raw JSON response from the API endpoint.
+        /// If the response code indicates failure, it returns the JSON response with the failure details.</returns>
+        /// <remarks>
+        /// This method processes a GET request to fetch branch mapping data for a given branch location ID.
+        /// It constructs a request to the "JobTicket/FillBranchMappingData" API endpoint with the branch location ID as a query parameter.
+        /// If the response code indicates success (HTTP 200 OK), it returns the raw JSON response from the API endpoint.
+        /// If an error occurs during the API call, the method logs the exception and returns the JSON response with error details.
+        /// </remarks>
+        public IActionResult GetBranchMappingData(long branchLocationId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("User/FillBranchMappingData?branchLocationId=" + branchLocationId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PurchaseOrder - GetBranchMappingData  {ex}");
+                return Json(response);
+            }
+        }
+
 
         /// <summary>
         /// Saves or updates a user record based on the provided UserModel request.
@@ -1320,7 +1384,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult ChangeApprovedStatusPR(List<Guid> Ids, int status,int type, string reason = "")
+        public IActionResult ChangeApprovedStatusPR(List<Guid> Ids, int status, int type, string reason = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1340,7 +1404,7 @@ namespace Rogue.Web.Controllers
                     valuename = "Pay Raise";
                     response = _apiHelper.PostAsync("User/ChangeApprovedStatusPR", requestBody, tokenValue);
                 }
-               
+
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     string statusText = status == 2 ? "Approved" : status == 3 ? "Rejected" : "Pending";
