@@ -418,13 +418,13 @@
                                             </div>
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
-                                                    @Html.LabelFor(p => p.EmployeeTitleId, "Employee Title")
+                                                    <label>Employee Title<samp class="text-danger">*</samp></label>
                                                     @Html.DropDownListFor(p => p.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitles, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
-                                                    @Html.LabelFor(p => p.DepartmentId, "Department")
+                                                    <label>Department<samp class="text-danger">*</samp></label>
                                                     @Html.DropDownListFor(p => p.DepartmentId, new SelectList(Model.ListOfDepartment, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
                                                 </div>
                                             </div>
@@ -436,7 +436,7 @@
                                             </div>
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
-                                                    @Html.LabelFor(p => p.SupervisorId, "Supervisor")
+                                                    <label>Supervisor<samp class="text-danger">*</samp></label>
                                                     @Html.DropDownListFor(p => p.SupervisorId, new SelectList(Model.ListOfSupervisor, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
                                                 </div>
                                             </div>
@@ -448,7 +448,7 @@
                                             </div>
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
-                                                    @Html.LabelFor(p => p.AssignedToId, "Assigned To")
+                                                    <label>Assigned To<samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
                                                         <select id="AsignedToIds" multiple="multiple" class="chosen-select-no-results form-control AsignedToIds" name="AsignedToIds" tabindex="11">
                                                             @if (Model.ListOfAssignedTo != null)
