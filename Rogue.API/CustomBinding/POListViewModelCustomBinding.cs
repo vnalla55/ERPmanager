@@ -33,7 +33,10 @@ namespace Rogue.API.CustomBinding
             PORecurringTypeName,
             Action,
             SubmittedBy,
-            ApprovedBy
+            ApprovedBy,
+            CustomerName,
+            CustomerRepresentative,
+            BranchLocationName
         }
 
 
@@ -612,7 +615,78 @@ namespace Rogue.API.CustomBinding
                             break;
                     }
                     break;
-
+                case POListViewModelFields.CustomerName:
+                    string customerName = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.Contains(customerName));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.Contains(customerName));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.StartsWith(customerName) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.EndsWith(customerName) == true);
+                            break;
+                    }
+                    break;
+                case POListViewModelFields.CustomerRepresentative:
+                    string customerRepresentative = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.Contains(customerRepresentative));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && !o.CustomerRepresentative.Contains(customerRepresentative));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative, customerRepresentative) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative, customerRepresentative) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.StartsWith(customerRepresentative) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.EndsWith(customerRepresentative) == true);
+                            break;
+                    }
+                    break;
+                case POListViewModelFields.BranchLocationName:
+                    string branchlocationName = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.Contains(branchlocationName));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && !o.BranchLocationName.Contains(branchlocationName));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName, branchlocationName) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName, branchlocationName) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.StartsWith(branchlocationName) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.ToList().AsQueryable<POListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.EndsWith(branchlocationName) == true);
+                            break;
+                    }
+                    break;
             }
             return source;
         }
@@ -706,6 +780,15 @@ namespace Rogue.API.CustomBinding
                     case POListViewModelFields.ApprovedBy:
                         data = data.OrderBy(order => order.ApprovedBy);
                         break;
+                    case POListViewModelFields.CustomerName:
+                        data = data.OrderBy(order => order.ApprovedBy);
+                        break;
+                    case POListViewModelFields.CustomerRepresentative:
+                        data = data.OrderBy(order => order.ApprovedBy);
+                        break;
+                    case POListViewModelFields.BranchLocationName:
+                        data = data.OrderBy(order => order.ApprovedBy);
+                        break;
                 }
             }
             else
@@ -771,6 +854,15 @@ namespace Rogue.API.CustomBinding
                         break;
                     case POListViewModelFields.ApprovedBy:
                         data = data.OrderByDescending(order => order.ApprovedBy);
+                        break;
+                    case POListViewModelFields.CustomerName:
+                        data = data.OrderBy(order => order.ApprovedBy);
+                        break;
+                    case POListViewModelFields.CustomerRepresentative:
+                        data = data.OrderBy(order => order.ApprovedBy);
+                        break;
+                    case POListViewModelFields.BranchLocationName:
+                        data = data.OrderBy(order => order.ApprovedBy);
                         break;
                 }
             }

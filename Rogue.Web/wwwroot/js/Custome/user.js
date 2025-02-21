@@ -470,6 +470,10 @@ $(document).ready(function () {
     }
 
     function UserValidation() {
+        $.validator.addMethod("noSpace", function (value, element) {
+            return value.indexOf(" ") === -1;
+        }, "No spaces allowed in the username.");
+
         $.validator.addMethod('regex', function (value, element, param) {
             return this.optional(element) ||
                 value.match(typeof param == 'string' ? new RegExp(param) : param);
@@ -494,11 +498,15 @@ $(document).ready(function () {
                 IsContractor: { required: true },
                 userRoles: { required: true },
                 EmployeeID: { maxlength: 50 },
-                UserName: { required: true, maxlength: 50 },
+                UserName: { required: true, noSpace: true, maxlength: 50 },
                 PhoneNumber: { regex: "^[0-9]{10}$", maxlength: 10 },
                 ZipCode: { maxlength: 10, regexes: "^[0-9]{5}(?:-[0-9]{4})?$" },
                 PayScheduleId: { required: true },
                 NoOfHoursWeek: { required: true },
+                EmployeeTitleId: { required: true },
+                DepartmentId: { required: true },
+                SupervisorId: { required: true },
+                AsignedToIds: { required: true },
                 NoOfHoursDay: { required: true }
             },
             highlight: function (element) {

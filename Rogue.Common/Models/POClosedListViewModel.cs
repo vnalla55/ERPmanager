@@ -21,6 +21,9 @@ namespace Rogue.Common.Models
 
         public decimal POInvoicesTotal { get; set; }
         public decimal POUseInJTTotal { get; set; }
+        public string CustomerName { get; set; }
+        public string CustomerRepresentative { get; set; }
+        public string BranchLocationName { get; set; }
     }
 
     public class POClosedListViewModelData
