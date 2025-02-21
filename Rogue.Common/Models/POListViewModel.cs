@@ -204,6 +204,10 @@ namespace Rogue.Common.Models
         public decimal POInvoicesTotal { get; set; }
 
         public decimal POUseInJTTotal { get; set; }
+
+        public string CustomerName { get; set; }
+        public string CustomerRepresentative { get; set; }
+        public string BranchLocationName { get; set; }
         //public decimal TopMarkUpPercetage => POInvoicesTotal != 0 ? (PurchasePrice - POInvoicesTotal) / POInvoicesTotal * 100 : 0;  
         //(total price- bill total cost )/bill total cost*100  // calution in view side
 

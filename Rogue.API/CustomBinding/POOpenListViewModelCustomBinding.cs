@@ -3,6 +3,7 @@ using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static Rogue.API.CustomBinding.POListViewModelCustomBinding;
 
 namespace Rogue.API.CustomBinding
 {
@@ -39,7 +40,10 @@ namespace Rogue.API.CustomBinding
             ApprovedBy,
             Billed,
             InvoiceNo,
-            BatchNo
+            BatchNo,
+            CustomerName, 
+            CustomerRepresentative,
+            BranchLocationName
         }
 
 
@@ -768,6 +772,78 @@ namespace Rogue.API.CustomBinding
                             break;
                     }
                     break;
+                case POOpenListViewModelFields.CustomerName:
+                    string customerName = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.Contains(customerName));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.Contains(customerName));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.StartsWith(customerName) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.EndsWith(customerName) == true);
+                            break;
+                    }
+                    break;
+                case POOpenListViewModelFields.CustomerRepresentative:
+                    string customerRepresentative = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.Contains(customerRepresentative));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && !o.CustomerRepresentative.Contains(customerRepresentative));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative, customerRepresentative) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative, customerRepresentative) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.StartsWith(customerRepresentative) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.EndsWith(customerRepresentative) == true);
+                            break;
+                    }
+                    break;
+                case POOpenListViewModelFields.BranchLocationName:
+                    string branchlocationName = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.Contains(branchlocationName));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && !o.BranchLocationName.Contains(branchlocationName));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName, branchlocationName) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName, branchlocationName) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.StartsWith(branchlocationName) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.EndsWith(branchlocationName) == true);
+                            break;
+                    }
+                    break;
             }
             return source;
         }
@@ -885,6 +961,15 @@ namespace Rogue.API.CustomBinding
                     case POOpenListViewModelFields.BatchNo:
                         data = data.OrderBy(order => order.BatchNo);
                         break;
+                    case POOpenListViewModelFields.CustomerName:
+                        data = data.OrderBy(order => order.CustomerName);
+                        break;
+                    case POOpenListViewModelFields.CustomerRepresentative:
+                        data = data.OrderBy(order => order.CustomerRepresentative);
+                        break;
+                    case POOpenListViewModelFields.BranchLocationName:
+                        data = data.OrderBy(order => order.BranchLocationName);
+                        break;
                 }
             }
             else
@@ -974,6 +1059,15 @@ namespace Rogue.API.CustomBinding
                         break;
                     case POOpenListViewModelFields.BatchNo:
                         data = data.OrderByDescending(order => order.BatchNo);
+                        break;
+                    case POOpenListViewModelFields.CustomerName:
+                        data = data.OrderByDescending(order => order.CustomerName);
+                        break;
+                    case POOpenListViewModelFields.CustomerRepresentative:
+                        data = data.OrderByDescending(order => order.CustomerRepresentative);
+                        break;
+                    case POOpenListViewModelFields.BranchLocationName:
+                        data = data.OrderByDescending(order => order.BranchLocationName);
                         break;
                 }
             }
