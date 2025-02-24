@@ -1,7 +1,7 @@
 ﻿
 $(document).ready(function () {
 
-   
+    toggleSupervisorField(); //Ensuring Supervisor field is Enabled/Disabled initially on the base of initial EmployeeId;
 
     if ($('#Id').val() != undefined && $('#Id').val() != '00000000-0000-0000-0000-000000000000')
         TotalHourCalculation();
@@ -9,6 +9,8 @@ $(document).ready(function () {
 
     $("#EmployeeId").change(function () {
         var empId = $(this).val();
+        var isDisabled = !empId;
+        $("#SupervisorName").prop("disabled", isDisabled);
         var _url = '/TimeOffRequest/GetReasonsByEmployeeId';
         $.ajax({
             url: _url,
@@ -288,6 +290,11 @@ $(document).ready(function () {
 
 });
 
+function toggleSupervisorField() {
+    var empId = $("#EmployeeId").val();
+    var isDisabled = !empId; 
+    $("#SupervisorName").prop("disabled", isDisabled);  
+}
 function gridLoadHideColumn() {
     var _url = '/TimeOffRequest/GetGridColumnDynamic';
     $.ajax({
