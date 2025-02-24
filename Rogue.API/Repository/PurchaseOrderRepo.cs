@@ -4216,6 +4216,8 @@ namespace Rogue.API.Repository
                 if (purchaseOrder != null)
                 {
                     purchaseOrder.IsManualyAchive = true;
+                    purchaseOrder.POStatus = (int)POStatusEnum.Close;
+                    purchaseOrder.ApprovedStatus = 2;
                     purchaseOrder.UpdatedBy = currentUserId;
                     purchaseOrder.UpdatedDate = DateTime.Now;
                     db.Entry(purchaseOrder).State = EntityState.Modified;
