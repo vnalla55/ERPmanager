@@ -2770,9 +2770,9 @@ namespace Rogue.API.Repository
             {
                 bool Isdup = false;
                 if (Id != Guid.Empty)
-                    Isdup = db.Users.Any(p => (p.EmailId.ToLower() == emailId.ToLower() || p.UserName == UserName) && p.ID != Id && p.Status != (int)StatusEnum.Deleted);
+                    Isdup = db.Users.Any(p => (p.EmailId.ToLower() == emailId.ToLower() /*|| p.UserName == UserName*/) && p.ID != Id && p.Status != (int)StatusEnum.Deleted);
                 else
-                    Isdup = db.Users.Any(p => (p.EmailId.ToLower() == emailId.ToLower() || p.UserName == UserName) && p.Status != (int)StatusEnum.Deleted);
+                    Isdup = db.Users.Any(p => (p.EmailId.ToLower() == emailId.ToLower() /*|| p.UserName == UserName*/) && p.Status != (int)StatusEnum.Deleted);
                 return Isdup;
             }
             catch (Exception ex)
