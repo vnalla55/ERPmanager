@@ -3606,6 +3606,8 @@ namespace Rogue.API.Repository
                     JobTicketNo = lastNo,
                     ListOfBranchLocation = (from bl in db.BranchLocation
                                             where bl.Status == (int)StatusEnum.Active && bl.QuickBookId != null
+                                            && (bl.BranchLocationName ==        CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.SanAngelo)
+                                    || bl.BranchLocationName.StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Midland)))
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {

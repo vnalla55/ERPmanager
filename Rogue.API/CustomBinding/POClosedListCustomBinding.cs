@@ -3,6 +3,7 @@ using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using static Rogue.API.CustomBinding.POOpenListViewModelCustomBinding;
 
 namespace Rogue.API.CustomBinding
 {
@@ -22,6 +23,9 @@ namespace Rogue.API.CustomBinding
             InvoiceApprovalDate,
             BatchDate,
             BatchApprovalDate,
+            CustomerName,
+            CustomerRepresentative,
+            BranchLocationName
         }
 
         public static IQueryable<POClosedListViewModel> ApplyFiltering(this IQueryable<POClosedListViewModel> data, IList<FilterDescriptorModel> filterDescriptors)
@@ -365,6 +369,78 @@ namespace Rogue.API.CustomBinding
                             break;
                     }
                     break;
+                case POClosedFields.CustomerName:
+                    string customerName = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.Contains(customerName));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.Contains(customerName));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.StartsWith(customerName) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.EndsWith(customerName) == true);
+                            break;
+                    }
+                    break;
+                case POClosedFields.CustomerRepresentative:
+                    string customerRepresentative = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.Contains(customerRepresentative));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && !o.CustomerRepresentative.Contains(customerRepresentative));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative, customerRepresentative) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative, customerRepresentative) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.StartsWith(customerRepresentative) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.EndsWith(customerRepresentative) == true);
+                            break;
+                    }
+                    break;
+                case POClosedFields.BranchLocationName:
+                    string branchlocationName = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.Contains(branchlocationName));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && !o.BranchLocationName.Contains(branchlocationName));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName, branchlocationName) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName, branchlocationName) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.StartsWith(branchlocationName) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.EndsWith(branchlocationName) == true);
+                            break;
+                    }
+                    break;
             }
             return source;
         }
@@ -434,6 +510,15 @@ namespace Rogue.API.CustomBinding
                     case POClosedFields.BatchApprovalDate:
                         data = data.OrderBy(order => order.BatchApprovalDate);
                         break;
+                    case POClosedFields.CustomerName:
+                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        break;
+                    case POClosedFields.CustomerRepresentative:
+                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        break;
+                    case POClosedFields.BranchLocationName:
+                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        break;
                 }
             }
             else
@@ -475,6 +560,15 @@ namespace Rogue.API.CustomBinding
                         break;
                     case POClosedFields.BatchApprovalDate:
                         data = data.OrderByDescending(order => order.BatchApprovalDate);
+                        break;
+                    case POClosedFields.CustomerName:
+                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        break;
+                    case POClosedFields.CustomerRepresentative:
+                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        break;
+                    case POClosedFields.BranchLocationName:
+                        data = data.OrderBy(order => order.BatchApprovalDate);
                         break;
                 }
             }

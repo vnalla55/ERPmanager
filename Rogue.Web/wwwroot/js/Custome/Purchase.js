@@ -1585,6 +1585,27 @@ $(document).ready(function () {
         else {
             grid.hideColumn("Reason");
         }
+
+        if (findValueInArray("Customer", ColumnName)) {
+            grid.showColumn("CustomerName");
+        }
+        else {
+            grid.hideColumn("CustomerName");
+        }
+
+        if(findValueInArray("Customer Representative", ColumnName)) {
+            grid.showColumn("CustomerRepresentative");
+        }
+        else {
+            grid.hideColumn("CustomerRepresentative");
+        }
+
+        if (findValueInArray("BranchLocation Name", ColumnName)) {
+            grid.showColumn("BranchLocationName");
+        }
+        else {
+            grid.hideColumn("BranchLocationName");
+        }
     });
 
     $(document).on("change", "#columnamePOOpenList", function (e) {
@@ -1766,6 +1787,27 @@ $(document).ready(function () {
         }
         else {
             grid.hideColumn("Reason");
+        }
+
+        if (findValueInArray("Customer", ColumnName)) {
+            grid.showColumn("CustomerName");
+        }
+        else {
+            grid.hideColumn("CustomerName");
+        }
+
+        if (findValueInArray("Customer Representative", ColumnName)) {
+            grid.showColumn("CustomerRepresentative");
+        }
+        else {
+            grid.hideColumn("CustomerRepresentative");
+        }
+
+        if (findValueInArray("BranchLocation Name", ColumnName)) {
+            grid.showColumn("BranchLocationName");
+        }
+        else {
+            grid.hideColumn("BranchLocationName");
         }
     });
 
@@ -2031,6 +2073,26 @@ $(document).ready(function () {
         }
         else {
             grid.hideColumn("BatchApprovalDate");
+        }
+        if (findValueInArray("Customer", ColumnName)) {
+            grid.showColumn("CustomerName");
+        }
+        else {
+            grid.hideColumn("CustomerName");
+        }
+
+        if (findValueInArray("Customer Representative", ColumnName)) {
+            grid.showColumn("CustomerRepresentative");
+        }
+        else {
+            grid.hideColumn("CustomerRepresentative");
+        }
+
+        if (findValueInArray("BranchLocation Name", ColumnName)) {
+            grid.showColumn("BranchLocationName");
+        }
+        else {
+            grid.hideColumn("BranchLocationName");
         }
     });
 

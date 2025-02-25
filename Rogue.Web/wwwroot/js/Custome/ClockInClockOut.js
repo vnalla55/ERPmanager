@@ -233,10 +233,13 @@ $(document).ready(function () {
     });
 
     $(document).on("change", "#EmployeeId", function (e) {
+        $("#SupervisorName").val('');
         if ($(this).val() == '' || $(this).val() == undefined) {
-            $("#SupervisorName").val('');
+            $("#SupervisorName").prop("disabled", true); 
             return;
         }
+        $("#SupervisorName").prop("disabled", false); 
+
         var _url = '/ClockInClockOut/FillSupervisorName?empId=' + $("#EmployeeId").val();
         $.ajax({
             url: _url,
