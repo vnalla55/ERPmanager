@@ -3600,6 +3600,8 @@ namespace Rogue.API.Repository
                     JobTicketNo = lastNo,
                     ListOfBranchLocation = (from bl in db.BranchLocation
                                             where bl.Status == (int)StatusEnum.Active && bl.QuickBookId != null
+                                            && (bl.BranchLocationName ==        CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.SanAngelo)
+                                    || bl.BranchLocationName.StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Midland)))
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {
@@ -10734,7 +10736,7 @@ namespace Rogue.API.Repository
                 {
                     _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.StandAloneInvoiceApproval, jobTicketInvoice.Id.ToString(), request.Id != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.Id == Guid.Empty ? false : true);
                 }
-                else if(request.IsSaveAndSend != true)
+                else if (request.IsSaveAndSend != true)
                 {
                     _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.InvoiceApproval, jobTicketInvoice.Id.ToString(), request.Id != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.Id == Guid.Empty ? false : true);
                 }
