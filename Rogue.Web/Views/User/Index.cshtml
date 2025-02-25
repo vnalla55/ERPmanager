@@ -144,17 +144,17 @@
                         }
                         if (isUpdatePerm)
                         {
-                            columns.Bound(c => c.UserName).Width(200).Title("User Name").HeaderHtmlAttributes((new { @class = "text-left" }))
-                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "User", new { Id = "#= strid #" }) + "' " + " " +
+                            columns.Bound(c => c.FullName).Width(200).Title("Full Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("EditUser", "User", new { Id = "#= strid #" }) + "' " + " " +
                             " " +
-                            "> #= UserName #</a>" + "#} #");//.Filterable(f => f.UI("UserNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                            "> #= FullName #</a>" + "#} #");//.Filterable(f => f.UI("UserNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
                         else
                         {
-                            columns.Bound(c => c.UserName).Width(200).Title("User Name");//.Filterable(f => f.UI("UserNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                            columns.Bound(c => c.FullName).Width(200).Title("Full Name");//.Filterable(f => f.UI("UserNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
 
-                        columns.Bound(c => c.FullName).Width(200).Title("Full Name");//.Filterable(f => f.UI("FullNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        @*columns.Bound(c => c.FullName).Width(200).Title("Full Name");*@//.Filterable(f => f.UI("FullNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.RoleIds).Width(250).Title("Role");
                         columns.Bound(c => c.PhoneNumber).Width(200).Title("Phone Number");//.Filterable(f => f.UI("PhoneNoFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.EmailId).Width(250).Title("Email Id");//.Filterable(f => f.UI("EmailFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
