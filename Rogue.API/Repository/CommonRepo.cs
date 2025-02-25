@@ -3918,7 +3918,7 @@ namespace Rogue.API.Repository
                 case CommonString.AssetCategoryApproval:
                     return db.AssetCategory.FirstOrDefault(r => r.AssetCategoryId == (record as AssetCategory).AssetCategoryId).AssetCategoryName;
                 case CommonString.EmployeeApproval:
-                    var uname = db.Users.FirstOrDefault(r => r.ID == (record as User).ID);
+                    var uname = db.Employee.FirstOrDefault(r => r.ID == (record as Employee).ID);
                     return uname.FirstName + " " + uname.LastName;
                 case CommonString.BillsApproval:
                     return db.PurchaseOrderInvoices.FirstOrDefault(r => r.InvoiceId == (record as PurchaseOrderInvoices).InvoiceId).InvoiceNo;
@@ -3998,7 +3998,7 @@ namespace Rogue.API.Repository
                 case CommonString.AssetCategoryApproval:
                     return "/AssetType/Index";
                 case CommonString.EmployeeApproval:
-                    return "/User/Edit?Id=" + uniqueId;
+                    return "/Employee/Edit?Id=" + uniqueId;
                 case CommonString.BillsApproval:
                     return "/PurchaseOrder/EditPurchaseOrderInvoice?invoiceId=" + uniqueId + "&isFromPayable=False&tabIndex=1";
                 case CommonString.PayRaiseApproval:
@@ -6223,7 +6223,7 @@ namespace Rogue.API.Repository
                     }
                     break;
                 case CommonString.EmployeeApproval:
-                    var user = record as User;
+                    var user = record as Employee;
                     if (user != null)
                     {
                         EmailSendApproval(user.FirstName + "" + user.LastName, CommonString.UserEmailText, notifyUserIds);
