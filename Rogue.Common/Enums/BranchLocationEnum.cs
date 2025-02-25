@@ -9,7 +9,7 @@ namespace Rogue.Common.Enums
     {
         [Description("San Angelo")]
         SanAngelo = 1,
-        [Description("MidLand")]
+        [Description("Midland")]
         Midland = 2
     }
 }
