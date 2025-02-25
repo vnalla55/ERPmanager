@@ -168,12 +168,12 @@ namespace Rogue.API.Repository
                                                                       Id = p.Id,
                                                                       Note = p.Note,
                                                                       TemplateName = p.TemplateName,
-                                                                      ListOfEmployee = (from u in db.Users
-                                                                                        join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                                                        join rl in db.Role on ur.RoleId equals rl.RoleId
-                                                                                        where rl.Status == (int)StatusEnum.Active
+                                                                      ListOfEmployee = (from u in db.Employee
+                                                                                        //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                                                        //join rl in db.Role on ur.RoleId equals rl.RoleId
+                                                                                        //where rl.Status == (int)StatusEnum.Active
                                                                                         where u.Status == (int)StatusEnum.Active
-                                                                                        && rl.RoleName == "Employee"
+                                                                                        //&& rl.RoleName == "Employee"
                                                                                         orderby u.FirstName + ' ' + u.LastName ascending
                                                                                         select new SelectListItem()
                                                                                         {
@@ -376,12 +376,12 @@ namespace Rogue.API.Repository
             {
                 OnboardingTemplateViewModel onboarding = new OnboardingTemplateViewModel();
 
-                onboarding.ListOfEmployee = (from u in db.Users
-                                             join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                             join r in db.Role on ur.RoleId equals r.RoleId
-                                             where r.Status == (int)StatusEnum.Active
+                onboarding.ListOfEmployee = (from u in db.Employee
+                                             //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                             //join r in db.Role on ur.RoleId equals r.RoleId
+                                             //where r.Status == (int)StatusEnum.Active
                                              where u.Status == (int)StatusEnum.Active
-                                             && r.RoleName == "Employee"
+                                             //&& r.RoleName == "Employee"
                                              orderby u.FirstName + ' ' + u.LastName ascending
                                              select new SelectListItem()
                                              {

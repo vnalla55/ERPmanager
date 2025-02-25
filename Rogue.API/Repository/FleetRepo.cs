@@ -96,7 +96,7 @@ namespace Rogue.API.Repository
                 ApiResponseModel response = new ApiResponseModel();
                 FleetViewModelData fleetViewModelData = new FleetViewModelData();
                 IQueryable<FleetViewModel> fleetViewModels = (from f in db.Fleet
-                                                              join u in db.Users on f.UserId equals u.ID
+                                                              join u in db.Employee on f.UserId equals u.ID
                                                               where f.Status != (int)StatusEnum.Deleted
                                                               select new FleetViewModel()
                                                               {
@@ -150,11 +150,11 @@ namespace Rogue.API.Repository
                                                  }).FirstOrDefault();
                 if (fleetViewModel != null)
                 {
-                    fleetViewModel.ListOfEmployee = (from m in db.Users
-                                                     join ur in db.UserRoleMapping on m.ID equals ur.UserId
-                                                     join r in db.Role on ur.RoleId equals r.RoleId
-                                                     where r.Status == (int)StatusEnum.Active
-                                                     && r.RoleName == "Employee"
+                    fleetViewModel.ListOfEmployee = (from m in db.Employee
+                                                     //join ur in db.UserRoleMapping on m.ID equals ur.UserId
+                                                     //join r in db.Role on ur.RoleId equals r.RoleId
+                                                     where m.Status == (int)StatusEnum.Active
+                                                     //&& r.RoleName == "Employee"
                                                      select new SelectListItem()
                                                      {
                                                          Text = m.FirstName + ' ' + m.LastName,
@@ -183,11 +183,11 @@ namespace Rogue.API.Repository
             {
                 FleetViewModel fleetViewModel = new FleetViewModel
                 {
-                    ListOfEmployee = (from m in db.Users
-                                      join ur in db.UserRoleMapping on m.ID equals ur.UserId
-                                      join r in db.Role on ur.RoleId equals r.RoleId
-                                      where r.Status == (int)StatusEnum.Active
-                                      && r.RoleName == "Employee"
+                    ListOfEmployee = (from m in db.Employee
+                                      //join ur in db.UserRoleMapping on m.ID equals ur.UserId
+                                      //join r in db.Role on ur.RoleId equals r.RoleId
+                                      where m.Status == (int)StatusEnum.Active
+                                      //&& r.RoleName == "Employee"
                                       orderby m.FirstName + ' ' + m.LastName
                                       select new SelectListItem()
                                       {

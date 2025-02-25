@@ -54,7 +54,7 @@
                 }
                 @if (isEmployeeList)
                 {
-                    <a href="@Url.Action("Index", "EmployeeUser")" class="boxshadow p-2 borderbox font-size14">
+                    <a href="@Url.Action("Index", "Employee")" class="boxshadow p-2 borderbox font-size14">
                         <i class="fas fa-user-tie"></i> <span>Employees</span>
                     </a>
                 }
@@ -107,6 +107,10 @@
                                 {
                                     <li><a href=@Url.Action("AddEmployeesTitle","ManageEmployees",new {isListlocation="Yes"})>Add Employee Title</a></li>
                                 }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "employee" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+                                {
+                                    <li><a href=@Url.Action("Add","Employee",new {isListlocation="Yes"})>Add Employee</a></li>
+                                }
                             </ul>
                         </div>
                         <div class="col mt-3 mb-3">
@@ -128,10 +132,10 @@
                                 {
                                     <li><a href="#">Time Of absense</a></li>
                                 }
-                                @if (isEmployeeList)
+                                @*@if (isEmployeeList)
                                 {
                                     <li><a href="@Url.Action("Index", "EmployeeUser")">Employee List</a></li>
-                                }
+                                }*@
                                 @if (isClockInClockOut)
                                 {
                                     <li><a href="@Url.Action("Index", "ClockInClockOut")">Clock In/Clock Out List</a></li>
@@ -139,6 +143,10 @@
                                 @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "manageemployees" && m.MenuItemActionName == "View" && m.IsAccess).Any())
                                 {
                                     <li><a href="@Url.Action("Index", "ManageEmployees")">Employees Titles</a></li>
+                                }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "employee" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "Employee")">Employees</a></li>
                                 }
                             </ul>
                         </div>

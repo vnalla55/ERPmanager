@@ -117,11 +117,11 @@ namespace Rogue.API.Repository
                 ApiResponseModel response = new ApiResponseModel();
                 DepartmentViewModelData departmentViewModelData = new DepartmentViewModelData();
                 IQueryable<DepartmentViewModel> departmentViewModels = (from e in db.Department
-                                                                        join u in db.Users on e.DepartmentManagerId equals u.ID into user
+                                                                        join u in db.Employee on e.DepartmentManagerId equals u.ID into user
                                                                         from ur in user.DefaultIfEmpty()
                                                                         join b in db.BranchLocation on e.BranchLocationId equals b.BranchId into Branch
                                                                         from bl in Branch.DefaultIfEmpty()
-                                                                        join us in db.Users on e.AlternateApproverId equals us.ID into AlternateUser
+                                                                        join us in db.Employee on e.AlternateApproverId equals us.ID into AlternateUser
                                                                         from usl in AlternateUser.DefaultIfEmpty()
                                                                         where e.Status != (int)StatusEnum.Deleted
                                                                         orderby e.DepartmentName ascending
@@ -134,13 +134,13 @@ namespace Rogue.API.Repository
                                                                             UpdatedBy = e.UpdatedBy,
                                                                             UpdatedDate = e.UpdatedDate,
                                                                             Status = e.Status,
-                                                                            NoOfUsers = db.Users.Count(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == e.DepartmentId),
+                                                                            NoOfUsers = db.Employee.Count(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == e.DepartmentId),
                                                                             ApprovedStatus = e.ApprovedStatus,
                                                                             ApprovedBy = e.ApprovedBy,
                                                                             RejectReason = e.RejectReason ?? "",
-                                                                            DepartmentManager = ur != null ? ur.UserName : "",
-                                                                            Branch  = bl != null ? bl.BranchLocationName : "",
-                                                                            AlternateApprover = usl != null ? usl.UserName : "",
+                                                                            DepartmentManager = ur != null ? ur.FirstName + " " + ur.LastName : "",
+                                                                            Branch = bl != null ? bl.BranchLocationName : "",
+                                                                            AlternateApprover = usl != null ? usl.FirstName + " " + usl.LastName : "",
 
                                                                         });
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
@@ -206,7 +206,7 @@ namespace Rogue.API.Repository
                                                                     Text = bl.BranchLocationName,
                                                                     Value = bl.BranchId.ToString(),
                                                                 }).ToList();
-                    departmentViewModel.ListOfDepartmentManager = (from usr in db.Users
+                    departmentViewModel.ListOfDepartmentManager = (from usr in db.Employee
                                                                        //where usr.Status == (int)StatusEnum.Active
                                                                    orderby usr.FirstName + ' ' + usr.LastName ascending
                                                                    select new SelectListItem()
@@ -218,7 +218,7 @@ namespace Rogue.API.Repository
                                                                            Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
                                                                        }
                                                                    }).ToList();
-                    departmentViewModel.ListOfAlternateApprover = (from usr in db.Users
+                    departmentViewModel.ListOfAlternateApprover = (from usr in db.Employee
                                                                    where
                                                                    //usr.Status == (int)StatusEnum.Active &&
                                                                    usr.BranchLocationId == departmentViewModel.BranchLocationId
@@ -232,7 +232,7 @@ namespace Rogue.API.Repository
                                                                            Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
                                                                        }
                                                                    }).ToList();
-                    List<UnAssignedDepartmentsUser> NotAssignedEmployees = (from usr in db.Users
+                    List<UnAssignedDepartmentsUser> NotAssignedEmployees = (from usr in db.Employee
                                                                             where usr.Status == (int)StatusEnum.Active
                                                                             && (usr.DepartmentId == null || usr.DepartmentId == Guid.Empty)
                                                                             orderby usr.FirstName + ' ' + usr.LastName
@@ -242,7 +242,7 @@ namespace Rogue.API.Repository
                                                                                 EmployeeName = usr.FirstName + ' ' + usr.LastName,
                                                                                 IsChecked = false
                                                                             }).ToList();
-                    List<UnAssignedDepartmentsUser> CurrentDepartmentEmployee = (from usr in db.Users
+                    List<UnAssignedDepartmentsUser> CurrentDepartmentEmployee = (from usr in db.Employee
                                                                                  where usr.Status == (int)StatusEnum.Active
                                                                                  && usr.DepartmentId != null && usr.DepartmentId == departmentViewModel.DepartmentId
                                                                                  orderby usr.FirstName + ' ' + usr.LastName
@@ -314,15 +314,15 @@ namespace Rogue.API.Repository
                     #region UnAssignedDepartmentsUsers - Coomon code for  Save & Update 
 
                     List<Guid> isCheckedUserIds = request.UnAssignedDepartmentsUsers.Where(p => p.IsChecked).Select(p => p.EmployeeId).ToList();
-                    List<User> currentDepartmentUsers = db.Users.Where(p => p.Status != (int)StatusEnum.Deleted && isCheckedUserIds.Any(u => u == p.ID)).ToList();
-                    foreach (User item in currentDepartmentUsers)
+                    List<Employee> currentDepartmentUsers = db.Employee.Where(p => p.Status != (int)StatusEnum.Deleted && isCheckedUserIds.Any(u => u == p.ID)).ToList();
+                    foreach (Employee item in currentDepartmentUsers)
                     {
                         item.DepartmentId = department.DepartmentId;
                         db.Entry(item).State = EntityState.Modified;
                     }
                     List<Guid> isNotCheckedUserIds = request.UnAssignedDepartmentsUsers.Where(p => p.IsChecked == false).Select(p => p.EmployeeId).ToList();
-                    List<User> updateUserDepartmentList = db.Users.Where(p => p.Status != (int)StatusEnum.Deleted && isNotCheckedUserIds.Any(u => u == p.ID)).ToList();
-                    foreach (User item in updateUserDepartmentList)
+                    List<Employee> updateUserDepartmentList = db.Employee.Where(p => p.Status != (int)StatusEnum.Deleted && isNotCheckedUserIds.Any(u => u == p.ID)).ToList();
+                    foreach (Employee item in updateUserDepartmentList)
                     {
                         item.DepartmentId = null;
                         db.Entry(item).State = EntityState.Modified;
@@ -383,7 +383,7 @@ namespace Rogue.API.Repository
                 {
                     int usedCount = 0;
                     string message = "";
-                    usedCount = db.Users.Count(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == departmentId);
+                    usedCount = db.Employee.Count(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == departmentId);
                     if (usedCount > 0)
                         message = "User";
                     else if (usedCount <= 0)
@@ -402,8 +402,8 @@ namespace Rogue.API.Repository
                     if (department != null)
                     {
                         #region Update User Departments to null 
-                        List<User> updateUserDepartmentList = db.Users.Where(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == department.DepartmentId).ToList();
-                        foreach (User item in updateUserDepartmentList)
+                        List<Employee> updateUserDepartmentList = db.Employee.Where(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == department.DepartmentId).ToList();
+                        foreach (Employee item in updateUserDepartmentList)
                         {
                             item.DepartmentId = null;
                             db.Entry(item).State = EntityState.Modified;
@@ -464,19 +464,19 @@ namespace Rogue.API.Repository
                                                 Text = bl.BranchLocationName,
                                                 Value = bl.BranchId.ToString(),
                                             }).ToList(),
-                    ListOfDepartmentManager = (from usr in db.Users
-                                                   //where usr.Status == (int)StatusEnum.Active
-                                               orderby usr.FirstName + ' ' + usr.LastName ascending
-                                               select new SelectListItem()
-                                               {
-                                                   Text = usr.FirstName + ' ' + usr.LastName,
-                                                   Value = usr.ID.ToString(),
-                                                   Group = new SelectListGroup
-                                                   {
-                                                       Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
-                                                   }
-                                               }).ToList(),
-                    UnAssignedDepartmentsUsers = (from usr in db.Users
+                    //ListOfDepartmentManager = (from usr in db.Employee
+                    //                               //where usr.Status == (int)StatusEnum.Active
+                    //                           orderby usr.FirstName + ' ' + usr.LastName ascending
+                    //                           select new SelectListItem()
+                    //                           {
+                    //                               Text = usr.FirstName + ' ' + usr.LastName,
+                    //                               Value = usr.ID.ToString(),
+                    //                               Group = new SelectListGroup
+                    //                               {
+                    //                                   Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
+                    //                               }
+                    //                           }).ToList(),
+                    UnAssignedDepartmentsUsers = (from usr in db.Employee
                                                   where usr.Status == (int)StatusEnum.Active
                                                   && (usr.DepartmentId == null || usr.DepartmentId == Guid.Empty)
                                                   orderby usr.FirstName + ' ' + usr.LastName
@@ -513,21 +513,34 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                DepartmentViewModel departmentViewModel = new DepartmentViewModel();
                 List<SelectListItem> listOfAlternateApprover = new List<SelectListItem>();
-                listOfAlternateApprover = (from usr in db.Users
-                                           where
-                                           //usr.Status == (int)StatusEnum.Active &&
-                                           usr.BranchLocationId == branchLocationId
-                                           orderby usr.FirstName + ' ' + usr.LastName ascending
-                                           select new SelectListItem()
-                                           {
-                                               Text = usr.FirstName + ' ' + usr.LastName,
-                                               Value = usr.ID.ToString(),
-                                               Group = new SelectListGroup
-                                               {
-                                                   Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
-                                               }
-                                           }).ToList();
+                departmentViewModel.ListOfAlternateApprover = (from usr in db.Employee
+                                                               where
+                                                               //usr.Status == (int)StatusEnum.Active &&
+                                                               usr.BranchLocationId == branchLocationId
+                                                               orderby usr.FirstName + ' ' + usr.LastName ascending
+                                                               select new SelectListItem()
+                                                               {
+                                                                   Text = usr.FirstName + ' ' + usr.LastName,
+                                                                   Value = usr.ID.ToString(),
+                                                                   Group = new SelectListGroup
+                                                                   {
+                                                                       Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
+                                                                   }
+                                                               }).ToList();
+                departmentViewModel.ListOfDepartmentManager = (from usr in db.Employee
+                                                                   //where usr.Status == (int)StatusEnum.Active
+                                                               orderby usr.FirstName + ' ' + usr.LastName ascending
+                                                               select new SelectListItem()
+                                                               {
+                                                                   Text = usr.FirstName + ' ' + usr.LastName,
+                                                                   Value = usr.ID.ToString(),
+                                                                   Group = new SelectListGroup
+                                                                   {
+                                                                       Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
+                                                                   }
+                                                               }).ToList();
                 if (listOfAlternateApprover == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
@@ -536,7 +549,7 @@ namespace Rogue.API.Repository
                 }
                 else
                 {
-                    response.Data = listOfAlternateApprover;
+                    response.Data = departmentViewModel;
                 }
                 return response;
             }

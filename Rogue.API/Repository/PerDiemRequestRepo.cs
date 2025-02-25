@@ -140,7 +140,7 @@ namespace Rogue.API.Repository
                 ApiResponseModel response = new ApiResponseModel();
                 PerDiemRequestListViewModelData perDiemRequestListData = new PerDiemRequestListViewModelData();
                 IQueryable<PerDiemRequestListViewModel> perDiemRequestViewModel = (from pdr in db.PerDiemRequest
-                                                                                   join emp in db.Users on pdr.EmployeeId equals emp.ID
+                                                                                   join emp in db.Employee on pdr.EmployeeId equals emp.ID
                                                                                    join pds in db.PerDiemSetting on pdr.PerDiemSettingId equals pds.Id
                                                                                    where pdr.Status != (int)StatusEnum.Deleted
                                                                                    orderby pdr.CreatedDate descending
@@ -204,12 +204,12 @@ namespace Rogue.API.Repository
             {
                 PerDiemRequestViewModel perdiemModel = new PerDiemRequestViewModel();
 
-                perdiemModel.ListOfEmployee = (from u in db.Users
-                                               join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                               join r in db.Role on ur.RoleId equals r.RoleId
-                                               where r.Status == (int)StatusEnum.Active
+                perdiemModel.ListOfEmployee = (from u in db.Employee
+                                               //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                               //join r in db.Role on ur.RoleId equals r.RoleId
+                                               //where r.Status == (int)StatusEnum.Active
                                                where u.Status == (int)StatusEnum.Active
-                                               && r.RoleName == "Employee"
+                                               //&& r.RoleName == "Employee"
                                                orderby u.FirstName + ' ' + u.LastName ascending
                                                select new SelectListItem()
                                                {
@@ -297,7 +297,7 @@ namespace Rogue.API.Repository
             try
             {
                 PerDiemRequestViewModel perDiemRequestViewModel = (from a in db.PerDiemRequest
-                                                                   join b in db.Users on a.EmployeeId equals b.ID into bb
+                                                                   join b in db.Employee on a.EmployeeId equals b.ID into bb
                                                                    from emp in bb.DefaultIfEmpty()
                                                                    join c in db.Customer on a.CustomerId equals c.CustomerId
                                                                    join UOMCV in db.UOMforCustomerAndVendor on a.UOMId equals UOMCV.Id
@@ -325,12 +325,12 @@ namespace Rogue.API.Repository
                                                                    }).FirstOrDefault();
                 if (perDiemRequestViewModel != null)
                 {
-                    perDiemRequestViewModel.ListOfEmployee = (from u in db.Users
-                                                              join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                              join r in db.Role on ur.RoleId equals r.RoleId
-                                                              where r.Status == (int)StatusEnum.Active
+                    perDiemRequestViewModel.ListOfEmployee = (from u in db.Employee
+                                                              //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                              //join r in db.Role on ur.RoleId equals r.RoleId
+                                                              //where r.Status == (int)StatusEnum.Active
                                                               where u.Status == (int)StatusEnum.Active
-                                                              && r.RoleName == "Employee"
+                                                              //&& r.RoleName == "Employee"
                                                               orderby u.FirstName + ' ' + u.LastName ascending
                                                               select new SelectListItem()
                                                               {
@@ -520,7 +520,7 @@ namespace Rogue.API.Repository
                         string replaceReason = Regex.Replace(readdata, "@PerDiemRequest_Review", approvedStatusText);
 
                         var perDiem = (from pdr in db.PerDiemRequest
-                                       join emp in db.Users on pdr.EmployeeId equals emp.ID
+                                       join emp in db.Employee on pdr.EmployeeId equals emp.ID
                                        join pds in db.PerDiemSetting on pdr.PerDiemSettingId equals pds.Id
                                        where pdr.Status != (int)StatusEnum.Deleted && pdr.PerDiemSettingId == perDiemRequest.PerDiemSettingId
                                        orderby pdr.CreatedDate descending
@@ -582,7 +582,7 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfFilter = (from pdr in db.PerDiemRequest
-                                    join emp in db.Users on pdr.EmployeeId equals emp.ID
+                                    join emp in db.Employee on pdr.EmployeeId equals emp.ID
                                     join pds in db.PerDiemSetting on pdr.PerDiemSettingId equals pds.Id
                                     where pdr.Status != (int)StatusEnum.Deleted
                                     orderby emp.FirstName

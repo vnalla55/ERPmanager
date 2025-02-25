@@ -2202,12 +2202,12 @@ namespace Rogue.API.Repository
                                                                       Value = ru.EquipmentPaymentId.ToString(),
                                                                   }).ToList();
 
-                    purchaseOrderViewModel.ListOfSupervisor = (from u in db.Users
-                                                               join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                               join r in db.Role on ur.RoleId equals r.RoleId
-                                                               where r.Status == (int)StatusEnum.Active
+                    purchaseOrderViewModel.ListOfSupervisor = (from u in db.Employee
+                                                               //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                               //join r in db.Role on ur.RoleId equals r.RoleId
+                                                               //where r.Status == (int)StatusEnum.Active
                                                                where u.Status == (int)StatusEnum.Active
-                                                               && r.RoleName == "Employee"
+                                                               //&& r.RoleName == "Employee"
                                                                && u.BranchLocationId == purchaseOrderViewModel.BranchLocationId
                                                                orderby u.FirstName + ' ' + u.LastName ascending
                                                                select new SelectListItem()
@@ -3532,12 +3532,13 @@ namespace Rogue.API.Repository
                 List<Guid> asignedToIds = (from am in db.PurchaseOrderAssignToMapping
                                            where am.PurchaseOrderId == purchaseOrderId
                                            select am.AssignedToId).ToList();
-                poTransferViewModel.ListOfEmployee = (from u in db.Users
-                                                      join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                      join r in db.Role on ur.RoleId equals r.RoleId
-                                                      where r.Status == (int)StatusEnum.Active
+                poTransferViewModel.ListOfEmployee = (from u in db.Employee
+                                                      //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                      //join r in db.Role on ur.RoleId equals r.RoleId
+                                                      //where r.Status == (int)StatusEnum.Active
                                                       where u.Status == (int)StatusEnum.Active
-                                                      && r.RoleName == "Employee" && !asignedToIds.Contains(u.ID)
+                                                      //&& r.RoleName == "Employee" 
+                                                      && !asignedToIds.Contains(u.ID)
                                                       orderby u.FirstName + ' ' + u.LastName
                                                       select new SelectListItem()
                                                       {
@@ -3915,12 +3916,12 @@ namespace Rogue.API.Repository
                                             Text = dpt.DepartmentName,
                                             Value = dpt.DepartmentId.ToString(),
                                         }).ToList(),
-                    ListOfSupervisor = (from m in db.Users
-                                        join ur in db.UserRoleMapping on m.ID equals ur.UserId
-                                        join r in db.Role on ur.RoleId equals r.RoleId
-                                        where r.Status == (int)StatusEnum.Active
+                    ListOfSupervisor = (from m in db.Employee
+                                            //join ur in db.UserRoleMapping on m.ID equals ur.UserId
+                                            //join r in db.Role on ur.RoleId equals r.RoleId
+                                            //where r.Status == (int)StatusEnum.Active
                                         where m.Status == (int)StatusEnum.Active
-                                        && r.RoleName == "Employee"
+                                        //&& r.RoleName == "Employee"
                                         orderby m.FirstName + ' ' + m.LastName
                                         select new SelectListItem()
                                         {
@@ -4004,7 +4005,7 @@ namespace Rogue.API.Repository
                             IsAssetLocation = asset.IsAssetLocation
                         };
                         db.AssignAsset.Add(assignAsset);
-
+                        db.SaveChanges();
                         _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.AssetApproval, assignAsset.Id.ToString(), asset.AssignAssetId != Guid.Empty ? asset.UpdatedBy.Value : asset.CreatedBy, changesMadeBy, asset.AssignAssetId == Guid.Empty ? false : true);
 
                     }
@@ -5683,18 +5684,18 @@ namespace Rogue.API.Repository
                         PurchaseOrderAssignToMapping_Audit oldPOAssignToHistory = item.Where(p => p.Flag == "OLD").FirstOrDefault();
                         if (oldPOAssignToHistory == null && newPOAssignToHistory != null)
                         {
-                            User newEmployee = db.Users.FirstOrDefault(p => p.ID == newPOAssignToHistory.AssignedToId);
+                            Rogue.Common.DBModels.Employee newEmployee = db.Employee.FirstOrDefault(p => p.ID == newPOAssignToHistory.AssignedToId);
                             newAssignToValue += newEmployee.FirstName + ' ' + newEmployee.LastName + ",";
                         }
                         else if (oldPOAssignToHistory != null && newPOAssignToHistory == null)
                         {
-                            User oldEmployee = db.Users.FirstOrDefault(p => p.ID == oldPOAssignToHistory.AssignedToId);
+                            Rogue.Common.DBModels.Employee oldEmployee = db.Employee.FirstOrDefault(p => p.ID == oldPOAssignToHistory.AssignedToId);
                             oldAssignToValue += oldEmployee.FirstName + ' ' + oldEmployee.LastName + ",";
                         }
                         else if (oldPOAssignToHistory != null && newPOAssignToHistory != null)
                         {
-                            User newEmployee = db.Users.FirstOrDefault(p => p.ID == newPOAssignToHistory.AssignedToId);
-                            User oldEmployee = db.Users.FirstOrDefault(p => p.ID == oldPOAssignToHistory.AssignedToId);
+                            Rogue.Common.DBModels.Employee newEmployee = db.Employee.FirstOrDefault(p => p.ID == newPOAssignToHistory.AssignedToId);
+                            Rogue.Common.DBModels.Employee oldEmployee = db.Employee.FirstOrDefault(p => p.ID == oldPOAssignToHistory.AssignedToId);
                             newAssignToValue += newEmployee.FirstName + ' ' + newEmployee.LastName + ",";
                             oldAssignToValue += oldEmployee.FirstName + ' ' + oldEmployee.LastName + ",";
                         }
@@ -13746,12 +13747,12 @@ namespace Rogue.API.Repository
                                             Text = bt.BilingTypeName,
                                             Value = bt.BilingTypeId.ToString(),
                                         }).ToList(),
-                    ListOfSupervisor = (from u in db.Users
-                                        join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                        join r in db.Role on ur.RoleId equals r.RoleId
-                                        where r.Status == (int)StatusEnum.Active
+                    ListOfSupervisor = (from u in db.Employee
+                                        //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                        //join r in db.Role on ur.RoleId equals r.RoleId
+                                        //where r.Status == (int)StatusEnum.Active
                                         where u.Status == (int)StatusEnum.Active
-                                        && r.RoleName == "Employee"
+                                        //&& r.RoleName == "Employee"
                                         && u.BranchLocationId == branchLocationId
                                         orderby u.FirstName + ' ' + u.LastName
                                         select new SelectListItem()

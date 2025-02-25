@@ -299,12 +299,12 @@ namespace Rogue.API.Repository
                                                                    Name = "Vendor"
                                                                }
                                                            }).ToList());
-                    expenseViewModel.ListOfPayee.AddRange((from u in db.Users
-                                                           join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                           join r in db.Role on ur.RoleId equals r.RoleId
-                                                           where r.Status == (int)StatusEnum.Active
+                    expenseViewModel.ListOfPayee.AddRange((from u in db.Employee
+                                                           //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                           //join r in db.Role on ur.RoleId equals r.RoleId
+                                                           //where r.Status == (int)StatusEnum.Active
                                                            where u.Status == (int)StatusEnum.Active
-                                                           && r.RoleName == "Employee"
+                                                           //&& r.RoleName == "Employee"
                                                            orderby u.FirstName + ' ' + u.LastName ascending
                                                            select new SelectListItem()
                                                            {
@@ -453,12 +453,12 @@ namespace Rogue.API.Repository
                                                                Name = "Vendor"
                                                            }
                                                        }).ToList());
-                expenseViewModel.ListOfPayee.AddRange((from u in db.Users
-                                                       join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                       join r in db.Role on ur.RoleId equals r.RoleId
-                                                       where r.Status == (int)StatusEnum.Active
+                expenseViewModel.ListOfPayee.AddRange((from u in db.Employee
+                                                       //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                       //join r in db.Role on ur.RoleId equals r.RoleId
+                                                       //where r.Status == (int)StatusEnum.Active
                                                        where u.Status == (int)StatusEnum.Active
-                                                       && r.RoleName == "Employee"
+                                                       //&& r.RoleName == "Employee"
                                                        orderby u.FirstName + ' ' + u.LastName ascending
                                                        select new SelectListItem()
                                                        {

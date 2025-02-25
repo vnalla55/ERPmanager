@@ -124,12 +124,12 @@ namespace Rogue.API.Repository
 
                 var psdate = db.PayScheduleDetail.Where(x => x.Id == searchRequest.PayScheduleDetailId).FirstOrDefault();
 
-                List<Guid> psAssignedUserList = (from usr in db.Users
-                                                 join ps in db.UserPayrollSetting on usr.ID equals ps.UserId
-                                                 join a in db.UserRoleMapping on usr.ID equals a.UserId into aa
-                                                 from ua in aa.DefaultIfEmpty()
-                                                 join r in db.Role on ua.RoleId equals r.RoleId
-                                                 where r.Status == (int)StatusEnum.Active && r.RoleName == "Employee"
+                List<Guid> psAssignedUserList = (from usr in db.Employee
+                                                 join ps in db.EmployeePayrollSetting on usr.ID equals ps.EmployeeId
+                                                 //join a in db.UserRoleMapping on usr.ID equals a.UserId into aa
+                                                 //from ua in aa.DefaultIfEmpty()
+                                                 //join r in db.Role on ua.RoleId equals r.RoleId
+                                                 //where r.Status == (int)StatusEnum.Active && r.RoleName == "Employee"
                                                  where usr.Status == (int)StatusEnum.Active
                                                  && ps.PayScheduleId == psdate.PayScheduleId
                                                  select usr.ID).ToList();
@@ -158,14 +158,14 @@ namespace Rogue.API.Repository
                 if (searchRequest.UserType == 2) //supervisor
                 {
                     var supervisordata = (from r in jtemp
-                                          join us in db.Users on r.EmployeeId equals us.ID
+                                          join us in db.Employee on r.EmployeeId equals us.ID
                                           join et in db.EmployeeTitle on us.EmployeeTitleId equals et.EmployeeTitleId
                                           where et.IsSupervisor == true
                                           select r
                                    );
 
                     JTEmptimeSheetDetailViewModels = (from jtehm in supervisordata
-                                                      join us in db.Users on jtehm.EmployeeId equals us.ID
+                                                      join us in db.Employee on jtehm.EmployeeId equals us.ID
                                                       join usp in db.UserPayrollSetting on us.ID equals usp.UserId
                                                       let RBHoursHourly = (from jted in db.JobTicketEmployeeDetail
                                                                            join jt in db.JobTicket on jted.JobTicketId equals jt.JobTicketId
@@ -289,17 +289,17 @@ namespace Rogue.API.Repository
                 else if (searchRequest.UserType == 1) //emp
                 {
                     var empdata = (from rs in jtemp
-                                   join us in db.Users on rs.EmployeeId equals us.ID
-                                   join ur in db.UserRoleMapping on us.ID equals ur.UserId
-                                   join r in db.Role on ur.RoleId equals r.RoleId
-                                   where r.Status == (int)StatusEnum.Active
+                                   join us in db.Employee on rs.EmployeeId equals us.ID
+                                   //join ur in db.UserRoleMapping on us.ID equals ur.UserId
+                                   //join r in db.Role on ur.RoleId equals r.RoleId
+                                   //where r.Status == (int)StatusEnum.Active
                                    where us.Status == (int)StatusEnum.Active
-                                       && r.RoleName == "Employee"
+                                       //&& r.RoleName == "Employee"
                                    select rs
                                    );
 
                     JTEmptimeSheetDetailViewModels = (from jtehm in empdata
-                                                      join us in db.Users on jtehm.EmployeeId equals us.ID
+                                                      join us in db.Employee on jtehm.EmployeeId equals us.ID
                                                       join usp in db.UserPayrollSetting on us.ID equals usp.UserId
                                                       let RBHoursHourly = (from jted in db.JobTicketEmployeeDetail
                                                                            join jt in db.JobTicket on jted.JobTicketId equals jt.JobTicketId
@@ -423,7 +423,7 @@ namespace Rogue.API.Repository
                 {
 
                     JTEmptimeSheetDetailViewModels = (from jtehm in jtemp
-                                                      join us in db.Users on jtehm.EmployeeId equals us.ID
+                                                      join us in db.Employee on jtehm.EmployeeId equals us.ID
                                                       join usp in db.UserPayrollSetting on us.ID equals usp.UserId
                                                       let RBHoursHourly = (from jted in db.JobTicketEmployeeDetail
                                                                            join jt in db.JobTicket on jted.JobTicketId equals jt.JobTicketId
@@ -585,14 +585,14 @@ namespace Rogue.API.Repository
                 if (searchRequest.UserType == 2) //supervisor
                 {
                     var supervisordata = (from r in result
-                                          join us in db.Users on r.EmployeeId equals us.ID
+                                          join us in db.Employee on r.EmployeeId equals us.ID
                                           join et in db.EmployeeTitle on us.EmployeeTitleId equals et.EmployeeTitleId
                                           where et.IsSupervisor == true
                                           select r
                                    );
 
                     timeSheetDetailViewModels = (from jtehm in supervisordata
-                                                 join us in db.Users on jtehm.EmployeeId equals us.ID
+                                                 join us in db.Employee on jtehm.EmployeeId equals us.ID
                                                  join usp in db.UserPayrollSetting on us.ID equals usp.UserId
                                                  //where jtehm.PayScheduleDetailId == searchRequest.PayScheduleDetailId
                                                  //let RBHoursHourly = db.JobTicketEmployeeHoursMapping.Where(x => x.PayScheduleDetailId == jtehm.PayScheduleDetailId && x.JobTicketEmployeeDetailId > 0 && x.EmployeeId == jtehm.EmployeeId && x.IsOverTime == false).Sum(r => r.Hours)
@@ -729,17 +729,17 @@ namespace Rogue.API.Repository
                 else if (searchRequest.UserType == 1) //emp
                 {
                     var empdata = (from rs in result
-                                   join us in db.Users on rs.EmployeeId equals us.ID
-                                   join ur in db.UserRoleMapping on us.ID equals ur.UserId
-                                   join r in db.Role on ur.RoleId equals r.RoleId
-                                   where r.Status == (int)StatusEnum.Active
+                                   join us in db.Employee on rs.EmployeeId equals us.ID
+                                   //join ur in db.UserRoleMapping on us.ID equals ur.UserId
+                                   //join r in db.Role on ur.RoleId equals r.RoleId
+                                   //where r.Status == (int)StatusEnum.Active
                                    where us.Status == (int)StatusEnum.Active
-                                       && r.RoleName == "Employee"
+                                       //&& r.RoleName == "Employee"
                                    select rs
                                    );
 
                     timeSheetDetailViewModels = (from jtehm in empdata
-                                                 join us in db.Users on jtehm.EmployeeId equals us.ID
+                                                 join us in db.Employee on jtehm.EmployeeId equals us.ID
                                                  join usp in db.UserPayrollSetting on us.ID equals usp.UserId
                                                  //where jtehm.PayScheduleDetailId == searchRequest.PayScheduleDetailId
                                                  let RBHoursHourly = (from jted in db.JobTicketEmployeeHoursMapping
@@ -876,7 +876,7 @@ namespace Rogue.API.Repository
                 {
 
                     timeSheetDetailViewModels = (from jtehm in result
-                                                 join us in db.Users on jtehm.EmployeeId equals us.ID
+                                                 join us in db.Employee on jtehm.EmployeeId equals us.ID
                                                  join usp in db.UserPayrollSetting on us.ID equals usp.UserId
                                                  //let RBHoursHourly = db.JobTicketEmployeeHoursMapping.Where(x => x.PayScheduleDetailId == jtehm.PayScheduleDetailId && x.JobTicketEmployeeDetailId > 0 && x.EmployeeId == jtehm.EmployeeId && x.IsOverTime == false).Sum(r => r.Hours)
                                                  let RBHoursHourly = (from jted in db.JobTicketEmployeeHoursMapping
@@ -1034,14 +1034,14 @@ namespace Rogue.API.Repository
                 if (searchRequest.UserType == 2)  //supervisor
                 {
                     var PTOsup = (from r in resultpto
-                                  join us in db.Users on r.EmployeeId equals us.ID
+                                  join us in db.Employee on r.EmployeeId equals us.ID
                                   join et in db.EmployeeTitle on us.EmployeeTitleId equals et.EmployeeTitleId
                                   where et.IsSupervisor == true
                                   select r
                                   );
 
                     PTOtimeSheetDetailViewModels = (from pdr in PTOsup
-                                                    join us in db.Users on pdr.EmployeeId equals us.ID
+                                                    join us in db.Employee on pdr.EmployeeId equals us.ID
                                                     join usp in db.UserPayrollSetting on us.ID equals usp.UserId
 
                                                     let PTOHours = (from tor in db.TimeOffRequest
@@ -1067,17 +1067,17 @@ namespace Rogue.API.Repository
                 else if (searchRequest.UserType == 1) // Employee
                 {
                     var PTOemp = (from rs in resultpto
-                                  join us in db.Users on rs.EmployeeId equals us.ID
-                                  join ur in db.UserRoleMapping on us.ID equals ur.UserId
-                                  join r in db.Role on ur.RoleId equals r.RoleId
-                                  where r.Status == (int)StatusEnum.Active
+                                  join us in db.Employee on rs.EmployeeId equals us.ID
+                                  //join ur in db.UserRoleMapping on us.ID equals ur.UserId
+                                  //join r in db.Role on ur.RoleId equals r.RoleId
+                                  //where r.Status == (int)StatusEnum.Active
                                   where us.Status == (int)StatusEnum.Active
-                                      && r.RoleName == "Employee"
+                                      //&& r.RoleName == "Employee"
                                   select rs
                                   );
 
                     PTOtimeSheetDetailViewModels = (from pdr in PTOemp
-                                                    join us in db.Users on pdr.EmployeeId equals us.ID
+                                                    join us in db.Employee on pdr.EmployeeId equals us.ID
                                                     join usp in db.UserPayrollSetting on us.ID equals usp.UserId
 
                                                     let PTOHours = (from tor in db.TimeOffRequest
@@ -1103,7 +1103,7 @@ namespace Rogue.API.Repository
                 else
                 {
                     PTOtimeSheetDetailViewModels = (from pdr in resultpto
-                                                    join us in db.Users on pdr.EmployeeId equals us.ID
+                                                    join us in db.Employee on pdr.EmployeeId equals us.ID
                                                     join usp in db.UserPayrollSetting on us.ID equals usp.UserId
 
                                                     let PTOHours = (from tor in db.TimeOffRequest
@@ -1583,12 +1583,12 @@ namespace Rogue.API.Repository
 
                 var psdate = db.PayScheduleDetail.Where(x => x.Id == searchRequest.PayScheduleDetailId).FirstOrDefault();
 
-                List<Guid> psAssignedUserList = (from usr in db.Users
-                                                 join ps in db.UserPayrollSetting on usr.ID equals ps.UserId
-                                                 join a in db.UserRoleMapping on usr.ID equals a.UserId into aa
-                                                 from ua in aa.DefaultIfEmpty()
-                                                 join r in db.Role on ua.RoleId equals r.RoleId
-                                                 where r.Status == (int)StatusEnum.Active && r.RoleName == "Employee"
+                List<Guid> psAssignedUserList = (from usr in db.Employee
+                                                 join ps in db.EmployeePayrollSetting on usr.ID equals ps.EmployeeId
+                                                 //join a in db.UserRoleMapping on usr.ID equals a.UserId into aa
+                                                 //from ua in aa.DefaultIfEmpty()
+                                                 //join r in db.Role on ua.RoleId equals r.RoleId
+                                                 //where r.Status == (int)StatusEnum.Active && r.RoleName == "Employee"
                                                  where usr.Status == (int)StatusEnum.Active
                                                  && ps.PayScheduleId == psdate.PayScheduleId
                                                  select usr.ID).ToList();
@@ -1618,14 +1618,14 @@ namespace Rogue.API.Repository
                 if (searchRequest.UserType == 2) //supervisor
                 {
                     var supervisordata = (from r in jtemp
-                                          join us in db.Users on r.EmployeeId equals us.ID
+                                          join us in db.Employee on r.EmployeeId equals us.ID
                                           join et in db.EmployeeTitle on us.EmployeeTitleId equals et.EmployeeTitleId
                                           where et.IsSupervisor == true
                                           select r
                                    );
 
                     JTEmptimeSheetDetailViewModels = (from jtehm in supervisordata
-                                                      join us in db.Users on jtehm.EmployeeId equals us.ID
+                                                      join us in db.Employee on jtehm.EmployeeId equals us.ID
                                                       join usp in db.UserPayrollSetting on us.ID equals usp.UserId
                                                       let RBHoursHourly = (from jted in db.JobTicketEmployeeDetail
                                                                            join jt in db.JobTicket on jted.JobTicketId equals jt.JobTicketId
@@ -1752,18 +1752,18 @@ namespace Rogue.API.Repository
                 else if (searchRequest.UserType == 1) //emp
                 {
                     var empdata = (from rs in jtemp
-                                   join us in db.Users on rs.EmployeeId equals us.ID
-                                   join ur in db.UserRoleMapping on us.ID equals ur.UserId
-                                   join r in db.Role on ur.RoleId equals r.RoleId
-                                   where r.Status == (int)StatusEnum.Active
+                                   join us in db.Employee on rs.EmployeeId equals us.ID
+                                   //join ur in db.UserRoleMapping on us.ID equals ur.UserId
+                                   //join r in db.Role on ur.RoleId equals r.RoleId
+                                   //where r.Status == (int)StatusEnum.Active
                                    where us.Status == (int)StatusEnum.Active
-                                       && r.RoleName == "Employee"
+                                       //&& r.RoleName == "Employee"
                                    select rs
                                    );
 
                     JTEmptimeSheetDetailViewModels = (from jtehm in empdata
-                                                      join us in db.Users on jtehm.EmployeeId equals us.ID
-                                                      join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                      join us in db.Employee on jtehm.EmployeeId equals us.ID
+                                                      join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
                                                       let RBHoursHourly = (from jted in db.JobTicketEmployeeDetail
                                                                            join jt in db.JobTicket on jted.JobTicketId equals jt.JobTicketId
                                                                            join ftbt in db.FieldTicketBilingType on jt.BillingTypeId equals ftbt.BilingTypeId
@@ -1892,8 +1892,8 @@ namespace Rogue.API.Repository
                 {
 
                     JTEmptimeSheetDetailViewModels = (from jtehm in jtemp
-                                                      join us in db.Users on jtehm.EmployeeId equals us.ID
-                                                      join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                      join us in db.Employee on jtehm.EmployeeId equals us.ID
+                                                      join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
                                                       let RBHoursHourly = (from jted in db.JobTicketEmployeeDetail
                                                                            join jt in db.JobTicket on jted.JobTicketId equals jt.JobTicketId
                                                                            join ftbt in db.FieldTicketBilingType on jt.BillingTypeId equals ftbt.BilingTypeId
@@ -2065,15 +2065,15 @@ namespace Rogue.API.Repository
                 if (searchRequest.UserType == 2) //supervisor
                 {
                     var supervisordata = (from r in resultjt
-                                          join us in db.Users on r.EmployeeId equals us.ID
+                                          join us in db.Employee on r.EmployeeId equals us.ID
                                           join et in db.EmployeeTitle on us.EmployeeTitleId equals et.EmployeeTitleId
                                           where et.IsSupervisor == true
                                           select r
                                    );
 
                     timeSheetDetailViewModels = (from jtehm in supervisordata
-                                                 join us in db.Users on jtehm.EmployeeId equals us.ID
-                                                 join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                 join us in db.Employee on jtehm.EmployeeId equals us.ID
+                                                 join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
                                                  let RBHoursHourly = (from jted in db.JobTicketEmployeeHoursMapping
                                                                       join jt in db.JobTicket on jted.JobTicketId equals jt.JobTicketId
                                                                       where //jted.PayScheduleDetailId == jtehm.PayScheduleDetailId &&
@@ -2216,18 +2216,18 @@ namespace Rogue.API.Repository
                 else if (searchRequest.UserType == 1) //emp
                 {
                     var empdata = (from rs in resultjt
-                                   join us in db.Users on rs.EmployeeId equals us.ID
-                                   join ur in db.UserRoleMapping on us.ID equals ur.UserId
-                                   join r in db.Role on ur.RoleId equals r.RoleId
-                                   where r.Status == (int)StatusEnum.Active
+                                   join us in db.Employee on rs.EmployeeId equals us.ID
+                                   //join ur in db.UserRoleMapping on us.ID equals ur.UserId
+                                   //join r in db.Role on ur.RoleId equals r.RoleId
+                                   //where r.Status == (int)StatusEnum.Active
                                    where us.Status == (int)StatusEnum.Active
-                                       && r.RoleName == "Employee"
+                                       //&& r.RoleName == "Employee"
                                    select rs
                                    );
 
                     timeSheetDetailViewModels = (from jtehm in empdata
-                                                 join us in db.Users on jtehm.EmployeeId equals us.ID
-                                                 join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                 join us in db.Employee on jtehm.EmployeeId equals us.ID
+                                                 join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
                                                  //let RBHoursHourly = db.JobTicketEmployeeHoursMapping.Where(x => x.PayScheduleDetailId == jtehm.PayScheduleDetailId && x.JobTicketEmployeeDetailId > 0 && x.EmployeeId == jtehm.EmployeeId && x.IsOverTime == false).Sum(r => r.Hours)
                                                  let RBHoursHourly = (from jted in db.JobTicketEmployeeHoursMapping
                                                                       join jt in db.JobTicket on jted.JobTicketId equals jt.JobTicketId
@@ -2383,8 +2383,8 @@ namespace Rogue.API.Repository
                 else // ALL
                 {
                     timeSheetDetailViewModels = (from jtehm in resultjt
-                                                 join us in db.Users on jtehm.EmployeeId equals us.ID
-                                                 join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                 join us in db.Employee on jtehm.EmployeeId equals us.ID
+                                                 join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
                                                  //let RBHoursHourly = db.JobTicketEmployeeHoursMapping.Where(x => x.PayScheduleDetailId == jtehm.PayScheduleDetailId && x.JobTicketEmployeeDetailId > 0 && x.EmployeeId == jtehm.EmployeeId && x.IsOverTime == false).Sum(r => r.Hours)
                                                  let RBHoursHourly = (from jted in db.JobTicketEmployeeHoursMapping
                                                                       join jt in db.JobTicket on jted.JobTicketId equals jt.JobTicketId
@@ -2561,15 +2561,15 @@ namespace Rogue.API.Repository
                 if (searchRequest.UserType == 2)  //supervisor
                 {
                     var PTOsup = (from r in resultpto
-                                  join us in db.Users on r.EmployeeId equals us.ID
+                                  join us in db.Employee on r.EmployeeId equals us.ID
                                   join et in db.EmployeeTitle on us.EmployeeTitleId equals et.EmployeeTitleId
                                   where et.IsSupervisor == true
                                   select r
                                   );
 
                     PTOtimeSheetDetailViewModels = (from pdr in PTOsup
-                                                    join us in db.Users on pdr.EmployeeId equals us.ID
-                                                    join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                    join us in db.Employee on pdr.EmployeeId equals us.ID
+                                                    join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
 
                                                     let PTOHours = (from tor in db.TimeOffRequest
                                                                     join trd in db.TimeOffRequestDetail on tor.Id equals trd.TimeOffRequestId
@@ -2599,18 +2599,18 @@ namespace Rogue.API.Repository
                 else if (searchRequest.UserType == 1) // Employee
                 {
                     var PTOemp = (from rs in resultpto
-                                  join us in db.Users on rs.EmployeeId equals us.ID
-                                  join ur in db.UserRoleMapping on us.ID equals ur.UserId
-                                  join r in db.Role on ur.RoleId equals r.RoleId
-                                  where r.Status == (int)StatusEnum.Active
+                                  join us in db.Employee on rs.EmployeeId equals us.ID
+                                  //join ur in db.UserRoleMapping on us.ID equals ur.UserId
+                                  //join r in db.Role on ur.RoleId equals r.RoleId
+                                  //where r.Status == (int)StatusEnum.Active
                                   where us.Status == (int)StatusEnum.Active
-                                      && r.RoleName == "Employee"
+                                      //&& r.RoleName == "Employee"
                                   select rs
                                   );
 
                     PTOtimeSheetDetailViewModels = (from pdr in PTOemp
-                                                    join us in db.Users on pdr.EmployeeId equals us.ID
-                                                    join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                    join us in db.Employee on pdr.EmployeeId equals us.ID
+                                                    join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
 
                                                     let PTOHours = (from tor in db.TimeOffRequest
                                                                     join trd in db.TimeOffRequestDetail on tor.Id equals trd.TimeOffRequestId
@@ -2640,8 +2640,8 @@ namespace Rogue.API.Repository
                 else
                 {
                     PTOtimeSheetDetailViewModels = (from pdr in resultpto
-                                                    join us in db.Users on pdr.EmployeeId equals us.ID
-                                                    join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                    join us in db.Employee on pdr.EmployeeId equals us.ID
+                                                    join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
 
                                                     let PTOHours = (from tor in db.TimeOffRequest
                                                                     join trd in db.TimeOffRequestDetail on tor.Id equals trd.TimeOffRequestId
@@ -2698,15 +2698,15 @@ namespace Rogue.API.Repository
                 if (searchRequest.UserType == 2)
                 {
                     var Perdiemsup = (from r in tmppd
-                                      join us in db.Users on r.EmployeeId equals us.ID
+                                      join us in db.Employee on r.EmployeeId equals us.ID
                                       join et in db.EmployeeTitle on us.EmployeeTitleId equals et.EmployeeTitleId
                                       where et.IsSupervisor == true
                                       select r
                                  );
 
                     PerDiemtimeSheetDetailViewModels = (from pdr in Perdiemsup
-                                                        join us in db.Users on pdr.EmployeeId equals us.ID
-                                                        join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                        join us in db.Employee on pdr.EmployeeId equals us.ID
+                                                        join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
 
                                                         let PerDiemAmt = (from jted in db.JobTicketEmployeeDetail
                                                                           join pdr in db.PerDiemRequest on jted.PerDiemRequestId equals pdr.Id
@@ -2736,18 +2736,18 @@ namespace Rogue.API.Repository
                 else if (searchRequest.UserType == 1)
                 {
                     var Perdiememp = (from rs in tmppd
-                                      join us in db.Users on rs.EmployeeId equals us.ID
-                                      join ur in db.UserRoleMapping on us.ID equals ur.UserId
-                                      join r in db.Role on ur.RoleId equals r.RoleId
-                                      where r.Status == (int)StatusEnum.Active
+                                      join us in db.Employee on rs.EmployeeId equals us.ID
+                                      //join ur in db.UserRoleMapping on us.ID equals ur.UserId
+                                      //join r in db.Role on ur.RoleId equals r.RoleId
+                                      //where r.Status == (int)StatusEnum.Active
                                       where us.Status == (int)StatusEnum.Active
-                                          && r.RoleName == "Employee"
+                                          //&& r.RoleName == "Employee"
                                       select rs
                                 );
 
                     PerDiemtimeSheetDetailViewModels = (from pdr in Perdiememp
-                                                        join us in db.Users on pdr.EmployeeId equals us.ID
-                                                        join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                        join us in db.Employee on pdr.EmployeeId equals us.ID
+                                                        join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
 
                                                         let PerDiemAmt = (from jted in db.JobTicketEmployeeDetail
                                                                           join pdr in db.PerDiemRequest on jted.PerDiemRequestId equals pdr.Id
@@ -2777,8 +2777,8 @@ namespace Rogue.API.Repository
                 else
                 {
                     PerDiemtimeSheetDetailViewModels = (from pdr in tmppd
-                                                        join us in db.Users on pdr.EmployeeId equals us.ID
-                                                        join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                        join us in db.Employee on pdr.EmployeeId equals us.ID
+                                                        join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
 
                                                         let PerDiemAmt = (from jted in db.JobTicketEmployeeDetail
                                                                           join pdr in db.PerDiemRequest on jted.PerDiemRequestId equals pdr.Id
@@ -2836,15 +2836,15 @@ namespace Rogue.API.Repository
                 if (searchRequest.UserType == 2)
                 {
                     var Mileagesup = (from r in tmpmil
-                                      join us in db.Users on r.EmployeeId equals us.ID
+                                      join us in db.Employee on r.EmployeeId equals us.ID
                                       join et in db.EmployeeTitle on us.EmployeeTitleId equals et.EmployeeTitleId
                                       where et.IsSupervisor == true
                                       select r
                                  );
 
                     MileagetimeSheetDetailViewModels = (from pdr in Mileagesup
-                                                        join us in db.Users on pdr.EmployeeId equals us.ID
-                                                        join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                        join us in db.Employee on pdr.EmployeeId equals us.ID
+                                                        join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId 
 
                                                         let MileageAmt = (from jted in db.JobTicketEmployeeDetail
                                                                           join pdr in db.MileageRequest on jted.MileageRequestId equals pdr.Id
@@ -2874,18 +2874,18 @@ namespace Rogue.API.Repository
                 else if (searchRequest.UserType == 1)
                 {
                     var Mileageemp = (from rs in tmpmil
-                                      join us in db.Users on rs.EmployeeId equals us.ID
-                                      join ur in db.UserRoleMapping on us.ID equals ur.UserId
-                                      join r in db.Role on ur.RoleId equals r.RoleId
-                                      where r.Status == (int)StatusEnum.Active
+                                      join us in db.Employee on rs.EmployeeId equals us.ID
+                                      //join ur in db.UserRoleMapping on us.ID equals ur.UserId
+                                      //join r in db.Role on ur.RoleId equals r.RoleId
+                                      //where r.Status == (int)StatusEnum.Active
                                       where us.Status == (int)StatusEnum.Active
-                                          && r.RoleName == "Employee"
+                                          //&& r.RoleName == "Employee"
                                       select rs
                                 );
 
                     MileagetimeSheetDetailViewModels = (from pdr in Mileageemp
-                                                        join us in db.Users on pdr.EmployeeId equals us.ID
-                                                        join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                        join us in db.Employee on pdr.EmployeeId equals us.ID
+                                                        join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
 
                                                         let MileageAmt = (from jted in db.JobTicketEmployeeDetail
                                                                           join pdr in db.MileageRequest on jted.MileageRequestId equals pdr.Id
@@ -2915,8 +2915,8 @@ namespace Rogue.API.Repository
                 else
                 {
                     MileagetimeSheetDetailViewModels = (from pdr in tmpmil
-                                                        join us in db.Users on pdr.EmployeeId equals us.ID
-                                                        join usp in db.UserPayrollSetting on us.ID equals usp.UserId
+                                                        join us in db.Employee on pdr.EmployeeId equals us.ID
+                                                        join usp in db.EmployeePayrollSetting on us.ID equals usp.EmployeeId
 
                                                         let MileageAmt = (from jted in db.JobTicketEmployeeDetail
                                                                           join pdr in db.MileageRequest on jted.MileageRequestId equals pdr.Id

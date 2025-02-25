@@ -1029,7 +1029,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var ListOfFilter = (from u in db.Users // Emp title is supervisour then get user.
+                var ListOfFilter = (from u in db.Employee // Emp title is supervisour then get user.
                                     join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                     where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                     orderby u.FirstName + ' ' + u.LastName ascending
@@ -1222,7 +1222,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var ListOfFilter = (from u in db.Users
+                var ListOfFilter = (from u in db.Employee
                                     where u.Status == (int)StatusEnum.Active && u.IsDriver == false
                                     orderby u.FirstName + ' ' + u.LastName ascending
                                     select new SelectListItem()
@@ -3007,7 +3007,7 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfFilter = (from AA in db.AssignAsset
-                                    join USR in db.Users on AA.SupervisorId equals USR.ID into bb
+                                    join USR in db.Employee on AA.SupervisorId equals USR.ID into bb
                                     from USR in bb.DefaultIfEmpty()
                                     where AA.IsDeleted == false
                                     orderby AA.Id
@@ -3025,12 +3025,12 @@ namespace Rogue.API.Repository
                                         //                                                                                                                                       select EMP.FirstName + ' ' + EMP.LastName).FirstOrDefault() : USR.FirstName + ' ' + USR.LastName,
 
                                         Text = AA.AssetEventAndStatusId == 1 ? (from COA in db.CheckOutAsset
-                                                                                join EMP in db.Users on COA.EmployeeId equals EMP.ID into aa
+                                                                                join EMP in db.Employee on COA.EmployeeId equals EMP.ID into aa
                                                                                 from EMP in aa.DefaultIfEmpty()
                                                                                 where COA.AssignAssetId == AA.Id
                                                                                 select EMP.FirstName + ' ' + EMP.LastName).FirstOrDefault() : (AA.AssetEventAndStatusId == 2 ? (from CIA in db.CheckInAsset
                                                                                                                                                                                 join COA in db.CheckOutAsset on CIA.CheckOutAssetId equals COA.Id
-                                                                                                                                                                                join EMP in db.Users on CIA.EmployeeId equals EMP.ID into aa
+                                                                                                                                                                                join EMP in db.Employee on CIA.EmployeeId equals EMP.ID into aa
                                                                                                                                                                                 from EMP in aa.DefaultIfEmpty()
                                                                                                                                                                                 where COA.AssignAssetId == AA.Id
                                                                                                                                                                                 select EMP.FirstName + ' ' + EMP.LastName).FirstOrDefault() : USR.FirstName + ' ' + USR.LastName),
@@ -3356,7 +3356,7 @@ namespace Rogue.API.Repository
                 }
                 else // If No Criteria found BUT just Rule Create
                 {
-                    var apltypeid = db.WorkFlowApprovalType.FirstOrDefault(r => r.ApprovalName == approvalTypeName).Id;
+                    var apltypeid = db.WorkFlowApprovalType.FirstOrDefault(r => r.ApprovalName == approvalTypeName)?.Id;
 
                     WorkFlowApprovalRequest approvalRequestWf = db.WorkFlowApprovalRequest.FirstOrDefault(r => r.ApprovalTypeId == apltypeid && r.Status == (int)StatusEnum.Active);
 
@@ -3466,8 +3466,10 @@ namespace Rogue.API.Repository
                     return db.AssetLocation.FirstOrDefault(p => p.AssetLocationId == Guid.Parse(recordUniqueId) && p.ApprovedStatus == (int)ApprovedStatusEnum.Pending);
                 case CommonString.AssetCategoryApproval:
                     return db.AssetCategory.FirstOrDefault(p => p.AssetCategoryId == Guid.Parse(recordUniqueId) && p.ApprovedStatus == (int)ApprovedStatusEnum.Pending);
-                case CommonString.EmployeeApproval:
+                case CommonString.UserApproval:
                     return db.Users.FirstOrDefault(p => p.ID == Guid.Parse(recordUniqueId) && p.ApprovedStatus == (int)ApprovedStatusEnum.Pending);
+                case CommonString.EmployeeApproval:
+                    return db.Employee.FirstOrDefault(p => p.ID == Guid.Parse(recordUniqueId) && p.ApprovedStatus == (int)ApprovedStatusEnum.Pending);
                 case CommonString.BillsApproval:
                     return db.PurchaseOrderInvoices.FirstOrDefault(p => p.InvoiceId == Guid.Parse(recordUniqueId) && p.ApprovedStatus == (int)ApprovedStatusEnum.Pending);
                 case CommonString.PayRaiseApproval:
@@ -3584,7 +3586,7 @@ namespace Rogue.API.Repository
             else if (approvalTypeName == CommonString.PayRaiseApproval && criteriaName.ToLower() != "payrate" && criteria.ToLower() != "pay increase")
             {
                 var payrise = record as UserPayRaiseHistory;
-                var emp = db.Users.FirstOrDefault(r => r.ID == payrise.UserId);
+                var emp = db.Employee.FirstOrDefault(r => r.ID == payrise.UserId);
 
                 var recordType = emp.GetType();
                 var property = recordType.GetProperty(criteriaName, BindingFlags.IgnoreCase | BindingFlags.Public | BindingFlags.Instance);
@@ -4129,6 +4131,9 @@ namespace Rogue.API.Repository
                     break;
                 case CommonString.EmployeeApproval:
                     ApproveEmployeeRecord(record, currentUserName, IsNoRuleApply, IsWithoutRule);
+                    break;
+                case CommonString.UserApproval:
+                    ApproveUserRecord(record, currentUserName, IsNoRuleApply, IsWithoutRule);
                     break;
                 case CommonString.BillsApproval:
                     ApproveVendorInvoicesRecord(record, currentUserName, IsNoRuleApply, IsWithoutRule);
@@ -5170,7 +5175,7 @@ namespace Rogue.API.Repository
                 {
                     if (!IsNoRuleApply)
                     {
-                        var timeofreq = db.Users.FirstOrDefault(r => r.ID == timeOffRequest.EmployeeId);
+                        var timeofreq = db.Employee.FirstOrDefault(r => r.ID == timeOffRequest.EmployeeId);
 
                         string approvedStatusText = CommonString.Approved;
                         var path = _hostingEnvironment.ContentRootPath + @"\Emailtemplates\TimeOffRequestreview.html";
@@ -5574,6 +5579,45 @@ namespace Rogue.API.Repository
                         var body = "";
                         string replaceReason = Regex.Replace(readdata, "@AFE_Review", approvedStatusText);
 
+                        var approved = " The Employee is - <b>" + user.FirstName + " " + user.LastName + "</b> is approved by <b>" + currentUserName + "</b>."; // and lease location <b>" + leaseLocationName + "</b>.";
+                        body = Regex.Replace(replaceReason, "@STATUS", approved);
+
+                        string subject = "Employee Review";
+                        var recordCreatorEmail = db.Users.FirstOrDefault(p => p.ID == user.CreatedBy && p.Status != (int)StatusEnum.Deleted)?.EmailId;
+
+                        SendNotificationViewModel sendNotification = new SendNotificationViewModel()
+                        {
+                            Message = approved,
+                            TypeId = user.ID.ToString(),
+                        };
+                        SendInAppNotificationsForUser(sendNotification, new List<Guid> { user.CreatedBy }); //For creator Send Notification
+
+                        BackgroundJob.Enqueue(() => SendEmail(recordCreatorEmail, subject, body, "Rogue Energy Service"));
+                    }
+                }
+            }
+        }
+
+        public void ApproveUserRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
+        {
+            var user = record as User;
+            if (user != null)
+            {
+                user.ApprovedStatus = IsWithoutRule ? (int)ApprovedStatusEnum.Pending : (int)ApprovedStatusEnum.Approved;
+                user.ApprovedBy = IsWithoutRule ? "" : currentUserName;
+                db.Entry(user).State = EntityState.Modified;
+                db.SaveChanges();
+                if (!IsWithoutRule)
+                {
+                    if (!IsNoRuleApply)
+                    {
+
+                        string approvedStatusText = CommonString.Approved;
+                        var path = _hostingEnvironment.ContentRootPath + @"\Emailtemplates\Userreview.html";
+                        string readdata = File.ReadAllText(path);
+                        var body = "";
+                        string replaceReason = Regex.Replace(readdata, "@AFE_Review", approvedStatusText);
+
                         var approved = " The User is - <b>" + user.FirstName + " " + user.LastName + "</b> is approved by <b>" + currentUserName + "</b>."; // and lease location <b>" + leaseLocationName + "</b>.";
                         body = Regex.Replace(replaceReason, "@STATUS", approved);
 
@@ -5698,7 +5742,7 @@ namespace Rogue.API.Repository
                         body = Regex.Replace(replaceReason, "@STATUS", approved);
 
                         string subject = "Pay Raise Review";
-                        var recordCreatorEmail = db.Users.FirstOrDefault(p => p.ID == userPayRaiseHistory.RequestedUserId && p.Status != (int)StatusEnum.Deleted)?.EmailId;
+                        var recordCreatorEmail = db.Employee.FirstOrDefault(p => p.ID == userPayRaiseHistory.RequestedUserId && p.Status != (int)StatusEnum.Deleted)?.EmailId;
 
                         SendNotificationViewModel sendNotification = new SendNotificationViewModel()
                         {

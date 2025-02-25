@@ -144,7 +144,7 @@ namespace Rogue.API.Repository
         /// <returns>
         ///The <see cref="JobTicketEmployeeDetailViewModel"/> object.
         /// </returns>
-        JobTicketContractEmployeeViewModel AddContractEmployee(Guid supervisorId, long customerId, long Id);
+        JobTicketContractEmployeeViewModel AddContractEmployee(Guid userId, Guid supervisorId, long customerId, long Id);
 
         /// <summary>
         /// This is use for add edit fleet in jobticket get list of fleet and customer uom and if Id sended and exit then get perticular job ticket fleet details.
@@ -1057,11 +1057,11 @@ namespace Rogue.API.Repository
                                                            Text = uomcv.UnitOfMeasureName,
                                                        }).ToList();
                     jobTicketViewModel.JobTicketEmployeeDetailViewModels = (from jte in db.JobTicketEmployeeDetail
-                                                                            join usr in db.Users on jte.EmployeeId equals usr.ID into aa
+                                                                            join usr in db.Employee on jte.EmployeeId equals usr.ID into aa
                                                                             from emp in aa.DefaultIfEmpty()
                                                                                 //join ic in db.ItemCode on jte.EmployeeItemId equals ic.ItemCodeId into bb
                                                                                 //from ic in bb.DefaultIfEmpty()
-                                                                            join p in db.UserPayrollSetting on emp.ID equals p.UserId into xx
+                                                                            join p in db.EmployeePayrollSetting on emp.ID equals p.EmployeeId into xx
                                                                             from p in xx.DefaultIfEmpty()
                                                                             join pay in db.PaySchedule on p.PayScheduleId equals pay.PayScheduleId into bb
                                                                             from pay in bb.DefaultIfEmpty()
@@ -1167,6 +1167,12 @@ namespace Rogue.API.Repository
                                                                                                                                                                                                                                                                                                                         Value = uom.Id.ToString(),
                                                                                                                                                                                                                                                                                                                     }).ToList()
                                                                             }).ToList();
+                    foreach (var item in jobTicketViewModel.JobTicketEmployeeDetailViewModels)
+                    {
+                        if (!item.ListOfEmployeeChargesType.Any())
+                            item.ListOfEmployeeChargesType = GetCustomerUnits(jobTicketViewModel.CustomerId);
+                    }
+
                     //if (jobTicketViewModel.JobTicketEmployeeDetailViewModels != null && jobTicketViewModel.JobTicketEmployeeDetailViewModels.Count > 0)
                     //{
                     //    jobTicketViewModel.JobTicketEmployeeDetailViewModels.ForEach(p => p.ListOfEmployeeChargesType = customerUnitsList);
@@ -1743,7 +1749,7 @@ namespace Rogue.API.Repository
                                                           Text = c.ItemClassName,
                                                           Value = c.ItemClassId.ToString(),
                                                       }).ToList();
-                    jobTicketViewModel.ListOfSupervisor = (from u in db.Users // Emp title is supervisour then get user.
+                    jobTicketViewModel.ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                                            join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                                            where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                                             && u.BranchLocationId == jobTicketViewModel.BranchLocationId
@@ -2002,7 +2008,7 @@ namespace Rogue.API.Repository
                     foreach (var item in request.JobTicketEmployeeDetailViewModels)
                     {
                         var clockInClockOutEmployee = (from ce in db.EmployeeClockInClockOut
-                                                       join e in db.Users on ce.EmployeeId equals e.ID into aa
+                                                       join e in db.Employee on ce.EmployeeId equals e.ID into aa
                                                        from e in aa.DefaultIfEmpty()
                                                        where ce.Status != (int)StatusEnum.Deleted && ce.JobDate.Date == request.JobDate.Date && ce.EmployeeId == item.EmployeeId
                                                        && ((item.Endtime != null && ce.StartTime < DateTime.Parse(item.Endtime).TimeOfDay) && (item.Starttime != null && ce.EndTime > DateTime.Parse(item.Starttime).TimeOfDay))
@@ -2239,7 +2245,7 @@ namespace Rogue.API.Repository
                                         {
                                             if (uomId.Id != Guid.Empty)
                                             {
-                                                var employeePayScheduleId = db.UserPayrollSetting.FirstOrDefault(p => p.UserId == item.EmployeeId);
+                                                var employeePayScheduleId = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == item.EmployeeId);
                                                 if (employeePayScheduleId.PayScheduleId != Guid.Empty)
                                                 {
                                                     var paySchedule = db.PaySchedule.Where(p => p.PayScheduleId == employeePayScheduleId.PayScheduleId).FirstOrDefault();
@@ -2343,7 +2349,7 @@ namespace Rogue.API.Repository
                                     {
                                         if (uomId.Id != Guid.Empty)
                                         {
-                                            var employeePayScheduleId = db.UserPayrollSetting.FirstOrDefault(p => p.UserId == item.EmployeeId);
+                                            var employeePayScheduleId = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == item.EmployeeId);
                                             if (employeePayScheduleId.PayScheduleId != Guid.Empty)
                                             {
                                                 var paySchedule = db.PaySchedule.Where(p => p.PayScheduleId == employeePayScheduleId.PayScheduleId).FirstOrDefault();
@@ -2964,7 +2970,7 @@ namespace Rogue.API.Repository
                                     {
                                         if (uomId.Id != Guid.Empty)
                                         {
-                                            var employeePayScheduleId = db.UserPayrollSetting.FirstOrDefault(p => p.UserId == item.EmployeeId);
+                                            var employeePayScheduleId = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == item.EmployeeId);
                                             if (employeePayScheduleId.PayScheduleId != Guid.Empty)
                                             {
                                                 var paySchedule = db.PaySchedule.Where(p => p.PayScheduleId == employeePayScheduleId.PayScheduleId).FirstOrDefault();
@@ -3854,13 +3860,14 @@ namespace Rogue.API.Repository
                                 where u.ID == userId
                                 select r.RoleName).ToList();
 
-                if (rolename.Contains("Employee"))
+                if (rolename.Contains("Super Admin"))
                 {
-                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
-                                                                       join au in db.Users on ic.AssignedToId equals au.ID into aa
-                                                                       from au in aa.DefaultIfEmpty()
-                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
-                                                                       && (ic.AssignedToId == userId || ic.AssignedToId == null)
+                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Employee
+                                                                           //join au in db.Users on ic.AssignedToId equals au.ID into aa
+                                                                           //from au in aa.DefaultIfEmpty()
+                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/
+                                                                       //&& (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                                                                       //&& (ic.AssignedToId == userId || ic.AssignedToId == null)
                                                                        orderby ic.FirstName + ' ' + ic.LastName ascending
                                                                        select new SelectListItem()
                                                                        {
@@ -3870,15 +3877,26 @@ namespace Rogue.API.Repository
                 }
                 else
                 {
-                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
-                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
-                                                                       ic.ID != userId && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
-                                                                       orderby ic.FirstName + ' ' + ic.LastName ascending
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from asm in db.EmployeeAssignToMapping
+                                                                       join ep in db.Employee on asm.EmployeeId equals ep.ID
+                                                                       where asm.AssignedToId == employeeId
+                                                                       orderby ep.FirstName + " " + ep.LastName
                                                                        select new SelectListItem()
                                                                        {
-                                                                           Text = ic.FirstName + ' ' + ic.LastName,
-                                                                           Value = ic.ID.ToString(),
+                                                                           Value = ep.ID.ToString(),
+                                                                           Text = ep.FirstName + " " + ep.LastName
                                                                        }).ToList();
+
+                    //jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
+                    //                                                   where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
+                    //                                                   ic.ID != userId && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                    //                                                   orderby ic.FirstName + ' ' + ic.LastName ascending
+                    //                                                   select new SelectListItem()
+                    //                                                   {
+                    //                                                       Text = ic.FirstName + ' ' + ic.LastName,
+                    //                                                       Value = ic.ID.ToString(),
+                    //                                                   }).ToList();
                 }
 
                 //jobTicketEmployeeDetailViewModel.ListOfEmployeeTitle = (from i in db.ItemCode
@@ -3948,14 +3966,14 @@ namespace Rogue.API.Repository
                                 where u.ID == userId
                                 select r.RoleName).ToList();
 
-                if (rolename.Contains("Employee"))
+                if (rolename.Contains("Super Admin"))
                 {
-                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
-                                                                       join au in db.Users on ic.AssignedToId equals au.ID into aa
-                                                                       from au in aa.DefaultIfEmpty()
-                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
-                                                                       au.ID == userId
-                                                                       //(ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Employee
+                                                                           //join au in db.Users on ic.AssignedToId equals au.ID into aa
+                                                                           //from au in aa.DefaultIfEmpty()
+                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/
+                                                                       //&& (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                                                                       //&& (ic.AssignedToId == userId || ic.AssignedToId == null)
                                                                        orderby ic.FirstName + ' ' + ic.LastName ascending
                                                                        select new SelectListItem()
                                                                        {
@@ -3965,15 +3983,26 @@ namespace Rogue.API.Repository
                 }
                 else
                 {
-                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
-                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
-                                                                       ic.ID != userId
-                                                                       orderby ic.FirstName + ' ' + ic.LastName ascending
+                    var crntEmployeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from asm in db.EmployeeAssignToMapping
+                                                                       join ep in db.Employee on asm.EmployeeId equals ep.ID
+                                                                       where asm.AssignedToId == crntEmployeeId
+                                                                       orderby ep.FirstName + " " + ep.LastName
                                                                        select new SelectListItem()
                                                                        {
-                                                                           Text = ic.FirstName + ' ' + ic.LastName,
-                                                                           Value = ic.ID.ToString(),
+                                                                           Value = ep.ID.ToString(),
+                                                                           Text = ep.FirstName + " " + ep.LastName
                                                                        }).ToList();
+
+                    //jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
+                    //                                                   where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
+                    //                                                   ic.ID != userId && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                    //                                                   orderby ic.FirstName + ' ' + ic.LastName ascending
+                    //                                                   select new SelectListItem()
+                    //                                                   {
+                    //                                                       Text = ic.FirstName + ' ' + ic.LastName,
+                    //                                                       Value = ic.ID.ToString(),
+                    //                                                   }).ToList();
                 }
 
                 jobTicketEmployeeDetailViewModel.ListOfEmployeeTitle = (from r in db.EmployeeTitle
@@ -3996,7 +4025,7 @@ namespace Rogue.API.Repository
                 decimal payRollRate = 0;
                 if (isProjectMarkup)
                 {
-                    UserPayrollSetting userPayroll = db.UserPayrollSetting.FirstOrDefault(p => p.UserId == employeeId);
+                    EmployeePayrollSetting userPayroll = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == employeeId);
                     if (userPayroll == null)
                         payRollRate = 0;
                     else
@@ -4053,7 +4082,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public JobTicketContractEmployeeViewModel AddContractEmployee(Guid supervisorId, long customerId, long Id)
+        public JobTicketContractEmployeeViewModel AddContractEmployee(Guid userId, Guid supervisorId, long customerId, long Id)
         {
             try
             {
@@ -4083,15 +4112,61 @@ namespace Rogue.API.Repository
                 }
                 else //for Add Mode
                     jobTicketContractEmployeeViewModel.RefId = Guid.NewGuid();
-                jobTicketContractEmployeeViewModel.ListOfContractEmployee = (from ic in db.Users
-                                                                             where ic.Status == (int)StatusEnum.Active && ic.IsContractor == "Yes" &&
-                                                                              (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
-                                                                             orderby ic.FirstName + ' ' + ic.LastName ascending
-                                                                             select new SelectListItem()
-                                                                             {
-                                                                                 Text = ic.FirstName + ' ' + ic.LastName,
-                                                                                 Value = ic.ID.ToString(),
-                                                                             }).ToList();
+                //jobTicketContractEmployeeViewModel.ListOfContractEmployee = (from ic in db.Users
+                //                                                             where ic.Status == (int)StatusEnum.Active && ic.IsContractor == "Yes" &&
+                //                                                              (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                //                                                             orderby ic.FirstName + ' ' + ic.LastName ascending
+                //                                                             select new SelectListItem()
+                //                                                             {
+                //                                                                 Text = ic.FirstName + ' ' + ic.LastName,
+                //                                                                 Value = ic.ID.ToString(),
+                //                                                             }).ToList();
+                var rolename = (from u in db.Users // Emp title is supervisour then get user.
+                                join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                join r in db.Role on ur.RoleId equals r.RoleId
+                                where r.Status == (int)StatusEnum.Active
+                                where u.ID == userId
+                                select r.RoleName).ToList();
+
+                if (rolename.Contains("Super Admin"))
+                {
+                    jobTicketContractEmployeeViewModel.ListOfContractEmployee = (from ic in db.Employee
+                                                                                     //join au in db.Users on ic.AssignedToId equals au.ID into aa
+                                                                                     //from au in aa.DefaultIfEmpty()
+                                                                                 where ic.Status == (int)StatusEnum.Active && ic.IsContractor == "Yes"/*&& ic.IsContractor == "No"*/
+                                                                                 //&& (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                                                                                 //&& (ic.AssignedToId == userId || ic.AssignedToId == null)
+                                                                                 orderby ic.FirstName + ' ' + ic.LastName ascending
+                                                                                 select new SelectListItem()
+                                                                                 {
+                                                                                     Text = ic.FirstName + ' ' + ic.LastName,
+                                                                                     Value = ic.ID.ToString(),
+                                                                                 }).ToList();
+                }
+                else
+                {
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    jobTicketContractEmployeeViewModel.ListOfContractEmployee = (from asm in db.EmployeeAssignToMapping
+                                                                                 join ep in db.Employee on asm.EmployeeId equals ep.ID
+                                                                                 where asm.AssignedToId == employeeId && ep.IsContractor == "Yes"
+                                                                                 orderby ep.FirstName + " " + ep.LastName
+                                                                                 select new SelectListItem()
+                                                                                 {
+                                                                                     Value = ep.ID.ToString(),
+                                                                                     Text = ep.FirstName + " " + ep.LastName
+                                                                                 }).ToList();
+
+                    //jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
+                    //                                                   where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
+                    //                                                   ic.ID != userId && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                    //                                                   orderby ic.FirstName + ' ' + ic.LastName ascending
+                    //                                                   select new SelectListItem()
+                    //                                                   {
+                    //                                                       Text = ic.FirstName + ' ' + ic.LastName,
+                    //                                                       Value = ic.ID.ToString(),
+                    //                                                   }).ToList();
+                }
+
                 jobTicketContractEmployeeViewModel.ListOfEmployeeTitle = (from r in db.EmployeeTitle
                                                                           where r.Status == (int)StatusEnum.Active
                                                                           orderby r.EmployeeTitleName ascending
@@ -7208,7 +7283,7 @@ namespace Rogue.API.Repository
                 if (id != Guid.Empty) //Edit
                 {
                     jobTicketPerDiemRequestViewModel = (from jpdr in db.JobTicketPerDiemRequestDetail
-                                                        join emp in db.Users on jpdr.EmployeeId equals emp.ID
+                                                        join emp in db.Employee on jpdr.EmployeeId equals emp.ID
                                                         join pdr in db.PerDiemRequest on jpdr.PerDiemRequestId equals pdr.Id
                                                         join pds in db.PerDiemSetting on pdr.PerDiemSettingId equals pds.Id
                                                         join uomcv in db.UOMforCustomerAndVendor on pdr.UOMId equals uomcv.Id
@@ -7242,7 +7317,7 @@ namespace Rogue.API.Repository
                                                                            Value = pdr.Id.ToString()
                                                                        }).ToList();
                         jobTicketPerDiemRequestViewModel.ListOfEmployee = (from pdr in db.PerDiemRequest
-                                                                           join emp in db.Users on pdr.EmployeeId equals emp.ID
+                                                                           join emp in db.Employee on pdr.EmployeeId equals emp.ID
                                                                            where pdr.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                                            && pdr.Status == (int)StatusEnum.Active
                                                                            && pdr.IsUsed == false
@@ -7268,7 +7343,7 @@ namespace Rogue.API.Repository
                     //Add Both Employee Dropdown Data
                     jobTicketPerDiemRequestViewModel = new JobTicketPerDiemRequestViewModel();
                     jobTicketPerDiemRequestViewModel.ListOfEmployee = (from pdr in db.PerDiemRequest
-                                                                       join emp in db.Users on pdr.EmployeeId equals emp.ID
+                                                                       join emp in db.Employee on pdr.EmployeeId equals emp.ID
                                                                        where pdr.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                                        && pdr.Status == (int)StatusEnum.Active
                                                                        && pdr.IsUsed == false
@@ -7575,11 +7650,11 @@ namespace Rogue.API.Repository
             {
                 EmployeePrediemResponseModel employeePrediem = new EmployeePrediemResponseModel();
 
-                bool IsEmpPayroll = db.UserPayrollSetting.Any(r => r.UserId == employeeId);
+                bool IsEmpPayroll = db.EmployeePayrollSetting.Any(r => r.EmployeeId == employeeId);
 
-                employeePrediem = (from u in db.Users
+                employeePrediem = (from u in db.Employee
                                    join e in db.EmployeeTitle on u.EmployeeTitleId equals e.EmployeeTitleId
-                                   join p in db.UserPayrollSetting on u.ID equals p.UserId into aa
+                                   join p in db.EmployeePayrollSetting on u.ID equals p.EmployeeId into aa
                                    from p in aa.DefaultIfEmpty()
                                    join pay in db.PaySchedule on p.PayScheduleId equals pay.PayScheduleId into bb
                                    from pay in bb.DefaultIfEmpty()
@@ -7762,7 +7837,7 @@ namespace Rogue.API.Repository
                                             Text = bt.BilingTypeName,
                                             Value = bt.BilingTypeId.ToString(),
                                         }).ToList(),
-                    ListOfSupervisor = (from u in db.Users // Emp title is supervisour then get user.
+                    ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                          && u.BranchLocationId == branchLocationId
@@ -7845,8 +7920,8 @@ namespace Rogue.API.Repository
                     }
                     if (oldHistory.SupervisorId != newHistory.SupervisorId)
                     {
-                        User oldSupervisorName = db.Users.FirstOrDefault(p => p.ID == oldHistory.SupervisorId);
-                        User newSupervisorName = db.Users.FirstOrDefault(p => p.ID == newHistory.SupervisorId);
+                        Employee oldSupervisorName = db.Employee.FirstOrDefault(p => p.ID == oldHistory.SupervisorId);
+                        Employee newSupervisorName = db.Employee.FirstOrDefault(p => p.ID == newHistory.SupervisorId);
                         historyDetail = new HistoryDetailViewModel();
                         historyDetail.ColumnName = "Supervisor";
                         historyDetail.OldValue = oldSupervisorName.FirstName + ' ' + oldSupervisorName.LastName;
@@ -8105,7 +8180,7 @@ namespace Rogue.API.Repository
                             HistoryDetailViewModel historyDetailEmployees;
                             if (oldJTEmployeeHistory == null && newJTEmployeeHistory != null)
                             {
-                                User newUser = db.Users.FirstOrDefault(p => p.ID == newJTEmployeeHistory.EmployeeId);
+                                Employee newUser = db.Employee.FirstOrDefault(p => p.ID == newJTEmployeeHistory.EmployeeId);
                                 string newIsTaxApply = newJTEmployeeHistory.IsTaxApply == true ? "Yes" : "No";
                                 string newUnitOfMeasure = (from uomcv in db.UOMforCustomerAndVendor
                                                            where uomcv.Id == newJTEmployeeHistory.UOMforCustomerAndVendorId
@@ -8155,7 +8230,7 @@ namespace Rogue.API.Repository
                             }
                             else if (oldJTEmployeeHistory != null && newJTEmployeeHistory == null)
                             {
-                                User oldUser = db.Users.FirstOrDefault(p => p.ID == oldJTEmployeeHistory.EmployeeId);
+                                Employee oldUser = db.Employee.FirstOrDefault(p => p.ID == oldJTEmployeeHistory.EmployeeId);
                                 string oldIsTaxApply = oldJTEmployeeHistory.IsTaxApply == true ? "Yes" : "No";
                                 string oldUnitOfMeasure = (from uomcv in db.UOMforCustomerAndVendor
                                                            where uomcv.Id == oldJTEmployeeHistory.UOMforCustomerAndVendorId
@@ -8205,7 +8280,7 @@ namespace Rogue.API.Repository
                             }
                             else if (oldJTEmployeeHistory != null && newJTEmployeeHistory != null)
                             {
-                                User newUser = db.Users.FirstOrDefault(p => p.ID == newJTEmployeeHistory.EmployeeId);
+                                Employee newUser = db.Employee.FirstOrDefault(p => p.ID == newJTEmployeeHistory.EmployeeId);
                                 string newIsTaxApply = newJTEmployeeHistory.IsTaxApply == true ? "Yes" : "No";
                                 string newUnitOfMeasure = (from uomcv in db.UOMforCustomerAndVendor
                                                            where uomcv.Id == newJTEmployeeHistory.UOMforCustomerAndVendorId
@@ -8223,7 +8298,7 @@ namespace Rogue.API.Repository
                                     newEndTime = newEndtime.ToString("hh:mm tt");
                                 }
 
-                                User oldUser = db.Users.FirstOrDefault(p => p.ID == oldJTEmployeeHistory.EmployeeId);
+                                Employee oldUser = db.Employee.FirstOrDefault(p => p.ID == oldJTEmployeeHistory.EmployeeId);
                                 string oldIsTaxApply = oldJTEmployeeHistory.IsTaxApply == true ? "Yes" : "No";
                                 string oldUnitOfMeasure = (from uomcv in db.UOMforCustomerAndVendor
                                                            where uomcv.Id == oldJTEmployeeHistory.UOMforCustomerAndVendorId
@@ -9114,9 +9189,9 @@ namespace Rogue.API.Repository
                         #region EmployeeDetail
 
                         var jobTicketEmployeeDetail = (from jte in db.JobTicketEmployeeDetail
-                                                       join usr in db.Users on jte.EmployeeId equals usr.ID into aa
+                                                       join usr in db.Employee on jte.EmployeeId equals usr.ID into aa
                                                        from emp in aa.DefaultIfEmpty()
-                                                       join p in db.UserPayrollSetting on emp.ID equals p.UserId into xx
+                                                       join p in db.EmployeePayrollSetting on emp.ID equals p.EmployeeId into xx
                                                        from p in xx.DefaultIfEmpty()
                                                        join pay in db.PaySchedule on p.PayScheduleId equals pay.PayScheduleId into bb
                                                        from pay in bb.DefaultIfEmpty()
@@ -9809,9 +9884,9 @@ namespace Rogue.API.Repository
                         #region EmployeeDetail
 
                         var jobTicketEmployeeDetail = (from jte in db.JobTicketEmployeeDetail
-                                                       join usr in db.Users on jte.EmployeeId equals usr.ID into aa
+                                                       join usr in db.Employee on jte.EmployeeId equals usr.ID into aa
                                                        from emp in aa.DefaultIfEmpty()
-                                                       join p in db.UserPayrollSetting on emp.ID equals p.UserId into xx
+                                                       join p in db.EmployeePayrollSetting on emp.ID equals p.EmployeeId into xx
                                                        from p in xx.DefaultIfEmpty()
                                                        join pay in db.PaySchedule on p.PayScheduleId equals pay.PayScheduleId into bb
                                                        from pay in bb.DefaultIfEmpty()
@@ -10734,7 +10809,7 @@ namespace Rogue.API.Repository
                 {
                     _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.StandAloneInvoiceApproval, jobTicketInvoice.Id.ToString(), request.Id != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.Id == Guid.Empty ? false : true);
                 }
-                else if(request.IsSaveAndSend != true)
+                else if (request.IsSaveAndSend != true)
                 {
                     _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.InvoiceApproval, jobTicketInvoice.Id.ToString(), request.Id != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.Id == Guid.Empty ? false : true);
                 }
@@ -14402,7 +14477,7 @@ namespace Rogue.API.Repository
 
                 ftinv = (from jt in db.JobTicket
                          join cu in db.Customer on jt.CustomerId equals cu.CustomerId
-                         join sup in db.Users on jt.SupervisorId equals sup.ID
+                         join sup in db.Employee on jt.SupervisorId equals sup.ID
                          join u in db.Users on jt.CreatedBy equals u.ID
                          join jc in db.JobClassType on jt.JobClassTypeId equals jc.JobClassTypeId
                          join le in db.LeaseLocation on jt.LeaseLocationId equals le.LeaseLocationId
@@ -14431,7 +14506,7 @@ namespace Rogue.API.Repository
                 {
                     #region EmployeeDetail
                     var jobTicketEmployeeDetail = (from jte in db.JobTicketEmployeeDetail
-                                                   join usr in db.Users on jte.EmployeeId equals usr.ID into aa
+                                                   join usr in db.Employee on jte.EmployeeId equals usr.ID into aa
                                                    from emp in aa.DefaultIfEmpty()
                                                    join d in db.EmployeeTitle on jte.EmployeeTitleId equals d.EmployeeTitleId into dd
                                                    from title in dd.DefaultIfEmpty()
@@ -14586,7 +14661,7 @@ namespace Rogue.API.Repository
 
             ftinv = (from jt in db.JobTicket
                      join cu in db.Customer on jt.CustomerId equals cu.CustomerId
-                     join sup in db.Users on jt.SupervisorId equals sup.ID
+                     join sup in db.Employee on jt.SupervisorId equals sup.ID
                      join u in db.Users on jt.CreatedBy equals u.ID
                      join jc in db.JobClassType on jt.JobClassTypeId equals jc.JobClassTypeId
                      join le in db.LeaseLocation on jt.LeaseLocationId equals le.LeaseLocationId
@@ -14613,7 +14688,7 @@ namespace Rogue.API.Repository
             {
                 #region EmployeeDetail
                 var jobTicketEmployeeDetail = (from jte in db.JobTicketEmployeeDetail
-                                               join usr in db.Users on jte.EmployeeId equals usr.ID into aa
+                                               join usr in db.Employee on jte.EmployeeId equals usr.ID into aa
                                                from emp in aa.DefaultIfEmpty()
                                                join d in db.EmployeeTitle on jte.EmployeeTitleId equals d.EmployeeTitleId into dd
                                                from title in dd.DefaultIfEmpty()
@@ -15707,7 +15782,7 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfSupervisor = (from j in db.JobTicket
-                                        join u in db.Users on j.SupervisorId equals u.ID // Emp title is supervisour then get user.
+                                        join u in db.Employee on j.SupervisorId equals u.ID // Emp title is supervisour then get user.
                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                         orderby u.FirstName + ' ' + u.LastName ascending
@@ -16184,7 +16259,7 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfFilter = (from j in db.JobTicket
-                                    join u in db.Users on j.SupervisorId equals u.ID // Emp title is supervisour then get user.
+                                    join u in db.Employee on j.SupervisorId equals u.ID // Emp title is supervisour then get user.
                                     join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                     where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                     && j.ApprovedStatus == (int)ApprovedStatusEnum.Approved

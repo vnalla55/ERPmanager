@@ -504,6 +504,63 @@ namespace Rogue.Web.Controllers
         }
 
         /// <summary>
+        /// Saves or updates a user record based on the provided UserModel request.
+        /// </summary>
+        /// <param name="request">The UserModel object containing user details and role mappings.</param>
+        /// <returns>
+        /// JSON response indicating the success or failure of the operation.
+        /// </returns>
+        [HttpPost]
+        public IActionResult CreateOrUpdate(UserViewModel request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                List<UserRoleMappingViewModel> roleMappings = new List<UserRoleMappingViewModel>();
+                foreach (var roleId in request.userRoles)
+                {
+                    UserRoleMappingViewModel userRoleMapping = new UserRoleMappingViewModel
+                    {
+                        RoleId = Convert.ToInt64(roleId)
+                    };
+                    roleMappings.Add(userRoleMapping);
+                }
+                request.UserRoleMappings = roleMappings;
+
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
+                response = _apiHelper.PostAsync("User/CreateOrUpdate", requestBody, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    //_notyf.Success(response.Message);
+                    if (request.ID == Guid.Empty)
+                        TempData["Message"] = response.Message;
+                    else
+                        TempData["Message"] = "";
+                    return Json(response);
+                }
+                else
+                {
+                    //_notyf.Error(response.Message);
+                    if (request.ID == Guid.Empty)
+                        TempData["Message"] = response.Message;
+                    else
+                        TempData["Message"] = "";
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+
+                _logger.LogError($"UserController - SaveOrUpdate  {ex.Message}");
+                return Json(response);
+            }
+        }
+
+        /// <summary>
         /// Retrieves and displays the user details for editing based on the provided user ID.
         /// </summary>
         /// <param name="Id">The unique identifier of the user to be edited.</param>
@@ -564,6 +621,58 @@ namespace Rogue.Web.Controllers
         }
 
         /// <summary>
+        /// Retrieves and displays the user details for editing based on the provided user ID.
+        /// </summary>
+        /// <param name="Id">The unique identifier of the user to be edited.</param>
+        /// <param name="IsShowPer">A flag indicating whether to show certain permissions. Defaults to false.</param>
+        /// <param name="location">redirect purpose. Defaults to user.</param>
+        /// <param name="branchId">redirect purpose back redirect to branch users page. Defaults to 0.</param>
+        /// <returns>
+        /// An IActionResult that renders the view for editing the user. If the user details are successfully retrieved,
+        /// the view is populated with the user data. Otherwise, an empty user model is passed to the view.
+        /// </returns>
+        /// <remarks>
+        /// Requires the user to have "Update" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
+        /// </remarks>
+        [ValidateUserPermission("Update")]
+        [HttpGet]
+        public IActionResult EditUser(string Id, bool IsShowPer = false, string location = "user", long branchId = 0)
+        {
+            try
+            {
+                TempData["BranchId"] = branchId;
+                ApiResponseModel response = new ApiResponseModel();
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("User/EditUser?Id=" + Id, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    UserViewModel userModel = JsonConvert.DeserializeObject<UserViewModel>(response.Data.ToString());
+                    foreach (var selectedroleIdValue in userModel.userRoles)
+                    {
+                        foreach (var item in userModel.Roles)
+                        {
+                            if (selectedroleIdValue == item.Value)
+                                item.Selected = true;
+                        }
+                    }
+                    ViewBag.IsAddUpdateText = "Update";
+                    ViewBag.IsShowPer = IsShowPer;
+                    TempData["location"] = location;
+
+                    return View("Create", userModel);
+                }
+                else
+                {
+                    return View("Create", new UserViewModel());
+                }
+            }
+            catch (Exception)
+            {
+                return View("Create", new UserViewModel());
+            }
+        }
+
+        /// <summary>
         /// Retrieves and displays the user details for viewing based on the provided user ID.
         /// </summary>
         /// <param name="Id">The unique identifier of the user whose details are to be viewed.</param>
@@ -587,10 +696,10 @@ namespace Rogue.Web.Controllers
                 TempData["location"] = location;
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("User/Edit?Id=" + Id, tokenValue);
+                response = _apiHelper.GetAsync("User/EditUser?Id=" + Id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    UserModel userModel = JsonConvert.DeserializeObject<UserModel>(response.Data.ToString());
+                    UserViewModel userModel = JsonConvert.DeserializeObject<UserViewModel>(response.Data.ToString());
                     foreach (var selectedroleIdValue in userModel.userRoles)
                     {
                         foreach (var item in userModel.Roles)
@@ -599,24 +708,18 @@ namespace Rogue.Web.Controllers
                                 item.Selected = true;
                         }
                     }
-                    //userModel.PayFrequencyTypes = CommonMethods.GetEnumLst<PayrollEnums.PayFrequencyType>();
-                    ////userModel.StartWeekDayList = CommonMethods.GetEnumLst<PayrollEnums.WeekDay>();
-                    ////if (userModel.EffectiveDate == null || userModel.EffectiveDate == DateTime.MinValue)
-                    ////{
-                    ////    userModel.EffectiveDate = DateTime.Now.Date;
-                    ////}
+                    ViewBag.IsAddUpdateText = "Create";
                     ViewBag.IsShowPer = IsShowPer;
-
-                    return View("Views", userModel);
+                    return View("DetailView", userModel);
                 }
                 else
                 {
-                    return View("Views", new UserModel());
+                    return View("DetailView", new UserViewModel());
                 }
             }
             catch (Exception)
             {
-                throw;
+                return View("DetailView", new UserViewModel());
             }
         }
 

@@ -243,6 +243,72 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
 
+        /// <summary>
+        /// Saves user information. If the user ID is provided, it updates the existing user; otherwise, it creates a new user.
+        /// </summary>
+        /// <param name="request">An instance of <see cref="UserModel"/> containing user details.</param>
+        /// <returns>
+        /// An <see cref="ApiResponseModel"/> containing:
+        /// - A 200 status code with the result of the save operation if successful.
+        /// - A 400 status code if the input values are invalid or if the phone number or social security number contain non-numeric characters.
+        /// - A 409 status code if the user already exists (duplicate email or username).
+        /// - A 500 status code if an internal error occurs.
+        /// </returns>
+        [HttpPost]
+        [Route("CreateOrUpdate")]
+        public IActionResult CreateOrUpdate([FromBody] UserViewModel request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (request == null || string.IsNullOrEmpty(request.FirstName) || string.IsNullOrEmpty(request.LastName))
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+
+                    return StatusCode(response.Code, response);
+                }
+                if (!string.IsNullOrEmpty(request.PhoneNumber) && !request.PhoneNumber.All(Char.IsDigit))
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.PhoneNumberOnlyAllowNumberMsg;
+                    return StatusCode(response.Code, response);
+                }
+
+                var isDuplicate = _userRepo.IsDuplicateRecord(request.EmailId, request.UserName, request.ID);
+                if (isDuplicate)
+                {
+                    response.Code = (int)HttpStatusCode.AlreadyReported;
+                    response.Message = "User's UserName Or EmailId already exists!";
+
+                    return StatusCode(response.Code, response);
+                }
+                var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
+                if (request.ID != Guid.Empty)
+                {
+                    request.UpdatedBy = Guid.Parse(userId);
+                    request.UpdatedDate = DateTime.UtcNow;
+                }
+                else
+                {
+                    request.CreatedBy = Guid.Parse(userId);
+                    request.CreatedDate = DateTime.UtcNow;
+                }
+                var firstName = _claimsHelper.GetFirstNameFromClaims(User.Identity as ClaimsIdentity);
+                var lastName = _claimsHelper.GetLastNameFromClaims(User.Identity as ClaimsIdentity);
+                string changesMadeby = firstName + ' ' + lastName;
+                response = _userRepo.CreateOrUpdate(request, changesMadeby);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"UserController Save - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
         #endregion
 
         #region Edit => GetById
@@ -271,6 +337,42 @@ namespace Rogue.API.Controllers
                     return StatusCode(response.Code, response);
                 }
                 response = _userRepo.GetUser(Guid.Parse(Id));
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"UserController Edit - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        /// <summary>
+        /// Retrieves user information for editing based on the provided user ID.
+        /// </summary>
+        /// <param name="Id">The unique identifier of the user to be retrieved.</param>
+        /// <returns>
+        /// An <see cref="ApiResponseModel"/> containing:
+        /// - A 200 status code with the user information if the request is successful.
+        /// - A 400 status code if the user ID is invalid or missing.
+        /// - A 500 status code if an internal error occurs.
+        /// </returns>
+        [HttpGet]
+        [Route("EditUser")]
+        public IActionResult EditUser(string Id)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(Id))
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+
+                    return StatusCode(response.Code, response);
+                }
+                response = _userRepo.GetUserById(Guid.Parse(Id));
             }
             catch (Exception ex)
             {

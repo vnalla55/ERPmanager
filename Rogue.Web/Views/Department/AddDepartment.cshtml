@@ -96,7 +96,7 @@
                                             <label for="exampleInputEmail1">Department Manager <samp class="text-danger">*</samp></label>
                                             <div class="form-group">
                                                 <select id="DepartmentManagerId" class="form-control DepartmentManagerId" name="DepartmentManagerId" tabindex="11">
-                                                    @if (Model.ListOfDepartmentManager != null)
+                                                    @if (Model.ListOfDepartmentManager != null && Model.ListOfDepartmentManager.Count > 0)
                                                     {
                                                         <optgroup label="Active">
                                                             @foreach (var item in Model.ListOfDepartmentManager.Where(p => p.Group.Name == "Active"))
@@ -160,7 +160,7 @@
                                             <samp class="text-danger">*</samp>
                                             <div class="form-group">
                                                 <select id="AlternateApproverId" class="form-control AlternateApproverId" name="AlternateApproverId" tabindex="12">
-                                                    @if (Model.ListOfAlternateApprover != null)
+                                                    @if (Model.ListOfAlternateApprover != null && Model.ListOfAlternateApprover.Count > 0)
                                                     {
                                                         <optgroup label="Active">
                                                             @foreach (var item in Model.ListOfAlternateApprover.Where(p => p.Group.Name == "Active"))

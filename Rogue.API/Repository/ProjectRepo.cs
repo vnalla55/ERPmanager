@@ -781,7 +781,7 @@ namespace Rogue.API.Repository
                 //                                   Text = ctm.CityName,
                 //                                   Value = ctm.CityId.ToString(),
                 //                               }).ToList();
-                projectViewModel.ListOfSupervisor = (from u in db.Users
+                projectViewModel.ListOfSupervisor = (from u in db.Employee
                                                      join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                                      where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                                      orderby u.FirstName + ' ' + u.LastName ascending
@@ -792,7 +792,7 @@ namespace Rogue.API.Repository
                                                      }).ToList();
 
                 projectViewModel.ListOfEmployeeTitle = (from cst in db.EmployeeTitle
-                                                        join usr in db.Users on cst.EmployeeTitleId equals usr.EmployeeTitleId
+                                                        join usr in db.Employee on cst.EmployeeTitleId equals usr.EmployeeTitleId
                                                         where usr.Status == (int)StatusEnum.Active
                                                         where cst.Status == (int)StatusEnum.Active
                                                         orderby cst.EmployeeTitleName
@@ -1271,7 +1271,7 @@ namespace Rogue.API.Repository
                                                                          Value = cst.CustomerForemanId.ToString().ToLower(),
                                                                      }).ToList();
                     projectViewModel.ListOfCustomerRepresentative.Insert(0, new SelectListItem { Text = "+ Add New Customer Representative", Value = "-1" });
-                    projectViewModel.ListOfSupervisor = (from u in db.Users
+                    projectViewModel.ListOfSupervisor = (from u in db.Employee
                                                          join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                                          where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                                          orderby u.FirstName + ' ' + u.LastName ascending
@@ -1293,7 +1293,7 @@ namespace Rogue.API.Repository
                         }
                     }
                     projectViewModel.ListOfEmployeeTitle = (from cst in db.EmployeeTitle
-                                                            join usr in db.Users on cst.EmployeeTitleId equals usr.EmployeeTitleId
+                                                            join usr in db.Employee on cst.EmployeeTitleId equals usr.EmployeeTitleId
                                                             where usr.Status == (int)StatusEnum.Active
                                                             where cst.Status == (int)StatusEnum.Active
                                                             orderby cst.EmployeeTitleName
@@ -1304,7 +1304,7 @@ namespace Rogue.API.Repository
                                                             }).OrderBy(p => p.Text).Distinct().ToList();
 
                     projectViewModel.EmployeeTitleId = (from am in db.ProjectEmployeeMapping
-                                                        join user in db.Users on am.EmployeeId equals user.ID
+                                                        join user in db.Employee on am.EmployeeId equals user.ID
                                                         join empt in db.EmployeeTitle on user.EmployeeTitleId equals empt.EmployeeTitleId
                                                         where am.ProjectId == projectViewModel.ProjectId
                                                         select empt.EmployeeTitleId).ToList();
@@ -1319,7 +1319,7 @@ namespace Rogue.API.Repository
                     }
 
                     projectViewModel.ProjectEmployeeMappingViewModels = (from pem in db.ProjectEmployeeMapping
-                                                                         join usr in db.Users on pem.EmployeeId equals usr.ID
+                                                                         join usr in db.Employee on pem.EmployeeId equals usr.ID
                                                                          join pet in db.EmployeeTitle on usr.EmployeeTitleId equals pet.EmployeeTitleId
                                                                          where pem.ProjectId == projectViewModel.ProjectId
                                                                          select new ProjectEmployeeMappingViewModel()
@@ -1335,7 +1335,7 @@ namespace Rogue.API.Repository
                     List<ProjectEmployeeMappingViewModel> emplist = new List<ProjectEmployeeMappingViewModel>();
                     foreach (var item in projectViewModel.ProjectEmployeeMappingViewModels.GroupBy(p => p.EmployeeTitleId))
                     {
-                        var Employees = db.Users.Where(p => p.EmployeeTitleId == item.FirstOrDefault().EmployeeTitleId && p.Status == (int)StatusEnum.Active).ToList();
+                        var Employees = db.Employee.Where(p => p.EmployeeTitleId == item.FirstOrDefault().EmployeeTitleId && p.Status == (int)StatusEnum.Active).ToList();
                         ProjectEmployeeMappingViewModel mappingViewModel = new ProjectEmployeeMappingViewModel();
                         mappingViewModel.ProjectId = item.FirstOrDefault().ProjectId;
                         mappingViewModel.MappingId = item.FirstOrDefault().MappingId;
@@ -1581,7 +1581,7 @@ namespace Rogue.API.Repository
                     }
                     projectEmployeeDetailViewModel = new ProjectEmployeeDetailViewModel();
                     projectEmployeeDetailViewModel = (from pem in db.ProjectEmployeeDetail
-                                                      join usr in db.Users on pem.EmployeeId equals usr.ID
+                                                      join usr in db.Employee on pem.EmployeeId equals usr.ID
                                                       join a in db.EmployeeTitle on pem.EmployeeTitleId equals a.EmployeeTitleId into aa
                                                       from title in aa.DefaultIfEmpty()
                                                       join b in db.UOMforCustomerAndVendor on pem.UOMForCustomerAndVendorId equals b.Id into bb
@@ -1671,7 +1671,7 @@ namespace Rogue.API.Repository
                 }
                 #region Common Code for AddEdit Mode
                 projectEmployeeDetailViewModel.ListOfEmployee = (from ic in db.ProjectEmployeeMapping
-                                                                 join emp in db.Users on ic.EmployeeId equals emp.ID
+                                                                 join emp in db.Employee on ic.EmployeeId equals emp.ID
                                                                  where emp.Status == (int)StatusEnum.Active
                                                                  where ic.ProjectId == projectId //&& emp.IsContractor == "No"
                                                                  && ic.IsUsed == true
@@ -4152,9 +4152,9 @@ namespace Rogue.API.Repository
                                select uomt.MeasureTypeName).FirstOrDefault();
                 }
 
-                User user = db.Users.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == employeeId);
+                Employee user = db.Employee.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == employeeId);
                 decimal payRollRate = 0;
-                UserPayrollSetting userPayroll = db.UserPayrollSetting.FirstOrDefault(p => p.UserId == user.ID);
+                EmployeePayrollSetting userPayroll = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == user.ID);
                 if (userPayroll == null)
                     payRollRate = 0;
                 else
@@ -4200,7 +4200,7 @@ namespace Rogue.API.Repository
                         EmployeeName = user.FirstName + ' ' + user.LastName,
                         PayRollRate = payRollRate,
                         Rate = finalUnitPrice,
-                        EmployeeItemId = (from u in db.Users
+                        EmployeeItemId = (from u in db.Employee
                                           join e in db.EmployeeTitle on u.EmployeeTitleId equals e.EmployeeTitleId
                                           join i in db.ItemCode on e.EmployeeTitleName equals i.ItemDescription
                                           join ic in db.ItemCategory on i.ItemCategoryId equals ic.ItemCategoryId
@@ -4321,7 +4321,7 @@ namespace Rogue.API.Repository
             {
                 ProjectEmployeeRateViewModel projectEmployeeRateViewModel = new ProjectEmployeeRateViewModel();
 
-                projectEmployeeRateViewModel.EmployeeItemId = (from u in db.Users
+                projectEmployeeRateViewModel.EmployeeItemId = (from u in db.Employee
                                                                join e in db.EmployeeTitle on u.EmployeeTitleId equals e.EmployeeTitleId
                                                                join i in db.ItemCode on e.EmployeeTitleName equals i.ItemDescription
                                                                join ic in db.ItemCategory on i.ItemCategoryId equals ic.ItemCategoryId
@@ -5378,7 +5378,7 @@ namespace Rogue.API.Repository
 
                     projectJobItems.ProjectEmployees = (from ped in db.ProjectEmployeeDetail
                                                         join pbi in db.ProjectBidItemDetail on ped.ProjectBidItemDetailId equals pbi.Id
-                                                        join usr in db.Users on ped.EmployeeId equals usr.ID
+                                                        join usr in db.Employee on ped.EmployeeId equals usr.ID
                                                         //join a in db.EmployeeTitle on ped.EmployeeTitleId equals a.EmployeeTitleId into aa
                                                         //from title in aa.DefaultIfEmpty()
                                                         join ic in db.ItemCode on ped.ItemCodeId equals ic.ItemCodeId into dd
@@ -6359,7 +6359,7 @@ namespace Rogue.API.Repository
                 #endregion
                 projectJobItems.ProjectEmployees = (from ped in db.ProjectEmployeeDetail
                                                     join pbi in db.ProjectBidItemDetail on ped.ProjectBidItemDetailId equals pbi.Id
-                                                    join usr in db.Users on ped.EmployeeId equals usr.ID
+                                                    join usr in db.Employee on ped.EmployeeId equals usr.ID
                                                     //join a in db.EmployeeTitle on ped.EmployeeTitleId equals a.EmployeeTitleId into aa
                                                     //from title in aa.DefaultIfEmpty()
                                                     join ic in db.ItemCode on ped.ItemCodeId equals ic.ItemCodeId into dd
@@ -8900,18 +8900,18 @@ namespace Rogue.API.Repository
                             ProjectSupervisorMapping_Audit oldSupervisorHistory = item.Where(p => p.Flag == "OLD").FirstOrDefault();
                             if (oldSupervisorHistory == null && newSupervisorHistory != null)
                             {
-                                User newEmployee = db.Users.FirstOrDefault(p => p.ID == newSupervisorHistory.SupervisorId);
+                                Employee newEmployee = db.Employee.FirstOrDefault(p => p.ID == newSupervisorHistory.SupervisorId);
                                 newSupervisorValue += newEmployee.FirstName + ' ' + newEmployee.LastName + ",";
                             }
                             else if (oldSupervisorHistory != null && newSupervisorHistory == null)
                             {
-                                User oldEmployee = db.Users.FirstOrDefault(p => p.ID == oldSupervisorHistory.SupervisorId);
+                                Employee oldEmployee = db.Employee.FirstOrDefault(p => p.ID == oldSupervisorHistory.SupervisorId);
                                 oldSupervisorValue += oldEmployee.FirstName + ' ' + oldEmployee.LastName + ",";
                             }
                             else if (oldSupervisorHistory != null && newSupervisorHistory != null)
                             {
-                                User newEmployee = db.Users.FirstOrDefault(p => p.ID == newSupervisorHistory.SupervisorId);
-                                User oldEmployee = db.Users.FirstOrDefault(p => p.ID == oldSupervisorHistory.SupervisorId);
+                                Employee newEmployee = db.Employee.FirstOrDefault(p => p.ID == newSupervisorHistory.SupervisorId);
+                                Employee oldEmployee = db.Employee.FirstOrDefault(p => p.ID == oldSupervisorHistory.SupervisorId);
                                 newSupervisorValue += newEmployee.FirstName + ' ' + newEmployee.LastName + ",";
                                 oldSupervisorValue += oldEmployee.FirstName + ' ' + oldEmployee.LastName + ",";
                             }
@@ -8942,22 +8942,22 @@ namespace Rogue.API.Repository
                             ProjectEmployeeMapping_Audit oldEmployeeMappingHistory = item.Where(p => p.Flag == "OLD").FirstOrDefault();
                             if (oldEmployeeMappingHistory == null && newEmployeeMappingHistory != null)
                             {
-                                User newEmployee = db.Users.FirstOrDefault(p => p.ID == newEmployeeMappingHistory.EmployeeId);
+                                Employee newEmployee = db.Employee.FirstOrDefault(p => p.ID == newEmployeeMappingHistory.EmployeeId);
                                 newTitleName = db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == newEmployee.EmployeeTitleId).EmployeeTitleName;
                                 string newIsUsedDisplay = newEmployeeMappingHistory.IsUsed == true ? "Yes" : "No";
                                 titleAndNameDisplayModels.Add(new TitleAndNameDisplayModel { Flag = "NEW", EmployeeTitleName = newTitleName, EmployeeUsedName = newEmployee.FirstName + ' ' + newEmployee.LastName + " | " + "Is Used: " + newIsUsedDisplay });
                             }
                             else if (oldEmployeeMappingHistory != null && newEmployeeMappingHistory == null)
                             {
-                                User oldEmployee = db.Users.FirstOrDefault(p => p.ID == oldEmployeeMappingHistory.EmployeeId);
+                                Employee oldEmployee = db.Employee.FirstOrDefault(p => p.ID == oldEmployeeMappingHistory.EmployeeId);
                                 OldTitlename = db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == oldEmployee.EmployeeTitleId).EmployeeTitleName;
                                 string oldIsUsedDisplay = oldEmployeeMappingHistory.IsUsed == true ? "Yes" : "No";
                                 titleAndNameDisplayModels.Add(new TitleAndNameDisplayModel { Flag = "OLD", EmployeeTitleName = OldTitlename, EmployeeUsedName = oldEmployee.FirstName + ' ' + oldEmployee.LastName + " | " + "Is Used: " + oldIsUsedDisplay });
                             }
                             else if (oldEmployeeMappingHistory != null && newEmployeeMappingHistory != null)
                             {
-                                User newEmployee = db.Users.FirstOrDefault(p => p.ID == newEmployeeMappingHistory.EmployeeId);
-                                User oldEmployee = db.Users.FirstOrDefault(p => p.ID == oldEmployeeMappingHistory.EmployeeId);
+                                Employee newEmployee = db.Employee.FirstOrDefault(p => p.ID == newEmployeeMappingHistory.EmployeeId);
+                                Employee oldEmployee = db.Employee.FirstOrDefault(p => p.ID == oldEmployeeMappingHistory.EmployeeId);
                                 newTitleName = db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == newEmployee.EmployeeTitleId).EmployeeTitleName;
                                 OldTitlename = db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == oldEmployee.EmployeeTitleId).EmployeeTitleName;
                                 string newIsUsedDisplay = newEmployeeMappingHistory.IsUsed == true ? "Yes" : "No";
@@ -9522,7 +9522,7 @@ namespace Rogue.API.Repository
                                                                                 from C in aa.DefaultIfEmpty()
                                                                                 join U in db.Users on J.CreatedBy equals U.ID into bb
                                                                                 from U in bb.DefaultIfEmpty()
-                                                                                join US in db.Users on J.SupervisorId equals US.ID into cc
+                                                                                join US in db.Employee on J.SupervisorId equals US.ID into cc
                                                                                 from US in cc.DefaultIfEmpty()
                                                                                 join L in db.LeaseLocation on J.LeaseLocationId equals L.LeaseLocationId into dd
                                                                                 from L in dd.DefaultIfEmpty()
@@ -9670,7 +9670,7 @@ namespace Rogue.API.Repository
                                                                                 from C in aa.DefaultIfEmpty()
                                                                                 join U in db.Users on J.CreatedBy equals U.ID into bb
                                                                                 from U in bb.DefaultIfEmpty()
-                                                                                join US in db.Users on J.SupervisorId equals US.ID into cc
+                                                                                join US in db.Employee on J.SupervisorId equals US.ID into cc
                                                                                 from US in cc.DefaultIfEmpty()
                                                                                 join L in db.LeaseLocation on J.LeaseLocationId equals L.LeaseLocationId into dd
                                                                                 from L in dd.DefaultIfEmpty()

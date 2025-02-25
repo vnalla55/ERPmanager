@@ -1,0 +1,898 @@
+﻿@using Kendo.Mvc.UI;
+@model Rogue.Common.Models.EmployeesViewModel
+@{
+    if (Model.ID != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Employee";
+    else
+        ViewData["Title"] = "Solo Manager | Add Employee";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+}
+<head>
+    <link href="~/css/ToggleSwitch.css" rel="stylesheet" />
+</head>
+<section class="content-topspace">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-sm-12">
+                <div class="border-bottom pbp10">
+                    <div class="row align-items-center">
+                        <div class="col-sm-7 headNavigation">
+                            @if (Model.ID != Guid.Empty)
+                            {
+                                    <h1 class="font-size20 text-danger d-inline-block">
+                                        <a href="@Url.Action("Index", "hr")" class="text-danger">HR</a>  &gt;
+                                        Edit Employee
+                                    </h1>
+                                    <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
+                            }
+                            else
+                            {
+                                    <h1 class="font-size20 text-danger d-inline-block">
+                                        <a href="@Url.Action("Index", "hr")" class="text-danger">HR</a>  &gt;
+                                        Add Employee
+                                    </h1>
+                            }
+                        </div>
+                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <a class="ml-1 roundbtn" href=@Url.Action("Index","Employee") title="Back"><i class="fas fa-arrow-left"></i></a>
+                        </div>
+                        <!--<div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <button type="submit" class="btn btn-dark btn-width-md greenbg btn-sm" onClick="location.href='po-billing.html'">PO Billing</button> <a class="ml-1 roundbtn" href="create-purchase-order.html"><i class="fas fa-plus"></i></a> </div>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+        @using (Html.BeginForm("SaveOrUpdate", "Employee", FormMethod.Post, new { @id = "formUser", enctype = "multipart/form-data" }))
+        {
+            <div id="parentHorizontalTab" class="mt-3">
+                <ul class="resp-tabs-list hor_1">
+                    <li>EMPLOYEE INFO</li>
+                    <li>PAYROLL</li>
+                    <li>DOCUMENTS</li>
+                    <li>ASSETS</li>
+                    <li id="tabPerformanceReview">PERFORMANCE</li>
+                    <li>EMPLOYEE HISTORY</li>
+                </ul>
+                <div class="resp-tabs-container hor_1 boxshadow">
+                    <div class="p-3">
+                        <div class="bg-white boxshadow h-100">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black">Employee Details</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="row gutter-20">
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.HiddenFor(p => p.ID)
+                                                    @*@Html.LabelFor(p => p.Status)*@
+                                                    <label>Status <samp class="text-danger">*</samp></label>
+                                                    @Html.DropDownListFor(p => p.Status, new SelectList(Model.ListOfStatus, "Value", "Text", Model.Status), "-- Select --", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @*@Html.LabelFor(p => p.IsContractor, "Employee Type")*@
+                                                    <label>Employment Type <samp class="text-danger">*</samp></label>
+                                                    @Html.DropDownListFor(p => p.IsContractor, new SelectList(Model.ListOfEmployeeType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Is Driver ? <samp class="text-danger">*</samp></label>
+                                                    <div class="clearfix">
+                                                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                            <label class="btn btn-outline-dark active">
+                                                                @Html.RadioButtonFor(model => model.IsDriver, false) No
+                                                            </label>
+                                                            <label class="btn  btn-outline-dark">
+                                                                @Html.RadioButtonFor(model => model.IsDriver, true) Yes
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3 IsAsset multireadonly" style="@(Model.IsDriver? "display:block;" : "display:none;")">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.FleetCategoryAssignAssetIds, "Select Asset")
+                                                    <select id="FleetCategoryAssignAssetIds" multiple="multiple" class="chosen-select-no-results form-control" name="FleetCategoryAssignAssetIds" tabindex="11">
+                                                        @if (Model.ListOfFleetAsset != null)
+                                                        {
+                                                            foreach (var item in Model.ListOfFleetAsset)
+                                                            {
+                                                                if (item.Text != null)
+                                                                {
+                                                                    if (item.Selected)
+                                                                    {
+                                                                        <option value="@item.Value" selected="selected">
+                                                                            @item.Text
+                                                                        </option>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <option value="@item.Value">
+                                                                            @item.Text
+                                                                        </option>
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    </select>
+                                                    @*@Html.ListBoxFor(m => m.userRoles, new SelectList(ViewBag.Roles, "Value", "Text", Model.RoleId), new { @class = "form-control" })*@
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row gutter-20">
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @*@Html.LabelFor(p => p.FirstName, "First Name")*@
+                                                    <label>First Name <samp class="text-danger">*</samp></label>
+                                                    @Html.TextBoxFor(p => p.FirstName, "", new { @class = "form-control", @placeholder = "Enter First Name", @maxlength = "50" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @*@Html.LabelFor(p => p.LastName, "Last Name")*@
+                                                    <label>Last Name <samp class="text-danger">*</samp></label>
+                                                    @Html.TextBoxFor(p => p.LastName, "", new { @class = "form-control", @placeholder = "Enter Last Name", @maxlength = "50" })
+                                                </div>
+                                            </div>
+
+
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.PhoneNumber, "Phone Number")
+                                                    @Html.TextBoxFor(p => p.PhoneNumber, "", new { @class = "form-control", @placeholder = "Enter Phone Number", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "10" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @*@Html.LabelFor(p => p.EmailId, "Email")*@
+                                                    <label>Email <samp class="text-danger emaillastric">*</samp></label>
+                                                    @Html.TextBoxFor(p => p.EmailId, "", new { @class = "form-control", @placeholder = "Enter Email", @maxlength = "50" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-12">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.Address, "Address")
+                                                    @Html.TextBoxFor(p => p.Address, "", new { @class = "form-control", @placeholder = "Enter Address", @maxlength = "250" })
+                                                </div>
+                                            </div>
+
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @*@Html.LabelFor(p => p.City, "City")
+                                                @Html.TextBoxFor(p => p.City, "", new { @class = "form-control", @placeholder = "Enter City" })*@
+                                                    <label for="exampleInputEmail1">State</label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.StateId, new SelectList(Model.ListOfState, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.StateId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @*@Html.LabelFor(p => p.StateId, "State")
+                                                @Html.DropDownListFor(p => p.StateId, new SelectList(Model.ListOfStates, "Value", "Text", Model.StateId), "Select State", new { @class = "form-control" })*@
+                                                    <label for="exampleInputEmail1">County</label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.CountyId, new SelectList(Model.ListOfCounty, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.CountyId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @*@Html.LabelFor(p => p.CountryId, "Country")
+                                                @Html.DropDownListFor(p => p.CountryId, new SelectList(Model.ListOfCountries, "Value", "Text", Model.CountryId), "Select Country", new { @class = "form-control" })*@
+                                                    <label for="exampleInputEmail1">City</label>
+                                                    <div class="form-group">
+                                                        @Html.DropDownListFor(m => m.CityId, new SelectList(Model.ListOfCity, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.ValidationMessageFor(a => a.CityId, "", new { @style = "color:red" })
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.ZipCode, "Zip Code")
+                                                    @Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control", @placeholder = "ZipCode", @maxlength = "10" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label for="exampleInputEmail1">Date of Birth</label>
+                                                    <div class="input-group" id="datetimepicker1">
+                                                        <input type="text" value="@Model.DateOfBirth" class="form-control" name="DateOfBirth" id="DateOfBirth">
+                                                        <div class="input-group-prepend">
+                                                            <a href="javascript:" class="input-group-text"><i class="far fa-calendar-alt"></i></a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.SocialSecurityNo, "Social Security #")
+                                                    @Html.TextBoxFor(p => p.SocialSecurityNo, "", new { @class = "form-control", @placeholder = "Social Security No", @onkeypress = "return /[0-9]/i.test(event.key)", @maxlength = "20" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.EmployeeID, "Employee Id")
+                                                    @Html.TextBoxFor(p => p.EmployeeID, "", new { @class = "form-control", @placeholder = "Employee ID", @maxlength = "200" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label>Branch Location<samp class="text-danger">*</samp></label>
+                                                    @Html.DropDownListFor(p => p.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label>Employee Title <samp class="text-danger">*</samp></label>
+                                                    @Html.DropDownListFor(p => p.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitles, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label>Department <samp class="text-danger">*</samp></label>
+                                                    @Html.DropDownListFor(p => p.DepartmentId, new SelectList(Model.ListOfDepartment, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.TruckAssociated, "Truck # Associated")
+                                                    @Html.TextBoxFor(p => p.TruckAssociated, "", new { @class = "form-control", @placeholder = "Truck # Associated", @maxlength = "50" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label>Supervisor <samp class="text-danger">*</samp></label>
+                                                    @Html.DropDownListFor(p => p.SupervisorId, new SelectList(Model.ListOfSupervisor, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    @Html.LabelFor(p => p.TicketBillingAccess, "Ticket Billing Access")
+                                                    @Html.DropDownListFor(p => p.TicketBillingAccess, new SelectList(Model.ListOfTicketBillingAccess, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label>Assigned To <samp class="text-danger">*</samp></label>
+                                                    <div class="form-group">
+                                                        <select id="AsignedToIds" multiple="multiple" class="chosen-select-no-results form-control AsignedToIds" name="AsignedToIds" tabindex="11">
+                                                            @if (Model.ListOfAssignedTo != null)
+                                                            {
+                                                                foreach (var item in Model.ListOfAssignedTo)
+                                                                {
+                                                                    if (item.Text != null)
+                                                                    {
+                                                                        if (item.Selected)
+                                                                        {
+                                                                            <option value="@item.Value" selected="selected">
+                                                                                @item.Text
+                                                                            </option>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <option value="@item.Value">
+                                                                                @item.Text
+                                                                            </option>
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                    <div class="p-3">
+                        <div class="bg-white boxshadow h-100 mt-4">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black">Payroll Individual Setting</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="row gutter-20">
+                                            <div class="col-sm-6 col-md-3">
+                                                <div class="form-group position-relative">
+                                                    <label>Pay Schedule Type </label> <samp class="text-danger">*</samp>
+                                                    @Html.DropDownListFor(p => p.PayScheduleId, new SelectList(Model.PayScheduleTypes, "Value", "Text"), "- Select -", new { @class = "form-control" })
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white boxshadow h-100 mt-4">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-4 col-md-3 font-size18 dark-black">
+                                        REGULAR WAGED (Payroll Type)
+                                    </div>
+                                    <div class="col-sm-6 col-md-6" style="padding-left: 0">
+                                        <div class="row">
+                                            <div class="col-sm-4">
+                                                <b>Weekly rate hours</b> <samp class="text-danger">*</samp><br />
+                                                @Html.TextBoxFor(model => model.NoOfHoursWeek, new { @class = "form-control col-md-6 NoOfHoursWeek", @type = "number", @step = "any" })
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <b>Daily rate hours</b> <samp class="text-danger">*</samp><br />
+                                                @Html.TextBoxFor(model => model.NoOfHoursDay, new { @class = "form-control col-md-6 NoOfHoursDay", @type = "number", @step = "any" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Pay Type</th>
+                                                    <th>Pay Rate ($)</th>
+                                                    <th>Pay Rule</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td> @Html.RadioButtonFor(model => model.RegularPayType, (int)PayrollEnums.RegularPayType.Salary, new { @class = "rpt Salary", @value = (int)PayrollEnums.RegularPayType.Salary }) @Html.Label("Salary") </td>
+                                                    <td>
+                                                        <div class="input-group">
+                                                            @Html.TextBoxFor(model => model.SalaryPayRate, "{0:0.00}", new { @class = "RegularPayRate form-control col-md-6 rpr rpSalaryRate", @readonly = "readonly", @type = "number", @step = "any" })
+                                                            <div class="input-group-append">
+                                                                <span class="input-group-text" style="padding: 4px 12px;">/ Year</span>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td><input type="text" value="Divide Salary by 12" class="form-control" disabled /> </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>@Html.RadioButtonFor(model => model.RegularPayType, (int)PayrollEnums.RegularPayType.Hourly, new { @class = "rpt Hourly", @value = (int)PayrollEnums.RegularPayType.Hourly }) @Html.Label("Hourly")  </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.HourlyPayRate, "{0:0.00}", new { @class = "RegularPayRate form-control col-md-6 rpr Hourly rpHourlyRate", @readonly = "readonly", @type = "number", @step = "any" })
+                                                    </td>
+                                                    <td><input type="text" value="Regular hourly rate under 40 hours each week" class="form-control" disabled /> </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>@Html.RadioButtonFor(model => model.RegularPayType, (int)PayrollEnums.RegularPayType.DayRate, new { @class = "rpt DayRate", @value = (int)PayrollEnums.RegularPayType.DayRate }) @Html.Label("Day Rate")  </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.DayRatePayRate, "{0:0.00}", new { @class = "RegularPayRate form-control col-md-6 rpr DayRate rpDayRate", @readonly = "readonly", @type = "number", @step = "any" })
+                                                    </td>
+                                                    <td><input type="text" value="1 daily rate par each day billed out or clocked in" class="form-control" disabled /> </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>@Html.RadioButtonFor(model => model.RegularPayType, (int)PayrollEnums.RegularPayType.HourlyContract, new { @class = "rpt HourlyContract", @value = (int)PayrollEnums.RegularPayType.HourlyContract }) @Html.Label("Hourly Contract")  </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.HourlyContractPayRate, "{0:0.00}", new { @class = "RegularPayRate form-control col-md-6 rpr rpHourlyContract", @readonly = "readonly", @type = "number", @step = "any" })
+                                                    </td>
+                                                    <td><input type="text" value="No hour limit" class="form-control" disabled /> </td>
+                                                </tr>
+                                                <tr id="RegularError" style="display:none">
+                                                    <td>
+                                                        <div class="RegularPayTypeError" style="color: red; display:none">
+                                                            Please select a pay type.
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <div class="RegularPayRateError" style="color: red;display:none">
+                                                            Please insert pay rate.
+                                                        </div>
+                                                    </td>
+                                                    <td></td>
+                                                </tr>
+                                                @Html.HiddenFor(model => model.HourlyPayRateHiden, new { @class = "HourlyRaterp" })
+                                                @Html.HiddenFor(model => model.DayRatePayRateHiden, new { @class = "DayRaterp" })
+                                                @Html.HiddenFor(model => model.SalaryPayRateHiden, new { @class = "SalaryRaterp" })
+                                                @Html.HiddenFor(model => model.HourlyContractPayRateHiden, new { @class = "HourlyContractrp" })
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white boxshadow h-100 SupplementWagesDiv mt-4">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black">SUPPLEMENTAL WAGES</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Pay Type</th>
+                                                    <th>OT Rate multiplier</th>
+                                                    <th>Pay Rate ($)</th>
+                                                    <th>Pay Rule</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>  Overtime <br />Only if  Hourly  Selected in  above  section  </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.OTRate, "{0:0.00}", new { @class = "form-control col-md-6 otRate", @placeholder = "", @type = "number", @step = "any" })
+                                                    </td>
+                                                    <td>
+                                                        @Html.TextBoxFor(model => model.SupplementalWagesPayRate, "{0:0.00}", new { @class = "form-control col-md-6 supwagerate", @placeholder = "$", @type = "number", @step = "any", @readonly = "readonly" })
+                                                    </td>
+                                                    <td><textarea rows="2" class="form-control" disabled>Hourly rate * 1.5 = OT rate over time hours starts after 40 hours each week </textarea> </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white boxshadow h-100  mt-4">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black">PTO, Vacation &amp; Sick Leave (Paid Leave)</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-style text-nowrap mbp0">
+                                            <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th>Pay Type</th>
+                                                    <th>Rule</th>
+                                                    <th>Current Balance(Hours)</th>
+                                                    <th>Maximum Allowed(hr)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var pvItem in Model.UserPTOVacationModel)
+                                                {
+                                                    { await Html.RenderPartialAsync("_PTOVacation", pvItem); }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white boxshadow h-100  mt-4">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-12 font-size18 dark-black">Pay Raise History</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped table-bordered table-style text-nowrap mbp0" id="tblPayraise">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Pay Type</th>
+                                                        <th>Pay Rate</th>
+                                                        <th>Date Issued</th>
+                                                        <th>Date Ended</th>
+                                                        <th>Requested By</th>
+                                                        <th>Status</th>
+                                                        <th>Approved By</th>
+                                                        <th>Approved Status</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var item in Model.UserPayRaiseHistoryViewModels)
+                                                    {
+                                                        <tr>
+                                                            <td> @Enum.GetName(typeof(PayrollEnums.RegularPayType), item.PayType)</td>
+                                                            <td> @item.PayRate</td>
+                                                            <td>
+                                                                @item.DateIssued.ToString("dd/MM/yyyy")
+                                                            </td>
+                                                            <td>@(item.DateEnded != null ? @item.DateEnded.Value.ToString("dd/MM/yyyy") : "") </td>
+                                                            <td>@item.RequestedUserName </td>
+                                                            <td>
+                                                                @{
+                                                                    var strval = string.Empty;
+                                                                    if (@item.Status == (int)PayrollEnums.PayRaiseStatus.Current)
+                                                                    {
+                                                                        strval = "Current";
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        strval = "Pay Raised";
+                                                                    }
+                                                                }
+                                                                @strval
+                                                            </td>
+                                                            <td>@item.ApprovedBy </td>
+                                                            <td>
+                                                                @if (item.ApprovedStatus == 1)
+                                                                {
+                                                                    <span class='badge badge-warning'>Pending</span>
+                                                                }
+                                                                else if (item.ApprovedStatus == 0)
+                                                                {
+                                                                    <span class='badge badge-dark'>Draft</span>
+                                                                }
+                                                                else if (item.ApprovedStatus == 2)
+                                                                {
+                                                                    <span class='badge badge-success' onclick='AproveRejectReason("@item.ApprovedBy","@item.RejectReason",1)'>Approved</span>
+                                                                    <span data-toggle='tooltip' data-placement='top' class='ml-1' onclick='AproveRejectReason("@item.ApprovedBy","@item.RejectReason",1)' style="cursor:pointer;"><i class='fas fa-info-circle'></i></span>
+                                                                    // title = 'Approved By: @item.ApprovedBy &#013;Reason: @item.RejectReason'
+                                                                }
+                                                                else if (item.ApprovedStatus == 3)
+                                                                {
+                                                                    <span class='badge badge-danger' onclick='AproveRejectReason("@item.ApprovedBy","@item.RejectReason",0)' title='Approved By: @item.ApprovedBy'>Rejected</span>
+                                                                    <span data-toggle='tooltip' data-placement='top' class='ml-1' onclick='AproveRejectReason("@item.ApprovedBy","@item.RejectReason",0)' style="cursor:pointer;"><i class='fas fa-info-circle'></i></span>
+                                                                    // title = 'Rejected By: @item.ApprovedBy &#013;Reason: @item.RejectReason'
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                @if (item.ApprovedStatus == 1)
+                                                                {
+                                                                    if (IsAdminPermInt == 1)
+                                                                    {
+                                                                        <a class='grid-icon text-danger' href='javascript:void(0);' onclick="ApproveOrReject('@item.Id' ,2,1)" title='Approve'><i class='fas fa-check'></i></a>
+                                                                        <a class='grid-icon' href='javascript:void(0);' onclick="ApproveOrReject('@item.Id',3,1)" title='Reject'><i class='far fa-times-circle'></i></a>
+                                                                    }
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <div class="row align-items-center mb-2">
+                            <div class="col-7">
+                                <h4 class="font-w400 font-size16"></h4>
+                            </div>
+                            <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                <a href="javascript:;" id="btnAddDocument" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add Document</a>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tblDocument" class="table table-bordered table-style text-nowrap mbp0">
+                                <thead>
+                                    <tr>
+                                        <th>Document Name</th>
+                                        <th>Document Type</th>
+                                        <th>Issue Date</th>
+                                        <th>Expiring Date</th>
+                                        <th>Submitted Date</th>
+                                        <th class="text-right">Expiring In(Days)</th>
+                                        <th>Comments</th>
+                                        <th width="10%" class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.UserCertificatesMappings)
+                                    {
+                                        { await Html.RenderPartialAsync("_DocumentRow", item); }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="p-3">
+                        <div class="bg-white boxshadow h-100">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black">Assets</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="row align-items-center mb-2">
+                                            <div class="col-9">
+                                                <h4 class="font-w400 font-size16"></h4>
+                                            </div>
+                                            <div class="col-3 text-sm-right text-right mt-1 mt-sm-0">
+                                                <a href="javascript:;" id="btnAssignAsset" class="btn btn-dark btn-sm ptp3 pbp3 float-right ml-2 mb-2">Assign Asset</a>
+                                            </div>
+                                        </div>
+                                        <div class="table-responsive">
+                                            <table id="tblAsset" class="table table-bordered table-style text-nowrap mbp0">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Asset ID</th>
+                                                        <th>Item Description</th>
+                                                        <th>Year</th>
+                                                        <th>Make</th>
+                                                        <th>Model</th>
+                                                        <th>Serial</th>
+                                                        <th class="text-right">Quantity</th>
+                                                        <th class="text-right">Total Cost</th>
+                                                        <th width="10%" class="text-center">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var item in Model.UserAssetViewModels)
+                                                    {
+                                                        { await Html.RenderPartialAsync("_UserAssetRow", item); }
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <div class="row align-items-center mb-2">
+                            <div class="col-7">
+                                <h4 class="font-w400 font-size16"></h4>
+                            </div>
+                            @if (Model.ID != Guid.Empty)
+                            {
+                                <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+                                    <a href="javascript:;" id="btnAddPerformanceReview" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add Performance Review</a>
+                                </div>
+                            }
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tblPerformance" class="table table-bordered table-style text-nowrap mbp0">
+                                <thead>
+                                    <tr>
+                                        <th>Date Reviewed</th>
+                                        <th>Reviewed by</th>
+                                        <th>Reports to</th>
+                                        <th class="text-right">Performance Rating</th>
+                                        <th>Status</th>
+                                        <th width="10%" class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.EmployeePerformances)
+                                    {
+                                        string id = @item.Id.ToString();
+                                        <tr>
+                                            <td>@item.DateReviewed.ToShortDateString()</td>
+                                            <td>@item.ReviewedBy</td>
+                                            <td>@item.ReportsTo</td>
+                                            <td class="text-right">@item.PerformanceRating</td>
+                                            <td></td>
+                                            <td style="text-align:center;"><a href="#" onclick="EditEmployeePerformances(this)" data-id="@item.Id" class="grid-icon"><i class="far fa-edit"></i></a></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="p-3">
+
+                        <div class="bg-white boxshadow h-100  mt-4">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-12 font-size18 dark-black">Employee Transfer History</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="p-3">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped table-bordered table-style text-nowrap mbp0" id="tblEmpT">
+                                                <thead>
+                                                    <tr>
+
+                                                        <th>Employe Name</th>
+                                                        <th>Assign User</th>
+                                                        <th>Create Date</th>
+                                                        <th>Approved By</th>
+                                                        <th>Approved Status</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var item in Model.UserTransferHistoryViewModels)
+                                                    {
+                                                        <tr>
+                                                            <td> @item.UserName</td>
+                                                            <td> @item.AssignToName</td>
+                                                            <td>
+                                                                @item.DateIssued.ToString("dd/MM/yyyy")
+                                                            </td>
+                                                            <td>@item.ApprovedBy </td>
+                                                            <td>
+                                                                @if (item.ApprovedStatus == 1)
+                                                                {
+                                                                    <span class='badge badge-warning'>Pending</span>
+                                                                }
+                                                                else if (item.ApprovedStatus == 0)
+                                                                {
+                                                                    <span class='badge badge-dark'>Draft</span>
+                                                                }
+                                                                else if (item.ApprovedStatus == 2)
+                                                                {
+                                                                    <span class='badge badge-success' onclick='AproveRejectReason("@item.ApprovedBy","@item.RejectReason",1)'>Approved</span>
+                                                                    <span data-toggle='tooltip' data-placement='top' class='ml-1' onclick='AproveRejectReason("@item.ApprovedBy","@item.RejectReason",1)' style="cursor:pointer;"><i class='fas fa-info-circle'></i></span>
+                                                                    // title = 'Approved By: @item.ApprovedBy &#013;Reason: @item.RejectReason'
+                                                                }
+                                                                else if (item.ApprovedStatus == 3)
+                                                                {
+                                                                    <span class='badge badge-danger' onclick='AproveRejectReason("@item.ApprovedBy","@item.RejectReason",0)' title='Approved By: @item.ApprovedBy'>Rejected</span>
+                                                                    <span data-toggle='tooltip' data-placement='top' class='ml-1' onclick='AproveRejectReason("@item.ApprovedBy","@item.RejectReason",0)' style="cursor:pointer;"><i class='fas fa-info-circle'></i></span>
+                                                                    // title = 'Rejected By: @item.ApprovedBy &#013;Reason: @item.RejectReason'
+                                                                }
+                                                            </td>
+                                                            <td>
+                                                                @if (item.ApprovedStatus == 1)
+                                                                {
+                                                                    if (IsAdminPermInt == 1)
+                                                                    {
+                                                                        <a class='grid-icon text-danger' href='javascript:void(0);' onclick="ApproveOrReject('@item.Id' ,2,2)" title='Approve'><i class='fas fa-check'></i></a>
+                                                                        <a class='grid-icon' href='javascript:void(0);' onclick="ApproveOrReject('@item.Id',3,2)" title='Reject'><i class='far fa-times-circle'></i></a>
+                                                                    }
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Employee/Index'">Cancel</button>
+                @if (Model.ID == Guid.Empty)
+                {
+                    <button type="button" class="btn btn-warning" id="btnPrev">Prev</button>
+                    <button type="button" class="btn btn-primary" id="btnNext">Next</button>
+                }
+                @if (Model.IsShowSaveButton)
+                {
+                    <button type="submit" class="btn btn-danger" id="btnSave">@ViewBag.IsAddUpdateText</button>
+                }
+
+            </div>
+        }
+    </div>
+</section>
+<div class="modal fade" id="addDocument" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Document Master</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="addSystem" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Add System Credentials</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="AssignAssets" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Available Assets</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts
+    {
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    @*<script src="@Url.Content("~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js")" asp-append-version="true"></script>*@
+    @*<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>*@
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/user.js")" asp-append-version="true"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            var IsSowPer = '@ViewBag.IsShowPer';
+            if (IsSowPer == "True") {
+                $('#tabPerformanceReview').trigger('click');
+            }
+        });
+        jQuery("#btnAddPerformanceReview").click(function () {
+            var id = $("#ID").val();
+            window.location.href = "/User/AddPerformanceReview?userId=" + id;
+        });
+
+        $(function () {
+            $('#datetimepicker1, #datetimepicker2, #datetimepicker3').datetimepicker({
+                format: 'MM/DD/YYYY'
+            });
+        });
+
+        function EditEmployeePerformances(that) {
+            var id = $(that).attr("data-id");
+            window.location.href = "/User/GetUserPerformanceReview?id=" + id;
+        }
+
+        $(function () {
+            $("body").delegate('#datetimepicker1, #datetimepicker2, #datetimepicker3', "focusin", function () {
+                $(this).datetimepicker({
+                    format: 'MM/DD/YYYY'
+                });
+            });
+        });
+
+        $('#parentHorizontalTab').easyResponsiveTabs({
+            type: 'default', //Types: default, vertical, accordion
+            width: 'auto', //auto or any width like 600px
+            fit: true, // 100% fit in a container
+            tabidentify: 'hor_1', // The tab groups identifier
+            activate: function (event) { // Callback function if tab is switched
+                var $tab = $(this);
+                var $info = $('#nested-tabInfo');
+                var $name = $('span', $info);
+                $name.text($tab.text());
+                $info.show();
+            }
+        });
+        $(document).on("change", 'input[type=radio][name=IsDriver]', function () {
+            if ($('input[name=IsDriver]:checked').val() == "True") {
+                $(".IsAsset").show();
+            }
+            else {
+                $(".IsAsset").hide();
+            }
+        });
+
+
+    </script>
+}
+
+

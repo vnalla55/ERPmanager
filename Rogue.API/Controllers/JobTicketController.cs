@@ -646,7 +646,8 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var result = _jobTicketRepo.AddContractEmployee(supervisorId, customerId, id);
+                var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
+                var result = _jobTicketRepo.AddContractEmployee(Guid.Parse(userId),supervisorId, customerId, id);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.InternalServerError;

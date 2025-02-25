@@ -132,7 +132,7 @@ namespace Rogue.API.Repository
                 ApiResponseModel response = new ApiResponseModel();
                 MileageRequestViewModelData mileageRequestViewModelData = new MileageRequestViewModelData();
                 IQueryable<MileageRequestListViewModel> mileageRequestListViewModels = (from mr in db.MileageRequest
-                                                                                        join emp in db.Users on mr.EmployeeId equals emp.ID
+                                                                                        join emp in db.Employee on mr.EmployeeId equals emp.ID
                                                                                         join ms in db.MileageSetting on mr.MileageSettingId equals ms.Id
                                                                                         where mr.Status != (int)StatusEnum.Deleted
                                                                                         orderby mr.CreatedDate descending
@@ -189,12 +189,12 @@ namespace Rogue.API.Repository
             try
             {
                 MileageRequestViewModel mileageRequest = new MileageRequestViewModel();
-                mileageRequest.ListOfEmployee = (from u in db.Users
-                                                 join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                 join r in db.Role on ur.RoleId equals r.RoleId
-                                                 where r.Status == (int)StatusEnum.Active
+                mileageRequest.ListOfEmployee = (from u in db.Employee
+                                                 //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                 //join r in db.Role on ur.RoleId equals r.RoleId
+                                                 //where r.Status == (int)StatusEnum.Active
                                                  where u.Status == (int)StatusEnum.Active
-                                                 && r.RoleName == "Employee"
+                                                 //&& r.RoleName == "Employee"
                                                  orderby u.FirstName + ' ' + u.LastName ascending
                                                  select new SelectListItem()
                                                  {
@@ -287,7 +287,7 @@ namespace Rogue.API.Repository
             try
             {
                 MileageRequestViewModel mileageRequest = (from mr in db.MileageRequest
-                                                          join emp in db.Users on mr.EmployeeId equals emp.ID
+                                                          join emp in db.Employee on mr.EmployeeId equals emp.ID
                                                           join ms in db.MileageSetting on mr.MileageSettingId equals ms.Id
                                                           where mr.Status != (int)StatusEnum.Deleted
                                                           where mr.Id == Id
@@ -313,12 +313,12 @@ namespace Rogue.API.Repository
                                                           }).FirstOrDefault();
                 if (mileageRequest != null)
                 {
-                    mileageRequest.ListOfEmployee = (from u in db.Users
-                                                     join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                     join r in db.Role on ur.RoleId equals r.RoleId
-                                                     where r.Status == (int)StatusEnum.Active
+                    mileageRequest.ListOfEmployee = (from u in db.Employee
+                                                     //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                     //join r in db.Role on ur.RoleId equals r.RoleId
+                                                     //where r.Status == (int)StatusEnum.Active
                                                      where u.Status == (int)StatusEnum.Active
-                                                     && r.RoleName == "Employee"
+                                                     //&& r.RoleName == "Employee"
                                                      orderby u.FirstName + ' ' + u.LastName ascending
                                                      select new SelectListItem()
                                                      {
@@ -548,7 +548,7 @@ namespace Rogue.API.Repository
                         string replaceReason = Regex.Replace(readdata, "@MileageRequest_Review", approvedStatusText);
 
                         var mileageDiem = (from mr in db.MileageRequest
-                                           join emp in db.Users on mr.EmployeeId equals emp.ID
+                                           join emp in db.Employee on mr.EmployeeId equals emp.ID
                                            join ms in db.MileageSetting on mr.MileageSettingId equals ms.Id
                                            where mr.Status != (int)StatusEnum.Deleted && mr.MileageSettingId == mileageRequest.MileageSettingId
                                            orderby mr.CreatedDate descending
@@ -627,7 +627,7 @@ namespace Rogue.API.Repository
             try
             {
                 List<SelectListItem> listOfEmployee = (from mr in db.MileageRequest
-                                                       join emp in db.Users on mr.EmployeeId equals emp.ID
+                                                       join emp in db.Employee on mr.EmployeeId equals emp.ID
                                                        where emp.Status == (int)StatusEnum.Active
                                                        where mr.Status == (int)StatusEnum.Active
                                                        orderby emp.FirstName + ' ' + emp.LastName ascending

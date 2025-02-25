@@ -151,7 +151,7 @@ namespace Rogue.API.Repository
                 }
                 IQueryable<TimeOffRequestListViewModel> timeOffRequestListViewModel;
                 timeOffRequestListViewModel = (from tor in db.TimeOffRequest
-                                               join usr in db.Users on tor.EmployeeId equals usr.ID
+                                               join usr in db.Employee on tor.EmployeeId equals usr.ID
                                                where tor.Status != (int)StatusEnum.Deleted
                                                && (currentUserId != Guid.Empty ? tor.EmployeeId == currentUserId : true)
                                                let timeoftype = (CommonMethods.GetEnumDescription<TimeOffReason>(tor.ReasonId)).Replace("(Paid)", "").Replace("(Unpaid)", "").Trim()
@@ -225,7 +225,7 @@ namespace Rogue.API.Repository
             try
             {
                 TimeOffRequestViewModel timeOffRequestViewModel = (from tor in db.TimeOffRequest
-                                                                   join usr in db.Users on tor.EmployeeId equals usr.ID
+                                                                   join usr in db.Employee on tor.EmployeeId equals usr.ID
                                                                    where tor.Status != (int)StatusEnum.Deleted
                                                                    && tor.Id == id
                                                                    select new TimeOffRequestViewModel()
@@ -252,18 +252,18 @@ namespace Rogue.API.Repository
                 if (timeOffRequestViewModel != null)
                 {
                     string supervisor = "";
-                    var supid = db.Users.Where(x => x.ID == timeOffRequestViewModel.EmployeeId).Select(r => r.SupervisorId).FirstOrDefault();
+                    var supid = db.Employee.Where(x => x.ID == timeOffRequestViewModel.EmployeeId).Select(r => r.SupervisorId).FirstOrDefault();
                     if (supid != null)
                     {
-                        supervisor = db.Users.Where(x => x.ID == supid).Select(r => r.FirstName + " " + r.LastName).FirstOrDefault();
+                        supervisor = db.Employee.Where(x => x.ID == supid).Select(r => r.FirstName + " " + r.LastName).FirstOrDefault();
                     }
                     timeOffRequestViewModel.SupervisorName = supervisor;
-                    timeOffRequestViewModel.ListOfEmployee = (from u in db.Users
-                                                              join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                              join r in db.Role on ur.RoleId equals r.RoleId
-                                                              where r.Status == (int)StatusEnum.Active
+                    timeOffRequestViewModel.ListOfEmployee = (from u in db.Employee
+                                                              //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                              //join r in db.Role on ur.RoleId equals r.RoleId
+                                                              //where r.Status == (int)StatusEnum.Active
                                                               where u.Status == (int)StatusEnum.Active
-                                                              && r.RoleName == "Employee"
+                                                              //&& r.RoleName == "Employee"
                                                               orderby u.FirstName + ' ' + u.LastName ascending
                                                               select new SelectListItem()
                                                               {
@@ -352,12 +352,12 @@ namespace Rogue.API.Repository
                                               }).FirstOrDefault();
                 if (userRequiredInfo != null && userRequiredInfo.userRoles != null && userRequiredInfo.userRoles.Contains("Super Admin"))  //Admin User
                 {
-                    List<SelectListItem> employeeList = (from u in db.Users
-                                                         join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                         join r in db.Role on ur.RoleId equals r.RoleId
-                                                         where r.Status == (int)StatusEnum.Active
+                    List<SelectListItem> employeeList = (from u in db.Employee
+                                                         //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                         //join r in db.Role on ur.RoleId equals r.RoleId
+                                                         //where r.Status == (int)StatusEnum.Active
                                                          where u.Status == (int)StatusEnum.Active
-                                                         && r.RoleName == "Employee"
+                                                         //&& r.RoleName == "Employee"
                                                          orderby u.FirstName + ' ' + u.LastName ascending
                                                          select new SelectListItem()
                                                          {
@@ -374,12 +374,12 @@ namespace Rogue.API.Repository
 
                 if (userRequiredInfo != null && userRequiredInfo.userRoles != null && userRequiredInfo.userRoles.Contains("Employee")) // Other User
                 {
-                    List<SelectListItem> employeeList = (from u in db.Users
-                                                         join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                         join r in db.Role on ur.RoleId equals r.RoleId
-                                                         where r.Status == (int)StatusEnum.Active
+                    List<SelectListItem> employeeList = (from u in db.Employee
+                                                         //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                         //join r in db.Role on ur.RoleId equals r.RoleId
+                                                         //where r.Status == (int)StatusEnum.Active
                                                          where u.Status == (int)StatusEnum.Active
-                                                         && r.RoleName == "Employee"
+                                                         //&& r.RoleName == "Employee"
                                                          orderby u.FirstName + ' ' + u.LastName ascending
                                                          select new SelectListItem()
                                                          {
@@ -387,10 +387,10 @@ namespace Rogue.API.Repository
                                                              Value = u.ID.ToString()
                                                          }).ToList();
                     string supervisor = "";
-                    var supid = db.Users.Where(x => x.ID == currentUserId).Select(r => r.SupervisorId).FirstOrDefault();
+                    var supid = db.Employee.Where(x => x.ID == currentUserId).Select(r => r.SupervisorId).FirstOrDefault();
                     if (supid != null)
                     {
-                        supervisor = db.Users.Where(x => x.ID == supid).Select(r => r.FirstName + " " + r.LastName).FirstOrDefault();
+                        supervisor = db.Employee.Where(x => x.ID == supid).Select(r => r.FirstName + " " + r.LastName).FirstOrDefault();
                     }
                     TimeOffRequestViewModel timeOffRequestViewModel = new TimeOffRequestViewModel()
                     {
@@ -580,7 +580,7 @@ namespace Rogue.API.Repository
                 {
 
                     TimeOffRequest po = db.TimeOffRequest.FirstOrDefault(p => p.Id == itemId);
-                    var empname = db.Users.FirstOrDefault(r=>r.ID==po.EmployeeId);
+                    var empname = db.Employee.FirstOrDefault(r=>r.ID==po.EmployeeId);
                     ApproveRejectViewModel arvm = new ApproveRejectViewModel();
                     arvm.Id = itemId;
                     arvm.ApprovedStatus = request.ApprovedStatus;
@@ -838,10 +838,10 @@ namespace Rogue.API.Repository
             try
             {
                 string supervisor = "";
-                var supId = db.Users.Where(x => x.ID == employeeId).Select(r => r.SupervisorId).FirstOrDefault();
+                var supId = db.Employee.Where(x => x.ID == employeeId).Select(r => r.SupervisorId).FirstOrDefault();
                 if (supId != null)
                 {
-                    supervisor = db.Users.Where(x => x.ID == supId).Select(r => r.FirstName + " " + r.LastName).FirstOrDefault();
+                    supervisor = db.Employee.Where(x => x.ID == supId).Select(r => r.FirstName + " " + r.LastName).FirstOrDefault();
                 }
                 GetReasonAndSupervisorByEmployee data = new GetReasonAndSupervisorByEmployee()
                 {
@@ -913,7 +913,7 @@ namespace Rogue.API.Repository
                     currentUserId = Guid.Empty;
                 }
                 var ListOfFilter = (from tor in db.TimeOffRequest
-                                    join usr in db.Users on tor.EmployeeId equals usr.ID
+                                    join usr in db.Employee on tor.EmployeeId equals usr.ID
                                     where tor.Status != (int)StatusEnum.Deleted
                                     && (currentUserId != Guid.Empty ? tor.EmployeeId == currentUserId : true)
                                     orderby tor.CreatedDate descending
@@ -965,7 +965,7 @@ namespace Rogue.API.Repository
                     currentUserId = Guid.Empty;
                 }
                 var ListOfFilter = (from tor in db.TimeOffRequest
-                                    join usr in db.Users on tor.EmployeeId equals usr.ID
+                                    join usr in db.Employee on tor.EmployeeId equals usr.ID
                                     where tor.Status != (int)StatusEnum.Deleted
                                     && (currentUserId != Guid.Empty ? tor.EmployeeId == currentUserId : true)
                                     let timeoftype = (CommonMethods.GetEnumDescription<TimeOffReason>(tor.ReasonId)).Replace("(Paid)", "").Replace("(Unpaid)", "").Trim()

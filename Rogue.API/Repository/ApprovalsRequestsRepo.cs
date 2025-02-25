@@ -741,6 +741,10 @@ namespace Rogue.API.Repository
                 IsUpdateStatus = AssetCategoryStatus(record, request, userRequiredInfo, approvedStatusText);
                 ////IsUpdateStatus = AssetLeaseStatus(record, request, userRequiredInfo, approvedStatusText);
             }
+            else if (approvaltypename == CommonString.UserApproval)
+            {
+                IsUpdateStatus = UserStatus(record, request, userRequiredInfo, approvedStatusText);
+            }
             else if (approvaltypename == CommonString.EmployeeApproval)
             {
                 IsUpdateStatus = EmployeeStatus(record, request, userRequiredInfo, approvedStatusText);
@@ -2197,7 +2201,7 @@ namespace Rogue.API.Repository
 
                 db.SaveChanges();
 
-                var timeofreq = db.Users.FirstOrDefault(r => r.ID == timeOffRequest.EmployeeId);
+                var timeofreq = db.Employee.FirstOrDefault(r => r.ID == timeOffRequest.EmployeeId);
 
                 var path = _hostEnvironment.ContentRootPath + @"\Emailtemplates\TimeOffRequestreview.html";
                 string readdata = File.ReadAllText(path);
@@ -2788,7 +2792,7 @@ namespace Rogue.API.Repository
         #endregion
 
         #region Add User [Employee]
-        private bool EmployeeStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
+        private bool UserStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
             bool IsStatusUpdate = false;
             try
@@ -2845,6 +2849,78 @@ namespace Rogue.API.Repository
                 _commonRepo.SendInAppNotificationsForUser(sendNotification, new List<Guid> { user.CreatedBy }); //For creator Send Notification
 
                 var recordCreatorEmail = db.Users.FirstOrDefault(p => p.ID == user.CreatedBy && p.Status != (int)StatusEnum.Deleted)?.EmailId;
+
+                BackgroundJob.Enqueue(() => SendEmail(recordCreatorEmail, subject, body, "Rogue Energy Service"));
+
+                IsStatusUpdate = true;
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return IsStatusUpdate;
+        }
+
+        #endregion
+
+        #region Add User [Employee]
+        private bool EmployeeStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
+        {
+            bool IsStatusUpdate = false;
+            try
+            {
+                var employee = record as Employee;
+
+                employee.ApprovedStatus = request.ApprovedStatus;
+                employee.ApprovedBy = userRequiredInfo.FullName;
+                employee.RejectReason = request.RejectReason == null ? string.Empty : request.RejectReason;
+                db.Entry(employee).State = EntityState.Modified;
+
+                #region Manage History Table - Inserting Record
+
+                EmployeeHistory userHistory = new EmployeeHistory()
+                {
+                    EmployeeHistoryId = Guid.NewGuid(),
+                    EmployeeId = employee.ID,
+                    EffectDate = DateTime.Now,
+                    Action = approvedStatusText,
+                    ChangesMadeBy = userRequiredInfo.FullName,
+                    Notes = string.Empty,
+                };
+                db.EmployeeHistory.Add(userHistory);
+
+                #endregion
+
+                db.SaveChanges();
+
+
+                var path = _hostEnvironment.ContentRootPath + @"\Emailtemplates\Userreview.html";
+                string readdata = File.ReadAllText(path);
+                var body = "";
+                string replaceReason = Regex.Replace(readdata, "@AFE_Review", approvedStatusText);
+                string approverejectMessage = "";
+                if ((int)ApprovedStatusEnum.Approved == request.ApprovedStatus)
+                {
+                    approverejectMessage = " The Employee is <b>" + employee.FirstName + " " + employee.LastName + "</b> is approved by <b>" + userRequiredInfo.FullName + "</b>."; // for the customer <b>" + customerName + "</b> and lease location <b>" + leaseLocationName + "</b>.";
+                    body = Regex.Replace(replaceReason, "@STATUS", approverejectMessage);
+                }
+                else
+                {
+                    string rejectReason = request.RejectReason;
+                    approverejectMessage = " The Employee is <b>" + employee.FirstName + " " + employee.LastName + "</b> is rejected because <b>" + rejectReason + "</b> by <b>" + userRequiredInfo.FullName + "</b>."; // the customer <b>" + customerName + "</b> and lease location <b>" + leaseLocationName + "</b>.";
+                    body = Regex.Replace(replaceReason, "@STATUS", approverejectMessage);
+                }
+
+                string subject = "Employee Review";
+
+                SendNotificationViewModel sendNotification = new SendNotificationViewModel()
+                {
+                    Message = approverejectMessage,
+                    TypeId = employee.ID.ToString(),
+                };
+                _commonRepo.SendInAppNotificationsForUser(sendNotification, new List<Guid> { employee.CreatedBy }); //For creator Send Notification
+
+                var recordCreatorEmail = db.Users.FirstOrDefault(p => p.ID == employee.CreatedBy && p.Status != (int)StatusEnum.Deleted)?.EmailId;
 
                 BackgroundJob.Enqueue(() => SendEmail(recordCreatorEmail, subject, body, "Rogue Energy Service"));
 

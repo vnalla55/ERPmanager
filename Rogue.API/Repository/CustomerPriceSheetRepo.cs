@@ -1188,7 +1188,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                User user = db.Users.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == employeeId);
+                Employee user = db.Employee.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == employeeId);
                 CustomerPriceSheet customerPriceSheet = db.CustomerPriceSheet.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == customerId);
                 if (customerPriceSheet == null)
                 {
@@ -1391,9 +1391,9 @@ namespace Rogue.API.Repository
                 decimal taxPercentage = GetTaxPercentage(customerId, jobClassTypeId, leaseLocationId, branchLocationId);
                 if (IsProjectMarkup)
                 {
-                    User user = db.Users.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == UserId);
+                    Employee user = db.Employee.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == UserId);
                     decimal payRollRate = 0;
-                    UserPayrollSetting userPayroll = db.UserPayrollSetting.FirstOrDefault(p => p.UserId == user.ID);
+                    EmployeePayrollSetting userPayroll = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == user.ID);
                     var UOMPayrollType = db.UOMforCustomerAndVendor.FirstOrDefault(p => p.Id == UOMForCustomerAndVendorId).UnitOfMeasureName;
                     if (userPayroll == null)
                         payRollRate = 0;

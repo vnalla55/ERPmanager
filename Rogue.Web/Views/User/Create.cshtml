@@ -27,7 +27,7 @@
 
                                     Edit User
                                 </h1>
-                                <span>&nbsp;&nbsp; : @Model.FirstName +" "+ @Model.LastName </span>
+                                <span>&nbsp;&nbsp; : @Model.FirstName  @Model.LastName </span>
                             }
                             else
                             {
@@ -47,7 +47,7 @@
                 </div>
             </div>
         </div>
-        @using (Html.BeginForm("SaveOrUpdate", "User", FormMethod.Post, new { @id = "formUser", enctype = "multipart/form-data" }))
+        @using (Html.BeginForm("CreateOrUpdate", "User", FormMethod.Post, new { @id = "formUserCreate", enctype = "multipart/form-data" }))
         {
             <div class="row mt-3 mb-2">
                 <div class="col-md-12">
@@ -65,12 +65,12 @@
                                             </label>
                                             <label>Enable</label>
                                         </div>
-                                        <div class="col-sm-6 col-md-3">
+                                        @*<div class="col-sm-6 col-md-3">
                                             <div class="form-group position-relative">
                                                 <label>UserName <samp class="text-danger">*</samp></label>
                                                 @Html.TextBoxFor(p => p.UserName, "", new { @class = "form-control", @placeholder = "User Name", @maxlength = "50" })
                                             </div>
-                                        </div>
+                                    </div>)*@
                                         <div class="col-sm-6 col-md-3">
                                             <div class="form-group position-relative">
                                                 @*@Html.LabelFor(p => p.EmailId, "Email")*@
