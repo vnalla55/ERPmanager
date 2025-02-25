@@ -1169,7 +1169,6 @@ function AllJTApproveOrReject(status) {
     });
 
     if (idSArr.length > 0) {
-
         var statusText = "";
         if (status == "2") {
             if (!confirm('Are you sure, you want to Approve ?')) {
@@ -1179,7 +1178,7 @@ function AllJTApproveOrReject(status) {
                 $.ajax({
                     type: "POST",
                     url: '/User/ActivateUsers',
-                    data: { uidS: idSArr, },
+                    data: { ids: idSArr, },
                     dataType: "json",
                     success: function (res) {
                         if (res.Code == 200) {
