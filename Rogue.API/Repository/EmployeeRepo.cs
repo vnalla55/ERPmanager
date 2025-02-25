@@ -322,16 +322,6 @@ namespace Rogue.API.Repository
                                                                           ApprovedStatus = u.ApprovedStatus,
                                                                           ApprovedBy = u.ApprovedBy,
                                                                           RejectReason = u.RejectReason,
-                                                                          userRoles = (from ua in db.UserRoleMapping
-                                                                                       join r in db.Role on ua.RoleId equals r.RoleId
-                                                                                       where ua.UserId == u.ID
-                                                                                       select r.RoleName
-                                                                                                   ).ToList(),
-                                                                          RoleMappingIds = (from ua in db.UserRoleMapping
-                                                                                            join r in db.Role on ua.RoleId equals r.RoleId
-                                                                                            where ua.UserId == u.ID
-                                                                                            select r.RoleId
-                                                                                                   ).ToList(),
                                                                           AssignedToList = (from eam in db.EmployeeAssignToMapping
                                                                                             join em in db.Employee on eam.AssignedToId equals em.ID
                                                                                             where eam.EmployeeId == u.ID
@@ -343,7 +333,6 @@ namespace Rogue.API.Repository
                 {
                     string searchTextLower = searchRequest.searchText.ToLower();
                         List<EmployeesViewModel> usermodellist = employeesViewModels.ToList();
-                        usermodellist = usermodellist.Where(p => p.RoleMappingIds.Any(u => u == searchRequest.roleId)).ToList();
                         employeesViewModels = usermodellist.AsQueryable<EmployeesViewModel>().Where(p => (p.UserName != null && p.UserName.ToLower().Contains(searchTextLower)) || (p.FullName != null && p.FullName.ToLower().Contains(searchTextLower)) ||
                                         (p.PhoneNumber != null && p.PhoneNumber.ToLower().Contains(searchTextLower)) || (p.EmailId != null && p.EmailId.ToLower().Contains(searchTextLower))
                                         || (p.EmployeeTitle != null && p.EmployeeTitle.ToLower().Contains(searchTextLower))
