@@ -131,6 +131,7 @@ namespace Rogue.API
             services.AddScoped<IApprovalsHistorysRepo, ApprovalsHistorysRepo>();
 
             services.AddScoped<QuickBookHelper>();
+            services.AddScoped<IEmployeeRepo, EmployeeRepo>();
             services.AddScoped<IQuickbookRepository, QuickbookRepository>();
             services.AddScoped<IBillDotComRepository, BillDotComRepository>();
             services.AddScoped<IBundleRepo, BundleRepo>();
