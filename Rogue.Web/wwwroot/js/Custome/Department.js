@@ -122,7 +122,7 @@ $(document).on("change", "#BranchLocationId", function (e) {
                 $("#AlternateApproverId").empty();
                 var $select = $('#AlternateApproverId');
 
-                var groupedData = response.Data.reduce((groups, item) => {
+                var groupedData = response.Data.ListOfAlternateApprover.reduce((groups, item) => {
                     groups[item.Group.Name] = groups[item.Group.Name] || [];
                     groups[item.Group.Name].push(item);
                     return groups;
@@ -143,6 +143,33 @@ $(document).on("change", "#BranchLocationId", function (e) {
                             $optgroup.append($option);
                         });
                         $select.append($optgroup);
+                    }
+                }
+
+                $("#DepartmentManagerId").empty();
+                var $selectDM = $('#DepartmentManagerId');
+
+                var groupedData = response.Data.ListOfDepartmentManager.reduce((groups, item) => {
+                    groups[item.Group.Name] = groups[item.Group.Name] || [];
+                    groups[item.Group.Name].push(item);
+                    return groups;
+                }, {});
+
+                for (var group in groupedData) {
+                    if (groupedData.hasOwnProperty(group)) {
+                        var $optgroup = $('<optgroup>').attr('label', group);
+                        groupedData[group].forEach(function (manager) {
+                            var $option = $('<option>')
+                                .attr('value', manager.Value)
+                                .text(manager.Text);
+
+                            //if (selectedDepartmentManagerId.toUpperCase() === manager.Value.toUpperCase()) {
+                            //    $option.attr('selected', 'selected');
+                            //}
+
+                            $optgroup.append($option);
+                        });
+                        $selectDM.append($optgroup);
                     }
                 }
             }

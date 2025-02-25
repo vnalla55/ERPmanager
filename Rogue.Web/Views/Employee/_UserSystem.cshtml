@@ -1,0 +1,46 @@
+﻿@model Rogue.Common.Models.UserThirdPartyCredentialViewModel
+@{
+    Layout = null;
+}
+@using (Html.BeginForm("SaveOrUpdateCre", "User", FormMethod.Post, new { @id = "formSystems" }))
+{
+
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.HiddenFor(p => p.Id)
+            @Html.LabelFor(p => p.SoftwareName, "Software Name")
+            @Html.TextBoxFor(p => p.SoftwareName, "", new { @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.LabelFor(p => p.SoftwareLocation, "Software Location")
+            @Html.TextBoxFor(p => p.SoftwareLocation, "", new { @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.LabelFor(p => p.UserName, "User Name")
+            @Html.TextBoxFor(p => p.UserName, "", new { @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.LabelFor(p => p.Password, "Password")
+            @Html.TextBoxFor(p => p.Password, "", new { @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="form-group">
+            @Html.LabelFor(p => p.AccessLevel, "Access Level")
+            @Html.TextBoxFor(p => p.AccessLevel, "", new { @class = "form-control", @placeholder = "" })
+        </div>
+    </div>
+    <div class="col-md-12">
+        <div class="card-footer text-right">
+            <button id="btnCancel" type="button" class="btn btn-primary btn-dark" data-dismiss="modal">Cancel</button>
+            <button type="submit" class="ml-2 btn btn-danger">Submit</button>
+        </div>
+    </div>
+}

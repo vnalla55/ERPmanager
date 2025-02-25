@@ -163,7 +163,7 @@ namespace Rogue.API.Repository
                                                                                     UpdatedBy = b.UpdatedBy,
                                                                                     UpdatedDate = b.UpdatedDate,
                                                                                     Status = b.Status,
-                                                                                    NoOfUsers = db.Users.Count(p => p.Status != (int)StatusEnum.Deleted && p.BranchLocationId == b.BranchId),
+                                                                                    NoOfUsers = db.Employee.Count(p => p.Status != (int)StatusEnum.Deleted && p.BranchLocationId == b.BranchId),
                                                                                     CustomerName = string.Join("@,@ ", (from c in db.Customer
                                                                                                                       join blm in db.BranchLocationCustomerMapping on c.CustomerId equals blm.CustomerId
                                                                                                                       where blm.BranchId == b.BranchId && c.Status == (int)StatusEnum.Active
@@ -210,7 +210,7 @@ namespace Rogue.API.Repository
             {
                 ApiResponseModel response = new ApiResponseModel();
                 BranchUsersViewModelData branchUsersViewModelData = new BranchUsersViewModelData();
-                IQueryable<BranchUsersViewModel> branchUsersViewModel = (from usr in db.Users
+                IQueryable<BranchUsersViewModel> branchUsersViewModel = (from usr in db.Employee
                                                                          join a in db.BranchLocation on usr.BranchLocationId equals a.BranchId into aa
                                                                          from branch in aa.DefaultIfEmpty()
                                                                          join b in db.Department on usr.DepartmentId equals b.DepartmentId into bb
@@ -260,7 +260,7 @@ namespace Rogue.API.Repository
                 BranchLocationViewModel branchLocationViewModel = (from b in db.BranchLocation
                                                                    where b.Status != (int)StatusEnum.Deleted
                                                                    && b.BranchId == branchId
-                                                                   let userEmail = db.Users.FirstOrDefault(p => p.Status != (int)StatusEnum.Deleted && p.BranchLocationId == b.BranchId)
+                                                                   let userEmail = db.Employee.FirstOrDefault(p => p.Status != (int)StatusEnum.Deleted && p.BranchLocationId == b.BranchId)
                                                                    select new BranchLocationViewModel()
                                                                    {
                                                                        BranchId = b.BranchId,
@@ -934,7 +934,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var ListOfFilter = (from usr in db.Users
+                var ListOfFilter = (from usr in db.Employee
                                     where usr.Status != (int)StatusEnum.Deleted && usr.BranchLocationId == branchLocationId
                                     select new SelectListItem()
                                     {
@@ -968,7 +968,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var ListOfFilter = (from usr in db.Users
+                var ListOfFilter = (from usr in db.Employee
                                     join b in db.Department on usr.DepartmentId equals b.DepartmentId into bb
                                     from dept in bb.DefaultIfEmpty()
                                     where usr.Status != (int)StatusEnum.Deleted && usr.BranchLocationId == branchLocationId
@@ -1004,7 +1004,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var ListOfFilter = (from usr in db.Users
+                var ListOfFilter = (from usr in db.Employee
                                     join a in db.BranchLocation on usr.BranchLocationId equals a.BranchId into aa
                                     from branch in aa.DefaultIfEmpty()
                                     where usr.Status != (int)StatusEnum.Deleted && usr.BranchLocationId == branchLocationId

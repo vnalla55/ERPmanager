@@ -128,9 +128,12 @@ namespace Rogue.API.Repository
                 DateTime searchDate;
                 bool isDateSearch = DateTime.TryParse(searchRequest.searchText, out searchDate);
 
-               var isTruckBillingAccess = db.Users.Where(u => u.ID == searchRequest.UserId)
-                                            .Select(u => u.TicketBillingAccess ?? "")
-                                            .FirstOrDefault();
+                //var isTruckBillingAccess = db.Users.Where(u => u.ID == searchRequest.UserId)
+                //                             .Select(u => u.TicketBillingAccess ?? "")
+                //                             .FirstOrDefault();
+                var isTruckBillingAccess = db.Employee.Where(u => u.EmailId == db.Users.FirstOrDefault(p=>p.ID == searchRequest.UserId).EmailId)
+                                             .Select(u => u.TicketBillingAccess ?? "")
+                                             .FirstOrDefault();
 
                 if (userRequiredInfo.userRoles.Contains("Super Admin") || isTruckBillingAccess=="Yes")
                 {
@@ -945,7 +948,7 @@ namespace Rogue.API.Repository
                         {
 
                             ViewJobTicketDetail viewJobTicketDetail = (from jt in db.JobTicket
-                                                                       join sup in db.Users on jt.SupervisorId equals sup.ID
+                                                                       join sup in db.Employee on jt.SupervisorId equals sup.ID
                                                                        join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                                                        join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
                                                                        join bl in db.BranchLocation on jt.BranchLocationId equals bl.BranchId
@@ -993,7 +996,7 @@ namespace Rogue.API.Repository
                             {
                                 totaltax += viewJobTicketDetail.JobTicketTotalTax;
                                 List<ViewJobTicketLabour> permenantEmployees = (from jte in db.JobTicketEmployeeDetail
-                                                                                join usr in db.Users on jte.EmployeeId equals usr.ID into aa
+                                                                                join usr in db.Employee on jte.EmployeeId equals usr.ID into aa
                                                                                 from emp in aa.DefaultIfEmpty()
                                                                                 join d in db.EmployeeTitle on jte.EmployeeTitleId equals d.EmployeeTitleId into dd
                                                                                 from title in dd.DefaultIfEmpty()
@@ -1008,7 +1011,7 @@ namespace Rogue.API.Repository
                                                                                     TotalAmount = jte.Amount
                                                                                 }).ToList();
                                 List<ViewJobTicketLabour> contractEmployees = (from jtc in db.JobTicketContractEmployee
-                                                                               join usr in db.Users on jtc.EmployeeId equals usr.ID into aa
+                                                                               join usr in db.Employee on jtc.EmployeeId equals usr.ID into aa
                                                                                from emp in aa.DefaultIfEmpty()
                                                                                join d in db.EmployeeTitle on jtc.EmployeeTitleId equals d.EmployeeTitleId into dd
                                                                                from title in dd.DefaultIfEmpty()
@@ -1026,7 +1029,7 @@ namespace Rogue.API.Repository
                                 viewJobTicketDetail.ViewJobTicketLabours.AddRange(contractEmployees);
                                 #region  Only Billable=Yes Records are Considered In Invoice
                                 viewJobTicketDetail.ViewJobTicketPerDiemRequests = (from jpdr in db.JobTicketPerDiemRequestDetail
-                                                                                    join emp in db.Users on jpdr.EmployeeId equals emp.ID
+                                                                                    join emp in db.Employee on jpdr.EmployeeId equals emp.ID
                                                                                     join pdr in db.PerDiemRequest on jpdr.PerDiemRequestId equals pdr.Id
                                                                                     //where pdr.Billable == "Yes"
                                                                                     join pds in db.PerDiemSetting on pdr.PerDiemSettingId equals pds.Id

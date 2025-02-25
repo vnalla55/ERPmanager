@@ -530,7 +530,7 @@ namespace Rogue.API.Repository
                     }
                     changeOrderEmployeeDetailViewModel = new ChangeOrderEmployeeDetailViewModel();
                     changeOrderEmployeeDetailViewModel = (from cem in db.ChangeOrderEmployeeDetail
-                                                          join usr in db.Users on cem.EmployeeId equals usr.ID
+                                                          join usr in db.Employee on cem.EmployeeId equals usr.ID
                                                           join a in db.EmployeeTitle on cem.EmployeeTitleId equals a.EmployeeTitleId into aa
                                                           from title in aa.DefaultIfEmpty()
                                                           join b in db.UOMforCustomerAndVendor on cem.UOMforCustomerAndVendorId equals b.Id into bb
@@ -634,7 +634,7 @@ namespace Rogue.API.Repository
                 }
                 #region Common Code for AddEdit Mode
                 changeOrderEmployeeDetailViewModel.ListOfEmployee = (from ic in db.ChangeOrderEmployeeMapping
-                                                                     join emp in db.Users on ic.EmployeeId equals emp.ID
+                                                                     join emp in db.Employee on ic.EmployeeId equals emp.ID
                                                                      where emp.Status == (int)StatusEnum.Active
                                                                      where ic.ChangeOrderRequestId == changeOrderRequest.ChangeOrderId //&& emp.IsContractor == "No"
                                                                      && ic.IsUsed == true
@@ -1534,9 +1534,9 @@ namespace Rogue.API.Repository
                                select uomt.MeasureTypeName).FirstOrDefault();
                 }
 
-                User user = db.Users.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == employeeId);
+                Employee user = db.Employee.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == employeeId);
                 decimal payRollRate = 0;
-                UserPayrollSetting userPayroll = db.UserPayrollSetting.FirstOrDefault(p => p.UserId == user.ID);
+                EmployeePayrollSetting userPayroll = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == user.ID);
                 if (userPayroll == null)
                     payRollRate = 0;
                 else
@@ -1580,7 +1580,7 @@ namespace Rogue.API.Repository
                         EmployeeName = user.FirstName + ' ' + user.LastName,
                         PayRollRate = payRollRate,
                         Rate = finalUnitPrice,
-                        EmployeeItemId = (from u in db.Users
+                        EmployeeItemId = (from u in db.Employee
                                           join e in db.EmployeeTitle on u.EmployeeTitleId equals e.EmployeeTitleId
                                           join i in db.ItemCode on e.EmployeeTitleName equals i.ItemDescription
                                           join ic in db.ItemCategory on i.ItemCategoryId equals ic.ItemCategoryId
@@ -2173,7 +2173,7 @@ namespace Rogue.API.Repository
                                                                Text = r.StateName,
                                                                Value = r.StateId.ToString(),
                                                            }).ToList();
-                changeOrderRequestViewModel.ListOfSupervisor = (from u in db.Users
+                changeOrderRequestViewModel.ListOfSupervisor = (from u in db.Employee
                                                                 join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                                                 where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                                                 orderby u.FirstName + ' ' + u.LastName ascending
@@ -2183,7 +2183,7 @@ namespace Rogue.API.Repository
                                                                     Value = u.ID.ToString(),
                                                                 }).ToList();
                 changeOrderRequestViewModel.ListOfEmployeeTitle = (from cst in db.EmployeeTitle
-                                                                   join usr in db.Users on cst.EmployeeTitleId equals usr.EmployeeTitleId
+                                                                   join usr in db.Employee on cst.EmployeeTitleId equals usr.EmployeeTitleId
                                                                    where usr.Status == (int)StatusEnum.Active
                                                                    where cst.Status == (int)StatusEnum.Active
                                                                    orderby cst.EmployeeTitleName
@@ -3039,7 +3039,7 @@ namespace Rogue.API.Repository
                                                                                     Value = cst.CustomerForemanId.ToString().ToLower(),
                                                                                 }).ToList();
                     changeOrderRequestViewModel.ListOfCustomerRepresentative.Insert(0, new SelectListItem { Text = "+ Add New Customer Representative", Value = "-1" });
-                    changeOrderRequestViewModel.ListOfSupervisor = (from u in db.Users
+                    changeOrderRequestViewModel.ListOfSupervisor = (from u in db.Employee
                                                                     join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                                                     where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                                                     orderby u.FirstName + ' ' + u.LastName ascending
@@ -3061,7 +3061,7 @@ namespace Rogue.API.Repository
                         }
                     }
                     changeOrderRequestViewModel.ListOfEmployeeTitle = (from cst in db.EmployeeTitle
-                                                                       join usr in db.Users on cst.EmployeeTitleId equals usr.EmployeeTitleId
+                                                                       join usr in db.Employee on cst.EmployeeTitleId equals usr.EmployeeTitleId
                                                                        where usr.Status == (int)StatusEnum.Active
                                                                        where cst.Status == (int)StatusEnum.Active
                                                                        orderby cst.EmployeeTitleName
@@ -3072,7 +3072,7 @@ namespace Rogue.API.Repository
                                                                        }).OrderBy(p => p.Text).Distinct().ToList();
 
                     changeOrderRequestViewModel.EmployeeTitleId = (from am in db.ChangeOrderEmployeeMapping
-                                                                   join user in db.Users on am.EmployeeId equals user.ID
+                                                                   join user in db.Employee on am.EmployeeId equals user.ID
                                                                    join empt in db.EmployeeTitle on user.EmployeeTitleId equals empt.EmployeeTitleId
                                                                    where am.ChangeOrderRequestId == changeOrderRequestViewModel.ChangeOrderId
                                                                    select empt.EmployeeTitleId).ToList();
@@ -3087,7 +3087,7 @@ namespace Rogue.API.Repository
                     }
 
                     changeOrderRequestViewModel.ChangeOrderRequestEmployeeMappingViewModels = (from pem in db.ChangeOrderEmployeeMapping
-                                                                                               join usr in db.Users on pem.EmployeeId equals usr.ID
+                                                                                               join usr in db.Employee on pem.EmployeeId equals usr.ID
                                                                                                join pet in db.EmployeeTitle on usr.EmployeeTitleId equals pet.EmployeeTitleId
                                                                                                where pem.ChangeOrderRequestId == changeOrderRequestViewModel.ChangeOrderId
                                                                                                select new ChangeOrderEmployeeMappingViewModel()
@@ -3103,7 +3103,7 @@ namespace Rogue.API.Repository
                     List<ChangeOrderEmployeeMappingViewModel> emplist = new List<ChangeOrderEmployeeMappingViewModel>();
                     foreach (var item in changeOrderRequestViewModel.ChangeOrderRequestEmployeeMappingViewModels.GroupBy(p => p.EmployeeTitleId))
                     {
-                        var Employees = db.Users.Where(p => p.EmployeeTitleId == item.FirstOrDefault().EmployeeTitleId && p.Status == (int)StatusEnum.Active).ToList();
+                        var Employees = db.Employee.Where(p => p.EmployeeTitleId == item.FirstOrDefault().EmployeeTitleId && p.Status == (int)StatusEnum.Active).ToList();
                         ChangeOrderEmployeeMappingViewModel mappingViewModel = new ChangeOrderEmployeeMappingViewModel();
                         mappingViewModel.ChangeOrderRequestId = item.FirstOrDefault().ChangeOrderRequestId;
                         mappingViewModel.MappingId = item.FirstOrDefault().MappingId;
@@ -4411,7 +4411,7 @@ namespace Rogue.API.Repository
                     }
                     changeOrderRequestItemViewModel.ChangeOrderEmployees = (from ped in db.ChangeOrderEmployeeDetail
                                                                             join pbi in db.ChangeOrderBidItemDetail on ped.ChangeOrderBidItemDetailId equals pbi.Id
-                                                                            join usr in db.Users on ped.EmployeeId equals usr.ID
+                                                                            join usr in db.Employee on ped.EmployeeId equals usr.ID
                                                                             join ic in db.ItemCode on ped.ItemCodeId equals ic.ItemCodeId into dd
                                                                             from ic in dd.DefaultIfEmpty()
                                                                             where (ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved || ic == null)
@@ -5293,7 +5293,7 @@ namespace Rogue.API.Repository
 
                 changeOrderJobItems.ChangeOrderEmployees = (from ped in db.ChangeOrderEmployeeDetail
                                                             join pbi in db.ChangeOrderBidItemDetail on ped.ChangeOrderBidItemDetailId equals pbi.Id
-                                                            join usr in db.Users on ped.EmployeeId equals usr.ID
+                                                            join usr in db.Employee on ped.EmployeeId equals usr.ID
                                                             join ic in db.ItemCode on ped.ItemCodeId equals ic.ItemCodeId into dd
                                                             from ic in dd.DefaultIfEmpty()
                                                             where (ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved || ic == null)
@@ -6313,7 +6313,7 @@ namespace Rogue.API.Repository
                                                                                     from C in aa.DefaultIfEmpty()
                                                                                     join U in db.Users on J.CreatedBy equals U.ID into bb
                                                                                     from U in bb.DefaultIfEmpty()
-                                                                                    join US in db.Users on J.SupervisorId equals US.ID into cc
+                                                                                    join US in db.Employee on J.SupervisorId equals US.ID into cc
                                                                                     from US in cc.DefaultIfEmpty()
                                                                                     join L in db.LeaseLocation on J.LeaseLocationId equals L.LeaseLocationId into dd
                                                                                     from L in dd.DefaultIfEmpty()
@@ -6450,7 +6450,7 @@ namespace Rogue.API.Repository
                                                                             from C in aa.DefaultIfEmpty()
                                                                             join U in db.Users on J.CreatedBy equals U.ID into bb
                                                                             from U in bb.DefaultIfEmpty()
-                                                                            join US in db.Users on J.SupervisorId equals US.ID into cc
+                                                                            join US in db.Employee on J.SupervisorId equals US.ID into cc
                                                                             from US in cc.DefaultIfEmpty()
                                                                             join L in db.LeaseLocation on J.LeaseLocationId equals L.LeaseLocationId into dd
                                                                             from L in dd.DefaultIfEmpty()

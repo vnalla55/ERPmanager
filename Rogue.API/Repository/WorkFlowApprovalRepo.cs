@@ -182,8 +182,8 @@ namespace Rogue.API.Repository
                                                               {
                                                                   DepartmentName = d.DepartmentName,
                                                                   DepartmentId = d.DepartmentId,
-                                                                  ExempUserList = (from u in db.Users
-                                                                                   where u.Status == (int)StatusEnum.Active && u.IsEnable == true
+                                                                  ExempUserList = (from u in db.Employee
+                                                                                   where u.Status == (int)StatusEnum.Active /*&& u.IsEnable == true*/
                                                                                    && u.DepartmentId == d.DepartmentId
                                                                                    select new ExemptedUserViewModel
                                                                                    {
@@ -192,14 +192,14 @@ namespace Rogue.API.Repository
                                                                                        DepartmentId = d.DepartmentId,
                                                                                    }).OrderBy(r=>r.UserName).ToList()
                                                               }).AsEnumerable().Where(wf => wf.ExempUserList.Any()).ToList(),
-                    ListOfApprover = (from u in db.Users
+                    ListOfApprover = (from u in db.Employee
                                       //join ur in db.UserRoleMapping on u.ID equals ur.UserId
                                       //join r in db.Role on ur.RoleId equals r.RoleId
                                       where 
                                       //r.Status == (int)StatusEnum.Active &&
                                       u.Status == (int)StatusEnum.Active
                                       //&& r.RoleName.Contains("Employee")
-                                      && u.IsEnable == true
+                                      //&& u.IsEnable == true
                                       orderby u.FirstName + ' ' + u.LastName ascending
                                       select new SelectListItem()
                                       {
@@ -255,12 +255,12 @@ namespace Rogue.API.Repository
                                         Text = dpt.VendorName,
                                         Value = dpt.VendorID.ToString(),
                                     }).ToList(),
-                    ListOfEmployee = (from u in db.Users
-                                      join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                      join r in db.Role on ur.RoleId equals r.RoleId
-                                      where r.Status == (int)StatusEnum.Active
+                    ListOfEmployee = (from u in db.Employee
+                                      //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                      //join r in db.Role on ur.RoleId equals r.RoleId
+                                      //where r.Status == (int)StatusEnum.Active
                                       where u.Status == (int)StatusEnum.Active
-                                      && r.RoleName == "Employee"
+                                      //&& r.RoleName == "Employee"
                                       orderby u.FirstName + ' ' + u.LastName
                                       select new SelectListItem()
                                       {
@@ -1664,8 +1664,8 @@ namespace Rogue.API.Repository
                                                                                    {
                                                                                        DepartmentName = d.DepartmentName,
                                                                                        DepartmentId = d.DepartmentId,
-                                                                                       ExempUserList = (from u in db.Users
-                                                                                                        where u.Status == (int)StatusEnum.Active && u.IsEnable == true
+                                                                                       ExempUserList = (from u in db.Employee
+                                                                                                        where u.Status == (int)StatusEnum.Active /*&& u.IsEnable == true*/
                                                                                                         && u.DepartmentId == d.DepartmentId
                                                                                                         select new ExemptedUserViewModel
                                                                                                         {
@@ -1685,8 +1685,8 @@ namespace Rogue.API.Repository
                                                                                    {
                                                                                        DepartmentName = d.DepartmentName,
                                                                                        DepartmentId = d.DepartmentId,
-                                                                                       ExempUserList = (from u in db.Users
-                                                                                                        where u.Status == (int)StatusEnum.Active && u.IsEnable == true
+                                                                                       ExempUserList = (from u in db.Employee
+                                                                                                        where u.Status == (int)StatusEnum.Active /*&& u.IsEnable == true*/
                                                                                                         && u.DepartmentId == d.DepartmentId
                                                                                                         select new ExemptedUserViewModel
                                                                                                         {
@@ -1741,13 +1741,13 @@ namespace Rogue.API.Repository
                                                                     Value = bl.AssetLocationId.ToString(),
                                                                 }).ToList();
                 WorkFlowApprovaldata.ListOfAssetBillable = yesNoList;
-                WorkFlowApprovaldata.ListOfApprover = (from u in db.Users
+                WorkFlowApprovaldata.ListOfApprover = (from u in db.Employee
                                                        //join ur in db.UserRoleMapping on u.ID equals ur.UserId
                                                        //join r in db.Role on ur.RoleId equals r.RoleId
                                                        //where r.Status == (int)StatusEnum.Active
                                                        where u.Status == (int)StatusEnum.Active
                                                        //&& r.RoleName.Contains("Employee")
-                                                       && u.IsEnable == true
+                                                       //&& u.IsEnable == true
                                                        orderby u.FirstName + ' ' + u.LastName ascending
                                                        select new SelectListItem()
                                                        {
@@ -1770,7 +1770,7 @@ namespace Rogue.API.Repository
                                                           Text = cst.BidItemName,
                                                           Value = cst.BidItemId.ToString(),
                                                       }).ToList();
-                WorkFlowApprovaldata.ListOfSupervisor = (from u in db.Users // Emp title is supervisour then get user.
+                WorkFlowApprovaldata.ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                                          join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                                          where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                                           && u.BranchLocationId == WorkFlowApprovaldata.MainBranchLocationId
@@ -1857,12 +1857,12 @@ namespace Rogue.API.Repository
                                                            Text = p.ProjectName,
                                                            Value = p.ProjectId.ToString(),
                                                        }).ToList();
-                WorkFlowApprovaldata.ListOfEmployee = (from u in db.Users
-                                                       join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                       join r in db.Role on ur.RoleId equals r.RoleId
-                                                       where r.Status == (int)StatusEnum.Active
+                WorkFlowApprovaldata.ListOfEmployee = (from u in db.Employee
+                                                       //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                       //join r in db.Role on ur.RoleId equals r.RoleId
+                                                       //where r.Status == (int)StatusEnum.Active
                                                        where u.Status == (int)StatusEnum.Active
-                                                       && r.RoleName == "Employee"
+                                                       //&& r.RoleName == "Employee"
                                                        orderby u.FirstName + ' ' + u.LastName
                                                        select new SelectListItem()
                                                        {
@@ -2265,7 +2265,7 @@ namespace Rogue.API.Repository
                                           Text = bt.BilingTypeName,
                                           Value = bt.BilingTypeId.ToString(),
                                       }).ToList(),
-                    ListOfSupervisor = (from u in db.Users // Emp title is supervisour then get user.
+                    ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
                                          && u.BranchLocationId == branchLocationId
@@ -2335,8 +2335,8 @@ namespace Rogue.API.Repository
                                                               {
                                                                   DepartmentName = d.DepartmentName,
                                                                   DepartmentId = d.DepartmentId,
-                                                                  ExempUserList = (from u in db.Users
-                                                                                   where u.Status == (int)StatusEnum.Active && u.IsEnable == true
+                                                                  ExempUserList = (from u in db.Employee
+                                                                                   where u.Status == (int)StatusEnum.Active /*&& u.IsEnable == true*/
                                                                                    && u.DepartmentId == d.DepartmentId
                                                                                    select new ExemptedUserViewModel
                                                                                    {

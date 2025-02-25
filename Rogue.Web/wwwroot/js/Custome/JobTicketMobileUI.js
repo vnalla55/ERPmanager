@@ -3,10 +3,10 @@ equipmentPoList = [];
 
 $("#btnAddNewEmpMV").click(function () {
     var supId = $("#SupervisorId").val();
-    if (supId == undefined || supId == "") {
-        toastr.info("Please select Supervisor", "Validation");
-        return;
-    }
+    //if (supId == undefined || supId == "") {
+    //    toastr.info("Please select Supervisor", "Validation");
+    //    return;
+    //}
 
     var cusId = $("#CustomerId").val();
     if (cusId == undefined || cusId == "") {

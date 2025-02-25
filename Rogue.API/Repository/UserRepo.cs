@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -54,6 +55,8 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetUser(Guid Id);
+
+        ApiResponseModel GetUserById(Guid Id);
         UserModel FillBranchMappingData(Guid currentUserId, long branchLocationId);
 
         /// <summary>
@@ -70,6 +73,8 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel SaveUser(UserModel request, string changesMadeBy);
+
+        public ApiResponseModel CreateOrUpdate(UserViewModel request, string changesMadeBy);
 
         /// <summary>
         /// Delete user by perticular user id from database.
@@ -1220,6 +1225,84 @@ namespace Rogue.API.Repository
             return response;
         }
 
+        public ApiResponseModel GetUserById(Guid Id)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                UserViewModel userModel = (from u in db.Users
+                                           where u.ID == Id
+                                           select new UserViewModel()
+                                           {
+                                               ID = u.ID,
+                                               FirstName = u.FirstName,
+                                               LastName = u.LastName,
+                                               UserName = u.UserName,
+                                               EmailId = u.EmailId.ToLower(),
+                                               PhoneNumber = u.PhoneNumber,
+                                               Status = u.Status,
+                                               CreatedBy = u.CreatedBy,
+                                               CreatedDate = u.CreatedDate,
+                                               UpdatedBy = u.UpdatedBy,
+                                               UpdatedDate = u.UpdatedDate,
+                                               IsEnable = u.IsEnable,
+                                           }).FirstOrDefault();
+                if (userModel != null)
+                {
+                    userModel.UserThirdPartyCredentials = (from utpc in db.UserThirdPartyCredential
+                                                           where utpc.UserId == userModel.ID
+                                                           select new UserThirdPartyCredentialViewModel()
+                                                           {
+                                                               Id = utpc.Id,
+                                                               UserId = utpc.UserId,
+                                                               SoftwareName = utpc.SoftwareName,
+                                                               SoftwareLocation = utpc.SoftwareLocation,
+                                                               UserName = utpc.UserName,
+                                                               Password = utpc.Password,
+                                                               AccessLevel = utpc.AccessLevel
+                                                           }).ToList();
+                    userModel.Roles = (from r in db.Role
+                                       where r.Status == (int)StatusEnum.Active
+                                       orderby r.RoleName ascending
+                                       select new SelectListItem()
+                                       {
+                                           Text = r.RoleName,
+                                           Value = r.RoleId.ToString(),
+                                       }).ToList();
+                    userModel.userRoles = (from ur in db.UserRoleMapping
+                                           where ur.UserId == userModel.ID
+                                           select ur.RoleId.ToString()).ToList();
+                    //userModel.UserTransferHistoryViewModels = (from uprh in db.EmployeeTransferHistory
+                    //                                           join usr in db.Users on uprh.UserId equals usr.ID
+                    //                                           join assiusr in db.Users on uprh.AssignToId equals assiusr.ID
+                    //                                           where uprh.UserId == userModel.ID
+                    //                                           select new UserTransferHistoryViewModel
+                    //                                           {
+                    //                                               Id = uprh.Id,
+                    //                                               UserName = usr.FirstName + " " + usr.LastName,
+                    //                                               AssignToName = assiusr.FirstName + " " + assiusr.LastName,
+                    //                                               ApprovedBy = uprh.ApprovedBy,
+                    //                                               ApprovedStatus = uprh.ApprovedStatus,
+                    //                                               RejectReason = uprh.RejectReason,
+                    //                                               DateIssued = (DateTime)uprh.CreatedDate
+                    //                                           }).ToList();
+                    response.Data = userModel;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UserRepo GetUser - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
+        }
+
         public ApiResponseModel GetAvailableAssetList(Guid userId, List<Guid> assignAssetIds)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -1962,7 +2045,7 @@ namespace Rogue.API.Repository
                     db.SaveChanges();
 
                     // Employee Add/Update Approval //
-                    _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.EmployeeApproval, user.ID.ToString(), request.ID != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.ID == Guid.Empty ? false : true);
+                    _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.UserApproval, user.ID.ToString(), request.ID != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.ID == Guid.Empty ? false : true);
 
                     bool IsSyncWithQuickbook = false;
                     string SyncVendor = db.Setting.FirstOrDefault(x => x.SettingOption == "SyncSoloToQbUser")?.Value;
@@ -2032,6 +2115,184 @@ namespace Rogue.API.Repository
             return response;
         }
 
+        public ApiResponseModel CreateOrUpdate(UserViewModel request, string changesMadeBy)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                using IDbContextTransaction transaction = db.Database.BeginTransaction();
+                try
+                {
+                    #region User & UserCertificateMapping
+
+                    User user;
+                    string actionForHistory = "";
+                    if (request.ID != Guid.Empty)//Update
+                    {
+                        user = db.Users.FirstOrDefault(p => p.ID == request.ID);
+                        user.UpdatedBy = request.UpdatedBy;
+                        user.UpdatedDate = request.UpdatedDate;
+                        db.Entry(user).State = EntityState.Modified;
+                        actionForHistory = CommonString.Edited;
+                    }
+                    else//Insert
+                    {
+                        user = new User
+                        {
+                            ID = Guid.NewGuid(),
+                            CreatedBy = request.CreatedBy,
+                            CreatedDate = request.CreatedDate,
+                            //user.Password = CommonMethods.Encrypt(request.Password); //Old Code
+                            Password = null, // New Code
+                            IsEmailVerified = false
+                        };
+                        db.Users.Add(user);
+                        actionForHistory = CommonString.Added;
+                    }
+
+                    user.FirstName = request.FirstName;
+                    user.LastName = request.LastName;
+                    user.UserName = request.UserName;
+                    user.EmailId = request.EmailId;
+                    user.PhoneNumber = request.PhoneNumber;
+                    user.Status = request.Status;
+                    user.IsEnable = request.IsEnable;
+                    user.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+                    #endregion
+
+                    #region User Third Party Credential, User Fleet Asset Mapping - Save & Update
+
+                    if (request.ID != Guid.Empty)
+                    {
+                        List<UserThirdPartyCredential> oldUserThirdPartyCredentials = db.UserThirdPartyCredential.Where(p => p.UserId == user.ID).ToList();
+                        if (oldUserThirdPartyCredentials != null && oldUserThirdPartyCredentials.Count > 0)
+                        {
+                            db.UserThirdPartyCredential.RemoveRange(oldUserThirdPartyCredentials);
+                        }
+                        List<UserFleetAssetMapping> oldUserFleetAssetMappings = db.UserFleetAssetMapping.Where(p => p.UserId == user.ID).ToList();
+                        if (oldUserFleetAssetMappings != null && oldUserFleetAssetMappings.Count > 0)
+                        {
+                            db.UserFleetAssetMapping.RemoveRange(oldUserFleetAssetMappings);
+                        }
+                    }
+                    List<UserThirdPartyCredential> userThirdPartyCredentials = request.UserThirdPartyCredentials.Select(p => new UserThirdPartyCredential
+                    {
+                        Id = Guid.NewGuid(),
+                        UserId = user.ID,
+                        SoftwareName = p.SoftwareName,
+                        SoftwareLocation = p.SoftwareLocation,
+                        UserName = p.UserName,
+                        Password = p.Password,
+                        AccessLevel = p.AccessLevel
+                    }).ToList();
+                    db.UserThirdPartyCredential.AddRange(userThirdPartyCredentials);
+                    #endregion
+
+                    #region Role Mapping
+
+                    List<UserRoleMapping> oldUserRoleMappinglist = db.UserRoleMapping.Where(p => p.UserId == user.ID).ToList();
+                    if (oldUserRoleMappinglist != null && oldUserRoleMappinglist.Count > 0)
+                    {
+                        db.UserRoleMapping.RemoveRange(oldUserRoleMappinglist);
+                    }
+                    foreach (UserRoleMappingViewModel item in request.UserRoleMappings)
+                    {
+                        UserRoleMapping userRoleMapping = new UserRoleMapping()
+                        {
+                            RoleMappingId = Guid.NewGuid(),
+                            UserId = user.ID,
+                            RoleId = item.RoleId
+                        };
+                        db.UserRoleMapping.Add(userRoleMapping);
+                    }
+                    #endregion
+
+                    #region Manage History Of User
+                    UserHistory userHistory = new UserHistory
+                    {
+                        UserHistoryId = Guid.NewGuid(),
+                        UserId = user.ID,
+                        EffectDate = DateTime.Now,
+                        Action = actionForHistory,
+                        ChangesMadeBy = changesMadeBy,
+                        Notes = string.Empty
+                    };
+                    db.UserHistory.Add(userHistory);
+                    #endregion
+
+                    db.SaveChanges();
+
+                    // Employee Add/Update Approval //
+                    _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.UserApproval, user.ID.ToString(), request.ID != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.ID == Guid.Empty ? false : true);
+
+                    //bool IsSyncWithQuickbook = false;
+                    //string SyncVendor = db.Setting.FirstOrDefault(x => x.SettingOption == "SyncSoloToQbUser")?.Value;
+                    //IsSyncWithQuickbook = !string.IsNullOrEmpty(SyncVendor) ?
+                    //                        bool.Parse(SyncVendor) : false;
+                    //if (IsSyncWithQuickbook)
+                    //{
+                    //    _quickbookRepository.SyncUserWithQuickBooks(user);
+                    //}
+                    if (user.IsEmailVerified)
+                    {
+                        response.Message = $"User {CommonString.SaveMsg}";
+                        transaction.Commit();
+                        return response;
+                    }
+                    else
+                    {
+                        if (request.Status == (int)StatusEnum.Active && request.IsEnable)
+                        {
+                            string webBaseUrl = _configuration.GetValue<string>("WebBaseUrl");
+
+                            string strValid = user.EmailId;
+                            string URL = CommonMethods.Encrypt(strValid);
+
+                            string body = @"Hello " + user.FirstName + " " + user.LastName + ",<br /><br /><b>Please click the following link to activate your account</b>" +
+                                 "<br/><a href = " + webBaseUrl + "/ForgotPassword/ChangePassword?token=" + URL + "> Click here to activate your account.</a> ";
+
+                            string subject = "Set Password";
+
+                            if (_emailHelper.SendEmail(user.EmailId, subject, body, "Rogue Energy Service"))
+                            {
+                                //response.Message = $"User {CommonString.SaveMsg}Mail is Sended to User's Registered Email Id for setting Password.";
+                                response.Message = $"User {CommonString.SaveMsg} An email has been sent to User's registered email address for setting password.";
+                                response.Data = URL;
+                                transaction.Commit();
+                                return response;
+                            }
+                            else
+                            {
+                                response.Code = (int)HttpStatusCode.Forbidden;
+                                response.Message = "Mail Sending failed.";
+                                return response;
+                            }
+                        }
+                        else
+                        {
+                            response.Message = $"User {CommonString.SaveMsg}.";
+                            transaction.Commit();
+                            return response;
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"UserRepo SaveUser - {ex}");
+                    transaction.Rollback();
+                    response.Code = (int)HttpStatusCode.InternalServerError;
+                    response.Message = $"User {CommonString.SaveFailedMsg}";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UserRepo CreateOrUpdate - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"User {CommonString.SaveFailedMsg}";
+            }
+            return response;
+        }
+
         public ApiResponseModel DeleteUser(string Id)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -2091,7 +2352,7 @@ namespace Rogue.API.Repository
                     return response;
                 }
                 User user = (from u in db.Users
-                             where (u.EmailId.ToLower() == request.EmailId.ToLower() || u.UserName == request.EmailId)
+                             where (u.EmailId.ToLower() == request.EmailId.ToLower() /*|| u.UserName == request.EmailId*/)
                              && u.Password == encryptedPassword && u.IsEnable == true && u.Status == (int)StatusEnum.Active
                              select new User()
                              {
@@ -2457,7 +2718,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public UserModel FillBranchMappingData(Guid currentUserId,long branchLocationId)
+        public UserModel FillBranchMappingData(Guid currentUserId, long branchLocationId)
         {
             try
             {
@@ -2475,25 +2736,25 @@ namespace Rogue.API.Repository
                                                       Value = u.ID.ToString(),
                                                   }).ToList();
                 userViewModel.ListOfAssignedTo = (from u in db.Users
-                                              join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                              join r in db.Role on ur.RoleId equals r.RoleId
-                                              where r.Status == (int)StatusEnum.Active
-                                              where u.Status == (int)StatusEnum.Active
-                                              && r.RoleName == "Employee" && u.ID != currentUserId && u.BranchLocationId == branchLocationId
+                                                  join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                  join r in db.Role on ur.RoleId equals r.RoleId
+                                                  where r.Status == (int)StatusEnum.Active
+                                                  where u.Status == (int)StatusEnum.Active
+                                                  && r.RoleName == "Employee" && u.ID != currentUserId && u.BranchLocationId == branchLocationId
                                                   orderby u.FirstName + ' ' + u.LastName ascending
-                                              select new SelectListItem()
-                                              {
-                                                  Text = u.FirstName + ' ' + u.LastName,
-                                                  Value = u.ID.ToString(),
-                                              }).ToList();
+                                                  select new SelectListItem()
+                                                  {
+                                                      Text = u.FirstName + ' ' + u.LastName,
+                                                      Value = u.ID.ToString(),
+                                                  }).ToList();
                 userViewModel.ListOfDepartment = (from dpt in db.Department
-                                              where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
+                                                  where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
                                                   orderby dpt.DepartmentName ascending
-                                              select new SelectListItem()
-                                              {
-                                                  Text = dpt.DepartmentName,
-                                                  Value = dpt.DepartmentId.ToString(),
-                                              }).ToList();
+                                                  select new SelectListItem()
+                                                  {
+                                                      Text = dpt.DepartmentName,
+                                                      Value = dpt.DepartmentId.ToString(),
+                                                  }).ToList();
                 return userViewModel;
             }
             catch (Exception ex)
@@ -2645,7 +2906,7 @@ namespace Rogue.API.Repository
                     arvm.RejectReason = request.RejectReason;
                     arvm.NewId = request.NewId;
 
-                    response = _ApprovalsRequests.ChangeApprovedStatus(arvm, adminUserId, CommonString.EmployeeApproval, true);
+                    response = _ApprovalsRequests.ChangeApprovedStatus(arvm, adminUserId, CommonString.UserApproval, true);
 
                     JTApprovedModel jtmv = new JTApprovedModel();
                     jtmv.Id = itemId;
@@ -2851,13 +3112,13 @@ namespace Rogue.API.Repository
             try
             {
                 SaveDoc doc = new SaveDoc();
-                UserCertificateMappingViewModel userCertificatesMappingViewModel = (from usm in db.UserCertificatesMapping
-                                                                                    where usm.UserId == userId && usm.CertificateMappingId == certificatesMappingId
+                UserCertificateMappingViewModel userCertificatesMappingViewModel = (from usm in db.EmployeeCertificatesMapping
+                                                                                    where usm.EmployeeId == userId && usm.CertificateMappingId == certificatesMappingId
                                                                                     select new UserCertificateMappingViewModel()
                                                                                     {
                                                                                         CertificateMappingId = usm.CertificateMappingId,
                                                                                         ExpirationDate = usm.ExpirationDate,
-                                                                                        UserId = usm.UserId,
+                                                                                        UserId = usm.EmployeeId,
                                                                                         FileName = usm.FileName,
                                                                                         ImageFullPath = string.IsNullOrEmpty(usm.FileName) ? string.Empty : doc.GetImageURL(usm.FileName, ImageTypeEnum.CertificateImage)
                                                                                     }).FirstOrDefault();
@@ -3063,7 +3324,7 @@ namespace Rogue.API.Repository
                                                                    where usr.Status == (int)StatusEnum.Active && employeeTitleId.Contains(usr.EmployeeTitleId)
                                                                    select new ProjectEmployeeMappingViewModel
                                                                    {
-                                                                       EmployeeList = db.Users.Where(p => p.EmployeeTitleId == usr.EmployeeTitleId).Select(p => new EmployeeViewModel
+                                                                       EmployeeList = db.Employee.Where(p => p.EmployeeTitleId == usr.EmployeeTitleId).Select(p => new EmployeeViewModel
                                                                        {
                                                                            EmployeeId = p.ID,
                                                                            EmployeeName = p.FirstName + ' ' + p.LastName,
@@ -3555,11 +3816,11 @@ namespace Rogue.API.Repository
             {
                 ApiResponseModel response = new ApiResponseModel();
                 DriverUserViewModelData driverUserViewModelData = new DriverUserViewModelData();
-                IQueryable<DriverUserViewModel> driverUsers = (from u in db.Users
-                                                               join sp in db.Users on u.SupervisorId equals sp.ID into bb
+                IQueryable<DriverUserViewModel> driverUsers = (from u in db.Employee
+                                                               join sp in db.Employee on u.SupervisorId equals sp.ID into bb
                                                                from sp in bb.DefaultIfEmpty()
-                                                               join d in db.Users on u.AssignedToId equals d.ID into dd
-                                                               from atid in dd.DefaultIfEmpty()
+                                                               //join d in db.Users on u.AssignedToId equals d.ID into dd
+                                                               //from atid in dd.DefaultIfEmpty()
                                                                join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId into ett
                                                                from et in ett.DefaultIfEmpty()
                                                                where u.Status == (int)StatusEnum.Active && u.IsDriver == true
@@ -3569,9 +3830,12 @@ namespace Rogue.API.Repository
                                                                    Id = u.ID,
                                                                    EmployeeTitle = et.EmployeeTitleName,
                                                                    Supervisor = sp.FirstName + ' ' + sp.LastName,
-                                                                   AssignToName = atid.FirstName + ' ' + atid.LastName,
-                                                                   Status = u.IsEnable == true ? "Enable" : "Disable",
-                                                                   IsEnable = u.IsEnable
+                                                                   //AssignToName = atid.FirstName + ' ' + atid.LastName,
+                                                                   AssignToName = (from blm in db.EmployeeAssignToMapping
+                                                                                   join bl in db.Employee on blm.AssignedToId equals bl.ID
+                                                                                   where blm.EmployeeId == u.ID
+                                                                                   select bl.FirstName + ' ' + bl.LastName
+                                                                                           ).ToList().Join(","),
                                                                });
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {

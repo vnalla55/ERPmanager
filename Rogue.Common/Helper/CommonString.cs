@@ -88,8 +88,9 @@ namespace Rogue.Common.Helper
         public const string BundleApproval = "Add Bundle";
         public const string LeaseLocationApproval = "Add Lease Location";
         public const string AFENumerApproval = "AFE/Cost Code";
+        public const string UserApproval = "Add User";
         public const string EmployeeApproval = "Add Employee";
-      ////public const string NewEmployeeApproval = "New Employee";
+        ////public const string NewEmployeeApproval = "New Employee";
         public const string DepartmentApproval = "Add Department";
         public const string GLCodeApproval = "Add GL Code";
       ////public const string EquipmentGLCodeApproval = "Equipment GL Code";

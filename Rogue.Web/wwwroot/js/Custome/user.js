@@ -53,19 +53,6 @@ $(document).ready(function () {
                 $('#parentHorizontalTab .resp-tab-active').next('li').trigger('click');
                 HideSaveButton();
             }
-        }
-        else if ($('#parentHorizontalTab .resp-tab-active').text() == "USER MANAGEMENTUSER MANAGEMENT") {
-            //$("#userRoles").removeClass("ignore");
-            //$("#UserName").removeClass("ignore");
-            UserValidation();
-            let form1 = $('#formUser');
-            if (!form1.valid()) {
-                return false;
-            }
-            else {
-                $('#parentHorizontalTab .resp-tab-active').next('li').trigger('click');
-                HideSaveButton();
-            }
         } else if (($('#parentHorizontalTab .resp-tab-active').text() == "PAYROLLPAYROLL")) {
             $("#RegularError").hide();
             $(".RegularPayTypeError").hide();
@@ -318,29 +305,43 @@ $(document).ready(function () {
             },
             success: function (res) {
                 if (res.Code == 200) {
-                    /*  toastr.success(res.Message, "Success");*/
-                    /* setTimeout(function () {*/
-                    var redirectlocation = $(".redirectLocation").val();
-                    if (redirectlocation == 'user') {
-                        if ($('#formUser #ID').val() == '00000000-0000-0000-0000-000000000000') {
-                            window.location.href = "/User/Index";
-                        }
-                        else {
-                            toastr.success(res.Message, "Success");
-                            assignAssetsIds = [];
-                        }
-                    }
-                    else if (redirectlocation == "employeeuser") {
-                        window.location.href = "/EmployeeUser/Index";
-                    }
-                    else if (redirectlocation == "driveruser") {
-                        window.location.href = "/DriverUser/Index";
+                    window.location.href = "/Employee/Index";
+                } else if (res.Code == 400) {
+                    toastr.info(res.Message, "Validation");
+                }
+                else {
+                    toastr.error(res.Message, "Error");
+                }
+            },
+            Errors: function () {
+                toastr.error("Server get error response.", "Error");
+            }
+        });
+        return false;
+    });
+
+    $(document).on("submit", "#formUserCreate", function (e) {
+        UserValidations();
+        e.preventDefault();
+        var form = $(this);
+        form.ajaxSubmit({
+            beforeSubmit: function (arr, $form, options) {
+                if (!form.valid()) {
+                    return false;
+                }
+                else {
+                    return true;
+                }
+            },
+            success: function (res) {
+                if (res.Code == 200) {
+                    if ($('#formUserCreate #ID').val() == '00000000-0000-0000-0000-000000000000') {
+                        window.location.href = "/User/Index";
                     }
                     else {
-                        var branchId = $(".branchId").val();
-                        window.location.href = "/BranchLocation/BranchUserList?branchId=" + branchId;
+                        toastr.success(res.Message, "Success");
+                        assignAssetsIds = [];
                     }
-                    /* }, 3000)*/
                 } else if (res.Code == 400) {
                     toastr.info(res.Message, "Validation");
                 }
@@ -493,10 +494,14 @@ $(document).ready(function () {
                 Status: { required: true },
                 FirstName: { required: true, maxlength: 50 },
                 LastName: { required: true, maxlength: 50 },
-                EmailId: { required: true, email: true},
+                EmailId: { required: true, email: true },
                 BranchLocationId: { required: true },
                 IsContractor: { required: true },
                 userRoles: { required: true },
+                EmployeeTitleId: { required: true },
+                DepartmentId: { required: true },
+                SupervisorId: { required: true },
+                AsignedToIds: { required: true },
                 EmployeeID: { maxlength: 50 },
                 UserName: { required: true, noSpace: true, maxlength: 50 },
                 PhoneNumber: { regex: "^[0-9]{10}$", maxlength: 10 },
@@ -508,6 +513,59 @@ $(document).ready(function () {
                 SupervisorId: { required: true },
                 AsignedToIds: { required: true },
                 NoOfHoursDay: { required: true }
+            },
+            highlight: function (element) {
+                $(element).closest('.form-group').addClass('has-error');
+            },
+            unhighlight: function (element) {
+                $(element).closest('.form-group').removeClass('has-error');
+            },
+            errorPlacement: function (error, element) {
+                if (element.parent('.input-group').length) {
+                    error.insertAfter(element.parent());
+                } else {
+                    error.insertAfter(element);
+                }
+            },
+            invalidHandler: function (event, validator) {
+                if (validator.errorList.length) {
+                    $('ul.resp-tabs-list > li[aria-controls=' + $(validator.errorList[0].element).closest(".resp-tab-content").attr("aria-labelledby") + ']').click()
+                }
+            },
+        });
+
+        jQuery.validator.addClassRules('txtPassword', {
+            required: true,
+            minlength: 3,
+            maxlength: 50
+        });
+        jQuery.validator.addClassRules('userRoles', {
+            required: true
+        });
+
+        jQuery.validator.addClassRules('IsEmailRequired', {
+            required: true
+        });
+    }
+
+    function UserValidations() {
+        $.validator.addMethod('regex', function (value, element, param) {
+            return this.optional(element) ||
+                value.match(typeof param == 'string' ? new RegExp(param) : param);
+        }, 'Please enter Valid Phone number.');
+        $("#formUserCreate").validate({
+            // ignore: ':hidden:not("#userRoles")',
+            //ignore: ':hidden:not(.chzn-done)',
+            //ignore: $('#userRoles > option: selected').length == 0 ? false: true,
+            ignore: ".ignore",
+            rules: {
+                Status: { required: true },
+                FirstName: { required: true, maxlength: 50 },
+                LastName: { required: true, maxlength: 50 },
+                EmailId: { required: true, email: true },
+                userRoles: { required: true },
+                //UserName: { required: true, maxlength: 50 },
+                PhoneNumber: { regex: "^[0-9]{10}$", maxlength: 10 },
             },
             highlight: function (element) {
                 $(element).closest('.form-group').addClass('has-error');
@@ -1053,7 +1111,7 @@ $(document).ready(function () {
         }
 
         var branchLocationId = $("#BranchLocationId").val();
-        var _url = '/User/GetBranchMappingData';
+        var _url = '/Employee/GetBranchMappingData';
         $.ajax({
             url: _url,
             type: 'POST',
@@ -1168,6 +1226,74 @@ function AllJTApproveOrReject(status) {
     }
 }
 
+function AllEmployeeApproveOrReject(status) {
+    var idSArr = [];
+    var grid = $("#grdEmp").data("kendoGrid");
+
+    grid.tbody.find("input:checked").closest("tr").each(function (index) {
+        var row = $(this);
+        var grid = row.closest(".k-grid").data("kendoGrid");
+        var dataItem = grid.dataItem(row);
+        idSArr.push(dataItem.id);
+    });
+
+    if (idSArr.length > 0) {
+        var statusText = "";
+        if (status == "2") {
+            if (!confirm('Are you sure, you want to Approve ?')) {
+                return;
+            }
+            else {
+                $.ajax({
+                    type: "POST",
+                    url: '/Employee/ActivateEmployee',
+                    data: { uidS: idSArr, },
+                    dataType: "json",
+                    success: function (res) {
+                        if (res.Code == 200) {
+                            $('#grdEmp').data('kendoGrid').dataSource.read();
+                            toastr.success(res.Message, "Success");
+
+                        } else if (res.Code == 300) {
+                            $('#grdEmp').data('kendoGrid').dataSource.read();
+                            toastr.info(res.Message, "Info");
+
+                        } else if (res.Code == 424) {
+                            $('#grdEmp').data('kendoGrid').dataSource.read();
+                            toastr.error(res.Message, "Error");
+                        }
+                        else {
+                            toastr.error(res.Msg, "Error");
+                        }
+                        $('.checkAllJTList').prop('checked', false);
+
+                    },
+                    error: function () {
+                        /*toastr.error("Error while inserting data", "Error");*/
+                    }
+                });
+                return false;
+            }
+        }
+        else {
+            if (!confirm('Are you sure, you want to Reject ?')) {
+                return;
+            }
+            else {
+                $("#modal-common").modal('show');
+                $("#idsList").val(idSArr);
+                $("#statusCode").val(3)
+                $("#lblReason").text("Reject Reason ")
+                $("#modal-common .modal-title").text("Reject Reason");
+                return;
+            }
+        }
+    }
+    else {
+        toastr.info("Please select at least one User.", "Validation");
+    }
+}
+
 function gridLoadHideColumn() {
     var _url = '/User/GetGridColumnDynamic';
     $.ajax({
@@ -1246,6 +1372,57 @@ function gridSaveColumn() {
 
     if (arr.length > 0) {
         var _url = '/User/SaveGridColumnDynamic';
+        $.ajax({
+            url: _url,
+            type: "POST",
+            data: { columnList: arr },
+            success: function (response, Status, xhr) {
+                if (response.Code == 200) {
+                    toastr.success("Grid Column save sucessfully.", "Success");
+                    location.reload();
+                } else {
+                    toastr.error("some error accured.", "Error");
+                }
+            },
+            error: function () {
+            }
+        });
+    } else {
+        //toastr.info("Please select Setup Columns.", "Info");
+        toastr.success("Grid Column save sucessfully.", "Success");
+        location.reload();
+    }
+}
+
+function gridSaveColumnEmployee() {
+
+    var grid = $("#grdEmp").data("kendoGrid");
+    var columns = grid.columns;
+
+    var arr = new Array();
+    var i = 0;
+    $(".inner li").each(function () {
+        var data = {};
+        i++;
+        let obj = columns.find(x => x.title === $(this).find('span').text());
+
+        if ($(this).hasClass('selected')) {
+            data.ColumnName = obj.field;
+            data.DisplayName = $(this).find('span').text();
+            data.IsVisible = true;
+            data.SortOrder = i;
+            arr.push(data);
+        } else {
+            data.ColumnName = obj.field;
+            data.DisplayName = $(this).find('span').text();
+            data.IsVisible = false;
+            data.SortOrder = i;
+            arr.push(data);
+        }
+    });
+
+    if (arr.length > 0) {
+        var _url = '/Employee/SaveGridColumnDynamic';
         $.ajax({
             url: _url,
             type: "POST",
@@ -1558,7 +1735,7 @@ function HideSaveButton() {
     }
     else if ($('#parentHorizontalTab .resp-tab-active').text() == "EMPLOYEE INFOEMPLOYEE INFO") {
         $('#btnSave').hide();
-        $('#btnPrev').show();
+        $('#btnPrev').hide();
         $('#btnNext').show();
     }
     else if ($('#parentHorizontalTab .resp-tab-active').text() == 'EMPLOYEE HISTORYEMPLOYEE HISTORY') {
@@ -1848,7 +2025,7 @@ function SendVerifyEmail() {
             $.ajax({
                 type: "POST",
                 url: '/User/ActivateUsers',
-                data: { ids: idSArr},
+                data: { ids: idSArr },
                 dataType: "json",
                 success: function (res) {
                     if (res.Code == 200) {

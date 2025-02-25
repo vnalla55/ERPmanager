@@ -764,7 +764,7 @@ namespace Rogue.API.Repository
                                                      join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                                      join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                                      join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                                     join sup in db.Users on jt.SupervisorId equals sup.ID
+                                                     join sup in db.Employee on jt.SupervisorId equals sup.ID
                                                      join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                                      where e.IsDeleted == false && e.Id == searchRequest.AssignAssetId
                                                      orderby jt.CreatedDate descending
@@ -796,7 +796,7 @@ namespace Rogue.API.Repository
                                                      join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                                      join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                                      join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                                     join sup in db.Users on jt.SupervisorId equals sup.ID
+                                                     join sup in db.Employee on jt.SupervisorId equals sup.ID
                                                      join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                                      where e.IsDeleted == false && e.Id == searchRequest.AssignAssetId
                                                      orderby jt.CreatedDate descending
@@ -828,7 +828,7 @@ namespace Rogue.API.Repository
                                                      join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                                      join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                                      join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                                     join sup in db.Users on jt.SupervisorId equals sup.ID
+                                                     join sup in db.Employee on jt.SupervisorId equals sup.ID
                                                      join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                                      where e.IsDeleted == false && e.Id == searchRequest.AssignAssetId
                                                      orderby jt.CreatedDate descending
@@ -860,7 +860,7 @@ namespace Rogue.API.Repository
                                                      join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                                      join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                                      join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                                     join sup in db.Users on jt.SupervisorId equals sup.ID
+                                                     join sup in db.Employee on jt.SupervisorId equals sup.ID
                                                      join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                                      where e.IsDeleted == false && e.Id == searchRequest.AssignAssetId
                                                      orderby jt.CreatedDate descending
@@ -892,7 +892,7 @@ namespace Rogue.API.Repository
                                                      join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                                      join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                                      join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                                     join sup in db.Users on jt.SupervisorId equals sup.ID
+                                                     join sup in db.Employee on jt.SupervisorId equals sup.ID
                                                      join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                                      where e.IsDeleted == false && e.Id == searchRequest.AssignAssetId
                                                      orderby jt.CreatedDate descending
@@ -1731,12 +1731,12 @@ namespace Rogue.API.Repository
                                           Text = r.CustomerName,
                                           Value = r.CustomerId.ToString(),
                                       }).ToList(),
-                    ListOfEmployee = (from u in db.Users
-                                      join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                      join r in db.Role on ur.RoleId equals r.RoleId
-                                      where r.Status == (int)StatusEnum.Active
+                    ListOfEmployee = (from u in db.Employee
+                                      //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                      //join r in db.Role on ur.RoleId equals r.RoleId
+                                      //where r.Status == (int)StatusEnum.Active
                                       where u.Status == (int)StatusEnum.Active
-                                      && r.RoleName == "Employee"
+                                      //&& r.RoleName == "Employee"
                                       orderby u.FirstName + ' ' + u.LastName
                                       select new SelectListItem()
                                       {
@@ -1954,11 +1954,11 @@ namespace Rogue.API.Repository
                                                 Text = ll.LeaseLocationName,
                                                 Value = ll.LeaseLocationId.ToString(),
                                             }).ToList(),
-                    EmployeeList = (from u in db.Users
-                                    join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                    join r in db.Role on ur.RoleId equals r.RoleId
-                                    where r.Status == (int)StatusEnum.Active
-                                    && r.RoleName == "Employee"
+                    EmployeeList = (from u in db.Employee
+                                    //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                    //join r in db.Role on ur.RoleId equals r.RoleId
+                                    //where r.Status == (int)StatusEnum.Active
+                                    //&& r.RoleName == "Employee"
                                     orderby u.FirstName + ' ' + u.LastName
                                     select new SelectListItem()
                                     {
@@ -2001,13 +2001,13 @@ namespace Rogue.API.Repository
                                                 Text = bl.BranchLocationName,
                                                 Value = bl.BranchId.ToString()
                                             }).ToList(),
-                    ListOfEmployee = (from u in db.Users
-                                      join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                      join r in db.Role on ur.RoleId equals r.RoleId
-                                      where r.Status == (int)StatusEnum.Active
+                    ListOfEmployee = (from u in db.Employee
+                                      //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                      //join r in db.Role on ur.RoleId equals r.RoleId
+                                      //where r.Status == (int)StatusEnum.Active
                                       where u.Status == (int)StatusEnum.Active
-                                      && r.RoleName == "Employee"
-                                      && ur.UserId != assignAsset.SupervisorId
+                                      //&& r.RoleName == "Employee"
+                                      //&& ur.UserId != assignAsset.SupervisorId
                                       orderby u.FirstName + ' ' + u.LastName
                                       select new SelectListItem()
                                       {
@@ -2128,7 +2128,7 @@ namespace Rogue.API.Repository
                                                                from al in aa.DefaultIfEmpty()
                                                                join b in db.BranchLocation on raa.BranchLocationId equals b.BranchId into bb
                                                                from bl in bb.DefaultIfEmpty()
-                                                               join c in db.Users on raa.SupervisorId equals c.ID into cc
+                                                               join c in db.Employee on raa.SupervisorId equals c.ID into cc
                                                                from emp in cc.DefaultIfEmpty()
                                                                join d in db.CheckOutAsset on raa.Id equals d.AssignAssetId into dd
                                                                from coa in dd.DefaultIfEmpty()
@@ -2155,12 +2155,12 @@ namespace Rogue.API.Repository
                                                                       Text = bl.BranchLocationName,
                                                                       Value = bl.BranchId.ToString()
                                                                   }).ToList();
-                    checkInAssetViewModel.ListOfEmployee = (from u in db.Users
-                                                            join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                            join r in db.Role on ur.RoleId equals r.RoleId
-                                                            where r.Status == (int)StatusEnum.Active
+                    checkInAssetViewModel.ListOfEmployee = (from u in db.Employee
+                                                            //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                            //join r in db.Role on ur.RoleId equals r.RoleId
+                                                            //where r.Status == (int)StatusEnum.Active
                                                             where u.Status == (int)StatusEnum.Active
-                                                            && r.RoleName == "Employee"
+                                                            //&& r.RoleName == "Employee"
                                                             orderby u.FirstName + ' ' + u.LastName
                                                             select new SelectListItem()
                                                             {
@@ -2411,7 +2411,7 @@ namespace Rogue.API.Repository
                                                                from dept in fff.DefaultIfEmpty()
                                                                    //join g in db.Users on aa.SupervisorId equals g.SupervisorId into ggg
                                                                    //from sup in ggg.DefaultIfEmpty()
-                                                               join g in db.Users on aa.SupervisorId equals g.ID into ggg
+                                                               join g in db.Employee on aa.SupervisorId equals g.ID into ggg
                                                                from sup in ggg.DefaultIfEmpty()
                                                                join h in db.AssetEventAndStatus on aa.AssetEventAndStatusId equals h.ID into hhh
                                                                from assetstatus in hhh.DefaultIfEmpty()
@@ -3276,7 +3276,7 @@ namespace Rogue.API.Repository
                 int usedCount = 0;
                 string message = "";
                 usedCount = (from ufa in db.UserFleetAssetMapping
-                             join usr in db.Users on ufa.UserId equals usr.ID
+                             join usr in db.Employee on ufa.UserId equals usr.ID
                              join aa in db.AssignAsset on ufa.AssignAssetId equals aa.Id
                              where usr.IsDriver == true && aa.IsDeleted == false
                              select ufa.AssignAssetId).Count(p => p == id);
@@ -3346,12 +3346,12 @@ namespace Rogue.API.Repository
                                             Text = dpt.DepartmentName,
                                             Value = dpt.DepartmentId.ToString(),
                                         }).ToList(),
-                    ListOfSupervisor = (from m in db.Users
-                                        join ur in db.UserRoleMapping on m.ID equals ur.UserId
-                                        join r in db.Role on ur.RoleId equals r.RoleId
-                                        where r.Status == (int)StatusEnum.Active
+                    ListOfSupervisor = (from m in db.Employee
+                                        //join ur in db.UserRoleMapping on m.ID equals ur.UserId
+                                        //join r in db.Role on ur.RoleId equals r.RoleId
+                                        //where r.Status == (int)StatusEnum.Active
                                         where m.Status == (int)StatusEnum.Active
-                                        && r.RoleName == "Employee"
+                                        //&& r.RoleName == "Employee"
                                         orderby m.FirstName + ' ' + m.LastName
                                         select new SelectListItem()
                                         {
@@ -3465,7 +3465,7 @@ namespace Rogue.API.Repository
                     var ListOfFilter = (from aeh in db.AssetEventHistory
                                         join aa in db.AssignAsset on aeh.AssignAssetId equals aa.Id
                                         join aeas in db.AssetEventAndStatus on aeh.AssetEventAndStatusId equals aeas.ID
-                                        join sup in db.Users on aa.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aa.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
@@ -3529,7 +3529,7 @@ namespace Rogue.API.Repository
                     var ListOfFilter = (from aeh in db.AssetEventHistory
                                         join aa in db.AssignAsset on aeh.AssignAssetId equals aa.Id
                                         join aeas in db.AssetEventAndStatus on aeh.AssetEventAndStatusId equals aeas.ID
-                                        join sup in db.Users on aa.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aa.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
@@ -3615,7 +3615,7 @@ namespace Rogue.API.Repository
                     var ListOfFilter = (from aeh in db.AssetEventHistory
                                         join aa in db.AssignAsset on aeh.AssignAssetId equals aa.Id
                                         join aeas in db.AssetEventAndStatus on aeh.AssetEventAndStatusId equals aeas.ID
-                                        join sup in db.Users on aa.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aa.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
@@ -3707,7 +3707,7 @@ namespace Rogue.API.Repository
                     var ListOfFilter = (from aeh in db.AssetEventHistory
                                         join aa in db.AssignAsset on aeh.AssignAssetId equals aa.Id
                                         join aeas in db.AssetEventAndStatus on aeh.AssetEventAndStatusId equals aeas.ID
-                                        join sup in db.Users on aa.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aa.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
@@ -3770,7 +3770,7 @@ namespace Rogue.API.Repository
                     var ListOfFilter = (from aeh in db.AssetEventHistory
                                         join aa in db.AssignAsset on aeh.AssignAssetId equals aa.Id
                                         join aeas in db.AssetEventAndStatus on aeh.AssetEventAndStatusId equals aeas.ID
-                                        join sup in db.Users on aa.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aa.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
@@ -3833,7 +3833,7 @@ namespace Rogue.API.Repository
                     var ListOfFilter = (from aeh in db.AssetEventHistory
                                         join aa in db.AssignAsset on aeh.AssignAssetId equals aa.Id
                                         join aeas in db.AssetEventAndStatus on aeh.AssetEventAndStatusId equals aeas.ID
-                                        join sup in db.Users on aa.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aa.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
@@ -4342,7 +4342,7 @@ namespace Rogue.API.Repository
                     var ListOfFilter = (from ra in db.ReserveAsset
                                         join aa in db.AssignAsset on ra.AssignAssetId equals aa.Id into bb
                                         from assign in bb.DefaultIfEmpty()
-                                        join c in db.Users on assign.SupervisorId equals c.ID into cc
+                                        join c in db.Employee on assign.SupervisorId equals c.ID into cc
                                         from sup in cc.DefaultIfEmpty()
                                         where ra.AssignAssetId == assignAssetId
                                         select new SelectListItem()
@@ -4410,7 +4410,7 @@ namespace Rogue.API.Repository
                                     join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                     join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                     join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                    join sup in db.Users on jt.SupervisorId equals sup.ID
+                                    join sup in db.Employee on jt.SupervisorId equals sup.ID
                                     join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                     where e.IsDeleted == false && e.Id == assignAssetId
                                     orderby jt.CreatedDate descending
@@ -4437,7 +4437,7 @@ namespace Rogue.API.Repository
                                     join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                     join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                     join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                    join sup in db.Users on jt.SupervisorId equals sup.ID
+                                    join sup in db.Employee on jt.SupervisorId equals sup.ID
                                     join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                     where e.IsDeleted == false && e.Id == assignAssetId
                                     orderby jt.CreatedDate descending
@@ -4464,7 +4464,7 @@ namespace Rogue.API.Repository
                                     join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                     join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                     join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                    join sup in db.Users on jt.SupervisorId equals sup.ID
+                                    join sup in db.Employee on jt.SupervisorId equals sup.ID
                                     join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                     where e.IsDeleted == false && e.Id == assignAssetId
                                     orderby jt.CreatedDate descending
@@ -4491,7 +4491,7 @@ namespace Rogue.API.Repository
                                     join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                     join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                     join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                    join sup in db.Users on jt.SupervisorId equals sup.ID
+                                    join sup in db.Employee on jt.SupervisorId equals sup.ID
                                     join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                     where e.IsDeleted == false && e.Id == assignAssetId
                                     orderby jt.CreatedDate descending
@@ -4518,7 +4518,7 @@ namespace Rogue.API.Repository
                                     join cst in db.Customer on jt.CustomerId equals cst.CustomerId
                                     join jct in db.JobClassType on jt.JobClassTypeId equals jct.JobClassTypeId
                                     join ll in db.LeaseLocation on jt.LeaseLocationId equals ll.LeaseLocationId
-                                    join sup in db.Users on jt.SupervisorId equals sup.ID
+                                    join sup in db.Employee on jt.SupervisorId equals sup.ID
                                     join ucb in db.Users on jt.CreatedBy equals ucb.ID
                                     where e.IsDeleted == false && e.Id == assignAssetId
                                     orderby jt.CreatedDate descending
@@ -4698,7 +4698,7 @@ namespace Rogue.API.Repository
                                         join cb in db.Users on aeh.CreatedBy equals cb.ID
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
-                                        join sup in db.Users on aeh.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aeh.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         where aeh.AssignAssetId == assignAssetId
                                         orderby aeh.CreatedDate descending
@@ -4760,7 +4760,7 @@ namespace Rogue.API.Repository
                                         join cb in db.Users on aeh.CreatedBy equals cb.ID
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
-                                        join sup in db.Users on aeh.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aeh.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         where aeh.AssignAssetId == assignAssetId
                                         orderby aeh.CreatedDate descending
@@ -4822,7 +4822,7 @@ namespace Rogue.API.Repository
                                         join cb in db.Users on aeh.CreatedBy equals cb.ID
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
-                                        join sup in db.Users on aeh.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aeh.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         where aeh.AssignAssetId == assignAssetId
                                         orderby aeh.CreatedDate descending
@@ -4884,7 +4884,7 @@ namespace Rogue.API.Repository
                                         join cb in db.Users on aeh.CreatedBy equals cb.ID
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
-                                        join sup in db.Users on aeh.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aeh.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         where aeh.AssignAssetId == assignAssetId
                                         orderby aeh.CreatedDate descending
@@ -4946,7 +4946,7 @@ namespace Rogue.API.Repository
                                         join cb in db.Users on aeh.CreatedBy equals cb.ID
                                         join al in db.AssetLocation on aeh.AssetLocationId equals al.AssetLocationId into alJoin
                                         from assetLocation in alJoin.DefaultIfEmpty()
-                                        join sup in db.Users on aeh.SupervisorId equals sup.ID into supJoin
+                                        join sup in db.Employee on aeh.SupervisorId equals sup.ID into supJoin
                                         from supervisor in supJoin.DefaultIfEmpty()
                                         where aeh.AssignAssetId == assignAssetId
                                         orderby aeh.CreatedDate descending

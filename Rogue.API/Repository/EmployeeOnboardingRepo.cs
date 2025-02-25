@@ -132,8 +132,8 @@ namespace Rogue.API.Repository
                 ApiResponseModel response = new ApiResponseModel();
                 EmployeeOnboardingListViewModelData employeeOnboardingViewModelData = new EmployeeOnboardingListViewModelData();
                 IQueryable<EmployeeOnboardingListViewModel> employeeOnboardingViewModel = (from eob in db.EmployeeOnboarding
-                                                                                           join emp in db.Users on eob.EmpId equals emp.ID
-                                                                                           join sup in db.Users on emp.SupervisorId equals sup.ID into suplist
+                                                                                           join emp in db.Employee on eob.EmpId equals emp.ID
+                                                                                           join sup in db.Employee on emp.SupervisorId equals sup.ID into suplist
                                                                                            from sup in suplist.DefaultIfEmpty()
                                                                                            where eob.Status != (int)StatusEnum.Deleted
                                                                                            orderby eob.CreatedDate descending
@@ -188,8 +188,8 @@ namespace Rogue.API.Repository
 
                 // Employe Assign Template
                 employeeOnboarding = (from eo in db.EmployeeOnboarding
-                                      join emp in db.Users on eo.EmpId equals emp.ID
-                                      join sup in db.Users on emp.SupervisorId equals sup.ID into suplist
+                                      join emp in db.Employee on eo.EmpId equals emp.ID
+                                      join sup in db.Employee on emp.SupervisorId equals sup.ID into suplist
                                       from sup in suplist.DefaultIfEmpty()
                                           //join to in db.OnboardingTemplate on eo.TemplateId equals to.Id
                                       where eo.Id == Id && eo.Status != (int)StatusEnum.Deleted
@@ -246,12 +246,12 @@ namespace Rogue.API.Repository
                                    AssignEmpId = eaot.AssignEmpId,
                                    Duedate = eaot.Duedate,
                                    IsComplete = eaot.IsComplete,
-                                   ListOfEmployee = (from u in db.Users
-                                                     join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                     join r in db.Role on ur.RoleId equals r.RoleId
-                                                     where r.Status == (int)StatusEnum.Active
+                                   ListOfEmployee = (from u in db.Employee
+                                                     //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                     //join r in db.Role on ur.RoleId equals r.RoleId
+                                                     //where r.Status == (int)StatusEnum.Active
                                                      where u.Status == (int)StatusEnum.Active
-                                                     && r.RoleName == "Employee"
+                                                     //&& r.RoleName == "Employee"
                                                      orderby u.FirstName + ' ' + u.LastName ascending
                                                      select new SelectListItem()
                                                      {
@@ -292,12 +292,12 @@ namespace Rogue.API.Repository
             {
                 EmployeeAssignOnboardingTaskViewModel emptaskModel = new EmployeeAssignOnboardingTaskViewModel();
 
-                emptaskModel.ListOfEmployee = (from u in db.Users
-                                               join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                               join r in db.Role on ur.RoleId equals r.RoleId
-                                               where r.Status == (int)StatusEnum.Active
+                emptaskModel.ListOfEmployee = (from u in db.Employee
+                                               //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                               //join r in db.Role on ur.RoleId equals r.RoleId
+                                               //where r.Status == (int)StatusEnum.Active
                                                where u.Status == (int)StatusEnum.Active
-                                               && r.RoleName == "Employee"
+                                               //&& r.RoleName == "Employee"
                                                orderby u.FirstName + ' ' + u.LastName ascending
                                                select new SelectListItem()
                                                {
@@ -337,10 +337,10 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var supid = db.Users.Where(x => x.ID == empId).Select(r => r.SupervisorId).FirstOrDefault();
+                var supid = db.Employee.Where(x => x.ID == empId).Select(r => r.SupervisorId).FirstOrDefault();
                 if (supid != null)
                 {
-                    string supervisor = db.Users.Where(x => x.ID == supid).Select(r => r.FirstName + " " + r.LastName).FirstOrDefault();
+                    string supervisor = db.Employee.Where(x => x.ID == supid).Select(r => r.FirstName + " " + r.LastName).FirstOrDefault();
                     response.Data = supervisor;
 
                 }
@@ -381,12 +381,12 @@ namespace Rogue.API.Repository
                                                                                                    Task = r.Task,
                                                                                                    AssignEmpId = r.EmployeeId,
                                                                                                    IsComplete = false,
-                                                                                                   ListOfEmployee = (from u in db.Users
-                                                                                                                     join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                                                                                     join rl in db.Role on ur.RoleId equals rl.RoleId
-                                                                                                                     where rl.Status == (int)StatusEnum.Active
+                                                                                                   ListOfEmployee = (from u in db.Employee
+                                                                                                                     //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                                                                                     //join rl in db.Role on ur.RoleId equals rl.RoleId
+                                                                                                                     //where rl.Status == (int)StatusEnum.Active
                                                                                                                      where u.Status == (int)StatusEnum.Active
-                                                                                                                     && rl.RoleName == "Employee"
+                                                                                                                     //&& rl.RoleName == "Employee"
                                                                                                                      orderby u.FirstName + ' ' + u.LastName ascending
                                                                                                                      select new SelectListItem()
                                                                                                                      {
@@ -563,7 +563,7 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfFilter = (from eob in db.EmployeeOnboarding
-                                    join emp in db.Users on eob.EmpId equals emp.ID
+                                    join emp in db.Employee on eob.EmpId equals emp.ID
                                     where eob.Status != (int)StatusEnum.Deleted
                                     orderby emp.FirstName
                                     select new SelectListItem()
@@ -599,8 +599,8 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfFilter = (from eob in db.EmployeeOnboarding
-                                    join emp in db.Users on eob.EmpId equals emp.ID
-                                    join sup in db.Users on emp.SupervisorId equals sup.ID into suplist
+                                    join emp in db.Employee on eob.EmpId equals emp.ID
+                                    join sup in db.Employee on emp.SupervisorId equals sup.ID into suplist
                                     from sup in suplist.DefaultIfEmpty()
                                     where eob.Status != (int)StatusEnum.Deleted
                                     orderby sup.FirstName

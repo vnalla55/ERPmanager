@@ -1300,7 +1300,7 @@ namespace Rogue.API.Repository
 
                 ftinv = (from jt in db.JobTicket
                          join cu in db.Customer on jt.CustomerId equals cu.CustomerId
-                         join sup in db.Users on jt.SupervisorId equals sup.ID
+                         join sup in db.Employee on jt.SupervisorId equals sup.ID
                          join u in db.Users on jt.CreatedBy equals u.ID
                          join jc in db.JobClassType on jt.JobClassTypeId equals jc.JobClassTypeId
                          join le in db.LeaseLocation on jt.LeaseLocationId equals le.LeaseLocationId
@@ -1329,7 +1329,7 @@ namespace Rogue.API.Repository
                 {
                     #region EmployeeDetail
                     var jobTicketEmployeeDetail = (from jte in db.JobTicketEmployeeDetail
-                                                   join usr in db.Users on jte.EmployeeId equals usr.ID into aa
+                                                   join usr in db.Employee on jte.EmployeeId equals usr.ID into aa
                                                    from emp in aa.DefaultIfEmpty()
                                                    join d in db.EmployeeTitle on jte.EmployeeTitleId equals d.EmployeeTitleId into dd
                                                    from title in dd.DefaultIfEmpty()

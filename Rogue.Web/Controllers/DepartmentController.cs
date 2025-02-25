@@ -379,7 +379,7 @@ namespace Rogue.Web.Controllers
                 response = _apiHelper.GetAsync("Department/FillAlternateApprover?branchLocationId=" + branchLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
-                    List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    DepartmentViewModel data = JsonConvert.DeserializeObject<DepartmentViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                     response.Data = data;
                     return Json(response);
                 }

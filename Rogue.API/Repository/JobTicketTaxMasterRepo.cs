@@ -496,7 +496,7 @@ namespace Rogue.API.Repository
                     IsTaxApply = true,
                     TaxPercentage = 0
                 };
-                User user = db.Users.FirstOrDefault(p => p.Status != (int)StatusEnum.Deleted && p.ID == employeeId);
+                //User user = db.Users.FirstOrDefault(p => p.Status != (int)StatusEnum.Deleted && p.ID == employeeId);
                 CustomerPriceSheet customerPriceSheet = db.CustomerPriceSheet.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == customerId);
                 if (customerPriceSheet == null)
                 {

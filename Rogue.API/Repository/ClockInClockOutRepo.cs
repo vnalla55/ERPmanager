@@ -134,7 +134,7 @@ namespace Rogue.API.Repository
                     ToDateEd = null;
 
                 IQueryable<ClockInClockOutViewModel> ClockInClockOuts = (from e in db.EmployeeClockInClockOut
-                                                                         join u in db.Users on e.EmployeeId equals u.ID
+                                                                         join u in db.Employee on e.EmployeeId equals u.ID
                                                                          where e.Status != (int)StatusEnum.Deleted && (searchRequest.UserId != Guid.Empty ? e.EmployeeId == searchRequest.UserId : true)
                                                                          && ((FromDateST == null && ToDateEd == null) || ((e.JobDate >= FromDateST && e.JobDate <= ToDateEd)))
                                                                          orderby e.JobDate descending
@@ -143,8 +143,8 @@ namespace Rogue.API.Repository
                                                                              Id = e.Id,
                                                                              JobDate = e.JobDate,
                                                                              EmployeeName = u.FirstName.Trim() + ' ' + u.LastName.Trim(),
-                                                                             SupervisorName = (from u in db.Users
-                                                                                               join sup in db.Users on u.ID equals sup.SupervisorId
+                                                                             SupervisorName = (from u in db.Employee
+                                                                                               join sup in db.Employee on u.ID equals sup.SupervisorId
                                                                                                where sup.ID == e.EmployeeId
                                                                                                select u.FirstName + " " + u.LastName).FirstOrDefault(),
                                                                              StartTime = DateTime.Today.Add(e.StartTime).ToString("hh:mm tt"),
@@ -185,7 +185,7 @@ namespace Rogue.API.Repository
             try
             {
                 ClockInClockOutModel clockInClockOutModelModel = (from a in db.EmployeeClockInClockOut
-                                                                  join b in db.Users on a.EmployeeId equals b.ID into bb
+                                                                  join b in db.Employee on a.EmployeeId equals b.ID into bb
                                                                   from emp in bb.DefaultIfEmpty()
                                                                   where a.Status != (int)StatusEnum.Deleted
                                                                   && a.Id == Id
@@ -208,20 +208,17 @@ namespace Rogue.API.Repository
                                                                   }).FirstOrDefault();
                 if (clockInClockOutModelModel != null)
                 {
-                    clockInClockOutModelModel.ListOfEmployee = (from u in db.Users
+                    clockInClockOutModelModel.ListOfEmployee = (from u in db.Employee
                                                                 join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                                join r in db.Role on ur.RoleId equals r.RoleId
-                                                                where r.Status == (int)StatusEnum.Active
                                                                 where u.Status == (int)StatusEnum.Active
-                                                                && r.RoleName == "Employee"
                                                                 orderby u.FirstName + ' ' + u.LastName
                                                                 select new SelectListItem()
                                                                 {
                                                                     Text = u.FirstName + ' ' + u.LastName,
                                                                     Value = u.ID.ToString()
                                                                 }).ToList();
-                    clockInClockOutModelModel.SupervisorName = (from u in db.Users
-                                                                join sup in db.Users on u.ID equals sup.SupervisorId
+                    clockInClockOutModelModel.SupervisorName = (from u in db.Employee
+                                                                join sup in db.Employee on u.ID equals sup.SupervisorId
                                                                 where sup.ID == clockInClockOutModelModel.EmployeeId
                                                                 select u.FirstName + " " + u.LastName).FirstOrDefault();
 
@@ -249,12 +246,8 @@ namespace Rogue.API.Repository
             {
                 ClockInClockOutModel itemClassViewModel = new ClockInClockOutModel
                 {
-                    ListOfEmployee = (from u in db.Users
-                                      join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                      join r in db.Role on ur.RoleId equals r.RoleId
-                                      where r.Status == (int)StatusEnum.Active
+                    ListOfEmployee = (from u in db.Employee
                                       where u.Status == (int)StatusEnum.Active
-                                      && r.RoleName == "Employee"
                                       orderby u.FirstName + ' ' + u.LastName
                                       select new SelectListItem()
                                       {
@@ -636,7 +629,7 @@ namespace Rogue.API.Repository
                     {
                         var jobticketEmployee = (from je in db.JobTicketEmployeeDetail
                                                  join j in db.JobTicket on je.JobTicketId equals j.JobTicketId
-                                                 join e in db.Users on je.EmployeeId equals e.ID into aa
+                                                 join e in db.Employee on je.EmployeeId equals e.ID into aa
                                                  from e in aa.DefaultIfEmpty()
                                                  where je.EmployeeId == request.EmployeeId
                                                  && (j.JobDate.Date == request.JobDate.Date || j.JobDate.Date == request.JobDate.AddDays(1).Date)
@@ -1253,7 +1246,7 @@ namespace Rogue.API.Repository
 
                         var jobticketEmployee = (from je in db.JobTicketEmployeeDetail
                                                  join j in db.JobTicket on je.JobTicketId equals j.JobTicketId
-                                                 join e in db.Users on je.EmployeeId equals e.ID into aa
+                                                 join e in db.Employee on je.EmployeeId equals e.ID into aa
                                                  from e in aa.DefaultIfEmpty()
                                                  where j.JobDate.Date == request.JobDate.Date && je.EmployeeId == request.EmployeeId
                                                  && ((je.Starttime != null && je.Starttime < DateTime.Parse(request.EndTime).TimeOfDay) && (je.Endtime != null && je.Endtime > DateTime.Parse(request.StartTime).TimeOfDay))
@@ -1640,7 +1633,7 @@ namespace Rogue.API.Repository
                         var body = "";
                         string replaceReason = Regex.Replace(readdata, "@ClockInClockOut_Review", approvedStatusText);
 
-                        var employee = db.Users.FirstOrDefault(p => p.ID == clockInClockOut.EmployeeId);
+                        var employee = db.Employee.FirstOrDefault(p => p.ID == clockInClockOut.EmployeeId);
 
                         if ((int)ApprovedStatusEnum.Approved == request.ApprovedStatus)
                         {
@@ -1746,8 +1739,8 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var SupervisorName = (from u in db.Users
-                                      join sup in db.Users on u.ID equals sup.SupervisorId
+                var SupervisorName = (from u in db.Employee
+                                      join sup in db.Employee on u.ID equals sup.SupervisorId
                                       where sup.ID == Id
                                       select u.FirstName + " " + u.LastName).FirstOrDefault();
                 // db.Users.Where(x => x.SupervisorId == Id).Select(x => x.FirstName + " " + x.LastName).FirstOrDefault();
@@ -1783,7 +1776,7 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfFilter = (from e in db.EmployeeClockInClockOut
-                                    join u in db.Users on e.EmployeeId equals u.ID
+                                    join u in db.Employee on e.EmployeeId equals u.ID
                                     where e.Status != (int)StatusEnum.Deleted
                                     orderby u.FirstName
                                     select new SelectListItem()
@@ -1819,13 +1812,13 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfFilter = (from e in db.EmployeeClockInClockOut
-                                    join u in db.Users on e.EmployeeId equals u.ID
+                                    join u in db.Employee on e.EmployeeId equals u.ID
                                     where e.Status != (int)StatusEnum.Deleted
                                     orderby u.FirstName
                                     select new SelectListItem()
                                     {
-                                        Text = (from u in db.Users
-                                                join sup in db.Users on u.ID equals sup.SupervisorId
+                                        Text = (from u in db.Employee
+                                                join sup in db.Employee on u.ID equals sup.SupervisorId
                                                 where sup.ID == e.EmployeeId
                                                 select u.FirstName + " " + u.LastName).FirstOrDefault(),
                                     }).Distinct().ToList();

@@ -112,19 +112,19 @@ namespace Rogue.API.Repository
                                                                               CreatedDate = a.CreatedDate,
                                                                               UpdatedBy = a.UpdatedBy,
                                                                               UpdatedDate = a.UpdatedDate,
-                                                                              EmployeeAssigned = (from u in db.Users
-                                                                                                  join ua in db.UserRoleMapping on u.ID equals ua.UserId into aa
-                                                                                                  from ua in aa.DefaultIfEmpty()
-                                                                                                  join sp in db.Users on u.SupervisorId equals sp.ID into bb
+                                                                              EmployeeAssigned = (from u in db.Employee
+                                                                                                  //join ua in db.UserRoleMapping on u.ID equals ua.UserId into aa
+                                                                                                  //from ua in aa.DefaultIfEmpty()
+                                                                                                  join sp in db.Employee on u.SupervisorId equals sp.ID into bb
                                                                                                   from sp in bb.DefaultIfEmpty()
-                                                                                                  join d in db.Users on u.AssignedToId equals d.ID into dd
+                                                                                                  join d in db.Employee on u.AssignedToId equals d.ID into dd
                                                                                                   from atid in dd.DefaultIfEmpty()
                                                                                                   join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId into ett
                                                                                                   from et in ett.DefaultIfEmpty()
-                                                                                                  join r in db.Role on ua.RoleId equals r.RoleId
-                                                                                                  join p in db.UserPayrollSetting on u.ID equals p.UserId
+                                                                                                  //join r in db.Role on ua.RoleId equals r.RoleId
+                                                                                                  join p in db.EmployeePayrollSetting on u.ID equals p.EmployeeId
                                                                                                   where p.PayScheduleId == a.PayScheduleId
-                                                                                                  where r.Status == (int)StatusEnum.Active && r.RoleName == "Employee"
+                                                                                                  //where r.Status == (int)StatusEnum.Active && r.RoleName == "Employee"
                                                                                                   where u.Status == (int)StatusEnum.Active
                                                                                                   select u.ID).Count(),
                                                                               Status = a.Status,
@@ -345,19 +345,19 @@ namespace Rogue.API.Repository
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
-                List<PayScheduleAssignedEmployeeListViewModel> model = (from u in db.Users
-                                                                        join ua in db.UserRoleMapping on u.ID equals ua.UserId into aa
-                                                                        from ua in aa.DefaultIfEmpty()
-                                                                        join sp in db.Users on u.SupervisorId equals sp.ID into bb
+                List<PayScheduleAssignedEmployeeListViewModel> model = (from u in db.Employee
+                                                                        //join ua in db.UserRoleMapping on u.ID equals ua.UserId into aa
+                                                                        //from ua in aa.DefaultIfEmpty()
+                                                                        join sp in db.Employee on u.SupervisorId equals sp.ID into bb
                                                                         from sp in bb.DefaultIfEmpty()
-                                                                        join d in db.Users on u.AssignedToId equals d.ID into dd
+                                                                        join d in db.Employee on u.AssignedToId equals d.ID into dd
                                                                         from atid in dd.DefaultIfEmpty()
                                                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId into ett
                                                                         from et in ett.DefaultIfEmpty()
-                                                                        join r in db.Role on ua.RoleId equals r.RoleId
-                                                                        join p in db.UserPayrollSetting on u.ID equals p.UserId
+                                                                        //join r in db.Role on ua.RoleId equals r.RoleId
+                                                                        join p in db.EmployeePayrollSetting on u.ID equals p.EmployeeId
                                                                         where p.PayScheduleId == payScheduleId
-                                                                        where r.Status == (int)StatusEnum.Active && r.RoleName == "Employee"
+                                                                        //where r.Status == (int)StatusEnum.Active && r.RoleName == "Employee"
                                                                         where u.Status == (int)StatusEnum.Active
                                                                         select new PayScheduleAssignedEmployeeListViewModel()
                                                                         {
