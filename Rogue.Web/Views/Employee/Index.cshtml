@@ -108,7 +108,7 @@
                         <div class="col-sm-4 col-xl-3">
                             <div class="form-group mb-sm-0 mb-0">
                                 @*<button type="submit" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>*@
-                                <button id="btnClearFilter" onclick="ClearSearch()" name="btnClearFilter" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+                                <button id="btnClearFilters" onclick="ClearSearchForEmp()" name="btnClearFilters" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
                             </div>
                         </div>
                     </div>
@@ -312,12 +312,12 @@
             }
         });
 
-        function ClearSearch() {
+        function ClearSearchForEmp() {
             $("#SearchText").val('');
-            ClearAllFilters("grdEmp");
+            ClearAllFiltersEmp("grdEmp");
         }
 
-        function ClearAllFilters(gridName) {
+        function ClearAllFiltersEmp(gridName) {
             if ($("form.k-filter-menu button[type='reset']").length > 0) {
                 $("form.k-filter-menu button[type='reset']").trigger("click");
             } else if (gridName != undefined && gridName != null && gridName != '') {
