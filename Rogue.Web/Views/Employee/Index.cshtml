@@ -150,7 +150,7 @@
                         columns.Bound(c => c.BranchName).Width(200).Title("Branch Name");
                         columns.Bound(c => c.Department).Width(200).Title("Department");
                         columns.Bound(c => c.SupervisorName).Width(200).Title("Supervisor Name");
-                        columns.Bound(c => c.AssignedToNames).Width(200).Title("AssignTo").ClientTemplate("#=showAssignToList(data)#").Filterable(false);
+                        columns.Bound(c => c.AssignedToNames).Width(200).Title("Users").ClientTemplate("#=showAssignToList(data)#").Filterable(false);
                         columns.Bound(c => c.BillingAccess).Width(200).Title("Ticket Billing Access");
                         @*columns.Bound(c => c.FirstName).Width(200).Title("First Name");//.Filterable(f => f.UI("FullNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.LastName).Width(200).Title("Last Name");*@
@@ -260,7 +260,7 @@
                     var namesArray = data.AssignedToNames.split("#").map(name => name.trim());
                     for (var i = 0; i < namesArray.length; i++) {
                         html += namesArray[i];
-                        if (i == 2) {
+                        if (i == 0) {
                             html += '<a href="javascript:void(0)" onClick="ViewMoreAssignToList(`' + data.AssignedToNames + '`,`' + data.FullName + '`)">...more</a>'
                             break;
                         }

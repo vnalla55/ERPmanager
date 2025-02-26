@@ -323,24 +323,28 @@ namespace Rogue.API.Repository
                                                                           ApprovedBy = u.ApprovedBy,
                                                                           RejectReason = u.RejectReason,
                                                                           AssignedToList = (from eam in db.EmployeeAssignToMapping
-                                                                                            join em in db.Employee on eam.AssignedToId equals em.ID
-                                                                                            where eam.EmployeeId == u.ID
-                                                                                            select em.FirstName + " " + em.LastName
+                                                                                            join e in db.Employee on eam.EmployeeId equals e.ID
+                                                                                            join a in db.EmployeeTitle on e.EmployeeTitleId equals a.EmployeeTitleId into aa
+                                                                                            from et in aa.DefaultIfEmpty()
+                                                                                            join b in db.Employee on e.SupervisorId equals b.ID into bb
+                                                                                            from spr in bb.DefaultIfEmpty()
+                                                                                            where eam.AssignedToId == u.ID
+                                                                                            select e.FirstName + " " + e.LastName
                                                                                            ).ToList(),
                                                                       });
 
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     string searchTextLower = searchRequest.searchText.ToLower();
-                        List<EmployeesViewModel> usermodellist = employeesViewModels.ToList();
-                        employeesViewModels = usermodellist.AsQueryable<EmployeesViewModel>().Where(p => (p.UserName != null && p.UserName.ToLower().Contains(searchTextLower)) || (p.FullName != null && p.FullName.ToLower().Contains(searchTextLower)) ||
-                                        (p.PhoneNumber != null && p.PhoneNumber.ToLower().Contains(searchTextLower)) || (p.EmailId != null && p.EmailId.ToLower().Contains(searchTextLower))
-                                        || (p.EmployeeTitle != null && p.EmployeeTitle.ToLower().Contains(searchTextLower))
-                                        || (p.BranchName != null && p.BranchName.ToLower().Contains(searchTextLower))
-                                        || (p.Department != null && p.Department.ToLower().Contains(searchTextLower))
-                                        || (p.SupervisorName != null && p.SupervisorName.ToLower().Contains(searchTextLower))
-                                        || (p.TicketBillingAccess != null && p.TicketBillingAccess.ToLower().Contains(searchTextLower))
-                                        || (p.ApprovedStatusText != null && p.ApprovedStatusText.ToLower().Contains(searchTextLower)));
+                    List<EmployeesViewModel> usermodellist = employeesViewModels.ToList();
+                    employeesViewModels = usermodellist.AsQueryable<EmployeesViewModel>().Where(p => (p.UserName != null && p.UserName.ToLower().Contains(searchTextLower)) || (p.FullName != null && p.FullName.ToLower().Contains(searchTextLower)) ||
+                                    (p.PhoneNumber != null && p.PhoneNumber.ToLower().Contains(searchTextLower)) || (p.EmailId != null && p.EmailId.ToLower().Contains(searchTextLower))
+                                    || (p.EmployeeTitle != null && p.EmployeeTitle.ToLower().Contains(searchTextLower))
+                                    || (p.BranchName != null && p.BranchName.ToLower().Contains(searchTextLower))
+                                    || (p.Department != null && p.Department.ToLower().Contains(searchTextLower))
+                                    || (p.SupervisorName != null && p.SupervisorName.ToLower().Contains(searchTextLower))
+                                    || (p.TicketBillingAccess != null && p.TicketBillingAccess.ToLower().Contains(searchTextLower))
+                                    || (p.ApprovedStatusText != null && p.ApprovedStatusText.ToLower().Contains(searchTextLower)));
                 }
                 employeesViewModels = employeesViewModels.ApplyFiltering(searchRequest.request.Filters);
                 userModelData.Total = employeesViewModels.Count();
@@ -377,6 +381,8 @@ namespace Rogue.API.Repository
                 EmployeesViewModel employeesViewModel = (from u in db.Employee
                                                          join a in db.EmployeePayrollSetting on u.ID equals a.EmployeeId into aa
                                                          from ps in aa.DefaultIfEmpty()
+                                                         join b in db.Users on u.EmailId equals b.EmailId into bb
+                                                         from use in bb.DefaultIfEmpty()
                                                          where u.ID == Id
                                                          select new EmployeesViewModel()
                                                          {
@@ -431,6 +437,33 @@ namespace Rogue.API.Repository
                                                              SupplementalWagesPayRate = ps.SupplementalWagesPayRate.HasValue ? ps.SupplementalWagesPayRate.Value : 0,
                                                              OTRate = ps.OTRate,
                                                              Status = u.Status != null ? u.Status.Value : 0,
+                                                             UserDetails = use != null ? new List<UserDetail>
+                                                             {
+                                                                  new UserDetail
+                                                                  {
+                                                                      FullName = use.FirstName +" "+ use.LastName,
+                                                                      PhoneNumber = use.PhoneNumber,
+                                                                      Role = string.Join(",", (from ua in db.UserRoleMapping
+                                                                             join r in db.Role on ua.RoleId equals r.RoleId
+                                                                             where ua.UserId == use.ID
+                                                                             select r.RoleName).ToList()),
+                                                                     AccountStatus = use.IsEnable ? "Enable":"Disable"
+                                                                  }
+                                                             } : new List<UserDetail>(),
+                                                             AssignedUserDetails = (from eam in db.EmployeeAssignToMapping
+                                                                                    join e in db.Employee on eam.EmployeeId equals e.ID
+                                                                                    join a in db.EmployeeTitle on e.EmployeeTitleId equals a.EmployeeTitleId into aa
+                                                                                    from et in aa.DefaultIfEmpty()
+                                                                                    join b in db.Employee on e.SupervisorId equals b.ID into bb
+                                                                                    from spr in bb.DefaultIfEmpty()
+                                                                                    where eam.AssignedToId == u.ID
+                                                                                    select new AssignedUserDetail
+                                                                                    {
+                                                                                        FullName = e.FirstName + " " + e.LastName,
+                                                                                        Email = e.EmailId,
+                                                                                        EmployeeTitle = et.EmployeeTitleName,
+                                                                                        SupervisorName = spr.FirstName + " " + spr.LastName,
+                                                                                    }).ToList(),
                                                          }).FirstOrDefault();
                 if (employeesViewModel != null)
                 {
@@ -1477,9 +1510,9 @@ namespace Rogue.API.Repository
             {
                 EmployeesViewModel userViewModel = new EmployeesViewModel();
                 userViewModel.ListOfSupervisor = (from u in db.Employee
-                                                  //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                  //join r in db.Role on ur.RoleId equals r.RoleId
-                                                  //where r.Status == (int)StatusEnum.Active
+                                                      //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                      //join r in db.Role on ur.RoleId equals r.RoleId
+                                                      //where r.Status == (int)StatusEnum.Active
                                                   where u.Status == (int)StatusEnum.Active && u.BranchLocationId == branchLocationId
                                                   orderby u.FirstName + ' ' + u.LastName ascending
                                                   select new SelectListItem()
