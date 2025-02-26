@@ -171,6 +171,7 @@ namespace Rogue.API.Repository
             RecurringJob.RemoveIfExists("UpdateJobTicketInvoiceWithOpenInvoiceLive");
             try
             {
+                db.Database.SetCommandTimeout(600);
                 db.Database.ExecuteSqlRaw("EXEC dbo.SP_UpdateJobTicketInvoiceWithOpenInvoiceLive");
             }
             catch (Exception ex)
