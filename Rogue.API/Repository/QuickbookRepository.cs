@@ -2605,47 +2605,56 @@ namespace Rogue.API.Repository
                 var pendingEvents = db.QuickBookWebHookEvents.Where(p => p.IsProcessed == false).ToList();
                 foreach (var item in pendingEvents)
                 {
-                    switch (item.Name)
+                    try
                     {
-                        case "Invoice":
-                            InsertUpdateOrDeleteQuickBookInvoiceData(item);
-                            break;
-                        case "Payment":
-                            InsertUpdateOrDeleteQuickBookPaymentData(item);
-                            break;
-                        case "Customer":
-                            InsertUpdateOrDeleteQuickBookCustomerData(item);
-                            break;
-                        case "Item":
-                            InsertUpdateOrDeleteQuickBookItemCodeData(item);
-                            break;
-                        case "Purchase":
-                            InsertUpdateOrDeleteQuickBookExpenseData(item);
-                            break;
-                        case "Class":
-                            InsertUpdateOrDeleteQuickBookItemClassData(item);
-                            break;
-                        case "PaymentMethod":
-                            InsertUpdateOrDeleteQuickBookPaymentMethodData(item);
-                            break;
-                        case "Account":
-                            InsertUpdateOrDeleteQuickBookGLCodeData(item);
-                            break;
-                        case "Department":
-                            InsertUpdateOrDeleteQuickBookDepartmentsData(item);
-                            break;
-                        case "Term":
-                            InsertUpdateOrDeleteQuickBookPaymentTermData(item);
-                            break;
-                        case "Vendor":
-                            InsertUpdateOrDeleteQuickBookVendorData(item);
-                            break;
-                        case "Employee":
-                            InsertUpdateOrDeleteQuickBookEmployeeData(item);
-                            break;
-                        default:
-                            break;
+                        switch (item.Name)
+                        {
+                            case "Invoice":
+                                InsertUpdateOrDeleteQuickBookInvoiceData(item);
+                                break;
+                            case "Payment":
+                                InsertUpdateOrDeleteQuickBookPaymentData(item);
+                                break;
+                            case "Customer":
+                                InsertUpdateOrDeleteQuickBookCustomerData(item);
+                                break;
+                            case "Item":
+                                InsertUpdateOrDeleteQuickBookItemCodeData(item);
+                                break;
+                            case "Purchase":
+                                InsertUpdateOrDeleteQuickBookExpenseData(item);
+                                break;
+                            case "Class":
+                                InsertUpdateOrDeleteQuickBookItemClassData(item);
+                                break;
+                            case "PaymentMethod":
+                                InsertUpdateOrDeleteQuickBookPaymentMethodData(item);
+                                break;
+                            case "Account":
+                                InsertUpdateOrDeleteQuickBookGLCodeData(item);
+                                break;
+                            case "Department":
+                                InsertUpdateOrDeleteQuickBookDepartmentsData(item);
+                                break;
+                            case "Term":
+                                InsertUpdateOrDeleteQuickBookPaymentTermData(item);
+                                break;
+                            case "Vendor":
+                                InsertUpdateOrDeleteQuickBookVendorData(item);
+                                break;
+                            case "Employee":
+                                InsertUpdateOrDeleteQuickBookEmployeeData(item);
+                                break;
+                            default:
+                                break;
+                        }
                     }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"QuickbookRepository QuickBookWebHookSync - {ex}");
+                        continue;
+                    }
+                    
                 }
             }
             catch (Exception ex)
@@ -3324,6 +3333,7 @@ namespace Rogue.API.Repository
                             customer.Description = qbCustomers.Notes;
                             customer.Address = qbCustomers.BillAddr != null ? $"{qbCustomers.BillAddr.Line1} {qbCustomers.BillAddr.Line2} {qbCustomers.BillAddr.Line3} {qbCustomers.BillAddr.Line4}" : "";
                             customer.ZipCode = qbCustomers.BillAddr?.PostalCode;
+                            customer.ISExceptional = false;
                             quickBookWebHookEvent.IsProcessed = true;
                             db.QuickBookWebHookEvents.Update(quickBookWebHookEvent);
                             db.SaveChanges();

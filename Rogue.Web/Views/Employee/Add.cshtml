@@ -23,18 +23,19 @@
                         <div class="col-sm-7 headNavigation">
                             @if (Model.ID != Guid.Empty)
                             {
-                                    <h1 class="font-size20 text-danger d-inline-block">
-                                        <a href="@Url.Action("Index", "hr")" class="text-danger">HR</a>  &gt;
-                                        Edit Employee
-                                    </h1>
-                                    <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "hr")" class="text-danger">HR</a>  &gt;
+                                    <a href="@Url.Action("Index", "Employee")" class="text-danger">Employees</a> &gt;
+                                    Edit Employee
+                                </h1>
+                                <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                             }
                             else
                             {
-                                    <h1 class="font-size20 text-danger d-inline-block">
-                                        <a href="@Url.Action("Index", "hr")" class="text-danger">HR</a>  &gt;
-                                        Add Employee
-                                    </h1>
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "hr")" class="text-danger">HR</a>  &gt;
+                                    Add Employee
+                                </h1>
                             }
                         </div>
                         <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
@@ -295,6 +296,74 @@
                                                 </div>
                                             </div>
                                         </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white boxshadow h-100 mt-4">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black">User Details</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-style text-nowrap mbp0" id="tblMoreItems">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-left">Full Name</th>
+                                                    <th class="text-left">Role</th>
+                                                    <th class="text-left">Phone Number</th>
+                                                    <th class="text-left">Account Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.UserDetails)
+                                                {
+                                                    <tr class="data-item">
+                                                        <td class="text-left">@item.FullName</td>
+                                                        <td class="text-left">@item.Role</td>
+                                                        <td class="text-left">@item.PhoneNumber</td>
+                                                        <td class="text-left">@item.AccountStatus</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white boxshadow h-100 mt-4">
+                            <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                <div class="row align-items-center">
+                                    <div class="col-sm-12 font-size18 dark-black">Assigned Users</div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered table-style text-nowrap mbp0" id="tblMoreItems">
+                                            <thead>
+                                                <tr>
+                                                    <th class="text-left">Full Name</th>
+                                                    <th class="text-left">Title</th>
+                                                    <th class="text-left">Email</th>
+                                                    <th class="text-left">Superviso rName</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var item in Model.AssignedUserDetails)
+                                                {
+                                                    <tr class="data-item">
+                                                        <td class="text-left">@item.FullName</td>
+                                                        <td class="text-left">@item.EmployeeTitle</td>
+                                                        <td class="text-left">@item.Email</td>
+                                                        <td class="text-left">@item.SupervisorName</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>

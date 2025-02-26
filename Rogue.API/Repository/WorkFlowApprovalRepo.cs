@@ -192,14 +192,14 @@ namespace Rogue.API.Repository
                                                                                        DepartmentId = d.DepartmentId,
                                                                                    }).OrderBy(r=>r.UserName).ToList()
                                                               }).AsEnumerable().Where(wf => wf.ExempUserList.Any()).ToList(),
-                    ListOfApprover = (from u in db.Employee
-                                      //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                      //join r in db.Role on ur.RoleId equals r.RoleId
+                    ListOfApprover = (from u in db.Users
+                                      join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                      join r in db.Role on ur.RoleId equals r.RoleId
                                       where 
-                                      //r.Status == (int)StatusEnum.Active &&
+                                      r.Status == (int)StatusEnum.Active &&
                                       u.Status == (int)StatusEnum.Active
-                                      //&& r.RoleName.Contains("Employee")
-                                      //&& u.IsEnable == true
+                                      && (r.RoleName.Contains("Super Admin") || r.RoleName.Contains("Admin") || r.RoleName.Contains("Supervisor"))
+                                      && u.IsEnable == true
                                       orderby u.FirstName + ' ' + u.LastName ascending
                                       select new SelectListItem()
                                       {

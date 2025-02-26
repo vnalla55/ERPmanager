@@ -273,6 +273,8 @@ namespace Rogue.Common.Models
         //public string CompanyProfile { get; set; }
         public string AppConfigLogo { get; set; }
         public AppConfigThemeColorModel AppConfigThemeColor { get; set; }
+        public List<UserDetail> UserDetails { get; set; }
+        public List<AssignedUserDetail> AssignedUserDetails { get; set; }
 
         public EmployeesViewModel()
         {
@@ -305,7 +307,25 @@ namespace Rogue.Common.Models
             ListOfItem = new List<SelectListItem>();
             ListOfCustomer = new List<SelectListItem>();
             AppConfigThemeColor= new AppConfigThemeColorModel();
+            UserDetails = new List<UserDetail>();
+            AssignedUserDetails = new List<AssignedUserDetail>();
         }
+    }
+
+    public class UserDetail
+    {
+        public string FullName { get; set; }
+        public string Role { get; set; }
+        public string PhoneNumber { get; set; }
+        public string AccountStatus { get; set; }
+    }
+
+    public class AssignedUserDetail
+    {
+        public string FullName { get; set; }
+        public string EmployeeTitle { get; set; }
+        public string Email { get; set; }
+        public string SupervisorName { get; set; }
     }
 
     public class EmployeesModelData
