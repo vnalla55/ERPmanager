@@ -3307,6 +3307,7 @@ namespace Rogue.API.Repository
                             {
                                 customer.UpdatedDate = qbCustomers.MetaData.LastUpdatedTime.ToPacificTime();
                                 customer.CreatedDate = qbCustomers.MetaData.CreateTime.ToPacificTime();
+                                customer.ISExceptional = false;
                                 db.Customer.Update(customer);
                             }
                             else
@@ -3323,6 +3324,7 @@ namespace Rogue.API.Repository
                                 customer.CreatedDate = qbCustomers.MetaData.CreateTime;
                                 customer.UpdatedDate = qbCustomers.MetaData.LastUpdatedTime;
                                 customer.CreatedBy = userId;
+                                customer.ISExceptional = false;
                                 db.Customer.Add(customer);
                             }
                             customer.CustomerName = qbCustomers.FullyQualifiedName;
@@ -6383,6 +6385,7 @@ namespace Rogue.API.Repository
                                 Status = (int)StatusEnum.Active,
                                 InvoiceFileTypeId = 1,
                                 QuickBookId = customer.Id,
+                                ISExceptional = false,
                                 CreatedDate = customer.MetaData.CreateTime.ToPacificTime(),
                                 UpdatedDate = customer.MetaData.LastUpdatedTime.ToPacificTime(),
                                 CreatedBy = userId,
@@ -8716,6 +8719,7 @@ namespace Rogue.API.Repository
                             Status = (int)StatusEnum.Active,
                             InvoiceFileTypeId = 1,
                             QuickBookId = customer.Id,
+                            ISExceptional = false,
                             CreatedDate = customer.MetaData.CreateTime.ToPacificTime(),
                             UpdatedDate = customer.MetaData.LastUpdatedTime.ToPacificTime(),
                             CreatedBy = userId,
