@@ -658,5 +658,30 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
+        public IActionResult FillBillingTypeBasedOnBranch(List<long> branchIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+
+                string requestBody = JsonConvert.SerializeObject(branchIds, Formatting.Indented);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("JobClassType/FillBillingTypeBasedOnBranch", requestBody, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobType - FillBillingTypeBasedOnBranch  {ex.Message}");
+                return Json(response);
+            }
+        }
     }
 }

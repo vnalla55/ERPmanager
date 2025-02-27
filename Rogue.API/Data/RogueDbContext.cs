@@ -331,6 +331,8 @@ namespace Rogue.API.Data
         public DbSet<EmployeeFleetAssetMapping> EmployeeFleetAssetMapping { get; set; }
         public DbSet<EmployeeCommisionAndBonus> EmployeeCommisionAndBonus { get; set; }
         public DbSet<EmployeeAssignToMapping> EmployeeAssignToMapping { get; set; }
+        public DbSet<JobClassTypeBillingTypesMapping> JobClassTypeBillingTypesMapping { get; set; }
+        public DbSet<JobClassTypeItemCategoryMapping> JobClassTypeItemCategoryMapping { get; set; }
 
         #endregion
 

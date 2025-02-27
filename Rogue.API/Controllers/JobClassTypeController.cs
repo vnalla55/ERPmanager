@@ -275,6 +275,31 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
+        [HttpPost]
+        [Route("FillBillingTypeBasedOnBranch")]
+        public IActionResult FillBillingTypeBasedOnBranch([FromBody] List<long> ids)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (!ids.Any())
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+                    return StatusCode(response.Code, response);
+                }
+                response = _jobClassRepo.FillBillingTypeBasedOnBranch(ids);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"JobClassTypeController FillBillingTypeBasedOnBranch - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
         #region JobClassTypeNameFilter
         /// <summary>
         /// Retrieves a list of job class type names for filtering purposes.

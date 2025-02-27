@@ -12,7 +12,11 @@ namespace Rogue.Common.Models
 
         public string JobClassTypeName { get; set; }
         public List<long> BranchsIds { get; set; }
+        public List<Guid> BillingTypeIds { get; set; }
+        public List<long> ItemCategoryIds { get; set; }
         public string BranchesName { get; set; }
+        public string BilligTypeName { get; set; }
+        public string ItemCategoryName { get; set; }
         public string TaxApplicable { get; set; }
 
         public string Note { get; set; }
@@ -36,10 +40,16 @@ namespace Rogue.Common.Models
         public string ApprovedBy { get; set; }
         public string RejectReason { get; set; } = string.Empty;
         public List<SelectListItem> ListOfBranchs { get; set; }
+        public List<SelectListItem> ListOfBillingTypes { get; set; }
+        public List<SelectListItem> ItemCategory { get; set; }
+        public List<CategorySelectListItem> ListOfItemCategory { get; set; }
 
         public JobClassTypeViewModel()
         {
             ListOfBranchs = new List<SelectListItem>();
+            ListOfBillingTypes= new List<SelectListItem>();
+            ItemCategory = new List<SelectListItem>();
+            ListOfItemCategory = new List<CategorySelectListItem> ();
         }
     }
 
