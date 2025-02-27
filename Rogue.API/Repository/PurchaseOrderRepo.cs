@@ -13750,10 +13750,12 @@ namespace Rogue.API.Repository
                                             Value = bt.BilingTypeId.ToString(),
                                         }).ToList(),
                     ListOfSupervisor = (from u in db.Employee
-                                        //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                        //join r in db.Role on ur.RoleId equals r.RoleId
+                                        join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                        join rp in db.RolePermission on ur.RoleId equals rp.RoleId
+                                        join mi in db.MenuItem on rp.MenuItemId equals mi.MenuItemId
+                                        join miv in db.MenuItemAction on mi.MenuItemId equals miv.MenuItemId
                                         //where r.Status == (int)StatusEnum.Active
-                                        where u.Status == (int)StatusEnum.Active
+                                        where u.Status == (int)StatusEnum.Active && mi.MenuItemName == "Purchase Orders" && miv.ActionName == "View"
                                         //&& r.RoleName == "Employee"
                                         && u.BranchLocationId == branchLocationId
                                         orderby u.FirstName + ' ' + u.LastName
@@ -13761,7 +13763,7 @@ namespace Rogue.API.Repository
                                         {
                                             Text = u.FirstName + ' ' + u.LastName,
                                             Value = u.ID.ToString(),
-                                        }).ToList(),
+                                        }).Distinct().ToList(),
                     ListOfCustomer = (from c in db.Customer
                                       join jctbm in db.BranchLocationCustomerMapping on c.CustomerId equals jctbm.CustomerId
                                       where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId && (c.ISExceptional == true || c.QuickBookId != null)
