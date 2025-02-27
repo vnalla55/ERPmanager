@@ -66,6 +66,7 @@ const convertTime12to24 = (time12h) => {
 
 $(document).ready(function () {
 
+    toggleSupervisorField();
     //Time Picker ICON Click Show
 
     //var firstOpen = true;
@@ -234,12 +235,7 @@ $(document).ready(function () {
 
     $(document).on("change", "#EmployeeId", function (e) {
         $("#SupervisorName").val('');
-        if ($(this).val() == '' || $(this).val() == undefined) {
-            $("#SupervisorName").prop("disabled", true); 
-            return;
-        }
-        $("#SupervisorName").prop("disabled", false); 
-
+        toggleSupervisorField();
         var _url = '/ClockInClockOut/FillSupervisorName?empId=' + $("#EmployeeId").val();
         $.ajax({
             url: _url,
@@ -258,6 +254,15 @@ $(document).ready(function () {
         });
 
     });
+
+    function toggleSupervisorField() {
+
+        if ($("#EmployeeId").val() == '' || $("#EmployeeId").val() == undefined) {
+            $("#SupervisorName").prop("disabled", true);
+        } else {
+            $("#SupervisorName").prop("disabled", false);
+        }
+    }
 
     //////var hasstartFired = false;
     ////$(document).on("blur", ".startTime", function (e) {
