@@ -10,44 +10,73 @@
     </div>
     <div class="col-md-12">
         <div class="dropdown">
-            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            <button class="btn btn-primary dropdown-toggle csmCategory" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 Select Categories
             </button>
             <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                <ul class="list-unstyled">
-                    @foreach (var parent in Model.ListOfItemCategory.Where(c => c.ParentId == null || c.ParentId <= 0))
-                    {
-                        <li>
-                            @{
-                                var IsCheckd = "";
-                                if (Model.CategoryIds.Any(p => p.ToString() == parent.Id.ToString()))
-                                {
-                                    IsCheckd = "Checked";
+                @*<ul class="list-unstyled">
+            @foreach (var parent in Model.ListOfItemCategory.Where(c => c.ParentId == null || c.ParentId <= 0))
+            {
+            <li>
+            @{
+            var IsCheckd = "";
+            if (Model.CategoryIds.Any(p => p.ToString() == parent.Id.ToString()))
+            {
+            IsCheckd = "Checked";
+            }
+            }
+            <input type="checkbox" class="parent-checkbox" @IsCheckd value="@parent.Id"> <strong>@parent.CategoryName</strong>
+            <ul class="list-unstyled ml-3">
+            @foreach (var child in Model.ListOfItemCategory.Where(c => c.ParentId == parent.Id))
+            {
+            if (Model.CategoryIds.Any(p => p.ToString() == child.Id.ToString()))
+            {
+            IsCheckd = "Checked";
+            }
+            else
+            {
+            IsCheckd = "";
+            }
+            <li>
+            <input type="checkbox" class="child-checkbox" value="@child.Id" data-parent="@parent.Id"> @child.CategoryName
+            </li>
+            }
+            </ul>
+            </li>
+            }
+            </ul>*@
+                @functions {
+                void RenderCategoryTree(List<CategorySelectListItem> categories, List<long> selectedCategoryIds, long parentId = 0)
+                {
+                    var children = categories.Where(c => c.ParentId == parentId).ToList();
+                    if (!children.Any()) return;
+
+                    <ul class="list-unstyled ml-3">
+                        @foreach (var category in children)
+                        {
+                            var isChecked = selectedCategoryIds.Contains(category.Id) ? "checked" : "";
+                            <li>
+                                <input type="checkbox" class="category-checkbox" @isChecked value="@category.Id" data-parent="@category.ParentId">
+                                <strong>@category.CategoryName</strong>
+                                @{
+                                    RenderCategoryTree(categories, selectedCategoryIds, category.Id);
                                 }
-                            }
-                            <input type="checkbox" class="parent-checkbox" @IsCheckd value="@parent.Id"> <strong>@parent.CategoryName</strong>
-                            <ul class="list-unstyled ml-3">
-                                @foreach (var child in Model.ListOfItemCategory.Where(c => c.ParentId == parent.Id))
-                                {
-                                    if (Model.CategoryIds.Any(p => p.ToString() == child.Id.ToString()))
-                                    {
-                                        IsCheckd = "Checked";
-                                    }
-                                    else
-                                    {
-                                        IsCheckd = "";
-                                    }
-                                    <li>
-                                        <input type="checkbox" class="child-checkbox" value="@child.Id" data-parent="@parent.Id"> @child.CategoryName
-                                    </li>
-                                }
-                            </ul>
-                        </li>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+
+            <ul class="list-unstyled">
+                @{
+                        RenderCategoryTree(Model.ListOfItemCategory, Model.CategoryIds);
                     }
                 </ul>
-            </div>
+
+
         </div>
     </div>
+</div>
     <div class="selected-categories d-none">
         <span>Selected: </span><span id="selectedCategories">None</span>
     </div>

@@ -30,6 +30,34 @@
             margin-top: 10px;
             font-weight: bold;
         }
+
+        .csmCategory {
+            background: #fff;
+            color: #333;
+            border-color: #ced4da;
+            display: block;
+            width: 100%;
+            text-align: left;
+        }
+
+            .csmCategory + div > ul {
+                margin-left: 0 !important;
+                padding-left: 0 !important;
+            }
+
+                .csmCategory + div > ul > ul {
+                    padding-left: 0;
+                }
+
+        .show > .btn-primary.dropdown-toggle.csmCategory,
+        .btn-primary.dropdown-toggle.csmCategory:hover,
+        .btn-primary.dropdown-toggle.csmCategory:focus,
+        .btn-primary.dropdown-toggle.csmCategory:focus-visible {
+            background-color: transparent;
+            border-color: #ced4da;
+            box-shadow: none;
+            color: #000;
+        }
     </style>
 </head>
 <div class="container-fluid">

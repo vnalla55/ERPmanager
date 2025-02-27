@@ -70,16 +70,86 @@ function ClearAllFilters(gridName) {
 }
 
 $(document).ready(function () {
+
+    $("#BranchsIds").change(function () {
+        var selectedBranches = $(this).val(); // Get selected branch IDs
+        var idSArr = selectedBranches ? selectedBranches.map(Number) : [];
+        if (selectedBranches.length > 0) {
+            $.ajax({
+                url: '/JobClassTypes/FillBillingTypeBasedOnBranch', // Change to your controller
+                type: "POST",
+                data: { branchIds: idSArr },
+                dataType: "json",
+                success: function (response) {
+                    
+                    if (response.Data != null) {
+                        $("#BillingTypeIds").empty();
+                        if (response.Data.length > 0) {
+                            for (var i = 0; i < response.Data.length; i++) {
+                                $("#BillingTypeIds").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
+                            }
+                        }
+                        $("#BillingTypeIds").trigger("chosen:updated");
+                    }
+                },
+                error: function () {
+                    alert("Error fetching billing types.");
+                }
+            });
+        } else {
+            $("#BillingTypeIds").empty(); // Clear if no branch selected
+        }
+    });
+
+    $(document).on("change", ".category-checkbox", function (e) {
+        /*$(".category-checkbox").on("change", function () {*/
+        var isChecked = $(this).prop("checked");
+        var parentId = $(this).val();
+
+        // Select/Deselect all child checkboxes
+        $("input[data-parent='" + parentId + "']").prop("checked", isChecked);
+
+        // Check/uncheck parents if all children are selected
+        updateParentSelection($(this));
+    });
+
+    // When a child checkbox is clicked
+    $(document).on("change", ".category-checkbox", function (e) {
+        /*$(".category-checkbox").on("change", function () {*/
+        updateParentSelection($(this));
+    });
+
+    function updateParentSelection(childCheckbox) {
+        var parentId = childCheckbox.attr("data-parent");
+
+        if (parentId) {
+            var parentCheckbox = $("input[value='" + parentId + "']");
+            var allSiblings = $("input[data-parent='" + parentId + "']");
+            var allChecked = allSiblings.length === allSiblings.filter(":checked").length;
+
+            // Check parent if all children are checked, else uncheck
+            parentCheckbox.prop("checked", allChecked);
+
+            // Recursively update ancestors
+            updateParentSelection(parentCheckbox);
+        }
+    }
+
     $(document).on("submit", "#formJobClassTypes", function (e) {
         JobClassTypesValidation();
         e.preventDefault();
         var form = $(this);
         form.ajaxSubmit({
-            beforeSubmit: function () {
+            beforeSubmit: function (arr, $form, options) {
                 if (!form.valid()) {
                     return false;
                 }
                 else {
+                    var i = 0;
+                    $('input[type="checkbox"]:checked').each(function () {
+                        arr.push({ name: `ItemCategoryIds[${i}]`, value: $(this).val() });
+                        i++;
+                    });
                     return true;
                 }
             },
@@ -616,17 +686,53 @@ function ShowLeaseLocation(data) {
     if (data != null && data != undefined) {
         if (data.BranchesName != null && data.BranchesName.length > 1)
             if (data.BranchesName.length > 40)
-                branchesName = data.BranchesName.replace(/@,@ /g, ",").substring(0, 40) + ' <a href="javascript: void (0)" onClick="ViewLeaseLocation(`' + data.BranchesName + '`,`' + data.JobClassTypeName + '`)">...more</a>';
+                branchesName = data.BranchesName.replace(/@,@ /g, ",").substring(0, 40) + ' <a href="javascript: void (0)" onClick="ViewLeaseLocation(`' + data.BranchesName + '`,`' + data.JobClassTypeName + '`,`0`)">...more</a>';
             else
                 branchesName = data.BranchesName.replace(/@,@ /g, ",");
     }
     return branchesName;
 }
-function ViewLeaseLocation(BranchName, JobClassTypeName) {
+
+function ShowBilligType(data) {
+    var branchesName = "";
+    if (data != null && data != undefined) {
+        if (data.BilligTypeName != null && data.BilligTypeName.length > 1)
+            if (data.BilligTypeName.length > 40)
+                branchesName = data.BilligTypeName.replace(/@,@ /g, ",").substring(0, 40) + ' <a href="javascript: void (0)" onClick="ViewLeaseLocation(`' + data.BilligTypeName + '`,`' + data.JobClassTypeName + '`,`1`)">...more</a>';
+            else
+                branchesName = data.BilligTypeName.replace(/@,@ /g, ",");
+    }
+    return branchesName;
+}
+
+function ShowItemCategory(data) {
+    var branchesName = "";
+    if (data != null && data != undefined) {
+        if (data.ItemCategoryName != null && data.ItemCategoryName.length > 1)
+            if (data.ItemCategoryName.length > 40)
+                branchesName = data.ItemCategoryName.replace(/@,@ /g, ",").substring(0, 40) + ' <a href="javascript: void (0)" onClick="ViewLeaseLocation(`' + data.ItemCategoryName + '`,`' + data.JobClassTypeName + '`,`2`)">...more</a>';
+            else
+                branchesName = data.ItemCategoryName.replace(/@,@ /g, ",");
+    }
+    return branchesName;
+}
+function ViewLeaseLocation(BranchName, JobClassTypeName,type=0) {
     $("#ViewNote").modal('show');
     $("#ViewNote .modal-title .modal-title").text(JobClassTypeName + " - Branches");
-    const tableBody = $('#BranchTable tbody');
+    const tableBody = $('#BranchTable');
     tableBody.empty();
+    if (type == "0") {
+        $("#ViewNote .modal-title .modal-title").text(JobClassTypeName + " - Branches");
+        tableBody.append('<thead class="table-dark"><tr><th>#</th><th>Branch Location</th></tr></thead>')
+    }
+    else if (type == "1") {
+        $("#ViewNote .modal-title .modal-title").text(JobClassTypeName + " - Billig Types");
+        tableBody.append('<thead class="table-dark"><tr><th>#</th><th>Billig Type</th></tr></thead>')
+    }
+    else if (type == "2") {
+        $("#ViewNote .modal-title .modal-title").text(JobClassTypeName + " - Item Categories");
+        tableBody.append('<thead class="table-dark"><tr><th>#</th><th>Item Category</th></tr></thead>')
+    }
     BranchName.split("@,@").forEach((name, index) => {
         const row = `
         <tr>
@@ -635,6 +741,7 @@ function ViewLeaseLocation(BranchName, JobClassTypeName) {
         </tr>`;
         tableBody.append(row); // Append the row to the table body
     });
+    tableBody.append('</tbody>')
     $("#ViewNote").modal('show');
 }
 

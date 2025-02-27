@@ -1,4 +1,5 @@
-﻿@model Rogue.Common.Models.JobClassTypeViewModel
+﻿@using Rogue.Common.Models;
+@model Rogue.Common.Models.JobClassTypeViewModel
 @{
     if (Model.JobClassTypeId != Guid.Empty)
         ViewData["Title"] = "Solo Manager | Edit Job Type";
@@ -6,7 +7,51 @@
         ViewData["Title"] = "Solo Manager | Add Job Type";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+<style>
+    .dropdown-menu {
+        max-height: 250px; /* Adjust the height as needed */
+        overflow-y: auto; /* Enable vertical scrolling */
+        width: 475px; /* Adjust the width */
+    }
 
+        .dropdown-menu ul {
+            padding-left: 15px;
+        }
+
+    .selected-categories {
+        margin-top: 10px;
+        font-weight: bold;
+    }
+
+    .csmCategory {
+        background: #fff;
+        color: #333;
+        border-color: #ced4da;
+        display: block;
+        width: 100%;
+        text-align: left;
+    }
+
+        .csmCategory + div > ul {
+            margin-left: 0 !important;
+            padding-left: 0 !important;
+        }
+
+            .csmCategory + div > ul > ul {
+                padding-left: 0;
+            }
+
+    .show > .btn-primary.dropdown-toggle.csmCategory,
+    .btn-primary.dropdown-toggle.csmCategory:hover,
+    .btn-primary.dropdown-toggle.csmCategory:focus,
+    .btn-primary.dropdown-toggle.csmCategory:focus-visible {
+        background-color: transparent;
+        border-color: #ced4da;
+        box-shadow: none;
+        color: #000;
+    }
+
+</style>
 <div class="container-fluid">
     <div class="row align-items-center">
         <div class="col-sm-12">
@@ -18,16 +63,16 @@
                             <h1 class="font-size20 text-danger d-inline-block">
                                 <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
                                 <a href=@Url.Action("Index","JobClassTypes") class="text-danger">Job Types</a> &gt;
-                            Edit Job Type
+                                Edit Job Type
                             </h1>
-                            <span>&nbsp;&nbsp; : @Model.JobClassTypeName </span> 
+                            <span>&nbsp;&nbsp; : @Model.JobClassTypeName </span>
                         }
                         else
                         {
                             <h1 class="font-size20 text-danger d-inline-block">
                                 <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
                                 <a href=@Url.Action("Index","JobClassTypes") class="text-danger">Job Types</a> &gt;
-                            Add Job Type
+                                Add Job Type
                             </h1>
                         }
                     </div>
@@ -90,6 +135,106 @@
                                                         }
                                                     }
                                                 </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label>Billing Type </label>
+                                            <div class="form-group">
+                                                <select id="BillingTypeIds" multiple="multiple" class="chosen-select-no-results form-control BillingTypeIds" name="BillingTypeIds">
+                                                    @if (Model.ListOfBillingTypes != null)
+                                                    {
+                                                        foreach (var item in Model.ListOfBillingTypes)
+                                                        {
+                                                            if (item.Text != null)
+                                                            {
+                                                                if (item.Selected)
+                                                                {
+                                                                    <option value="@item.Value" selected="selected">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <option value="@item.Value">
+                                                                        @item.Text
+                                                                    </option>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="dropdown">
+                                            <button class="btn btn-primary dropdown-toggle csmCategory" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                Select Categories
+                                            </button>
+                                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                @*<ul class="list-unstyled">
+                                            @foreach (var parent in Model.ListOfItemCategory.Where(c => c.ParentId == null || c.ParentId <= 0))
+                                            {
+                                            <li>
+                                            @{
+                                            var IsCheckd = "";
+                                            if (Model.CategoryIds.Any(p => p.ToString() == parent.Id.ToString()))
+                                            {
+                                            IsCheckd = "Checked";
+                                            }
+                                            }
+                                            <input type="checkbox" class="parent-checkbox" @IsCheckd value="@parent.Id"> <strong>@parent.CategoryName</strong>
+                                            <ul class="list-unstyled ml-3">
+                                            @foreach (var child in Model.ListOfItemCategory.Where(c => c.ParentId == parent.Id))
+                                            {
+                                            if (Model.CategoryIds.Any(p => p.ToString() == child.Id.ToString()))
+                                            {
+                                            IsCheckd = "Checked";
+                                            }
+                                            else
+                                            {
+                                            IsCheckd = "";
+                                            }
+                                            <li>
+                                            <input type="checkbox" class="child-checkbox" value="@child.Id" data-parent="@parent.Id"> @child.CategoryName
+                                            </li>
+                                            }
+                                            </ul>
+                                            </li>
+                                            }
+                                            </ul>*@
+                                                @functions {
+                                                void RenderCategoryTree(List<CategorySelectListItem> categories, List<long> selectedCategoryIds, long parentId = 0)
+                                                {
+                                                    var children = categories.Where(c => c.ParentId == parentId).ToList();
+                                                    if (!children.Any()) return;
+
+                                                    <ul class="list-unstyled ml-3">
+                                                        @foreach (var category in children)
+                                                        {
+                                                            var isChecked = selectedCategoryIds != null && selectedCategoryIds.Contains(category.Id) ? "checked" : "";
+                                                            <li>
+                                                                <input type="checkbox" class="category-checkbox" @isChecked value="@category.Id" data-parent="@category.ParentId">
+                                                                <strong>@category.CategoryName</strong>
+                                                                @{
+                                                                    RenderCategoryTree(categories, selectedCategoryIds, category.Id);
+                                                                }
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                }
+                                            }
+
+                                            <ul class="list-unstyled">
+                                                @{
+                                                        RenderCategoryTree(Model.ListOfItemCategory, Model.ItemCategoryIds);
+                                                    }
+                                                </ul>
+
+
                                             </div>
                                         </div>
                                     </div>

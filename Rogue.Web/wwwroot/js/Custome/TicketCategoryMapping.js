@@ -166,6 +166,39 @@ $(document).ready(function () {
         updateSelectedCategories();
     });
 
+    $(document).on("change", ".category-checkbox", function (e) {
+    /*$(".category-checkbox").on("change", function () {*/
+        var isChecked = $(this).prop("checked");
+        var parentId = $(this).val();
+
+        // Select/Deselect all child checkboxes
+        $("input[data-parent='" + parentId + "']").prop("checked", isChecked);
+
+        // Check/uncheck parents if all children are selected
+        updateParentSelection($(this));
+    });
+
+    // When a child checkbox is clicked
+    $(document).on("change", ".category-checkbox", function (e) {
+    /*$(".category-checkbox").on("change", function () {*/
+        updateParentSelection($(this));
+    });
+
+    function updateParentSelection(childCheckbox) {
+        var parentId = childCheckbox.attr("data-parent");
+
+        if (parentId) {
+            var parentCheckbox = $("input[value='" + parentId + "']");
+            var allSiblings = $("input[data-parent='" + parentId + "']");
+            var allChecked = allSiblings.length === allSiblings.filter(":checked").length;
+
+            // Check parent if all children are checked, else uncheck
+            parentCheckbox.prop("checked", allChecked);
+
+            // Recursively update ancestors
+            updateParentSelection(parentCheckbox);
+        }
+    }
 
 
 

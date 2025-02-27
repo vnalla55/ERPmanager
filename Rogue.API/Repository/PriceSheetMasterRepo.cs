@@ -233,7 +233,7 @@ namespace Rogue.API.Repository
                                                                 {
                                                                     CategoryName = s.ItemCategoryName,
                                                                     Id = s.ItemCategoryId,
-                                                                    ParentId = s.ParentCategoryId,
+                                                                    ParentId = s.ParentCategoryId == null ? 0 : s.ParentCategoryId,
                                                                     ParentCategoryName = s.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == s.ParentCategoryId).ItemCategoryName : string.Empty,
                                                                 }).ToList();
                 priceSheetMasterViewModel.ListOfJobTicketCategoryName = (from s in db.JobTicketCategory
@@ -369,7 +369,7 @@ namespace Rogue.API.Repository
                                           {
                                               CategoryName = s.ItemCategoryName,
                                               Id = s.ItemCategoryId,
-                                              ParentId = s.ParentCategoryId,
+                                              ParentId = s.ParentCategoryId == null ? 0 : s.ParentCategoryId,
                                               ParentCategoryName = s.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == s.ParentCategoryId).ItemCategoryName : string.Empty,
                                           }).ToList(),
                     ListOfJobTicketCategoryName = (from s in db.JobTicketCategory

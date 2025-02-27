@@ -457,6 +457,7 @@ namespace Rogue.API.Repository
                                                                                     join b in db.Employee on e.SupervisorId equals b.ID into bb
                                                                                     from spr in bb.DefaultIfEmpty()
                                                                                     where eam.AssignedToId == u.ID
+                                                                                    orderby e.FirstName + " " + e.LastName
                                                                                     select new AssignedUserDetail
                                                                                     {
                                                                                         FullName = e.FirstName + " " + e.LastName,

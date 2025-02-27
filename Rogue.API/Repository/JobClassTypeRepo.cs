@@ -68,6 +68,7 @@ namespace Rogue.API.Repository
         ///The <see cref="JobClassTypeViewModel"/> object.
         /// </returns>
         JobClassTypeViewModel Add();
+        public ApiResponseModel FillBillingTypeBasedOnBranch(List<long> branchIds);
 
         /// <summary>
         /// This is use for grid column job class type name dropdown filter
@@ -126,6 +127,14 @@ namespace Rogue.API.Repository
                                                                                                                      join blm in db.JobClassTypeBranchMapping on b.BranchId equals blm.BranchId
                                                                                                                      where blm.JobClassTypeId == j.JobClassTypeId
                                                                                                                      select b.BranchLocationName)),
+                                                                                BilligTypeName = string.Join(" @,@ ", (from b in db.FieldTicketBilingType
+                                                                                                                     join blm in db.JobClassTypeBillingTypesMapping on b.BilingTypeId equals blm.BillingTypeId
+                                                                                                                     where blm.JobClassTypeId == j.JobClassTypeId
+                                                                                                                     select b.BilingTypeName)),
+                                                                                ItemCategoryName = string.Join(" @,@ ", (from b in db.ItemCategory
+                                                                                                                     join blm in db.JobClassTypeItemCategoryMapping on b.ItemCategoryId equals blm.ItemCategoryId
+                                                                                                                     where blm.JobClassTypeId == j.JobClassTypeId
+                                                                                                                     select b.ItemCategoryName)),
                                                                                 ApprovedStatus = j.ApprovedStatus,
                                                                                 ApprovedBy = j.ApprovedBy,
                                                                                 RejectReason = j.RejectReason ?? ""
@@ -198,6 +207,59 @@ namespace Rogue.API.Repository
                                 item.Selected = true;
                         }
                     }
+
+                    jobClassTypeViewModel.BillingTypeIds = (from am in db.JobClassTypeBillingTypesMapping
+                                                            where am.JobClassTypeId == jobClassTypeViewModel.JobClassTypeId
+                                                        select am.BillingTypeId).ToList();
+
+                    jobClassTypeViewModel.ListOfBillingTypes = (from bm in db.BilingTypeBranchMapping
+                                                                join r in db.FieldTicketBilingType on bm.BilingTypeId equals r.BilingTypeId
+                                                                where r.Status == (int)StatusEnum.Active && jobClassTypeViewModel.BranchsIds.Contains(bm.BranchId)
+                                                                orderby r.BilingTypeName ascending
+                                                                select new SelectListItem()
+                                                                {
+                                                                    Text = r.BilingTypeName,
+                                                                    Value = r.BilingTypeId.ToString(),
+                                                                }).ToList();
+                    foreach (Guid selectedValue in jobClassTypeViewModel.BillingTypeIds)
+                    {
+                        foreach (SelectListItem item in jobClassTypeViewModel.ListOfBillingTypes)
+                        {
+                            if (selectedValue.ToString() == item.Value.ToLower())
+                                item.Selected = true;
+                        }
+                    }
+
+                    jobClassTypeViewModel.ItemCategoryIds = (from am in db.JobClassTypeItemCategoryMapping
+                                                             where am.JobClassTypeId == jobClassTypeViewModel.JobClassTypeId
+                                                            select am.ItemCategoryId).ToList();
+
+                    //jobClassTypeViewModel.ListOfBillingTypes = (from r in db.ItemCategory
+                    //                                            where r.Status == (int)StatusEnum.Active
+                    //                                            orderby r.ItemCategoryName ascending
+                    //                                            select new SelectListItem()
+                    //                                            {
+                    //                                                Text = r.ItemCategoryName,
+                    //                                                Value = r.ItemCategoryId.ToString(),
+                    //                                            }).ToList();
+                    //foreach (Guid selectedValue in jobClassTypeViewModel.BillingTypeIds)
+                    //{
+                    //    foreach (SelectListItem item in jobClassTypeViewModel.ListOfBillingTypes)
+                    //    {
+                    //        if (selectedValue.ToString() == item.Value.ToLower())
+                    //            item.Selected = true;
+                    //    }
+                    //}
+                    jobClassTypeViewModel.ListOfItemCategory = (from s in db.ItemCategory
+                                                                where s.Status == (int)StatusEnum.Active
+                                                                orderby s.ItemCategoryName ascending
+                                                                select new CategorySelectListItem()
+                                                                {
+                                                                    CategoryName = s.ItemCategoryName,
+                                                                    Id = s.ItemCategoryId,
+                                                                    ParentId = s.ParentCategoryId == null ? 0: s.ParentCategoryId,
+                                                                    ParentCategoryName = s.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == s.ParentCategoryId).ItemCategoryName : string.Empty,
+                                                                }).ToList();
                     response.Data = jobClassTypeViewModel;
                 }
                 else
@@ -228,7 +290,33 @@ namespace Rogue.API.Repository
                                      {
                                          Text = r.BranchLocationName,
                                          Value = r.BranchId.ToString(),
-                                     }).ToList()
+                                     }).ToList(),
+                    //ListOfBillingTypes = (from r in db.FieldTicketBilingType
+                    //                 where r.Status == (int)StatusEnum.Active
+                    //                 orderby r.BilingTypeName ascending
+                    //                 select new SelectListItem()
+                    //                 {
+                    //                     Text = r.BilingTypeName,
+                    //                     Value = r.BilingTypeId.ToString(),
+                    //                 }).ToList(),
+                    //ItemCategory = (from r in db.ItemCategory
+                    //                      where r.Status == (int)StatusEnum.Active
+                    //                      orderby r.ItemCategoryName ascending
+                    //                      select new SelectListItem()
+                    //                      {
+                    //                          Text = r.ItemCategoryName,
+                    //                          Value = r.ItemCategoryId.ToString(),
+                    //                      }).ToList()
+                    ListOfItemCategory = (from s in db.ItemCategory
+                                                                    where s.Status == (int)StatusEnum.Active
+                                                                    orderby s.ItemCategoryName ascending
+                                                                    select new CategorySelectListItem()
+                                                                    {
+                                                                        CategoryName = s.ItemCategoryName,
+                                                                        Id = s.ItemCategoryId,
+                                                                        ParentId = s.ParentCategoryId == null ? 0 : s.ParentCategoryId,
+                                                                        ParentCategoryName = s.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == s.ParentCategoryId).ItemCategoryName : string.Empty,
+                                                                    }).ToList()
                 };
                 return jobClassTypeViewModel;
             }
@@ -237,6 +325,31 @@ namespace Rogue.API.Repository
                 _logger.LogError($"JobClassTypeRepo Add - {ex}");
                 return null;
             }
+        }
+
+        public ApiResponseModel FillBillingTypeBasedOnBranch(List<long> branchIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var ListOfBillingTypes = (from bm in db.BilingTypeBranchMapping
+                                          join r in db.FieldTicketBilingType on bm.BilingTypeId equals r.BilingTypeId
+                                          where r.Status == (int)StatusEnum.Active && branchIds.Contains(bm.BranchId)
+                                          orderby r.BilingTypeName ascending
+                                          select new SelectListItem()
+                                          {
+                                              Text = r.BilingTypeName,
+                                              Value = r.BilingTypeId.ToString(),
+                                          }).ToList();
+                response.Data = ListOfBillingTypes;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobClassTypeRepo FillBillingTypeBasedOnBranch - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
         }
 
         public ApiResponseModel SaveJobClassType(JobClassTypeViewModel request, string changesMadeBy)
@@ -252,7 +365,7 @@ namespace Rogue.API.Repository
                     jobClassType.UpdatedDate = request.UpdatedDate;
                     db.Entry(jobClassType).State = EntityState.Modified;
 
-                    #region Delete & Insert  JobClassTypeBranchMapping
+                    #region Delete & Insert  Mappig data
 
                     List<JobClassTypeBranchMapping> oldJobClassTypeBranchMappingList = db.JobClassTypeBranchMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
                     if (oldJobClassTypeBranchMappingList != null && oldJobClassTypeBranchMappingList.Count > 0)
@@ -269,6 +382,42 @@ namespace Rogue.API.Repository
                         if (jobClassTypeBranchMappings != null && jobClassTypeBranchMappings.Count > 0)
                         {
                             db.JobClassTypeBranchMapping.AddRange(jobClassTypeBranchMappings);
+                        }
+                    }
+
+                    List<JobClassTypeBillingTypesMapping> oldJobClassTypeBillingTypesMapping = db.JobClassTypeBillingTypesMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
+                    if (oldJobClassTypeBillingTypesMapping != null && oldJobClassTypeBillingTypesMapping.Count > 0)
+                    {
+                        db.JobClassTypeBillingTypesMapping.RemoveRange(oldJobClassTypeBillingTypesMapping);
+                    }
+                    if (request.BranchsIds != null)
+                    {
+                        List<JobClassTypeBillingTypesMapping> jobClassTypeBillingTypesMappings = request.BillingTypeIds.Select(p => new JobClassTypeBillingTypesMapping
+                        {
+                            JobClassTypeId = jobClassType.JobClassTypeId,
+                            BillingTypeId = p,
+                        }).ToList();
+                        if (jobClassTypeBillingTypesMappings != null && jobClassTypeBillingTypesMappings.Count > 0)
+                        {
+                            db.JobClassTypeBillingTypesMapping.AddRange(jobClassTypeBillingTypesMappings);
+                        }
+                    }
+
+                    List<JobClassTypeItemCategoryMapping> oldJobClassTypeItemCategoryMapping = db.JobClassTypeItemCategoryMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
+                    if (oldJobClassTypeItemCategoryMapping != null && oldJobClassTypeItemCategoryMapping.Count > 0)
+                    {
+                        db.JobClassTypeItemCategoryMapping.RemoveRange(oldJobClassTypeItemCategoryMapping);
+                    }
+                    if (request.BranchsIds != null)
+                    {
+                        List<JobClassTypeItemCategoryMapping> jobClassTypeItemCategoryMappings = request.ItemCategoryIds.Select(p => new JobClassTypeItemCategoryMapping
+                        {
+                            JobClassTypeId = jobClassType.JobClassTypeId,
+                            ItemCategoryId = p,
+                        }).ToList();
+                        if (jobClassTypeItemCategoryMappings != null && jobClassTypeItemCategoryMappings.Count > 0)
+                        {
+                            db.JobClassTypeItemCategoryMapping.AddRange(jobClassTypeItemCategoryMappings);
                         }
                     }
                     #endregion
@@ -304,6 +453,33 @@ namespace Rogue.API.Repository
                         if (jobClassTypeBranchMappings != null && jobClassTypeBranchMappings.Count > 0)
                         {
                             db.JobClassTypeBranchMapping.AddRange(jobClassTypeBranchMappings);
+                        }
+                        db.SaveChanges();
+                    }
+                    if (request.BillingTypeIds != null)
+                    {
+                        List<JobClassTypeBillingTypesMapping> jobClassTypeBillingTypesMappings = request.BillingTypeIds.Select(p => new JobClassTypeBillingTypesMapping
+                        {
+                            JobClassTypeId = jobClassType.JobClassTypeId,
+                            BillingTypeId = p,
+                        }).ToList();
+                        if (jobClassTypeBillingTypesMappings != null && jobClassTypeBillingTypesMappings.Count > 0)
+                        {
+                            db.JobClassTypeBillingTypesMapping.AddRange(jobClassTypeBillingTypesMappings);
+                        }
+                        db.SaveChanges();
+                    }
+
+                    if (request.ItemCategoryIds != null)
+                    {
+                        List<JobClassTypeItemCategoryMapping> jobClassTypeItemCategoryMappings = request.ItemCategoryIds.Select(p => new JobClassTypeItemCategoryMapping
+                        {
+                            JobClassTypeId = jobClassType.JobClassTypeId,
+                            ItemCategoryId = p,
+                        }).ToList();
+                        if (jobClassTypeItemCategoryMappings != null && jobClassTypeItemCategoryMappings.Count > 0)
+                        {
+                            db.JobClassTypeItemCategoryMapping.AddRange(jobClassTypeItemCategoryMappings);
                         }
                         db.SaveChanges();
                     }
