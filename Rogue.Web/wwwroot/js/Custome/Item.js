@@ -23,6 +23,23 @@ function ClearSearch() {
     ClearAllFilters("ItemGrid");
 }
 
+function ClearAllFilters(gridName) {
+    if ($("form.k-filter-menu button[type='reset']").length > 0) {
+        $("form.k-filter-menu button[type='reset']").trigger("click");
+    } else if (gridName != undefined && gridName != null && gridName != '') {
+        //$("#" + gridName).data("kendoGrid").dataSource.read();
+        if ($("#" + gridName).data("kendoGrid").dataSource.pageSize() != undefined && parseInt($("#" + gridName).data("kendoGrid").dataSource.pageSize()) > 0) {
+            $("#" + gridName).data("kendoGrid").dataSource.page(1);
+        } else {
+            $("#" + gridName).data("kendoGrid").dataSource.read();
+        }
+    }
+}
+//function onGridDataBound(e) {
+//    var grid = e.sender;
+//    grid.refresh();
+//}
+
 function StatusFilterItem(element) {
     var form = element.closest("form");
     form.find("select").remove();

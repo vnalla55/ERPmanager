@@ -204,7 +204,7 @@ namespace Rogue.API.CustomBinding
                         data = data.OrderBy(order => order.ApprovedStatus);
                         break;
                     case ItemListFields.StatusText:
-                        data = data.OrderBy(order => order.StatusText);
+                        data = data.OrderBy(order => order.Status);
                         break;
                 }
             }
@@ -237,7 +237,7 @@ namespace Rogue.API.CustomBinding
                         data = data.OrderByDescending(order => order.ApprovedStatus);
                         break;
                     case ItemListFields.StatusText:
-                        data = data.OrderByDescending(order => order.StatusText);
+                        data = data.OrderByDescending(order => order.Status);
                         break;
                 }
             }

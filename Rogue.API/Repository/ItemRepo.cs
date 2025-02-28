@@ -44,6 +44,7 @@ namespace Rogue.API.Repository
                                                       orderby ic.CreatedDate descending
                                                       select new ItemListViewModel
                                                       {
+                                                          Id = ic.Id,
                                                           ItemName = ic.ItemName,
                                                           GLCodeIdIncome = glInc != null ? (glInc.GLCode + " - " + glInc.GLName) : null,
                                                           GLCodeExpenseNonBillable = glExp != null ? (glExp.GLCode + " - " + glExp.GLName) : null,
@@ -60,8 +61,7 @@ namespace Rogue.API.Repository
                     string searchTextLower = searchRequest.searchText.ToLower();
                     query = query.Where(e => e.ItemName.ToLower().Contains(searchTextLower) || (!string.IsNullOrEmpty(e.GLCodeIdIncome) && e.GLCodeIdIncome.ToLower().Contains(searchTextLower))
                     || (!string.IsNullOrEmpty(e.GLCodeExpenseNonBillable) && e.GLCodeExpenseNonBillable.ToLower().Contains(searchTextLower)) || (!string.IsNullOrEmpty(e.SerialNumber) && e.SerialNumber.ToLower().Contains(searchTextLower))
-                    || (!string.IsNullOrEmpty(e.StockedItems) && e.StockedItems.ToLower().Contains(searchTextLower)) || (!string.IsNullOrEmpty(e.AttachToCustomerRate) && e.AttachToCustomerRate.ToLower().Contains(searchTextLower))
-                    || (!string.IsNullOrEmpty(e.StatusText) && e.StatusText.ToLower().Contains(searchTextLower)));
+                    );
                 }
                 query = query.ApplyFiltering(searchRequest.request.Filters);
                 itemListViewModelData.Total = query.Count();

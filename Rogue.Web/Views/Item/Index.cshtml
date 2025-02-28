@@ -56,12 +56,9 @@
                     }
                     else
                     {
-                        <option data-icon="fas fa-ellipsis-v" selected="">Item Code</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">Item Description</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">Item Category</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">Item Class</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Item Name</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">GL Code-Income</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">GL Code-Expense</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">GL Code-Expense Non-Billable</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Item Status</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
                     }
@@ -159,6 +156,7 @@
                         pageable.Refresh(true);
                         pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
                     })
+                    @*.Events(e => e.DataBound("onGridDataBound"))*@
                     .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
                     .Contains("Contains")
                     .DoesNotContain("Does Not Contain")
