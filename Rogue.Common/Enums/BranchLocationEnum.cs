@@ -10,6 +10,10 @@ namespace Rogue.Common.Enums
         [Description("San Angelo")]
         SanAngelo = 1,
         [Description("Midland")]
-        Midland = 2
+        Midland = 2,
+        [Description("Pecos")]
+        Pecos = 3,
+        [Description("Carlsbad")]
+        Carlsbad = 4
     }
 }

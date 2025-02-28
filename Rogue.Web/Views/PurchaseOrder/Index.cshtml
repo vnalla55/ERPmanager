@@ -69,6 +69,66 @@
         min-width: 100%;
     }
 
+    .k-grid-content {
+        overflow-x: auto; 
+        position: relative;
+    }
+
+    .action-column,
+    .action-header {
+        position: sticky;
+        right: 0;
+        z-index: 10; 
+    }
+
+    .action-header {
+        top: 0;
+        z-index: 15;
+    }
+
+    .k-grid tr:nth-child(even) .action-column {
+        background-color: #f0f0f0 !important; 
+    }
+
+    .k-grid tr:nth-child(odd) .action-column {
+        background-color: #ffffff !important; 
+    }
+
+    .k-grid-header th.action-header {
+        background-color: #e0e0e0 !important;
+    }
+
+    .action-column,
+    .action-header {
+        box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1); 
+    }
+
+    .k-grid tr:hover {
+        background-color: #d9d9d9 !important; 
+    }
+
+        .k-grid tr:hover .action-column {
+            background-color: #d9d9d9 !important; 
+        }
+
+
+    .k-grid-header-wrap,
+    .k-grid-content {
+        padding-right: 0 !important; 
+        margin-right: -1px; 
+    }
+    /* Highlight selected row in blue */
+    .selected-row {
+        background-color: #d0e7ff !important; /* Light blue background */
+    }
+
+    /* Disable buttons */
+    .disabled {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+
+
     #CloseListGrid table {
         min-width: 100%;
     }
@@ -133,38 +193,37 @@
                                     }
                                     else
                                     {
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Request Date</option>
+                                        <option data-icon="fas fa-ellipsis-v">Request Date</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">PO Type</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Action</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Billable</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Billed</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Item</option>
+                                        <option data-icon="fas fa-ellipsis-v">PO Type</option>
+                                        <option data-icon="fas fa-ellipsis-v">Action</option>
+                                        <option data-icon="fas fa-ellipsis-v">Billable</option>
+                                        <option data-icon="fas fa-ellipsis-v">Billed</option>
+                                        <option data-icon="fas fa-ellipsis-v">Item</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Vendor</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Supervisor</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Requestor</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Assigned to</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Location</option>
+                                        <option data-icon="fas fa-ellipsis-v">Location</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Submitted By</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Approved By</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Days Opened</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Invoice Date</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Invoice #</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Batch #</option>
+                                        <option data-icon="fas fa-ellipsis-v">Days Opened</option>
+                                        <option data-icon="fas fa-ellipsis-v">Invoice Date</option>
+                                        <option data-icon="fas fa-ellipsis-v">Invoice #</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">PO Status</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Purchase Price ($)</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Billable Items Total ($)</option>
+                                        <option data-icon="fas fa-ellipsis-v">Billable Items Total ($)</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Tickets billed out</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Billed Out Total ($)</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Net Profit Margin %</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Net Profit Markup %</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Invoice Received</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Criteria Status</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Reason</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Customer</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Customer Representative</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">BranchLocation Name</option>
+                                        <option data-icon="fas fa-ellipsis-v">Net Profit Margin %</option>
+                                        <option data-icon="fas fa-ellipsis-v">Net Profit Markup %</option>
+                                        <option data-icon="fas fa-ellipsis-v">Invoice Received</option>
+                                        <option data-icon="fas fa-ellipsis-v">Criteria Status</option>
+                                        <option data-icon="fas fa-ellipsis-v">Reason</option>
+                                        <option data-icon="fas fa-ellipsis-v">Customer</option>
+                                        <option data-icon="fas fa-ellipsis-v">Customer Representative</option>
+                                        <option data-icon="fas fa-ellipsis-v">BranchLocation Name</option>
                                     }
                                 </select>
                                 <a class="btn btn-primary btn-dark ml-2" onclick="POListGridSaveColumn()">Save</a>
@@ -177,8 +236,12 @@
                         <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
                             @if (isAdmin)
                             {
-                                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllPOApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
-                                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllPOApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
+                                <a id="btnApprove" class="ml-1 roundbtn disabled" href="javascript:void(0);" onclick="AllPOApproveOrReject(2)" title="Approve">
+                                    <i class="fas fa-check"></i>
+                                </a>
+                                <a id="btnReject" class="ml-1 roundbtn disabled" href="javascript:void(0);" onclick="AllPOApproveOrReject(3)" title="Reject">
+                                    <i class="far fa-times-circle"></i>
+                                </a>
                             }
                             <a class="roundbtn filter ml-1" data-toggle="collapse" href="#searchone" role="button" aria-expanded="false" aria-controls="searchone" title="Filter"><i class="fas fa-filter"></i></a>
                             @if (isPOAddPerm)
@@ -219,7 +282,15 @@
                             //columns.Bound(c => c.TopMarkUpPercetage).Hidden();
                             if (isAdmin)
                             {
-                                columns.Bound(c => c.PurchaseOrderId).Width(30).Title("Select").Filterable(false).Sortable(false).ClientTemplate("#if(ApprovedStatus==1) { #" + "<input type='checkbox' class='k-checkbox checkbox check-box-inner' />" + "#} else { #" + "" + "#} #").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                                columns.Bound(c => c.PurchaseOrderId)
+                                .Width(30)
+                                .Title("Select")
+                                .Filterable(false)
+                                .Sortable(false)
+                                .ClientTemplate("<input type='checkbox' class='k-checkbox row-checkbox' data-approvedstatus='#= ApprovedStatus #' />")
+                                .ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkAllRows' />");
+
+
                             }
                             columns.Bound(c => c.RequestDate).Width(130).Title("Request Date").HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#= RequestDate ? kendo.toString(kendo.parseDate(RequestDate), 'MM-dd-yyyy') : '' #");
                             if (isPOUpdatePerm)
@@ -316,8 +387,8 @@
                             //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>##").Filterable(false).Sortable(false);
                             //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation="No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></a>#}#" + "#} " + "#" + "##").Filterable(false).Sortable(false);
                             // OLD Code
-                           //columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1 && " + isAdminInt + "== 1){# <a class='grid-icon text-danger'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "# " + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
-                           columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1 && " + isAdminInt + "== 1){# <a class='grid-icon text-danger'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"text-danger table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
+                            //columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1 && " + isAdminInt + "== 1){# <a class='grid-icon text-danger'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "# " + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
+                            columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center action-column" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center action-header" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1 && " + isAdminInt + "== 1){# <a class='grid-icon text-danger'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"text-danger table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
                             // New Code
                             ////columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}# #if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "# " + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
 
@@ -395,38 +466,37 @@
                                     }
                                     else
                                     {
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Request Date</option>
+                                        <option data-icon="fas fa-ellipsis-v">Request Date</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">PO Type</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Action</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Billable</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Billed</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Item</option>
+                                        <option data-icon="fas fa-ellipsis-v">PO Type</option>
+                                        <option data-icon="fas fa-ellipsis-v">Action</option>
+                                        <option data-icon="fas fa-ellipsis-v">Billable</option>
+                                        <option data-icon="fas fa-ellipsis-v">Billed</option>
+                                        <option data-icon="fas fa-ellipsis-v">Item</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Vendor</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Supervisor</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Requestor</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Assigned to</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Location</option>
+                                        <option data-icon="fas fa-ellipsis-v">Location</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Submitted By</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Approved By</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Days Opened</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Invoice Date</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Invoice #</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Batch #</option>
+                                        <option data-icon="fas fa-ellipsis-v">Days Opened</option>
+                                        <option data-icon="fas fa-ellipsis-v">Invoice Date</option>
+                                        <option data-icon="fas fa-ellipsis-v">Invoice #</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">PO Status</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Purchase Price ($)</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Billable Items Total ($)</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Tickets billed out</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Billed Out Total ($)</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Net Profit Margin %</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Net Profit Markup %</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Invoice Received</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Criteria Status</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Reason</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Customer</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">Customer Representative</option>
-                                        <option data-icon="fas fa-ellipsis-v" selected="">BranchLocation Name</option>
+                                        <option data-icon="fas fa-ellipsis-v">Net Profit Margin %</option>
+                                        <option data-icon="fas fa-ellipsis-v">Net Profit Markup %</option>
+                                        <option data-icon="fas fa-ellipsis-v">Invoice Received</option>
+                                        <option data-icon="fas fa-ellipsis-v">Criteria Status</option>
+                                        <option data-icon="fas fa-ellipsis-v">Reason</option>
+                                        <option data-icon="fas fa-ellipsis-v">Customer</option>
+                                        <option data-icon="fas fa-ellipsis-v">Customer Representative</option>
+                                        <option data-icon="fas fa-ellipsis-v">BranchLocation Name</option>
                                     }
                                 </select>
                                 <a class="btn btn-primary btn-dark ml-2" onclick="POOpenGridSaveColumn()">Save</a>
@@ -498,12 +568,12 @@
                             columns.Bound(c => c.VendorName).Width(150).Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POOpenVendorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                             columns.Bound(c => c.SupervisorName).Width(250).Title("Supervisor").HeaderHtmlAttributes((new { @class = "text-left" }));
                             columns.Bound(c => c.RequestorName).Width(150).Title("Requestor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POOpenRequestorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            //columns.Bound(c => c.SupervisorName).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                                                                                                                                    //columns.Bound(c => c.SupervisorName).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
                             columns.Bound(c => c.AssignedTo).Width(250).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
                             columns.Bound(c => c.LeaseLocationName).Width(200).Title("Location").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POOpenLocationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                             columns.Bound(c => c.SubmittedBy).Width(130).Title("Submitted By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenSubmmitedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                             columns.Bound(c => c.ApprovedBy).Width(130).Title("Approved By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenApprovedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            //columns.Bound(c => c.PurchasePrice).Title("Purchase Price ($)").HeaderHtmlAttributes((new { @class = "text-center" })).Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" }));
+                                                                                                                                                     //columns.Bound(c => c.PurchasePrice).Title("Purchase Price ($)").HeaderHtmlAttributes((new { @class = "text-center" })).Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" }));
                             columns.Bound(c => c.DaysOpened).Width(130).Title("Days Opened").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(DaysOpened)) #");
                             columns.Bound(c => c.InvoiceDate).Width(130).Title("Invoice Date").HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
                             columns.Bound(c => c.InvoiceNo).Width(110).Title("Invoice #").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenInvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
@@ -553,7 +623,7 @@
                             //columns.Bound(p => p.PurchaseOrderId).Title("Action").ClientTemplate("<a class=\"table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i> </a>" + "#if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}#" + "##");
                             //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){#<a class=\"table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#   #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></a>#}# #}#" + "#if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "##").Filterable(false).Sortable(false);
                             //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){# #if(IsShowPOConvert){# <a class=\"table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}# #}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow==true){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + isAdminInt + "!=1){# #if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}# #}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer d-none' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}"+ "###").Filterable(false).Sortable(false);
-                            columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){# #if(IsShowPOConvert){# <a class=\"text-danger table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, isListlocation = "POOpenList" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}# #}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"text-danger table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow==true){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 2 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + isAdminInt + "!=1){# #if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}# #}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer d-none' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "#" + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 2 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + "##").Filterable(false).Sortable(false);
+                            columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center action-column" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center action-header" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){# #if(IsShowPOConvert){# <a class=\"text-danger table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, isListlocation = "POOpenList" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}# #}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"text-danger table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow==true){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 2 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + isAdminInt + "!=1){# #if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}# #}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer d-none' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "#" + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 2 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + "##").Filterable(false).Sortable(false);
 
                             //columns.Bound(c => c.InvoiceCommentsCount).Title("Invoice Comments")
                             //                              .ClientTemplate("#if(IsInvoiceUploded){ #" + "<a class='pointer' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
@@ -1102,7 +1172,7 @@
             // Display the total in the specified element
             $("#pageWisePOUseInJTLine").text("$ " + kendo.toString(totalPOUseINJTLine, "n2"));
             $("#pageWisePOInvoiceTotal").text("$ " + kendo.toString(totalPOInvoicescost, "n2"));
-            
+
             var markuPer = totalPOInvoicescost != 0 ? (totalPOUseINJTLine - totalPOInvoicescost) / totalPOInvoicescost * 100 : 0;
             $("#pageWiseMarkper").text(markuPer.toFixed(2) + "%");
 

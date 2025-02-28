@@ -25,7 +25,9 @@ namespace Rogue.API.CustomBinding
             BatchApprovalDate,
             CustomerName,
             CustomerRepresentative,
-            BranchLocationName
+            BranchLocationName,
+            BillableItemsCost,
+            BilledOutTotal,
         }
 
         public static IQueryable<POClosedListViewModel> ApplyFiltering(this IQueryable<POClosedListViewModel> data, IList<FilterDescriptorModel> filterDescriptors)
@@ -441,6 +443,30 @@ namespace Rogue.API.CustomBinding
                             break;
                     }
                     break;
+                //case POClosedFields.BillableItemsCost:
+                //    decimal billableitemsCost = Convert.ToDecimal(filterDescriptor.Value.ToString());
+                //    switch (filterDescriptor.OperatorType)
+                //    {
+                //        case (int)FilterOperatorType.IsEqualTo:
+                //            source = source.Where(o => o.BillableItemsCost == billableitemsCost);
+                //            break;
+                //        case (int)FilterOperatorType.IsGreaterThan:
+                //            source = source.Where(o => o.BillableItemsCost > billableitemsCost);
+                //            break;
+                //        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                //            source = source.Where(o => o.BillableItemsCost >= billableitemsCost);
+                //            break;
+                //        case (int)FilterOperatorType.IsLessThan:
+                //            source = source.Where(o => o.BillableItemsCost < billableitemsCost);
+                //            break;
+                //        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                //            source = source.Where(o => o.BillableItemsCost <= billableitemsCost);
+                //            break;
+                //        case (int)FilterOperatorType.IsNotEqualTo:
+                //            source = source.Where(o => o.BillableItemsCost != billableitemsCost);
+                //            break;
+                //    }
+                //    break;
             }
             return source;
         }
@@ -511,14 +537,20 @@ namespace Rogue.API.CustomBinding
                         data = data.OrderBy(order => order.BatchApprovalDate);
                         break;
                     case POClosedFields.CustomerName:
-                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        data = data.OrderBy(order => order.CustomerName);
                         break;
                     case POClosedFields.CustomerRepresentative:
-                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        data = data.OrderBy(order => order.CustomerRepresentative);
                         break;
                     case POClosedFields.BranchLocationName:
-                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        data = data.OrderBy(order => order.BranchLocationName);
                         break;
+                    //case POClosedFields.BillableItemsCost:
+                    //    data = data.OrderBy(order => order.BillableItemsCost);
+                    //    break;
+                    //case POClosedFields.BilledOutTotal:
+                    //    data = data.OrderBy(order => order.BilledOutTotal);
+                    //    break;
                 }
             }
             else
@@ -562,13 +594,13 @@ namespace Rogue.API.CustomBinding
                         data = data.OrderByDescending(order => order.BatchApprovalDate);
                         break;
                     case POClosedFields.CustomerName:
-                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        data = data.OrderBy(order => order.CustomerName);
                         break;
                     case POClosedFields.CustomerRepresentative:
-                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        data = data.OrderBy(order => order.CustomerRepresentative);
                         break;
                     case POClosedFields.BranchLocationName:
-                        data = data.OrderBy(order => order.BatchApprovalDate);
+                        data = data.OrderBy(order => order.BranchLocationName);
                         break;
                 }
             }
