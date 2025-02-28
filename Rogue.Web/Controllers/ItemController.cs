@@ -198,6 +198,92 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"Item - GetAllItem  {ex.Message}");
                 return Json(response);
             }
+
+        }
+
+        /// <summary>
+        /// Displays the view for adding a new item code. If successful, initializes the view model with default values for a new item code.
+        /// </summary>
+        /// <param name="isListlocation">A flag indicating whether to list locations. This is stored in TempData and used in the view to control display logic.</param>
+        /// <returns>
+        /// The view for adding an item code. If the API call succeeds and returns data, the view is populated with the returned <see cref="ItemViewModelData"/>.
+        /// If the API call fails or no data is available, a new instance of <see cref="ItemViewModelData"/> with default settings is provided to the view.
+        /// </returns>
+        /// <remarks>
+        /// This method sends a GET request to the API endpoint "ItemCode/Add" to retrieve the initial data for the item code. The response is deserialized into an <see cref="ItemViewModelData"/>.
+        /// The view is configured with additional properties for the view model (`IsCustomerRate` is set to `true`). If an exception occurs, an error is logged and an empty view model is returned.
+        /// </remarks>
+        [ValidateUserPermission("Add")]
+        public IActionResult AddItem(string isListlocation)
+        {
+            try
+            {
+                TempData["IsListLocation"] = isListlocation;
+                ApiResponseModel response = new ApiResponseModel();
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("ItemCode/Add", tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    ItemViewModel itemViewModel = JsonConvert.DeserializeObject<ItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    ViewBag.IsViewOnly = false;
+                    ViewBag.IsAddUpdateText = "Save";
+                    //itemViewModel.IsCustomerRate = true;  //new code Added
+                    //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
+                    return View(itemViewModel);
+                }
+                else
+                {
+                    ViewBag.IsViewOnly = false;
+                    ViewBag.IsAddUpdateText = "Save";
+                    ItemViewModel itemViewModel = new ItemViewModel();
+                    //itemViewModel.IsCustomerRate = true; //new code Added
+                    //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
+                    return View(itemViewModel);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Items - AddItem  {ex.Message}");
+                return View(new ItemViewModel());
+            }
+        }
+
+        /// <summary>
+        /// Saves or updates an item code based on the provided view model.
+        /// </summary>
+        /// <param name="request">
+        /// An instance of <see cref="ItemCodeViewModel"/> that contains the data to be saved or updated.
+        /// </param>
+        /// <returns>
+        /// Returns a JSON response indicating the result of the save or update operation. 
+        /// If the operation is successful and the response contains data, the JSON response will include that data. 
+        /// In case of an error, a JSON response with an error message and status code is returned.
+        /// </returns>
+        public IActionResult SaveOrUpdate(ItemViewModel request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
+                response = _apiHelper.PostAsync("Item/Save", requestBody, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+
+                _logger.LogError($"ItemCodes - SaveOrUpdate  {ex.Message}");
+                return Json(response);
+            }
         }
     }
 }

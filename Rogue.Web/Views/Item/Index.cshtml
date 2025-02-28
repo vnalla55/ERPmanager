@@ -84,9 +84,9 @@
                 <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllDelete()" title="Delete"><i class='fas fa-trash-alt'></i></a>
             }*@
             <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
-            @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcodes" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+            @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "item" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
             {
-                <a class="ml-1 roundbtn" href="@Url.Action("AddItemCode", "ItemCodes", new { isListlocation = "No" })" title="Add New"><i class="fas fa-plus"></i></a>
+                <a class="ml-1 roundbtn" href="@Url.Action("AddItem", "Item", new { isListlocation = "No" })" title="Add New"><i class="fas fa-plus"></i></a>
             }
             <a class="ml-1 roundbtn" href="@Url.Action("Index","Purchases")" title="Back"><i class="fas fa-arrow-left"></i></a>
         </div>
@@ -132,7 +132,7 @@
                         if (isUpdatePerm)
                         {
                             columns.Bound(c => c.ItemName).Width("10%").Title("Item Name").HeaderHtmlAttributes((new { @class = "text-left" }))
-                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "ItemCodes", new { id = "#= Id #", isListlocation = "No" }) + "' " + "" +
+                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "Item", new { id = "#= Id #", isListlocation = "No" }) + "' " + "" +
                             "" +
                             "> #= ItemName #</a>" + "#} #").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
