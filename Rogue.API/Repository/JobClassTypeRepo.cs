@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Logging;
 using Rogue.API.CustomBinding;
 using Rogue.API.Data;
@@ -220,7 +221,11 @@ namespace Rogue.API.Repository
                                                                 {
                                                                     Text = r.BilingTypeName,
                                                                     Value = r.BilingTypeId.ToString(),
-                                                                }).ToList();
+                                                                })
+                   .AsEnumerable()  // Convert to IEnumerable to allow LINQ methods
+                   .GroupBy(x => x.Value)
+                   .Select(g => g.First()) // Pick the first distinct entry
+                   .ToList();
                     foreach (Guid selectedValue in jobClassTypeViewModel.BillingTypeIds)
                     {
                         foreach (SelectListItem item in jobClassTypeViewModel.ListOfBillingTypes)
@@ -340,7 +345,11 @@ namespace Rogue.API.Repository
                                           {
                                               Text = r.BilingTypeName,
                                               Value = r.BilingTypeId.ToString(),
-                                          }).ToList();
+                                          })
+                   .AsEnumerable()  // Convert to IEnumerable to allow LINQ methods
+                   .GroupBy(x => x.Value)
+                   .Select(g => g.First()) // Pick the first distinct entry
+                   .ToList();
                 response.Data = ListOfBillingTypes;
             }
             catch (Exception ex)

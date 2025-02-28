@@ -451,40 +451,6 @@
 
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Job Type <samp class="text-danger">*</samp></label>
-                                                    <div class="form-group">
-                                                        @*@Html.DropDownListFor(m => m.JobClassTypeId, new SelectList(Model.ListOfJobClassType, "Value", "Text"), "-- Select --", new { @class = "form-control" })*@
-                                                        <select id="JobClassTypeId" class="form-control" name="JobClassTypeId">
-                                                            @if (Model.ListOfJobClassType != null)
-                                                            {
-                                                                <option value="">-- Select --</option>
-                                                                foreach (var item in Model.ListOfJobClassType)
-                                                                {
-                                                                    if (item.Text != null)
-                                                                    {
-                                                                        if (Model.JobClassTypeId == new Guid(item.Value))
-                                                                        {
-                                                                            <option data-tax="@item.IsTaxable" value="@item.Value" selected="selected">
-                                                                                @item.Text
-                                                                            </option>
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <option data-tax="@item.IsTaxable" value="@item.Value">
-                                                                                @item.Text
-                                                                            </option>
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        </select>
-                                                        @Html.ValidationMessageFor(a => a.JobClassTypeId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-sm-6 col-md-3">
-                                                <div class="form-group position-relative">
                                                     <label>Item Class<samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
                                                         <select id="ItemClassIds" multiple="multiple" class="chosen-select-no-results form-control ItemClassIds" name="ItemClassIds" tabindex="11">
