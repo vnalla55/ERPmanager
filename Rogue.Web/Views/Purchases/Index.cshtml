@@ -2,6 +2,7 @@
     ViewBag.Title = "Solo Manager | Purchases";
     Layout = "~/Views/Shared/_Layout.cshtml";
     bool isItemCodeViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcodes" && m.MenuItemActionName == "View" && m.IsAccess).Any());
+    bool isItemViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "item" && m.MenuItemActionName == "View" && m.IsAccess).Any());
     bool isVendorPaymentMethodViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "equipmentpaymentmethod" && m.MenuItemActionName == "View" && m.IsAccess).Any());
     bool isItemCategoryViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcategory" && m.MenuItemActionName == "View" && m.IsAccess).Any());
     bool isReportViewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "report" && m.MenuItemActionName == "View" && m.ParentMenuName.ToLower() == "purchases" && m.IsAccess).Any());
@@ -78,7 +79,11 @@
                             <ul class="linklist">
                                 @if (isItemCodeViewPerm)
                                 {
-                                    <li><a href="@Url.Action("Index", "ItemCodes", new { isListlocation = "Yes" })">Items</a></li>
+                                    <li><a href="@Url.Action("Index", "ItemCodes", new { isListlocation = "Yes" })">Item Code</a></li>
+                                }
+                                @if (isItemViewPerm)
+                                {
+                                    <li><a href="@Url.Action("Index", "Item", new { isListlocation = "Yes" })">Item</a></li>
                                 }
                                 @if (isItemClassViewPerm)
                                 {
@@ -100,7 +105,7 @@
                             <ul class="linklist">
                                 @if (isItemCodeViewPerm)
                                 {
-                                    <li><a href="@Url.Action("AddItemCode", "ItemCodes", new { isListlocation = "Yes" })">Add Item</a></li>
+                                    <li><a href="@Url.Action("AddItemCode", "ItemCodes", new { isListlocation = "Yes" })">Add Item Code</a></li>
                                 }
                                 @if (isItemClassViewPerm)
                                 {
@@ -110,13 +115,13 @@
                                 {
                                     <li><a href="@Url.Action("AddItemCategory", "ItemCategory", new { isListlocation = "Yes" })">Add Item Category</a></li>
                                 }
-                                @if (isPOtransfer)
-                                {
-                                    <li><a href="@Url.Action("POTransferLog", "POTransferLog")">PO Transfer Requests</a></li>
-                                }
                                 @if (isBundleViewPerm)
                                 {
                                     <li><a href="@Url.Action("AddBundle", "Bundle", new { isListlocation = "Yes" })">Add Bundle</a></li>
+                                }
+                                @if (isPOtransfer)
+                                {
+                                    <li><a href="@Url.Action("POTransferLog", "POTransferLog")">PO Transfer Requests</a></li>
                                 }
                             </ul>
                         </div>

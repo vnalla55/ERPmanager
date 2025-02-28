@@ -2005,6 +2005,24 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
 
+        [HttpGet]
+        [Route("FillBillingTypeBasedOnJobType")]
+        public IActionResult FillBillingTypeBasedOnJobType(Guid jobClassTypeId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _jobTicketRepo.FillBillingTypeBasedOnJobType(jobClassTypeId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController FillBranchMappingData - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+
         #endregion
 
         #region ViewHistoryDetail

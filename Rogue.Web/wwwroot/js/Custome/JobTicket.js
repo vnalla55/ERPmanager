@@ -5750,8 +5750,8 @@ $(document).on("change", "#BranchLocationId", function (e) {
         $("#ItemClassIds").trigger("chosen:updated");
         $("#SupervisorId").empty();
         $("#SupervisorId").append("<option value>-- Select --</option>");
-        $("#BillingTypeId").empty();
-        $("#BillingTypeId").append("<option value>-- Select --</option>");
+        //$("#BillingTypeId").empty();
+        //$("#BillingTypeId").append("<option value>-- Select --</option>");
         $("#JobClassTypeId").empty();
         $("#JobClassTypeId").append("<option value>-- Select --</option>");
         $("#CustomerId").empty();
@@ -5786,13 +5786,13 @@ $(document).on("change", "#BranchLocationId", function (e) {
                     }
                 }
 
-                $("#BillingTypeId").empty();
-                $("#BillingTypeId").append("<option value>-- Select --</option>");
-                if (response.Data.ListOfBilingType.length > 0) {
-                    for (var i = 0; i < response.Data.ListOfBilingType.length; i++) {
-                        $("#BillingTypeId").append("<option value='" + response.Data.ListOfBilingType[i].Value + "'>" + response.Data.ListOfBilingType[i].Text + "</option>");
-                    }
-                }
+                //$("#BillingTypeId").empty();
+                //$("#BillingTypeId").append("<option value>-- Select --</option>");
+                //if (response.Data.ListOfBilingType.length > 0) {
+                //    for (var i = 0; i < response.Data.ListOfBilingType.length; i++) {
+                //        $("#BillingTypeId").append("<option value='" + response.Data.ListOfBilingType[i].Value + "'>" + response.Data.ListOfBilingType[i].Text + "</option>");
+                //    }
+                //}
 
                 $("#JobClassTypeId").empty();
                 $("#JobClassTypeId").append("<option value>-- Select --</option>");
@@ -5819,6 +5819,43 @@ $(document).on("change", "#BranchLocationId", function (e) {
     });
 
     GetTaxes();
+});
+
+$(document).on("change", "#JobClassTypeId", function (e) {
+
+    if ($("#JobClassTypeId").val() == '' || $("#JobClassTypeId").val() == undefined) {
+        $("#BillingTypeId").empty();
+        $("#BillingTypeId").append("<option value>-- Select --</option>");
+        return;
+    }
+
+    var JobClassTypeId = $("#JobClassTypeId").val();
+    var _url = '/JobTicket/FillBillingTypeBasedOnJobType';
+    $.ajax({
+        url: _url,
+        type: 'POST',
+        dataType: 'json',
+        data: { jobClassTypeId: JobClassTypeId },
+        success: function (response) {
+            if (response.Code == 200) {
+
+                $("#BillingTypeId").empty();
+                $("#BillingTypeId").append("<option value>-- Select --</option>");
+                if (response.Data.length > 0) {
+                    for (var i = 0; i < response.Data.length; i++) {
+                        $("#BillingTypeId").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
+                    }
+                }
+
+            } else {
+                //toastr.error("Error while get AFE Number data", "error");
+            }
+        },
+        error: function () {
+            /*toastr.error("Error while inserting data");*/
+        }
+    });
+
 });
 
 function GetTaxes() {
@@ -6507,7 +6544,8 @@ function GetPOListFleet() {
 }
 
 function SetFleetPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     if (cusId == undefined || cusId == "") {
@@ -6518,7 +6556,7 @@ function SetFleetPoBlankItemToGrid() {
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId:JobClassTypeId },
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
         },
@@ -6784,13 +6822,14 @@ function GetPOListEquipment() {
 }
 
 function SetEqupmentPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val()
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var _url = '/JobTicket/AddBlankEquipmentList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -7060,13 +7099,14 @@ function GetPOListHaul() {
 }
 
 function SetHaulPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var _url = '/JobTicket/AddBlankHaulList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -7332,13 +7372,14 @@ function GetPOListMaterial() {
 }
 
 function SetMaterialPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var _url = '/JobTicket/AddBlankMaterialList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -7600,13 +7641,14 @@ function GetPOListService() {
 }
 
 function SetServicePoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var _url = '/JobTicket/AddBlankServiceList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts

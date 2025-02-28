@@ -342,13 +342,14 @@ $("#btnAddNewServiceMV").click(function () {
 });
 
 function SetEquipmentPoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var _url = '/JobTicket/AddBlankEquipmentList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, isMobileUI: true },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, isMobileUI: true },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -379,13 +380,14 @@ function SetEquipmentPoBlankItemToGridMV() {
 }
 
 function SetMaterialPoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var _url = '/JobTicket/AddBlankMaterialList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, isMobileUI: true },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, isMobileUI: true },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -415,13 +417,14 @@ function SetMaterialPoBlankItemToGridMV() {
 }
 
 function SetServicePoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val()
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var _url = '/JobTicket/AddBlankServiceList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, isMobileUI: true },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, isMobileUI: true },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -464,7 +467,8 @@ function SetServicePoBlankItemToGridMV() {
 }
 
 function SetFleetPoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     if (cusId == undefined || cusId == "") {
@@ -475,7 +479,7 @@ function SetFleetPoBlankItemToGridMV() {
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, isMobileUI: true },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, isMobileUI: true },
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
         },
@@ -808,13 +812,14 @@ function GetFleetPOItemDataMV(that) {
 }
 
 function SetHaulPoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val()
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var _url = '/JobTicket/AddBlankHaulList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, isMobileUI: true },
+        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, isMobileUI: true },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts

@@ -514,6 +514,8 @@ namespace Rogue.API.Repository
         /// </returns>
         JobTicketViewModel FillBranchMappingData(long branchLocationId);
 
+        ApiResponseModel FillBillingTypeBasedOnJobType(Guid jobClassTypeId);
+
         /// <summary>
         /// Get JobTicketHistory of perticular job ticket history id.
         /// </summary>
@@ -1732,8 +1734,8 @@ namespace Rogue.API.Repository
                                                                    Value = r.LeaseLocationId.ToString(),
                                                                }).ToList();
                     jobTicketViewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
-                                                           join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
-                                                           where bt.Status == (int)StatusEnum.Active && btbm.BranchId == jobTicketViewModel.BranchLocationId
+                                                           join btbm in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals btbm.BillingTypeId
+                                                           where bt.Status == (int)StatusEnum.Active && btbm.JobClassTypeId == jobTicketViewModel.JobClassTypeId
                                                            orderby bt.BilingTypeName ascending
                                                            select new SelectListItem()
                                                            {
@@ -3862,44 +3864,44 @@ namespace Rogue.API.Repository
                                 where u.ID == userId
                                 select r.RoleName).ToList();
 
-                //if (rolename.Contains("Super Admin"))
-                //{
-                //    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Employee
-                //                                                           //join au in db.Users on ic.AssignedToId equals au.ID into aa
-                //                                                           //from au in aa.DefaultIfEmpty()
-                //                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/
-                //                                                       //&& (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
-                //                                                       //&& (ic.AssignedToId == userId || ic.AssignedToId == null)
-                //                                                       orderby ic.FirstName + ' ' + ic.LastName ascending
-                //                                                       select new SelectListItem()
-                //                                                       {
-                //                                                           Text = ic.FirstName + ' ' + ic.LastName,
-                //                                                           Value = ic.ID.ToString(),
-                //                                                       }).ToList();
-                //}
-                //else
-                //{
-                //    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
-                //    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from asm in db.EmployeeAssignToMapping
-                //                                                       join ep in db.Employee on asm.EmployeeId equals ep.ID
-                //                                                       where asm.AssignedToId == employeeId
-                //                                                       orderby ep.FirstName + " " + ep.LastName
-                //                                                       select new SelectListItem()
-                //                                                       {
-                //                                                           Value = ep.ID.ToString(),
-                //                                                           Text = ep.FirstName + " " + ep.LastName
-                //                                                       }).ToList();
+                if (rolename.Contains("Super Admin"))
+                {
+                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Employee
+                                                                           //join au in db.Users on ic.AssignedToId equals au.ID into aa
+                                                                           //from au in aa.DefaultIfEmpty()
+                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/
+                                                                       //&& (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                                                                       //&& (ic.AssignedToId == userId || ic.AssignedToId == null)
+                                                                       orderby ic.FirstName + ' ' + ic.LastName ascending
+                                                                       select new SelectListItem()
+                                                                       {
+                                                                           Text = ic.FirstName + ' ' + ic.LastName,
+                                                                           Value = ic.ID.ToString(),
+                                                                       }).ToList();
+                }
+                else
+                {
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from asm in db.EmployeeAssignToMapping
+                                                                       join ep in db.Employee on asm.EmployeeId equals ep.ID
+                                                                       where asm.AssignedToId == employeeId
+                                                                       orderby ep.FirstName + " " + ep.LastName
+                                                                       select new SelectListItem()
+                                                                       {
+                                                                           Value = ep.ID.ToString(),
+                                                                           Text = ep.FirstName + " " + ep.LastName
+                                                                       }).ToList();
 
-                //    //jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
-                //    //                                                   where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
-                //    //                                                   ic.ID != userId && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
-                //    //                                                   orderby ic.FirstName + ' ' + ic.LastName ascending
-                //    //                                                   select new SelectListItem()
-                //    //                                                   {
-                //    //                                                       Text = ic.FirstName + ' ' + ic.LastName,
-                //    //                                                       Value = ic.ID.ToString(),
-                //    //                                                   }).ToList();
-                //}
+                    //    //jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
+                    //    //                                                   where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
+                    //    //                                                   ic.ID != userId && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                    //    //                                                   orderby ic.FirstName + ' ' + ic.LastName ascending
+                    //    //                                                   select new SelectListItem()
+                    //    //                                                   {
+                    //    //                                                       Text = ic.FirstName + ' ' + ic.LastName,
+                    //    //                                                       Value = ic.ID.ToString(),
+                    //    //                                                   }).ToList();
+                }
 
                 //jobTicketEmployeeDetailViewModel.ListOfEmployeeTitle = (from i in db.ItemCode
                 //                                                        join ic in db.ItemCategory on i.ItemCategoryId equals ic.ItemCategoryId
@@ -4421,6 +4423,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Equipment")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -4523,6 +4526,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Fleet")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -4625,6 +4629,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Hauler")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -4728,6 +4733,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Service")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -4829,6 +4835,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Material")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -7830,15 +7837,15 @@ namespace Rogue.API.Repository
                 JobTicketViewModel jobTicketViewModel = new JobTicketViewModel
                 {
 
-                    ListOfBilingType = (from bt in db.FieldTicketBilingType
-                                        join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
-                                        where bt.Status == (int)StatusEnum.Active && btbm.BranchId == branchLocationId
-                                        orderby bt.BilingTypeName ascending
-                                        select new SelectListItem()
-                                        {
-                                            Text = bt.BilingTypeName,
-                                            Value = bt.BilingTypeId.ToString(),
-                                        }).ToList(),
+                    //ListOfBilingType = (from bt in db.FieldTicketBilingType
+                    //                    join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
+                    //                    where bt.Status == (int)StatusEnum.Active && btbm.BranchId == branchLocationId
+                    //                    orderby bt.BilingTypeName ascending
+                    //                    select new SelectListItem()
+                    //                    {
+                    //                        Text = bt.BilingTypeName,
+                    //                        Value = bt.BilingTypeId.ToString(),
+                    //                    }).ToList(),
                     ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
@@ -7886,6 +7893,30 @@ namespace Rogue.API.Repository
                 _logger.LogError($"JobTicketRepo FillBranchMappingData - {ex}");
                 return null;
             }
+        }
+
+        public ApiResponseModel FillBillingTypeBasedOnJobType(Guid jobClassTypeId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var listOfBilingType = (from bt in db.FieldTicketBilingType
+                                        join btbm in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals btbm.BillingTypeId
+                                        where bt.Status == (int)StatusEnum.Active && btbm.JobClassTypeId == jobClassTypeId
+                                        orderby bt.BilingTypeName ascending
+                                        select new SelectListItem()
+                                        {
+                                            Text = bt.BilingTypeName,
+                                            Value = bt.BilingTypeId.ToString(),
+                                        }).ToList();
+                response.Data = listOfBilingType;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo FillBillingTypeBasedOnJobType - {ex}");
+                return response;
+            }
+            return response;
         }
 
         public ApiResponseModel ViewHistoryDetail(long historyId)

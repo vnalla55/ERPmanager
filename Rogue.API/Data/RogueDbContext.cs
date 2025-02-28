@@ -333,7 +333,7 @@ namespace Rogue.API.Data
         public DbSet<EmployeeAssignToMapping> EmployeeAssignToMapping { get; set; }
         public DbSet<JobClassTypeBillingTypesMapping> JobClassTypeBillingTypesMapping { get; set; }
         public DbSet<JobClassTypeItemCategoryMapping> JobClassTypeItemCategoryMapping { get; set; }
-        public DbSet<ItemModel> ItemModel { get; set; }
+        public DbSet<Item> Item { get; set; }
         public DbSet<ItemCodeMapping> ItemCodeMapping { get; set; }
 
         #endregion

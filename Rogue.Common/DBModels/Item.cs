@@ -5,7 +5,7 @@ using System.Text;
 
 namespace Rogue.Common.DBModels
 {
-    public class ItemModel
+    public class Item
     {
         [Key]
         public Guid Id { get; set; } = Guid.NewGuid();
