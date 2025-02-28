@@ -178,7 +178,6 @@ namespace Rogue.Web.Controllers
 
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-
                 response = _apiHelper.PostAsync("Item/GetAllItem", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {

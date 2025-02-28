@@ -132,8 +132,6 @@
                         {
                             columns.Bound(c => c.ItemCodeId).Width("2.5%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' data-approvedstatus='#= ApprovedStatus #'  class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
                         }*@
-                        //columns.Select().Width(30);
-                        //columns.Bound(c => c.ItemCodeName).Title("Item Code");
                         if (isUpdatePerm)
                         {
                             columns.Bound(c => c.ItemName).Width("10%").Title("Item Name").HeaderHtmlAttributes((new { @class = "text-left" }))
