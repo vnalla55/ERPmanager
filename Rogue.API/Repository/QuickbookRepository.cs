@@ -6496,7 +6496,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        private void SaveBulkProductPeriodicallyDataWithUS(List<Item> itemList)
+        private void SaveBulkProductPeriodicallyDataWithUS(List<Intuit.Ipp.Data.Item> itemList)
         {
             try
             {
@@ -7595,7 +7595,7 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        private void SaveBulkProductData(List<Item> productList)
+        private void SaveBulkProductData(List<Intuit.Ipp.Data.Item> productList)
         {
             using (var transaction = db.Database.BeginTransaction())
             {
@@ -7684,7 +7684,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        private void SaveBulkProductDataWithUS(List<Item> itemList)
+        private void SaveBulkProductDataWithUS(List<Intuit.Ipp.Data.Item> itemList)
         {
             try
             {
@@ -7733,7 +7733,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        private void SaveBulkProductDataUpdate(List<Item> itemList)
+        private void SaveBulkProductDataUpdate(List<Intuit.Ipp.Data.Item> itemList)
         {
             try
             {
@@ -10030,9 +10030,9 @@ namespace Rogue.API.Repository
 
 
         #region Find or Add Product
-        private Item FindOrAddItem(ItemCode product, ServiceContext servicecontext, Account incomeAccount, Account expenseAccount, string oldName = "")
+        private Intuit.Ipp.Data.Item FindOrAddItem(ItemCode product, ServiceContext servicecontext, Account incomeAccount, Account expenseAccount, string oldName = "")
         {
-            Item existingItem = null;
+            Intuit.Ipp.Data.Item existingItem = null;
             if (product != null)
             {
                 product.ItemDescription = product.ItemDescription.Replace(":", "").Trim();
@@ -10041,7 +10041,7 @@ namespace Rogue.API.Repository
                 existingItem = _quickBookHelper.FindItemByName(servicecontext, productName);
                 if (existingItem == null)
                 {
-                    existingItem = new Item();
+                    existingItem = new Intuit.Ipp.Data.Item();
                     existingItem.Name = product.ItemDescription;
                     existingItem.Type = ItemTypeEnum.NonInventory;
                     existingItem.TypeSpecified = true;
@@ -10057,7 +10057,7 @@ namespace Rogue.API.Repository
                         name = expenseAccount.Name,
                         Value = expenseAccount.Id
                     };
-                    existingItem = _quickBookHelper.Add<Item>(servicecontext, existingItem);
+                    existingItem = _quickBookHelper.Add<Intuit.Ipp.Data.Item>(servicecontext, existingItem);
                 }
                 else
                 {
@@ -10066,7 +10066,7 @@ namespace Rogue.API.Repository
                         existingItem.Name = product.ItemDescription;
                         existingItem.sparse = true;
                         existingItem.sparseSpecified = true;
-                        existingItem = _quickBookHelper.Update<Item>(servicecontext, existingItem);
+                        existingItem = _quickBookHelper.Update<Intuit.Ipp.Data.Item>(servicecontext, existingItem);
                     }
                 }
             }
@@ -10591,11 +10591,11 @@ namespace Rogue.API.Repository
         #endregion
 
         #region Find Item By Name
-        public Item FindItemByName(ServiceContext qboContextoAuth, string itemName)
+        public Intuit.Ipp.Data.Item FindItemByName(ServiceContext qboContextoAuth, string itemName)
         {
             itemName = itemName.Replace("'", "\\'").Replace("’", "\\'").Replace(":", "").Trim();
-            QueryService<Item> entityQuery = new QueryService<Item>(qboContextoAuth);
-            Item item = entityQuery.ExecuteIdsQuery("SELECT * FROM Item where  name='" + itemName + "'").FirstOrDefault<Item>();
+            QueryService<Intuit.Ipp.Data.Item> entityQuery = new QueryService<Intuit.Ipp.Data.Item>(qboContextoAuth);
+            Intuit.Ipp.Data.Item item = entityQuery.ExecuteIdsQuery("SELECT * FROM Item where  name='" + itemName + "'").FirstOrDefault<Intuit.Ipp.Data.Item>();
             return item;
         }
         #endregion
