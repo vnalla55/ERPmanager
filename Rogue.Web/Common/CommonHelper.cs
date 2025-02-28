@@ -13,7 +13,7 @@ namespace Rogue.Web.Common
 {
     public static class CommonHelper
     {
-        public static int PageSize = 10;
+        public static int PageSize = 200;
         public static int ImportPageSize = 15;
         public static int[] RecordPerPageList = new[] { 5, 10, 20, 50, 100, 200, 500 };
 

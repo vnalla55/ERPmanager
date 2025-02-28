@@ -43,7 +43,10 @@ namespace Rogue.API.CustomBinding
             BatchNo,
             CustomerName, 
             CustomerRepresentative,
-            BranchLocationName
+            BranchLocationName,
+            BillableItemsCost,
+            BilledOutTotal,
+            NetProfitMarkup
         }
 
 
@@ -844,6 +847,54 @@ namespace Rogue.API.CustomBinding
                             break;
                     }
                     break;
+                case POOpenListViewModelFields.BillableItemsCost:
+                    decimal billableitemsCost = Convert.ToDecimal(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => o.BillableItemsCost == billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.BillableItemsCost > billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.BillableItemsCost >= billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.BillableItemsCost < billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.BillableItemsCost <= billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => o.BillableItemsCost != billableitemsCost);
+                            break;
+                    }
+                    break;
+                case POOpenListViewModelFields.NetProfitMarkup:
+                    decimal netProfitMarkup = Convert.ToDecimal(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => o.NetProfitMarkup == netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.NetProfitMarkup > netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.NetProfitMarkup >= netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.NetProfitMarkup < netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.NetProfitMarkup <= netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => o.NetProfitMarkup != netProfitMarkup);
+                            break;
+                    }
+                    break;
             }
             return source;
         }
@@ -970,6 +1021,15 @@ namespace Rogue.API.CustomBinding
                     case POOpenListViewModelFields.BranchLocationName:
                         data = data.OrderBy(order => order.BranchLocationName);
                         break;
+                    case POOpenListViewModelFields.BillableItemsCost:
+                        data = data.OrderBy(order => order.BillableItemsCost);
+                        break;
+                    case POOpenListViewModelFields.BilledOutTotal:
+                        data = data.OrderBy(order => order.BilledOutTotal);
+                        break;
+                    case POOpenListViewModelFields.NetProfitMarkup:
+                        data = data.OrderBy(order => order.NetProfitMarkup);
+                        break;
                 }
             }
             else
@@ -1068,6 +1128,15 @@ namespace Rogue.API.CustomBinding
                         break;
                     case POOpenListViewModelFields.BranchLocationName:
                         data = data.OrderByDescending(order => order.BranchLocationName);
+                        break;
+                    case POOpenListViewModelFields.BillableItemsCost:
+                        data = data.OrderByDescending(order => order.BillableItemsCost);
+                        break;
+                    case POOpenListViewModelFields.BilledOutTotal:
+                        data = data.OrderByDescending(order => order.BilledOutTotal);
+                        break;
+                    case POOpenListViewModelFields.NetProfitMarkup:
+                        data = data.OrderByDescending(order => order.NetProfitMarkup);
                         break;
                 }
             }

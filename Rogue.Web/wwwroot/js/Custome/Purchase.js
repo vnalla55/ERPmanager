@@ -227,7 +227,22 @@ function GetItemDetailRemainingQty(Id, itemCodeId, ItemDescription) {
     });
 }
 
+function handleSelectAllCheckbox(selectAllSelector, rowCheckboxSelector) {
+    $(document).on("change", selectAllSelector, function () {
+        var isChecked = $(this).is(":checked");
 
+        $(rowCheckboxSelector).each(function () {
+            var approvedStatus = $(this).data("approvedstatus");
+
+            // Select only "Pending" rows (ApprovedStatus == 1)
+            if (approvedStatus == 1) {
+                $(this).prop("checked", isChecked).trigger("change");
+            } else if (!isChecked) {
+                $(this).prop("checked", false).trigger("change");
+            }
+        });
+    });
+}
 
 function GetItemBilledOut(Id, PoNo, PoName) {
     var _url = '/PurchaseOrder/GetItemBilledOut';
@@ -1237,6 +1252,10 @@ $(document).ready(function () {
         $(this).toggleClass("active");
     });
 
+    handleSelectAllCheckbox(".checkAllRows", ".row-checkbox");
+    applyPOListColumnVisibility();
+    applyPOOpenListColumnVisibility();
+    updateButtonState();
 
     $("#CustomerId").select2();
     $("#VendorId").select2();
@@ -1406,6 +1425,10 @@ $(document).ready(function () {
     POGridLoadHideColumn('POArchivedList', 'POArchivedListGrid');
 
     $(document).on("change", "#columnamePOList", function (e) {
+        applyPOListColumnVisibility();
+    });
+
+    function applyPOListColumnVisibility() {
         var grid = $("#POListGrid").data("kendoGrid");
         var ColumnName = $("#columnamePOList").val();
         if (findValueInArray("Request Date", ColumnName)) {
@@ -1593,7 +1616,7 @@ $(document).ready(function () {
             grid.hideColumn("CustomerName");
         }
 
-        if(findValueInArray("Customer Representative", ColumnName)) {
+        if (findValueInArray("Customer Representative", ColumnName)) {
             grid.showColumn("CustomerRepresentative");
         }
         else {
@@ -1606,9 +1629,13 @@ $(document).ready(function () {
         else {
             grid.hideColumn("BranchLocationName");
         }
-    });
+    }
 
     $(document).on("change", "#columnamePOOpenList", function (e) {
+        applyPOOpenListColumnVisibility();
+    });
+
+    function applyPOOpenListColumnVisibility() {
         var grid = $("#POOpenListGrid").data("kendoGrid");
         var ColumnName = $("#columnamePOOpenList").val();
         if (findValueInArray("Request Date", ColumnName)) {
@@ -1809,7 +1836,7 @@ $(document).ready(function () {
         else {
             grid.hideColumn("BranchLocationName");
         }
-    });
+    }
 
     $(document).on("change", "#columnamePOReadyToBatchList", function (e) {
         var grid = $("#BatchPOListGrid").data("kendoGrid");
@@ -2247,7 +2274,10 @@ function AllPOApproveOrReject(status) {
         var row = $(this);
         var grid = row.closest(".k-grid").data("kendoGrid");
         var dataItem = grid.dataItem(row);
-        idSArr.push(dataItem.id);
+        console.log("DataItem", dataItem)
+         if (dataItem.ApprovedStatus === 1) {
+            idSArr.push(dataItem.id);
+        }
     });
 
     if (idSArr.length > 0) {
@@ -3449,6 +3479,36 @@ function PrivewFileInvoice(id) {
     LoadInvTabsNew(id, $('.PoId').val());
 }
 
+function updateButtonState() {
+    var hasValidSelection = $(".row-checkbox:checked").filter(function () {
+        return $(this).data("approvedstatus") == 1;
+    }).length > 0;
+
+    if (hasValidSelection) {
+        $("#btnApprove, #btnReject").removeClass("disabled");
+    } else {
+        $("#btnApprove, #btnReject").addClass("disabled");
+    }
+}
+
+// "Select All" functionality
+$(".checkAllRows").on("change", function () {
+    var isChecked = $(this).is(":checked");
+    $(".row-checkbox").each(function () {
+        $(this).prop("checked", isChecked).trigger("change");
+    });
+});
+
+// Row selection event
+$(document).on("change", ".row-checkbox", function () {
+    var row = $(this).closest("tr");
+    if ($(this).is(":checked")) {
+        row.addClass("selected-row");
+    } else {
+        row.removeClass("selected-row");
+    }
+    updateButtonState();
+});
 
 function LoadInvTabsNew(id, poid) {
     var _url = '/PurchaseOrder/GetInvoiceAllTabsData';
