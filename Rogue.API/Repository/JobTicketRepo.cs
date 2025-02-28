@@ -3864,44 +3864,44 @@ namespace Rogue.API.Repository
                                 where u.ID == userId
                                 select r.RoleName).ToList();
 
-                //if (rolename.Contains("Super Admin"))
-                //{
-                //    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Employee
-                //                                                           //join au in db.Users on ic.AssignedToId equals au.ID into aa
-                //                                                           //from au in aa.DefaultIfEmpty()
-                //                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/
-                //                                                       //&& (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
-                //                                                       //&& (ic.AssignedToId == userId || ic.AssignedToId == null)
-                //                                                       orderby ic.FirstName + ' ' + ic.LastName ascending
-                //                                                       select new SelectListItem()
-                //                                                       {
-                //                                                           Text = ic.FirstName + ' ' + ic.LastName,
-                //                                                           Value = ic.ID.ToString(),
-                //                                                       }).ToList();
-                //}
-                //else
-                //{
-                //    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
-                //    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from asm in db.EmployeeAssignToMapping
-                //                                                       join ep in db.Employee on asm.EmployeeId equals ep.ID
-                //                                                       where asm.AssignedToId == employeeId
-                //                                                       orderby ep.FirstName + " " + ep.LastName
-                //                                                       select new SelectListItem()
-                //                                                       {
-                //                                                           Value = ep.ID.ToString(),
-                //                                                           Text = ep.FirstName + " " + ep.LastName
-                //                                                       }).ToList();
+                if (rolename.Contains("Super Admin"))
+                {
+                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Employee
+                                                                           //join au in db.Users on ic.AssignedToId equals au.ID into aa
+                                                                           //from au in aa.DefaultIfEmpty()
+                                                                       where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/
+                                                                       //&& (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                                                                       //&& (ic.AssignedToId == userId || ic.AssignedToId == null)
+                                                                       orderby ic.FirstName + ' ' + ic.LastName ascending
+                                                                       select new SelectListItem()
+                                                                       {
+                                                                           Text = ic.FirstName + ' ' + ic.LastName,
+                                                                           Value = ic.ID.ToString(),
+                                                                       }).ToList();
+                }
+                else
+                {
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    jobTicketEmployeeDetailViewModel.ListOfEmployee = (from asm in db.EmployeeAssignToMapping
+                                                                       join ep in db.Employee on asm.EmployeeId equals ep.ID
+                                                                       where asm.AssignedToId == employeeId
+                                                                       orderby ep.FirstName + " " + ep.LastName
+                                                                       select new SelectListItem()
+                                                                       {
+                                                                           Value = ep.ID.ToString(),
+                                                                           Text = ep.FirstName + " " + ep.LastName
+                                                                       }).ToList();
 
-                //    //jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
-                //    //                                                   where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
-                //    //                                                   ic.ID != userId && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
-                //    //                                                   orderby ic.FirstName + ' ' + ic.LastName ascending
-                //    //                                                   select new SelectListItem()
-                //    //                                                   {
-                //    //                                                       Text = ic.FirstName + ' ' + ic.LastName,
-                //    //                                                       Value = ic.ID.ToString(),
-                //    //                                                   }).ToList();
-                //}
+                    //    //jobTicketEmployeeDetailViewModel.ListOfEmployee = (from ic in db.Users
+                    //    //                                                   where ic.Status == (int)StatusEnum.Active /*&& ic.IsContractor == "No"*/ &&
+                    //    //                                                   ic.ID != userId && (ic.SupervisorId != null && ic.SupervisorId == supervisorId)
+                    //    //                                                   orderby ic.FirstName + ' ' + ic.LastName ascending
+                    //    //                                                   select new SelectListItem()
+                    //    //                                                   {
+                    //    //                                                       Text = ic.FirstName + ' ' + ic.LastName,
+                    //    //                                                       Value = ic.ID.ToString(),
+                    //    //                                                   }).ToList();
+                }
 
                 //jobTicketEmployeeDetailViewModel.ListOfEmployeeTitle = (from i in db.ItemCode
                 //                                                        join ic in db.ItemCategory on i.ItemCategoryId equals ic.ItemCategoryId
