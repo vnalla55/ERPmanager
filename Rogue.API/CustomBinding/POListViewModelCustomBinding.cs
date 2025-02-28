@@ -3,6 +3,8 @@ using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Rogue.API.Helpers;
+using static Rogue.API.CustomBinding.POOpenListViewModelCustomBinding;
 
 namespace Rogue.API.CustomBinding
 {
@@ -36,7 +38,12 @@ namespace Rogue.API.CustomBinding
             ApprovedBy,
             CustomerName,
             CustomerRepresentative,
-            BranchLocationName
+            BranchLocationName,
+            BillableItemsCost,
+            BilledOutTotal,
+            TicketsBilledOut,
+            MarkUpPercentage,
+            NetProfitMarkup
         }
 
 
@@ -687,6 +694,102 @@ namespace Rogue.API.CustomBinding
                             break;
                     }
                     break;
+                case POListViewModelFields.BillableItemsCost:
+                    decimal billableitemsCost = Convert.ToDecimal(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => o.BillableItemsCost == billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.BillableItemsCost > billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.BillableItemsCost >= billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.BillableItemsCost < billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.BillableItemsCost <= billableitemsCost);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => o.BillableItemsCost != billableitemsCost);
+                            break;
+                    }
+                    break;
+                case POListViewModelFields.TicketsBilledOut:
+                    decimal ticketsBilledOut = Convert.ToDecimal(filterDescriptor.Value.ToString());
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => o.TicketsBilledOut == ticketsBilledOut);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.TicketsBilledOut > ticketsBilledOut);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.TicketsBilledOut >= ticketsBilledOut);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.TicketsBilledOut < ticketsBilledOut);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.TicketsBilledOut <= ticketsBilledOut);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => o.TicketsBilledOut != ticketsBilledOut);
+                            break;
+                    }
+                    break;
+                case POListViewModelFields.MarkUpPercentage:
+                    decimal markUpPercentage = Convert.ToDecimal(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => o.MarkUpPercentage == markUpPercentage);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.MarkUpPercentage > markUpPercentage);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.MarkUpPercentage >= markUpPercentage);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.MarkUpPercentage < markUpPercentage);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.MarkUpPercentage <= markUpPercentage);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => o.MarkUpPercentage != markUpPercentage);
+                            break;
+                    }
+                    break;
+                case POListViewModelFields.NetProfitMarkup:
+                    decimal netProfitMarkup = Convert.ToDecimal(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => o.NetProfitMarkup == netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThan:
+                            source = source.Where(o => o.NetProfitMarkup > netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                            source = source.Where(o => o.NetProfitMarkup >= netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsLessThan:
+                            source = source.Where(o => o.NetProfitMarkup < netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                            source = source.Where(o => o.NetProfitMarkup <= netProfitMarkup);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => o.NetProfitMarkup != netProfitMarkup);
+                            break;
+                    }
+                    break;
             }
             return source;
         }
@@ -745,7 +848,9 @@ namespace Rogue.API.CustomBinding
                         data = data.OrderBy(order => order.Billed);
                         break;
                     case POListViewModelFields.InvoiceNo:
-                        data = data.OrderBy(order => order.InvoiceNo);
+                        data = data.ToList()
+            .OrderBy(order => order.InvoiceNo ?? "ZZZZZZZZ", new NaturalStringComparerSortingHelper())
+            .AsQueryable();
                         break;
                     case POListViewModelFields.BatchNo:
                         data = data.OrderBy(order => order.BatchNo);
@@ -781,13 +886,28 @@ namespace Rogue.API.CustomBinding
                         data = data.OrderBy(order => order.ApprovedBy);
                         break;
                     case POListViewModelFields.CustomerName:
-                        data = data.OrderBy(order => order.ApprovedBy);
+                        data = data.OrderBy(order => order.CustomerName);
                         break;
                     case POListViewModelFields.CustomerRepresentative:
-                        data = data.OrderBy(order => order.ApprovedBy);
+                        data = data.OrderBy(order => order.CustomerRepresentative);
                         break;
                     case POListViewModelFields.BranchLocationName:
-                        data = data.OrderBy(order => order.ApprovedBy);
+                        data = data.OrderBy(order => order.BranchLocationName);
+                        break;
+                    case POListViewModelFields.BillableItemsCost:
+                        data = data.OrderBy(order => order.BillableItemsCost);
+                        break;
+                    case POListViewModelFields.BilledOutTotal:
+                        data = data.OrderBy(order => order.BilledOutTotal);
+                        break;
+                    case POListViewModelFields.TicketsBilledOut:
+                        data = data.OrderBy(order => order.TicketsBilledOut);
+                        break;
+                    case POListViewModelFields.MarkUpPercentage:
+                        data = data.OrderBy(order => order.MarkUpPercentage).AsQueryable();
+                        break;
+                    case POListViewModelFields.NetProfitMarkup:
+                        data = data.OrderBy(order => order.NetProfitMarkup).AsQueryable();
                         break;
                 }
             }
@@ -820,7 +940,9 @@ namespace Rogue.API.CustomBinding
                         data = data.OrderByDescending(order => order.Billed);
                         break;
                     case POListViewModelFields.InvoiceNo:
-                        data = data.OrderByDescending(order => order.InvoiceNo);
+                        data = data.ToList()
+            .OrderByDescending(order => order.InvoiceNo ?? "00000000", new NaturalStringComparerSortingHelper())
+            .AsQueryable();
                         break;
                     case POListViewModelFields.BatchNo:
                         data = data.OrderByDescending(order => order.BatchNo);
@@ -856,13 +978,28 @@ namespace Rogue.API.CustomBinding
                         data = data.OrderByDescending(order => order.ApprovedBy);
                         break;
                     case POListViewModelFields.CustomerName:
-                        data = data.OrderBy(order => order.ApprovedBy);
+                        data = data.OrderByDescending(order => order.CustomerName);
                         break;
                     case POListViewModelFields.CustomerRepresentative:
-                        data = data.OrderBy(order => order.ApprovedBy);
+                        data = data.OrderByDescending(order => order.CustomerRepresentative);
                         break;
                     case POListViewModelFields.BranchLocationName:
-                        data = data.OrderBy(order => order.ApprovedBy);
+                        data = data.OrderByDescending(order => order.BranchLocationName);
+                        break;
+                    case POListViewModelFields.BillableItemsCost:
+                        data = data.OrderByDescending(order => order.BillableItemsCost);
+                        break;
+                    case POListViewModelFields.BilledOutTotal:
+                        data = data.OrderByDescending(order => order.BilledOutTotal);
+                        break;
+                    case POListViewModelFields.TicketsBilledOut:
+                        data = data.OrderByDescending(order => order.TicketsBilledOut);
+                        break;
+                    case POListViewModelFields.MarkUpPercentage:
+                        data = data.OrderByDescending(order => order.MarkUpPercentage).AsQueryable();
+                        break;
+                    case POListViewModelFields.NetProfitMarkup:
+                        data = data.OrderByDescending(order => order.NetProfitMarkup).AsQueryable();
                         break;
                 }
             }
