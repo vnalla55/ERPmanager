@@ -13,10 +13,10 @@ namespace Rogue.API.Controllers
     {
         #region Global Variables & Constructor With Depedency Injection
         private readonly ILogger<ItemController> _logger;
-        private readonly ItemRepo _itemRepo;
+        private readonly IItemRepo _itemRepo;
         private readonly IClaimsHelper _claimsHelper;
 
-        public ItemController(ILogger<ItemController> logger, ItemRepo itemRepo, IClaimsHelper claimsHelper)
+        public ItemController(ILogger<ItemController> logger, IItemRepo itemRepo, IClaimsHelper claimsHelper)
         {
             _logger = logger;
             _itemRepo = itemRepo;
