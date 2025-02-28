@@ -514,6 +514,8 @@ namespace Rogue.API.Repository
         /// </returns>
         JobTicketViewModel FillBranchMappingData(long branchLocationId);
 
+        ApiResponseModel FillBillingTypeBasedOnJobType(Guid jobClassTypeId);
+
         /// <summary>
         /// Get JobTicketHistory of perticular job ticket history id.
         /// </summary>
@@ -1732,8 +1734,8 @@ namespace Rogue.API.Repository
                                                                    Value = r.LeaseLocationId.ToString(),
                                                                }).ToList();
                     jobTicketViewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
-                                                           join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
-                                                           where bt.Status == (int)StatusEnum.Active && btbm.BranchId == jobTicketViewModel.BranchLocationId
+                                                           join btbm in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals btbm.BillingTypeId
+                                                           where bt.Status == (int)StatusEnum.Active && btbm.JobClassTypeId == jobTicketViewModel.JobClassTypeId
                                                            orderby bt.BilingTypeName ascending
                                                            select new SelectListItem()
                                                            {
@@ -4421,6 +4423,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Equipment")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -4523,6 +4526,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Fleet")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -4625,6 +4629,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Hauler")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -4728,6 +4733,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Service")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -4829,6 +4835,7 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
+                .WithSqlParam("JobTypeId", request.JobClassTypeId)
                 .WithSqlParam("JTCategory", "Material")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("CategoryIds", categoryIdsCsv)
@@ -7830,15 +7837,15 @@ namespace Rogue.API.Repository
                 JobTicketViewModel jobTicketViewModel = new JobTicketViewModel
                 {
 
-                    ListOfBilingType = (from bt in db.FieldTicketBilingType
-                                        join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
-                                        where bt.Status == (int)StatusEnum.Active && btbm.BranchId == branchLocationId
-                                        orderby bt.BilingTypeName ascending
-                                        select new SelectListItem()
-                                        {
-                                            Text = bt.BilingTypeName,
-                                            Value = bt.BilingTypeId.ToString(),
-                                        }).ToList(),
+                    //ListOfBilingType = (from bt in db.FieldTicketBilingType
+                    //                    join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
+                    //                    where bt.Status == (int)StatusEnum.Active && btbm.BranchId == branchLocationId
+                    //                    orderby bt.BilingTypeName ascending
+                    //                    select new SelectListItem()
+                    //                    {
+                    //                        Text = bt.BilingTypeName,
+                    //                        Value = bt.BilingTypeId.ToString(),
+                    //                    }).ToList(),
                     ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
@@ -7886,6 +7893,30 @@ namespace Rogue.API.Repository
                 _logger.LogError($"JobTicketRepo FillBranchMappingData - {ex}");
                 return null;
             }
+        }
+
+        public ApiResponseModel FillBillingTypeBasedOnJobType(Guid jobClassTypeId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var listOfBilingType = (from bt in db.FieldTicketBilingType
+                                        join btbm in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals btbm.BillingTypeId
+                                        where bt.Status == (int)StatusEnum.Active && btbm.JobClassTypeId == jobClassTypeId
+                                        orderby bt.BilingTypeName ascending
+                                        select new SelectListItem()
+                                        {
+                                            Text = bt.BilingTypeName,
+                                            Value = bt.BilingTypeId.ToString(),
+                                        }).ToList();
+                response.Data = listOfBilingType;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo FillBillingTypeBasedOnJobType - {ex}");
+                return response;
+            }
+            return response;
         }
 
         public ApiResponseModel ViewHistoryDetail(long historyId)

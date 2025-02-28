@@ -810,7 +810,7 @@ namespace Rogue.Web.Controllers
         /// This method returns a partial view with an instance of <see cref="JobTicketFleetDetailViewModel"/> that is initialized with default values.
         /// This is used to render an empty form or interface for adding new fleet details.
         /// </remarks>
-        public IActionResult AddBlankFleetList(long custId, Guid projectId, List<long> itemCategories, bool isMobileUI = false)
+        public IActionResult AddBlankFleetList(long custId, Guid projectId, List<long> itemCategories, Guid jobTypeId, bool isMobileUI = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -819,7 +819,8 @@ namespace Rogue.Web.Controllers
                 {
                     ProjectId = projectId,
                     CustomerId = custId,
-                    Categories = itemCategories
+                    Categories = itemCategories,
+                    JobClassTypeId = jobTypeId
                 };
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
@@ -1025,7 +1026,7 @@ namespace Rogue.Web.Controllers
         /// and returns a partial view named "_AddEquipments" with this empty model. This is typically used to provide a form 
         /// for users to add new equipment details to a job ticket.
         /// </remarks>
-        public IActionResult AddBlankEquipmentList(long custId, Guid projectId, List<long> itemCategories, bool isMobileUI = false)
+        public IActionResult AddBlankEquipmentList(long custId, Guid projectId, List<long> itemCategories, Guid jobTypeId, bool isMobileUI = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1034,7 +1035,8 @@ namespace Rogue.Web.Controllers
                 {
                     ProjectId = projectId,
                     CustomerId = custId,
-                    Categories = itemCategories
+                    Categories = itemCategories,
+                    JobClassTypeId = jobTypeId
                 };
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
@@ -1288,7 +1290,7 @@ namespace Rogue.Web.Controllers
         /// This is typically used when starting a new haul entry process.
         /// </remarks>
         [HttpPost]
-        public IActionResult AddBlankHaulList(long custId, Guid projectId, List<long> itemCategories, bool isMobileUI = false)
+        public IActionResult AddBlankHaulList(long custId, Guid projectId, List<long> itemCategories, Guid jobTypeId, bool isMobileUI = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1297,7 +1299,8 @@ namespace Rogue.Web.Controllers
                 {
                     ProjectId = projectId,
                     CustomerId = custId,
-                    Categories = itemCategories
+                    Categories = itemCategories,
+                    JobClassTypeId = jobTypeId
                 };
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
@@ -1509,7 +1512,7 @@ namespace Rogue.Web.Controllers
         /// This method is used to render a blank form for adding new services to a job ticket.
         /// It initializes the view model with default values and returns it as a partial view.
         /// </remarks>
-        public IActionResult AddBlankServiceList(long custId, Guid projectId, List<long> itemCategories, bool isMobileUI = false)
+        public IActionResult AddBlankServiceList(long custId, Guid projectId, List<long> itemCategories, Guid jobTypeId, bool isMobileUI = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1518,7 +1521,8 @@ namespace Rogue.Web.Controllers
                 {
                     ProjectId = projectId,
                     CustomerId = custId,
-                    Categories = itemCategories
+                    Categories = itemCategories,
+                    JobClassTypeId = jobTypeId
                 };
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
@@ -1724,7 +1728,7 @@ namespace Rogue.Web.Controllers
         /// <remarks>
         /// This method is used to render a partial view for adding new materials. The view is initialized with an empty <see cref="JobTicketMaterialDetailViewModel"/>.
         /// </remarks>
-        public IActionResult AddBlankMaterialList(long custId, Guid projectId, List<long> itemCategories, bool isMobileUI = false)
+        public IActionResult AddBlankMaterialList(long custId, Guid projectId, List<long> itemCategories, Guid jobTypeId, bool isMobileUI = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1733,7 +1737,8 @@ namespace Rogue.Web.Controllers
                 {
                     ProjectId = projectId,
                     CustomerId = custId,
-                    Categories = itemCategories
+                    Categories = itemCategories,
+                    JobClassTypeId = jobTypeId
                 };
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
@@ -4045,6 +4050,30 @@ namespace Rogue.Web.Controllers
             catch (Exception ex)
             {
                 _logger.LogError($"JobTicket - GetBranchMappingData  {ex.Message}");
+                return Json(response);
+            }
+        }
+
+        public IActionResult FillBillingTypeBasedOnJobType(Guid jobClassTypeId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("JobTicket/FillBillingTypeBasedOnJobType?jobClassTypeId=" + jobClassTypeId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK)
+                {
+                    //JobTicketViewModel jobTicketViewModel = JsonConvert.DeserializeObject<JobTicketViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicket - FillBillingTypeBasedOnJobType  {ex.Message}");
                 return Json(response);
             }
         }
