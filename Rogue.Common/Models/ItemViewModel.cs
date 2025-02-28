@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Rogue.Common.DBModels;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -21,5 +23,27 @@ namespace Rogue.Common.Models
         public Guid GLCodeIdIncome { get; set; }
 
         public Guid? GLCodeExpenseNonBillable { get; set; }
+        public List<GlCodeSelectListItem> ListOfGLCodeIncome { get; set; }
+        public List<GlCodeSelectListItem> ListOfGLCodeExpense { get; set; }
+
+        public ItemViewModel()
+        {
+            //ItemPriceCostInfos = new List<ItemPriceCostInfoViewModel>();
+            //CustomerItemPriceCostInfos = new List<CustomerPriceSheetDetailViewModel>();
+            //ItemTaxRatesDetailViewModels = new List<ItemTaxRatesDetailViewModel>();
+            //ItemCodeHistoryViewModels = new List<ItemCodeHistoryViewModel>();
+            //ListOfStatus = new List<SelectListItem>();
+            //ListOfCategory = new List<SelectListItem>();
+            //ListOfItemClass = new List<SelectListItem>();
+            //ListOfStockedItems = new List<SelectListItem>();
+            //ListOfSerialNumber = new List<SelectListItem>();
+            //ListOfVendor = new List<SelectListItem>();
+            //ItemUnitOfMeasures = new List<string>();
+            ListOfGLCodeIncome = new List<GlCodeSelectListItem>();
+            ListOfGLCodeExpense = new List<GlCodeSelectListItem>();
+            //ListOfCategories = new List<CategorySelectListItem>();
+            //MoreItems = new List<AddMoreItemViewModal>();
+        }
+
     }
 }
