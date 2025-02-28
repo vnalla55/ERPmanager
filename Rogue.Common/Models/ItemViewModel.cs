@@ -6,7 +6,7 @@ namespace Rogue.Common.Models
 {
     public class ItemViewModel : BaseViewModel
     {
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid Id { get; set; }
 
         public string ItemName { get; set; }
 
