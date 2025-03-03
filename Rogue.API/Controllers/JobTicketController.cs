@@ -577,6 +577,39 @@ namespace Rogue.API.Controllers
         }
 
         /// <summary>
+        /// Retrieves all the Employees based on the selected Employee Title.
+        /// </summary>
+        /// <param name="employeTitleId">Id of the selected Employee Title</param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("GetEmployeesByTitleId")]
+        public IActionResult GetEmployeesByTitleId(Guid employeTitleId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
+                var result = _jobTicketRepo.GetEmployeesByTitleId(employeTitleId);
+                if (result == null)
+                {
+                    response.Code = (int)HttpStatusCode.InternalServerError;
+                    response.Message = CommonString.InternalServerError;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetEmployeesByTitleId - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+        /// <summary>
         /// Adds overtime details for an employee to a job ticket based on the provided customer ID, employee ID, and other parameters.
         /// </summary>
         /// <param name="customerId">The ID of the customer associated with the job ticket.</param>

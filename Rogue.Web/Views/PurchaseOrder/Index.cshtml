@@ -70,7 +70,7 @@
     }
 
     .k-grid-content {
-        overflow-x: auto; 
+        overflow-x: auto;
         position: relative;
     }
 
@@ -78,7 +78,7 @@
     .action-header {
         position: sticky;
         right: 0;
-        z-index: 10; 
+        z-index: 10;
     }
 
     .action-header {
@@ -87,11 +87,11 @@
     }
 
     .k-grid tr:nth-child(even) .action-column {
-        background-color: #f0f0f0 !important; 
+        background-color: #f0f0f0 !important;
     }
 
     .k-grid tr:nth-child(odd) .action-column {
-        background-color: #ffffff !important; 
+        background-color: #ffffff !important;
     }
 
     .k-grid-header th.action-header {
@@ -100,22 +100,22 @@
 
     .action-column,
     .action-header {
-        box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1); 
+        box-shadow: -2px 0px 5px rgba(0, 0, 0, 0.1);
     }
 
     .k-grid tr:hover {
-        background-color: #d9d9d9 !important; 
+        background-color: #d9d9d9 !important;
     }
 
         .k-grid tr:hover .action-column {
-            background-color: #d9d9d9 !important; 
+            background-color: #d9d9d9 !important;
         }
 
 
     .k-grid-header-wrap,
     .k-grid-content {
-        padding-right: 0 !important; 
-        margin-right: -1px; 
+        padding-right: 0 !important;
+        margin-right: -1px;
     }
     /* Highlight selected row in blue */
     .selected-row {
@@ -132,6 +132,80 @@
     #CloseListGrid table {
         min-width: 100%;
     }
+
+    /* Ensure the grid wrapper resizes infinitely without triggering scrollbars */
+    #grid-wrapper {
+        width: 100%;
+        min-height: 300px;
+        position: relative;
+        border: 1px solid #ddd;
+        overflow: hidden; /* Prevent extra scrollbar */
+    }
+
+    /* Ensure the Kendo Grid fills the wrapper completely */
+    .k-grid {
+        height: 100% !important;
+        overflow: hidden !important; /* Prevent external scrollbars */
+    }
+
+    /* Ensure only the grid content scrolls */
+    .k-grid-content {
+        overflow-y: scroll !important; /* Force scrollbar space */
+        padding-right: 17px; /* Reserve space for scrollbar */
+    }
+
+
+    .grid-resizer {
+        width: 25px;
+        height: 25px;
+        background: #f0f0f0;
+        position: absolute;
+        bottom: 5px; /* Keep it at the bottom */
+        left: 50%; /* Center it horizontally */
+        transform: translateX(-50%); /* Ensure proper centering */
+        cursor: ns-resize; /* Vertical resize cursor */
+        z-index: 1000;
+        border-radius: 50%; /* Make it circular */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #ccc;
+        transition: background 0.3s;
+    }
+
+        /* Icon inside the resizer */
+        .grid-resizer i {
+            font-size: 14px;
+            color: #555;
+        }
+
+        /* Hover effect */
+        .grid-resizer:hover {
+            background: #ddd;
+        }
+
+        /* Tooltip */
+        .grid-resizer::after {
+            content: attr(title);
+            bottom: 35px; /* Position tooltip above resizer */
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #fff;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 5px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        /* Show tooltip on hover */
+        .grid-resizer:hover::after {
+            opacity: 1;
+        }
+
 </style>
 <section class="content-topspace">
     <div class="container-fluid">
@@ -270,179 +344,183 @@
                             </div>
                         </div>
                     </div>
-
-                    @(
-                        Html.Kendo().Grid<Rogue.Common.Models.POListViewModel>
-                        ()
-                        .Name("POListGrid")
-                        .Columns(columns =>
-                        {
-                            columns.Bound(c => c.PurchaseOrderId).Hidden();
-                            columns.Bound(c => c.POInvoicesTotal).Hidden();
-                            //columns.Bound(c => c.TopMarkUpPercetage).Hidden();
-                            if (isAdmin)
+                    <div id="grid-wrapper">
+                        @(
+                            Html.Kendo().Grid<Rogue.Common.Models.POListViewModel>
+                            ()
+                            .Name("POListGrid")
+                            .Columns(columns =>
                             {
-                                columns.Bound(c => c.PurchaseOrderId)
-                                .Width(30)
-                                .Title("Select")
-                                .Filterable(false)
-                                .Sortable(false)
-                                .ClientTemplate("<input type='checkbox' class='k-checkbox row-checkbox' data-approvedstatus='#= ApprovedStatus #' />")
-                                .ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkAllRows' />");
+                                columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                columns.Bound(c => c.POInvoicesTotal).Hidden();
+                                //columns.Bound(c => c.TopMarkUpPercetage).Hidden();
+                                if (isAdmin)
+                                {
+                                    columns.Bound(c => c.PurchaseOrderId)
+                                    .Width(30)
+                                    .Title("Select")
+                                    .Filterable(false)
+                                    .Sortable(false)
+                                    .ClientTemplate("<input type='checkbox' class='k-checkbox row-checkbox' data-approvedstatus='#= ApprovedStatus #' />")
+                                    .ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkAllRows' />");
 
 
-                            }
-                            columns.Bound(c => c.RequestDate).Width(130).Title("Request Date").HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#= RequestDate ? kendo.toString(kendo.parseDate(RequestDate), 'MM-dd-yyyy') : '' #");
-                            if (isPOUpdatePerm)
-                            {
-                                columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" }))
-                                .ClientTemplate("#{ #" + "<a class='pointer' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + "" +
-                                "" +
-                                "> #= PurchaseOrderNo #</a>" + "#} #"); //.Filterable(f => f.UI("POListPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            }
-                            else
-                            {
-                                columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            }
-                            columns.Bound(c => c.PORecurringTypeName).Width(100).Title("PO Type").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("POListPOTypeListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.Action).Width(100).Title("Action").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("POListActionListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.BillableTypeName).Width(120).Title("Billable").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListBillableListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.Billed).Width(80).Title("Billed").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListBilledListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.Item).Width(80).Title("Item")
-                            .ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + "" +
-                            "" +
-                            "> #= Item #</a>" + "#} #").Filterable(false).Sortable(false).HeaderHtmlAttributes((new { @class = "text-center" }));
-                            columns.Bound(c => c.VendorName).Width(150).Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListVendorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.SupervisorName).Width(250).Title("Supervisor").HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.RequestorName).Width(150).Title("Requestor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListRequestorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.AssignToName).Width(250).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.LeaseLocationName).Width(200).Title("Location").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListLocationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.SubmittedBy).Width(130).Title("Submitted By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POListSubmmitedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.ApprovedBy).Width(130).Title("Approved By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POListApprovedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.DaysOpened).Width(130).Title("Days Opened").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(DaysOpened)) #");
-                            columns.Bound(c => c.InvoiceDate).Width(130).Title("Invoice Date").HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.InvoiceNo).Width(110).Title("Invoice #").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListInvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.BatchNo).Width(110).Title("Batch #").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POListBatchNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.POStatusText).Width(110).Title("PO Status").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear()
-                            .IsEqualTo("Is Equal To"))));
-                            columns.Bound(c => c.ApprovedStatus).Width(110).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterPOList").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
-                            columns.Bound(c => c.PurchasePrice).Width(160).Title("Purchase Price ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
-                            columns.Bound(c => c.BillableItemsCost).Width(190).Title("Billable Items Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
-                            //columns.Bound(c => c.ReceivedItems).Title("Received Items");
-                            @*columns.Bound(c => c.BillableTotalItem).Title("Billable items total").HtmlAttributes((new { @class = "text-right" }));*@
-                            columns.Bound(c => c.TicketsBilledOut).Width(150).Title("Tickets billed out").HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" }).HtmlAttributes((new { @class = "text-right" }))
-                                    .ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemBilledOut(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + "" +
+                                }
+                                columns.Bound(c => c.RequestDate).Width(130).Title("Request Date").HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#= RequestDate ? kendo.toString(kendo.parseDate(RequestDate), 'MM-dd-yyyy') : '' #");
+                                if (isPOUpdatePerm)
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                    .ClientTemplate("#{ #" + "<a class='pointer' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + "" +
                                     "" +
-                                    "> #= TicketsBilledOut #</a>" + "#} #").HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" });
-
-                            columns.Bound(c => c.BilledOutTotal).Width(170).Title("Billed Out Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
-                            if (isNetProfitMargin == 1)
-                            {
-                                //columns.Bound(c => c.MarkUpPercentage).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#{ #" + "<a " + "" +
-                                //"" +
-                                //"> #= MarkUpPercentageStr # %</a>" + "#} #");
-
-                                columns.Bound(c => c.MarkUpPercentage).Width(170).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsNetProfit==true){ #" + "<a style='color: green;'" + "" +
+                                    "> #= PurchaseOrderNo #</a>" + "#} #"); //.Filterable(f => f.UI("POListPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                else
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                columns.Bound(c => c.PORecurringTypeName).Width(100).Title("PO Type").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("POListPOTypeListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.Action).Width(100).Title("Action").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("POListActionListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.BillableTypeName).Width(120).Title("Billable").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListBillableListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.Billed).Width(80).Title("Billed").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListBilledListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.Item).Width(80).Title("Item")
+                                .ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + "" +
                                 "" +
-                                "> #= MarkUpPercentageStr # %</a>" + "#}else { #" + "<a style='color: red;'" + "" +
-                                "" +
-                                "> #= MarkUpPercentageStr # %</a>" + "#} #");
-                            }
-                            if (isNetProfitMarkup == 1)
-                            {
-                                columns.Bound(c => c.NetProfitMarkup).Width(170).Title("Net Profit Markup %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsNetProfitMarkup==true){ #" + "<a style='color: green;'" + "" +
-                                "" +
-                                "> #= NetProfitMarkupStr # %</a>" + "#}else { #" + "<a style='color: red;'" + "" +
-                                "" +
-                                "> #= NetProfitMarkupStr # %</a>" + "#} #");
+                                "> #= Item #</a>" + "#} #").Filterable(false).Sortable(false).HeaderHtmlAttributes((new { @class = "text-center" }));
+                                columns.Bound(c => c.VendorName).Width(150).Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListVendorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.SupervisorName).Width(250).Title("Supervisor").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.RequestorName).Width(150).Title("Requestor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListRequestorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.AssignToName).Width(250).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.LeaseLocationName).Width(200).Title("Location").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListLocationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.SubmittedBy).Width(130).Title("Submitted By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POListSubmmitedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.ApprovedBy).Width(130).Title("Approved By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POListApprovedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.DaysOpened).Width(130).Title("Days Opened").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(DaysOpened)) #");
+                                columns.Bound(c => c.InvoiceDate).Width(130).Title("Invoice Date").HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
+                                columns.Bound(c => c.InvoiceNo).Width(110).Title("Invoice #").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListInvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.BatchNo).Width(110).Title("Batch #").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POListBatchNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.POStatusText).Width(110).Title("PO Status").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .IsEqualTo("Is Equal To"))));
+                                columns.Bound(c => c.ApprovedStatus).Width(110).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterPOList").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                columns.Bound(c => c.PurchasePrice).Width(160).Title("Purchase Price ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
+                                columns.Bound(c => c.BillableItemsCost).Width(190).Title("Billable Items Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
+                                //columns.Bound(c => c.ReceivedItems).Title("Received Items");
+                                @*columns.Bound(c => c.BillableTotalItem).Title("Billable items total").HtmlAttributes((new { @class = "text-right" }));*@
+                                columns.Bound(c => c.TicketsBilledOut).Width(150).Title("Tickets billed out").HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" }).HtmlAttributes((new { @class = "text-right" }))
+                                            .ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemBilledOut(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + "" +
+                                            "" +
+                                            "> #= TicketsBilledOut #</a>" + "#} #").HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" });
 
-                            }
-                            columns.Bound(c => c.InvoiceReceived).Width(150).Title("Invoice Received").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
-                            //columns.Bound(c => c.ReceivedStatus).Title("Status");
-                            columns.Bound(c => c.POCriteriaStatusText).Width(150).Title("Criteria Status").Sortable(false).Filterable(false).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.Reason).Title("Reason").Width(700).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.CustomerName).Title("Customer").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.CustomerRepresentative).Title("Customer Representative").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.BranchLocationName).Title("BranchLocation Name").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>##").Filterable(false).Sortable(false);
-                            //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation="No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></a>#}#" + "#} " + "#" + "##").Filterable(false).Sortable(false);
-                            @*columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer d-none' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "###").Filterable(false).Sortable(false);*@
-                            //columns.Bound(c => c.BilledOutTotal).Title("Billed Out Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
-                            //if (isNetProfitMargin == 1)
-                            //{
-                            //    columns.Bound(c => c.MarkUpPercentage).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#{ #" + "<a " + "" +
-                            //    "" +
-                            //    "> #= MarkUpPercentageStr # %</a>" + "#} #");
-                            //}
-                            //if (isNetProfitMarkup == 1)
-                            //{
-                            //    columns.Bound(c => c.NetProfitMarkup).Title("Net Profit Markup %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#{ #" + "<a " + "" +
-                            //    "" +
-                            //    "> #= NetProfitMarkupStr # %</a>" + "#} #");
-                            //}
-                            //columns.Bound(c => c.InvoiceReceived).Title("Invoice Received").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
-                            //columns.Bound(c => c.ReceivedStatus).Title("Status");
-                            //columns.Bound(c => c.POCriteriaStatusText).Title("Criteria Status").Filterable(false).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            //columns.Bound(c => c.Reason).Title("Reason").HeaderHtmlAttributes((new { @class = "text-left" }));
-                            //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>##").Filterable(false).Sortable(false);
-                            //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation="No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></a>#}#" + "#} " + "#" + "##").Filterable(false).Sortable(false);
-                            // OLD Code
-                            //columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1 && " + isAdminInt + "== 1){# <a class='grid-icon text-danger'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "# " + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
-                            columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center action-column" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center action-header" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1 && " + isAdminInt + "== 1){# <a class='grid-icon text-danger'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"text-danger table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
-                            // New Code
-                            ////columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}# #if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "# " + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
+                                columns.Bound(c => c.BilledOutTotal).Width(170).Title("Billed Out Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
+                                if (isNetProfitMargin == 1)
+                                {
+                                    //columns.Bound(c => c.MarkUpPercentage).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#{ #" + "<a " + "" +
+                                    //"" +
+                                    //"> #= MarkUpPercentageStr # %</a>" + "#} #");
+
+                                    columns.Bound(c => c.MarkUpPercentage).Width(170).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsNetProfit==true){ #" + "<a style='color: green;'" + "" +
+                                    "" +
+                                    "> #= MarkUpPercentageStr # %</a>" + "#}else { #" + "<a style='color: red;'" + "" +
+                                    "" +
+                                    "> #= MarkUpPercentageStr # %</a>" + "#} #");
+                                }
+                                if (isNetProfitMarkup == 1)
+                                {
+                                    columns.Bound(c => c.NetProfitMarkup).Width(170).Title("Net Profit Markup %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsNetProfitMarkup==true){ #" + "<a style='color: green;'" + "" +
+                                    "" +
+                                    "> #= NetProfitMarkupStr # %</a>" + "#}else { #" + "<a style='color: red;'" + "" +
+                                    "" +
+                                    "> #= NetProfitMarkupStr # %</a>" + "#} #");
+
+                                }
+                                columns.Bound(c => c.InvoiceReceived).Width(150).Title("Invoice Received").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
+                                //columns.Bound(c => c.ReceivedStatus).Title("Status");
+                                columns.Bound(c => c.POCriteriaStatusText).Width(150).Title("Criteria Status").Sortable(false).Filterable(false).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.Reason).Title("Reason").Width(700).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.CustomerName).Title("Customer").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.CustomerRepresentative).Title("Customer Representative").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.BranchLocationName).Title("BranchLocation Name").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>##").Filterable(false).Sortable(false);
+                                //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation="No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></a>#}#" + "#} " + "#" + "##").Filterable(false).Sortable(false);
+                                @*columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer d-none' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "###").Filterable(false).Sortable(false);*@
+                                //columns.Bound(c => c.BilledOutTotal).Title("Billed Out Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
+                                //if (isNetProfitMargin == 1)
+                                //{
+                                //    columns.Bound(c => c.MarkUpPercentage).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#{ #" + "<a " + "" +
+                                //    "" +
+                                //    "> #= MarkUpPercentageStr # %</a>" + "#} #");
+                                //}
+                                //if (isNetProfitMarkup == 1)
+                                //{
+                                //    columns.Bound(c => c.NetProfitMarkup).Title("Net Profit Markup %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#{ #" + "<a " + "" +
+                                //    "" +
+                                //    "> #= NetProfitMarkupStr # %</a>" + "#} #");
+                                //}
+                                //columns.Bound(c => c.InvoiceReceived).Title("Invoice Received").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
+                                //columns.Bound(c => c.ReceivedStatus).Title("Status");
+                                //columns.Bound(c => c.POCriteriaStatusText).Title("Criteria Status").Filterable(false).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                //columns.Bound(c => c.Reason).Title("Reason").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>##").Filterable(false).Sortable(false);
+                                //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation="No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></a>#}#" + "#} " + "#" + "##").Filterable(false).Sortable(false);
+                                // OLD Code
+                                //columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1 && " + isAdminInt + "== 1){# <a class='grid-icon text-danger'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "# " + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
+                                columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center action-column" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center action-header" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(ApprovedStatus==1){#  #if(" + @isPOApproveOrRejectInt + "==1 && " + isAdminInt + "== 1){# <a class='grid-icon text-danger'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" + "#}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"text-danger table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
+                                // New Code
+                                ////columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 1 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}# #if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "# " + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 1 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + " ##").Filterable(false).Sortable(false);
 
 
-                            //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>##").Filterable(false).Sortable(false);
-                            //columns.Bound(c => c.InvoiceCommentsCount).Title("Invoice Comments")
-                            //                                .ClientTemplate("#if(IsInvoiceUploded){ #" + "<a class='pointer' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
-                            //                                "" +
-                            //                                 ">Comments( #= InvoiceCommentsCount # )</a>" + "#} #").Filterable(false).Sortable(false);
-                            @*  columns.Bound(c => c.InvoiceApprovedStatus).Title("Invoice Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsInvoiceUploded){if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#}} #").Filterable(f => f.UI("StatusFilterInv").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></i></a>##").Filterable(false).Sortable(false);
+                                //columns.Bound(c => c.InvoiceCommentsCount).Title("Invoice Comments")
+                                //                                .ClientTemplate("#if(IsInvoiceUploded){ #" + "<a class='pointer' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
+                                //                                "" +
+                                //                                 ">Comments( #= InvoiceCommentsCount # )</a>" + "#} #").Filterable(false).Sortable(false);
+                                @*  columns.Bound(c => c.InvoiceApprovedStatus).Title("Invoice Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsInvoiceUploded){if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#}} #").Filterable(f => f.UI("StatusFilterInv").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
                     columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus!=2 && ApprovedStatus==2){#" + "#if(" + @isUploadInvoicePermInt + "==1){#<a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}#" + "#}if(IsInvoiceUploded){ #" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isListlocation = "Yes" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a> #}#" + "#if(InvoiceApprovedStatus==1){# #if(" + @isInvoiceApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" +"#}"+"#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
                     "" +
                     "><i class='fas fa-comments'></i></a>#}# " + "#if(" + @isAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='AddComment(\"${ InvoiceId }\")'  title = 'Add Comment'><i class='fa fa-comment'></i></a>#}"+"#"+  "#} #").Filterable(false).Sortable(false);
 
                     })*@
-                            @*columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(1==1){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"#}"+"#").Filterable(false).Sortable(false);*@
-                            @* columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"#}" +"else{#" + "#if(" + @isUploadInvoicePermInt + "==1){#<a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}#" + "#}if(IsInvoiceUploded){ #" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isListlocation = "Yes" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a> #}#" + "#if(InvoiceApprovedStatus==1){# #if(" + @isInvoiceApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" +"#}"+"#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
+                                @*columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(1==1){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"#}"+"#").Filterable(false).Sortable(false);*@
+                                @* columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"#}" +"else{#" + "#if(" + @isUploadInvoicePermInt + "==1){#<a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}#" + "#}if(IsInvoiceUploded){ #" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isListlocation = "Yes" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a> #}#" + "#if(InvoiceApprovedStatus==1){# #if(" + @isInvoiceApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" +"#}"+"#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
                     "" +
                     "><i class='fas fa-comments'></i></a>#}# " + "#if(" + @isAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='AddComment(\"${ InvoiceId }\")'  title = 'Add Comment'><i class='fa fa-comment'></i></a>#}"+"#"+  "#}"+"#").Filterable(false).Sortable(false);*@
 
 
-                            //columns.Bound(c => c.InvoiceApprovedStatus).Title("Invoice Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==1){if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' class='ml-1' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#}} #").Filterable(f => f.UI("StatusFilterInv").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
-                            //columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2) {#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");'  title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}" + "#" + "#if(IsInvoiceUploded){#<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" + "#}#" + "#} else{#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " + "#" + "#if(IsInvoiceUploded){#" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a>#}" + "#" + "#if(InvoiceApprovedStatus==1){#  #if(" + @isInvoiceApproveOrRejectInt + "==1){#<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}" + "#" + "#}#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
-                            //"" +
-                            //"><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='AddComment(\"${ InvoiceId }\")'  title = 'Add Comment'><i class='fa fa-comment'></i></a>#}" + "#" + "#}#" + "#}#");
+                                //columns.Bound(c => c.InvoiceApprovedStatus).Title("Invoice Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==1){if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' class='ml-1' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#}} #").Filterable(f => f.UI("StatusFilterInv").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                //columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2) {#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");'  title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}" + "#" + "#if(IsInvoiceUploded){#<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" + "#}#" + "#} else{#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " + "#" + "#if(IsInvoiceUploded){#" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a>#}" + "#" + "#if(InvoiceApprovedStatus==1){#  #if(" + @isInvoiceApproveOrRejectInt + "==1){#<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}" + "#" + "#}#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
+                                //"" +
+                                //"><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='AddComment(\"${ InvoiceId }\")'  title = 'Add Comment'><i class='fa fa-comment'></i></a>#}" + "#" + "#}#" + "#}#");
 
-                        })
-                        .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;overflow-x:auto;" })
-                        .Events(events => events.DataBound("onDataBoundPOList"))
-                        .Sortable()
-                        .Scrollable()
-                        .Pageable(pageable =>
-                        {
-                            pageable.Refresh(true);
-                            pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
-                        })
-                        // .Events(ev => {ev.DataBound("onDataBoundCM"); })
-                        //.AutoBind(false)
-                        .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
-                        .Contains("Contains")
-                        .DoesNotContain("Does Not Contain")
-                        .StartsWith("Starts With")
-                        .EndsWith("Ends With")
-                        .IsEqualTo("Is Equal To")
-                        .IsNotEqualTo("Is Not Equal To")
-                        )))
-                        .DataSource(dataSource => dataSource
-                        .Ajax()
-                        .Model(model => model.Id(p => p.PurchaseOrderId))
-                        .Read(read => read.Action("GetAllPOList", "PurchaseOrder").Data("ReadParamTransport"))
-                        .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
-                        .ServerOperation(true)
-                        ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
-                        )
+                            })
+                            .HtmlAttributes(new { style = "overflow-y:auto;overflow-x:auto;" })
+                            .Events(events => events.DataBound("onDataBoundPOList"))
+                            .Sortable()
+                            .Scrollable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                            })
+                            // .Events(ev => {ev.DataBound("onDataBoundCM"); })
+                            //.AutoBind(false)
+                            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                            .Contains("Contains")
+                            .DoesNotContain("Does Not Contain")
+                            .StartsWith("Starts With")
+                            .EndsWith("Ends With")
+                            .IsEqualTo("Is Equal To")
+                            .IsNotEqualTo("Is Not Equal To")
+                            )))
+                            .DataSource(dataSource => dataSource
+                            .Ajax()
+                            .Model(model => model.Id(p => p.PurchaseOrderId))
+                            .Read(read => read.Action("GetAllPOList", "PurchaseOrder").Data("ReadParamTransport"))
+                            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .ServerOperation(true)
+                            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                            )
+                        <div class="grid-resizer"> <i class="fas fa-arrows-alt-v"></i></div>
+
+                    </div>
+
                 </div>
                 <div class="p-3">
                     <div class="row align-items-center mb-2">
@@ -538,139 +616,141 @@
                             </div>
                         </div>
                     </div>
-
-                    @(Html.Kendo().Grid<Rogue.Common.Models.POOpenListViewModel>
-                        ()
-                        .Name("POOpenListGrid")
-                        .Columns(columns =>
-                        {
-                            columns.Bound(c => c.PurchaseOrderId).Hidden();
-                            columns.Bound(c => c.RequestDate).Width(130).Title("Request Date").ClientTemplate("#= RequestDate ? kendo.toString(kendo.parseDate(RequestDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-center" }));
-                            if (isPOUpdatePerm)
+                    <div id="grid-wrapper">
+                        @(Html.Kendo().Grid<Rogue.Common.Models.POOpenListViewModel>
+                            ()
+                            .Name("POOpenListGrid")
+                            .Columns(columns =>
                             {
-                                columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #").ClientTemplate("#{ #" + "<a class='pointer' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabIndex = 2 }) + "' " + "" +
-                                "" +
-                                "> #= PurchaseOrderNo #</a>" + "#} #").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            }
-                            else
-                            {
-                                columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #"); //.Filterable(f => f.UI("POOpenPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            }
-                            columns.Bound(c => c.PORecurringTypeName).Width(100).Title("PO Type").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("POOpenPOTypeListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.Action).Width(100).HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListActionListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.BillableTypeName).Width(120).Title("Billable").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POOpenBillableListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.Billed).Width(80).Title("Billed").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListBilledListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.Item).Width(80).Title("Item")
-                            .ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + "" +
-                            "" +
-                            "> #= Item #</a>" + "#} #").Filterable(false).Sortable(false).HeaderHtmlAttributes((new { @class = "text-center" }));
-                            //columns.Bound(c => c.ItemClass).Title("Item Class");
-                            columns.Bound(c => c.VendorName).Width(150).Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POOpenVendorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.SupervisorName).Width(250).Title("Supervisor").HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.RequestorName).Width(150).Title("Requestor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POOpenRequestorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                                                                                                                                                    //columns.Bound(c => c.SupervisorName).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.AssignedTo).Width(250).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.LeaseLocationName).Width(200).Title("Location").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POOpenLocationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.SubmittedBy).Width(130).Title("Submitted By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenSubmmitedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.ApprovedBy).Width(130).Title("Approved By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenApprovedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                                                                                                                                                     //columns.Bound(c => c.PurchasePrice).Title("Purchase Price ($)").HeaderHtmlAttributes((new { @class = "text-center" })).Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" }));
-                            columns.Bound(c => c.DaysOpened).Width(130).Title("Days Opened").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(DaysOpened)) #");
-                            columns.Bound(c => c.InvoiceDate).Width(130).Title("Invoice Date").HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.InvoiceNo).Width(110).Title("Invoice #").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenInvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.BatchNo).Width(110).Title("Batch #").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenBatchNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.POStatusText).Width(110).Title("PO Status").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear()
-                            .IsEqualTo("Is Equal To"))));
-                            columns.Bound(c => c.ApprovedStatus).Width(110).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterPOList").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
-                            //columns.Bound(c => c.JobTicketNo).Title("Job Ticket #");
-                            @*columns.Bound(c => c.BillableTotalItem).Title("Billable Items Total");*@
-                            columns.Bound(c => c.PurchasePrice).Width(110).Title("Purchase Price ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
-                            columns.Bound(c => c.BillableItemsCost).Width(190).Title("Billable Items Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
-                            //columns.Bound(c => c.ReceivedItems).Title("Received Items");
-                            @*columns.Bound(c => c.BillableTotalItem).Title("Billable items total").HtmlAttributes((new { @class = "text-right" }));*@
-                            columns.Bound(c => c.TicketsBilledOut).Width(150).Title("Tickets billed out").HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" }).HtmlAttributes((new { @class = "text-right" }))
-                                    .ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemBilledOut(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + "" +
+                                columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                columns.Bound(c => c.RequestDate).Width(130).Title("Request Date").ClientTemplate("#= RequestDate ? kendo.toString(kendo.parseDate(RequestDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-center" }));
+                                if (isPOUpdatePerm)
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #").ClientTemplate("#{ #" + "<a class='pointer' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabIndex = 2 }) + "' " + "" +
                                     "" +
-                                    "> #= TicketsBilledOut #</a>" + "#} #").HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" });
+                                    "> #= PurchaseOrderNo #</a>" + "#} #").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                else
+                                {
+                                    columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #"); //.Filterable(f => f.UI("POOpenPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                }
+                                columns.Bound(c => c.PORecurringTypeName).Width(100).Title("PO Type").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("POOpenPOTypeListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.Action).Width(100).HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListActionListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.BillableTypeName).Width(120).Title("Billable").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POOpenBillableListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.Billed).Width(80).Title("Billed").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListBilledListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.Item).Width(80).Title("Item")
+                                .ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + "" +
+                                "" +
+                                "> #= Item #</a>" + "#} #").Filterable(false).Sortable(false).HeaderHtmlAttributes((new { @class = "text-center" }));
+                                //columns.Bound(c => c.ItemClass).Title("Item Class");
+                                columns.Bound(c => c.VendorName).Width(150).Title("Vendor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POOpenVendorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.SupervisorName).Width(250).Title("Supervisor").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.RequestorName).Width(150).Title("Requestor").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POOpenRequestorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                                                                                                                        //columns.Bound(c => c.SupervisorName).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.AssignedTo).Width(250).Title("Assigned to").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.LeaseLocationName).Width(200).Title("Location").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POOpenLocationListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.SubmittedBy).Width(130).Title("Submitted By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenSubmmitedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.ApprovedBy).Width(130).Title("Approved By").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenApprovedByListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                                                                                                                         //columns.Bound(c => c.PurchasePrice).Title("Purchase Price ($)").HeaderHtmlAttributes((new { @class = "text-center" })).Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" }));
+                                columns.Bound(c => c.DaysOpened).Width(130).Title("Days Opened").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(DaysOpened)) #");
+                                columns.Bound(c => c.InvoiceDate).Width(130).Title("Invoice Date").HeaderHtmlAttributes((new { @class = "text-center" })).ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
+                                columns.Bound(c => c.InvoiceNo).Width(110).Title("Invoice #").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenInvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.BatchNo).Width(110).Title("Batch #").HeaderHtmlAttributes((new { @class = "text-center" })); //.Filterable(f => f.UI("POOpenBatchNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.POStatusText).Width(110).Title("PO Status").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .IsEqualTo("Is Equal To"))));
+                                columns.Bound(c => c.ApprovedStatus).Width(110).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterPOList").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                //columns.Bound(c => c.JobTicketNo).Title("Job Ticket #");
+                                @*columns.Bound(c => c.BillableTotalItem).Title("Billable Items Total");*@
+                                columns.Bound(c => c.PurchasePrice).Width(110).Title("Purchase Price ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
+                                columns.Bound(c => c.BillableItemsCost).Width(190).Title("Billable Items Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
+                                //columns.Bound(c => c.ReceivedItems).Title("Received Items");
+                                @*columns.Bound(c => c.BillableTotalItem).Title("Billable items total").HtmlAttributes((new { @class = "text-right" }));*@
+                                columns.Bound(c => c.TicketsBilledOut).Width(150).Title("Tickets billed out").HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" }).HtmlAttributes((new { @class = "text-right" }))
+                                            .ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemBilledOut(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")' " + "" +
+                                            "" +
+                                            "> #= TicketsBilledOut #</a>" + "#} #").HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" });
 
-                            columns.Bound(c => c.BilledOutTotal).Width(170).Title("Billed Out Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
-                            if (isNetProfitMargin == 1)
-                            {
-                                //columns.Bound(c => c.MarkUpPercentage).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#{ #" + "<a " + "" +
-                                //"" +
-                                //"> #= MarkUpPercentageStr # %</a>" + "#} #");
+                                columns.Bound(c => c.BilledOutTotal).Width(170).Title("Billed Out Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes((new { @class = "text-right" }));
+                                if (isNetProfitMargin == 1)
+                                {
+                                    //columns.Bound(c => c.MarkUpPercentage).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#{ #" + "<a " + "" +
+                                    //"" +
+                                    //"> #= MarkUpPercentageStr # %</a>" + "#} #");
 
-                                columns.Bound(c => c.MarkUpPercentage).Width(170).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsNetProfit==true){ #" + "<a style='color: green;'" + "" +
-                                "" +
-                                "> #= MarkUpPercentageStr # %</a>" + "#}else { #" + "<a style='color: red;'" + "" +
-                                "" +
-                                "> #= MarkUpPercentageStr # %</a>" + "#} #");
-                            }
-                            if (isNetProfitMarkup == 1)
-                            {
-                                columns.Bound(c => c.NetProfitMarkup).Width(170).Title("Net Profit Markup %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsNetProfitMarkup==true){ #" + "<a style='color: green;'" + "" +
-                                "" +
-                                "> #= NetProfitMarkupStr # %</a>" + "#}else { #" + "<a style='color: red;'" + "" +
-                                "" +
-                                "> #= NetProfitMarkupStr # %</a>" + "#} #");
-                            }
-                            columns.Bound(c => c.InvoiceReceived).Width(150).Title("Invoice Received").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
-                            //columns.Bound(c => c.ReceivedStatus).Title("Status");
-                            columns.Bound(c => c.POCriteriaStatusText).Width(150).Title("Criteria Status").Filterable(false).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.Reason).Width(700).Title("Reason").HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.CustomerName).Title("Customer").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.CustomerRepresentative).Title("Customer Representative").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.BranchLocationName).Title("BranchLocation Name").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            //columns.Bound(p => p.PurchaseOrderId).Title("Action").ClientTemplate("<a class=\"table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i> </a>" + "#if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}#" + "##");
-                            //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){#<a class=\"table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#   #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></a>#}# #}#" + "#if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "##").Filterable(false).Sortable(false);
-                            //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){# #if(IsShowPOConvert){# <a class=\"table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}# #}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow==true){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + isAdminInt + "!=1){# #if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}# #}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer d-none' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}"+ "###").Filterable(false).Sortable(false);
-                            columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center action-column" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center action-header" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){# #if(IsShowPOConvert){# <a class=\"text-danger table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, isListlocation = "POOpenList" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}# #}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"text-danger table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow==true){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 2 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + isAdminInt + "!=1){# #if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}# #}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer d-none' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "#" + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 2 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + "##").Filterable(false).Sortable(false);
+                                    columns.Bound(c => c.MarkUpPercentage).Width(170).Title("Net Profit Margin %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsNetProfit==true){ #" + "<a style='color: green;'" + "" +
+                                    "" +
+                                    "> #= MarkUpPercentageStr # %</a>" + "#}else { #" + "<a style='color: red;'" + "" +
+                                    "" +
+                                    "> #= MarkUpPercentageStr # %</a>" + "#} #");
+                                }
+                                if (isNetProfitMarkup == 1)
+                                {
+                                    columns.Bound(c => c.NetProfitMarkup).Width(170).Title("Net Profit Markup %").HtmlAttributes((new { @class = "text-right", @format = "{0:c}" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(IsNetProfitMarkup==true){ #" + "<a style='color: green;'" + "" +
+                                    "" +
+                                    "> #= NetProfitMarkupStr # %</a>" + "#}else { #" + "<a style='color: red;'" + "" +
+                                    "" +
+                                    "> #= NetProfitMarkupStr # %</a>" + "#} #");
+                                }
+                                columns.Bound(c => c.InvoiceReceived).Width(150).Title("Invoice Received").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-center" });
+                                //columns.Bound(c => c.ReceivedStatus).Title("Status");
+                                columns.Bound(c => c.POCriteriaStatusText).Width(150).Title("Criteria Status").Filterable(false).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.Reason).Width(700).Title("Reason").HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.CustomerName).Title("Customer").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.CustomerRepresentative).Title("Customer Representative").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.BranchLocationName).Title("BranchLocation Name").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                //columns.Bound(p => p.PurchaseOrderId).Title("Action").ClientTemplate("<a class=\"table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i> </a>" + "#if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}#" + "##");
+                                //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){#<a class=\"table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#   #if(" + @isPOApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderApprove(\"${ PurchaseOrderId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='PurchaseOrderReject(\"${ PurchaseOrderId }\")' title='Reject'><i class='far fa-times-circle'></a>#}# #}#" + "#if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "##").Filterable(false).Sortable(false);
+                                //columns.Bound(u => u.PurchaseOrderId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){# #if(IsShowPOConvert){# <a class=\"table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}# #}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow==true){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + isAdminInt + "!=1){# #if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}# #}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer d-none' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}"+ "###").Filterable(false).Sortable(false);
+                                columns.Bound(u => u.PurchaseOrderId).Width(230).Title("Action").HtmlAttributes((new { @class = "text-center action-column" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center action-header" }).ClientTemplate("##" + "#if(" + @isPosTOAssetPermInt + "==1){# #if(IsShowPOConvert){# <a class=\"text-danger table-icon-link\" href='" + Url.Action("POToAssets", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isFromPayable = isFromPayable, isListlocation = "POOpenList" }) + "' title = 'Convert'><i class='fas fa-exchange-alt'></i></a>#}# #}#" + "#if(" + @isArchivePermInt + "==1){# #if(Action=='Not Archived' && PORecurringTypeName=='Recurring PO'){#<a class=\"text-danger table-icon-link\" style='color:burlywood' href='javascript:void(0);' onclick='ManualuAchive(\"${ PurchaseOrderId }\")' title = 'Archive'> <i class='fa fa-archive'></i></a>#}# #}#" + "#if(" + @isPOUpdatePermInt + "==1 && IsAllowEditActionShow==true){# <a class='grid-icon' href='" + Url.Action("Edit", "PurchaseOrder", new { purchaseOrderId = "#= PurchaseOrderId #", isListlocation = "No", isFromPayable = isFromPayable, tabindex = 2 }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + isAdminInt + "!=1){# #if(" + isTransferPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='Transfer(\"${ PurchaseOrderId }\")'  title = 'Transfer PO'><i class='fa fa-retweet'></i></a>#}# #}#" + "#if(PORecurringTypeName=='Recurring PO'){#  #if(" + isReleasePermInt + "==1){# <a class='grid-icon pointer'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='Release(\"${ PurchaseOrderId }\")' title='Release PO'><i class='fas fa-file-export'></i></a>#}#" + "#}#" + "#if(" + @isPOViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View PO Comments: #= POCommentsCount #' onClick='POGetCommentDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")'><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isPOAddCommentPermInt + "==1){# <a class='grid-icon pointer d-none' " + " class='k-button k-button-icontext' onClick='POAddComment(\"${ PurchaseOrderId }\")'  title = 'Add PO Comment'><i class='fa fa-comment'></i></a>#}" + "#" + "#if(" + @isUploadInvoicePermInt + "==1 ){# <a class='grid-icon cursor-pointer' href='" + Url.Action("CreatePurchaseOrderInvoice", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", isListlocation = "Yes", isFromPayable = isFromPayable, tabIndex = 2 }) + "' " + " class='k-button k-button-icontext' title='Upload Invoice'><i class='fas fa-file-upload'></i></a> #}#" + "##").Filterable(false).Sortable(false);
 
-                            //columns.Bound(c => c.InvoiceCommentsCount).Title("Invoice Comments")
-                            //                              .ClientTemplate("#if(IsInvoiceUploded){ #" + "<a class='pointer' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
-                            //                              "" +
-                            //                               ">Comments( #= InvoiceCommentsCount # )</a>" + "#} #").Filterable(false).Sortable(false);
-                            //columns.Bound(c => c.InvoiceApprovedStatus).Title("Invoice Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==1){if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' class='ml-1' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#}} #").Filterable(f => f.UI("StatusFilterInv").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
-                            @*  columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus!=2 && ApprovedStatus==2){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a>#}" +"#" + "#if(InvoiceApprovedStatus==1){#  #if(" + @isInvoiceApproveOrRejectInt + "==1){#<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}"+"#"+  "#}#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
+                                //columns.Bound(c => c.InvoiceCommentsCount).Title("Invoice Comments")
+                                //                              .ClientTemplate("#if(IsInvoiceUploded){ #" + "<a class='pointer' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
+                                //                              "" +
+                                //                               ">Comments( #= InvoiceCommentsCount # )</a>" + "#} #").Filterable(false).Sortable(false);
+                                //columns.Bound(c => c.InvoiceApprovedStatus).Title("Invoice Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==1){if(InvoiceApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(InvoiceApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(InvoiceApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='Approved By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' class='ml-1' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(InvoiceApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= InvoiceApprovedBy # &#013;Reason: #= InvoiceRejectReason #' onclick='AproveRejectReason(\"${ InvoiceApprovedBy }\",\"${ InvoiceRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#}} #").Filterable(f => f.UI("StatusFilterInv").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                @*  columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(InvoiceApprovedStatus!=2 && ApprovedStatus==2){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a>#}" +"#" + "#if(InvoiceApprovedStatus==1){#  #if(" + @isInvoiceApproveOrRejectInt + "==1){#<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}"+"#"+  "#}#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
                     "" +
                     "><i class='fas fa-comments'></i></a>#}" +"#" + "#if(" + @isAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='AddComment(\"${ InvoiceId }\")'  title = 'Add Comment'><i class='fa fa-comment'></i></a>#}" +"#"+ "#}"+"#").Filterable(false).Sortable(false);
 
                     })*@
-                            @* columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(1==1 && 1==1){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"#}"+"#").Filterable(false).Sortable(false);*@
-                            @*columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2) {# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");'title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"##} }"+" else{#<div class='customClass'>BB</div>#}#");*@
-                            //columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2) {#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");'  title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}" + "#" + "#if(IsInvoiceUploded){#<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" + "#}#" + "#} else{#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " + "#" + "#if(IsInvoiceUploded){#" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a>#}" + "#" + "#if(InvoiceApprovedStatus==1){#  #if(" + @isInvoiceApproveOrRejectInt + "==1){#<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}" + "#" + "#}#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
-                            //                        "" +
-                            //                        "><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='AddComment(\"${ InvoiceId }\")'  title = 'Add Comment'><i class='fa fa-comment'></i></a>#}" + "#" + "#}#" + "#}#");
-                            @* columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"#}"+"#" +"# if(PORecurringTypeId==1){#" + "#if(" + @isUploadInvoicePermInt + "==1){#<a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}#" + "#}if(IsInvoiceUploded){ #" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isListlocation = "Yes" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a> #}#" + "#if(InvoiceApprovedStatus==1){# #if(" + @isInvoiceApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" +"#}"+"#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
+                                @* columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(1==1 && 1==1){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"#}"+"#").Filterable(false).Sortable(false);*@
+                                @*columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2) {# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");'title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"##} }"+" else{#<div class='customClass'>BB</div>#}#");*@
+                                //columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2) {#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");'  title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}" + "#" + "#if(IsInvoiceUploded){#<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" + "#}#" + "#} else{#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " + "#" + "#if(IsInvoiceUploded){#" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a>#}" + "#" + "#if(InvoiceApprovedStatus==1){#  #if(" + @isInvoiceApproveOrRejectInt + "==1){#<a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}" + "#" + "#}#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
+                                //                        "" +
+                                //                        "><i class='fas fa-comments'></i></a>#}" + "#" + "#if(" + @isAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='AddComment(\"${ InvoiceId }\")'  title = 'Add Comment'><i class='fa fa-comment'></i></a>#}" + "#" + "#}#" + "#}#");
+                                @* columns.Bound(c => c.InvoiceId).Title("Invoice Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(PORecurringTypeId==2){#" + "#if(" + @isUploadInvoicePermInt + "==1){# <a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\",\"${ PORecurringTypeId }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#} " +"#" + "#}if(IsInvoiceUploded){ #<a class='grid-icon' onclick='GetPurchaseInvoices(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\",\"${ POName }\")'  title='Invoices List'><i class='fas fa-list'></i></a>" +"#}"+"#" +"# if(PORecurringTypeId==1){#" + "#if(" + @isUploadInvoicePermInt + "==1){#<a class='grid-icon pointer' class='k-button k-button-icontext'  onclick='UploadInvoice(\"${ PurchaseOrderId }\",\"${ PurchasePrice }\",\"${ InvoiceAmount }\",\"${ InvoiceId }\",\"${ InvoiceNo }\",\"${ ServiceDate }\");' title='Upload Invoice'><i class='fas fa-file-upload'></i></a>#}#" + "#}if(IsInvoiceUploded){ #" + "#if(" + @isDownloadInvoicePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DownloadDocument", "PurchaseOrder", new { invoiceId = "#= InvoiceId #", isListlocation = "Yes" }) + "' " + " class='k-button k-button-icontext' title='Download Invoice'><i class='far fa-file'></i></a> #}#" + "#if(InvoiceApprovedStatus==1){# #if(" + @isInvoiceApproveOrRejectInt + "==1){# <a class='grid-icon text-success'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceApprove(\"${ InvoiceId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon'  " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='InvoiceReject(\"${ InvoiceId }\")' title='Reject'><i class='far fa-times-circle'></i></a>#}#" +"#}"+"#" + "#if(" + @isViewCommentPermInt + "==1){#<a class='grid-icon pointer' title='View Comments:- #= InvoiceCommentsCount #' onClick='GetCommentDetail(\"${ InvoiceId }\",\"${ PurchaseOrderNo }\",\"${ InvoiceNo }\")' " + "" +
                     "" +
                     "><i class='fas fa-comments'></i></a>#}# " + "#if(" + @isAddCommentPermInt + "==1){# <a class='grid-icon pointer' " + " class='k-button k-button-icontext' onClick='AddComment(\"${ InvoiceId }\")'  title = 'Add Comment'><i class='fa fa-comment'></i></a>#}"+"#"+  "#}"+"#").Filterable(false).Sortable(false);*@
 
-                        })
-                        .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
-                        .Events(events => events.DataBound("onDataBoundPOOpenList"))
-                        .Sortable()
-                        .Scrollable()
-                        .Pageable(pageable =>
-                        {
-                            pageable.Refresh(true);
-                            pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
-                        })
-                        //.Events(ev => { ev.DataBound("onDataBoundEM"); })
-                        //.AutoBind(false)
-                        .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
-                        .Contains("Contains")
-                        .DoesNotContain("Does Not Contain")
-                        .StartsWith("Starts With")
-                        .EndsWith("Ends With")
-                        .IsEqualTo("Is Equal To")
-                        .IsNotEqualTo("Is Not Equal To")
-                        )))
-                        .DataSource(dataSource => dataSource.Ajax()
-                        .Model(model => model.Id(p => p.PurchaseOrderId))
-                        .Read(read => read.Action("GetAllOpenPOList", "PurchaseOrder").Data("ReadParamTransportPOOpenList"))
-                        .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
-                        .ServerOperation(true)
-                        ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
-                        )
+                            })
+                            .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                            .Events(events => events.DataBound("onDataBoundPOOpenList"))
+                            .Sortable()
+                            .Scrollable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                            })
+                            //.Events(ev => { ev.DataBound("onDataBoundEM"); })
+                            //.AutoBind(false)
+                            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                            .Contains("Contains")
+                            .DoesNotContain("Does Not Contain")
+                            .StartsWith("Starts With")
+                            .EndsWith("Ends With")
+                            .IsEqualTo("Is Equal To")
+                            .IsNotEqualTo("Is Not Equal To")
+                            )))
+                            .DataSource(dataSource => dataSource.Ajax()
+                            .Model(model => model.Id(p => p.PurchaseOrderId))
+                            .Read(read => read.Action("GetAllOpenPOList", "PurchaseOrder").Data("ReadParamTransportPOOpenList"))
+                            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .ServerOperation(true)
+                            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                            )
+                        @* <div class="grid-resizer"> <i class="fas fa-arrows-alt-v"></i></div> *@
+                    </div>
                 </div>
                 <div class="p-3">
                     <div class="row align-items-center mb-2">
@@ -746,60 +826,62 @@
                         </div>
                     </div>
 
-
-                    @(Html.Kendo().Grid<Rogue.Common.Models.POClosedListViewModel>
-                        ()
-                        .Name("CloseListGrid")
-                        .Columns(columns =>
-                        {
-                            columns.Bound(c => c.PurchaseOrderId).Hidden();
-                            //columns.Bound(c => c.InvoiceId).Hidden();
-                            columns.Bound(c => c.PurchaseOrderNo).Width("6%").Title("PO #"); //.Filterable(f => f.UI("POClosePONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.Item).Width("5%").Title("Item").ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\")' " + "" +
-                            "" +
-                            "> #= Item #</a>" + "#} #").Filterable(false).Sortable(false);
-                            //columns.Bound(c => c.ItemClass).Title("Item Class");
-                            columns.Bound(c => c.VendorName).Width("8%").Title("Vendor"); //.Filterable(f => f.UI("POCloseVendorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.TotalPrice).Width("10%").Title("Total Price ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(TotalPrice)) #");
-                            columns.Bound(c => c.MarkUp).Width("8%").Title("Markup %").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" }).ClientTemplate("#{ #" + "<a " + "" +
-                            "" +
-                            "> #= MarkUp # %</a>" + "#} #");
-                            columns.Bound(c => c.RequestedDate).Width("10%").Title("Requested Date").ClientTemplate("#= RequestedDate ? kendo.toString(kendo.parseDate(RequestedDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.InvoiceDate).Width("10%").Title("Invoice Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.ReceivedDate).Width("10%").Title("Received Date").ClientTemplate("#= ReceivedDate ? kendo.toString(kendo.parseDate(ReceivedDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.InvoiceApprovalDate).Width("13%").Title("Invoice Approval Date").ClientTemplate("#= InvoiceApprovalDate ? kendo.toString(kendo.parseDate(InvoiceApprovalDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.BatchDate).Width("8%").Title("Batch Date").ClientTemplate("#= BatchDate ? kendo.toString(kendo.parseDate(BatchDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.BatchApprovalDate).Width("12%").Title("Batch Approval Date").ClientTemplate("#= BatchApprovalDate ? kendo.toString(kendo.parseDate(BatchApprovalDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.CustomerName).Title("Customer").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.CustomerRepresentative).Title("Customer Representative").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
-                            columns.Bound(c => c.BranchLocationName).Title("BranchLocation Name").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
-                        })
-                        .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
-                        .Events(events => events.DataBound("onDataBoundPOCloseList"))
-                        .Sortable()
-                        .Scrollable()
-                        .Pageable(pageable =>
-                        {
-                            pageable.Refresh(true);
-                            pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
-                        })
-                        //.Events(ev => { ev.DataBound("onDataBoundEM"); })
-                        //.AutoBind(false)
-                        .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
-                        .Contains("Contains")
-                        .DoesNotContain("Does Not Contain")
-                        .StartsWith("Starts With")
-                        .EndsWith("Ends With")
-                        .IsEqualTo("Is Equal To")
-                        .IsNotEqualTo("Is Not Equal To")
-                        )))
-                        .DataSource(dataSource => dataSource.Ajax()
-                        .Model(model => model.Id(p => p.PurchaseOrderId))
-                        .Read(read => read.Action("GetAllClose", "PurchaseOrder").Data("ReadParamTransportCloseList"))
-                        .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
-                        .ServerOperation(true)
-                        ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
-                        )
+                    <div id="grid-wrapper">
+                        @(Html.Kendo().Grid<Rogue.Common.Models.POClosedListViewModel>
+                            ()
+                            .Name("CloseListGrid")
+                            .Columns(columns =>
+                            {
+                                columns.Bound(c => c.PurchaseOrderId).Hidden();
+                                //columns.Bound(c => c.InvoiceId).Hidden();
+                                columns.Bound(c => c.PurchaseOrderNo).Width("6%").Title("PO #"); //.Filterable(f => f.UI("POClosePONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.Item).Width("5%").Title("Item").ClientTemplate("#{ #" + "<a class='pointer' onClick='GetItemDetail(\"${ PurchaseOrderId }\",\"${ PurchaseOrderNo }\")' " + "" +
+                                "" +
+                                "> #= Item #</a>" + "#} #").Filterable(false).Sortable(false);
+                                //columns.Bound(c => c.ItemClass).Title("Item Class");
+                                columns.Bound(c => c.VendorName).Width("8%").Title("Vendor"); //.Filterable(f => f.UI("POCloseVendorListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.TotalPrice).Width("10%").Title("Total Price ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" }).ClientTemplate("#= kendo.format('{0:N0}', parseInt(TotalPrice)) #");
+                                columns.Bound(c => c.MarkUp).Width("8%").Title("Markup %").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" }).ClientTemplate("#{ #" + "<a " + "" +
+                                "" +
+                                "> #= MarkUp # %</a>" + "#} #");
+                                columns.Bound(c => c.RequestedDate).Width("10%").Title("Requested Date").ClientTemplate("#= RequestedDate ? kendo.toString(kendo.parseDate(RequestedDate), 'MM-dd-yyyy') : '' #");
+                                columns.Bound(c => c.InvoiceDate).Width("10%").Title("Invoice Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
+                                columns.Bound(c => c.ReceivedDate).Width("10%").Title("Received Date").ClientTemplate("#= ReceivedDate ? kendo.toString(kendo.parseDate(ReceivedDate), 'MM-dd-yyyy') : '' #");
+                                columns.Bound(c => c.InvoiceApprovalDate).Width("13%").Title("Invoice Approval Date").ClientTemplate("#= InvoiceApprovalDate ? kendo.toString(kendo.parseDate(InvoiceApprovalDate), 'MM-dd-yyyy') : '' #");
+                                columns.Bound(c => c.BatchDate).Width("8%").Title("Batch Date").ClientTemplate("#= BatchDate ? kendo.toString(kendo.parseDate(BatchDate), 'MM-dd-yyyy') : '' #");
+                                columns.Bound(c => c.BatchApprovalDate).Width("12%").Title("Batch Approval Date").ClientTemplate("#= BatchApprovalDate ? kendo.toString(kendo.parseDate(BatchApprovalDate), 'MM-dd-yyyy') : '' #");
+                                columns.Bound(c => c.CustomerName).Title("Customer").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.CustomerRepresentative).Title("Customer Representative").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
+                                columns.Bound(c => c.BranchLocationName).Title("BranchLocation Name").Width(150).HeaderHtmlAttributes((new { @class = "text-left" }));
+                            })
+                            .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                            .Events(events => events.DataBound("onDataBoundPOCloseList"))
+                            .Sortable()
+                            .Scrollable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                            })
+                            //.Events(ev => { ev.DataBound("onDataBoundEM"); })
+                            //.AutoBind(false)
+                            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                            .Contains("Contains")
+                            .DoesNotContain("Does Not Contain")
+                            .StartsWith("Starts With")
+                            .EndsWith("Ends With")
+                            .IsEqualTo("Is Equal To")
+                            .IsNotEqualTo("Is Not Equal To")
+                            )))
+                            .DataSource(dataSource => dataSource.Ajax()
+                            .Model(model => model.Id(p => p.PurchaseOrderId))
+                            .Read(read => read.Action("GetAllClose", "PurchaseOrder").Data("ReadParamTransportCloseList"))
+                            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .ServerOperation(true)
+                            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                            )
+                      @*   <div class="grid-resizer"> <i class="fas fa-arrows-alt-v"></i></div> *@
+                    </div>
                 </div>
             </div>
         </div>

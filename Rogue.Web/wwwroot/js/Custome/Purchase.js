@@ -1248,6 +1248,13 @@ function uploadFiles() {
 }
 
 $(document).ready(function () {
+    var isResizing = false;
+    var startY, startHeight;
+
+    $(".grid-resizer").on("mousedown", startResize);
+    $(document).on("mousemove", doResize);
+    $(document).on("mouseup", stopResize);
+
     $(".filter").click(function () {
         $(this).toggleClass("active");
     });
@@ -2237,6 +2244,7 @@ $(document).ready(function () {
         }
     });
 
+
     // Super Admin All Checkbox Checked/Unchecked
     $(".checkAllJTList").on("click", function () {
         var ele = this;
@@ -2264,6 +2272,52 @@ $(document).ready(function () {
 
 });
 
+
+function startResize(e) {
+    isResizing = true;
+    startY = e.clientY;
+    startHeight = $("#grid-wrapper").height();
+
+    // Prevent text selection while dragging
+    $("body").css("user-select", "none");
+}
+
+function doResize(e) {
+    if (isResizing) {
+        var newHeight = startHeight + (e.clientY - startY);
+
+        // Apply min/max height limits
+        if (newHeight >= 300 /*&& newHeight <= 800*/) {
+            $("#grid-wrapper").height(newHeight);
+            $("#POListGrid").height(newHeight - 10); 
+            resizeKendoGrid();
+            $(".grid-resizer").css("top", newHeight - 30 + "px");
+        }
+    }
+}
+
+function stopResize() {
+    isResizing = false;
+    $("body").css("user-select", "auto"); // Restore text selection
+}
+
+function resizeKendoGrid() {
+    var grid = $("#POListGrid").data("kendoGrid");
+    if (grid) {
+        var wrapperHeight = $("#grid-wrapper").height(); // Get new wrapper height
+        var headerHeight = $(".k-grid-header").outerHeight() || 0; // Get grid header height
+        var pagerHeight = $(".k-grid-pager").outerHeight() || 50; // Ensure pagination height is reserved
+
+        var newContentHeight = wrapperHeight - headerHeight - pagerHeight; // Adjust for header & pagination
+
+        $(".k-grid-content").css({
+            "height": newContentHeight + "px",
+            "overflow-y": "auto" // Ensure scrolling remains inside the grid
+        });
+
+        grid.resize(); // Resize the Kendo Grid dynamically
+    }
+}
 
 //Super Admin All Checked PO Approve / Reject 
 function AllPOApproveOrReject(status) {

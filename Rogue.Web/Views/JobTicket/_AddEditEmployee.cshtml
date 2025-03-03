@@ -11,7 +11,7 @@
             else
             {
                 <div class="form-group item">
-                    @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @onchange = "GetEmployeePrediem(this);", @class = "form-control listEmployee", @style = "width:100%" })
+                    @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text"), "-- Select --", new { @id = "EmployeeId", @onchange = "GetEmployeePrediem(this);", @class = "form-control listEmployee", @style = "width:100%" })
                     @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
                 </div>
             }

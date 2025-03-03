@@ -4815,16 +4815,63 @@ function SetEmployeeRate(that) {
     //}
 }
 
-function GetPrediemData(that) {
-    $(that).closest('tr').find(".empHours").val(0);
-    $(that).closest('tr').find(".employeeRate").val(0.00);
-    $(that).closest('tr').find(".ttlItem").val(0);
-    if ($(that).val() == '') {
-        $(that).closest('tr').find(".listEmpCharges").val('');
-        $(that).closest('tr').find(".listEmpCharges").trigger("change");
-        return;
-    }
 
+
+function GetEmployeesByTitleId(employeeTitleId) {
+    if (employeeTitleId) {
+        $.ajax({
+            url: "/JobTicket/GetEmployeesByTitleId",
+            type: 'GET',
+            data: { employeeTitleId: employeeTitleId },
+            success: function (data) {
+                var dropdown = $('#EmployeeId');
+                var currentSelection = dropdown.val(); // Store the currently selected value
+                var existingOptions = dropdown.find('option').map(function () {
+                    return $(this).val();
+                }).get();
+
+                var isSameOptions = data.length === existingOptions.length && data.every(emp => existingOptions.includes(emp.Value));
+
+                if (!isSameOptions) {
+                    dropdown.empty();
+                    dropdown.append('<option value="">-- Select --</option>');
+
+                    $.each(data, function (index, employee) {
+                        dropdown.append('<option value="' + employee.Value + '">' + employee.Text + '</option>');
+                    });
+
+                    if (currentSelection && dropdown.find('option[value="' + currentSelection + '"]').length > 0) {
+                        dropdown.val(currentSelection);
+                    }
+                }
+            },
+            error: function (xhr, status, error) {
+                alert('Error fetching employees: ' + error);
+            }
+        });
+    } else {
+        alert('Please select a valid employee title.');
+    }
+}
+
+
+
+function GetPrediemData(element) {
+    var employeeTitleId = $(element).val(); 
+    var that = element; 
+    console.log("EmployeeTitleId", employeeTitleId)
+
+    if (employeeTitleId) {
+        GetEmployeesByTitleId(employeeTitleId);
+    }
+    $(that).closest('tr').find(".empHours").val(0);
+        $(that).closest('tr').find(".employeeRate").val(0.00);
+        $(that).closest('tr').find(".ttlItem").val(0);
+        if ($(that).val() == '') {
+            $(that).closest('tr').find(".listEmpCharges").val('');
+            $(that).closest('tr').find(".listEmpCharges").trigger("change");
+            return;
+        }
     if ($(that).closest('tr').find('.employeeTitle option:selected').attr("data-isprediem") == 'true' || $(that).closest('tr').find('.employeeTitle option:selected').attr("data-isprediem") == 'True') {
         $(that).closest('tr').find(".listEmpCharges").val('');
         $(that).closest('tr').find(".listEmpCharges").removeProp('disabled');
