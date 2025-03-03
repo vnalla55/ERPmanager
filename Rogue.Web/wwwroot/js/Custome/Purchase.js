@@ -3075,8 +3075,14 @@ function ManualuAchive(Id) {
         data: { id: Id },
         success: function (res) {
             if (res.Code == 200) {
-                $('#POOpenListGrid').data('kendoGrid').dataSource.read();
-                toastr.success(res.Message, "Success");
+                var grid = $('#POListGrid').data('kendoGrid');
+                var dataItem = grid.dataSource.get(Id); 
+               
+                if (dataItem) {
+                    dataItem.set('Action', 'Archived');  
+                    grid.dataSource.sync(); 
+                    toastr.success(res.Message, "Success");
+                }
             } else {
                 toastr.error(res.Message, "Error");
             }
