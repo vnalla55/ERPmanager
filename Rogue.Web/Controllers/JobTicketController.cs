@@ -503,6 +503,39 @@ namespace Rogue.Web.Controllers
         }
 
         /// <summary>
+        /// Retrieves all the Employees based on the selected Employee Title.
+        /// This method calls an API endpoint to get all the Employees belonging to the specific Employee Title.
+        /// </summary>
+        /// <param name="employeeTitleId">The ID of the Employee Title</param>
+        /// <returns>Return List of Employees containing Employee Names and their respective IDs</returns>
+        [HttpGet]
+        public IActionResult GetEmployeesByTitleId(Guid employeeTitleId)
+        {
+
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("JobTicket/GetEmployeesByTitleId?employeTitleId=" + employeeTitleId, tokenValue);
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    List<SelectListItem> employees = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    return Json(employees);
+                }
+                else
+                {
+                    return BadRequest();
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicket - GetEmployeesByTitleId - EmployeeTitleId: {employeeTitleId}  {ex.Message}");
+                return BadRequest();
+            }
+        }
+
+        /// <summary>
         /// Retrieves and prepares the details for adding employee overtime to a job ticket and returns a partial view for editing the employee overtime details.
         /// </summary>
         /// <param name="model">The model containing the employee details to be updated or added, including overtime information.</param>
@@ -6324,6 +6357,7 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
     }
 }
 
