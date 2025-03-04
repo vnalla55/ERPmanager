@@ -1,5 +1,5 @@
 ﻿let fileQueue = [];
-
+var isResizing = false;
 
 
 $('#parentHorizontalTab').easyResponsiveTabs({
@@ -1248,7 +1248,7 @@ function uploadFiles() {
 }
 
 $(document).ready(function () {
-    var isResizing = false;
+     isResizing = false;
     var startY, startHeight;
 
     $(".grid-resizer").on("mousedown", startResize);
@@ -1259,9 +1259,11 @@ $(document).ready(function () {
         $(this).toggleClass("active");
     });
 
+   
+
     handleSelectAllCheckbox(".checkAllRows", ".row-checkbox");
-    applyPOListColumnVisibility();
-    applyPOOpenListColumnVisibility();
+   // applyPOListColumnVisibility();
+    //applyPOOpenListColumnVisibility();
     updateButtonState();
 
     $("#CustomerId").select2();
@@ -2289,7 +2291,7 @@ function doResize(e) {
         // Apply min/max height limits
         if (newHeight >= 300 /*&& newHeight <= 800*/) {
             $("#grid-wrapper").height(newHeight);
-            $("#POListGrid").height(newHeight - 10); 
+            $("#POListGrid").height(newHeight - 10);
             resizeKendoGrid();
             $(".grid-resizer").css("top", newHeight - 30 + "px");
         }
