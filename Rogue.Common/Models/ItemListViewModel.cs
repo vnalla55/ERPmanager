@@ -16,7 +16,8 @@ namespace Rogue.Common.Models
         public string StockedItems { get; set; }
 
         public string AttachToCustomerRate { get; set; }
-
+        public string ItemDescription { get; set; }
+        public string ItemDescriptionTitle { get; set; }
         public string IsTaxable { get; set; }
 
         public string GLCodeIdIncome { get; set; }
