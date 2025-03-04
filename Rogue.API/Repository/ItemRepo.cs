@@ -8,12 +8,22 @@ using Rogue.API.Data;
 using Microsoft.AspNetCore.Hosting;
 using Rogue.API.Helpers;
 using Rogue.API.CustomBinding;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Rogue.Common.Enums;
+using Rogue.Common.Helper;
+using Rogue.Common.DBModels;
+using System.Net;
 
 namespace Rogue.API.Repository
 {
     public interface IItemRepo
     {
         ApiResponseModel GetAllItem(SearchRequestModel searchRequest);
+        ItemViewModel Add();
+        bool IsDuplicateItemName(string itemName, Guid itemId);
+        bool IsDuplicateItemCodeNameDescribation(Guid itemcodeId, long itemCategoryId, string itemDescription);
+        ApiResponseModel SaveItem(ItemViewModel request, string userId, string changesMadeBy);
+        ApiResponseModel GetItem(Guid itemId);
     }
     public class ItemRepo : IItemRepo
     {
@@ -76,6 +86,301 @@ namespace Rogue.API.Repository
                 _logger.LogError($"Item GetAllItemCode - {ex}");
                 return null;
             }
+        }
+
+        public ItemViewModel Add()
+        {
+            try
+            {
+                List<SelectListItem> yesNoList = new List<SelectListItem>
+                {
+                    new SelectListItem{ Text="Yes", Value = "Yes" },
+                    new SelectListItem{ Text="No", Value = "No" },
+                };
+                ItemViewModel itemCodeViewModel = new ItemViewModel
+                {
+                    ListOfStatus = db.Status
+                        .Where(s => s.Description != "Deleted")
+                        .OrderBy(s => s.Description)
+                        .Select(s => new SelectListItem
+                        {
+                            Text = s.Description,
+                            Value = s.StatusID.ToString(),
+                        }).ToList(),
+
+                    ListOfItemClass = db.ItemClass
+                        .Where(ic => ic.Status == (int)StatusEnum.Active)
+                        .OrderBy(ic => ic.ItemClassName)
+                        .Select(ic => new SelectListItem
+                        {
+                            Text = ic.ItemClassName,
+                            Value = ic.ItemClassId.ToString()
+                        }).ToList(),
+
+                    ListOfCategories = db.ItemCategory
+                        .Where(g => g.Status == (int)StatusEnum.Active)
+                        .OrderBy(g => g.ItemCategoryName)
+                        .Select(g => new CategorySelectListItem()
+                        {
+                            CategoryName = g.ItemCategoryName,
+                            Id = g.ItemCategoryId,
+                            ParentId = g.ParentCategoryId,
+                            ParentCategoryName = g.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == g.ParentCategoryId).ItemCategoryName : string.Empty,
+                        }).ToList(),
+                    ListOfEmployeeTitle = (from title in db.EmployeeTitle
+                                           where title.Status == (int)StatusEnum.Active
+                                           orderby title.EmployeeTitleName ascending
+                                           select new SelectListItem()
+                                           {
+                                               Text = title.EmployeeTitleName,
+                                               Value = title.EmployeeTitleName.ToString(),
+                                           }).ToList(),
+                    ListOfGLCodeIncome = (from title in db.EquipmentGLCode
+                                          join a in db.AccountTypeMaster on title.AccountTypeId equals a.AccountTypeId into aa
+                                          from atm in aa.DefaultIfEmpty()
+                                          where atm.IncomeTypeOrExpenseType == (int)IncomeExpenseEnum.Income
+                                          && title.Status == (int)StatusEnum.Active
+                                          orderby title.GLCode ascending
+                                          select new GlCodeSelectListItem()
+                                          {
+                                              GLCode = title.GLCode + " - " + title.GLName,
+                                              Id = title.EquipmentGLCodeId,
+                                              ParentId = title.ParentGLCodeId,
+                                              AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(atm.IncomeTypeOrExpenseType)
+                                          }).ToList(),
+                    ListOfGLCodeExpense = (from title in db.EquipmentGLCode
+                                           join a in db.AccountTypeMaster on title.AccountTypeId equals a.AccountTypeId into aa
+                                           from atm in aa.DefaultIfEmpty()
+                                           where atm.IncomeTypeOrExpenseType == (int)IncomeExpenseEnum.Expense
+                                           && title.Status == (int)StatusEnum.Active
+                                           && title.IsBillable == false
+                                           orderby title.GLCode ascending
+                                           select new GlCodeSelectListItem()
+                                           {
+                                               GLCode = title.GLCode + " - " + title.GLName,
+                                               Id = title.EquipmentGLCodeId,
+                                               ParentId = title.ParentGLCodeId,
+                                               AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(atm.IncomeTypeOrExpenseType)
+                                           }).ToList(),
+                    ListOfStockedItems = yesNoList,
+                    ListOfSerialNumber = yesNoList,
+                };
+
+                return itemCodeViewModel;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemRepo Add - {ex}");
+                return null;
+            }
+        }
+        public bool IsDuplicateItemName(string itemName, Guid itemId)
+        {
+            try
+            {
+                return db.Item.Any(p => p.Status != (int)StatusEnum.Deleted && p.Id != itemId &&
+                                            (p.ItemName.Trim() == itemName.Trim()));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"IsDuplicateItemCodeName - {ex}");
+                return false;
+            }
+        }
+
+        public bool IsDuplicateItemCodeNameDescribation(Guid itemcodeId, long itemCategoryId, string itemDescription)
+        {
+            try
+            {
+                var itemCategoryName = db.ItemCategory.Where(p => p.ItemCategoryId == itemCategoryId && p.Status != (int)StatusEnum.Deleted).FirstOrDefault();
+
+                bool Isdup = false;
+                if (itemcodeId != Guid.Empty)
+                    Isdup = db.ItemCode.Any(p => p.Status != (int)StatusEnum.Deleted && p.ItemCodeId != itemcodeId && itemDescription == p.ItemDescription && itemCategoryName.ItemCategoryName == "Employee");
+                else
+                    Isdup = db.ItemCode.Any(p => p.Status != (int)StatusEnum.Deleted && itemDescription == p.ItemDescription && itemCategoryName.ItemCategoryName == "Employee");
+
+                return Isdup;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodeRepo IsDuplicateItemCodeNameDescribation - {ex}");
+                return false;
+            }
+        }
+
+        public ApiResponseModel SaveItem(ItemViewModel request, string userId, string changesMadeBy)
+        {
+            var response = new ApiResponseModel();
+            try
+            {
+                using var transaction = db.Database.BeginTransaction();
+                try
+                {
+                    var item = request.Id != Guid.Empty ? db.Item.Find(request.Id) : new Item { Id = Guid.NewGuid(), CreatedBy = Guid.Parse(userId), CreatedDate = DateTime.UtcNow };
+
+                    if (item == null) return response;
+
+                    item.ItemName = request.ItemName;
+                    item.Status = request.Status;
+                    item.SerialNumber = request.SerialNumber;
+                    item.StockedItems = request.StockedItems == 1 ? 1 : 0;
+                    item.AttachToCustomerRate = request.AttachToCustomerRate;
+                    item.ItemDescription = request.ItemDescription;
+                    item.IsTaxable = request.IsTaxable;
+                    item.GLCodeIdIncome = request.GLCodeIdIncome;
+                    item.GLCodeExpenseNonBillable = request.GLCodeExpenseNonBillable;
+                    item.ApprovedStatus = request.ApprovedStatus ?? 1;
+                    item.UpdatedBy = Guid.Parse(userId);
+                    item.UpdatedDate = DateTime.UtcNow;
+
+                    if (request.Id == Guid.Empty) db.Item.Add(item);
+
+                    db.SaveChanges();
+
+                    if (request.ItemCodeMappings != null && request.ItemCodeMappings.Any())
+                    {
+                        var existingMappings = db.ItemCodeMapping.Where(m => m.ItemId == item.Id).ToList();
+                        db.ItemCodeMapping.RemoveRange(existingMappings);
+                        db.SaveChanges();
+
+                        var newMappings = request.ItemCodeMappings.Select(codeId => new ItemCodeMapping
+                        {
+                            Id = Guid.NewGuid(),
+                            ItemId = item.Id,
+                            ItemCodeId = codeId
+                        }).ToList();
+
+                        db.ItemCodeMapping.AddRange(newMappings);
+                        db.SaveChanges();
+                    }
+
+                    transaction.Commit();
+
+                    response.Message = "Item saved successfully";
+                    response.Data = item.Id;
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    _logger.LogError($"SaveItem - {ex}");
+                    response.Code = (int)HttpStatusCode.InternalServerError;
+                    response.Message = "Failed to save Item";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"SaveItem - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to save Item";
+            }
+            return response;
+        }
+        public ApiResponseModel GetItem(Guid itemId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                List<SelectListItem> yesNoList = new List<SelectListItem>
+        {
+            new SelectListItem { Text = "Yes", Value = "Yes" },
+            new SelectListItem { Text = "No", Value = "No" },
+        };
+
+                var item = (from ic in db.Item
+                            where ic.Status != (int)StatusEnum.Deleted && ic.Id == itemId
+                            select new ItemViewModel
+                            {
+                                Id = ic.Id,
+                                ItemName = ic.ItemName,
+                                ItemDescription = ic.ItemDescription,
+                                SerialNumber = ic.SerialNumber,
+                                StockedItems = ic.StockedItems,
+                                AttachToCustomerRate = ic.AttachToCustomerRate,
+                                IsTaxable = ic.IsTaxable,
+                                GLCodeIdIncome = ic.GLCodeIdIncome,
+                                GLCodeExpenseNonBillable = ic.GLCodeExpenseNonBillable,
+                                ApprovedStatus = ic.ApprovedStatus,
+                                CreatedBy = ic.CreatedBy,
+                                CreatedDate = ic.CreatedDate,
+                                UpdatedBy = ic.UpdatedBy,
+                                UpdatedDate = ic.UpdatedDate,
+                                Status = ic.Status
+                            }).FirstOrDefault();
+
+                if (item != null)
+                {
+                    item.ListOfGLCodeIncome = GetHierarchicalGLCodes((int)IncomeExpenseEnum.Income, item.GLCodeIdIncome);
+                    item.ListOfGLCodeExpense = GetHierarchicalGLCodes((int)IncomeExpenseEnum.Expense, item.GLCodeExpenseNonBillable);
+                    item.ListOfStatus = db.Status
+                        .Where(s => s.Description != "Deleted")
+                        .OrderBy(s => s.Description)
+                        .Select(s => new SelectListItem { Text = s.Description, Value = s.StatusID.ToString() })
+                        .ToList();
+                    item.ListOfEmployeeTitle = (from title in db.EmployeeTitle
+                                                where title.Status == (int)StatusEnum.Active
+                                                orderby title.EmployeeTitleName ascending
+                                                select new SelectListItem()
+                                                {
+                                                    Text = title.EmployeeTitleName,
+                                                    Value = title.EmployeeTitleName.ToString(),
+                                                }).ToList();
+                    item.ListOfStockedItems = yesNoList;
+                    item.ListOfSerialNumber = yesNoList;
+
+                    response.Data = item;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "Item not found.";
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"GetItem - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "An error occurred while retrieving the item.";
+            }
+            return response;
+        }
+
+        private List<GlCodeSelectListItem> GetHierarchicalGLCodes(int type, Guid? selectedId)
+        {
+            var glCodes = (from title in db.EquipmentGLCode
+                           join a in db.AccountTypeMaster on title.AccountTypeId equals a.AccountTypeId into aa
+                           from atm in aa.DefaultIfEmpty()
+                           where atm.IncomeTypeOrExpenseType == type
+                           && title.Status == (int)StatusEnum.Active
+                           && (type != (int)IncomeExpenseEnum.Expense || title.IsBillable == false)
+                           orderby title.GLCode ascending
+                           select new GlCodeSelectListItem
+                           {
+                               GLCode = title.GLCode + " - " + title.GLName,
+                               Id = title.EquipmentGLCodeId,
+                               ParentId = title.ParentGLCodeId,
+                               AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(atm.IncomeTypeOrExpenseType)
+                           }).ToList();
+
+            return BuildHierarchy(glCodes, selectedId);
+        }
+
+        private List<GlCodeSelectListItem> BuildHierarchy(List<GlCodeSelectListItem> allGLCodes, Guid? selectedId, Guid? parentId = null, int level = 0)
+        {
+            var hierarchicalList = new List<GlCodeSelectListItem>();
+
+            foreach (var glCode in allGLCodes.Where(x => x.ParentId == parentId))
+            {
+                // Apply indentation for hierarchy
+                string indent = new string('\u00A0', level * 4);
+                glCode.GLCode = indent + glCode.GLCode;
+
+                hierarchicalList.Add(glCode);
+
+                // Recursively add child GL codes
+                hierarchicalList.AddRange(BuildHierarchy(allGLCodes, selectedId, glCode.Id, level + 1));
+            }
+            return hierarchicalList;
         }
     }
 }

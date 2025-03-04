@@ -71,3 +71,266 @@ function StatusFilter(element) {
         optionLabel: "--Select--"
     });
 }
+
+$(document).ready(function () {
+    $(".filter").click(function () {
+        $(this).toggleClass("active");
+    });
+
+    $("#GLCodeIdIncome").select2({
+        templateResult: function (option) {
+            if (!option.id) {
+                return option.text;
+            }
+            // Get the parent label from the data attribute
+            var parentLabel = $(option.element).data('parent-label');
+            var $option = $(
+                '<div style="display: flex; justify-content: space-between;">' +
+                '<span>' + option.text + '</span>' +
+                '<span style="color: #666;">' + parentLabel + '</span>' +
+                '</div>'
+            );
+            return $option;
+        },
+        templateSelection: function (option) {
+            return option.text;
+        }
+    });
+
+    $("#GLCodeExpenseNonBillable").select2({
+        templateResult: function (option) {
+            if (!option.id) {
+                return option.text;
+            }
+            // Get the parent label from the data attribute
+            var parentLabel = $(option.element).data('parent-label');
+            var $option = $(
+                '<div style="display: flex; justify-content: space-between;">' +
+                '<span>' + option.text + '</span>' +
+                '<span style="color: #666;">' + parentLabel + '</span>' +
+                '</div>'
+            );
+            return $option;
+        },
+        templateSelection: function (option) {
+            return option.text;
+        }
+    });
+
+
+    if ($("#IsAttachItemToEmployeeTitle").prop("checked") == false) {
+        $('#EmployeeTitleId').val('');
+        $('.AttachItemToEmployeeTitle').hide();
+    }
+    else {
+        $('.AttachItemToEmployeeTitle').show();
+    }
+
+
+    var CurrentTab = localStorage.getItem("CurrentTab");
+    if (CurrentTab != undefined && CurrentTab != "" && CurrentTab != null) {
+        $(CurrentTab).trigger('click');
+    }
+
+    $('input[type=radio][name=IsCustomerRate]').change(function () {
+        if ($('input[name=IsCustomerRate]:checked').val() == "True") {
+            $("#PriceSheetClassCategoryId").addClass("priceSheetCatRequired");
+        }
+        else {
+            $("#PriceSheetClassCategoryId").removeClass("priceSheetCatRequired");
+        }
+    });
+
+    $("#btnDelete").click(function () {
+        var idArr = [];
+
+        var grid = $("#ItemCodesGrid").data("kendoGrid");
+
+        grid.tbody.find("input:checked").closest("tr").each(function (index) {
+            var row = $(this);
+            var grid = row.closest(".k-grid").data("kendoGrid");
+            var dataItem = grid.dataItem(row);
+            idArr.push(dataItem.id);
+        });
+        var _url = '/ItemCodes/Deletes';
+        if (idArr.length > 0) {
+            if (confirm("Are you sure you want to delete selected Item?")) {
+                $.ajax({
+                    url: _url,
+                    type: 'POST',
+                    dataType: 'json',
+                    data: { IdList: idArr },
+                    success: function (res) {
+                        if (res.Code == 200) {
+                            $('#ItemCodesGrid').data('kendoGrid').dataSource.read();
+                            toastr.success(res.Message, "Success");
+                        }
+                        else {
+                            toastr.success(res.Message, "Error");
+                        }
+                    },
+                    error: function (err) {
+                        toastr.error(err, "Error");
+                    }
+                });
+            }
+        }
+        else {
+            toastr.info('Please select at least one Item.', "Validation");
+        }
+    });
+
+    $(document).on("change", "#IsSerialNumber", function (e) {
+        if ($(this).val() == 'Yes') {
+            $("#SerialNumber").addClass("srlRequired");
+        }
+        else {
+            $("#SerialNumber").removeClass("srlRequired");
+        }
+    });
+    $(document).on("change", ".ItemDescriptionTitle", function (e) {
+        var itemCategory = $("#ItemCategoryId option:selected").text();
+        if (itemCategory == 'Employee') {
+            $('.ItemDescription').val($('.ItemDescriptionTitle').val());
+        }
+        else {
+            $('.ItemDescription').val($('.ItemDescription').val());
+        }
+    });
+
+    $(".filter").click(function () {
+        $(this).toggleClass("active");
+    });
+
+
+    $(".dropdown-toggle").on("click", function () {
+        $(".inner").sortable();
+        //var grid = $("#ItemCodesGrid").data("kendoGrid");
+        //$(".inner").sortable({
+        //    update: function (event, ui) {
+        //        var newOrder = new Array();
+        //        $("#columname option").each(function () {
+        //            newOrder.push($(this).val());
+        //        });
+
+        //        var columns = grid.columns;
+        //        for (var i = 0; i < columns.length; i++) {
+        //            var field = newOrder[i];
+        //            $(grid.columns).each(function () {
+        //                var c = FindColumnUsingName(field);
+        //                if (columns[i].title != field) {
+        //                    grid.reorderColumn(i, c);
+        //                }
+        //            });
+        //        }
+        //    }
+        //});
+    });
+
+    // Super Admin All Checkbox Checked/Unchecked
+    $(".checkAllJTList").on("click", function () {
+        var ele = this;
+        var state = $(ele).is(':checked');
+        var grid = $('#ItemCodesGrid').data('kendoGrid');
+        if (state == true) {
+            $('.check-box-inner').prop('checked', true).closest('tr').addClass('k-state-selected');
+        }
+        else {
+            $('.check-box-inner').prop('checked', false).closest('tr').removeClass('k-state-selected');
+        }
+    });
+
+});
+$(document).ready(function () {
+
+    // Initialize validation rules when the document is ready
+    InitItemValidation();
+
+    $(document).on("submit", "#formItems", function (e) {
+        e.preventDefault(); // Prevent default form submission
+
+        // Validate GL Code selection
+        if ($("#ListOfGLCodeBillable").val() && $("#ListOfGLCodeExpense").val()) {
+            toastr.error("Please select only one GL Code!", "Error");
+            return false;
+        }
+
+        // Ensure correct Item Description based on Item Category
+        var itemCategory = $("#ItemCategoryId option:selected").text()?.trim() || '';
+        if (itemCategory === 'Employee') {
+            $('.ItemDescription').val($('.ItemDescriptionTitle').val());
+        }
+
+        // Check if form is valid before submission
+        if (!$("#formItems").valid()) {
+            toastr.warning("Please fill in all required fields correctly.", "Validation Warning");
+            return false;
+        }
+
+        var form = $(this);
+        form.ajaxSubmit({
+            beforeSubmit: function () {
+                if (!form.valid()) {
+                    toastr.warning("Please ensure all required fields are filled.", "Validation Warning");
+                    return false;
+                }
+            },
+            success: function (res) {
+                if (res.Code === 200) {
+                    toastr.success(res.Message, "Success");
+                    setTimeout(function () {
+                        window.location.href = "Index"; // Redirect after success
+                    }, 2000);
+                } else {
+                    toastr.error(res.Message || "An error occurred while processing.", "Error");
+                }
+            },
+            error: function () {
+                toastr.error("Server encountered an error.", "Error");
+            }
+        });
+
+        return false;
+    });
+});
+
+/**
+ * Initialize jQuery validation rules
+ */
+function InitItemValidation() {
+    $("#formItems").validate({
+        ignore: "",
+        rules: {
+            ItemName: { required: true, maxlength: 50 },
+            SerialNumber: { required: true },
+            StockedItems: { required: true },
+            ItemDescription: { required: true },
+            AttachToCustomerRate: { required: true },
+            IsTaxable: { required: true },
+            GLCodeIdIncome: {
+                required: function () {
+                    return $("#ListOfGLCodeNonBillable").val() ? false : true;
+                }
+            },
+            GLCodeExpenseNonBillable: {
+                required: function () {
+                    return $("#ListOfGLCodeBillable").val() ? false : true;
+                }
+            },
+            SerialNumber: { maxlength: 50 },
+        },
+        highlight: function (element) {
+            $(element).closest('.form-group').addClass('has-error');
+        },
+        unhighlight: function (element) {
+            $(element).closest('.form-group').removeClass('has-error');
+        },
+        errorPlacement: function (error, element) {
+            if (element.parent('.input-group').length) {
+                error.insertAfter(element.parent());
+            } else {
+                error.insertAfter(element);
+            }
+        }
+    });
+}

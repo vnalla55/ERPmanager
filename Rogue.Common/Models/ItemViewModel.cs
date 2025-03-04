@@ -13,7 +13,8 @@ namespace Rogue.Common.Models
         public string ItemName { get; set; }
 
         public string SerialNumber { get; set; }
-
+        public string ItemDescription { get; set; }
+        public string ItemDescriptionTitle { get; set; }
         public int StockedItems { get; set; }
 
         public bool AttachToCustomerRate { get; set; }
@@ -25,6 +26,18 @@ namespace Rogue.Common.Models
         public Guid? GLCodeExpenseNonBillable { get; set; }
         public List<GlCodeSelectListItem> ListOfGLCodeIncome { get; set; }
         public List<GlCodeSelectListItem> ListOfGLCodeExpense { get; set; }
+        public List<SelectListItem> ListOfStatus { get; set; }
+
+        public List<SelectListItem> ListOfCategory { get; set; }
+
+        public List<SelectListItem> ListOfItemClass { get; set; }
+        public List<CategorySelectListItem> ListOfCategories { get; set; }
+        public List<SelectListItem> ListOfStockedItems { get; set; }
+
+        public List<SelectListItem> ListOfSerialNumber { get; set; }
+        public List<Guid> ItemCodeMappings { get; set; } = new List<Guid>();
+        public List<SelectListItem> ListOfEmployeeTitle { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public ItemViewModel()
         {
@@ -32,16 +45,16 @@ namespace Rogue.Common.Models
             //CustomerItemPriceCostInfos = new List<CustomerPriceSheetDetailViewModel>();
             //ItemTaxRatesDetailViewModels = new List<ItemTaxRatesDetailViewModel>();
             //ItemCodeHistoryViewModels = new List<ItemCodeHistoryViewModel>();
-            //ListOfStatus = new List<SelectListItem>();
-            //ListOfCategory = new List<SelectListItem>();
-            //ListOfItemClass = new List<SelectListItem>();
-            //ListOfStockedItems = new List<SelectListItem>();
-            //ListOfSerialNumber = new List<SelectListItem>();
+            ListOfStatus = new List<SelectListItem>();
+            ListOfCategory = new List<SelectListItem>();
+            ListOfItemClass = new List<SelectListItem>();
+            ListOfStockedItems = new List<SelectListItem>();
+            ListOfSerialNumber = new List<SelectListItem>();
             //ListOfVendor = new List<SelectListItem>();
             //ItemUnitOfMeasures = new List<string>();
             ListOfGLCodeIncome = new List<GlCodeSelectListItem>();
             ListOfGLCodeExpense = new List<GlCodeSelectListItem>();
-            //ListOfCategories = new List<CategorySelectListItem>();
+            ListOfCategories = new List<CategorySelectListItem>();
             //MoreItems = new List<AddMoreItemViewModal>();
         }
 
