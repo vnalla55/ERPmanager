@@ -236,5 +236,40 @@ namespace Rogue.API.Controllers
         }
 
         #endregion
+
+        #region GetItemDetailByName
+        /// <summary>
+        /// Retrieves item details using ItemName instead of ItemCodeName.
+        /// </summary>
+        /// <param name="itemId">The unique identifier for the item.</param>
+        /// <param name="vendorId">The unique identifier for the vendor.</param>
+        /// <returns>An API response containing the item details.</returns>
+        [HttpGet]
+        [Route("GetItemDetailByName")]
+        public IActionResult GetItemDetailByName(Guid itemId, long vendorId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (vendorId <= 0 || itemId == Guid.Empty)
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+                    return StatusCode(response.Code, response);
+                }
+
+                var result = _itemRepo.GetItemDetailByName(vendorId, itemId);
+                response.Data = result;
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                _logger.LogError($"ItemCodeController GetItemDetailByName - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+        #endregion
+
     }
 }

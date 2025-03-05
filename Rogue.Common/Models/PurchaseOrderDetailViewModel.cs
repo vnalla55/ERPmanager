@@ -11,6 +11,7 @@ namespace Rogue.Common.Models
         public Guid PurchaseOrderId { get; set; }
 
         public Nullable<Guid> ItemCodeId { get; set; }
+        public Nullable<Guid> ItemId { get; set; }
         public string ItemDescription { get; set; }
 
         public decimal Qty { get; set; }
@@ -40,7 +41,7 @@ namespace Rogue.Common.Models
 
         //public List<SelectListItem> ListOfItemDescription { get; set; }
         // public List<ItemCodeCustomListItem> ListOfItemDescription { get; set; }
-         public List<ItemCodeSelectListData> ListOfItemDescription { get; set; }
+        public List<ItemCodeSelectListData> ListOfItemDescription { get; set; }
 
         public List<SelectCustomeListItem> ListOfUOMVendor { get; set; }
 

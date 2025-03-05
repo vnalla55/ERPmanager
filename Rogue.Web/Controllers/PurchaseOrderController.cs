@@ -1317,6 +1317,36 @@ namespace Rogue.Web.Controllers
         }
 
         /// <summary>
+        /// Retrieves item details based on ItemName instead of ItemCodeName.
+        /// </summary>
+        /// <param name="id">The ID of the item.</param>
+        /// <param name="vendorId">The vendor ID.</param>
+        /// <returns>Item details in JSON format.</returns>
+        public IActionResult GetItemDetailByName(string id, long vendorId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("Item/GetItemDetailByName?itemId=" + id + "&vendorId=" + vendorId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    ItemDetailViewModel itemDetailViewModel = JsonConvert.DeserializeObject<ItemDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    return Json(new { data = itemDetailViewModel });
+                }
+                return Json(new { data = new ItemDetailViewModel() });
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                _logger.LogError($"PurchaseOrderController - GetItemDetailByName {ex.Message}");
+                return Json(response);
+            }
+        }
+
+
+        /// <summary>
         /// Retrieves and returns the price of an item based on the provided vendor ID, item code ID, and unit of measure ID.
         /// </summary>
         /// <param name="vendorId">The ID of the vendor associated with the item.</param>
