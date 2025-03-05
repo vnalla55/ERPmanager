@@ -11,6 +11,7 @@ using System.Net;
 using System.Security.Claims;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Rogue.Web.Controllers
 {
@@ -327,5 +328,65 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
+
+        public async Task<IActionResult> GetPriceCostInfoAsync(
+        [DataSourceRequest] DataSourceRequest request,
+        Guid ItemCodeId,
+        List<ItemPriceCostInfoViewModel> PriceCostInfoList)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+
+
+                // Construct request model
+                var searchRequest = new Rogue.Common.Models.SearchRequestModel
+                {
+                    request = Rogue.Web.Common.CommonHelper.GetDataSourceRequestModel(request),
+                };
+
+                var payload = new
+                {
+                    ItemCodeId,
+                    SearchRequest = searchRequest,
+                    PriceCostInfoList
+                };
+
+                // Retrieve token
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                if (string.IsNullOrEmpty(tokenValue))
+                    return Json(new { success = false, message = "Unauthorized access." });
+
+                // Serialize payload
+                string requestBody = JsonConvert.SerializeObject(payload, Formatting.Indented);
+
+                // Make API call
+                response = _apiHelper.PostAsync("ItemCode/GetPriceCostInfo", requestBody, tokenValue);
+
+                if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    var objDataResponse = JsonConvert.DeserializeObject<ItemPriceCostInfoViewModelData>(response.Data.ToString(),
+                        new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All });
+
+                    var result = new DataSourceResult
+                    {
+                        Data = objDataResponse.Data,
+                        Total = objDataResponse.Total
+                    };
+
+                    return Json(result);
+                }
+
+                // Handle API failure
+                return Json(new { success = false, message = "API response error." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodes - GetPriceCostInfo: {ex}");
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
     }
 }

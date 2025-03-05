@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Rogue.Common.Models;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
@@ -36,5 +37,7 @@ namespace Rogue.Common.DBModels
 
         public DateTime? UpdatedDate { get; set; }
         public string ItemDescription { get; set; }
+
+        
     }
 }

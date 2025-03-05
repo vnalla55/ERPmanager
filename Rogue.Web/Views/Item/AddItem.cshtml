@@ -88,6 +88,11 @@
             <div id="parentHorizontalTab" class="mt-3">
                 <ul class="resp-tabs-list hor_1">
                     <li class="tab1">Add Item</li>
+                    <li id="PriceCostInfo" class="tab2">Price Cost Info</li>
+                    <li id="CustomerPriceCostInfo" class="tab3">Customer Price Sheet</li>
+                    <li id="VendorTax" class="tab4">
+                        Vendor Tax & additional rates
+                    </li>
                 </ul>
                 <div class="resp-tabs-container hor_1 boxshadow">
                     <div class="page1 p-3">
@@ -252,6 +257,287 @@
                             </div>
                         </div>
                     </div>
+                    <div class="page2 p-3">
+                        <div class="row align-items-center mb-2">
+                            <div class="col-12 text-sm-right text-right mt-1 mt-sm-0">
+                                <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddPriceCost" onclick="location.href='#'">Add New</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white boxshadow h-100">
+                            @(
+                                Html.Kendo().Grid<ItemPriceCostInfoViewModel>()
+                                .Name("ItemPriceCostGrid")
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.PriceCostInfoId).Hidden();
+                                    columns.Bound(c => c.UOMforCustomerAndVendorId).Hidden();
+                                    columns.Bound(c => c.UnitOfMeasureId).Hidden();
+                                    columns.Bound(c => c.VendorId).Hidden();
+                                    columns.Bound(c => c.UniqueId).Hidden();
+                                    columns.Bound(c => c.DataUId).Hidden();
+                                    columns.Bound(c => c.VendorName)
+                                    .Title("Vendor Name")
+                                    .Width(150).Sortable(false)
+                                    .HeaderHtmlAttributes(new { @class = "text-left" })
+                                    .HtmlAttributes(new { @class = "text-left" });
+
+                                    columns.Bound(c => c.UnitOfMeasureName)
+                                    .Title("Unit of Measure")
+                                    .Width(150).Sortable(false)
+                                    .HeaderHtmlAttributes(new { @class = "text-left" })
+                                    .HtmlAttributes(new { @class = "text-left" });
+
+                                    columns.Bound(c => c.Price)
+                                    .Title("Price")
+                                    .Width(100).Sortable(false)
+                                    .Format("{0:C}")
+                                    .HtmlAttributes(new { @class = "text-right" })
+                                    .HeaderHtmlAttributes(new { @class = "text-right" });
+                                    columns.Bound(c => c.ApprovedStatus)
+                                    .Title("Status")
+                                    .Sortable(false)
+                                    .Width(150)
+                                    .ClientTemplate(
+                                    "# if (ApprovedStatus == 1) { #" +
+                                    "<span class='badge badge-warning'>Pending</span>" +
+                                    "# } else if (ApprovedStatus == 0) { #" +
+                                    "<span class='badge badge-dark'>Draft</span>" +
+                                    "# } else if (ApprovedStatus == 2) { #" +
+                                    "<span class='badge badge-success'>Approved</span>" +
+                                    "<span data-toggle='tooltip' data-placement='top' title='Approved By: #: ApprovedBy #' class='ml-1'>" +
+                                    "<i class='fas fa-info-circle'></i>" +
+                                    "</span>" +
+                                    "# } else if (ApprovedStatus == 3) { #" +
+                                    "<span class='badge badge-danger'>Rejected</span>" +
+                                    "<span data-toggle='tooltip' data-placement='top' title='Rejected By: #: ApprovedBy # &#013;Reason: #: RejectReason #' class='ml-1'>" +
+                                    "<i class='fas fa-info-circle'></i>" +
+                                    "</span>" +
+                                    "# } #"
+                                    )
+                                    .HtmlAttributes(new { @class = "text-center" })
+                                    .HeaderHtmlAttributes(new { @class = "text-center" });
+
+
+                                    columns.Bound(c => c.PriceCostInfoId)
+                                    .Title("Actions")
+                                    .Width(150).Sortable(false)
+                                    .ClientTemplate(
+                                    "<a class='grid-icon' href='javascript:void(0)' onclick='EditPriceCost(this)'>" +
+                                    "<i class='far fa-edit'></i></a> " +
+                                    "<a class='grid-icon' href='javascript:void(0)' onclick='DeletePriceCostInfo(this)'>" +
+                                    "<i class='far fa-trash-alt'></i></a>"
+                                    )
+                                    .HtmlAttributes(new { @class = "text-center" })
+                                    .HeaderHtmlAttributes(new { @class = "text-center" });
+                                })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.PriceCostInfoId))
+                                .Read(read => read.Action("GetPriceCostInfo", "ItemCodes").Data("GetPriceCostInfoList"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                        </div>
+
+                        <div class="table-responsive d-none">
+                            <table class="table table-bordered table-style text-nowrap mbp0" id="tblPriceCost">
+                                <tbody>
+                                    @foreach (var item in Model.ItemPriceCostInfos)
+                                    {
+                                        { await Html.RenderPartialAsync("_PriceCostInfos", item); }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="page3 p-3">
+                        <div class="row align-items-center mb-2">
+                            <div class="col-12 text-sm-right text-right mt-1 mt-sm-0">
+                                <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddCustomerPrice" onclick="location.href='#'">Add New</button>
+                            </div>
+                        </div>
+                        <div class="bg-white boxshadow h-100">
+                            @(Html.Kendo().Grid<CustomerPriceSheetDetailViewModel>()
+                                .Name("CustomerPriceSheetGrid")
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.Id).Hidden();
+                                    columns.Bound(c => c.UnitOfMeasureName).Hidden();
+                                    columns.Bound(c => c.UOMForCustomerAndVendorId).Hidden();
+                                    columns.Bound(c => c.CustomerId).Hidden();
+                                    columns.Bound(c => c.UniqueId).Hidden();
+                                    columns.Bound(c => c.CustomerName)
+                                    .Width(150).Sortable(false)
+                                    .Title("Customer Name")
+                                    .ClientTemplate(@"
+                        <span class='customerName'>#= CustomerName #</span>
+                        # if (Id === '00000000-0000-0000-0000-000000000000' || AddEditAction === 1) { #
+                        <input type='hidden' name='AddEditAction' value='1' />
+                        <img src='/images/new.png' class='img-fluid' style='height:21px;' />
+                        # } else if (PriceCostEditedRecordNotShowed === 1 || AddEditAction === 2) { #
+                        <input type='hidden' name='AddEditAction' value='2' />
+                        <img src='/images/modified.png' class='img-fluid' style='height:21px;' />
+                        # } else { #
+                        <input type='hidden' name='AddEditAction' value='0' />
+                        # } #
+                        ");
+
+
+                                    columns.Bound(c => c.UnitOfMeasureName)
+                                    .Title("Unit of Measure")
+                                    .Width(150)
+                                    .HeaderHtmlAttributes(new { @class = "text-left" })
+                                    .HtmlAttributes(new { @class = "text-left" });
+
+                                    columns.Bound(c => c.Price)
+                                    .Title("Price")
+                                    .Width(100)
+                                    .Format("{0:C}")
+                                    .HtmlAttributes(new { @class = "text-right" })
+                                    .HeaderHtmlAttributes(new { @class = "text-right" });
+                                    columns.Bound(c => c.Taxable)
+                                    .Title("Taxable")
+                                    .Width(150)
+                                    .HeaderHtmlAttributes(new { @class = "text-left" })
+                                    .HtmlAttributes(new { @class = "text-left" });
+
+                                    columns.Bound(c => c.ApprovedStatus)
+                                    .Title("Status")
+                                    .Width(150)
+                                    .ClientTemplate(
+                                    "# if (ApprovedStatus == 1) { #" +
+                                    "<span class='badge badge-warning'>Pending</span>" +
+                                    "# } else if (ApprovedStatus == 0) { #" +
+                                    "<span class='badge badge-dark'>Draft</span>" +
+                                    "# } else if (ApprovedStatus == 2) { #" +
+                                    "<span class='badge badge-success'>Approved</span>" +
+                                    "<span data-toggle='tooltip' data-placement='top' title='Approved By: #: ApprovedBy #' class='ml-1'>" +
+                                    "<i class='fas fa-info-circle'></i>" +
+                                    "</span>" +
+                                    "# } else if (ApprovedStatus == 3) { #" +
+                                    "<span class='badge badge-danger'>Rejected</span>" +
+                                    "<span data-toggle='tooltip' data-placement='top' title='Rejected By: #: ApprovedBy # &#013;Reason: #: RejectReason #' class='ml-1'>" +
+                                    "<i class='fas fa-info-circle'></i>" +
+                                    "</span>" +
+                                    "# } #"
+                                    )
+                                    .HtmlAttributes(new { @class = "text-center" })
+                                    .HeaderHtmlAttributes(new { @class = "text-center" });
+                                    columns.Bound(c => c.Id)
+                                    .Title("Actions")
+                                    .Width(150)
+                                    .ClientTemplate(
+                                    "<a class='grid-icon' href='javascript:void(0)' onclick='EditCustomerPriceCostNew(this)'>" +
+                                    "<i class='far fa-edit'></i></a> " +
+                                    "<a class='grid-icon' href='javascript:void(0)' onclick='DeleteCustomerPriceCostInfo(this)'>" +
+                                    "<i class='far fa-trash-alt'></i></a>"
+                                    )
+                                    .HtmlAttributes(new { @class = "text-center" })
+                                    .HeaderHtmlAttributes(new { @class = "text-center" });
+                                    // columns.Bound(c => c.Id) // Replace `Id` with your primary key
+                                    // .Title("Actions")
+                                    // .Width(150)
+                                    // .ClientTemplate(
+                                    // "<a href='#' onclick='EditVendorTaxRate(#= Id #)' class='grid-icon'>" +
+                                    // "<i class='far fa-edit'></i>" +
+                                    // "</a>" +
+                                    // "<a href='#' onclick='DeleteVendorTaxRate(#= Id #)' class='grid-icon'>" +
+                                    // "<i class='far fa-trash-alt'></i>" +
+                                    // "</a>"
+                                    // )
+                                    // .HtmlAttributes(new { @class = "text-center" })
+                                    // .HeaderHtmlAttributes(new { @class = "text-center" });
+
+                                })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable(false)
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                // .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                // .Contains("Contains")
+                                // .DoesNotContain("Does Not Contain")
+                                // .StartsWith("Starts With")
+                                // .EndsWith("Ends With")
+                                // .IsEqualTo("Is Equal To")
+                                // .IsNotEqualTo("Is Not Equal To")
+                                // )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.Id))
+                                .Read(read => read.Action("GetCustomerPriceSheet", "ItemCodes").Data("GetCustomerPriceSheet"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                )
+                                .NoRecords(n => n.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                        </div>
+                        <div class="table-responsive d-none">
+                            <table class="table table-bordered table-style text-nowrap mbp0" id="tblCustomerPriceCost">
+                                <thead>
+                                    <tr>
+                                        <th class="text-left">Customer Name</th>
+                                        <th class="text-left">Unit of Measure</th>
+                                        <th class="text-right">Price ($)</th>
+                                        <th class="text-right">Taxable</th>
+                                        <th class="text-center">Status</th>
+                                        <th width="10%" class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.CustomerItemPriceCostInfos)
+                                    {
+                                        { await Html.RenderPartialAsync("_CustomerPriceCostInfos", item); }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="page4 p-3">
+                        <div class="row align-items-center mb-2">
+                            <div class="col-12 text-sm-right text-right mt-1 mt-sm-0">
+                                <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddVendorTaxRate" onclick="location.href='#'">Add New</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-style text-nowrap mbp0" id="tblVendorTaxRate">
+                                <thead>
+                                    <tr>
+                                        <th class="text-left">Vendor Name</th>
+                                        <th class="text-left">Tax Name</th>
+                                        <th class="text-right">Tax Rate (%)</th>
+                                        <th class="text-center">Status</th>
+                                        <th width="10%" class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.ItemTaxRatesDetailViewModels)
+                                    {
+                                        { await Html.RenderPartialAsync("_VendorTaxRate", item); }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="row align-items-center">
@@ -270,6 +556,88 @@
         }
     </div>
 </section>
+
+<div class="modal fade" id="modal-PriceCostAppRej">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Reject Reason</h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div class="form-group position-relative">
+                        <input type="hidden" id="statusCode" name="statusCode" value="" />
+                        <input type="hidden" id="id" name="id" value="" />
+                        <label for="txtReason">Reject Reason <samp class="text-danger">*</samp></label>
+                        <textarea id="txtReason" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="ml-2 btn btn-danger" id="btnSave">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="StatusModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <input type="hidden" id="UniqueId">
+                <input type="hidden" id="GridDataUid">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-VendorTaxRateAppRej">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Reject Reason</h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div class="form-group position-relative">
+                        <input type="hidden" id="statusCode" name="statusCode" value="" />
+                        <input type="hidden" id="id" name="id" value="" />
+                        <label for="txtReasons">Reject Reason <samp class="text-danger">*</samp></label>
+                        <textarea id="txtReasons" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="ml-2 btn btn-danger" id="btnDone">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @section Scripts {
     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>

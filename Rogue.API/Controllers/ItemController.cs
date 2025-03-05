@@ -199,6 +199,36 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
+
+        [HttpPost]
+        [Route("GetPriceCostInfo")]
+        public IActionResult GetPriceCostInfo([FromBody] ItemPriceCostInfoSearchRequestViewModel request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _itemRepo.GetPriceCostInfo(request);
+                if (result != null)
+                {
+                    response.Data = result.Data;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"ItemController GetPriceCostInfo - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
         #region Edit => GetById
         /// <summary>
         /// Retrieves the details of an item code for editing based on the provided item code ID.

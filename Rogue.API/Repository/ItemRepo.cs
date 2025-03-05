@@ -13,6 +13,7 @@ using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using Rogue.Common.DBModels;
 using System.Net;
+using Microsoft.Graph.Models;
 
 namespace Rogue.API.Repository
 {
@@ -21,6 +22,7 @@ namespace Rogue.API.Repository
         ApiResponseModel GetAllItem(SearchRequestModel searchRequest);
         ItemViewModel Add();
         bool IsDuplicateItemName(string itemName, Guid itemId);
+        ApiResponseModel GetPriceCostInfo(ItemPriceCostInfoSearchRequestViewModel model);
         bool IsDuplicateItemCodeNameDescribation(Guid itemcodeId, long itemCategoryId, string itemDescription);
         ApiResponseModel SaveItem(ItemViewModel request, string userId, string changesMadeBy);
         ApiResponseModel GetItem(Guid itemId);
@@ -31,13 +33,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private IWebHostEnvironment _hostEnvironment;
         private readonly IEmailHelper _emailHelper;
+        private readonly ICommonRepo _CommonRepo;
 
-        public ItemRepo(ILogger<ItemRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper)
+        public ItemRepo(ILogger<ItemRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, ICommonRepo commonRepo)
         {
             _logger = logger;
             db = _db;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
+            _CommonRepo = commonRepo;
         }
         public ApiResponseModel GetAllItem(SearchRequestModel searchRequest)
         {
@@ -255,6 +259,195 @@ namespace Rogue.API.Repository
                         db.SaveChanges();
                     }
 
+
+                    if (request.Id != Guid.Empty)//Update
+                    {
+                        #region Delete PriceCostInfoDetails
+
+                        var deletePriceCostInfoDetails = request.ItemPriceCostInfos.Where(s => s.Status == "Delete").Select(s => s.PriceCostInfoId);
+                        var oldItemPriceostInfolist = db.ItemPriceCostInfo.Where(s => deletePriceCostInfoDetails.Any(a => a == s.PriceCostInfoId)).ToList();
+                        db.ItemPriceCostInfo.RemoveRange(oldItemPriceostInfolist);
+
+                        #endregion
+
+                        #region Save & Update ItemPriceCostInfo
+                        var itemPriceCostaddOrUpdate = request.ItemPriceCostInfos.Where(s => s.Status == "AddOrUpdate");
+                        foreach (ItemPriceCostInfoViewModel itemPrice in itemPriceCostaddOrUpdate)
+                        {
+                            ItemPriceCostInfo itemPriceCostInfo = db.ItemPriceCostInfo.Where(p => p.PriceCostInfoId == itemPrice.PriceCostInfoId).FirstOrDefault();
+                            if (itemPriceCostInfo != null)
+                            {
+                                itemPriceCostInfo.ApprovedStatus = item.ApprovedStatus;
+                                itemPriceCostInfo.UpdatedDate = request.UpdatedDate;
+                            }
+                            else
+                            {
+                                itemPriceCostInfo = new ItemPriceCostInfo
+                                {
+                                    ApprovedStatus = (int)ApprovedStatusEnum.Pending,
+                                    CreatedDate = request.UpdatedDate
+                                };
+                                db.ItemPriceCostInfo.Add(itemPriceCostInfo);
+                            }
+                            itemPriceCostInfo.ItemCodeId = item.Id;
+                            itemPriceCostInfo.VendorId = itemPrice.VendorId;
+                            //itemPriceCostInfo.UnitOfMeasureId = item.UnitOfMeasureId;
+                            itemPriceCostInfo.Price = itemPrice.Price;
+                            itemPriceCostInfo.ApprovedBy = itemPrice.ApprovedBy;
+                            itemPriceCostInfo.RejectReason = itemPrice.RejectReason;
+                            itemPriceCostInfo.UOMforCustomerAndVendorId = itemPrice.UOMforCustomerAndVendorId;
+                            itemPriceCostInfo.AddEditAction = itemPrice.AddEditAction;
+                        }
+
+                        #endregion
+
+
+                        #region Delete Tax Rates Details
+                        IQueryable<ItemTaxRatesDetail> oldItemTaxRatesDetailList = db.ItemTaxRatesDetail.Where(p => p.ItemCodeId == request.Id);
+                        List<Guid> newTaxDetailsIds = request.ItemTaxRatesDetailViewModels.Select(p => p.Id).ToList();
+                        List<ItemTaxRatesDetail> deleteItemTaxRatesDetailList = oldItemTaxRatesDetailList.Where(p => !newTaxDetailsIds.Any(u => u == p.Id)).ToList();
+                        if (deleteItemTaxRatesDetailList != null && deleteItemTaxRatesDetailList.Count > 0)
+                        {
+                            db.ItemTaxRatesDetail.RemoveRange(deleteItemTaxRatesDetailList);
+                        }
+                        #endregion
+
+                        #region Save & Update Item Tax Rates Detail
+
+                        foreach (ItemTaxRatesDetailViewModel itemTax in request.ItemTaxRatesDetailViewModels)
+                        {
+                            ItemTaxRatesDetail itemTaxRatesDetail = db.ItemTaxRatesDetail.Where(p => p.Id == itemTax.Id).FirstOrDefault();
+                            if (itemTaxRatesDetail != null)
+                            {
+                                itemTaxRatesDetail.ApprovedStatus = itemTax.ApprovedStatus;
+                                itemTaxRatesDetail.UpdatedDate = request.UpdatedDate;
+                            }
+                            else
+                            {
+                                itemTaxRatesDetail = new ItemTaxRatesDetail
+                                {
+                                    Id = Guid.NewGuid(),
+                                    ApprovedStatus = (int)ApprovedStatusEnum.Pending,
+                                    CreatedDate = request.UpdatedDate
+                                };
+                                db.ItemTaxRatesDetail.Add(itemTaxRatesDetail);
+                            }
+                            itemTaxRatesDetail.ItemCodeId = item.Id;
+                            itemTaxRatesDetail.VendorId = itemTax.VendorId;
+                            itemTaxRatesDetail.TaxId = itemTax.TaxId;
+                            itemTaxRatesDetail.TaxRatePercentage = itemTax.TaxRatePercentage;
+                            itemTaxRatesDetail.ApprovedBy = itemTax.ApprovedBy;
+                            itemTaxRatesDetail.RejectReason = itemTax.RejectReason;
+                            itemTaxRatesDetail.AddEditAction = itemTax.AddEditAction;
+                        }
+                        #endregion
+
+
+                        #region Delete Customer Price
+                        var DeletecustomerItemPriceCostInfos = request.CustomerItemPriceCostInfos.Where(s => s.Status == "Delete").Select(s => s.Id);
+                        var deleteCustItemPriceCostInfoist = db.CustomerPriceSheetDetail.Where(s => DeletecustomerItemPriceCostInfos.Any(a => a == s.Id)).ToList();
+
+                        if (deleteCustItemPriceCostInfoist != null && deleteCustItemPriceCostInfoist.Count > 0)
+                        {
+                            foreach (var itemPriceDelete in deleteCustItemPriceCostInfoist)
+                            {
+                                itemPriceDelete.IsDeleted = true;
+                                db.SaveChanges();
+                            }
+                        }
+
+                        #endregion
+
+                        #region save & update Customer Price Update
+                        var CustomerItemPriceCostInfoslist = request.CustomerItemPriceCostInfos.Where(s => s.Status == "AddOrUpdate").ToList();
+                        foreach (CustomerPriceSheetDetailViewModel itemCPD in CustomerItemPriceCostInfoslist)
+                        {
+                            var custPriceSheetId = db.CustomerPriceSheet.Where(r => r.CustomerId == itemCPD.CustomerId).FirstOrDefault().CustomerPriceSheetId;
+
+                            CustomerPriceSheetDetail itemPriceCostInfo = db.CustomerPriceSheetDetail.Where(p => p.Id == itemCPD.Id).FirstOrDefault();
+                            if (itemPriceCostInfo != null)
+                            {
+                                itemPriceCostInfo.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+                            }
+                            else
+                            {
+                                itemPriceCostInfo = new CustomerPriceSheetDetail
+                                {
+                                    ApprovedStatus = (int)ApprovedStatusEnum.Pending,
+                                    CustomerPriceSheetId = custPriceSheetId
+                                };
+                                db.CustomerPriceSheetDetail.Add(itemPriceCostInfo);
+                            }
+                            itemPriceCostInfo.ItemCodeId = item.Id;
+                            itemPriceCostInfo.ItemCategoryId = (long)itemCPD.ItemCategoryId;
+                            itemPriceCostInfo.ItemClassId = itemCPD.ItemClassId;
+                            itemPriceCostInfo.Taxable = itemCPD.Taxable;
+                            itemPriceCostInfo.Price = itemCPD.Price;
+                            itemPriceCostInfo.UOMForCustomerAndVendorId = itemCPD.UOMForCustomerAndVendorId;
+                            itemPriceCostInfo.AddEditAction = itemCPD.AddEditAction;
+
+                            //_CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.CustomerRateApproval, itemPriceCostInfo.Id.ToString(), itemPriceCostInfo.Id != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, itemPriceCostInfo.Id == Guid.Empty ? false : true);
+
+                        }
+
+                        #endregion
+                    }
+                    else
+                    {
+                        List<ItemPriceCostInfo> itemPriceCostInfos = request.ItemPriceCostInfos.Select(p => new ItemPriceCostInfo
+                        {
+                            ItemCodeId = item.Id,
+                            VendorId = p.VendorId,
+                            ApprovedStatus = (int)ApprovedStatusEnum.Pending,
+                            // UnitOfMeasureId = p.UnitOfMeasureId,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Price = p.Price,
+                            AddEditAction = p.AddEditAction,
+                            CreatedDate = request.CreatedDate
+                        }).ToList();
+                        db.ItemPriceCostInfo.AddRange(itemPriceCostInfos);
+                        List<ItemTaxRatesDetail> itemTaxRatesDetails = request.ItemTaxRatesDetailViewModels.Select(p => new ItemTaxRatesDetail
+                        {
+                            Id = Guid.NewGuid(),
+                            ItemCodeId = item.Id,
+                            VendorId = p.VendorId,
+                            TaxId = p.TaxId,
+                            TaxRatePercentage = p.TaxRatePercentage,
+                            ApprovedStatus = (int)ApprovedStatusEnum.Pending,
+                            AddEditAction = p.AddEditAction,
+                            CreatedDate = request.CreatedDate
+                        }).ToList();
+                        db.ItemTaxRatesDetail.AddRange(itemTaxRatesDetails);
+
+                        #region Customer Price Add
+
+                        if (request.CustomerItemPriceCostInfos != null && request.CustomerItemPriceCostInfos.Count() > 0)
+                        {
+                            var custId = request.CustomerItemPriceCostInfos.FirstOrDefault().CustomerId;
+                            var custPriceSheetId = db.CustomerPriceSheet.Where(r => r.CustomerId == custId).FirstOrDefault().CustomerPriceSheetId;
+
+                            foreach (var p in request.CustomerItemPriceCostInfos)
+                            {
+                                CustomerPriceSheetDetail itemCustPriceCost = new CustomerPriceSheetDetail();
+
+                                itemCustPriceCost.CustomerPriceSheetId = custPriceSheetId;
+                                itemCustPriceCost.ItemCodeId = item.Id;
+                                //itemCustPriceCost.ItemCategoryId = (long)itemCode.ItemCategoryId;
+                                //itemCustPriceCost.ItemClassId = itemCode.ItemClassId;
+                                itemCustPriceCost.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+                                itemCustPriceCost.UOMForCustomerAndVendorId = p.UOMForCustomerAndVendorId;
+                                itemCustPriceCost.Price = p.Price;
+                                itemCustPriceCost.Taxable = p.Taxable;
+                                itemCustPriceCost.AddEditAction = p.AddEditAction;
+
+                                db.CustomerPriceSheetDetail.AddRange(itemCustPriceCost);
+                                db.SaveChanges();
+
+                                //_CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.CustomerRateApproval, itemCustPriceCost.Id.ToString(), itemCustPriceCost.Id != Guid.Empty ? request.CreatedBy : request.CreatedBy, changesMadeBy, itemCustPriceCost.Id == Guid.Empty ? false : true);
+                            }
+                        }
+                        #endregion
+                    }
                     transaction.Commit();
 
                     response.Message = "Item saved successfully";
@@ -327,6 +520,28 @@ namespace Rogue.API.Repository
                                                 }).ToList();
                     item.ListOfStockedItems = yesNoList;
                     item.ListOfSerialNumber = yesNoList;
+                    item.ItemTaxRatesDetailViewModels = (from itr in db.ItemTaxRatesDetail
+                                                                      join vm in db.VendorMaster on itr.VendorId equals vm.Id into cc
+                                                                      from venmstr in cc.DefaultIfEmpty()
+                                                                      join a in db.TaxMaster on itr.TaxId equals a.TaxId into aa
+                                                                      from tax in aa.DefaultIfEmpty()
+                                                                      where itr.ItemCodeId == item.Id
+                                                                      orderby venmstr.VendorName, tax.TaxName
+                                                                      select new ItemTaxRatesDetailViewModel
+                                                                      {
+                                                                          UniqueId = Guid.NewGuid(),
+                                                                          Id = itr.Id,
+                                                                          VendorId = itr.VendorId,
+                                                                          VendorName = venmstr.VendorName,
+                                                                          ItemCodeId = itr.ItemCodeId,
+                                                                          TaxId = itr.TaxId,
+                                                                          TaxName = tax.TaxName,
+                                                                          TaxRatePercentage = itr.TaxRatePercentage,
+                                                                          ApprovedStatus = itr.ApprovedStatus,
+                                                                          ApprovedBy = itr.ApprovedBy,
+                                                                          RejectReason = itr.RejectReason,
+                                                                          AddEditAction = itr.AddEditAction,
+                                                                      }).ToList();
 
                     response.Data = item;
                 }
@@ -345,6 +560,74 @@ namespace Rogue.API.Repository
             return response;
         }
 
+        public ApiResponseModel GetPriceCostInfo(ItemPriceCostInfoSearchRequestViewModel model)
+        {
+            try
+            {
+                SearchRequestModel searchRequest = model.SearchRequest;
+                ApiResponseModel response = new ApiResponseModel();
+
+                // Get change records for AddOrUpdate and Delete
+                List<ItemPriceCostInfoViewModel> changeRecord = model.PriceCostInfoList
+                    .Where(s => s.Status == "AddOrUpdate").ToList();
+
+                List<ItemPriceCostInfoViewModel> newrecord = changeRecord.Where(s => s.PriceCostInfoId == 0).ToList();
+
+                var updatedrecords = changeRecord
+                    .Where(s => s.PriceCostInfoId != 0)
+                    .Select(s => s.PriceCostInfoId).ToList();
+
+                var deletechangeRecord = model.PriceCostInfoList
+                    .Where(s => s.Status == "Delete" && s.PriceCostInfoId != 0)
+                    .Select(s => s.PriceCostInfoId).ToList();
+
+                ItemPriceCostInfoViewModelData priceCostInfoData = new ItemPriceCostInfoViewModelData();
+                var priceCostInfos = (from pci in db.ItemPriceCostInfo
+                                      join vm in db.VendorMaster on pci.VendorId equals vm.Id into cc
+                                      from venmstr in cc.DefaultIfEmpty()
+                                      join a in db.UOMforCustomerAndVendor on pci.UOMforCustomerAndVendorId equals a.Id into aa
+                                      from uomcv in aa.DefaultIfEmpty()
+                                      where pci.ItemCodeId == model.ItemCodeId
+                                            && !updatedrecords.Contains(pci.PriceCostInfoId)  // Exclude updated records
+                                            && !deletechangeRecord.Contains(pci.PriceCostInfoId)  // Exclude deleted records
+                                      orderby venmstr.VendorName, uomcv.UnitOfMeasureName
+                                      select new ItemPriceCostInfoViewModel
+                                      {
+                                          UniqueId = Guid.NewGuid(),
+                                          PriceCostInfoId = pci.PriceCostInfoId,
+                                          ItemCodeId = pci.ItemCodeId,
+                                          VendorId = pci.VendorId,
+                                          VendorName = venmstr.VendorName,
+                                          Price = pci.Price,
+                                          UOMforCustomerAndVendorId = pci.UOMforCustomerAndVendorId,
+                                          UnitOfMeasureName = uomcv.UnitOfMeasureName,
+                                          ApprovedStatus = pci.ApprovedStatus,
+                                          ApprovedBy = pci.ApprovedBy,
+                                          RejectReason = pci.RejectReason,
+                                          AddEditAction = pci.AddEditAction,
+                                      }).ToList();
+
+                if (newrecord.Count() > 0)
+                {
+                    priceCostInfos.AddRange(newrecord);
+                }
+                var data = priceCostInfos.AsQueryable();
+                // priceCostInfos = priceCostInfos.ApplyFiltering(SearchRequest.request.Filters);
+                priceCostInfoData.Total = priceCostInfos.Count();
+                //priceCostInfos = priceCostInfos.ApplySorting(SearchRequest.request.Sorts);
+                data = data.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                priceCostInfoData.Data = data.ToList();
+                response.Data = priceCostInfoData;
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodeRepo GetPriceCostInfo - {ex}");
+
+                return null;
+            }
+        }
         private List<GlCodeSelectListItem> GetHierarchicalGLCodes(int type, Guid? selectedId)
         {
             var glCodes = (from title in db.EquipmentGLCode
