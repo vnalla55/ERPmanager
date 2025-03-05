@@ -1026,7 +1026,7 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
 
-            var query = request.PurchaseOrderDetailViewModels.GroupBy(x => x.ItemCodeId)
+            var query = request.PurchaseOrderDetailViewModels.GroupBy(x => x.ItemId)
               .Where(g => g.Count() > 1)
               .Select(y => y.Key)
               .ToList();
@@ -1080,7 +1080,7 @@ namespace Rogue.Web.Controllers
                     {
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].PurchaseOrderDetailId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].PurchaseOrderDetailId");
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].PurchaseOrderId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].PurchaseOrderId");
-                        multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].ItemCodeId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].ItemCodeId");
+                        multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].ItemId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].ItemId");
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].IsRogueAsset.ToString()), "PurchaseOrderDetailViewModels[" + i + "].IsRogueAsset");
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].Qty.ToString()), "PurchaseOrderDetailViewModels[" + i + "].Qty");
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].UOMforCustomerAndVendorId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].UOMforCustomerAndVendorId");

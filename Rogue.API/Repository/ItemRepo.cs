@@ -410,7 +410,7 @@ namespace Rogue.API.Repository
                                                            && map.ItemId == itemId
                                                            select new ItemDetailViewModel()
                                                            {
-                                                               ItemName = it.ItemName, // Fetching ItemName instead of ItemCodeName
+                                                               ItemName = it.ItemName,
                                                                ItemDescription = it.ItemDescription,
                                                                GLCodeIncome = $"{GLIncome.GLCode} - {GLIncome.GLName}",
                                                                GLCodeExpense = $"{GLCodeExpense.GLCode} - {GLCodeExpense.GLName}"
