@@ -842,7 +842,7 @@ $(document).ready(function () {
                 if (res.Code === 200) {
                     toastr.success(res.Message, "Success");
                     setTimeout(function () {
-                        window.location.href = "Index"; // Redirect after success
+                        window.location.href = "/Item/Index"; // Redirect after success
                     }, 2000);
                 } else {
                     toastr.error(res.Message || "An error occurred while processing.", "Error");
@@ -1489,7 +1489,7 @@ function CustomerPriceCostDuplicateCheck(obj, callback) {
 function GetPriceCostInfoList() {
 
     return {
-        ItemCodeId: $("#ItemCodeId").val(),
+        ItemCodeId: $("#Id").val(),
         PriceCostInfoList: PriceCost,
 
     }
@@ -1497,7 +1497,7 @@ function GetPriceCostInfoList() {
 function GetCustomerPriceSheet() {
 
     return {
-        ItemCodeId: $("#ItemCodeId").val(),
+        ItemCodeId: $("#Id").val(),
         CustomerPriceSheet: CustomerPriceCost,
 
 

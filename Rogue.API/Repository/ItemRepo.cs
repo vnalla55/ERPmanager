@@ -289,7 +289,7 @@ namespace Rogue.API.Repository
                                 };
                                 db.ItemPriceCostInfo.Add(itemPriceCostInfo);
                             }
-                            itemPriceCostInfo.ItemCodeId = item.Id;
+                            //itemPriceCostInfo.ItemCodeId = item.Id;
                             itemPriceCostInfo.VendorId = itemPrice.VendorId;
                             //itemPriceCostInfo.UnitOfMeasureId = item.UnitOfMeasureId;
                             itemPriceCostInfo.Price = itemPrice.Price;
@@ -297,6 +297,7 @@ namespace Rogue.API.Repository
                             itemPriceCostInfo.RejectReason = itemPrice.RejectReason;
                             itemPriceCostInfo.UOMforCustomerAndVendorId = itemPrice.UOMforCustomerAndVendorId;
                             itemPriceCostInfo.AddEditAction = itemPrice.AddEditAction;
+                            itemPriceCostInfo.ItemId = item.Id;
                         }
 
                         #endregion
@@ -339,6 +340,7 @@ namespace Rogue.API.Repository
                             itemTaxRatesDetail.ApprovedBy = itemTax.ApprovedBy;
                             itemTaxRatesDetail.RejectReason = itemTax.RejectReason;
                             itemTaxRatesDetail.AddEditAction = itemTax.AddEditAction;
+                            itemTaxRatesDetail.ItemId = item.Id;
                         }
                         #endregion
 
@@ -391,31 +393,35 @@ namespace Rogue.API.Repository
                         }
 
                         #endregion
+
+                        db.SaveChanges();
                     }
                     else
                     {
                         List<ItemPriceCostInfo> itemPriceCostInfos = request.ItemPriceCostInfos.Select(p => new ItemPriceCostInfo
                         {
-                            ItemCodeId = item.Id,
+                            //ItemCodeId = item.Id,
                             VendorId = p.VendorId,
                             ApprovedStatus = (int)ApprovedStatusEnum.Pending,
                             // UnitOfMeasureId = p.UnitOfMeasureId,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
                             Price = p.Price,
                             AddEditAction = p.AddEditAction,
-                            CreatedDate = request.CreatedDate
+                            CreatedDate = request.CreatedDate,
+                            ItemId = item.Id
                         }).ToList();
                         db.ItemPriceCostInfo.AddRange(itemPriceCostInfos);
                         List<ItemTaxRatesDetail> itemTaxRatesDetails = request.ItemTaxRatesDetailViewModels.Select(p => new ItemTaxRatesDetail
                         {
                             Id = Guid.NewGuid(),
-                            ItemCodeId = item.Id,
+                            //ItemCodeId = item.Id,
                             VendorId = p.VendorId,
                             TaxId = p.TaxId,
                             TaxRatePercentage = p.TaxRatePercentage,
                             ApprovedStatus = (int)ApprovedStatusEnum.Pending,
                             AddEditAction = p.AddEditAction,
-                            CreatedDate = request.CreatedDate
+                            CreatedDate = request.CreatedDate,
+                            ItemId = item.Id,
                         }).ToList();
                         db.ItemTaxRatesDetail.AddRange(itemTaxRatesDetails);
 
@@ -447,6 +453,8 @@ namespace Rogue.API.Repository
                             }
                         }
                         #endregion
+
+                        db.SaveChanges();
                     }
                     transaction.Commit();
 
@@ -475,10 +483,10 @@ namespace Rogue.API.Repository
             try
             {
                 List<SelectListItem> yesNoList = new List<SelectListItem>
-        {
-            new SelectListItem { Text = "Yes", Value = "Yes" },
-            new SelectListItem { Text = "No", Value = "No" },
-        };
+                {
+                    new SelectListItem { Text = "Yes", Value = "Yes" },
+                    new SelectListItem { Text = "No", Value = "No" },
+                };
 
                 var item = (from ic in db.Item
                             where ic.Status != (int)StatusEnum.Deleted && ic.Id == itemId
@@ -521,27 +529,27 @@ namespace Rogue.API.Repository
                     item.ListOfStockedItems = yesNoList;
                     item.ListOfSerialNumber = yesNoList;
                     item.ItemTaxRatesDetailViewModels = (from itr in db.ItemTaxRatesDetail
-                                                                      join vm in db.VendorMaster on itr.VendorId equals vm.Id into cc
-                                                                      from venmstr in cc.DefaultIfEmpty()
-                                                                      join a in db.TaxMaster on itr.TaxId equals a.TaxId into aa
-                                                                      from tax in aa.DefaultIfEmpty()
-                                                                      where itr.ItemCodeId == item.Id
-                                                                      orderby venmstr.VendorName, tax.TaxName
-                                                                      select new ItemTaxRatesDetailViewModel
-                                                                      {
-                                                                          UniqueId = Guid.NewGuid(),
-                                                                          Id = itr.Id,
-                                                                          VendorId = itr.VendorId,
-                                                                          VendorName = venmstr.VendorName,
-                                                                          ItemCodeId = itr.ItemCodeId,
-                                                                          TaxId = itr.TaxId,
-                                                                          TaxName = tax.TaxName,
-                                                                          TaxRatePercentage = itr.TaxRatePercentage,
-                                                                          ApprovedStatus = itr.ApprovedStatus,
-                                                                          ApprovedBy = itr.ApprovedBy,
-                                                                          RejectReason = itr.RejectReason,
-                                                                          AddEditAction = itr.AddEditAction,
-                                                                      }).ToList();
+                                                         join vm in db.VendorMaster on itr.VendorId equals vm.Id into cc
+                                                         from venmstr in cc.DefaultIfEmpty()
+                                                         join a in db.TaxMaster on itr.TaxId equals a.TaxId into aa
+                                                         from tax in aa.DefaultIfEmpty()
+                                                         where itr.ItemId == item.Id
+                                                         orderby venmstr.VendorName, tax.TaxName
+                                                         select new ItemTaxRatesDetailViewModel
+                                                         {
+                                                             UniqueId = Guid.NewGuid(),
+                                                             Id = itr.Id,
+                                                             VendorId = itr.VendorId,
+                                                             VendorName = venmstr.VendorName,
+                                                             ItemCodeId = itr.ItemCodeId,
+                                                             TaxId = itr.TaxId,
+                                                             TaxName = tax.TaxName,
+                                                             TaxRatePercentage = itr.TaxRatePercentage,
+                                                             ApprovedStatus = itr.ApprovedStatus,
+                                                             ApprovedBy = itr.ApprovedBy,
+                                                             RejectReason = itr.RejectReason,
+                                                             AddEditAction = itr.AddEditAction,
+                                                         }).ToList();
 
                     response.Data = item;
                 }
@@ -587,7 +595,7 @@ namespace Rogue.API.Repository
                                       from venmstr in cc.DefaultIfEmpty()
                                       join a in db.UOMforCustomerAndVendor on pci.UOMforCustomerAndVendorId equals a.Id into aa
                                       from uomcv in aa.DefaultIfEmpty()
-                                      where pci.ItemCodeId == model.ItemCodeId
+                                      where pci.ItemId == model.ItemCodeId
                                             && !updatedrecords.Contains(pci.PriceCostInfoId)  // Exclude updated records
                                             && !deletechangeRecord.Contains(pci.PriceCostInfoId)  // Exclude deleted records
                                       orderby venmstr.VendorName, uomcv.UnitOfMeasureName

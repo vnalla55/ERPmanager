@@ -362,7 +362,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(payload, Formatting.Indented);
 
                 // Make API call
-                response = _apiHelper.PostAsync("ItemCode/GetPriceCostInfo", requestBody, tokenValue);
+                response = _apiHelper.PostAsync("Item/GetPriceCostInfo", requestBody, tokenValue);
 
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {

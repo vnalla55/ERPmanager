@@ -99,6 +99,7 @@
                         <div class="row gutter-20">
                             <div class="col-sm-6 col-md-3">
                                 <div class="form-group position-relative">
+                                    @Html.HiddenFor(p=>p.Id)
                                     <label for="exampleInputEmail1">Item Name<samp class="text-danger">*</samp></label>
                                     @Html.TextBoxFor(p => p.ItemName, new { @class = "form-control" })
                                 </div>
@@ -349,7 +350,7 @@
                                 )))
                                 .DataSource(dataSource => dataSource.Ajax()
                                 .Model(model => model.Id(p => p.PriceCostInfoId))
-                                .Read(read => read.Action("GetPriceCostInfo", "ItemCodes").Data("GetPriceCostInfoList"))
+                                .Read(read => read.Action("GetPriceCostInfo", "Item").Data("GetPriceCostInfoList"))
                                 .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
                                 .ServerOperation(true)
                                 ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
