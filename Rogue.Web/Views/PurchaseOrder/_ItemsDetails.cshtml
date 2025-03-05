@@ -17,7 +17,7 @@
 
                 @* @Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItemDescription, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)" }) *@
 
-                @Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItemDescription, "id", "text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)" })
+                @Html.DropDownListFor(m => m.ItemId, new SelectList(Model.ListOfItemDescription, "id", "text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetailByName(this)" })
 
 
             </div>

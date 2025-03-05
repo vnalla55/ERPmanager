@@ -37,7 +37,7 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfSerialNumber { get; set; }
         public List<Guid> ItemCodeMappings { get; set; } = new List<Guid>();
         public List<SelectListItem> ListOfEmployeeTitle { get; set; }
-        public int? ApprovedStatus { get; set; }
+        public int ApprovedStatus { get; set; }
 
         public ItemViewModel()
         {
