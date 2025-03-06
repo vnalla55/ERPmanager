@@ -219,27 +219,28 @@ namespace Rogue.Web.Controllers
             try
             {
                 TempData["IsListLocation"] = isListlocation;
-                ApiResponseModel response = new ApiResponseModel();
+                           ItemViewModel itemViewModel = new ItemViewModel();
+
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Item/Add", tokenValue);
+                ViewBag.IsViewOnly = false;
+                ViewBag.IsAddUpdateText = "Save";
+                ApiResponseModel response = _apiHelper.GetAsync("Item/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    ItemViewModel itemViewModel = JsonConvert.DeserializeObject<ItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    ViewBag.IsViewOnly = false;
-                    ViewBag.IsAddUpdateText = "Save";
+                    itemViewModel = JsonConvert.DeserializeObject<ItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    
                     //itemViewModel.AttachToCustomerRate = true;  //new code Added
                     //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
-                    return View(itemViewModel);
+                    //return View(itemViewModel);
                 }
-                else
-                {
-                    ViewBag.IsViewOnly = false;
-                    ViewBag.IsAddUpdateText = "Save";
-                    ItemViewModel itemViewModel = new ItemViewModel();
+                //else
+                //{
+                    //ViewBag.IsViewOnly = false;
+                    //ViewBag.IsAddUpdateText = "Save";
                     //itemViewModel.AttachToCustomerRate = true; //new code Added
                     //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
                     return View(itemViewModel);
-                }
+                //}
             }
             catch (Exception ex)
             {
@@ -284,6 +285,7 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"Item - SaveOrUpdate  {ex.Message}");
                 return Json(response);
             }
+
         }
 
         /// <summary>

@@ -78,7 +78,7 @@ namespace Rogue.Web.Helpers
             _httpClient = httpClient;
             _logger = logger;
             _configuration = configuration;
-           
+
         }
 
         public ApiResponseModel PostAsync(string endpoint, string body, string jwtToken = null)
@@ -89,9 +89,9 @@ namespace Rogue.Web.Helpers
 
             try
             {
-                string baseAddress = _configuration.GetSection("WebApiBaseUrl").Value;
                 if (_httpClient.BaseAddress == null)
                 {
+                    string baseAddress = _configuration.GetSection("WebApiBaseUrl").Value;
                     _httpClient.BaseAddress = new Uri(baseAddress);
                 }
                 if (jwtToken != null)
@@ -159,10 +159,10 @@ namespace Rogue.Web.Helpers
         {
             try
             {
-                string baseAddress = _configuration.GetSection("WebApiBaseUrl").Value;
                 //_httpClient.Timeout = TimeSpan.FromMinutes(30);
                 if (_httpClient.BaseAddress == null)
                 {
+                    string baseAddress = _configuration.GetSection("WebApiBaseUrl").Value;
                     _httpClient.BaseAddress = new Uri(baseAddress);
                 }
                 if (jwtToken != null)
@@ -187,9 +187,9 @@ namespace Rogue.Web.Helpers
         {
             try
             {
-                string baseAddress = _configuration.GetSection("WebApiBaseUrl").Value;
                 if (_httpClient.BaseAddress == null)
                 {
+                    string baseAddress = _configuration.GetSection("WebApiBaseUrl").Value;
                     _httpClient.BaseAddress = new Uri(baseAddress);
                 }
                 if (jwtToken != null)

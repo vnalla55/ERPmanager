@@ -240,21 +240,6 @@ namespace Rogue.API.Repository
                     item.UpdatedBy = Guid.Parse(userId);
                     item.UpdatedDate = DateTime.UtcNow;
 
-                    if (isNewItem)
-                    {
-                        db.Item.Add(item);
-                        db.SaveChanges();
-                        var newItemCodeMapping = new ItemCodeMapping
-                        {
-                            Id = Guid.NewGuid(),
-                            ItemId = item.Id,
-                            ItemCodeId = Guid.NewGuid()
-                        };
-
-                        db.ItemCodeMapping.Add(newItemCodeMapping);
-                        db.SaveChanges();
-                    }
-
                     transaction.Commit();
 
                     response.Message = "Item saved successfully";
@@ -397,34 +382,31 @@ namespace Rogue.API.Repository
         {
             try
             {
-                ItemDetailViewModel itemDetailViewModel = (from map in db.ItemCodeMapping
-                                                           join it in db.Item on map.ItemId equals it.Id
-                                                           join ic in db.ItemCode on map.ItemCodeId equals ic.ItemCodeId
-                                                           join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
-                                                           join GLIncome in db.EquipmentGLCode on ic.GLCodeIdIncome equals GLIncome.EquipmentGLCodeId into GLCodeIncomeJoin
+                // Fetch Item Details directly from the Item table
+                ItemDetailViewModel itemDetailViewModel = (from it in db.Item
+                                                           join pci in db.ItemPriceCostInfo on it.Id equals pci.ItemId
+                                                           join GLIncome in db.EquipmentGLCode on it.GLCodeIdIncome equals GLIncome.EquipmentGLCodeId into GLCodeIncomeJoin
                                                            from GLIncome in GLCodeIncomeJoin.DefaultIfEmpty()
-                                                           join GLCodeExpense in db.EquipmentGLCode on ic.GLCodeIdExpense equals GLCodeExpense.EquipmentGLCodeId into GLCodeExpenseJoin
+                                                           join GLCodeExpense in db.EquipmentGLCode on it.GLCodeExpenseNonBillable equals GLCodeExpense.EquipmentGLCodeId into GLCodeExpenseJoin
                                                            from GLCodeExpense in GLCodeExpenseJoin.DefaultIfEmpty()
-                                                           where ic.Status != (int)StatusEnum.Deleted
-                                                           && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                           where it.Status != (int)StatusEnum.Deleted
                                                            && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                           && map.ItemId == itemId
+                                                           && it.Id == itemId
                                                            select new ItemDetailViewModel()
                                                            {
                                                                ItemName = it.ItemName,
                                                                ItemDescription = it.ItemDescription,
-                                                               GLCodeIncome = $"{GLIncome.GLCode} - {GLIncome.GLName}",
-                                                               GLCodeExpense = $"{GLCodeExpense.GLCode} - {GLCodeExpense.GLName}"
+                                                               GLCodeIncome = GLIncome != null ? $"{GLIncome.GLCode} - {GLIncome.GLName}" : null,
+                                                               GLCodeExpense = GLCodeExpense != null ? $"{GLCodeExpense.GLCode} - {GLCodeExpense.GLName}" : null
                                                            }).FirstOrDefault();
 
                 if (itemDetailViewModel != null)
                 {
+                    // Fetch Tax Details directly based on ItemId
                     itemDetailViewModel.DisplyItemTaxDetails = (from itd in db.ItemTaxRatesDetail
-                                                                join itm in db.ItemCode on itd.ItemCodeId equals itm.ItemCodeId
                                                                 join tm in db.TaxMaster on itd.TaxId equals tm.TaxId
                                                                 where itd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                && itm.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                && itm.Status == (int)StatusEnum.Active
+                                                                && itd.ItemId == itemId
                                                                 && itd.VendorId == vendorId
                                                                 orderby tm.TaxName
                                                                 select new DisplyItemTaxDetail
@@ -434,13 +416,12 @@ namespace Rogue.API.Repository
                                                                     TaxPercentage = itd.TaxRatePercentage
                                                                 }).ToList();
 
+                    // Fetch Price Details directly using ItemId
                     itemDetailViewModel.DisplyItemPriceDetails = (from pci in db.ItemPriceCostInfo
-                                                                  join ic in db.ItemCode on pci.ItemCodeId equals ic.ItemCodeId
-                                                                  join a in db.UOMforCustomerAndVendor on pci.UOMforCustomerAndVendorId equals a.Id into aa
-                                                                  from uomcv in aa.DefaultIfEmpty()
+                                                                  join uom in db.UOMforCustomerAndVendor on pci.UOMforCustomerAndVendorId equals uom.Id into uomJoin
+                                                                  from uomcv in uomJoin.DefaultIfEmpty()
                                                                   where pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                  && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                  && ic.Status == (int)StatusEnum.Active
+                                                                  && pci.ItemId == itemId
                                                                   && pci.VendorId == vendorId
                                                                   orderby uomcv.UnitOfMeasureName
                                                                   select new DisplyItemPriceDetail
@@ -450,6 +431,7 @@ namespace Rogue.API.Repository
                                                                       UnitOfMeasureName = uomcv.UnitOfMeasureName
                                                                   }).ToList();
 
+                    // Determine if Tax is applicable
                     itemDetailViewModel.IsTaxApply = itemDetailViewModel.DisplyItemTaxDetails.Any();
                 }
 
@@ -457,11 +439,10 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"ItemCodeRepo GetItemDetailByName - {ex}");
+                _logger.LogError($"ItemRepo GetItemDetailByName - {ex}");
                 return null;
             }
         }
         #endregion
-
     }
 }

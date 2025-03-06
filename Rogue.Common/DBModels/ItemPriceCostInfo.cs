@@ -10,6 +10,7 @@ namespace Rogue.Common.DBModels
         public long PriceCostInfoId { get; set; }
 
         public Guid ItemCodeId { get; set; }
+        public Guid ItemId { get; set; }
 
         public long VendorId { get; set; }
 
