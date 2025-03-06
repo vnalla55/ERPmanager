@@ -1984,6 +1984,7 @@ namespace Rogue.API.Repository
                 using IDbContextTransaction transaction = db.Database.BeginTransaction();
                 try
                 {
+                    Guid parsedUserId;
                     var PrintFileName = Guid.NewGuid();
                     SaveDoc doc = new SaveDoc();
                     #region Default Save/Edit Functionality For One JT Entry
@@ -2046,8 +2047,9 @@ namespace Rogue.API.Repository
                             aFENumber = new AFENumber
                             {
                                 AFENumberId = Guid.NewGuid(),
-                                CreatedBy = request.CreatedBy,
-                                CreatedDate = request.CreatedDate,
+                                CreatedBy = (request.CreatedBy == Guid.Empty && Guid.TryParse(currentUserId, out parsedUserId))
+                                             ? parsedUserId : request.CreatedBy,
+                                CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate,
                                 Status = (int)StatusEnum.Active,
                                 AFENumberOrAFEProperty = request.AFENumber,
                                 CustomerId = request.CustomerId,
@@ -2060,8 +2062,9 @@ namespace Rogue.API.Repository
                         else
                         {
                             aFENumber.AFENumberOrAFEProperty = request.AFENumber;
-                            aFENumber.UpdatedBy = request.UpdatedBy;
-                            aFENumber.UpdatedDate = request.UpdatedDate;
+                            aFENumber.UpdatedBy = (request.UpdatedBy == Guid.Empty && Guid.TryParse(currentUserId, out parsedUserId))
+                                             ? parsedUserId : request.UpdatedBy;
+                            aFENumber.UpdatedDate = (request.UpdatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.UpdatedDate;
                             db.Entry(aFENumber).State = EntityState.Modified;
                         }
                     }
