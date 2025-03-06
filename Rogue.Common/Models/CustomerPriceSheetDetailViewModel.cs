@@ -22,11 +22,11 @@ namespace Rogue.Common.Models
         public string CustomerName { get; set; }  //Add Mode Required
         public int AddEditAction { get; set; }
 
-        public long ItemCategoryId { get; set; }
+        public Nullable<long> ItemCategoryId { get; set; }
 
         public string ItemCategoryName { get; set; } //Disply only
 
-        public long ItemClassId { get; set; }
+        public Nullable<long> ItemClassId { get; set; }
 
         public string ItemClassName { get; set; } //Disply only
 
@@ -87,6 +87,8 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfApprovedStatus { get; set; }
 
         public List<SelectListItem> ListOfCustomer { get; set; }
+
+        public Nullable<Guid> ItemId { get; set; }
 
         public CustomerPriceSheetDetailViewModel()
         {

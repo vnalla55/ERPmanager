@@ -152,12 +152,12 @@ $(document).on("submit", "#formPriceCost", async function (e) {
     if (!form.valid()) {
         return false;
     }
-
+    debugger;
     var obj = {
         VendorId: $("#VendorId").val(),
         UOMforCustomerAndVendorId: $("#UOMforCustomerAndVendorId").val(),
         PriceCostInfoId: $("#PriceCostInfoId").val(),
-        ItemCodeId: $("#ItemCodeId").val(),
+        ItemCodeId: $("#Id").val(),
         UniqueId: $("#UniqueId").val(),
         Price: $("#Price").val(),
         DataUId: $("#GridDataUid").val(),
@@ -169,14 +169,12 @@ $(document).on("submit", "#formPriceCost", async function (e) {
     };
 
     // Local duplicate check
-    if (checkDuplicate(obj)) {
-        return false;
-    }
-    var isDuplicate = await checkDuplicateAndProcess(obj);
-    if (isDuplicate) {
-        toastr.info('This Vendor and UOM record already exists!', 'Validation');
-        return false;
-    }
+    (async function () {
+        debugger;
+        const isDup = await checkDuplicate(obj);
+        if (!isDup) {
+           
+          
     var uId = $("#GridDataUid").val();
     var grid = $("#ItemPriceCostGrid").data("kendoGrid");
     var row = grid.tbody.find("tr[data-uid='" + uId + "']");
@@ -207,27 +205,58 @@ $(document).on("submit", "#formPriceCost", async function (e) {
     SaveOrUpdatePriceCost(obj);
     $("#dataUid").val('');
     $("#StatusModel").modal('hide');
-    return false;
+            return false;
+        }
+    })();
+
 });
 
 
-function checkDuplicate(obj) {
+async function checkDuplicate(obj) {
     var isDuplicate = false;
-    PriceCost.forEach(function (existingObj) {
-        if (existingObj.VendorId === obj.VendorId &&
-            existingObj.UOMforCustomerAndVendorId === obj.UOMforCustomerAndVendorId &&
-            existingObj.DataUId !== obj.DataUId) {
+    debugger;
+    isDuplicate = PriceCost.some(existingObj =>
+        existingObj.VendorId.toString() == obj.VendorId &&
+        existingObj.UOMforCustomerAndVendorId?.toLowerCase() == obj.UOMforCustomerAndVendorId?.toLowerCase() &&
+        existingObj.Status == "TempDelete" &&
+        existingObj.DataUId != obj.DataUId
+    );
+    if (!isDuplicate)
+    {
+        isDuplicate = PriceCost.some(existingObj =>
+            existingObj.VendorId.toString() === obj.VendorId &&
+            existingObj.UOMforCustomerAndVendorId?.toLowerCase() === obj.UOMforCustomerAndVendorId?.toLowerCase() &&
+            existingObj.DataUId !== obj.DataUId
+        );
+        if (isDuplicate) {
             toastr.info('This Vendor and UOM record already exists!', 'Validation');
-            isDuplicate = true;
-            return false;
+            return true;
         }
-    });
+        var isDuplicate = await checkDuplicateAndProcess(obj);
+        if (isDuplicate) {
+            toastr.info('This Vendor and UOM record already exists!', 'Validation');
+            return true;
+        }
+    }
+    else
+    {
+        for (let i = PriceCost.length - 1; i >= 0; i--) {
+            if (PriceCost[i].VendorId.toString() === obj.VendorId &&
+                PriceCost[i].UOMforCustomerAndVendorId.toLowerCase() === obj.UOMforCustomerAndVendorId.toLowerCase() &&
+                PriceCost[i].Status === "TempDelete" &&
+                PriceCost[i].DataUId !== obj.DataUId) {
+                PriceCost.splice(i, 1);
+                isDuplicate = false;
+            }
+        }
+    }
+    
     return isDuplicate;
 }
 
 async function checkDuplicateAndProcess(obj) {
     var isDuplicate = false;
-    var _url = '/ItemCodes/ItemPriceConstDuplicateCheck?ItemCodeId=' + obj.ItemCodeId +
+    var _url = '/Item/ItemPriceConstDuplicateCheck?ItemCodeId=' + obj.ItemCodeId +
         "&VendorId=" + obj.VendorId +
         "&UOMforCustomerAndVendorId=" + obj.UOMforCustomerAndVendorId +
         "&PriceCostInfoId=" + obj.PriceCostInfoId;
@@ -254,22 +283,6 @@ function updateTempValue(grid, row, columnName, newValue, isHtml) {
     } else {
         grid.tbody.find("tr[data-uid='" + $("#dataUid").val() + "']").find("td").eq(columnIndex).append(newValue);
     }
-}
-function checkDuplicate(obj) {
-    var isDuplicate = false;
-
-    // Iterate over existing PriceCost array
-    PriceCost.forEach(function (existingObj) {
-        if (existingObj.VendorId == obj.VendorId &&
-            existingObj.UOMforCustomerAndVendorId == obj.UOMforCustomerAndVendorId &&
-            existingObj.DataUId != obj.DataUId) {
-            toastr.info('This Vendor and UOM record already exists!', 'Validation');
-            isDuplicate = true;
-            return false; // Break out of the loop
-        }
-    });
-
-    return isDuplicate;
 }
 $(document).on("submit", "#formVendorTaxRate", function (e) {
     VendorTaxRateValidation();
@@ -996,7 +1009,20 @@ function DeletePriceCostInfo(obj) {
         if (existingIndex !== -1) {
             PriceCost[existingIndex].status = "Delete";
         }
+        debugger;
         SaveOrUpdatePriceCost(data);
+        var data1 = {
+            VendorName: dataItem.VendorName,
+            Price:dataItem.Price,
+            PriceCostInfoId: dataItem.PriceCostInfoId,
+            UnitOfMeasureName: dataItem.UnitOfMeasureName,
+            UOMforCustomerAndVendorId: dataItem.UOMforCustomerAndVendorId,
+            VendorId:dataItem.VendorId,
+            UniqueId:dataItem.UniqueId,
+            DataUId: dataItem.uid,
+            Status: "TempDelete"
+        }
+        PriceCost.push(data1)
         grid.removeRow(row);
     }
 }
@@ -1207,9 +1233,9 @@ $(document).on("submit", "#formCustomerPriceCost", function (e) {
     e.preventDefault();
 
     var obj = {
-        Id: $("#Id").val(),
+        Id: $("#formCustomerPriceCost").find("#Id").val(),
         CustomerPriceSheetId: $("#CustomerPriceSheetId").val(),
-        ItemCodeId: $("#ItemCodeId").val(),
+        ItemCodeId: $("#Id").val(),
         UniqueId: $("#UniqueId").val(),
         CustomerId: $("#CustomerId").val(),
         UOMForCustomerAndVendorId: $("#UOMForCustomerAndVendorId").val(),
@@ -1227,57 +1253,83 @@ $(document).on("submit", "#formCustomerPriceCost", function (e) {
     var CustomerText = obj.CustomerName;
     var uomselectedText = obj.UnitOfMeasureName;
     var dataUId = $("#dataUid").val();
-
+    debugger;
     // Check for duplicates in the local array
     var isDuplicate = CustomerPriceCost.some(function (record) {
         return (
-            record.CustomerName === CustomerText &&
-            record.UnitOfMeasureName === uomselectedText &&
-            record.DataUId !== dataUId
+            record.CustomerName.toLowerCase() === CustomerText.toLowerCase() &&
+            record.UnitOfMeasureName.toLowerCase() === uomselectedText.toLowerCase() &&
+            record.DataUId !== dataUId &&
+            record.Status == "TempDelete"
         );
     });
+    if (!isDuplicate) {
 
-    if (isDuplicate) {
-        toastr.info('This Customer and UOM record already exists!', 'Validation');
-        return false;
-    }
-
-    // Check for duplicates via AJAX
-    CustomerPriceCostDuplicateCheck(obj, function (ajaxDuplicate) {
-        if (ajaxDuplicate) {
+        isDuplicate = CustomerPriceCost.some(function (record) {
+            return (
+                record.CustomerName === CustomerText &&
+                record.UnitOfMeasureName === uomselectedText &&
+                record.DataUId !== dataUId
+            );
+        });
+        if (isDuplicate) {
             toastr.info('This Customer and UOM record already exists!', 'Validation');
             return false;
         }
 
-        // If no duplicates, proceed with the logic
-        var grid = $("#CustomerPriceSheetGrid").data("kendoGrid");
-        var row = grid.tbody.find("tr[data-uid='" + $("#GridDataUid").val() + "']");
-
-        if (row.length > 0) {
-            var existingIndex = CustomerPriceCost.findIndex(item => item.UniqueId === obj.UniqueId);
-            if (existingIndex != -1) {
-                CustomerPriceCost.splice(existingIndex, 1);
+        // Check for duplicates via AJAX
+        CustomerPriceCostDuplicateCheck(obj, function (ajaxDuplicate) {
+            if (ajaxDuplicate) {
+                toastr.info('This Customer and UOM record already exists!', 'Validation');
+                return false;
             }
-            obj.DataUId = $("#GridDataUid").val();
 
-            CustomerPriceCost.push(obj);
-            var dataItem = grid.dataItem(row);
-            CustomerItemPriceGridUpdate(dataItem, obj, grid);
-        } else {
-            var addedRow = grid.dataSource.add(obj);
-            obj.DataUId = addedRow.uid;
-            CustomerPriceCost.push(obj);
-            grid.dataSource.sync();
+            // If no duplicates, proceed with the logic
+            SaveCustomerPriceCostObj(obj);
+
+
+        });
+    } else
+    {
+        const index = CustomerPriceCost.findIndex(record =>
+            record.CustomerName.toLowerCase() === CustomerText.toLowerCase() &&
+            record.UnitOfMeasureName.toLowerCase() === uomselectedText.toLowerCase() &&
+            record.DataUId !== dataUId &&
+            record.Status === "TempDelete"
+        );
+
+        if (index !== -1) {
+            CustomerPriceCost.splice(index, 1); // Remove the found record
         }
-
-        SaveOrUpdateCustomerPriceCost(obj);
-        $("#GridDataUid").val('');
-        $("#StatusModel").modal('hide');
-    });
-
+        SaveCustomerPriceCostObj(obj)
+    }
     return false;
 });
+function SaveCustomerPriceCostObj(obj) {
+    var grid = $("#CustomerPriceSheetGrid").data("kendoGrid");
+    var row = grid.tbody.find("tr[data-uid='" + $("#GridDataUid").val() + "']");
 
+    if (row.length > 0) {
+        var existingIndex = CustomerPriceCost.findIndex(item => item.UniqueId === obj.UniqueId);
+        if (existingIndex != -1) {
+            CustomerPriceCost.splice(existingIndex, 1);
+        }
+        obj.DataUId = $("#GridDataUid").val();
+
+        CustomerPriceCost.push(obj);
+        var dataItem = grid.dataItem(row);
+        CustomerItemPriceGridUpdate(dataItem, obj, grid);
+    } else {
+        var addedRow = grid.dataSource.add(obj);
+        obj.DataUId = addedRow.uid;
+        CustomerPriceCost.push(obj);
+        grid.dataSource.sync();
+    }
+
+    SaveOrUpdateCustomerPriceCost(obj);
+    $("#GridDataUid").val('');
+    $("#StatusModel").modal('hide');
+}
 
 function CustomerItemPriceGridUpdate(dataItem, obj, grid) {
 
@@ -1375,6 +1427,7 @@ function EditCustomerPriceCost(that) {
 }
 
 function DeleteCustomerPriceCostInfo(obj) {
+
     if (confirm('Are you sure, you want to delete ?')) {
 
         var grid = $("#CustomerPriceSheetGrid").data("kendoGrid"); // Get the Kendo Grid instance
@@ -1393,10 +1446,24 @@ function DeleteCustomerPriceCostInfo(obj) {
             Status: "Delete"
 
         };
-        var existingIndex = CustomerPriceCost.findIndex(item => item.DataUId === UniqueId);
+
+        var existingIndex = CustomerPriceCost.findIndex(item => item.DataUId === dataItem.UniqueId);
         if (existingIndex !== -1) {
             CustomerPriceCost.splice(existingIndex, 1);
         }
+        var data1 = {
+            CustomerName: dataItem.CustomerName,
+            Price: dataItem.Price,
+            Id: dataItem.Id,
+            UnitOfMeasureName: dataItem.UnitOfMeasureName,
+            UOMForCustomerAndVendorId: dataItem.UOMForCustomerAndVendorId,
+            CustomerId: dataItem.CustomerId,
+            UniqueId: dataItem.UniqueId,
+            DataUId: dataItem.uid,
+            Status: "TempDelete"
+
+        };
+        CustomerPriceCost.push(data1);
         SaveOrUpdateCustomerPriceCost(data);
         grid.removeRow(row);
     }
@@ -1468,7 +1535,7 @@ function SaveOrUpdateCustomerPriceCost(obj) {
     });
 }
 function CustomerPriceCostDuplicateCheck(obj, callback) {
-    var _url = '/ItemCodes/CustomerPriceCostDuplicateCheck?ItemCodeId=' + obj.ItemCodeId +
+    var _url = '/Item/CustomerPriceCostDuplicateCheck?id=' + obj.Id +
         "&uOMForCustomerAndVendorId=" + obj.UOMForCustomerAndVendorId +
         "&itemCodeId=" + obj.ItemCodeId +
         "&customerId=" + obj.CustomerId;
@@ -1487,7 +1554,6 @@ function CustomerPriceCostDuplicateCheck(obj, callback) {
     });
 }
 function GetPriceCostInfoList() {
-
     return {
         ItemCodeId: $("#Id").val(),
         PriceCostInfoList: PriceCost,

@@ -11,9 +11,9 @@ namespace Rogue.Common.DBModels
 
         public Guid CustomerPriceSheetId { get; set; }
 
-        public long ItemCategoryId { get; set; }
+        public Nullable<long> ItemCategoryId { get; set; }
 
-        public long ItemClassId { get; set; }
+        public Nullable<long> ItemClassId { get; set; }
 
         public Guid ItemCodeId { get; set; }
 
@@ -33,6 +33,8 @@ namespace Rogue.Common.DBModels
 
         public string RejectReason { get; set; }
         public int AddEditAction { get; set; }
+
+        public Nullable<Guid> ItemId { get; set; }
 
     }
 }

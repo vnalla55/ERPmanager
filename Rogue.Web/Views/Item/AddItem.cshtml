@@ -485,7 +485,7 @@
                                 // )))
                                 .DataSource(dataSource => dataSource.Ajax()
                                 .Model(model => model.Id(p => p.Id))
-                                .Read(read => read.Action("GetCustomerPriceSheet", "ItemCodes").Data("GetCustomerPriceSheet"))
+                                .Read(read => read.Action("GetCustomerPriceSheet", "Item").Data("GetCustomerPriceSheet"))
                                 .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
                                 .ServerOperation(true)
                                 )

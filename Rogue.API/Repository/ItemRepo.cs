@@ -23,9 +23,15 @@ namespace Rogue.API.Repository
         ItemViewModel Add();
         bool IsDuplicateItemName(string itemName, Guid itemId);
         ApiResponseModel GetPriceCostInfo(ItemPriceCostInfoSearchRequestViewModel model);
+
+        ApiResponseModel GetCustomerPriceSheet(CustomerPriceSheetDetailSearchRequest model);
         bool IsDuplicateItemCodeNameDescribation(Guid itemcodeId, long itemCategoryId, string itemDescription);
         ApiResponseModel SaveItem(ItemViewModel request, string userId, string changesMadeBy);
         ApiResponseModel GetItem(Guid itemId);
+
+        ApiResponseModel ItemPriceConstDuplicateCheck(Guid ItemCodeId, long VendorId, Guid UOMforCustomerAndVendorId, long PriceCostInfoId);
+
+        ApiResponseModel CustomerPriceCostDuplicateCheck(Guid id, Guid uOMForCustomerAndVendorId, Guid itemCodeId, long customerId);
     }
     public class ItemRepo : IItemRepo
     {
@@ -380,13 +386,14 @@ namespace Rogue.API.Repository
                                 };
                                 db.CustomerPriceSheetDetail.Add(itemPriceCostInfo);
                             }
-                            itemPriceCostInfo.ItemCodeId = item.Id;
-                            itemPriceCostInfo.ItemCategoryId = (long)itemCPD.ItemCategoryId;
-                            itemPriceCostInfo.ItemClassId = itemCPD.ItemClassId;
+                           //itemPriceCostInfo.ItemCodeId = item.Id;
+                            //itemPriceCostInfo.ItemCategoryId = (long)itemCPD.ItemCategoryId;
+                            //itemPriceCostInfo.ItemClassId = itemCPD.ItemClassId;
                             itemPriceCostInfo.Taxable = itemCPD.Taxable;
                             itemPriceCostInfo.Price = itemCPD.Price;
                             itemPriceCostInfo.UOMForCustomerAndVendorId = itemCPD.UOMForCustomerAndVendorId;
                             itemPriceCostInfo.AddEditAction = itemCPD.AddEditAction;
+                            itemPriceCostInfo.ItemId = item.Id;
 
                             //_CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.CustomerRateApproval, itemPriceCostInfo.Id.ToString(), itemPriceCostInfo.Id != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, itemPriceCostInfo.Id == Guid.Empty ? false : true);
 
@@ -437,7 +444,7 @@ namespace Rogue.API.Repository
                                 CustomerPriceSheetDetail itemCustPriceCost = new CustomerPriceSheetDetail();
 
                                 itemCustPriceCost.CustomerPriceSheetId = custPriceSheetId;
-                                itemCustPriceCost.ItemCodeId = item.Id;
+                                //itemCustPriceCost.ItemCodeId = item.Id;
                                 //itemCustPriceCost.ItemCategoryId = (long)itemCode.ItemCategoryId;
                                 //itemCustPriceCost.ItemClassId = itemCode.ItemClassId;
                                 itemCustPriceCost.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
@@ -445,6 +452,7 @@ namespace Rogue.API.Repository
                                 itemCustPriceCost.Price = p.Price;
                                 itemCustPriceCost.Taxable = p.Taxable;
                                 itemCustPriceCost.AddEditAction = p.AddEditAction;
+                                itemCustPriceCost.ItemId = item.Id;
 
                                 db.CustomerPriceSheetDetail.AddRange(itemCustPriceCost);
                                 db.SaveChanges();
@@ -636,6 +644,125 @@ namespace Rogue.API.Repository
                 return null;
             }
         }
+
+        public ApiResponseModel GetCustomerPriceSheet(CustomerPriceSheetDetailSearchRequest model)
+        {
+            try
+            {
+                SearchRequestModel searchRequest = model.SearchRequest;
+                ApiResponseModel response = new ApiResponseModel();
+
+                // Get change records for AddOrUpdate and Delete
+                List<CustomerPriceSheetDetailViewModel> changeRecord = model.CustomerPriceSheet
+                    .Where(s => s.Status == "AddOrUpdate").ToList();
+
+                List<CustomerPriceSheetDetailViewModel> newrecord = changeRecord.Where(s => s.Id == Guid.Empty).ToList();
+
+                var updatedrecords = changeRecord
+                    .Where(s => s.Id != Guid.Empty)
+                    .Select(s => s.Id).ToList();
+
+                var deletechangeRecord = model.CustomerPriceSheet
+                    .Where(s => s.Status == "Delete" && s.Id != Guid.Empty)
+                    .Select(s => s.Id).ToList();
+                CustomerPriceSheetDetailViewModelData customerPriceSheetData = new CustomerPriceSheetDetailViewModelData();
+                var customerPriceSheet = (from cpd in db.CustomerPriceSheetDetail
+                                          join cp in db.CustomerPriceSheet on cpd.CustomerPriceSheetId equals cp.CustomerPriceSheetId
+                                          join cu in db.Customer on cp.CustomerId equals cu.CustomerId into cus
+                                          from cumstr in cus.DefaultIfEmpty()
+                                          join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
+                                          where cpd.IsDeleted == false
+                                          && cpd.ItemId == model.ItemCodeId
+                                          select new CustomerPriceSheetDetailViewModel()
+                                          {
+                                              UniqueId = Guid.NewGuid(),
+                                              Id = cpd.Id,
+                                              CustomerPriceSheetId = cpd.CustomerPriceSheetId,
+                                              ItemCodeId = cpd.ItemCodeId,
+                                              CustomerId = cp.CustomerId,
+                                              CustomerName = cumstr.CustomerName,
+                                              UOMForCustomerAndVendorId = cpd.UOMForCustomerAndVendorId,
+                                              UnitOfMeasureName = uomcv.UnitOfMeasureName,
+                                              Price = cpd.Price,
+                                              Taxable = cpd.Taxable,
+                                              ApprovedStatus = cpd.ApprovedStatus,
+                                              ApprovedBy = cpd.ApprovedBy,
+                                              RejectReason = cpd.RejectReason ?? "",
+                                              IsDeleted = cpd.IsDeleted,
+                                              AddEditAction = cpd.AddEditAction,
+                                          }).ToList();
+
+
+                if (newrecord.Count() > 0)
+                {
+                    customerPriceSheet.AddRange(newrecord);
+                }
+                var data = customerPriceSheet.AsQueryable();
+                customerPriceSheetData.Total = customerPriceSheet.Count();
+                data = data.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                customerPriceSheetData.Data = data.ToList();
+
+                response.Data = customerPriceSheetData;
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemRepo GetCustomerPriceSheet - {ex}");
+
+                return null;
+            }
+        }
+
+
+
+        public ApiResponseModel ItemPriceConstDuplicateCheck(Guid ItemCodeId, long VendorId, Guid UOMforCustomerAndVendorId, long PriceCostInfoId)
+        {
+            ApiResponseModel apiResponse = new ApiResponseModel();
+            try
+            {
+                bool IsDuplicate = true;
+                IsDuplicate = db.ItemPriceCostInfo.Any(s => s.VendorId == VendorId &&
+                                    s.UOMforCustomerAndVendorId == UOMforCustomerAndVendorId &&
+                                    s.ItemId == ItemCodeId &&
+                                    s.PriceCostInfoId != PriceCostInfoId);
+                apiResponse.Data = IsDuplicate;
+
+
+            }
+            catch (Exception)
+            {
+
+            }
+            return apiResponse;
+        }
+
+
+
+        public ApiResponseModel CustomerPriceCostDuplicateCheck(Guid id, Guid uOMForCustomerAndVendorId, Guid itemCodeId, long customerId)
+        {
+            ApiResponseModel apiResponse = new ApiResponseModel();
+            try
+            {
+                bool IsDuplicate = true;
+                IsDuplicate = (from cpd in db.CustomerPriceSheetDetail
+                               join cp in db.CustomerPriceSheet on cpd.CustomerPriceSheetId equals cp.CustomerPriceSheetId
+                               where cpd.UOMForCustomerAndVendorId == uOMForCustomerAndVendorId 
+                               && cpd.ItemId == itemCodeId
+                               && cpd.Id != id
+                               && cp.CustomerId == customerId  && cpd.IsDeleted == false
+                               select cpd
+                                  ).Any();
+                apiResponse.Data = IsDuplicate;
+
+            }
+            catch (Exception)
+            {
+
+            }
+            return apiResponse;
+        }
+
         private List<GlCodeSelectListItem> GetHierarchicalGLCodes(int type, Guid? selectedId)
         {
             var glCodes = (from title in db.EquipmentGLCode
