@@ -13787,25 +13787,20 @@ namespace Rogue.API.Repository
             }
         }
 
-
         public ApiResponseModel GetPODetailItems(long vendorId, string searchTerm = "", int page = 1, int pageSize = 25)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = (from ic in db.ItemCode
-                             join map in db.ItemCodeMapping on ic.ItemCodeId equals map.ItemCodeId
-                             join i in db.Item on map.ItemId equals i.Id  // Join Item table to get ItemName
-                             join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
-                             where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                             && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                             && ic.Status == (int)StatusEnum.Active
-                             && (ic.Type.HasValue && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service)
-                             && pci.VendorId == vendorId && ic.QuickBookId != null
+                var query = (from i in db.Item
+                             join pci in db.ItemPriceCostInfo on i.Id equals pci.ItemId
+                             where pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                             && i.Status == (int)StatusEnum.Active
+                             && pci.VendorId == vendorId
                              select new { i.Id, i.ItemName }).Distinct();
 
                 var combinedList = query.AsEnumerable()
-                    .GroupBy(dt => dt.ItemName) // Unique ItemNames only
+                    .GroupBy(dt => dt.ItemName)
                     .Select(grp => new ItemCodeSelectListData
                     {
                         id = grp.First().Id.ToString(), // Keep unique ItemId
@@ -13840,7 +13835,6 @@ namespace Rogue.API.Repository
             }
             return response;
         }
-
         public ApiResponseModel GetPOInvoiceAttachements(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
