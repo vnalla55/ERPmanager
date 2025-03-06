@@ -1933,7 +1933,6 @@
         var idx = 0;
 
         function GetItemDetail(that) {
-            debugger;
             var selectdEmp = 0;
             var Id = $(that).closest('tr').find('.ItemDescription').val().toLowerCase();
             if ($('.itemCodeId').hasClass(Id)) {
@@ -2169,15 +2168,12 @@
             }
         }
         function GetItemDetailByName(that) {
-            // Fetch the selected ItemId correctly
             var ItemId = $(that).val();
             var vendorId = $("#VendorId").val();
 
-
-            // Validate the selected ItemId
             if (!ItemId || ItemId === "00000000-0000-0000-0000-000000000000") {
                 console.error("ERROR: Invalid ItemId selected.");
-                return; // Stop execution if ItemId is invalid
+                return;
             }
 
             $.ajax({
@@ -2187,41 +2183,47 @@
                 async: true,
                 data: { id: ItemId, vendorId: vendorId },
                 success: function (data) {
-
                     if (data && data.data) {
-                        //Update Item Description
-                        $(that).closest('tr').find(".ItemFullDesc").val(data.data.ItemDescription);
+                        var row = $(that).closest('tr');
 
-                        //Update GL Code
-                        $(that).closest('tr').find(".GLCode").val(data.data.GLCodeExpense);
-
-                        //Update Tax Application Indicator
-                        if (data.data.DisplyItemTaxDetails.length > 0) {
-                            $(that).closest('tr').find('.isTaxApply').html('<span class="grid-icon text-success font-size20"><i class="fas fa-check"></i></span>');
+                        // Update Item Description
+                        var itemDescField = row.find(".ItemFullDesc");
+                        if (data.data.ItemDescription && data.data.ItemDescription.trim() !== "") {
+                            itemDescField.val(data.data.ItemDescription);
+                            itemDescField.prop("readonly", true);
                         } else {
-                            $(that).closest('tr').find('.isTaxApply').html('');
+                            itemDescField.val("");
+                            itemDescField.prop("readonly", false);
                         }
 
-                        //Populate Unit of Measure Dropdown
-                        if (data.data.ListOfUnitOfMeasure && data.data.ListOfUnitOfMeasure.length > 0) {
-                            var unitDropdown = $(that).closest('tr').find(".MeasureUnitId");
-                            unitDropdown.empty();
-                            unitDropdown.append("<option value=''>-- Select --</option>");
+                        // Update GL Code
+                        row.find(".GLCode").val(data.data.GLCodeExpense);
 
+                        // Update Tax Application Indicator
+                        if (data.data.DisplyItemTaxDetails.length > 0) {
+                            row.find('.isTaxApply').html('<span class="grid-icon text-success font-size20"><i class="fas fa-check"></i></span>');
+                        } else {
+                            row.find('.isTaxApply').html('');
+                        }
+
+                        // Populate Unit of Measure Dropdown
+                        var unitDropdown = row.find(".MeasureUnitId");
+                        unitDropdown.empty().append("<option value=''>-- Select --</option>");
+                        if (data.data.ListOfUnitOfMeasure && data.data.ListOfUnitOfMeasure.length > 0) {
                             $.each(data.data.ListOfUnitOfMeasure, function (index, uom) {
                                 unitDropdown.append("<option value='" + uom.Value + "'>" + uom.Text + "</option>");
                             });
                         }
 
-                        //Manage Tax Details
+                        // Manage Tax Details
                         if (!itemDetailsObj.find(x => x.id == ItemId) && data.data.DisplyItemTaxDetails.length > 0) {
                             itemDetailsObj.push({ id: ItemId, data: data.data, idx: idx++ });
                         }
 
                         itemDetailsTaxObj = [];
-
-                        $.each($('#maintable').find('.ItemDropdown'), function () {
-                            if ($(this).closest('tr').find('.IsApplyTax').is(":checked")) {
+                        $('#maintable').find('.ItemDropdown').each(function () {
+                            var checkbox = $(this).closest('tr').find('.IsApplyTax');
+                            if (checkbox.is(":checked")) {
                                 var qty = parseFloat($(this).closest('tr').find('.txtquantity').val()) || 0;
                                 var unitPrice = parseFloat($(this).closest('tr').find('.txtUnitPrice').val()) || 0;
                                 var itemData = itemDetailsObj.find(x => x.id == $(this).val());
@@ -2253,7 +2255,7 @@
                             }
                         });
 
-                        //Remove previous tax rows
+                        // Remove previous tax rows
                         $('#maintable tbody tr.Taxes').remove();
 
                         if (itemDetailsTaxObj.length > 0) {
@@ -2281,15 +2283,15 @@
                             }
                         }
 
-                        //Recalculate Subtotal
+                        // Recalculate Subtotal
                         CalculateSubTotal();
 
                     } else {
-                        console.warn("⚠️ No item data received.");
+                        console.warn("No item data received.");
                     }
                 },
                 error: function (e) {
-                    console.error("❌ API Call Failed:", e);
+                    console.error("API Call Failed:", e);
                 }
             });
         }
