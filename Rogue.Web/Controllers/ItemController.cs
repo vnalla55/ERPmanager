@@ -11,6 +11,7 @@ using System.Net;
 using System.Security.Claims;
 using System;
 using System.Linq;
+using Rogue.Common.Helper;
 
 namespace Rogue.Web.Controllers
 {
@@ -326,6 +327,65 @@ namespace Rogue.Web.Controllers
                 response.Message = ex.Message;
                 ViewBag.IsAddUpdateText = "Update";
                 _logger.LogError($"Item - Edit  {ex.Message}");
+                return Json(response);
+            }
+        }
+        /// <summary>
+        /// Deletes a specificItem based on the provided ID.
+        /// </summary>
+        /// <param name="itemIds">The List of IDs of the Items to be deleted.</param>
+        /// <returns>A JSON result indicating the success or failure of the deletion operation.
+        /// <br>If the operation is successful, it returns the response from the deletion request.</br>
+        /// <br>If an exception occurs, it will log the error and return a JSON response indicating an internal server error.</br>
+        /// </returns>
+        [ValidateUserPermission("Delete")]
+        public IActionResult Delete(List<Guid> itemIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var serializedIds = JsonConvert.SerializeObject(itemIds);
+                response = _apiHelper.DeleteAsync("Item/DeleteItems?ids=" + serializedIds, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                _logger.LogError($"Item - Delete  {ex}");
+                return Json(response);
+            }
+        }
+        [ValidateUserPermission("Delete")]
+        public IActionResult AllDelete(List<Guid> ids)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+
+                string requestBody = JsonConvert.SerializeObject(ids, Formatting.Indented);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("Item/AllDelete", requestBody, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodes - AllDelete  {ex.Message}");
                 return Json(response);
             }
         }

@@ -333,4 +333,84 @@ function InitItemValidation() {
             }
         }
     });
+
+}
+
+
+function deleteItemCodeRecord(Id) {
+    if (confirm('Are you sure, you want to delete the item(s) ?')) {
+        let itemCodes = [];
+        itemCodes.push(Id);
+        var _url = "/Item/Delete?itemIds=" + itemCodes;
+     
+        $.ajax({
+            url: _url,
+            success: function (response) {
+                toastr.success(response.Message, "Success");
+                window.location.href = "/Item/Index";
+            },
+            error: function (jqXHR) {
+                toastr.error("Internal server error", "Error");
+            },
+            complete: function (jqXHR, status) {
+            }
+        });
+    }
+}
+
+function AllDelete() {
+    var idSArr = [];
+    var grid = $("#ItemGrid").data("kendoGrid");
+
+    grid.tbody.find("input:checked").each(function () {
+        var row = $(this).closest("tr");
+        var dataItem = grid.dataItem(row);
+        idSArr.push(dataItem.id);
+    });
+
+    if (idSArr.length > 0) {
+
+
+        if (!confirm('Are you sure, you want to Delete ?')) {
+            return;
+        }
+        else {
+            $.ajax({
+                type: "POST",
+                url: '/Item/AllDelete',
+                data: { ids: idSArr },
+                dataType: "json",
+                success: function (res) {
+                    if (res.Code == 200) {
+                        CommonGridRefresh();
+                        toastr.success(res.Message, "Success");
+
+                    } else if (res.Code == 300) {
+                        CommonGridRefresh();
+                        toastr.info(res.Message, "Info");
+
+                    } else if (res.Code == 424) {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
+                    }
+                    else {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
+                    }
+                    $('.checkAllJTList').prop('checked', false);
+
+                },
+                error: function () {
+                    /*toastr.error("Error while inserting data", "Error");*/
+                }
+            });
+            return false;
+        }
+    }
+    else {
+        toastr.info("Please select at least one ItemCode.", "Validation");
+    }
+}
+function CommonGridRefresh() {
+    $('#ItemGrid').data('kendoGrid').dataSource.read();
 }
