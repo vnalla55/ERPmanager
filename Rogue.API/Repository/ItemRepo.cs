@@ -13,7 +13,7 @@ using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using Rogue.Common.DBModels;
 using System.Net;
-using Microsoft.Graph.Models;
+
 
 namespace Rogue.API.Repository
 {
@@ -26,6 +26,8 @@ namespace Rogue.API.Repository
         ApiResponseModel SaveItem(ItemViewModel request, string userId, string changesMadeBy);
         ApiResponseModel GetItem(Guid itemId);
         ItemDetailViewModel GetItemDetailByName(long vendorId, Guid itemId);
+        ApiResponseModel DeleteItems(List<Guid> itemIds, Guid currentUserId);
+        ApiResponseModel AllDelete(List<Guid> ids);
     }
     public class ItemRepo : IItemRepo
     {
@@ -444,5 +446,76 @@ namespace Rogue.API.Repository
             }
         }
         #endregion
+        public ApiResponseModel DeleteItems(List<Guid> itemIds, Guid currentUserId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var itemsToDelete = db.Item.Where(i => itemIds.Contains(i.Id)).ToList();
+
+                // Checking if any items were found
+                if (itemsToDelete == null || itemsToDelete.Count == 0)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "No items found to delete.";
+                    return response;
+                }
+
+                // Updating the status of all items to 'Deleted'
+                foreach (var item in itemsToDelete)
+                {
+                    item.Status = (int)StatusEnum.Deleted;
+                }
+
+                db.Item.UpdateRange(itemsToDelete);
+                db.SaveChanges();
+
+                response.Message = $"Items deleted successfully.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemRepo DeleteItems - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"Item {CommonString.DeleteFailedMsg}";
+            }
+            return response;
+        }
+
+        public ApiResponseModel AllDelete(List<Guid> ids)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var itemsToDelete = db.Item.Where(i => ids.Contains(i.Id)).ToList();
+                if (itemsToDelete.Count == 0)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "No items found to delete.";
+                    return response;
+                }
+
+                foreach (var item in itemsToDelete)
+                {
+                    item.Status = (int)StatusEnum.Deleted;
+                }
+                db.SaveChanges();
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Message = "Item(s) deleted Successfuly.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemRepo AllDelete - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"Item  {CommonString.DeleteFailedMsg}";
+            }
+
+            if (string.IsNullOrEmpty(response.Message))
+            {
+                response.Message = $"Item  {CommonString.DeleteMsg}";
+            }
+
+            return response;
+        }
     }
 }
