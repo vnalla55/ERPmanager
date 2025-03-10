@@ -11,7 +11,8 @@ namespace Rogue.Common.Models
         public Guid UserId { get; set; }
         public long roleId { get; set; }
         public Guid PurchaseOrderId { get; set; }
-        public Guid ItemCodeId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
+        public Guid ItemId { get; set; }
         public long ItemClassId { get; set; }
         public int ExpiredInDays { get; set; }
         public Guid AssignAssetId { get; set; }

@@ -1620,14 +1620,14 @@ namespace Rogue.API.Repository
                     ConvertPOsItemsToAssetViewModelData convertPOsItemsToAssetViewModelData = new ConvertPOsItemsToAssetViewModelData();
                     List<ConvertPOsItemsToAssetViewModel> model = new List<ConvertPOsItemsToAssetViewModel>();
                     List<ConvertPOsItemsToAssetViewModel> convertPOsItemsToAssetViewModel = (from pod in db.PurchaseOrderDetail
-                                                                                             join ic in db.ItemCode on pod.ItemCodeId equals ic.ItemCodeId
+                                                                                             join ic in db.Item on pod.ItemId equals ic.Id
                                                                                              where pod.IsRogueAsset == true && pod.PurchaseOrderId == searchRequest.PurchaseOrderId
-                                                                                             && pod.ItemCodeId == searchRequest.ItemCodeId
+                                                                                             && pod.ItemId == searchRequest.ItemId
                                                                                              select new ConvertPOsItemsToAssetViewModel()
                                                                                              {
                                                                                                  PurchaseOrderId = pod.PurchaseOrderId,
                                                                                                  PurchaseOrderDetailId = pod.PurchaseOrderDetailId,
-                                                                                                 ItemCodeId = pod.ItemCodeId,
+                                                                                                 ItemId = pod.ItemId,
                                                                                                  ItemDescription = ic.ItemDescription,
                                                                                                  Cost = pod.UnitPrice,
                                                                                                  ReceiveDate = null,
@@ -1642,7 +1642,7 @@ namespace Rogue.API.Repository
                     int srno = 1;
                     foreach (ConvertPOsItemsToAssetViewModel item in convertPOsItemsToAssetViewModel)
                     {
-                        int assignAssets = db.AssignAsset.Where(p => p.PurchaseOrderId == item.PurchaseOrderId && p.ItemCodeId == item.ItemCodeId).Sum(p => p.SelectedItemCount);
+                        int assignAssets = db.AssignAsset.Where(p => p.PurchaseOrderId == item.PurchaseOrderId && p.ItemId == item.ItemId).Sum(p => p.SelectedItemCount);
                         if (assignAssets > 0)
                         {
                             item.Qty -= assignAssets;   //itemQty-assignAssets
@@ -1654,7 +1654,7 @@ namespace Rogue.API.Repository
                                 SrNo = srno,
                                 PurchaseOrderId = item.PurchaseOrderId,
                                 PurchaseOrderDetailId = item.PurchaseOrderDetailId,
-                                ItemCodeId = item.ItemCodeId,
+                                ItemId = item.ItemId,
                                 ItemDescription = item.ItemDescription,
                                 Cost = item.Cost,
                                 ReceiveDate = item.ReceiveDate,
@@ -2814,7 +2814,7 @@ namespace Rogue.API.Repository
                                 purchaseItemDetailReceivedQty.Id = Guid.NewGuid();
                                 purchaseItemDetailReceivedQty.ReceivedDate = DateTime.Now;
                                 purchaseItemDetailReceivedQty.PurchaseOrderId = purchaseOrder.PurchaseOrderId;
-                                purchaseItemDetailReceivedQty.ItemCodeId = item.ItemCodeId.Value;
+                                purchaseItemDetailReceivedQty.ItemId = item.ItemId.Value;
                                 purchaseItemDetailReceivedQty.ReceivedBy = request.CreatedBy;
                                 db.PurchaseItemDetailReceivedQty.Add(purchaseItemDetailReceivedQty);
                                 db.SaveChanges();
