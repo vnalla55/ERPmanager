@@ -27,7 +27,7 @@ namespace Rogue.Common.DBModels
 
         public Guid? GLCodeExpenseNonBillable { get; set; }
 
-        public int ApprovedStatus { get; set; } = 1;
+        public int? ApprovedStatus { get; set; } = 1;
 
         public Guid CreatedBy { get; set; }
 

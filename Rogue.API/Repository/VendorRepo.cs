@@ -1433,10 +1433,6 @@ namespace Rogue.API.Repository
 
                     #endregion
 
-
-
-
-
                     if (request.IsAddToHauler.HasValue && request.IsAddToHauler.Value == true)
                     {
                         Hauler haulerManagement = db.Hauler.FirstOrDefault(p => p.VendorId == vendorMaster.Id && p.Status == (int)StatusEnum.Active);
@@ -1586,6 +1582,7 @@ namespace Rogue.API.Repository
                             db.ItemPriceCostInfo.Add(itemPriceCostInfo);
                         }
                         itemPriceCostInfo.ItemCodeId = item.ItemCodeId;
+                        itemPriceCostInfo.ItemId = item.ItemCodeId;
                         itemPriceCostInfo.VendorId = vendorMaster.Id;
                     }
 
@@ -2467,6 +2464,7 @@ namespace Rogue.API.Repository
                         db.ItemPriceCostInfo.Add(itemPriceCostInfo);
                     }
                     itemPriceCostInfo.ItemCodeId = request.ItemCodeId;
+                    itemPriceCostInfo.ItemId = request.ItemCodeId;
                     itemPriceCostInfo.VendorId = request.VendorId;
                     itemPriceCostInfo.Price = request.Price;
                     itemPriceCostInfo.UOMforCustomerAndVendorId = request.UOMforCustomerAndVendorId;
@@ -2640,13 +2638,13 @@ namespace Rogue.API.Repository
                 ApiResponseModel response = new ApiResponseModel();
                 NewVendorItemDetailsViewModelData newVendorItemDetailsViewModelData = new NewVendorItemDetailsViewModelData();
                 List<NewVendorItemDetailsViewModel> model = new List<NewVendorItemDetailsViewModel>();
-                IQueryable<NewVendorItemDetailsViewModel> newVendorItemDetailsViewModels = (from ic in db.ItemCode
-                                                                                            join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
+                IQueryable<NewVendorItemDetailsViewModel> newVendorItemDetailsViewModels = (from ic in db.Item
+                                                                                            join pci in db.ItemPriceCostInfo on ic.Id equals pci.ItemId
                                                                                             where pci.VendorId == searchRequest.VendorId
-                                                                                            join d in db.ItemCategory on ic.ItemCategoryId equals d.ItemCategoryId into dd
-                                                                                            from cat in dd.DefaultIfEmpty()
-                                                                                            join c in db.ItemClass on ic.ItemClassId equals c.ItemClassId into aa
-                                                                                            from cls in aa.DefaultIfEmpty()
+                                                                                            //join d in db.ItemCategory on ic.ItemCategoryId equals d.ItemCategoryId into dd
+                                                                                            //from cat in dd.DefaultIfEmpty()
+                                                                                            //join c in db.ItemClass on ic.ItemClassId equals c.ItemClassId into aa
+                                                                                            //from cls in aa.DefaultIfEmpty()
                                                                                             join UOMCV in db.UOMforCustomerAndVendor on pci.UOMforCustomerAndVendorId equals UOMCV.Id
                                                                                             where ic.Status != (int)StatusEnum.Deleted
                                                                                             orderby pci.CreatedDate descending
@@ -2654,11 +2652,11 @@ namespace Rogue.API.Repository
                                                                                             {
                                                                                                 //UniqueId = Guid.NewGuid(),
                                                                                                 PriceCostInfoId = pci.PriceCostInfoId,
-                                                                                                ItemCodeId = ic.ItemCodeId,
-                                                                                                ItemCodeName = ic.ItemCodeName,
+                                                                                                ItemCodeId = ic.Id,
+                                                                                                ItemCodeName = ic.ItemName,
                                                                                                 ItemDescription = ic.ItemDescription,
-                                                                                                ItemCategoryName = cat.ItemCategoryName,
-                                                                                                ItemClassName = cls.ItemClassName,
+                                                                                                //ItemCategoryName = cat.ItemCategoryName,
+                                                                                                //ItemClassName = cls.ItemClassName,
                                                                                                 ApprovedStatus = pci.ApprovedStatus,
                                                                                                 Price = pci.Price,
                                                                                                 UnitOfMeasureName = UOMCV.UnitOfMeasureName,

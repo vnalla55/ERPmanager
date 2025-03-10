@@ -13,7 +13,7 @@ namespace Rogue.Common.DBModels
 
         public long VendorId { get; set; }
 
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public Guid UOMforCustomerAndVendorId { get; set; }
 

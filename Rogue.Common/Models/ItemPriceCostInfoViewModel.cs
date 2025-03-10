@@ -29,7 +29,7 @@ namespace Rogue.Common.Models
         [Display(Prompt = "$ 0.0")]
         public decimal Price { get; set; }
 
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public string ApprovedBy { get; set; }
 
@@ -97,7 +97,7 @@ namespace Rogue.Common.Models
         [Display(Prompt = "$ 0.0")]
         public decimal Price { get; set; }
 
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public string ApprovedBy { get; set; }
 
