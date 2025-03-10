@@ -10,7 +10,7 @@ namespace Rogue.Common.Models
     {
         public Guid Id { get; set; }
 
-        public Guid ItemCodeId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
 
         public long VendorId { get; set; }
 

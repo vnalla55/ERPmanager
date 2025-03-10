@@ -10,10 +10,7 @@ namespace Rogue.API.CustomBinding
     {
         public enum CustomerPriceSheetDetailFields
         {
-            ItemCategoryName,
-            FullyQualifiedCategoryName,
-            ItemClassName,
-            ItemCodeName,
+            ItemName,
             ItemDescription,
             UnitOfMeasureName,
             Price,
@@ -41,99 +38,27 @@ namespace Rogue.API.CustomBinding
             CustomerPriceSheetDetailFields FilterEnum = (CustomerPriceSheetDetailFields)Enum.Parse(typeof(CustomerPriceSheetDetailFields), filterDescriptor.Field);
             switch (FilterEnum)
             {
-                case CustomerPriceSheetDetailFields.ItemCategoryName:
-                    string itemCategoryName = Convert.ToString(filterDescriptor.Value);
+                case CustomerPriceSheetDetailFields.ItemName:
+                    string itemName = Convert.ToString(filterDescriptor.Value);
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCategoryName) && o.ItemCategoryName.Contains(itemCategoryName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemName) && o.ItemName.Contains(itemName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCategoryName) && !o.ItemCategoryName.Contains(itemCategoryName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemName) && !o.ItemName.Contains(itemName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCategoryName) && Equals(o.ItemCategoryName, itemCategoryName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemName) && Equals(o.ItemName, itemName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCategoryName) && Equals(o.ItemCategoryName, itemCategoryName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemName) && Equals(o.ItemName, itemName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCategoryName) && o.ItemCategoryName.StartsWith(itemCategoryName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemName) && o.ItemName.StartsWith(itemName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCategoryName) && o.ItemCategoryName.EndsWith(itemCategoryName) == true);
-                            break;
-                    }
-                    break;
-                case CustomerPriceSheetDetailFields.FullyQualifiedCategoryName:
-                    string itemfullyCategoryName = Convert.ToString(filterDescriptor.Value);
-                    switch (filterDescriptor.OperatorType)
-                    {
-                        case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.FullyQualifiedCategoryName) && o.FullyQualifiedCategoryName.Contains(itemfullyCategoryName));
-                            break;
-                        case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.FullyQualifiedCategoryName) && !o.ItemCategoryName.Contains(itemfullyCategoryName));
-                            break;
-                        case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.FullyQualifiedCategoryName) && Equals(o.FullyQualifiedCategoryName, itemfullyCategoryName) == true);
-                            break;
-                        case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.FullyQualifiedCategoryName) && Equals(o.FullyQualifiedCategoryName, itemfullyCategoryName) == false);
-                            break;
-                        case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.FullyQualifiedCategoryName) && o.FullyQualifiedCategoryName.StartsWith(itemfullyCategoryName) == true);
-                            break;
-                        case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.FullyQualifiedCategoryName) && o.FullyQualifiedCategoryName.EndsWith(itemfullyCategoryName) == true);
-                            break;
-                    }
-                    break;
-                case CustomerPriceSheetDetailFields.ItemClassName:
-                    string itemClassName = Convert.ToString(filterDescriptor.Value);
-                    switch (filterDescriptor.OperatorType)
-                    {
-                        case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClassName) && o.ItemClassName.Contains(itemClassName));
-                            break;
-                        case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClassName) && !o.ItemClassName.Contains(itemClassName));
-                            break;
-                        case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClassName) && Equals(o.ItemClassName, itemClassName) == true);
-                            break;
-                        case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClassName) && Equals(o.ItemClassName, itemClassName) == false);
-                            break;
-                        case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClassName) && o.ItemClassName.StartsWith(itemClassName) == true);
-                            break;
-                        case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemClassName) && o.ItemClassName.EndsWith(itemClassName) == true);
-                            break;
-                    }
-                    break;
-                case CustomerPriceSheetDetailFields.ItemCodeName:
-                    string itemCodeName = Convert.ToString(filterDescriptor.Value);
-                    switch (filterDescriptor.OperatorType)
-                    {
-                        case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCodeName) && o.ItemCodeName.Contains(itemCodeName));
-                            break;
-                        case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCodeName) && !o.ItemCodeName.Contains(itemCodeName));
-                            break;
-                        case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCodeName) && Equals(o.ItemCodeName, itemCodeName) == true);
-                            break;
-                        case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCodeName) && Equals(o.ItemCodeName, itemCodeName) == false);
-                            break;
-                        case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCodeName) && o.ItemCodeName.StartsWith(itemCodeName) == true);
-                            break;
-                        case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCodeName) && o.ItemCodeName.EndsWith(itemCodeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemName) && o.ItemName.EndsWith(itemName) == true);
                             break;
                     }
                     break;
@@ -350,17 +275,8 @@ namespace Rogue.API.CustomBinding
             {
                 switch (expressionFields)
                 {
-                    case CustomerPriceSheetDetailFields.ItemCategoryName:
-                        data = data.OrderBy(order => order.ItemCategoryName);
-                        break;
-                    case CustomerPriceSheetDetailFields.FullyQualifiedCategoryName:
-                        data = data.OrderBy(order => order.FullyQualifiedCategoryName);
-                        break;
-                    case CustomerPriceSheetDetailFields.ItemClassName:
-                        data = data.OrderBy(order => order.ItemClassName);
-                        break;
-                    case CustomerPriceSheetDetailFields.ItemCodeName:
-                        data = data.OrderBy(order => order.ItemCodeName);
+                    case CustomerPriceSheetDetailFields.ItemName:
+                        data = data.OrderBy(order => order.ItemName);
                         break;
                     case CustomerPriceSheetDetailFields.ItemDescription:
                         data = data.OrderBy(order => order.ItemDescription);
@@ -392,17 +308,8 @@ namespace Rogue.API.CustomBinding
             {
                 switch (expressionFields)
                 {
-                    case CustomerPriceSheetDetailFields.ItemCategoryName:
-                        data = data.OrderByDescending(order => order.ItemCategoryName);
-                        break;
-                    case CustomerPriceSheetDetailFields.FullyQualifiedCategoryName:
-                        data = data.OrderByDescending(order => order.FullyQualifiedCategoryName);
-                        break;
-                    case CustomerPriceSheetDetailFields.ItemClassName:
-                        data = data.OrderByDescending(order => order.ItemClassName);
-                        break;
-                    case CustomerPriceSheetDetailFields.ItemCodeName:
-                        data = data.OrderByDescending(order => order.ItemCodeName);
+                    case CustomerPriceSheetDetailFields.ItemName:
+                        data = data.OrderByDescending(order => order.ItemName);
                         break;
                     case CustomerPriceSheetDetailFields.ItemDescription:
                         data = data.OrderByDescending(order => order.ItemDescription);

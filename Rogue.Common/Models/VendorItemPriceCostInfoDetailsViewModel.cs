@@ -7,11 +7,11 @@ namespace Rogue.Common.Models
     public class VendorItemPriceCostInfoDetailsViewModel
     {
         public long PriceCostInfoId { get; set; }
-        public Guid ItemCodeId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
         public string ItemDescription { get; set; }
         public string UnitOfMeasureName { get; set; } //Disply Only
         public decimal Price { get; set; }
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
         public string ApprovedStatusText
         {
             get

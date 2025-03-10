@@ -13,7 +13,7 @@ namespace Rogue.Common.Models
 
         public long PriceCostInfoId { get; set; }
 
-        public Guid ItemCodeId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
 
         public string ItemDescription { get; set; }
 
@@ -29,7 +29,7 @@ namespace Rogue.Common.Models
         [Display(Prompt = "$ 0.0")]
         public decimal Price { get; set; }
 
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public string ApprovedBy { get; set; }
 
@@ -61,6 +61,8 @@ namespace Rogue.Common.Models
         public Guid UniqueId { get; set; }
         public Guid DataUId { get; set; }
         public string Status { get; set; }
+
+        public Nullable<Guid> ItemId { get; set; }
         public ItemPriceCostInfoViewModel()
         {
             ListOfVendor = new List<SelectListItem>();
@@ -80,7 +82,7 @@ namespace Rogue.Common.Models
     {
         public long PriceCostInfoId { get; set; }
 
-        public Guid ItemCodeId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
 
         public string ItemDescription { get; set; }
 
@@ -95,7 +97,7 @@ namespace Rogue.Common.Models
         [Display(Prompt = "$ 0.0")]
         public decimal Price { get; set; }
 
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public string ApprovedBy { get; set; }
 

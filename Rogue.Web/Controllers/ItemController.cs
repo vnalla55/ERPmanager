@@ -11,6 +11,7 @@ using System.Net;
 using System.Security.Claims;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 using Rogue.Common.Helper;
 
 namespace Rogue.Web.Controllers
@@ -220,7 +221,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 TempData["IsListLocation"] = isListlocation;
-                           ItemViewModel itemViewModel = new ItemViewModel();
+                ItemViewModel itemViewModel = new ItemViewModel();
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 ViewBag.IsViewOnly = false;
@@ -229,18 +230,18 @@ namespace Rogue.Web.Controllers
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     itemViewModel = JsonConvert.DeserializeObject<ItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    
+
                     //itemViewModel.AttachToCustomerRate = true;  //new code Added
                     //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
                     //return View(itemViewModel);
                 }
                 //else
                 //{
-                    //ViewBag.IsViewOnly = false;
-                    //ViewBag.IsAddUpdateText = "Save";
-                    //itemViewModel.AttachToCustomerRate = true; //new code Added
-                    //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
-                    return View(itemViewModel);
+                //ViewBag.IsViewOnly = false;
+                //ViewBag.IsAddUpdateText = "Save";
+                //itemViewModel.AttachToCustomerRate = true; //new code Added
+                //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
+                return View(itemViewModel);
                 //}
             }
             catch (Exception ex)
@@ -386,6 +387,169 @@ namespace Rogue.Web.Controllers
             catch (Exception ex)
             {
                 _logger.LogError($"ItemCodes - AllDelete  {ex.Message}");
+                return Json(response);
+            }
+        }
+
+        public async Task<IActionResult> GetPriceCostInfoAsync(
+        [DataSourceRequest] DataSourceRequest request,
+        Guid ItemCodeId,
+        List<ItemPriceCostInfoViewModel> PriceCostInfoList)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+
+
+                // Construct request model
+                var searchRequest = new Rogue.Common.Models.SearchRequestModel
+                {
+                    request = Rogue.Web.Common.CommonHelper.GetDataSourceRequestModel(request),
+                };
+
+                var payload = new
+                {
+                    ItemCodeId,
+                    SearchRequest = searchRequest,
+                    PriceCostInfoList
+                };
+
+                // Retrieve token
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                if (string.IsNullOrEmpty(tokenValue))
+                    return Json(new { success = false, message = "Unauthorized access." });
+
+                // Serialize payload
+                string requestBody = JsonConvert.SerializeObject(payload, Formatting.Indented);
+
+                // Make API call
+                response = _apiHelper.PostAsync("Item/GetPriceCostInfo", requestBody, tokenValue);
+
+                if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    var objDataResponse = JsonConvert.DeserializeObject<ItemPriceCostInfoViewModelData>(response.Data.ToString(),
+                        new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All });
+
+                    var result = new DataSourceResult
+                    {
+                        Data = objDataResponse.Data,
+                        Total = objDataResponse.Total
+                    };
+
+                    return Json(result);
+                }
+
+                // Handle API failure
+                return Json(new { success = false, message = "API response error." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodes - GetPriceCostInfo: {ex}");
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+        public async Task<IActionResult> GetCustomerPriceSheetAsync(
+     [DataSourceRequest] DataSourceRequest request,
+     Guid ItemCodeId,
+     List<CustomerPriceSheetDetailViewModel> CustomerPriceSheet)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+
+
+                // Construct request model
+                var searchRequest = new Rogue.Common.Models.SearchRequestModel
+                {
+                    request = Rogue.Web.Common.CommonHelper.GetDataSourceRequestModel(request),
+                };
+
+                var payload = new
+                {
+                    ItemCodeId,
+                    SearchRequest = searchRequest,
+                    CustomerPriceSheet
+                };
+
+                // Retrieve token
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                if (string.IsNullOrEmpty(tokenValue))
+                    return Json(new { success = false, message = "Unauthorized access." });
+
+                // Serialize payload
+                string requestBody = JsonConvert.SerializeObject(payload, Formatting.Indented);
+
+                // Make API call
+                response = _apiHelper.PostAsync("Item/GetCustomerPriceSheet", requestBody, tokenValue);
+
+                if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    var objDataResponse = JsonConvert.DeserializeObject<CustomerPriceSheetDetailViewModelData>(response.Data.ToString(),
+                        new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All });
+
+                    var result = new DataSourceResult
+                    {
+                        Data = objDataResponse.Data,
+                        Total = objDataResponse.Total
+                    };
+
+                    return Json(result);
+                }
+
+                // Handle API failure
+                return Json(new { success = false, message = "API response error." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodes - GetCustomerPriceSheet: {ex}");
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+
+        public IActionResult CustomerPriceCostDuplicateCheck(Guid id, Guid uOMForCustomerAndVendorId, Guid itemCodeId, long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("Item/CustomerPriceCostDuplicateCheck?id=" + id + "&uOMForCustomerAndVendorId=" + uOMForCustomerAndVendorId + "&itemCodeId=" + itemCodeId + "&customerId=" + customerId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    return Json(response);
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                ViewBag.IsAddUpdateText = "Update";
+                _logger.LogError($"Item - CustomerPriceCostDuplicateCheck  {ex.Message}");
+                return Json(response);
+            }
+        }
+        public IActionResult ItemPriceConstDuplicateCheck(Guid ItemCodeId, long VendorId, Guid uOMForCustomerAndVendorId, long PriceCostInfoId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("Item/ItemPriceConstDuplicateCheck?ItemCodeId=" + ItemCodeId + "&VendorId=" + VendorId + "&UOMforCustomerAndVendorId=" + uOMForCustomerAndVendorId + "&PriceCostInfoId=" + PriceCostInfoId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    return Json(response);
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                ViewBag.IsAddUpdateText = "Update";
+                _logger.LogError($"Item - ItemPriceConstDuplicateCheck  {ex.Message}");
                 return Json(response);
             }
         }
