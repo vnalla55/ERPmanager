@@ -7,28 +7,28 @@
             <div class="form-group item">
                 @*@Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItem, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%"})*@
                 <div class="form-group">
-                    <select id="ItemCodeId" class="form-control itemDes" name="ItemCodeId" onchange="SetTotalQty(this)">
+                    <select id="ItemId" class="form-control itemDes" name="ItemId" onchange="SetTotalQty(this)">
                         @if (Model.ListOfItem != null)
                         {
                             <option value="">-- Select --</option>
                             foreach (var item in Model.ListOfItem)
                             {
-                                    if (Model.ItemCodeId == item.ItemCodeId)
+                                if (Model.ItemId == item.ItemId)
                                     {
-                                    <option attr-qty="@item.TotalQty" attr-remqty="@item.QtyRemaining" value="@item.ItemCodeId" selected="selected">
-                                        @item.ItemDescription
+                                    <option attr-qty="@item.TotalQty" attr-remqty="@item.QtyRemaining" value="@item.ItemId" selected="selected">
+                                        @item.ItemName
                                         </option>
                                     }
                                     else
                                     {
-                                    <option attr-qty="@item.TotalQty" attr-remqty="@item.QtyRemaining" value="@item.ItemCodeId">
-                                        @item.ItemDescription
+                                    <option attr-qty="@item.TotalQty" attr-remqty="@item.QtyRemaining" value="@item.ItemId">
+                                        @item.ItemName
                                         </option>
                                     }
                             }
                         }
                     </select>
-                    @Html.ValidationMessageFor(a => a.ItemCodeId, "", new { @style = "color:red" })
+                    @Html.ValidationMessageFor(a => a.ItemId, "", new { @style = "color:red" })
                 </div>
             </div>
         </td>
@@ -47,7 +47,7 @@
         </td>
         @Html.HiddenFor(p => p.Id, new { @class = "id" })
         @Html.HiddenFor(p => p.POReceiveItemId, new { @class = "poReceiveItemId" })
-        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "itemCodeId" })
+        @Html.HiddenFor(p => p.ItemId, new { @class = "itemCodeId" })
         @Html.HiddenFor(p => p.QtyRemaining, new { @class = "remainingQty" })
     }
 </tr>

@@ -15,6 +15,7 @@ using Rogue.Common.DBModels;
 using System.Net;
 using Microsoft.Graph.Models;
 
+
 namespace Rogue.API.Repository
 {
     public interface IItemRepo
@@ -28,7 +29,9 @@ namespace Rogue.API.Repository
         bool IsDuplicateItemCodeNameDescribation(Guid itemcodeId, long itemCategoryId, string itemDescription);
         ApiResponseModel SaveItem(ItemViewModel request, string userId, string changesMadeBy);
         ApiResponseModel GetItem(Guid itemId);
-
+        ItemDetailViewModel GetItemDetailByName(long vendorId, Guid itemId);
+        ApiResponseModel DeleteItems(List<Guid> itemIds, Guid currentUserId);
+        ApiResponseModel AllDelete(List<Guid> ids);
         ApiResponseModel ItemPriceConstDuplicateCheck(Guid ItemCodeId, long VendorId, Guid UOMforCustomerAndVendorId, long PriceCostInfoId);
 
         ApiResponseModel CustomerPriceCostDuplicateCheck(Guid id, Guid uOMForCustomerAndVendorId, Guid itemCodeId, long customerId);
@@ -66,6 +69,7 @@ namespace Rogue.API.Repository
                                                       {
                                                           Id = ic.Id,
                                                           ItemName = ic.ItemName,
+                                                          ItemDescription = ic.ItemDescription,
                                                           GLCodeIdIncome = glInc != null ? (glInc.GLCode + " - " + glInc.GLName) : null,
                                                           GLCodeExpenseNonBillable = glExp != null ? (glExp.GLCode + " - " + glExp.GLName) : null,
                                                           SerialNumber = ic.SerialNumber,
@@ -227,7 +231,10 @@ namespace Rogue.API.Repository
                 using var transaction = db.Database.BeginTransaction();
                 try
                 {
-                    var item = request.Id != Guid.Empty ? db.Item.Find(request.Id) : new Item { Id = Guid.NewGuid(), CreatedBy = Guid.Parse(userId), CreatedDate = DateTime.UtcNow };
+                    var isNewItem = request.Id == Guid.Empty;
+                    var item = isNewItem
+                        ? new Item { Id = Guid.NewGuid(), CreatedBy = Guid.Parse(userId), CreatedDate = DateTime.UtcNow }
+                        : db.Item.Find(request.Id);
 
                     if (item == null) return response;
 
@@ -240,7 +247,7 @@ namespace Rogue.API.Repository
                     item.IsTaxable = request.IsTaxable;
                     item.GLCodeIdIncome = request.GLCodeIdIncome;
                     item.GLCodeExpenseNonBillable = request.GLCodeExpenseNonBillable;
-                    item.ApprovedStatus = request.ApprovedStatus ?? 1;
+                    item.ApprovedStatus = request.ApprovedStatus == 0 ? (int)ApprovedStatusEnum.Pending : request.ApprovedStatus;
                     item.UpdatedBy = Guid.Parse(userId);
                     item.UpdatedDate = DateTime.UtcNow;
 
@@ -799,6 +806,154 @@ namespace Rogue.API.Repository
                 hierarchicalList.AddRange(BuildHierarchy(allGLCodes, selectedId, glCode.Id, level + 1));
             }
             return hierarchicalList;
+        }
+
+        #region GetItemDetailByName
+        /// <summary>
+        /// Retrieves detailed information about an item based on the specified item ID and vendor ID.
+        /// This function is identical to GetItemDetail but replaces ItemCodeName with ItemName.
+        /// </summary>
+        /// <param name="vendorId">The unique identifier for the vendor.</param>
+        /// <param name="itemId">The unique identifier for the item.</param>
+        /// <returns>
+        /// An <see cref="ItemDetailViewModel"/> containing the item details.
+        /// </returns>
+        public ItemDetailViewModel GetItemDetailByName(long vendorId, Guid itemId)
+        {
+            try
+            {
+                // Fetch Item Details directly from the Item table
+                ItemDetailViewModel itemDetailViewModel = (from it in db.Item
+                                                           join pci in db.ItemPriceCostInfo on it.Id equals pci.ItemId
+                                                           join GLIncome in db.EquipmentGLCode on it.GLCodeIdIncome equals GLIncome.EquipmentGLCodeId into GLCodeIncomeJoin
+                                                           from GLIncome in GLCodeIncomeJoin.DefaultIfEmpty()
+                                                           join GLCodeExpense in db.EquipmentGLCode on it.GLCodeExpenseNonBillable equals GLCodeExpense.EquipmentGLCodeId into GLCodeExpenseJoin
+                                                           from GLCodeExpense in GLCodeExpenseJoin.DefaultIfEmpty()
+                                                           where it.Status != (int)StatusEnum.Deleted
+                                                           && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                           && it.Id == itemId
+                                                           select new ItemDetailViewModel()
+                                                           {
+                                                               ItemName = it.ItemName,
+                                                               ItemDescription = it.ItemDescription,
+                                                               GLCodeIncome = GLIncome != null ? $"{GLIncome.GLCode} - {GLIncome.GLName}" : null,
+                                                               GLCodeExpense = GLCodeExpense != null ? $"{GLCodeExpense.GLCode} - {GLCodeExpense.GLName}" : null
+                                                           }).FirstOrDefault();
+
+                if (itemDetailViewModel != null)
+                {
+                    // Fetch Tax Details directly based on ItemId
+                    itemDetailViewModel.DisplyItemTaxDetails = (from itd in db.ItemTaxRatesDetail
+                                                                join tm in db.TaxMaster on itd.TaxId equals tm.TaxId
+                                                                where itd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                && itd.ItemId == itemId
+                                                                && itd.VendorId == vendorId
+                                                                orderby tm.TaxName
+                                                                select new DisplyItemTaxDetail
+                                                                {
+                                                                    TaxId = tm.TaxId,
+                                                                    TaxName = tm.TaxName,
+                                                                    TaxPercentage = itd.TaxRatePercentage
+                                                                }).ToList();
+
+                    // Fetch Price Details directly using ItemId
+                    itemDetailViewModel.DisplyItemPriceDetails = (from pci in db.ItemPriceCostInfo
+                                                                  join uom in db.UOMforCustomerAndVendor on pci.UOMforCustomerAndVendorId equals uom.Id into uomJoin
+                                                                  from uomcv in uomJoin.DefaultIfEmpty()
+                                                                  where pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                  && pci.ItemId == itemId
+                                                                  && pci.VendorId == vendorId
+                                                                  orderby uomcv.UnitOfMeasureName
+                                                                  select new DisplyItemPriceDetail
+                                                                  {
+                                                                      UnitOfMeasureId = pci.UOMforCustomerAndVendorId,
+                                                                      Price = pci.Price,
+                                                                      UnitOfMeasureName = uomcv.UnitOfMeasureName
+                                                                  }).ToList();
+
+                    // Determine if Tax is applicable
+                    itemDetailViewModel.IsTaxApply = itemDetailViewModel.DisplyItemTaxDetails.Any();
+                }
+
+                return itemDetailViewModel;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemRepo GetItemDetailByName - {ex}");
+                return null;
+            }
+        }
+        #endregion
+        public ApiResponseModel DeleteItems(List<Guid> itemIds, Guid currentUserId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var itemsToDelete = db.Item.Where(i => itemIds.Contains(i.Id)).ToList();
+
+                // Checking if any items were found
+                if (itemsToDelete == null || itemsToDelete.Count == 0)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "No items found to delete.";
+                    return response;
+                }
+
+                // Updating the status of all items to 'Deleted'
+                foreach (var item in itemsToDelete)
+                {
+                    item.Status = (int)StatusEnum.Deleted;
+                }
+
+                db.Item.UpdateRange(itemsToDelete);
+                db.SaveChanges();
+
+                response.Message = $"Items deleted successfully.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemRepo DeleteItems - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"Item {CommonString.DeleteFailedMsg}";
+            }
+            return response;
+        }
+
+        public ApiResponseModel AllDelete(List<Guid> ids)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var itemsToDelete = db.Item.Where(i => ids.Contains(i.Id)).ToList();
+                if (itemsToDelete.Count == 0)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "No items found to delete.";
+                    return response;
+                }
+
+                foreach (var item in itemsToDelete)
+                {
+                    item.Status = (int)StatusEnum.Deleted;
+                }
+                db.SaveChanges();
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Message = "Item(s) deleted Successfuly.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemRepo AllDelete - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"Item  {CommonString.DeleteFailedMsg}";
+            }
+
+            if (string.IsNullOrEmpty(response.Message))
+            {
+                response.Message = $"Item  {CommonString.DeleteMsg}";
+            }
+
+            return response;
         }
     }
 }

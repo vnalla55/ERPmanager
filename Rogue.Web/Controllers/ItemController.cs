@@ -12,6 +12,7 @@ using System.Security.Claims;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Rogue.Common.Helper;
 
 namespace Rogue.Web.Controllers
 {
@@ -220,27 +221,28 @@ namespace Rogue.Web.Controllers
             try
             {
                 TempData["IsListLocation"] = isListlocation;
-                ApiResponseModel response = new ApiResponseModel();
+                ItemViewModel itemViewModel = new ItemViewModel();
+
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Item/Add", tokenValue);
+                ViewBag.IsViewOnly = false;
+                ViewBag.IsAddUpdateText = "Save";
+                ApiResponseModel response = _apiHelper.GetAsync("Item/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    ItemViewModel itemViewModel = JsonConvert.DeserializeObject<ItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    ViewBag.IsViewOnly = false;
-                    ViewBag.IsAddUpdateText = "Save";
+                    itemViewModel = JsonConvert.DeserializeObject<ItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+
                     //itemViewModel.AttachToCustomerRate = true;  //new code Added
                     //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
-                    return View(itemViewModel);
+                    //return View(itemViewModel);
                 }
-                else
-                {
-                    ViewBag.IsViewOnly = false;
-                    ViewBag.IsAddUpdateText = "Save";
-                    ItemViewModel itemViewModel = new ItemViewModel();
-                    //itemViewModel.AttachToCustomerRate = true; //new code Added
-                    //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
-                    return View(itemViewModel);
-                }
+                //else
+                //{
+                //ViewBag.IsViewOnly = false;
+                //ViewBag.IsAddUpdateText = "Save";
+                //itemViewModel.AttachToCustomerRate = true; //new code Added
+                //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
+                return View(itemViewModel);
+                //}
             }
             catch (Exception ex)
             {
@@ -285,6 +287,7 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"Item - SaveOrUpdate  {ex.Message}");
                 return Json(response);
             }
+
         }
 
         /// <summary>
@@ -328,7 +331,65 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+        /// <summary>
+        /// Deletes a specificItem based on the provided ID.
+        /// </summary>
+        /// <param name="itemIds">The List of IDs of the Items to be deleted.</param>
+        /// <returns>A JSON result indicating the success or failure of the deletion operation.
+        /// <br>If the operation is successful, it returns the response from the deletion request.</br>
+        /// <br>If an exception occurs, it will log the error and return a JSON response indicating an internal server error.</br>
+        /// </returns>
+        [ValidateUserPermission("Delete")]
+        public IActionResult Delete(List<Guid> itemIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var serializedIds = JsonConvert.SerializeObject(itemIds);
+                response = _apiHelper.DeleteAsync("Item/DeleteItems?ids=" + serializedIds, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                _logger.LogError($"Item - Delete  {ex}");
+                return Json(response);
+            }
+        }
+        [ValidateUserPermission("Delete")]
+        public IActionResult AllDelete(List<Guid> ids)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
 
+                string requestBody = JsonConvert.SerializeObject(ids, Formatting.Indented);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("Item/AllDelete", requestBody, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodes - AllDelete  {ex.Message}");
+                return Json(response);
+            }
+        }
 
         public async Task<IActionResult> GetPriceCostInfoAsync(
         [DataSourceRequest] DataSourceRequest request,

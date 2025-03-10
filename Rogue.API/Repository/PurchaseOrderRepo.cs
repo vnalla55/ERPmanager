@@ -291,7 +291,7 @@ namespace Rogue.API.Repository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel GetItemDetailRemainingQty(Guid purchaseOrderId, Guid itemCodeId, Guid userId);
+        ApiResponseModel GetItemDetailRemainingQty(Guid purchaseOrderId, Guid itemId, Guid userId);
 
         /// <summary>
         /// Retrieves a list of billed-out items for a specific purchase order using a stored procedure.
@@ -1561,7 +1561,7 @@ namespace Rogue.API.Repository
                        model = handler.ReadToList<POsToAssetViewModel>().ToList();
                    });
 
-                IQueryable<POsToAssetViewModel> posToAssetViewModel = model.AsQueryable<POsToAssetViewModel>().OrderBy(s=>s.TransactionBranch);
+                IQueryable<POsToAssetViewModel> posToAssetViewModel = model.AsQueryable<POsToAssetViewModel>().OrderBy(s => s.TransactionBranch);
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     string searchText = searchRequest.searchText.ToLower();
@@ -2006,14 +2006,14 @@ namespace Rogue.API.Repository
                 if (purchaseOrderViewModel != null)
                 {
                     purchaseOrderViewModel.PurchaseOrderDetailViewModels = (from podtl in db.PurchaseOrderDetail
-                                                                            join ab in db.ItemCode on podtl.ItemCodeId equals ab.ItemCodeId into aa
+                                                                            join ab in db.Item on podtl.ItemId equals ab.Id into aa
                                                                             from a in aa.DefaultIfEmpty()
                                                                             where podtl.PurchaseOrderId == purchaseOrderViewModel.PurchaseOrderId
                                                                             select new PurchaseOrderDetailViewModel()
                                                                             {
                                                                                 PurchaseOrderDetailId = podtl.PurchaseOrderDetailId,
                                                                                 PurchaseOrderId = podtl.PurchaseOrderId,
-                                                                                ItemCodeId = podtl.ItemCodeId,
+                                                                                ItemId = podtl.ItemId,
                                                                                 IsRogueAsset = podtl.IsRogueAsset,
                                                                                 UOMforCustomerAndVendorId = podtl.UOMforCustomerAndVendorId,
                                                                                 Qty = podtl.Qty,
@@ -2023,10 +2023,10 @@ namespace Rogue.API.Repository
                                                                                 ReceivedQty = podtl.ReceivedQty,
                                                                                 IsBillable = podtl.IsBillable,
                                                                                 IsApplyTax = podtl.IsTaxApply,
-                                                                                ItemCodeName = a.ItemCodeName,
-                                                                                ItemDescription = (from ic in db.ItemCode
+                                                                                ItemName = a.ItemName,
+                                                                                ItemDescription = (from ic in db.Item
                                                                                                    where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                   && ic.Status == (int)StatusEnum.Active && ic.ItemCodeId == podtl.ItemCodeId
+                                                                                                   && ic.Status == (int)StatusEnum.Active && ic.Id == podtl.ItemId
                                                                                                    select ic.ItemDescription).FirstOrDefault(),
 
                                                                                 // OLD OLD ListOfUnitOfMeasure = (from pci in db.ItemPriceCostInfo
@@ -2068,16 +2068,16 @@ namespace Rogue.API.Repository
                     {
                         //purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription = listOfItemCode);
 
-                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemCodeId.ToString(), text = p.ItemCodeName })
+                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemId.ToString(), text = p.ItemName })
                                                                                              );
 
                         purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(x => x.IsTaxApply = (from itd in db.ItemTaxRatesDetail
-                                                                                                          join itm in db.ItemCode on itd.ItemCodeId equals itm.ItemCodeId
+                                                                                                          join itm in db.Item on itd.ItemId equals itm.Id
                                                                                                           join tm in db.TaxMaster on itd.TaxId equals tm.TaxId
                                                                                                           where itd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                                                                           && itm.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                                                                           && itm.Status == (int)StatusEnum.Active
-                                                                                                          && itd.ItemCodeId == x.ItemCodeId
+                                                                                                          && itd.ItemId == x.ItemId
                                                                                                           && itd.VendorId == purchaseOrderViewModel.VendorId
                                                                                                           orderby tm.TaxName
                                                                                                           select tm.TaxId).ToList().Count() > 0 ? "Yes" : "No");
@@ -2203,9 +2203,9 @@ namespace Rogue.API.Repository
                                                                   }).ToList();
 
                     purchaseOrderViewModel.ListOfSupervisor = (from u in db.Employee
-                                                               //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                               //join r in db.Role on ur.RoleId equals r.RoleId
-                                                               //where r.Status == (int)StatusEnum.Active
+                                                                   //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                                   //join r in db.Role on ur.RoleId equals r.RoleId
+                                                                   //where r.Status == (int)StatusEnum.Active
                                                                where u.Status == (int)StatusEnum.Active
                                                                //&& r.RoleName == "Employee"
                                                                && u.BranchLocationId == purchaseOrderViewModel.BranchLocationId
@@ -2395,21 +2395,21 @@ namespace Rogue.API.Repository
 
                         purchaseOrderViewModel.PurchaseOrderReceiveItemsListViewModels.ForEach(p => p.POReceiveItemChildListViewModels = (from porid in db.PurchaseOrderReceiveItemsDetail
                                                                                                                                           join por in db.PurchaseOrderReceiveItems on porid.POReceiveItemId equals por.Id
-                                                                                                                                          join ic in db.ItemCode on porid.ItemCodeId equals ic.ItemCodeId
+                                                                                                                                          join ic in db.Item on porid.ItemId equals ic.Id
                                                                                                                                           where porid.POReceiveItemId == p.POReceiveItemId
                                                                                                                                           select new POReceiveItemChildListViewModel()
                                                                                                                                           {
                                                                                                                                               Id = porid.Id,
                                                                                                                                               POReceiveItemId = porid.POReceiveItemId,
-                                                                                                                                              ItemDescription = ic.ItemCodeName,
+                                                                                                                                              ItemDescription = ic.ItemDescription,
                                                                                                                                               ReceiveQty = porid.ReceiveQty,
                                                                                                                                               TotalQty = porid.TotalQty,
                                                                                                                                               POInvoiceItemReceiveTotal = (from pid in db.PurchaseOrderInvoiceDetail
                                                                                                                                                                            join poi in db.PurchaseOrderInvoices on pid.InvoiceId equals poi.InvoiceId
                                                                                                                                                                            where poi.PurchaseOrderId == purchaseOrderViewModel.PurchaseOrderId
-                                                                                                                                                                           && pid.ItemCodeId == porid.ItemCodeId && poi.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                                                                                                           && pid.ItemId == porid.ItemId && poi.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                                                                                                                                            select pid.UnitPrice * porid.ReceiveQty).FirstOrDefault(),
-                                                                                                                                              POItemReceiveTotal = db.PurchaseOrderDetail.Where(p => p.PurchaseOrderId == purchaseOrderViewModel.PurchaseOrderId && p.ItemCodeId == porid.ItemCodeId)
+                                                                                                                                              POItemReceiveTotal = db.PurchaseOrderDetail.Where(p => p.PurchaseOrderId == purchaseOrderViewModel.PurchaseOrderId && p.ItemId == porid.ItemId)
                                                                                                                                                                    .Select(p => p.UnitPrice * porid.ReceiveQty).FirstOrDefault(),
                                                                                                                                           }).ToList()
                                                                                                                );
@@ -2484,7 +2484,7 @@ namespace Rogue.API.Repository
                         #region Delete PurchaseOrderDetail 
 
                         IQueryable<PurchaseOrderDetail> oldPurchaseOrderDetails = db.PurchaseOrderDetail.Where(p => p.PurchaseOrderId == request.PurchaseOrderId);
-                        List<long> newDetailsIds = request.PurchaseOrderDetailViewModels.Where(x => x.ItemCodeId != Guid.Empty).Select(p => p.PurchaseOrderDetailId).ToList();
+                        List<long> newDetailsIds = request.PurchaseOrderDetailViewModels.Where(x => x.ItemId != Guid.Empty).Select(p => p.PurchaseOrderDetailId).ToList();
                         List<PurchaseOrderDetail> deletePurchaseOrderDetailList = oldPurchaseOrderDetails.Where(p => !newDetailsIds.Any(u => u == p.PurchaseOrderDetailId)).ToList();
                         if (deletePurchaseOrderDetailList != null && deletePurchaseOrderDetailList.Count > 0)
                         {
@@ -2506,13 +2506,14 @@ namespace Rogue.API.Repository
 
                         #region Save & Update PurchaseOrderDetail
 
-                        foreach (PurchaseOrderDetailViewModel item in request.PurchaseOrderDetailViewModels.Where(x => x.ItemCodeId != Guid.Empty))
+                        foreach (PurchaseOrderDetailViewModel item in request.PurchaseOrderDetailViewModels.Where(x => x.ItemId != Guid.Empty))
                         {
                             PurchaseOrderDetail purchaseOrderDetail = db.PurchaseOrderDetail.Where(p => p.PurchaseOrderDetailId == item.PurchaseOrderDetailId).FirstOrDefault();
                             if (purchaseOrderDetail != null)
                             {
                                 purchaseOrderDetail.PurchaseOrderId = purchaseOrder.PurchaseOrderId;
-                                purchaseOrderDetail.ItemCodeId = item.ItemCodeId;
+                                purchaseOrderDetail.ItemId = item.ItemId;
+                                purchaseOrderDetail.ItemDescription = item.ItemDescription;
                                 purchaseOrderDetail.IsRogueAsset = item.IsRogueAsset;
                                 purchaseOrderDetail.Qty = item.Qty;
                                 purchaseOrderDetail.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
@@ -2531,7 +2532,8 @@ namespace Rogue.API.Repository
                                 PurchaseOrderDetail purchaseOrdersD = new PurchaseOrderDetail();
 
                                 purchaseOrdersD.PurchaseOrderId = purchaseOrder.PurchaseOrderId;
-                                purchaseOrdersD.ItemCodeId = item.ItemCodeId;
+                                purchaseOrdersD.ItemId = item.ItemId;
+                                purchaseOrdersD.ItemDescription = item.ItemDescription;
                                 purchaseOrdersD.IsRogueAsset = item.IsRogueAsset;
                                 purchaseOrdersD.Qty = item.Qty;
                                 purchaseOrdersD.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
@@ -2779,10 +2781,11 @@ namespace Rogue.API.Repository
                     }
                     if (request.PurchaseOrderId == Guid.Empty) //Add Mode
                     {
-                        List<PurchaseOrderDetail> purchaseOrderDetails = request.PurchaseOrderDetailViewModels.Where(x => x.ItemCodeId != Guid.Empty).Select(p => new PurchaseOrderDetail
+                        List<PurchaseOrderDetail> purchaseOrderDetails = request.PurchaseOrderDetailViewModels.Where(x => x.ItemId != Guid.Empty).Select(p => new PurchaseOrderDetail
                         {
                             PurchaseOrderId = purchaseOrder.PurchaseOrderId,
-                            ItemCodeId = p.ItemCodeId,
+                            ItemId = p.ItemId,
+                            ItemDescription = p.ItemDescription,
                             IsRogueAsset = p.IsRogueAsset,
                             Qty = p.Qty,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
@@ -2849,7 +2852,7 @@ namespace Rogue.API.Repository
                     if (request.PurchaseOrderId == Guid.Empty)
                     {
                         SeriesNoMaster seriesNo = db.SeriesNoMaster.FirstOrDefault();
-                        seriesNo.PurchaseOrderNo =purchaseOrder.PurchaseOrderNo;
+                        seriesNo.PurchaseOrderNo = purchaseOrder.PurchaseOrderNo;
                         db.Entry(seriesNo).State = EntityState.Modified;
                     }
                     #endregion
@@ -3393,7 +3396,7 @@ namespace Rogue.API.Repository
                 {
                     long no = 0;
                     no = CommonMethods.ExtractNumbers(model.SeriesNo);
-                    lastNo= model.SeriesNo.Replace(no.ToString(), "") + (no + 1);
+                    lastNo = model.SeriesNo.Replace(no.ToString(), "") + (no + 1);
                 }
                 PurchaseOrderViewModel purchaseOrderViewModel = new PurchaseOrderViewModel
                 {
@@ -3533,9 +3536,9 @@ namespace Rogue.API.Repository
                                            where am.PurchaseOrderId == purchaseOrderId
                                            select am.AssignedToId).ToList();
                 poTransferViewModel.ListOfEmployee = (from u in db.Employee
-                                                      //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                      //join r in db.Role on ur.RoleId equals r.RoleId
-                                                      //where r.Status == (int)StatusEnum.Active
+                                                          //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                          //join r in db.Role on ur.RoleId equals r.RoleId
+                                                          //where r.Status == (int)StatusEnum.Active
                                                       where u.Status == (int)StatusEnum.Active
                                                       //&& r.RoleName == "Employee" 
                                                       && !asignedToIds.Contains(u.ID)
@@ -4352,73 +4355,62 @@ namespace Rogue.API.Repository
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
+
                 List<PurchaseOrderItemListViewModel> purchaseOrderItemList = (from pod in db.PurchaseOrderDetail
-                                                                              join ic in db.ItemCode on pod.ItemCodeId equals ic.ItemCodeId into aa
-                                                                              from ic in aa.DefaultIfEmpty()
-                                                                              join itc in db.ItemClass on ic.ItemClassId equals itc.ItemClassId into bb
-                                                                              from itc in bb.DefaultIfEmpty()
-                                                                              join icat in db.ItemCategory on ic.ItemCategoryId equals icat.ItemCategoryId into cc
-                                                                              from icat in cc.DefaultIfEmpty()
+                                                                              join it in db.Item on pod.ItemId equals it.Id into itemJoin
+                                                                              from it in itemJoin.DefaultIfEmpty()
+                                                                              join GLIncome in db.EquipmentGLCode on it.GLCodeIdIncome equals GLIncome.EquipmentGLCodeId into GLCodeIncomeJoin
+                                                                              from GLIncome in GLCodeIncomeJoin.DefaultIfEmpty()
+                                                                              join GLExpense in db.EquipmentGLCode on it.GLCodeExpenseNonBillable equals GLExpense.EquipmentGLCodeId into GLCodeExpenseJoin
+                                                                              from GLExpense in GLCodeExpenseJoin.DefaultIfEmpty()
                                                                               where pod.PurchaseOrderId == purchaseOrderId
                                                                               select new PurchaseOrderItemListViewModel()
                                                                               {
-                                                                                  ItemCodeId = ic.ItemCodeId,
-                                                                                  ItemCodeName = ic.ItemCodeName,
-                                                                                  ItemDescription = ic.ItemDescription,
-                                                                                  GLCode = pod.GLCode,
-                                                                                  ItemClassName = itc.ItemClassName,
-                                                                                  ItemCategoryName = icat.ItemCategoryName,
+                                                                                  ItemId = it.Id,
+                                                                                  ItemName = it.ItemName,
+                                                                                  ItemDescription = it.ItemDescription,
+                                                                                  GLCodeIncome = $"{GLIncome.GLCode} - {GLIncome.GLName}",
+                                                                                  GLCodeExpense = $"{GLExpense.GLCode} - {GLExpense.GLName}",
                                                                                   ReceivedQty = pod.ReceivedQty,
                                                                                   PurchaseOrderDetailId = pod.PurchaseOrderDetailId,
                                                                                   Qty = pod.Qty,
-                                                                                  //RemainingQty = pod.Qty - pod.ReceivedQty,
-                                                                                  //RemainingQty = porid.Id != null ? porid.TotalQty - porid.ReceiveQty : pod.Qty,
                                                                                   PurchaseOrderId = purchaseOrderId,
-                                                                                  //PurchaseItemDetailReceivedQtyViewModels = (from pid in db.PurchaseItemDetailReceivedQty
-                                                                                  //                                           join us in db.Users on pid.ReceivedBy equals us.ID
-                                                                                  //                                           where pid.PurchaseOrderId == purchaseOrderId && pid.ItemCodeId == ic.ItemCodeId
-                                                                                  //                                           orderby pid.ReceivedDate ascending
-                                                                                  //                                           select new PurchaseItemDetailReceivedQtyViewModel()
-                                                                                  //                                           {
-                                                                                  //                                               PurchaseOrderId = purchaseOrderId,
-                                                                                  //                                               Id = pid.Id,
-                                                                                  //                                               ReceivedBy = pid.ReceivedBy,
-                                                                                  //                                               ReceivedDate = pid.ReceivedDate,
-                                                                                  //                                               ItemCodeId = pid.ItemCodeId,
-                                                                                  //                                               ReceivedByName = us.FirstName + " " + us.LastName,
-                                                                                  //                                           }).ToList()
+
+                                                                                  // Fetching received quantity details
                                                                                   PurchaseItemDetailReceivedQtyViewModels = (from POR in db.PurchaseOrderReceiveItems
                                                                                                                              join PORD in db.PurchaseOrderReceiveItemsDetail on POR.Id equals PORD.POReceiveItemId
-                                                                                                                             join us in db.Users on POR.CreatedBy equals us.ID into aa
-                                                                                                                             from us in aa.DefaultIfEmpty()
-                                                                                                                             join usu in db.Users on POR.UpdatedBy equals usu.ID into bb
-                                                                                                                             from usu in bb.DefaultIfEmpty()
-                                                                                                                             where POR.PurchaseOrderId == purchaseOrderId && PORD.ItemCodeId == ic.ItemCodeId
+                                                                                                                             join us in db.Users on POR.CreatedBy equals us.ID into createdByJoin
+                                                                                                                             from us in createdByJoin.DefaultIfEmpty()
+                                                                                                                             join usu in db.Users on POR.UpdatedBy equals usu.ID into updatedByJoin
+                                                                                                                             from usu in updatedByJoin.DefaultIfEmpty()
+                                                                                                                             where POR.PurchaseOrderId == purchaseOrderId && PORD.ItemId == it.Id
                                                                                                                              orderby POR.ReceiveDate ascending
                                                                                                                              select new PurchaseItemDetailReceivedQtyViewModel()
                                                                                                                              {
                                                                                                                                  PurchaseOrderId = purchaseOrderId,
                                                                                                                                  Id = POR.Id,
                                                                                                                                  ReceivedBy = POR.UpdatedBy.HasValue ? POR.UpdatedBy : POR.CreatedBy,
-                                                                                                                                 ItemCodeId = PORD.ItemCodeId,
+                                                                                                                                 ItemId = PORD.ItemId,
                                                                                                                                  ReceivedDate = POR.ReceiveDate,
-                                                                                                                                 ReceivedByName = POR.UpdatedBy.HasValue ? usu.FirstName + " " + usu.LastName : us.FirstName + " " + us.LastName,
+                                                                                                                                 ReceivedByName = POR.UpdatedBy.HasValue ? (usu.FirstName + " " + usu.LastName) : (us.FirstName + " " + us.LastName),
                                                                                                                                  ReceiptNumber = POR.ReceiptNo,
                                                                                                                                  ReceivedQty = PORD.ReceiveQty
                                                                                                                              }).ToList()
 
                                                                               }).ToList();
 
+                // Compute Remaining Qty for each item
                 foreach (var item in purchaseOrderItemList)
                 {
                     var purchaseOrderReceiveItems = (from POR in db.PurchaseOrderReceiveItems
                                                      join PORD in db.PurchaseOrderReceiveItemsDetail on POR.Id equals PORD.POReceiveItemId
-                                                     where POR.PurchaseOrderId == purchaseOrderId && PORD.ItemCodeId == item.ItemCodeId
+                                                     where POR.PurchaseOrderId == purchaseOrderId && PORD.ItemId == item.ItemId
                                                      select new
                                                      {
                                                          TotalQty = PORD.TotalQty,
                                                          ReceivedQty = PORD.ReceiveQty
                                                      }).ToList();
+
                     if (purchaseOrderReceiveItems != null && purchaseOrderReceiveItems.Count > 0)
                     {
                         decimal ReceivedQty = purchaseOrderReceiveItems.Sum(p => p.ReceivedQty);
@@ -4428,27 +4420,7 @@ namespace Rogue.API.Repository
                     {
                         item.RemainingQty = item.Qty;
                     }
-
                 }
-
-
-                //foreach (var item in purchaseOrderItemList)
-                //{
-                //    decimal qty = db.PurchaseOrderDetail.Where(p => p.PurchaseOrderId == purchaseOrderId && p.ItemCodeId == item.ItemCodeId).Select(p => p.Qty).FirstOrDefault();
-                //    var count = qty - item.PurchaseItemDetailReceivedQtyViewModels.Count;
-                //    User user = db.Users.Where(p => p.ID == userId).FirstOrDefault();
-                //    if (qty > item.PurchaseItemDetailReceivedQtyViewModels.Count)
-                //    {
-                //        for (int i = 0; i < count; i++)
-                //        {
-                //            PurchaseItemDetailReceivedQtyViewModel purchaseItemDetailReceivedQtyViewModel = new PurchaseItemDetailReceivedQtyViewModel();
-                //            purchaseItemDetailReceivedQtyViewModel.PurchaseOrderId = purchaseOrderId;
-                //            purchaseItemDetailReceivedQtyViewModel.ItemCodeId = item.ItemCodeId;
-                //            purchaseItemDetailReceivedQtyViewModel.ReceivedByName = user.FirstName + " " + user.LastName;
-                //            item.PurchaseItemDetailReceivedQtyViewModels.Add(purchaseItemDetailReceivedQtyViewModel);
-                //        }
-                //    }
-                //}
 
                 response.Data = purchaseOrderItemList;
                 return response;
@@ -4459,14 +4431,14 @@ namespace Rogue.API.Repository
                 return null;
             }
         }
-        public ApiResponseModel GetItemDetailRemainingQty(Guid purchaseOrderId, Guid itemCodeId, Guid userId)
+        public ApiResponseModel GetItemDetailRemainingQty(Guid purchaseOrderId, Guid itemId, Guid userId)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 List<PurchaseItemDetailReceivedQtyViewModel> purchaseOrderItemList = (from pid in db.PurchaseItemDetailReceivedQty
                                                                                       join us in db.Users on pid.ReceivedBy equals us.ID
-                                                                                      where pid.PurchaseOrderId == purchaseOrderId && pid.ItemCodeId == itemCodeId
+                                                                                      where pid.PurchaseOrderId == purchaseOrderId && pid.ItemId == itemId
                                                                                       orderby pid.ReceivedDate ascending
                                                                                       select new PurchaseItemDetailReceivedQtyViewModel()
                                                                                       {
@@ -4474,10 +4446,10 @@ namespace Rogue.API.Repository
                                                                                           Id = pid.Id,
                                                                                           ReceivedBy = pid.ReceivedBy,
                                                                                           ReceivedDate = pid.ReceivedDate,
-                                                                                          ItemCodeId = pid.ItemCodeId,
+                                                                                          ItemId = pid.ItemId,
                                                                                           ReceivedByName = us.FirstName + " " + us.LastName,
                                                                                       }).ToList();
-                decimal qty = db.PurchaseOrderDetail.Where(p => p.PurchaseOrderId == purchaseOrderId && p.ItemCodeId == itemCodeId).Select(p => p.Qty).FirstOrDefault();
+                decimal qty = db.PurchaseOrderDetail.Where(p => p.PurchaseOrderId == purchaseOrderId && p.ItemId == itemId).Select(p => p.Qty).FirstOrDefault();
                 var count = qty - purchaseOrderItemList.Count;
                 Common.DBModels.User user = db.Users.Where(p => p.ID == userId).FirstOrDefault();
                 if (qty > purchaseOrderItemList.Count)
@@ -4486,7 +4458,7 @@ namespace Rogue.API.Repository
                     {
                         PurchaseItemDetailReceivedQtyViewModel purchaseItemDetailReceivedQtyViewModel = new PurchaseItemDetailReceivedQtyViewModel();
                         purchaseItemDetailReceivedQtyViewModel.PurchaseOrderId = purchaseOrderId;
-                        purchaseItemDetailReceivedQtyViewModel.ItemCodeId = itemCodeId;
+                        purchaseItemDetailReceivedQtyViewModel.ItemId = itemId;
                         purchaseItemDetailReceivedQtyViewModel.ReceivedByName = user.FirstName + " " + user.LastName;
                         purchaseOrderItemList.Add(purchaseItemDetailReceivedQtyViewModel);
                     }
@@ -4841,13 +4813,13 @@ namespace Rogue.API.Repository
                                                                        Value = r.EquipmentGLCodeId.ToString(),
                                                                    }).ToList();
                     releasePurchaseOrderViewModel.ListOfItems = (from r in db.PurchaseOrderDetail
-                                                                 join i in db.ItemCode on r.ItemCodeId equals i.ItemCodeId
+                                                                 join i in db.Item on r.ItemId equals i.Id
                                                                  where r.PurchaseOrderId == purchaseOrderId && i.Status == (int)StatusEnum.Active
                                                                  && r.IsRelease == false
-                                                                 orderby i.ItemCodeName ascending
+                                                                 orderby i.ItemName ascending
                                                                  select new SelectListItem()
                                                                  {
-                                                                     Text = i.ItemCodeName,
+                                                                     Text = i.ItemName,
                                                                      Value = r.PurchaseOrderDetailId.ToString(),
                                                                  }).ToList();
                     releasePurchaseOrderViewModel.PurchaseOrderId = purchaseOrderId;
@@ -5001,7 +4973,7 @@ namespace Rogue.API.Repository
                                                                                                   BillingType = db.FieldTicketBilingType.Where(p => p.BilingTypeId == pr.BillingTypeId).Select(p => p.BilingTypeName).FirstOrDefault(),
                                                                                                   ProjectId = pr.ProjectId,
                                                                                                   ProjectName = db.Project.Where(p => p.ProjectId == pr.ProjectId).Select(p => p.ProjectName).FirstOrDefault()
-                                                                                              }).OrderBy(s=>s.LogDate);
+                                                                                              }).OrderBy(s => s.LogDate);
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     string searchTextLower = searchRequest.searchText.ToLower();
@@ -7686,7 +7658,7 @@ namespace Rogue.API.Repository
                                                       where po.PurchaseOrderId.ToString() == purchaseOrderId
                                                       select new POViewModel()
                                                       {
-                                                         PurchaseOrderId = po.PurchaseOrderId,
+                                                          PurchaseOrderId = po.PurchaseOrderId,
                                                           PurchaseOrderNo = po.PurchaseOrderNo,
                                                           RequestDate = po.RequestDate,
                                                           PORecurringTypeId = po.PORecurringTypeId,
@@ -7733,7 +7705,7 @@ namespace Rogue.API.Repository
                                                                                 ItemCodeId = podtl.ItemCodeId.Value,
                                                                                 IsRogueAsset = podtl.IsRogueAsset,
                                                                                 UOMforCustomerAndVendorId = podtl.UOMforCustomerAndVendorId,
-                                                                                UOMName= uom != null ? uom.UnitOfMeasureName : string.Empty,
+                                                                                UOMName = uom != null ? uom.UnitOfMeasureName : string.Empty,
                                                                                 Qty = podtl.Qty,
                                                                                 UnitPrice = podtl.UnitPrice,
                                                                                 GLCode = podtl.GLCode,
@@ -7741,7 +7713,7 @@ namespace Rogue.API.Repository
                                                                                 IsBillable = podtl.IsBillable,
                                                                                 IsApplyTax = podtl.IsTaxApply,
                                                                                 ItemCodeName = a.ItemCodeName,
-                                                                                FullyQualifiedCategoryName= cat != null ? cat.FullyQualifiedCategoryName:string.Empty
+                                                                                FullyQualifiedCategoryName = cat != null ? cat.FullyQualifiedCategoryName : string.Empty
                                                                             }).ToList();
                     if (purchaseOrderViewModel.PurchaseOrderDetailViewModels != null && purchaseOrderViewModel.PurchaseOrderDetailViewModels.Count > 0)
                     {
@@ -7850,7 +7822,7 @@ namespace Rogue.API.Repository
                                                                                          GLName = gl.GLName,
                                                                                          PurchaseOrderDetailId = ind.PurchaseOrderDetailId.Value,
                                                                                          ItemCodeId = ind.ItemCodeId.Value,
-                                                                                         ItemCodeName = cat!=null?  i.ItemCodeName  +"("+cat.FullyQualifiedCategoryName +")": i.ItemCodeName,
+                                                                                         ItemCodeName = cat != null ? i.ItemCodeName + "(" + cat.FullyQualifiedCategoryName + ")" : i.ItemCodeName,
                                                                                          ItemCode = i.ItemCodeName,
                                                                                          UOMforCustomerAndVendorId = ind.UOMforCustomerAndVendorId.Value,
                                                                                          UOMName = ind.UOMName,
@@ -7867,8 +7839,8 @@ namespace Rogue.API.Repository
                                                                                          CustomerId = ind.CustomerId,
                                                                                          LineOrder = ind.LineOrder,
                                                                                          BillComLineItemId = ind.BillComLineItemId,
-                                                                                         LocationName= bl!=null? bl.BranchLocationName:string.Empty,
-                                                                                         CustomerName = cst!=null ? cst.CustomerName:string.Empty,
+                                                                                         LocationName = bl != null ? bl.BranchLocationName : string.Empty,
+                                                                                         CustomerName = cst != null ? cst.CustomerName : string.Empty,
                                                                                          ItemClassName = ic != null ? ic.ItemClassName : string.Empty,
                                                                                          //commented because not found use in view currently
                                                                                          //PurchaseItemDetailQtyViewModel = (from pid in db.PurchaseInvoiceItemDetailQty
@@ -8104,44 +8076,60 @@ namespace Rogue.API.Repository
                             bot.AddRange(FinalList);
                         }
                     }
-                    else 
+                    else
                     {
                         decimal zeroval = 0;
-                            var JTFleet = (from jf in db.JobTicketFleetDetail
-                                           join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
-                                           join ic in db.ItemCode on jf.FleetId equals ic.ItemCodeId
-                                           where jf.PurchaseOrderId.ToString() == purchaseOrderId 
-                                           select new BilledOutTicket
-                                           {
-                                               TicketDate = jt.JobDate,
-                                               TicketNo = jt.JobTicketNo,
-                                               JobTicketId = jt.JobTicketId,
-                                               Item = ic.ItemCodeName,
-                                               InvoiceTotal = zeroval,
-                                               ItemBillaleTotal = jf.Amount,
-                                               ItemTax = zeroval
-                                           }).ToList();
+                        var JTFleet = (from jf in db.JobTicketFleetDetail
+                                       join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
+                                       join ic in db.ItemCode on jf.FleetId equals ic.ItemCodeId
+                                       where jf.PurchaseOrderId.ToString() == purchaseOrderId
+                                       select new BilledOutTicket
+                                       {
+                                           TicketDate = jt.JobDate,
+                                           TicketNo = jt.JobTicketNo,
+                                           JobTicketId = jt.JobTicketId,
+                                           Item = ic.ItemCodeName,
+                                           InvoiceTotal = zeroval,
+                                           ItemBillaleTotal = jf.Amount,
+                                           ItemTax = zeroval
+                                       }).ToList();
 
-                            var JTEQuip = (from jf in db.JobTicketEquipmentsDetail
-                                           join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
-                                           join ic in db.ItemCode on jf.EquipmentId equals ic.ItemCodeId
-                                           where jf.PurchaseOrderId.ToString() == purchaseOrderId 
-                                           select new BilledOutTicket
-                                           {
-                                               TicketDate = jt.JobDate,
-                                               TicketNo = jt.JobTicketNo,
-                                               JobTicketId = jt.JobTicketId,
-                                               Item = ic.ItemCodeName,
-                                               InvoiceTotal = zeroval,
-                                               ItemBillaleTotal = jf.Amount,
-                                               ItemTax = zeroval
+                        var JTEQuip = (from jf in db.JobTicketEquipmentsDetail
+                                       join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
+                                       join ic in db.ItemCode on jf.EquipmentId equals ic.ItemCodeId
+                                       where jf.PurchaseOrderId.ToString() == purchaseOrderId
+                                       select new BilledOutTicket
+                                       {
+                                           TicketDate = jt.JobDate,
+                                           TicketNo = jt.JobTicketNo,
+                                           JobTicketId = jt.JobTicketId,
+                                           Item = ic.ItemCodeName,
+                                           InvoiceTotal = zeroval,
+                                           ItemBillaleTotal = jf.Amount,
+                                           ItemTax = zeroval
 
-                                           }).ToList();
+                                       }).ToList();
 
-                            var JTHaul = (from jf in db.JobTicketHaulDetail
+                        var JTHaul = (from jf in db.JobTicketHaulDetail
+                                      join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
+                                      join ic in db.ItemCode on jf.HaulId equals ic.ItemCodeId
+                                      where jf.PurchaseOrderId.ToString() == purchaseOrderId
+                                      select new BilledOutTicket
+                                      {
+                                          TicketDate = jt.JobDate,
+                                          TicketNo = jt.JobTicketNo,
+                                          JobTicketId = jt.JobTicketId,
+                                          Item = ic.ItemCodeName,
+                                          InvoiceTotal = zeroval,
+                                          ItemBillaleTotal = jf.Amount,
+                                          ItemTax = zeroval
+
+                                      }).ToList();
+
+                        var JTMaterial = (from jf in db.JobTicketMaterialDetail
                                           join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
-                                          join ic in db.ItemCode on jf.HaulId equals ic.ItemCodeId
-                                          where jf.PurchaseOrderId.ToString() == purchaseOrderId 
+                                          join ic in db.ItemCode on jf.MaterialId equals ic.ItemCodeId
+                                          where jf.PurchaseOrderId.ToString() == purchaseOrderId
                                           select new BilledOutTicket
                                           {
                                               TicketDate = jt.JobDate,
@@ -8154,41 +8142,25 @@ namespace Rogue.API.Repository
 
                                           }).ToList();
 
-                            var JTMaterial = (from jf in db.JobTicketMaterialDetail
-                                              join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
-                                              join ic in db.ItemCode on jf.MaterialId equals ic.ItemCodeId
-                                              where jf.PurchaseOrderId.ToString() == purchaseOrderId 
-                                              select new BilledOutTicket
-                                              {
-                                                  TicketDate = jt.JobDate,
-                                                  TicketNo = jt.JobTicketNo,
-                                                  JobTicketId = jt.JobTicketId,
-                                                  Item = ic.ItemCodeName,
-                                                  InvoiceTotal = zeroval,
-                                                  ItemBillaleTotal = jf.Amount,
-                                                  ItemTax = zeroval
+                        var JTService = (from jf in db.JobTicketServiceDetail
+                                         join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
+                                         join ic in db.ItemCode on jf.ServiceId equals ic.ItemCodeId
+                                         where jf.PurchaseOrderId.ToString() == purchaseOrderId
+                                         select new BilledOutTicket
+                                         {
+                                             TicketDate = jt.JobDate,
+                                             TicketNo = jt.JobTicketNo,
+                                             JobTicketId = jt.JobTicketId,
+                                             Item = ic.ItemCodeName,
+                                             InvoiceTotal = zeroval,
+                                             ItemBillaleTotal = jf.Amount,
+                                             ItemTax = zeroval
 
-                                              }).ToList();
+                                         }).ToList();
 
-                            var JTService = (from jf in db.JobTicketServiceDetail
-                                             join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
-                                             join ic in db.ItemCode on jf.ServiceId equals ic.ItemCodeId
-                                             where jf.PurchaseOrderId.ToString() == purchaseOrderId 
-                                             select new BilledOutTicket
-                                             {
-                                                 TicketDate = jt.JobDate,
-                                                 TicketNo = jt.JobTicketNo,
-                                                 JobTicketId = jt.JobTicketId,
-                                                 Item = ic.ItemCodeName,
-                                                 InvoiceTotal = zeroval,
-                                                 ItemBillaleTotal = jf.Amount,
-                                                 ItemTax = zeroval
+                        var FinalList = JTFleet.Concat(JTEQuip).Concat(JTHaul).Concat(JTMaterial).Concat(JTService).ToList();
 
-                                             }).ToList();
-
-                            var FinalList = JTFleet.Concat(JTEQuip).Concat(JTHaul).Concat(JTMaterial).Concat(JTService).ToList();
-
-                            bot.AddRange(FinalList);
+                        bot.AddRange(FinalList);
                     }
 
                     if (bot.Count() > 0)
@@ -8332,17 +8304,17 @@ namespace Rogue.API.Repository
                 if (purchaseOrder != null)
                 {
                     List<CustomPOItemListViewModel> customPOItemListViewModels = (from pod in db.PurchaseOrderDetail
-                                                                                  join ic in db.ItemCode on pod.ItemCodeId equals ic.ItemCodeId
+                                                                                  join ic in db.Item on pod.ItemId equals ic.Id
                                                                                   where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved && ic.Status == (int)StatusEnum.Active
                                                                                   where pod.PurchaseOrderId == purchaseOrder.PurchaseOrderId
                                                                                   select new CustomPOItemListViewModel()
                                                                                   {
-                                                                                      ItemDescription = ic.ItemCodeName,
-                                                                                      ItemCodeId = ic.ItemCodeId,
+                                                                                      ItemName = ic.ItemName,
+                                                                                      ItemId = ic.Id,
                                                                                       TotalQty = pod.Qty,
                                                                                       RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
                                                                                                                 join pord in db.PurchaseOrderReceiveItems on pods.POReceiveItemId equals pord.Id
-                                                                                                                where (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemCodeId == ic.ItemCodeId || pods == null || pord == null)
+                                                                                                                where (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemId == ic.Id || pods == null || pord == null)
                                                                                                                 select new
                                                                                                                 {
                                                                                                                     qty = pods != null ? pods.ReceiveQty : 0
@@ -8352,7 +8324,7 @@ namespace Rogue.API.Repository
                                                                                                                 join pord in db.PurchaseOrderReceiveItems on pods.POReceiveItemId equals pord.Id
                                                                                                                 where
                                                                                                                 //pods.POReceiveItemId != POReceiveItemId &&
-                                                                                                                (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemCodeId == ic.ItemCodeId || pods == null || pord == null)
+                                                                                                                (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemId == ic.Id || pods == null || pord == null)
                                                                                                                 select new
                                                                                                                 {
                                                                                                                     qty = pods != null ? pods.ReceiveQty : 0
@@ -8559,17 +8531,17 @@ namespace Rogue.API.Repository
                             //    }
                             //}
                             var totalQty = (from pod in db.PurchaseOrderDetail
-                                            join ic in db.ItemCode on pod.ItemCodeId equals ic.ItemCodeId
+                                            join ic in db.Item on pod.ItemId equals ic.Id
                                             where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved && ic.Status == (int)StatusEnum.Active
-                                            where pod.ItemCodeId == item.ItemCodeId && pod.PurchaseOrderId == request.PurchaseOrderId
+                                            where pod.ItemId == item.ItemId && pod.PurchaseOrderId == request.PurchaseOrderId
                                             select new CustomPOItemListViewModel()
                                             {
-                                                ItemDescription = ic.ItemCodeName,
-                                                ItemCodeId = ic.ItemCodeId,
+                                                ItemDescription = ic.ItemDescription,
+                                                ItemId = ic.Id,
                                                 TotalQty = pod.Qty,
                                                 RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
                                                                           join pord in db.PurchaseOrderReceiveItems on pods.POReceiveItemId equals pord.Id
-                                                                          where (pods.Id != item.Id && pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemCodeId == ic.ItemCodeId || pods == null || pord == null)
+                                                                          where (pods.Id != item.Id && pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemId == ic.Id || pods == null || pord == null)
                                                                           select new
                                                                           {
                                                                               qty = pods != null ? pods.ReceiveQty : 0
@@ -8589,7 +8561,7 @@ namespace Rogue.API.Repository
                             {
                                 if (item.ReceiveQty > (totalQty.RemainingQty))
                                 {
-                                    var ItemName = db.ItemCode.Where(p => p.ItemCodeId == item.ItemCodeId).FirstOrDefault().ItemDescription;
+                                    var ItemName = db.Item.Where(p => p.Id == item.ItemId).FirstOrDefault().ItemDescription;
                                     transaction.Rollback();
                                     response.Code = (int)HttpStatusCode.BadRequest;
                                     response.Message = $"Total received quantity should be less than or equal to total quantity for {ItemName}.";
@@ -8601,7 +8573,7 @@ namespace Rogue.API.Repository
                             if (updatePOReceiveItem != null)
                             {
                                 //updatePOReceiveItem.Id = Guid.NewGuid();
-                                updatePOReceiveItem.ItemCodeId = item.ItemCodeId;
+                                updatePOReceiveItem.ItemId = item.ItemId;
                                 updatePOReceiveItem.ReceiveQty = item.ReceiveQty;
                                 updatePOReceiveItem.TotalQty = item.TotalQty;
                             }
@@ -8616,17 +8588,17 @@ namespace Rogue.API.Repository
                         foreach (var item in insertPOReceiveItemsDetail)
                         {
                             var totalQty = (from pod in db.PurchaseOrderDetail
-                                            join ic in db.ItemCode on pod.ItemCodeId equals ic.ItemCodeId
+                                            join ic in db.Item on pod.ItemId equals ic.Id
                                             where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved && ic.Status == (int)StatusEnum.Active
-                                            where pod.ItemCodeId == item.ItemCodeId && pod.PurchaseOrderId == request.PurchaseOrderId
+                                            where pod.ItemId == item.ItemId && pod.PurchaseOrderId == request.PurchaseOrderId
                                             select new CustomPOItemListViewModel()
                                             {
-                                                ItemDescription = ic.ItemCodeName,
-                                                ItemCodeId = ic.ItemCodeId,
+                                                ItemDescription = ic.ItemDescription,
+                                                ItemId = ic.Id,
                                                 TotalQty = pod.Qty,
                                                 RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
                                                                           join pord in db.PurchaseOrderReceiveItems on pods.POReceiveItemId equals pord.Id
-                                                                          where (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemCodeId == ic.ItemCodeId || pods == null || pord == null)
+                                                                          where (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemId == ic.Id || pods == null || pord == null)
                                                                           select new
                                                                           {
                                                                               qty = pods != null ? pods.ReceiveQty : 0
@@ -8646,7 +8618,7 @@ namespace Rogue.API.Repository
                             {
                                 if (item.ReceiveQty > (totalQty.RemainingQty))
                                 {
-                                    var ItemName = db.ItemCode.Where(p => p.ItemCodeId == item.ItemCodeId).FirstOrDefault().ItemDescription;
+                                    var ItemName = db.Item.Where(p => p.Id == item.ItemId).FirstOrDefault().ItemDescription;
                                     transaction.Rollback();
                                     response.Code = (int)HttpStatusCode.BadRequest;
                                     response.Message = $"Total received quantity should be less than or equal to total quantity for {ItemName}.";
@@ -8655,7 +8627,7 @@ namespace Rogue.API.Repository
                             }
                             PurchaseOrderReceiveItemsDetail purchaseOrderReceiveItemsDetail = new PurchaseOrderReceiveItemsDetail();
                             purchaseOrderReceiveItemsDetail.Id = Guid.NewGuid();
-                            purchaseOrderReceiveItemsDetail.ItemCodeId = item.ItemCodeId;
+                            purchaseOrderReceiveItemsDetail.ItemId = item.ItemId;
                             purchaseOrderReceiveItemsDetail.POReceiveItemId = purchaseOrderReceiveItems.Id;
                             purchaseOrderReceiveItemsDetail.ReceiveQty = item.ReceiveQty;
                             purchaseOrderReceiveItemsDetail.TotalQty = item.TotalQty;
@@ -8729,17 +8701,17 @@ namespace Rogue.API.Repository
                             //    }
                             //}
                             var totalQty = (from pod in db.PurchaseOrderDetail
-                                            join ic in db.ItemCode on pod.ItemCodeId equals ic.ItemCodeId
+                                            join ic in db.Item on pod.ItemId equals ic.Id
                                             where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved && ic.Status == (int)StatusEnum.Active
-                                            where pod.ItemCodeId == item.ItemCodeId && pod.PurchaseOrderId == request.PurchaseOrderId
+                                            where pod.ItemId == item.ItemId && pod.PurchaseOrderId == request.PurchaseOrderId
                                             select new CustomPOItemListViewModel()
                                             {
-                                                ItemDescription = ic.ItemCodeName,
-                                                ItemCodeId = ic.ItemCodeId,
+                                                ItemDescription = ic.ItemDescription,
+                                                ItemId = ic.Id,
                                                 TotalQty = pod.Qty,
                                                 RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
                                                                           join pord in db.PurchaseOrderReceiveItems on pods.POReceiveItemId equals pord.Id
-                                                                          where (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemCodeId == ic.ItemCodeId || pods == null || pord == null)
+                                                                          where (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemId == ic.Id || pods == null || pord == null)
                                                                           select new
                                                                           {
                                                                               qty = pods != null ? pods.ReceiveQty : 0
@@ -8759,7 +8731,7 @@ namespace Rogue.API.Repository
                             {
                                 if (item.ReceiveQty > (totalQty.RemainingQty))
                                 {
-                                    var ItemName = db.ItemCode.Where(p => p.ItemCodeId == item.ItemCodeId).FirstOrDefault().ItemDescription;
+                                    var ItemName = db.Item.Where(p => p.Id == item.ItemId).FirstOrDefault().ItemDescription;
                                     transaction.Rollback();
                                     response.Code = (int)HttpStatusCode.BadRequest;
                                     response.Message = $"Total received quantity should be less than or equal to total quantity for {ItemName}.";
@@ -8768,7 +8740,7 @@ namespace Rogue.API.Repository
                             }
                             PurchaseOrderReceiveItemsDetail purchaseOrderReceiveItemsDetail = new PurchaseOrderReceiveItemsDetail();
                             purchaseOrderReceiveItemsDetail.Id = Guid.NewGuid();
-                            purchaseOrderReceiveItemsDetail.ItemCodeId = item.ItemCodeId;
+                            purchaseOrderReceiveItemsDetail.ItemId = item.ItemId;
                             purchaseOrderReceiveItemsDetail.POReceiveItemId = purchaseOrderReceiveItems.Id;
                             purchaseOrderReceiveItemsDetail.ReceiveQty = item.ReceiveQty;
                             purchaseOrderReceiveItemsDetail.TotalQty = item.TotalQty;
@@ -8846,19 +8818,19 @@ namespace Rogue.API.Repository
                 if (purchaseOrderReceiveItemsViewModel != null)
                 {
                     List<CustomPOItemListViewModel> customPOItemListViewModels = (from pod in db.PurchaseOrderDetail
-                                                                                  join ic in db.ItemCode on pod.ItemCodeId equals ic.ItemCodeId
+                                                                                  join ic in db.Item on pod.ItemId equals ic.Id
                                                                                   where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved && ic.Status == (int)StatusEnum.Active
                                                                                   where pod.PurchaseOrderId == purchaseOrderReceiveItemsViewModel.PurchaseOrderId
                                                                                   select new CustomPOItemListViewModel()
                                                                                   {
                                                                                       ItemDescription = ic.ItemDescription,
-                                                                                      ItemCodeId = ic.ItemCodeId,
+                                                                                      ItemId = ic.Id,
                                                                                       TotalQty = pod.Qty,
                                                                                       RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
                                                                                                                 join pord in db.PurchaseOrderReceiveItems on pods.POReceiveItemId equals pord.Id
                                                                                                                 where
                                                                                                                 //pods.POReceiveItemId != POReceiveItemId &&
-                                                                                                                (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemCodeId == ic.ItemCodeId || pods == null || pord == null)
+                                                                                                                (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemId == ic.Id || pods == null || pord == null)
                                                                                                                 select new
                                                                                                                 {
                                                                                                                     qty = pods != null ? pods.ReceiveQty : 0
@@ -8867,7 +8839,7 @@ namespace Rogue.API.Repository
                                                                                       QtyRemaining = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
                                                                                                                 join pord in db.PurchaseOrderReceiveItems on pods.POReceiveItemId equals pord.Id
                                                                                                                 where pods.POReceiveItemId != POReceiveItemId &&
-                                                                                                                (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemCodeId == ic.ItemCodeId || pods == null || pord == null)
+                                                                                                                (pord.PurchaseOrderId == pod.PurchaseOrderId && pods.ItemId == ic.Id || pods == null || pord == null)
                                                                                                                 select new
                                                                                                                 {
                                                                                                                     qty = pods != null ? pods.ReceiveQty : 0
@@ -8879,11 +8851,11 @@ namespace Rogue.API.Repository
                                                                                     from pr in aa.DefaultIfEmpty()
                                                                                     join pord in db.PurchaseOrderDetail on pr.PurchaseOrderId equals pord.PurchaseOrderId into bb
                                                                                     from pord in bb.DefaultIfEmpty()
-                                                                                    where pord.ItemCodeId == por.ItemCodeId && por.POReceiveItemId == POReceiveItemId
+                                                                                    where pord.ItemId == por.ItemId && por.POReceiveItemId == POReceiveItemId
                                                                                     select new PurchaseOrderReceiveItemsDetailViewModel()
                                                                                     {
                                                                                         Id = por.Id,
-                                                                                        ItemCodeId = por.ItemCodeId,
+                                                                                        ItemId = por.ItemId,
                                                                                         POReceiveItemId = por.POReceiveItemId,
                                                                                         ReceiveQty = por.ReceiveQty,
                                                                                         TotalQty = pord.Qty,
@@ -8891,7 +8863,7 @@ namespace Rogue.API.Repository
                                                                                                                    join pords in db.PurchaseOrderReceiveItems on pods.POReceiveItemId equals pords.Id
                                                                                                                    where
                                                                                                                    //pods.POReceiveItemId != POReceiveItemId &&
-                                                                                                                   (pords.PurchaseOrderId == pr.PurchaseOrderId && pods.ItemCodeId == por.ItemCodeId || pods == null || pord == null)
+                                                                                                                   (pords.PurchaseOrderId == pr.PurchaseOrderId && pods.ItemId == por.ItemId || pods == null || pord == null)
                                                                                                                    select new
                                                                                                                    {
                                                                                                                        qty = pods != null ? pods.ReceiveQty : 0
@@ -8900,7 +8872,7 @@ namespace Rogue.API.Repository
                                                                                         QtyRemaining = pord.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
                                                                                                                    join pords in db.PurchaseOrderReceiveItems on pods.POReceiveItemId equals pords.Id
                                                                                                                    where pods.POReceiveItemId != POReceiveItemId &&
-                                                                                                                   (pords.PurchaseOrderId == pr.PurchaseOrderId && pods.ItemCodeId == por.ItemCodeId || pods == null || pord == null)
+                                                                                                                   (pords.PurchaseOrderId == pr.PurchaseOrderId && pods.ItemId == por.ItemId || pods == null || pord == null)
                                                                                                                    select new
                                                                                                                    {
                                                                                                                        qty = pods != null ? pods.ReceiveQty : 0
@@ -13784,29 +13756,27 @@ namespace Rogue.API.Repository
             }
         }
 
-
         public ApiResponseModel GetPODetailItems(long vendorId, string searchTerm = "", int page = 1, int pageSize = 25)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = (from ic in db.ItemCode
-                             join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
-                             where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                             && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                             && ic.Status == (int)StatusEnum.Active
-                             && (ic.Type.HasValue ? ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false)
-                             && pci.VendorId == vendorId && ic.QuickBookId != null
-                             select ic).Distinct();
+                var query = (from i in db.Item
+                             join pci in db.ItemPriceCostInfo on i.Id equals pci.ItemId
+                             where pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                             && i.Status == (int)StatusEnum.Active
+                             && pci.VendorId == vendorId
+                             select new { i.Id, i.ItemName }).Distinct();
 
-                var combinedList = query
-               .Select(dt => new ItemCodeSelectListData
-               {
-                   id = dt.ItemCodeId.ToString(),
-                   text = dt.ItemCodeName,
-                   category = dt.ItemCategoryId.ToString(),
-                   isbundle = false
-               });
+                var combinedList = query.AsEnumerable()
+                    .GroupBy(dt => dt.ItemName)
+                    .Select(grp => new ItemCodeSelectListData
+                    {
+                        id = grp.First().Id.ToString(), // Keep unique ItemId
+                        text = grp.Key, // ItemName
+                        category = null,
+                        isbundle = false
+                    });
 
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
@@ -13818,13 +13788,7 @@ namespace Rogue.API.Repository
                                   .OrderBy(dt => dt.text)
                                   .Skip((page - 1) * pageSize)
                                   .Take(pageSize)
-                                  .Select(dt => new ItemCodeSelectListData
-                                  {
-                                      id = dt.id.ToString(),
-                                      text = dt.text,
-                                      category = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId.ToString() == dt.category).FullyQualifiedCategoryName,
-                                      isbundle = dt.isbundle
-                                  }).ToList();
+                                  .ToList();
 
                 ItemCodePaginationModel itemCodePagination = new ItemCodePaginationModel();
                 itemCodePagination.results = itemClasses;
@@ -13840,8 +13804,6 @@ namespace Rogue.API.Repository
             }
             return response;
         }
-
-
         public ApiResponseModel GetPOInvoiceAttachements(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -13875,7 +13837,7 @@ namespace Rogue.API.Repository
         }
 
 
-        public ApiResponseModel GetBilledOutBillDetail(Guid invoiceId,Guid currentUserId)
+        public ApiResponseModel GetBilledOutBillDetail(Guid invoiceId, Guid currentUserId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -14053,7 +14015,7 @@ namespace Rogue.API.Repository
                 }
 
                 response.Data = purchaseOrderInvoice;
-                
+
             }
             catch (Exception ex)
             {
