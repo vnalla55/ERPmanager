@@ -62,6 +62,6 @@ namespace Rogue.Common.DBModels
         public string BillComChartOfAccountId { get; set; }
 
         public string BillComLocationId { get; set; }
-
+        public Guid ItemId { get; set; }
     }
 }

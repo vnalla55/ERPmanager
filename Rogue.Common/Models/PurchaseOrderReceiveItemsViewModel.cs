@@ -56,7 +56,8 @@ namespace Rogue.Common.Models
 
         public Guid POReceiveItemId { get; set; }
 
-        public Guid ItemCodeId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
+        public Guid ItemId { get; set; }
 
         public decimal ReceiveQty { get; set; }
 
@@ -75,13 +76,15 @@ namespace Rogue.Common.Models
 
     public class CustomPOItemListViewModel
     {
-        public Guid ItemCodeId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
 
         public string ItemDescription { get; set; }
+        public string ItemName { get; set; }
 
         public decimal TotalQty { get; set; }
         public decimal RemainingQty { get; set; }
         public decimal QtyRemaining { get; set; }
+        public Guid ItemId { get; set; }
     }
 
     public class PurchaseOrderReceiveItemsListViewModel
