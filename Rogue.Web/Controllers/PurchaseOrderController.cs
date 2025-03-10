@@ -1636,9 +1636,8 @@ namespace Rogue.Web.Controllers
         {
             try
             {
-                ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/GetPurchaseOrderItemListByPOId?purchaseOrderId=" + id, tokenValue);
+                ApiResponseModel response = _apiHelper.GetAsync("PurchaseOrder/GetPurchaseOrderItemListByPOId?purchaseOrderId=" + id, tokenValue);
                 ViewBag.PoNo = poNo;
                 ViewBag.PoName = PoName;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -1670,13 +1669,13 @@ namespace Rogue.Web.Controllers
         /// A partial view containing the remaining quantity details of the specified item in the purchase order.
         /// <br>If an exception occurs, the exception is logged and an empty list is returned.
         /// </returns>
-        public IActionResult GetItemDetailRemainingQty(Guid id, Guid itemCodeId, string ItemDescription)
+        public IActionResult GetItemDetailRemainingQty(Guid id, Guid itemId, string ItemDescription)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/GetItemDetailRemainingQty?purchaseOrderId=" + id + "&itemCodeId=" + itemCodeId, tokenValue);
+                response = _apiHelper.GetAsync("PurchaseOrder/GetItemDetailRemainingQty?purchaseOrderId=" + id + "&itemId=" + itemId, tokenValue);
                 ViewBag.ItemDescription = ItemDescription;
                 //ViewBag.PoName = PoName;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)

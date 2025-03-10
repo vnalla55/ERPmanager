@@ -801,49 +801,47 @@ namespace Rogue.API.Repository
                     }
 
 
-                    vendorMasterViewModel.VendorItemDetailsViewModels = (from ic in db.ItemCode
-                                                                         join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
-                                                                         join c in db.ItemClass on ic.ItemClassId equals c.ItemClassId into aa
-                                                                         from cls in aa.DefaultIfEmpty()
-                                                                         where ic.Status != (int)StatusEnum.Deleted
+                    vendorMasterViewModel.VendorItemDetailsViewModels = (from i in db.Item
+                                                                         join pci in db.ItemPriceCostInfo on i.Id equals pci.ItemId
+                                                                         where i.Status != (int)StatusEnum.Deleted
                                                                          && pci.VendorId == vendorMasterViewModel.Id
                                                                          let expenseUnitCount = (from pci in db.ItemPriceCostInfo
                                                                                                  join uomCV in db.UOMforCustomerAndVendor on pci.UOMforCustomerAndVendorId equals uomCV.Id
-                                                                                                 where pci.ItemCodeId == ic.ItemCodeId
+                                                                                                 where pci.ItemId == i.Id
                                                                                                  && pci.VendorId == vendorMasterViewModel.Id
                                                                                                  select pci.UOMforCustomerAndVendorId).Count()
                                                                          let itemTaxesCount = (from itrd in db.ItemTaxRatesDetail
                                                                                                join tm in db.TaxMaster on itrd.TaxId equals tm.TaxId
-                                                                                               where itrd.ItemCodeId == ic.ItemCodeId
+                                                                                               where itrd.ItemId == i.Id
                                                                                                 && itrd.VendorId == vendorMasterViewModel.Id
                                                                                                select itrd.TaxId
                                                                                               ).Distinct().Count()
                                                                          select new VendorItemDetailsViewModel()
                                                                          {
 
-                                                                             ItemCodeId = ic.ItemCodeId,
-                                                                             ItemDescription = ic.ItemDescription,
-                                                                             ItemClassName = cls.ItemClassName,
+                                                                             ItemCodeId = i.Id,
+                                                                             ItemDescription = i.ItemDescription,
+                                                                             //ItemClassName = cls.ItemClassName,
                                                                              ExpenseUnitCount = expenseUnitCount,
                                                                              ItemTaxesCount = itemTaxesCount,
-                                                                             ApprovedStatus = ic.ApprovedStatus,
-                                                                             ApprovedBy = ic.ApprovedBy,
-                                                                             RejectReason = ic.RejectReason
+                                                                             ApprovedStatus = i.ApprovedStatus,
+                                                                             //ApprovedBy = i.ApprovedBy,
+                                                                             //RejectReason = i.RejectReason
                                                                          }).Distinct().ToList();
 
                     vendorMasterViewModel.VendorItemTaxDetailsViewModels = (from itrd in db.ItemTaxRatesDetail
-                                                                            join ic in db.ItemCode on itrd.ItemCodeId equals ic.ItemCodeId
+                                                                            join i in db.Item on itrd.ItemId equals i.Id
                                                                             join tm in db.TaxMaster on itrd.TaxId equals tm.TaxId
                                                                             join vm in db.VendorMaster on itrd.VendorId equals vm.Id
-                                                                            where ic.Status != (int)StatusEnum.Deleted
+                                                                            where i.Status != (int)StatusEnum.Deleted
                                                                             && itrd.VendorId == vendorMasterViewModel.Id
-                                                                            orderby ic.ItemDescription ascending
+                                                                            orderby i.ItemDescription ascending
                                                                             select new VendorItemTaxDetailsViewModel()
                                                                             {
                                                                                 Id = itrd.Id,
-                                                                                ItemCodeId = ic.ItemCodeId,
+                                                                                ItemCodeId = i.Id,
                                                                                 VendorName = vendorMasterViewModel.VendorName,
-                                                                                ItemName = ic.ItemDescription,
+                                                                                ItemName = i.ItemName,
                                                                                 //TaxCount = itemTaxesCount,
                                                                                 TaxName = tm.TaxName,
                                                                                 TaxId = itrd.TaxId,
@@ -1435,10 +1433,6 @@ namespace Rogue.API.Repository
 
                     #endregion
 
-
-
-
-
                     if (request.IsAddToHauler.HasValue && request.IsAddToHauler.Value == true)
                     {
                         Hauler haulerManagement = db.Hauler.FirstOrDefault(p => p.VendorId == vendorMaster.Id && p.Status == (int)StatusEnum.Active);
@@ -1588,6 +1582,7 @@ namespace Rogue.API.Repository
                             db.ItemPriceCostInfo.Add(itemPriceCostInfo);
                         }
                         itemPriceCostInfo.ItemCodeId = item.ItemCodeId;
+                        itemPriceCostInfo.ItemId = item.ItemCodeId;
                         itemPriceCostInfo.VendorId = vendorMaster.Id;
                     }
 
@@ -2390,17 +2385,16 @@ namespace Rogue.API.Repository
                 };
                 ItemUOMFromVendorViewModel itemCodeViewModel = new ItemUOMFromVendorViewModel();
                 itemCodeViewModel.ListOfStatus = approvedStatusList;
-                itemCodeViewModel.ListOfItem = (from ic in db.ItemCode
+                itemCodeViewModel.ListOfItem = (from i in db.Item
                                                     //join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
                                                     //where pci.VendorId == vendorId   
-                                                where ic.Status == (int)StatusEnum.Active
-                                                      && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                      && (ic.Type.HasValue ? ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false)
-                                                orderby ic.ItemDescription ascending
+                                                where i.Status == (int)StatusEnum.Active
+                                                      && i.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                orderby i.ItemDescription ascending
                                                 select new SelectListItem()
                                                 {
-                                                    Text = ic.ItemDescription,
-                                                    Value = ic.ItemCodeId.ToString(),
+                                                    Text = i.ItemName,
+                                                    Value = i.Id.ToString(),
                                                 }).Distinct().ToList();
                 if (vendorId.HasValue)
                 {
@@ -2432,8 +2426,8 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                ItemCode itemCode = db.ItemCode.FirstOrDefault(p => p.ItemCodeId == request.ItemCodeId);
-                string itemCategory = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == itemCode.ItemCategoryId)?.ItemCategoryName;
+                Item item = db.Item.FirstOrDefault(p => p.Id == request.ItemCodeId);
+                //string itemCategory = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == itemCode.ItemCategoryId)?.ItemCategoryName;
                 //TODO:ItemCategoryId Remove
                 //string itemClass = db.ItemClass.FirstOrDefault(p => p.ItemCategoryId == itemCode.ItemCategoryId)?.ItemClassName;
                 string unitOfMeasureName = db.UOMforCustomerAndVendor.FirstOrDefault(p => p.Id == request.UOMforCustomerAndVendorId)?.UnitOfMeasureName;
@@ -2470,6 +2464,7 @@ namespace Rogue.API.Repository
                         db.ItemPriceCostInfo.Add(itemPriceCostInfo);
                     }
                     itemPriceCostInfo.ItemCodeId = request.ItemCodeId;
+                    itemPriceCostInfo.ItemId = request.ItemCodeId;
                     itemPriceCostInfo.VendorId = request.VendorId;
                     itemPriceCostInfo.Price = request.Price;
                     itemPriceCostInfo.UOMforCustomerAndVendorId = request.UOMforCustomerAndVendorId;
@@ -2480,10 +2475,10 @@ namespace Rogue.API.Repository
                     {
                         PriceCostInfoId = itemPriceCostInfo.PriceCostInfoId,
                         ItemCodeId = itemPriceCostInfo.ItemCodeId,
-                        ItemCodeName = itemCode.ItemCodeName,
-                        ItemCategoryName = itemCategory,
+                        ItemCodeName = item.ItemName,
+                        //ItemCategoryName = itemCategory,
                         //ItemClassName = itemClass,
-                        ItemDescription = itemCode.ItemDescription,
+                        ItemDescription = item.ItemDescription,
                         UnitOfMeasureName = unitOfMeasureName,
                         Price = itemPriceCostInfo.Price,
                         ApprovedStatus = itemPriceCostInfo.ApprovedStatus,
@@ -2497,10 +2492,10 @@ namespace Rogue.API.Repository
                 {
                     PriceCostInfoId = request.PriceCostInfoId,
                     ItemCodeId = request.ItemCodeId,
-                    ItemCodeName = itemCode.ItemCodeName,
-                    ItemCategoryName = itemCategory,
+                    ItemCodeName = item.ItemName,
+                    //ItemCategoryName = itemCategory,
                     //ItemClassName = itemClass,
-                    ItemDescription = itemCode.ItemDescription,
+                    ItemDescription = item.ItemDescription,
                     UnitOfMeasureName = unitOfMeasureName,
                     Price = request.Price,
                     ApprovedStatus = request.ApprovedStatus,
@@ -2524,17 +2519,17 @@ namespace Rogue.API.Repository
             {
                 VendorItemTaxDetailsViewModel itemTaxRatesDetailViewModel = new VendorItemTaxDetailsViewModel
                 {
-                    ListOfItem = (from ic in db.ItemCode
+                    ListOfItem = (from i in db.Item
                                       //join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
                                       //where pci.VendorId == vendorId   
-                                  where ic.Status == (int)StatusEnum.Active
-                                        && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                        && (ic.Type.HasValue ? ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false)
-                                  orderby ic.ItemDescription ascending
+                                  where i.Status == (int)StatusEnum.Active
+                                        && i.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                        //&& (ic.Type.HasValue ? ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false)
+                                  orderby i.ItemDescription ascending
                                   select new SelectListItem()
                                   {
-                                      Text = ic.ItemDescription,
-                                      Value = ic.ItemCodeId.ToString(),
+                                      Text = i.ItemName,
+                                      Value = i.Id.ToString(),
                                   }).Distinct().ToList(),
                     ListOfTax = (from p in db.TaxMaster
                                  where p.Status == (int)StatusEnum.Active
@@ -2559,7 +2554,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                ItemCode itemCode = db.ItemCode.FirstOrDefault(p => p.ItemCodeId == request.ItemCodeId);
+                Item item = db.Item.FirstOrDefault(p => p.Id == request.ItemCodeId);
                 TaxMaster taxMaster = db.TaxMaster.FirstOrDefault(p => p.TaxId == request.TaxId);
                 VendorMaster VendorMaster = db.VendorMaster.FirstOrDefault(p => p.Id == request.VendorId);
                 if (request.VendorId != 0)
@@ -2606,7 +2601,7 @@ namespace Rogue.API.Repository
                     {
                         Id = itemTaxRatesDetail.Id,
                         ItemCodeId = request.ItemCodeId,
-                        ItemName = itemCode.ItemDescription,
+                        ItemName = item.ItemName,
                         TaxId = request.TaxId,
                         TaxName = taxMaster.TaxName,
                         VendorId = request.VendorId,
@@ -2619,7 +2614,7 @@ namespace Rogue.API.Repository
                 {
                     Id = request.Id,
                     ItemCodeId = request.ItemCodeId,
-                    ItemName = itemCode.ItemDescription,
+                    ItemName = item.ItemName,
                     TaxId = request.TaxId,
                     TaxName = taxMaster.TaxName,
                     VendorId = request.VendorId,
@@ -2643,13 +2638,13 @@ namespace Rogue.API.Repository
                 ApiResponseModel response = new ApiResponseModel();
                 NewVendorItemDetailsViewModelData newVendorItemDetailsViewModelData = new NewVendorItemDetailsViewModelData();
                 List<NewVendorItemDetailsViewModel> model = new List<NewVendorItemDetailsViewModel>();
-                IQueryable<NewVendorItemDetailsViewModel> newVendorItemDetailsViewModels = (from ic in db.ItemCode
-                                                                                            join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
+                IQueryable<NewVendorItemDetailsViewModel> newVendorItemDetailsViewModels = (from ic in db.Item
+                                                                                            join pci in db.ItemPriceCostInfo on ic.Id equals pci.ItemId
                                                                                             where pci.VendorId == searchRequest.VendorId
-                                                                                            join d in db.ItemCategory on ic.ItemCategoryId equals d.ItemCategoryId into dd
-                                                                                            from cat in dd.DefaultIfEmpty()
-                                                                                            join c in db.ItemClass on ic.ItemClassId equals c.ItemClassId into aa
-                                                                                            from cls in aa.DefaultIfEmpty()
+                                                                                            //join d in db.ItemCategory on ic.ItemCategoryId equals d.ItemCategoryId into dd
+                                                                                            //from cat in dd.DefaultIfEmpty()
+                                                                                            //join c in db.ItemClass on ic.ItemClassId equals c.ItemClassId into aa
+                                                                                            //from cls in aa.DefaultIfEmpty()
                                                                                             join UOMCV in db.UOMforCustomerAndVendor on pci.UOMforCustomerAndVendorId equals UOMCV.Id
                                                                                             where ic.Status != (int)StatusEnum.Deleted
                                                                                             orderby pci.CreatedDate descending
@@ -2657,11 +2652,11 @@ namespace Rogue.API.Repository
                                                                                             {
                                                                                                 //UniqueId = Guid.NewGuid(),
                                                                                                 PriceCostInfoId = pci.PriceCostInfoId,
-                                                                                                ItemCodeId = ic.ItemCodeId,
-                                                                                                ItemCodeName = ic.ItemCodeName,
+                                                                                                ItemCodeId = ic.Id,
+                                                                                                ItemCodeName = ic.ItemName,
                                                                                                 ItemDescription = ic.ItemDescription,
-                                                                                                ItemCategoryName = cat.ItemCategoryName,
-                                                                                                ItemClassName = cls.ItemClassName,
+                                                                                                //ItemCategoryName = cat.ItemCategoryName,
+                                                                                                //ItemClassName = cls.ItemClassName,
                                                                                                 ApprovedStatus = pci.ApprovedStatus,
                                                                                                 Price = pci.Price,
                                                                                                 UnitOfMeasureName = UOMCV.UnitOfMeasureName,

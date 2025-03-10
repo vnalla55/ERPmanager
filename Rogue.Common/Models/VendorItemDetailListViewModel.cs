@@ -12,7 +12,7 @@ namespace Rogue.Common.Models
 
         public string UnitOfMeasureName { get; set; }
 
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public string ApprovedStatusText
         {

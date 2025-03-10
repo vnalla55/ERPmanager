@@ -14,5 +14,6 @@ namespace Rogue.Common.DBModels
 
         public Nullable<Guid> ReceivedBy { get; set; }
         public Guid ItemCodeId { get; set; }
+        public Guid ItemId { get; set; }
     }
 }

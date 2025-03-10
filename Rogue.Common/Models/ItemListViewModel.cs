@@ -40,7 +40,7 @@ namespace Rogue.Common.Models
 
         public string ApprovedBy { get; set; }
         public string RejectReason { get; set; }
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public string ApprovedStatusText
         {

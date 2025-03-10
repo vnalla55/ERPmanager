@@ -26,7 +26,7 @@ namespace Rogue.Common.Models
 
         public string TaxAndAdditionalCharges { get; set; }
 
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public string ApprovedStatusText
         {
@@ -61,7 +61,7 @@ namespace Rogue.Common.Models
 
         public long VendorId { get; set; }
 
-        public Guid ItemCodeId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
 
         public string ItemCodeName { get; set; }
 
@@ -77,7 +77,7 @@ namespace Rogue.Common.Models
 
         public decimal Price { get; set; }
 
-        public int ApprovedStatus { get; set; }
+        public int? ApprovedStatus { get; set; }
 
         public string ApprovedStatusText
         {

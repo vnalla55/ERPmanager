@@ -202,6 +202,66 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
+
+        [HttpPost]
+        [Route("GetPriceCostInfo")]
+        public IActionResult GetPriceCostInfo([FromBody] ItemPriceCostInfoSearchRequestViewModel request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _itemRepo.GetPriceCostInfo(request);
+                if (result != null)
+                {
+                    response.Data = result.Data;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"ItemController GetPriceCostInfo - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
+
+        [HttpPost]
+        [Route("GetCustomerPriceSheet")]
+        public IActionResult GetCustomerPriceSheet([FromBody] CustomerPriceSheetDetailSearchRequest request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _itemRepo.GetCustomerPriceSheet(request);
+                if (result != null)
+                {
+                    response.Data = result.Data;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"ItemController GetCustomerPriceSheet - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
         #region Edit => GetById
         /// <summary>
         /// Retrieves the details of an item code for editing based on the provided item code ID.
@@ -334,6 +394,44 @@ namespace Rogue.API.Controllers
                 response.Message = CommonString.InternalServerError;
 
                 _logger.LogError($"ItemCodeController AllDelete - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpGet]
+        [Route("ItemPriceConstDuplicateCheck")]
+        public IActionResult ItemPriceConstDuplicateCheck(Guid ItemCodeId, long VendorId, Guid UOMforCustomerAndVendorId, long PriceCostInfoId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _itemRepo.ItemPriceConstDuplicateCheck(ItemCodeId, VendorId, UOMforCustomerAndVendorId, PriceCostInfoId);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"ItemController ItemPriceConstDuplicateCheck - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpGet]
+        [Route("CustomerPriceCostDuplicateCheck")]
+        public IActionResult CustomerPriceCostDuplicateCheck(Guid id, Guid uOMForCustomerAndVendorId, Guid itemCodeId, long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _itemRepo.CustomerPriceCostDuplicateCheck(id, uOMForCustomerAndVendorId, itemCodeId, customerId);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"ItemController CustomerPriceCostDuplicateCheck - {ex}");
             }
             return StatusCode(response.Code, response);
         }
