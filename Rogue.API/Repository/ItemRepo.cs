@@ -242,6 +242,7 @@ namespace Rogue.API.Repository
                     item.UpdatedBy = Guid.Parse(userId);
                     item.UpdatedDate = DateTime.UtcNow;
 
+                    db.SaveChanges();
                     transaction.Commit();
 
                     response.Message = "Item saved successfully";
