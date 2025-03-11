@@ -13,7 +13,6 @@ using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using Rogue.Common.DBModels;
 using System.Net;
-using Microsoft.Graph.Models;
 
 namespace Rogue.API.Repository
 {
@@ -28,7 +27,6 @@ namespace Rogue.API.Repository
         bool IsDuplicateItemCodeNameDescribation(Guid itemcodeId, long itemCategoryId, string itemDescription);
         ApiResponseModel SaveItem(ItemViewModel request, string userId, string changesMadeBy);
         ApiResponseModel GetItem(Guid itemId);
-        ItemDetailViewModel GetItemDetailByName(long vendorId, Guid itemId);
     }
     public class ItemRepo : IItemRepo
     {
@@ -224,10 +222,7 @@ namespace Rogue.API.Repository
                 using var transaction = db.Database.BeginTransaction();
                 try
                 {
-                    var isNewItem = request.Id == Guid.Empty;
-                    var item = isNewItem
-                        ? new Item { Id = Guid.NewGuid(), CreatedBy = Guid.Parse(userId), CreatedDate = DateTime.UtcNow }
-                        : db.Item.Find(request.Id);
+                    var item = request.Id != Guid.Empty ? db.Item.Find(request.Id) : new Item { Id = Guid.NewGuid(), CreatedBy = Guid.Parse(userId), CreatedDate = DateTime.UtcNow };
 
                     if (item == null) return response;
 
@@ -240,22 +235,28 @@ namespace Rogue.API.Repository
                     item.IsTaxable = request.IsTaxable;
                     item.GLCodeIdIncome = request.GLCodeIdIncome;
                     item.GLCodeExpenseNonBillable = request.GLCodeExpenseNonBillable;
-                    item.ApprovedStatus = request.ApprovedStatus == 0 ? (int)ApprovedStatusEnum.Pending : request.ApprovedStatus;
+                    item.ApprovedStatus = request.ApprovedStatus ?? 1;
                     item.UpdatedBy = Guid.Parse(userId);
                     item.UpdatedDate = DateTime.UtcNow;
 
-                    if (isNewItem)
+                    if (request.Id == Guid.Empty) db.Item.Add(item);
+
+                    db.SaveChanges();
+
+                    if (request.ItemCodeMappings != null && request.ItemCodeMappings.Any())
                     {
-                        db.Item.Add(item);
+                        var existingMappings = db.ItemCodeMapping.Where(m => m.ItemId == item.Id).ToList();
+                        db.ItemCodeMapping.RemoveRange(existingMappings);
                         db.SaveChanges();
-                        var newItemCodeMapping = new ItemCodeMapping
+
+                        var newMappings = request.ItemCodeMappings.Select(codeId => new ItemCodeMapping
                         {
                             Id = Guid.NewGuid(),
                             ItemId = item.Id,
-                            ItemCodeId = Guid.NewGuid()
-                        };
+                            ItemCodeId = codeId
+                        }).ToList();
 
-                        db.ItemCodeMapping.Add(newItemCodeMapping);
+                        db.ItemCodeMapping.AddRange(newMappings);
                         db.SaveChanges();
                     }
 
@@ -595,86 +596,5 @@ namespace Rogue.API.Repository
             }
             return hierarchicalList;
         }
-
-        #region GetItemDetailByName
-        /// <summary>
-        /// Retrieves detailed information about an item based on the specified item ID and vendor ID.
-        /// This function is identical to GetItemDetail but replaces ItemCodeName with ItemName.
-        /// </summary>
-        /// <param name="vendorId">The unique identifier for the vendor.</param>
-        /// <param name="itemId">The unique identifier for the item.</param>
-        /// <returns>
-        /// An <see cref="ItemDetailViewModel"/> containing the item details.
-        /// </returns>
-        public ItemDetailViewModel GetItemDetailByName(long vendorId, Guid itemId)
-        {
-            try
-            {
-                ItemDetailViewModel itemDetailViewModel = (from map in db.ItemCodeMapping
-                                                           join it in db.Item on map.ItemId equals it.Id
-                                                           join ic in db.ItemCode on map.ItemCodeId equals ic.ItemCodeId
-                                                           join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
-                                                           join GLIncome in db.EquipmentGLCode on ic.GLCodeIdIncome equals GLIncome.EquipmentGLCodeId into GLCodeIncomeJoin
-                                                           from GLIncome in GLCodeIncomeJoin.DefaultIfEmpty()
-                                                           join GLCodeExpense in db.EquipmentGLCode on ic.GLCodeIdExpense equals GLCodeExpense.EquipmentGLCodeId into GLCodeExpenseJoin
-                                                           from GLCodeExpense in GLCodeExpenseJoin.DefaultIfEmpty()
-                                                           where ic.Status != (int)StatusEnum.Deleted
-                                                           && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                           && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                           && map.ItemId == itemId
-                                                           select new ItemDetailViewModel()
-                                                           {
-                                                               ItemName = it.ItemName, // Fetching ItemName instead of ItemCodeName
-                                                               ItemDescription = it.ItemDescription,
-                                                               GLCodeIncome = $"{GLIncome.GLCode} - {GLIncome.GLName}",
-                                                               GLCodeExpense = $"{GLCodeExpense.GLCode} - {GLCodeExpense.GLName}"
-                                                           }).FirstOrDefault();
-
-                if (itemDetailViewModel != null)
-                {
-                    itemDetailViewModel.DisplyItemTaxDetails = (from itd in db.ItemTaxRatesDetail
-                                                                join itm in db.ItemCode on itd.ItemCodeId equals itm.ItemCodeId
-                                                                join tm in db.TaxMaster on itd.TaxId equals tm.TaxId
-                                                                where itd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                && itm.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                && itm.Status == (int)StatusEnum.Active
-                                                                && itd.VendorId == vendorId
-                                                                orderby tm.TaxName
-                                                                select new DisplyItemTaxDetail
-                                                                {
-                                                                    TaxId = tm.TaxId,
-                                                                    TaxName = tm.TaxName,
-                                                                    TaxPercentage = itd.TaxRatePercentage
-                                                                }).ToList();
-
-                    itemDetailViewModel.DisplyItemPriceDetails = (from pci in db.ItemPriceCostInfo
-                                                                  join ic in db.ItemCode on pci.ItemCodeId equals ic.ItemCodeId
-                                                                  join a in db.UOMforCustomerAndVendor on pci.UOMforCustomerAndVendorId equals a.Id into aa
-                                                                  from uomcv in aa.DefaultIfEmpty()
-                                                                  where pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                  && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                  && ic.Status == (int)StatusEnum.Active
-                                                                  && pci.VendorId == vendorId
-                                                                  orderby uomcv.UnitOfMeasureName
-                                                                  select new DisplyItemPriceDetail
-                                                                  {
-                                                                      UnitOfMeasureId = pci.UOMforCustomerAndVendorId,
-                                                                      Price = pci.Price,
-                                                                      UnitOfMeasureName = uomcv.UnitOfMeasureName
-                                                                  }).ToList();
-
-                    itemDetailViewModel.IsTaxApply = itemDetailViewModel.DisplyItemTaxDetails.Any();
-                }
-
-                return itemDetailViewModel;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"ItemCodeRepo GetItemDetailByName - {ex}");
-                return null;
-            }
-        }
-        #endregion
-
     }
 }

@@ -13791,24 +13791,22 @@ namespace Rogue.API.Repository
             try
             {
                 var query = (from ic in db.ItemCode
-                             join map in db.ItemCodeMapping on ic.ItemCodeId equals map.ItemCodeId
-                             join i in db.Item on map.ItemId equals i.Id  // Join Item table to get ItemName
                              join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
                              where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                              && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                              && ic.Status == (int)StatusEnum.Active
                              && (ic.Type.HasValue ? ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false)
                              && pci.VendorId == vendorId && ic.QuickBookId != null
-                             select new { ic, i }).Distinct(); // Select both ItemCode and Item
+                             select ic).Distinct();
 
                 var combinedList = query
-                   .Select(dt => new ItemCodeSelectListData
-                   {
-                       id = dt.i.Id.ToString(), // Use ItemId instead of ItemCodeId
-                       text = dt.i.ItemName,  // NEW: Using ItemName instead of ItemCodeName
-                       category = dt.ic.ItemCategoryId.ToString(),
-                       isbundle = false
-                   });
+               .Select(dt => new ItemCodeSelectListData
+               {
+                   id = dt.ItemCodeId.ToString(),
+                   text = dt.ItemCodeName,
+                   category = dt.ItemCategoryId.ToString(),
+                   isbundle = false
+               });
 
                 if (!string.IsNullOrEmpty(searchTerm))
                 {

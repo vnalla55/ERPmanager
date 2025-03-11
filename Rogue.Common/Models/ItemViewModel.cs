@@ -38,12 +38,6 @@ namespace Rogue.Common.Models
         public List<Guid> ItemCodeMappings { get; set; } = new List<Guid>();
         public List<SelectListItem> ListOfEmployeeTitle { get; set; }
         public int? ApprovedStatus { get; set; }
-        public List<ItemTaxRatesDetailViewModel> ItemTaxRatesDetailViewModels { get; set; }
-
-        public List<ItemPriceCostInfoViewModel> ItemPriceCostInfos { get; set; }
-
-        public List<CustomerPriceSheetDetailViewModel> CustomerItemPriceCostInfos { get; set; }
-
 
         public ItemViewModel()
         {
