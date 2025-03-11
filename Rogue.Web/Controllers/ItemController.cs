@@ -221,13 +221,13 @@ namespace Rogue.Web.Controllers
                 TempData["IsListLocation"] = isListlocation;
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Item/Add", tokenValue);
+                response = _apiHelper.GetAsync("ItemCode/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemViewModel itemViewModel = JsonConvert.DeserializeObject<ItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                     ViewBag.IsViewOnly = false;
                     ViewBag.IsAddUpdateText = "Save";
-                    //itemViewModel.AttachToCustomerRate = true;  //new code Added
+                    //itemViewModel.IsCustomerRate = true;  //new code Added
                     //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
                     return View(itemViewModel);
                 }
@@ -236,7 +236,7 @@ namespace Rogue.Web.Controllers
                     ViewBag.IsViewOnly = false;
                     ViewBag.IsAddUpdateText = "Save";
                     ItemViewModel itemViewModel = new ItemViewModel();
-                    //itemViewModel.AttachToCustomerRate = true; //new code Added
+                    //itemViewModel.IsCustomerRate = true; //new code Added
                     //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
                     return View(itemViewModel);
                 }
@@ -252,7 +252,7 @@ namespace Rogue.Web.Controllers
         /// Saves or updates an item code based on the provided view model.
         /// </summary>
         /// <param name="request">
-        /// An instance of <see cref="ItemViewModel"/> that contains the data to be saved or updated.
+        /// An instance of <see cref="ItemCodeViewModel"/> that contains the data to be saved or updated.
         /// </param>
         /// <returns>
         /// Returns a JSON response indicating the result of the save or update operation. 
@@ -281,49 +281,7 @@ namespace Rogue.Web.Controllers
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
 
-                _logger.LogError($"Item - SaveOrUpdate  {ex.Message}");
-                return Json(response);
-            }
-        }
-
-        /// <summary>
-        /// Edits an item based on the provided item code ID and location list flag.
-        /// </summary>
-        /// <param name="Id">
-        /// The unique identifier of the item to be edited.
-        /// </param>
-        /// <param name="isListlocation">
-        /// A flag indicating whether the location is a list location or not. 
-        /// This value is used to determine how the data is handled or displayed.
-        /// </param>
-        /// <returns>
-        /// Returns an IActionResult that renders the view for editing an item code if successful, or null if not. 
-        /// In case of an error, returns a JSON response with an error message and status code.
-        /// </returns>
-        [ValidateUserPermission("Update")]
-        public IActionResult Edit(string Id, string isListlocation)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                TempData["IsListLocation"] = isListlocation;
-                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Item/Edit?Id=" + Id, tokenValue);
-                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
-                {
-                    ItemViewModel itemViewModel = JsonConvert.DeserializeObject<ItemViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    ViewBag.IsAddUpdateText = "Update";
-
-                    return View("AddItem", itemViewModel);
-                }
-                return null;
-            }
-            catch (Exception ex)
-            {
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = ex.Message;
-                ViewBag.IsAddUpdateText = "Update";
-                _logger.LogError($"Item - Edit  {ex.Message}");
+                _logger.LogError($"ItemCodes - SaveOrUpdate  {ex.Message}");
                 return Json(response);
             }
         }
