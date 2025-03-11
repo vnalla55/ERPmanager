@@ -11,8 +11,7 @@ namespace Rogue.Common.DBModels
 
         public Guid PurchaseOrderId { get; set; }
         public Nullable<Guid> ItemCodeId { get; set; }
-        public Nullable<Guid> ItemId { get; set; }
-        public string ItemDescription { get; set; }
+
         public string GLCode { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
