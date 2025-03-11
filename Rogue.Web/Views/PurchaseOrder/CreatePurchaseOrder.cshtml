@@ -2216,8 +2216,7 @@
                         }
 
                         // Manage Tax Details
-                        const isFound = itemDetailsObj.find(x => x.id == ItemId)
-                        if (!isFound && data.data.DisplyItemTaxDetails.length > 0) {
+                        if (!itemDetailsObj.find(x => x.id == ItemId) && data.data.DisplyItemTaxDetails.length > 0) {
                             itemDetailsObj.push({ id: ItemId, data: data.data, idx: idx++ });
                         }
 

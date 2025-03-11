@@ -11,7 +11,7 @@ namespace Rogue.Common.DBModels
 
         public Guid PurchaseOrderId { get; set; }
 
-        public Nullable<Guid> ItemCodeId { get; set; }
+        public Guid ItemCodeId { get; set; }
 
         public string GLCode { get; set; }
 
