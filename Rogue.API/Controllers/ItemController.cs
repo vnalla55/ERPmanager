@@ -8,9 +8,6 @@ using Rogue.Common.Models;
 using System.Net;
 using System;
 using System.Security.Claims;
-using System.Collections.Generic;
-using Newtonsoft.Json;
-using System.Linq;
 
 namespace Rogue.API.Controllers
 {
@@ -333,107 +330,6 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
         #endregion
-        #region Delete
-        /// <summary>
-        /// Deletes a specific item based on the selected itemId.
-        /// </summary>
-        /// <param name="itemIds">The unique identifiers of the items to be deleted.</param>
-        /// <returns>
-        /// An <see cref="ApiResponseModel"/> containing the status of the deletion wrapped in an <see cref="ApiResponseModel"/>.
-        /// Returns a <see cref="HttpStatusCode.BadRequest"/> if the input values are invalid, or 
-        /// <see cref="HttpStatusCode.InternalServerError"/> in case of an exception.
-        /// </returns>
-        [HttpDelete]
-        [Route("DeleteItems")]
-        public IActionResult DeleteItems([FromQuery] string ids)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                var itemIds = JsonConvert.DeserializeObject<List<Guid>>(ids);
 
-                if (itemIds == null || itemIds.Count == 0)
-                {
-                    response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = CommonString.InvalidInputValues;
-
-                    return StatusCode(response.Code, response);
-                }
-                var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                response = _itemRepo.DeleteItems(itemIds, Guid.Parse(userId));
-            }
-            catch (Exception ex)
-            {
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-
-                _logger.LogError($"ItemController Delete - {ex}");
-            }
-            return StatusCode(response.Code, response);
-        }
-
-        #endregion
-        [HttpPost]
-        [Route("AllDelete")]
-        public IActionResult AllDelete([FromBody] List<Guid> ids)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                if (!ids.Any())
-                {
-                    response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = CommonString.InvalidInputValues;
-                    return StatusCode(response.Code, response);
-                }
-                response = _itemRepo.AllDelete(ids);
-            }
-            catch (Exception ex)
-            {
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-
-                _logger.LogError($"ItemCodeController AllDelete - {ex}");
-            }
-            return StatusCode(response.Code, response);
-        }
-
-        [HttpGet]
-        [Route("ItemPriceConstDuplicateCheck")]
-        public IActionResult ItemPriceConstDuplicateCheck(Guid ItemCodeId, long VendorId, Guid UOMforCustomerAndVendorId, long PriceCostInfoId)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                response = _itemRepo.ItemPriceConstDuplicateCheck(ItemCodeId, VendorId, UOMforCustomerAndVendorId, PriceCostInfoId);
-            }
-            catch (Exception ex)
-            {
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-
-                _logger.LogError($"ItemController ItemPriceConstDuplicateCheck - {ex}");
-            }
-            return StatusCode(response.Code, response);
-        }
-
-        [HttpGet]
-        [Route("CustomerPriceCostDuplicateCheck")]
-        public IActionResult CustomerPriceCostDuplicateCheck(Guid id, Guid uOMForCustomerAndVendorId, Guid itemCodeId, long customerId)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                response = _itemRepo.CustomerPriceCostDuplicateCheck(id, uOMForCustomerAndVendorId, itemCodeId, customerId);
-            }
-            catch (Exception ex)
-            {
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-
-                _logger.LogError($"ItemController CustomerPriceCostDuplicateCheck - {ex}");
-            }
-            return StatusCode(response.Code, response);
-        }
     }
 }
