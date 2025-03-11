@@ -1587,7 +1587,7 @@ namespace Rogue.API.Repository
                             };
                             db.ItemPriceCostInfo.Add(itemPriceCostInfo);
                         }
-                        itemPriceCostInfo.ItemCodeId = item.ItemCodeId;
+                        itemPriceCostInfo.ItemCodeId = item.ItemCodeId.Value;
                         itemPriceCostInfo.VendorId = vendorMaster.Id;
                     }
 
@@ -2469,7 +2469,7 @@ namespace Rogue.API.Repository
                         };
                         db.ItemPriceCostInfo.Add(itemPriceCostInfo);
                     }
-                    itemPriceCostInfo.ItemCodeId = request.ItemCodeId;
+                    itemPriceCostInfo.ItemCodeId = request.ItemCodeId.Value;
                     itemPriceCostInfo.VendorId = request.VendorId;
                     itemPriceCostInfo.Price = request.Price;
                     itemPriceCostInfo.UOMforCustomerAndVendorId = request.UOMforCustomerAndVendorId;

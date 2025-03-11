@@ -25,6 +25,9 @@ namespace Rogue.Common.Models
         public Guid? GLCodeExpenseNonBillable { get; set; }
         public List<GlCodeSelectListItem> ListOfGLCodeIncome { get; set; }
         public List<GlCodeSelectListItem> ListOfGLCodeExpense { get; set; }
+        public List<ItemPriceCostInfoViewModel> ItemPriceCostInfos { get; set; }
+        public List<CustomerPriceSheetDetailViewModel> CustomerItemPriceCostInfos { get; set; }
+        public List<ItemTaxRatesDetailViewModel> ItemTaxRatesDetailViewModels { get; set; }
 
         public ItemViewModel()
         {
