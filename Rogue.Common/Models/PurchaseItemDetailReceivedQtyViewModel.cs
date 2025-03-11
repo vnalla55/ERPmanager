@@ -16,6 +16,6 @@ namespace Rogue.Common.Models
 
         public decimal ReceivedQty { get; set; }
         public string ReceiptNumber { get; set; }
-        public Guid ItemId { get; set; }
+
     }
 }

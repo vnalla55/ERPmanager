@@ -392,13 +392,13 @@
         cursor: pointer;
     }
 
-        .drag-drop-area p {
+    .drag-drop-area p {
             margin: 0;
             font-size: 16px;
             color: #666;
         }
 
-    .browse-link {
+   .browse-link {
         color: blue;
         text-decoration: underline;
         cursor: pointer;
@@ -524,7 +524,7 @@
                                                     <div class="form-group position-relative">
                                                         @Html.LabelFor(p => p.PurchaseOrderNo, "Purchase Order No")
                                                         <samp class="text-danger">*</samp>
-                                                        @Html.TextBoxFor(p => p.PurchaseOrderNo, "", new { @class = "form-control", placeholder = "Purchase Order No", @readonly = "readonly" })
+                                                        @Html.TextBoxFor(p => p.PurchaseOrderNo, "", new { @class = "form-control", placeholder = "Purchase Order No", @readonly="readonly" })
                                                     </div>
                                                 </div>
                                             }
@@ -691,7 +691,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-
+                                           
 
                                             <div class="col-sm-12">
                                                 <div class="form-group position-relative">
@@ -718,11 +718,11 @@
                                 <div class="col-12">
                                     <div class="p-3">
                                         @* <div class="table-responsive"> commeted due to edittime item droddown ui change*@
-                                        <div>
+                                         <div>
                                             <table class="table table-bordered table-style text-nowrap mbp0" id="maintable">
                                                 <thead>
                                                     <tr>
-                                                        <th width="15%" style="text-align:center">Item Name <samp class="text-danger">*</samp></th>
+                                                        <th width="15%" style="text-align:center">Item Code <samp class="text-danger">*</samp></th>
                                                         <th width="33%" style="text-align:center">Item Description </th>
                                                         <th width="3%" style="text-align:center">Billable</th>
                                                         <th width="3%" style="text-align:center">Assets</th>
@@ -842,7 +842,7 @@
                                                         {
                                                             IsCheckd = "checked='checked'";
                                                         }
-                                                        <input @IsCheckd data-val="true" onchange="OnTaxCheChange(this);" data-val-required="The IsSalesTax field is required." id="@chkIds" name="@chkIds" type="checkbox" value="@item.IsUsed">
+                                                            <input @IsCheckd data-val="true" onchange="OnTaxCheChange(this);" data-val-required="The IsSalesTax field is required." id="@chkIds" name="@chkIds" type="checkbox" value="@item.IsUsed">
                                                     }
                                                 </div>
                                             }
@@ -1011,31 +1011,31 @@
 
                                     foreach (var item in Model.PurchaseOrderReceiveItemsListViewModels)
                                     {
-                                        <tr class="recieptItems">
-                                            <input type="hidden" class="RecieptId" value="@item.POReceiveItemId">
-                                            <td width="5%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left"><input type="radio" name="IsAssignInvoice" id="IsAssignInvoice" class="form-control IsAssignInvoice" /></td>
-                                            <td width="8%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left"><a asp-action="EditReceiveItems" target="_blank" asp-controller="PurchaseOrder" asp-route-receiptId="@item.POReceiveItemId">@item.ReceiptNo</a></td>
-                                            <td width="8%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left">@item.ReceiveDate.ToString("MM/dd/yyyy")</td>
-                                            <td width="10%" class="text-left">@item.POReceiveItemChildListViewModels.FirstOrDefault().ItemDescription</td>
-                                            <td width="10%" class="text-right">@item.POReceiveItemChildListViewModels.FirstOrDefault().ReceiveQty</td>
-                                            <td width="10%" class="text-right">@item.POReceiveItemChildListViewModels.FirstOrDefault().TotalQty</td>
-                                            <td width="24%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left">@item.InvoiceNo</td>
-                                            <td width="10%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-right">@item.ReceiveTotal</td>
-                                            <td width="10%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-right">@item.InvoiceTotal</td>
-                                            <td width="5%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-center">
-                                                <a href="/PurchaseOrder/EditReceiveItems?receiptId=@item.POReceiveItemId" class="grid-icon"><i class="far fa-edit"></i></a>
-                                            </td>
-                                        </tr>
+                                            <tr class="recieptItems">
+                                                <input type="hidden" class="RecieptId" value="@item.POReceiveItemId">
+                                                <td width="5%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left"><input type="radio" name="IsAssignInvoice" id="IsAssignInvoice" class="form-control IsAssignInvoice" /></td>
+                                                <td width="8%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left"><a asp-action="EditReceiveItems" target="_blank" asp-controller="PurchaseOrder" asp-route-receiptId="@item.POReceiveItemId">@item.ReceiptNo</a></td>
+                                                <td width="8%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left">@item.ReceiveDate.ToString("MM/dd/yyyy")</td>
+                                                <td width="10%" class="text-left">@item.POReceiveItemChildListViewModels.FirstOrDefault().ItemDescription</td>
+                                                <td width="10%" class="text-right">@item.POReceiveItemChildListViewModels.FirstOrDefault().ReceiveQty</td>
+                                                <td width="10%" class="text-right">@item.POReceiveItemChildListViewModels.FirstOrDefault().TotalQty</td>
+                                                <td width="24%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-left">@item.InvoiceNo</td>
+                                                <td width="10%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-right">@item.ReceiveTotal</td>
+                                                <td width="10%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-right">@item.InvoiceTotal</td>
+                                                <td width="5%" rowspan="@item.POReceiveItemChildListViewModels.Count()" class="text-center">
+                                                    <a href="/PurchaseOrder/EditReceiveItems?receiptId=@item.POReceiveItemId" class="grid-icon"><i class="far fa-edit"></i></a>
+                                                </td>
+                                            </tr>
                                         int m = 0;
-                                        @foreach (var items in item.POReceiveItemChildListViewModels)
+                                            @foreach (var items in item.POReceiveItemChildListViewModels)
                                         {
                                             if (m != 0)
                                             {
-                                                <tr>
-                                                    <td class="text-left">@items.ItemDescription</td>
-                                                    <td class="text-right">@items.ReceiveQty</td>
-                                                    <td class="text-right">@items.TotalQty</td>
-                                                </tr>
+                                                    <tr>
+                                                        <td class="text-left">@items.ItemDescription</td>
+                                                        <td class="text-right">@items.ReceiveQty</td>
+                                                        <td class="text-right">@items.TotalQty</td>
+                                                    </tr>
                                             }
                                             m++;
                                         }
@@ -1699,7 +1699,7 @@
             }
             });
             }*@
-                                                                                                                                                                                                                                                                                                                    }
+                                                                                                                                                                                                                                                                                                    }
 
         function PurchaseOrderValidation() {
 
@@ -1960,7 +1960,7 @@
                     traditional: true,
                     async: true,
                     data: { id: Id, vendorId: vendorId },
-                    url: '/PurchaseOrder/GetItemDetailByName',
+                    url: '/PurchaseOrder/GetItemDetail',
                     success: function (res) {
                         //if (res.data.IsTaxApply == true) {
                         //    $(that).closest('tr').find('.isTaxApply').html('<span class="grid-icon text-success font-size20"><i class="fas fa-check"></i></span>');
@@ -2167,135 +2167,7 @@
                 CalculateSubTotal();
             }
         }
-        function GetItemDetailByName(that) {
-            var ItemId = $(that).val();
-            var vendorId = $("#VendorId").val();
 
-            if (!ItemId || ItemId === "00000000-0000-0000-0000-000000000000") {
-                console.error("ERROR: Invalid ItemId selected.");
-                return;
-            }
-
-            $.ajax({
-                type: "GET",
-                url: '/PurchaseOrder/GetItemDetailByName',
-                traditional: true,
-                async: true,
-                data: { id: ItemId, vendorId: vendorId },
-                success: function (data) {
-                    if (data && data.data) {
-                        var row = $(that).closest('tr');
-
-                        // Update Item Description
-                        var itemDescField = row.find(".ItemFullDesc");
-                        if (data.data.ItemDescription && data.data.ItemDescription.trim() !== "") {
-                            itemDescField.val(data.data.ItemDescription);
-                            itemDescField.prop("readonly", true);
-                        } else {
-                            itemDescField.val("");
-                            itemDescField.prop("readonly", false);
-                        }
-
-                        // Update GL Code
-                        row.find(".GLCode").val(data.data.GLCodeExpense);
-
-                        // Update Tax Application Indicator
-                        if (data.data.DisplyItemTaxDetails.length > 0) {
-                            row.find('.isTaxApply').html('<span class="grid-icon text-success font-size20"><i class="fas fa-check"></i></span>');
-                        } else {
-                            row.find('.isTaxApply').html('');
-                        }
-
-                        // Populate Unit of Measure Dropdown
-                        var unitDropdown = row.find(".MeasureUnitId");
-                        unitDropdown.empty().append("<option value=''>-- Select --</option>");
-                        if (data.data.ListOfUnitOfMeasure && data.data.ListOfUnitOfMeasure.length > 0) {
-                            $.each(data.data.ListOfUnitOfMeasure, function (index, uom) {
-                                unitDropdown.append("<option value='" + uom.Value + "'>" + uom.Text + "</option>");
-                            });
-                        }
-
-                        // Manage Tax Details
-                        const isFound = itemDetailsObj.find(x => x.id == ItemId)
-                        if (!isFound && data.data.DisplyItemTaxDetails.length > 0) {
-                            itemDetailsObj.push({ id: ItemId, data: data.data, idx: idx++ });
-                        }
-
-                        itemDetailsTaxObj = [];
-                        $('#maintable').find('.ItemDropdown').each(function () {
-                            var checkbox = $(this).closest('tr').find('.IsApplyTax');
-                            if (checkbox.is(":checked")) {
-                                var qty = parseFloat($(this).closest('tr').find('.txtquantity').val()) || 0;
-                                var unitPrice = parseFloat($(this).closest('tr').find('.txtUnitPrice').val()) || 0;
-                                var itemData = itemDetailsObj.find(x => x.id == $(this).val());
-
-                                if (itemData) {
-                                    $.each(itemData.data.DisplyItemTaxDetails, function (taxIndex, taxData) {
-                                        var existingTax = itemDetailsTaxObj.find(x => x.TaxId == taxData.TaxId);
-
-                                        if (!existingTax) {
-                                            var totalTax = (unitPrice * qty * taxData.TaxPercentage) / 100;
-                                            var totalTaxableAmt = (unitPrice * qty);
-                                            var isTaxUsed = $('#' + taxData.TaxId + '_Chk').is(":checked") || $('#' + taxData.TaxId + '_Chks').is(":checked");
-
-                                            itemDetailsTaxObj.push({
-                                                TaxId: taxData.TaxId,
-                                                TaxPercentage: taxData.TaxPercentage,
-                                                TaxName: taxData.TaxName,
-                                                ttlTax: totalTax,
-                                                IsTaxUsed: isTaxUsed,
-                                                totalTaxableAmt: totalTaxableAmt
-                                            });
-                                        } else {
-                                            existingTax.TaxPercentage += taxData.TaxPercentage;
-                                            existingTax.ttlTax += (unitPrice * qty * taxData.TaxPercentage) / 100;
-                                            existingTax.totalTaxableAmt += (unitPrice * qty);
-                                        }
-                                    });
-                                }
-                            }
-                        });
-
-                        // Remove previous tax rows
-                        $('#maintable tbody tr.Taxes').remove();
-
-                        if (itemDetailsTaxObj.length > 0) {
-                            for (var i = 0; i < itemDetailsTaxObj.length; i++) {
-                                var taxClass = '.' + itemDetailsTaxObj[i].TaxId + '_Tax';
-                                if ($(taxClass).length == 0) {
-                                    var isChecked = itemDetailsTaxObj[i].IsTaxUsed ? "checked='checked'" : "";
-                                    var isDisabled = (IsAdmin != "True") ? 'disabled="disabled"' : '';
-
-                                    var taxHtml = '<tr class="Taxes ' + itemDetailsTaxObj[i].TaxId + '_Tax">' +
-                                        '<td class="id" style="visibility: hidden"></td><td></td><td></td><td></td><td></td><td></td><td></td><td>' +
-                                        '<div class="custom-control custom-checkbox">' +
-                                        '<input ' + isChecked + ' data-val="true" data-val-required="The IsSalesTax field is required." ' + isDisabled + ' onchange="OnTaxCheChange(this);" id="' + itemDetailsTaxObj[i].TaxId + '_Chk" name="' + itemDetailsTaxObj[i].TaxId + '_Chk" type="checkbox" value="true"> ' +
-                                        '<label for="' + itemDetailsTaxObj[i].TaxId + '_Chk">' + itemDetailsTaxObj[i].TaxName + '</label></div>' +
-                                        '<div class="custom-control custom-checkbox"><label>Taxable Amount: $' + itemDetailsTaxObj[i].totalTaxableAmt.toFixed(2) + '</label></div>' +
-                                        '</td><td class="text-right">' +
-                                        '<input type="hidden" class="taxId" value="' + itemDetailsTaxObj[i].TaxId + '"/>' +
-                                        '<input class="form-control text-right txtTax" id="SalesTax" name="SalesTax" readonly="readonly" type="text" value="' + itemDetailsTaxObj[i].ttlTax.toFixed(2) + '"></td></tr>';
-
-                                    $('#maintable').find("tr:last").before(taxHtml);
-                                } else {
-                                    var taxRow = $("table#maintable tr" + taxClass);
-                                    taxRow.find('.txtTax').val(parseFloat(taxRow.find('.txtTax').val()) + itemDetailsTaxObj[i].ttlTax);
-                                }
-                            }
-                        }
-
-                        // Recalculate Subtotal
-                        CalculateSubTotal();
-
-                    } else {
-                        console.warn("No item data received.");
-                    }
-                },
-                error: function (e) {
-                    console.error("API Call Failed:", e);
-                }
-            });
-        }
         function TotalCalculation(that) {
             var ttlRow = (parseFloat($(that).closest('tr').find('.txtquantity').val()) * parseFloat($(that).closest('tr').find('.txtUnitPrice').val()));
             if (isNaN(ttlRow)) {

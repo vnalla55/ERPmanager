@@ -199,13 +199,13 @@ function GetItemReciveQtyDetail(that, id) {
     $("." + id).toggle();
 }
 
-function GetItemDetailRemainingQty(Id, itemId, ItemDescription) {
+function GetItemDetailRemainingQty(Id, itemCodeId, ItemDescription) {
 
     var _url = '/PurchaseOrder/GetItemDetailRemainingQty';
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { id: Id, itemId: itemId, ItemDescription: ItemDescription },
+        data: { id: Id, itemCodeId: itemCodeId, ItemDescription: ItemDescription },
         success: function (result) {
             $("#ItemDetailRemainingQty").modal('show');
             $("#ItemDetailRemainingQty .modal-title").html("View/Update Quantities");
@@ -3993,7 +3993,6 @@ $('#datetimepickerPaymentDate').datetimepicker({
 
 //Release
 function Release(id) {
-    debugger;
     var isFromPayable = $("#hdnIsFromPayable").val();
     window.location.href = "/PurchaseOrder/ReleasePurchaseOrder?purchaseOrderId=" + id + "&isFromPayable=" + isFromPayable;
 }

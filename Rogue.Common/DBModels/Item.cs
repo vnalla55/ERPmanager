@@ -36,8 +36,5 @@ namespace Rogue.Common.DBModels
         public Guid? UpdatedBy { get; set; }
 
         public DateTime? UpdatedDate { get; set; }
-        public string ItemDescription { get; set; }
-
-        
     }
 }
