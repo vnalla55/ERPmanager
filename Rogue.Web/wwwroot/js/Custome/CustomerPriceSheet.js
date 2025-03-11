@@ -435,9 +435,9 @@ $("#columname").selectpicker({
 function CustomerPriceSheetValidation() {
     $("#formCustProceSheet").validate({
         rules: {
-            //ItemCategoryId: { required: true },
-            /*ItemClassId: { required: true },*/
-            ItemId: { required: true },
+            ItemCategoryId: { required: true },
+            ItemClassId: { required: true },
+            ItemCodeId: { required: true },
             UOMForCustomerAndVendorId: { required: true },
             Taxable: { required: true },
             ApprovedStatus: { required: true }
@@ -886,18 +886,18 @@ $('#btnImportCustPrice').click(function () {
                     let html = '';
                     html += '<table style="display: block;height: 500px;overflow: scroll;" id="tblInvalidImportInputs" class="table" cellpadding="0" cellspacing="0">' +
                         '<thead><tr>' +
-                        '<th style="width:150px">Item</th>' +
-                        /*'<th style="width:150px">Item Category</th>' +*/
-                        /*'<th style="width:150px">Item Class</th>' +*/
+                        '<th style="width:150px">Item Code</th>' +
+                        '<th style="width:150px">Item Category</th>' +
+                        '<th style="width:150px">Item Class</th>' +
                         '<th style="width:150px">Unit of Measure</th>' +
                         '<th style="width:150px">Price ($)</th>' +
                         '<th style="width:150px">Taxable</th>' +
                         '<th style="width:150px">Status</th>' +
                         '</tr></thead ><tbody><tr>';
                     for (var i = 0; i < res.Data.length; i++) {
-                        html += '<td>' + res.Data[i].ItemName + '</td>';
-                        //html += '<td>' + res.Data[i].ItemCategoryName + '</td>';
-                        //html += '<td>' + res.Data[i].ItemClassName + '</td>';
+                        html += '<td>' + res.Data[i].ItemCodeName + '</td>';
+                        html += '<td>' + res.Data[i].ItemCategoryName + '</td>';
+                        html += '<td>' + res.Data[i].ItemClassName + '</td>';
                         html += '<td>' + res.Data[i].UnitOfMeasureName + '</td>';
                         html += '<td>' + res.Data[i].Price + '</td>';
                         html += '<td>' + res.Data[i].Taxable + '</td>';

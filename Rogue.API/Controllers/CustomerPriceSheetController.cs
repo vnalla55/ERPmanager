@@ -147,7 +147,7 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                if (request == null || request.ItemCodeId == Guid.Empty
+                if (request == null || request.ItemCategoryId <= 0 || request.ItemClassId <= 0 || request.ItemCodeId == Guid.Empty
                     || request.UOMForCustomerAndVendorId == Guid.Empty || string.IsNullOrEmpty(request.Taxable)) //|| request.ApprovedStatus <= 0
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;

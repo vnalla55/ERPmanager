@@ -3898,7 +3898,7 @@ namespace Rogue.API.Repository
                     var CPSD = record as CustomerPriceSheetDetail;
                     var CP = db.CustomerPriceSheet.FirstOrDefault(r => r.CustomerPriceSheetId == CPSD.CustomerPriceSheetId);
                     var CustName = db.Customer.FirstOrDefault(r => r.CustomerId == CP.CustomerId).CustomerName;
-                    var IteName = db.Item.FirstOrDefault(r => r.Id == CPSD.ItemId).ItemName;
+                    var IteName = db.ItemCode.FirstOrDefault(r => r.ItemCodeId == CPSD.ItemCodeId).ItemCodeName;
                     var UOM = db.UOMforCustomerAndVendor.FirstOrDefault(r => r.Id == CPSD.UOMForCustomerAndVendorId).UnitOfMeasureName;
                     var FinalName = CustName + " | " + IteName + " | " + UOM + " | " + ((CPSD.NewPrice != null && CPSD.NewPrice.Value > 0) ? CPSD.NewPrice.Value.ToString() : CPSD.Price.ToString());
                     return FinalName;
