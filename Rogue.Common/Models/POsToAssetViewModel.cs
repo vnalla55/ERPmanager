@@ -18,7 +18,6 @@ namespace Rogue.Common.Models
         public string TranscationType { get; set; }
 
         public Guid ItemCodeId { get; set; }
-        public Guid ItemId { get; set; }
 
         public string ItemDescription { get; set; }
 

@@ -8,11 +8,11 @@
         @Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItem, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100% !important;white-space: normal !important;"/* , @onchange = "GetItemDetail(this)" */ })
         </div> *@
             <div id="dropdown-container">
-                <select id="ItemId" class="form-control lstItem ItemId ItemIdSelect2" name="ItemCodeId" onchange="SetItemIdValue(this)">
+                <select id="ItemCodeId" class="form-control lstItem ItemId ItemIdSelect2" name="ItemCodeId" onchange="SetItemIdValue(this)">
                     <option value="">-- Select --</option>
-                    @if (Model.ItemId != null && !string.IsNullOrEmpty(Model.ItemName))
+                    @if (Model.ItemCodeId != null && !string.IsNullOrEmpty(Model.ItemDescription))
                     {
-                        <option selected value="@Model.ItemId">@Model.ItemName</option>
+                        <option selected value="@Model.ItemCodeId">@Model.ItemDescription</option>
                     }
                 </select>
             </div>
@@ -25,7 +25,7 @@
             <a href="#" onclick="DeleteLineItem(this)" class="grid-icon" title="Delete"><i class="far fa-trash-alt"></i></a>
         </td>
         @Html.HiddenFor(p => p.Id, new { @class = "hdnId" })
-        @Html.HiddenFor(p => p.ItemId, new { @class = "ItemCodeId" })
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "ItemCodeId" })
         @Html.HiddenFor(p => p.Qty, new { @class = "hdnQty" })
     }
 </tr>

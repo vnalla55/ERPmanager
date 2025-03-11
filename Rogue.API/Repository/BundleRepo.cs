@@ -178,14 +178,13 @@ namespace Rogue.API.Repository
                 {
                     bundleViewModel.ListOfItemType = CommonMethods.GetEnumLists<BundleItemTypeEnum>();
                     bundleViewModel.BundleItems = (from bm in db.BundleItemMapping
-                                                   join ic in db.Item on bm.ItemId equals ic.Id
+                                                   join ic in db.ItemCode on bm.ItemCodeId equals ic.ItemCodeId
                                                    where bm.BundleId == bundleViewModel.Id
                                                    select new BundleItemMappingViewModel
                                                    {
                                                        Id = bm.Id,
-                                                       ItemId = bm.ItemId,
-                                                       //ItemDescription = ic.ItemDescription,
-                                                       ItemName = ic.ItemName,
+                                                       ItemCodeId = bm.ItemCodeId,
+                                                       ItemDescription = ic.ItemDescription,
                                                        Qty = bm.Qty
                                                    }).ToList();
                     //if (bundleViewModel.BundleItems != null && bundleViewModel.BundleItems.Count > 0)
@@ -290,7 +289,7 @@ namespace Rogue.API.Repository
                     {
                         Id = p.Id,
                         BundleId = bundle.Id,
-                        ItemId = p.ItemId,
+                        ItemCodeId = p.ItemCodeId,
                         Qty = p.Qty,
                     }).ToList();
                     if (bundleItemMappings != null && bundleItemMappings.Count > 0)
@@ -328,14 +327,14 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = db.Item.Where(dt => dt.Status == (int)StatusEnum.Active /*&& (dt.Type.HasValue ? dt.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false)*/);
+                var query = db.ItemCode.Where(dt => dt.Status == (int)StatusEnum.Active && (dt.Type.HasValue ? dt.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false));
 
                 var combinedList = query
                .Select(dt => new ItemCodeSelectListData
                {
-                   id = dt.Id.ToString(),
-                   text = dt.ItemName,
-                   //category = dt.ItemCategoryId.ToString()
+                   id = dt.ItemCodeId.ToString(),
+                   text = dt.ItemDescription,
+                   category = dt.ItemCategoryId.ToString()
                });
 
                 if (!string.IsNullOrEmpty(searchTerm))
@@ -352,7 +351,7 @@ namespace Rogue.API.Repository
                                   {
                                       id = dt.id.ToString(),
                                       text = dt.text,
-                                      //category = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId.ToString() == dt.category).ItemCategoryName
+                                      category = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId.ToString() == dt.category).ItemCategoryName
                                   }).ToList();
 
                 ItemCodePaginationModel itemCodePagination = new ItemCodePaginationModel();
@@ -423,9 +422,9 @@ namespace Rogue.API.Repository
                         bundle.Status = (int)StatusEnum.Deleted;
                         db.Entry(bundle).State = EntityState.Modified;
                         db.SaveChanges();
-
+                        
                         response.Data = bundle.Id;
-
+                     
                         if (IsSyncWithQuickbook)
                         {
                             _quickbookRepository.DeleteQuickBookItem(bundle.QuickBookId);

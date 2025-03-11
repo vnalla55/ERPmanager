@@ -656,13 +656,13 @@ namespace Rogue.Web.Controllers
         /// Displays the view for converting a purchase order to assets based on the provided purchase ID and item code ID.
         /// </summary>
         /// <param name="purchaseId">The ID of the purchase order to be converted to assets.</param>
-        /// <param name="itemId">The ID of the item code associated with the asset conversion.</param>
+        /// <param name="itemCodeId">The ID of the item code associated with the asset conversion.</param>
         /// <param name="location">home page redirect purposes.</param>
         /// <returns>Returns the view for converting the purchase order to assets.</returns>
         /// <remarks>
         /// Requires the user to have appropriate permissions for accessing the "POToAssetsConvert" grid view.
         /// </remarks>
-        public IActionResult POToAssetsConvert(Guid purchaseId, Guid itemId, string IsListLocation = "Assets")
+        public IActionResult POToAssetsConvert(Guid purchaseId, Guid itemCodeId, string IsListLocation = "Assets")
         {
             TempData["IsListLocation"] = IsListLocation;
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
@@ -678,7 +678,7 @@ namespace Rogue.Web.Controllers
                 ViewBag.CloumnList = null;
             }
             ViewBag.PurchaseOrederId = purchaseId;
-            ViewBag.ItemId = itemId;
+            ViewBag.ItemCodeId = itemCodeId;
             return View();
         }
 
@@ -694,7 +694,7 @@ namespace Rogue.Web.Controllers
         /// <br>If an exception occurs, it will log the error and return the response.
         /// </returns>
         [HttpPost]
-        public IActionResult POToAssetsConvertList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid purchaseOrderId, Guid itemId)
+        public IActionResult POToAssetsConvertList([DataSourceRequest] DataSourceRequest request, string SearchText, Guid purchaseOrderId, Guid itemCodeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -702,7 +702,7 @@ namespace Rogue.Web.Controllers
                 Rogue.Common.Models.SearchRequestModel searchRequest = new Rogue.Common.Models.SearchRequestModel
                 {
                     PurchaseOrderId = purchaseOrderId,
-                    ItemId = itemId,
+                    ItemCodeId = itemCodeId,
                     searchText = string.IsNullOrWhiteSpace(SearchText) ? string.Empty : SearchText.Trim(),
                     request = Rogue.Web.Common.CommonHelper.GetDataSourceRequestModel(request)
                 };

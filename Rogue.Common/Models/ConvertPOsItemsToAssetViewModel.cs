@@ -10,7 +10,6 @@ namespace Rogue.Common.Models
         public long PurchaseOrderDetailId { get; set; }
 
         public Nullable<Guid> ItemCodeId { get; set; }
-        public Nullable<Guid> ItemId { get; set; }
 
         public long SrNo { get; set; }
 

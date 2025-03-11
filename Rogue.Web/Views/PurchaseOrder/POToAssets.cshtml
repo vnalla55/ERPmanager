@@ -145,7 +145,7 @@
                         columns.Bound(u => u.OpenQuantity).Width(150).Title("Open Quantity").HtmlAttributes((new { @class = "text-right" }));
                         columns.Bound(u => u.OpenAmount).Width(150).Title("Open Amount").HtmlAttributes((new { @class = "text-right" }));
                         columns.Bound(u => u.OriginalAmount).Width(150).Title("Original Amount").HtmlAttributes((new { @class = "text-right" }));
-                        columns.Bound(p => p.PurchaseOrderId).Width(150).Title("Action").HtmlAttributes(new { title = "Convert" }).ClientTemplate("<a class=\"table-icon-link\" href='" + Url.Action("POToAssetsConvert", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", itemId = "#= ItemId #", IsListLocation = isListLocation }) + "'>Convert</a>").Filterable(false).Sortable(false);
+                        columns.Bound(p => p.PurchaseOrderId).Width(150).Title("Action").HtmlAttributes(new { title = "Convert" }).ClientTemplate("<a class=\"table-icon-link\" href='" + Url.Action("POToAssetsConvert", "PurchaseOrder", new { purchaseId = "#= PurchaseOrderId #", itemCodeId = "#= ItemCodeId #", IsListLocation = isListLocation }) + "'>Convert</a>").Filterable(false).Sortable(false);
                     })
                     .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
                     .Sortable()
