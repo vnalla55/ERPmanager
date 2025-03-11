@@ -63,7 +63,6 @@ namespace Rogue.API.Repository
                                                       {
                                                           Id = ic.Id,
                                                           ItemName = ic.ItemName,
-                                                          ItemDescription = ic.ItemDescription,
                                                           GLCodeIdIncome = glInc != null ? (glInc.GLCode + " - " + glInc.GLName) : null,
                                                           GLCodeExpenseNonBillable = glExp != null ? (glExp.GLCode + " - " + glExp.GLName) : null,
                                                           SerialNumber = ic.SerialNumber,
