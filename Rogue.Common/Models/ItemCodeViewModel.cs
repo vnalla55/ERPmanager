@@ -32,7 +32,10 @@ namespace Rogue.Common.Models
         public Guid GLCodeIdIncome { get; set; }
 
         public Guid GLCodeIdExpense { get; set; }
-
+        public string ItemName { get; set; }
+        public Nullable<Guid> GLCodeIdExpenseNonBillable { get; set; }
+        public Nullable<Guid> ParentItemCodeId { get; set; }
+        public string ItemFullName { get; set; }
         public int ApprovedStatus { get; set; }
 
         public string ApprovedStatusText
@@ -98,6 +101,7 @@ namespace Rogue.Common.Models
 
         //public List<SelectListItem> ListOfGLCodeExpense { get; set; }
         public List<GlCodeSelectListItem> ListOfGLCodeExpense { get; set; }
+        public List<GlCodeSelectListItem> ListOfGLCodeExpenseNonBillable { get; set; }
 
         //public List<SelectListItem> ListOfUnitOfMeasureExpense { get; set; }
 

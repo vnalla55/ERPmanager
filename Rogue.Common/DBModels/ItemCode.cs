@@ -54,5 +54,9 @@ namespace Rogue.Common.DBModels
         public string ParentRefName { get; set; }
         public string ParentRefType { get; set; }
         public string ParentRefValue { get; set; }
+        public string ItemName { get; set; }
+        public string ItemFullName { get; set; }
+        public Nullable<Guid> GLCodeIdExpenseNonBillable { get; set; }
+        public Nullable<Guid> ParentItemCodeId { get; set; }
     }
 }
