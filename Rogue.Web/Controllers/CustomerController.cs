@@ -1641,7 +1641,7 @@ namespace Rogue.Web.Controllers
             {
                 if (files != null)
                 {
-                    var expectedColumns = new List<string> { "Item", "Item Description", "Unit of Measure", "Price ($)", "Taxable" };
+                    var expectedColumns = new List<string> { "Item Code", "Item Description", "Item Category", "Item Class", "Unit of Measure", "Price ($)", "Taxable", "Item Code Id" }; // Expected column names
                     var actualColumns = new List<string>();
 
                     IWorkbook workbook;
@@ -1690,31 +1690,39 @@ namespace Rogue.Web.Controllers
 
                             List<CustomerPriceSheetDetailListViewModel> custpriceViewModels = new List<CustomerPriceSheetDetailListViewModel>();
 
-                            string ItemName = string.Empty;
+                            string ItemCName = string.Empty;
                             string ItemDesc = string.Empty;
+                            string ItemCat = string.Empty;
+                            string ItemClass = string.Empty;
                             string UOM = string.Empty;
                             string Price = string.Empty;
                             string IsTaxable = string.Empty;
+                            string ItemId = string.Empty;
 
                             for (int rowNo = 1; rowNo < sheet.PhysicalNumberOfRows; rowNo++)
                             {
                                 IRow row = sheet.GetRow(rowNo);
 
-                                ItemName = row.GetCell(headerNames["Item"]) != null ? Convert.ToString(row.GetCell(headerNames["Item"])) : null;
+                                ItemCName = row.GetCell(headerNames["Item Code"]) != null ? Convert.ToString(row.GetCell(headerNames["Item Code"])) : null;
                                 ItemDesc = row.GetCell(headerNames["Item Description"]) != null ? Convert.ToString(row.GetCell(headerNames["Item Description"])) : null;
+                                ItemCat = row.GetCell(headerNames["Item Category"]) != null ? Convert.ToString(row.GetCell(headerNames["Item Category"])) : null;
+                                ItemClass = row.GetCell(headerNames["Item Class"]) != null ? Convert.ToString(row.GetCell(headerNames["Item Class"])) : null;
                                 UOM = row.GetCell(headerNames["Unit of Measure"]) != null ? Convert.ToString(row.GetCell(headerNames["Unit of Measure"])) : null;
                                 Price = row.GetCell(headerNames["Price ($)"]) != null ? Convert.ToString(row.GetCell(headerNames["Price ($)"])) : null;
                                 IsTaxable = row.GetCell(headerNames["Taxable"]) != null ? Convert.ToString(row.GetCell(headerNames["Taxable"])) : null;
+                                ItemId = row.GetCell(headerNames["Item Code Id"]) != null ? Convert.ToString(row.GetCell(headerNames["Item Code Id"])) : null;
 
                                 //decimal myDate = decimal.Parse(Price);
 
                                 CustomerPriceSheetDetailListViewModel cpsd = new CustomerPriceSheetDetailListViewModel();
-                                cpsd.ItemName = ItemName;
-                                cpsd.ItemDescription = ItemDesc;                                
+                                cpsd.ItemCodeName = ItemCName;
+                                cpsd.ItemDescription = ItemDesc;
+                                cpsd.ItemCategoryName = ItemCat;
+                                cpsd.ItemClassName = ItemClass;
                                 cpsd.UnitOfMeasureName = UOM;
                                 cpsd.Price = !string.IsNullOrEmpty(Price) ? Convert.ToDecimal(Price) : 0;
                                 cpsd.Taxable = !string.IsNullOrEmpty(IsTaxable) ? new CultureInfo("en-US").TextInfo.ToTitleCase(IsTaxable) : "No";
-                                cpsd.ItemCodeId = Guid.Empty;
+                                cpsd.ItemCodeId = !string.IsNullOrEmpty(ItemId) ? Guid.Parse(ItemId) : Guid.Empty;
 
                                 custpriceViewModels.Add(cpsd);
                             }
@@ -1839,20 +1847,26 @@ namespace Rogue.Web.Controllers
                 CustomerPriceSheetDetailListViewModelData objDataResponse = JsonConvert.DeserializeObject<CustomerPriceSheetDetailListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                 DataTable dataTable = new DataTable();
 
-                dataTable.Columns.Add("Item", typeof(string));
+                dataTable.Columns.Add("Item Code Id", typeof(Guid));
+                dataTable.Columns.Add("Item Code", typeof(string));
                 dataTable.Columns.Add("Item Description", typeof(string));
+                dataTable.Columns.Add("Item Category", typeof(string));
+                dataTable.Columns.Add("Item Class", typeof(string));
                 dataTable.Columns.Add("Unit of Measure", typeof(string));
                 dataTable.Columns.Add("Price ($)", typeof(decimal));
                 dataTable.Columns.Add("Taxable", typeof(string));
 
                 foreach (var item in objDataResponse.Data)
                 {
-                    var values = new object[5];
-                    values[0] = item.ItemName;
-                    values[1] = item.ItemDescription;
-                    values[2] = item.UnitOfMeasureName;
-                    values[3] = item.Price;
-                    values[4] = item.Taxable;
+                    var values = new object[8];
+                    values[0] = item.ItemCodeId;
+                    values[1] = item.ItemCodeName;
+                    values[2] = item.ItemDescription;
+                    values[3] = item.ItemCategoryName;
+                    values[4] = item.ItemClassName;
+                    values[5] = item.UnitOfMeasureName;
+                    values[6] = item.Price;
+                    values[7] = item.Taxable;
 
                     dataTable.Rows.Add(values);
                 }

@@ -17,18 +17,14 @@
 
                 @* @Html.DropDownListFor(p => p.ItemCodeId, new SelectList(Model.ListOfItemDescription, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)" }) *@
 
-                @Html.DropDownListFor(m => m.ItemId, new SelectList(Model.ListOfItemDescription, "id", "text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetailByName(this)" })
+                @Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItemDescription, "id", "text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)" })
 
 
             </div>
             @*<input class="form-control form-control-sm grid-input-min-w" type="text" placeholder="Search & Select">*@
         </td>
         <td width="33%">
-            @Html.TextBoxFor(p => p.ItemDescription, new
-                {
-                    @class = "form-control ItemFullDesc",
-                    @readonly = Model.ItemDescription != null && Model.ItemDescription.Trim() != "" ? "readonly" : null
-                })
+            @Html.TextBoxFor(p => p.ItemDescription, new { @class = "form-control ItemFullDesc", @readonly = "readonly" })
         </td>
         <td width="3%">
             @Html.CheckBox("IsBillable", new { @class = "form-control" })
@@ -96,7 +92,7 @@
         <td width="3%" class="text-center">
             <a href="#" onclick="DeletePOItem(this)" class="grid-icon" title="Delete"><i class="far fa-trash-alt"></i></a>
         </td>
-        @Html.HiddenFor(p => p.ItemId, new { @class = "itemId" })
+        @Html.HiddenFor(p => p.ItemCodeId, new { @class = "itemCodeId" })
         @Html.HiddenFor(p => p.PurchaseOrderDetailId, new { @class = "PurchaseOrderDetailId" })
         @Html.HiddenFor(p => p.Tax, new { @class = "tax" })
         @Html.HiddenFor(p => p.CitySalesTax, new { @class = "CitySalesTax" })

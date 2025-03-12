@@ -148,8 +148,7 @@ namespace Rogue.Common.Models
         public Guid InvoiceId { get; set; }
         public long PurchaseOrderDetailId { get; set; }
         public long VendorId { get; set; }
-        public Nullable<Guid> ItemCodeId { get; set; }
-        public Guid ItemId { get; set; }
+        public Guid ItemCodeId { get; set; }
         public string ItemCode { get; set; }
         public string ItemCodeName { get; set; }
         public Guid UOMforCustomerAndVendorId { get; set; }
@@ -200,7 +199,6 @@ namespace Rogue.Common.Models
         public string LocationName { get; set; } = string.Empty;
         public string CustomerName { get; set; } = string.Empty;
         public string ItemClassName { get; set; } = string.Empty;
-        public string ItemName { get; set; }
 
         public PurchaseOrderInvoiceDetailViewModel()
         {

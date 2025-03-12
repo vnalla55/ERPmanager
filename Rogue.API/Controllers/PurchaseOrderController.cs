@@ -1169,7 +1169,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetItemDetailRemainingQty")]
-        public IActionResult GetItemDetailRemainingQty(Guid purchaseOrderId, Guid itemId)
+        public IActionResult GetItemDetailRemainingQty(Guid purchaseOrderId, Guid itemCodeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1182,7 +1182,7 @@ namespace Rogue.API.Controllers
                     return StatusCode(response.Code, response);
                 }
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                var result = _purchaseOrderRepo.GetItemDetailRemainingQty(purchaseOrderId, itemId, Guid.Parse(userId));
+                var result = _purchaseOrderRepo.GetItemDetailRemainingQty(purchaseOrderId, itemCodeId, Guid.Parse(userId));
                 if (result != null)
                 {
                     response.Data = result.Data;

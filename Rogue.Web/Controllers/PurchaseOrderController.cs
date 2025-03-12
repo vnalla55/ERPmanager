@@ -1026,7 +1026,7 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
 
-            var query = request.PurchaseOrderDetailViewModels.GroupBy(x => x.ItemId)
+            var query = request.PurchaseOrderDetailViewModels.GroupBy(x => x.ItemCodeId)
               .Where(g => g.Count() > 1)
               .Select(y => y.Key)
               .ToList();
@@ -1080,7 +1080,7 @@ namespace Rogue.Web.Controllers
                     {
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].PurchaseOrderDetailId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].PurchaseOrderDetailId");
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].PurchaseOrderId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].PurchaseOrderId");
-                        multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].ItemId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].ItemId");
+                        multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].ItemCodeId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].ItemCodeId");
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].IsRogueAsset.ToString()), "PurchaseOrderDetailViewModels[" + i + "].IsRogueAsset");
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].Qty.ToString()), "PurchaseOrderDetailViewModels[" + i + "].Qty");
                         multiContent.Add(new StringContent(request.PurchaseOrderDetailViewModels[i].UOMforCustomerAndVendorId.ToString()), "PurchaseOrderDetailViewModels[" + i + "].UOMforCustomerAndVendorId");
@@ -1315,36 +1315,6 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
-
-        /// <summary>
-        /// Retrieves item details based on ItemName instead of ItemCodeName.
-        /// </summary>
-        /// <param name="id">The ID of the item.</param>
-        /// <param name="vendorId">The vendor ID.</param>
-        /// <returns>Item details in JSON format.</returns>
-        public IActionResult GetItemDetailByName(string id, long vendorId)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Item/GetItemDetailByName?itemId=" + id + "&vendorId=" + vendorId, tokenValue);
-                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
-                {
-                    ItemDetailViewModel itemDetailViewModel = JsonConvert.DeserializeObject<ItemDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    return Json(new { data = itemDetailViewModel });
-                }
-                return Json(new { data = new ItemDetailViewModel() });
-            }
-            catch (Exception ex)
-            {
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = ex.Message;
-                _logger.LogError($"PurchaseOrderController - GetItemDetailByName {ex.Message}");
-                return Json(response);
-            }
-        }
-
 
         /// <summary>
         /// Retrieves and returns the price of an item based on the provided vendor ID, item code ID, and unit of measure ID.
@@ -1636,8 +1606,9 @@ namespace Rogue.Web.Controllers
         {
             try
             {
+                ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                ApiResponseModel response = _apiHelper.GetAsync("PurchaseOrder/GetPurchaseOrderItemListByPOId?purchaseOrderId=" + id, tokenValue);
+                response = _apiHelper.GetAsync("PurchaseOrder/GetPurchaseOrderItemListByPOId?purchaseOrderId=" + id, tokenValue);
                 ViewBag.PoNo = poNo;
                 ViewBag.PoName = PoName;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -1669,13 +1640,13 @@ namespace Rogue.Web.Controllers
         /// A partial view containing the remaining quantity details of the specified item in the purchase order.
         /// <br>If an exception occurs, the exception is logged and an empty list is returned.
         /// </returns>
-        public IActionResult GetItemDetailRemainingQty(Guid id, Guid itemId, string ItemDescription)
+        public IActionResult GetItemDetailRemainingQty(Guid id, Guid itemCodeId, string ItemDescription)
         {
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/GetItemDetailRemainingQty?purchaseOrderId=" + id + "&itemId=" + itemId, tokenValue);
+                response = _apiHelper.GetAsync("PurchaseOrder/GetItemDetailRemainingQty?purchaseOrderId=" + id + "&itemCodeId=" + itemCodeId, tokenValue);
                 ViewBag.ItemDescription = ItemDescription;
                 //ViewBag.PoName = PoName;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)

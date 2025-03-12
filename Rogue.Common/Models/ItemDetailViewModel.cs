@@ -21,7 +21,6 @@ namespace Rogue.Common.Models
         public List<DisplyItemTaxDetail> DisplyItemTaxDetails { get; set; }
 
         public List<DisplyItemPriceDetail> DisplyItemPriceDetails { get; set; }
-        public string ItemName { get; set; }
 
         public ItemDetailViewModel()
         {
@@ -103,11 +102,6 @@ namespace Rogue.Common.Models
         public decimal Qty { get; set; }
         public decimal RemainingQty { get; set; }
         public List<PurchaseItemDetailReceivedQtyViewModel> PurchaseItemDetailReceivedQtyViewModels { get; set; }
-        public Guid ItemId { get; set; }
-        public string ItemName { get; set; }
-        public string GLCodeIncome { get; set; }
-        public string GLCodeExpense { get; set; }
-
         public PurchaseOrderItemListViewModel()
         {
             PurchaseItemDetailReceivedQtyViewModels = new List<PurchaseItemDetailReceivedQtyViewModel>();

@@ -12,7 +12,6 @@ namespace Rogue.Common.DBModels
         public Guid POReceiveItemId { get; set; }
 
         public Guid ItemCodeId { get; set; }
-        public Guid ItemId { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal ReceiveQty { get; set; }
