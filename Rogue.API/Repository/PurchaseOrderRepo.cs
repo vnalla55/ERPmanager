@@ -13791,51 +13791,48 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = from ic in db.ItemCode
-                            join pci in db.ItemPriceCostInfo
-                                on ic.ItemCodeId equals pci.ItemCodeId into pciGroup
-                            from pci in pciGroup.DefaultIfEmpty() // Allows parent items even if no pricing exists
-                            where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                  && ic.Status == (int)StatusEnum.Active
-                                  && ic.Type.HasValue && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
-                                  && ic.QuickBookId != null
-                                  && ic.ParentItemCodeId == null // to retrieve parent items
-                                  && (pci == null || (pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved && pci.VendorId == vendorId))
-                            select ic;
-
-                var combinedList = query
-               .Select(dt => new ItemCodeSelectListData
-               {
-                   id = dt.ItemCodeId.ToString(),
-                   text = dt.ItemName,
-                   isbundle = false
-               });
+                var query = db.ItemCode
+                    .AsNoTracking() 
+                    .Where(ic => ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                              && ic.Status == (int)StatusEnum.Active
+                              && ic.Type.HasValue && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
+                              && ic.QuickBookId != null
+                              && ic.ParentItemCodeId == null)
+                    .GroupJoin(
+                        db.ItemPriceCostInfo
+                            .Where(pci => pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved && pci.VendorId == vendorId),
+                        ic => ic.ItemCodeId,
+                        pci => pci.ItemCodeId,
+                        (ic, pciGroup) => new { ic, pciGroup }
+                    )
+                    .SelectMany(
+                        x => x.pciGroup.DefaultIfEmpty(), 
+                        (x, pci) => new ItemCodeSelectListData
+                        {
+                            id = x.ic.ItemCodeId.ToString(),
+                            text = x.ic.ItemName,
+                            isbundle = false
+                        }
+                    );
 
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    combinedList = combinedList.Where(dt => dt.text.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+                    query = query.Where(dt => dt.text.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
                 }
 
-                var totalRecords = combinedList.Count();
+                var totalRecords = query.Count();
 
-                var itemClasses = combinedList
-                                  .OrderBy(dt => dt.text)
-                                  .Skip((page - 1) * pageSize)
-                                  .Take(pageSize)
-                                  .Select(dt => new ItemCodeSelectListData
-                                  {
-                                      id = dt.id.ToString(),
-                                      text = dt.text,
-                                      isbundle = dt.isbundle
-                                  }).ToList();
+                var itemClasses = query
+                    .OrderBy(dt => dt.text)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
 
-                ItemCodePaginationModel itemCodePagination = new ItemCodePaginationModel
+                response.Data = new ItemCodePaginationModel
                 {
                     results = itemClasses,
                     pagination = new { more = (page * pageSize) < totalRecords }
                 };
-
-                response.Data = itemCodePagination;
             }
             catch (Exception ex)
             {
@@ -13846,7 +13843,6 @@ namespace Rogue.API.Repository
             }
             return response;
         }
-
         public ApiResponseModel GetPOInvoiceAttachements(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
