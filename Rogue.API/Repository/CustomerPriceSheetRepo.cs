@@ -272,17 +272,18 @@ namespace Rogue.API.Repository
                                                                                                            //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId
                                                                                                            where cpd.IsDeleted == false
                                                                                                            && cp.CustomerId == searchRequest.CustomerId
+                                                                                                           && itm.ParentItemCodeId == null
                                                                                                            orderby cpd.ApprovedStatus
                                                                                                            select new CustomerPriceSheetDetailListViewModel()
                                                                                                            {
                                                                                                                Id = cpd.Id,
                                                                                                                CustomerPriceSheetId = cpd.CustomerPriceSheetId,
-                                                                                                               ItemCodeName = itm.ItemCodeName,
+                                                                                                               ItemCodeName = itm.ItemName,
                                                                                                                ItemCodeId = cpd.ItemCodeId,
-                                                                                                               ItemDescription = itm.ItemDescription,
-                                                                                                               ItemCategoryName = ic.ItemCategoryName,
-                                                                                                               FullyQualifiedCategoryName = ic.FullyQualifiedCategoryName,
-                                                                                                               ItemClassName = cls.ItemClassName,
+                                                                                                               //ItemDescription = itm.ItemDescription,
+                                                                                                               ////ItemCategoryName = ic.ItemCategoryName,
+                                                                                                               //FullyQualifiedCategoryName = ic.FullyQualifiedCategoryName,
+                                                                                                               //ItemClassName = cls.ItemClassName,
                                                                                                                UnitOfMeasureName = uomcv.UnitOfMeasureName,
                                                                                                                Price = cpd.Price,
                                                                                                                NewPrice = cpd.NewPrice,
@@ -297,10 +298,10 @@ namespace Rogue.API.Repository
                     string searchTextLower = searchRequest.searchText.ToLower();
                     customerPriceSheetDetailListViewModel = customerPriceSheetDetailListViewModel.Where(e =>
                                                     e.ItemCodeName.ToLower().Contains(searchTextLower) ||
-                                                    e.ItemDescription.ToLower().Contains(searchTextLower) ||
-                                                    e.ItemCategoryName.ToLower().Contains(searchTextLower) ||
+                                                    //e.ItemDescription.ToLower().Contains(searchTextLower) ||
+                                                    //e.ItemCategoryName.ToLower().Contains(searchTextLower) ||
                                                     e.FullyQualifiedCategoryName.ToLower().Contains(searchTextLower) ||
-                                                    e.ItemClassName.ToLower().Contains(searchTextLower) ||
+                                                    //e.ItemClassName.ToLower().Contains(searchTextLower) ||
                                                     e.UnitOfMeasureName.ToLower().Contains(searchTextLower) ||
                                                    e.Price.ToString().Contains(searchTextLower)
                     //(e.ApprovedStatus != null && e.ApprovedStatus.ToString().Contains(searchTextLower)) ||
@@ -808,8 +809,8 @@ namespace Rogue.API.Repository
                                  join cp in db.CustomerPriceSheet on cpd.CustomerPriceSheetId equals cp.CustomerPriceSheetId
                                  where cpd.IsDeleted == false && cp.CustomerId == request.CustomerId
                                  && cpd.ItemCodeId == request.ItemCodeId
-                                 && cpd.ItemCategoryId == request.ItemCategoryId
-                                 && cpd.ItemClassId == request.ItemClassId
+                                 //&& cpd.ItemCategoryId == request.ItemCategoryId
+                                 //&& cpd.ItemClassId == request.ItemClassId
                                  && cpd.UOMForCustomerAndVendorId == request.UOMForCustomerAndVendorId
                                  && cpd.Id != request.Id
                                  select cpd.Id).Count();
@@ -820,8 +821,8 @@ namespace Rogue.API.Repository
                                  join cp in db.CustomerPriceSheet on cpd.CustomerPriceSheetId equals cp.CustomerPriceSheetId
                                  where cpd.IsDeleted == false && cp.CustomerId == request.CustomerId
                                  && cpd.ItemCodeId == request.ItemCodeId
-                                 && cpd.ItemCategoryId == request.ItemCategoryId
-                                 && cpd.ItemClassId == request.ItemClassId
+                                 //&& cpd.ItemCategoryId == request.ItemCategoryId
+                                 //&& cpd.ItemClassId == request.ItemClassId
                                  && cpd.UOMForCustomerAndVendorId == request.UOMForCustomerAndVendorId
                                  select cpd.Id).Count();
                     }
@@ -866,7 +867,7 @@ namespace Rogue.API.Repository
 
                     }
                     else //Insert
-                    {
+                        {
                         #region Insert In  CustomerPriceSheet
                         CustomerPriceSheet customerPriceSheet;
                         customerPriceSheet = db.CustomerPriceSheet.FirstOrDefault(p => p.CustomerId == request.CustomerId);
@@ -910,8 +911,8 @@ namespace Rogue.API.Repository
                         db.CustomerPriceSheetDetailHistory.Add(customerPriceSheetDetailHistory);
                         db.CustomerPriceSheetDetail.Add(customerPriceSheetDetail);
                     }
-                    customerPriceSheetDetail.ItemCategoryId = request.ItemCategoryId;
-                    customerPriceSheetDetail.ItemClassId = request.ItemClassId;
+                    //customerPriceSheetDetail.ItemCategoryId = request.ItemCategoryId;
+                    //customerPriceSheetDetail.ItemClassId = request.ItemClassId;
                     customerPriceSheetDetail.ItemCodeId = request.ItemCodeId;
                     customerPriceSheetDetail.UOMForCustomerAndVendorId = request.UOMForCustomerAndVendorId;
                     customerPriceSheetDetail.Taxable = request.Taxable;
@@ -1496,25 +1497,25 @@ namespace Rogue.API.Repository
                 CustomerPriceSheetDetailViewModel customerPriceSheetDetailViewModel = new CustomerPriceSheetDetailViewModel
                 {
                     CustomerId = customerId,
-                    ListOfItemCategory = (from ic in db.ItemCategory
-                                          where ic.Status == (int)StatusEnum.Active
-                                          orderby ic.ItemCategoryName ascending
-                                          select new CategorySelectListItem()
-                                          {
-                                              CategoryName = ic.ItemCategoryName,
-                                              Id = ic.ItemCategoryId,
-                                              ParentId = ic.ParentCategoryId,
-                                              ParentCategoryName = ic.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == ic.ParentCategoryId).ItemCategoryName : string.Empty,
-                                          }).ToList(),
+                    //ListOfItemCategory = (from ic in db.ItemCategory
+                    //                      where ic.Status == (int)StatusEnum.Active
+                    //                      orderby ic.ItemCategoryName ascending
+                    //                      select new CategorySelectListItem()
+                    //                      {
+                    //                          CategoryName = ic.ItemCategoryName,
+                    //                          Id = ic.ItemCategoryId,
+                    //                          ParentId = ic.ParentCategoryId,
+                    //                          ParentCategoryName = ic.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == ic.ParentCategoryId).ItemCategoryName : string.Empty,
+                    //                      }).ToList(),
                     ListOfTaxable = CommonMethods.YesNoDropDownList(),
                     ListOfApprovedStatus = approvedStatusList,
-                    ListOfItemClass = (from im in db.ItemClass
-                                       where im.Status == (int)StatusEnum.Active
-                                       select new SelectListItem()
-                                       {
-                                           Text = im.ItemClassName,
-                                           Value = im.ItemClassId.ToString(),
-                                       }).ToList(),
+                    //ListOfItemClass = (from im in db.ItemClass
+                    //                   where im.Status == (int)StatusEnum.Active
+                    //                   select new SelectListItem()
+                    //                   {
+                    //                       Text = im.ItemClassName,
+                    //                       Value = im.ItemClassId.ToString(),
+                    //                   }).ToList(),
                     #region Old Code
                     //ListOfUOMForCustomerAndVendor = (from UOMCV in db.UOMforCustomerAndVendor
                     //                                 join a in db.UnitOfMeasureMaster on UOMCV.UnitOfMeasureId equals a.UnitOfMeasureId
@@ -2329,7 +2330,7 @@ namespace Rogue.API.Repository
                     p.ItemCategoryName,
                     p.ItemClassName,
                     p.UnitOfMeasureName,
-                    p.Price,
+                    p.Price ,
                     p.Taxable
                 }).ToList());
 
@@ -2363,13 +2364,13 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = db.ItemCode.Where(dt => dt.Status == (int)StatusEnum.Active && (dt.Type.HasValue ? dt.Type != (int)Intuit.Ipp.Data.ItemTypeEnum.Group : false));
+                var query = db.ItemCode.Where(dt => dt.Status == (int)StatusEnum.Active && (dt.Type.HasValue ? dt.Type != (int)Intuit.Ipp.Data.ItemTypeEnum.Group : false) && dt.ParentItemCodeId == null);
                 var combinedList = query
                .Select(dt => new ItemCodeSelectListData
                {
                    id = dt.ItemCodeId.ToString(),
-                   text = dt.ItemCodeName,
-                   category = dt.ItemCategoryId.ToString(),
+                   text = dt.ItemName,
+                   //category = dt.ItemCategoryId.ToString(),
                    isbundle = false
                });
 
@@ -2388,7 +2389,7 @@ namespace Rogue.API.Repository
                                   {
                                       id = dt.id.ToString(),
                                       text = dt.text,
-                                      category = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId.ToString() == dt.category).FullyQualifiedCategoryName,
+                                      //category = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId.ToString() == dt.category).FullyQualifiedCategoryName,
                                       isbundle = dt.isbundle
                                   }).ToList();
 

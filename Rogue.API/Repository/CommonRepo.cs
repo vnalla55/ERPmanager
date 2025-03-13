@@ -7053,22 +7053,40 @@ namespace Rogue.API.Repository
         {
             DataTable dataTable = new DataTable(typeof(T).Name);
             PropertyInfo[] Props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
+
             foreach (PropertyInfo prop in Props)
             {
-                dataTable.Columns.Add(prop.Name, prop.PropertyType);
+                Type propType = prop.PropertyType;
+                if (Nullable.GetUnderlyingType(propType) != null)
+                {
+                    propType = Nullable.GetUnderlyingType(propType);
+                }
+
+                dataTable.Columns.Add(prop.Name, propType);
             }
+
             foreach (T item in items)
             {
                 var values = new object[Props.Length];
                 for (int i = 0; i < Props.Length; i++)
                 {
-
-                    values[i] = Props[i].GetValue(item, null);
+                    var value = Props[i].GetValue(item, null);
+                    if (value == null && Nullable.GetUnderlyingType(Props[i].PropertyType) != null)
+                    {
+                        // If the value is null and the property is nullable, assign DBNull.Value
+                        values[i] = DBNull.Value;
+                    }
+                    else
+                    {
+                        values[i] = value;
+                    }
                 }
                 dataTable.Rows.Add(values);
             }
+
             return dataTable;
         }
+
     }
 }
 
