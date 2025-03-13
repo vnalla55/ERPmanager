@@ -94,6 +94,7 @@ namespace Rogue.Common.Models
         public Guid ItemCodeId { get; set; }
         public Guid PurchaseOrderId { get; set; }
         public string ItemCodeName { get; set; }
+        public string ItemName { get; set; }
         public string ItemDescription { get; set; }
         public string GLCode { get; set; }
         public string ItemClassName { get; set; }

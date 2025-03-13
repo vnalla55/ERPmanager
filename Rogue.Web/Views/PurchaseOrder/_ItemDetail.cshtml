@@ -10,7 +10,7 @@
 <table class="table tblpoitem table-bordered table-striped">
     <thead>
         <tr>
-            <th scope="col">Item Code Name</th>
+            <th scope="col">Item Name</th>
             <th scope="col">Item Description</th>
             <th scope="col">GL Code</th>
             <th scope="col">Item Class</th>
@@ -25,7 +25,7 @@
         {
             decimal recieveQty = item.Qty - item.ReceivedQty;
             <tr>
-                <td><input type="hidden" class="PurchaseOrderDetailId" value="@item.PurchaseOrderDetailId" />@item.ItemCodeName</td>
+                <td><input type="hidden" class="PurchaseOrderDetailId" value="@item.PurchaseOrderDetailId" />@item.ItemName</td>
                 <td>@item.ItemDescription</td>
                 <td>@item.GLCode</td>
                 <td>@item.ItemClassName</td>

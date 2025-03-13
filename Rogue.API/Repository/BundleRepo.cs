@@ -327,14 +327,13 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = db.ItemCode.Where(dt => dt.Status == (int)StatusEnum.Active && (dt.Type.HasValue ? dt.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false));
+                var query = db.ItemCode.Where(dt => dt.Status == (int)StatusEnum.Active && (dt.Type.HasValue ? dt.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false) && dt.ParentItemCodeId == null);
 
                 var combinedList = query
                .Select(dt => new ItemCodeSelectListData
                {
                    id = dt.ItemCodeId.ToString(),
-                   text = dt.ItemDescription,
-                   category = dt.ItemCategoryId.ToString()
+                   text = dt.ItemName,
                });
 
                 if (!string.IsNullOrEmpty(searchTerm))
@@ -351,7 +350,7 @@ namespace Rogue.API.Repository
                                   {
                                       id = dt.id.ToString(),
                                       text = dt.text,
-                                      category = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId.ToString() == dt.category).ItemCategoryName
+                                      //category = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId.ToString() == dt.category).ItemCategoryName
                                   }).ToList();
 
                 ItemCodePaginationModel itemCodePagination = new ItemCodePaginationModel();
