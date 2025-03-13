@@ -13791,18 +13791,19 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = (from ic in db.ItemCode
-                             join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
-                             where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                             && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                             && ic.Status == (int)StatusEnum.Active
-                             && (ic.Type.HasValue && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service)
-                             && pci.VendorId == vendorId
-                             && ic.QuickBookId != null
-                             && ic.ParentItemCodeId == null
-                             select ic).Distinct();
+                var query = from ic in db.ItemCode
+                            join pci in db.ItemPriceCostInfo
+                                on ic.ItemCodeId equals pci.ItemCodeId into pciGroup
+                            from pci in pciGroup.DefaultIfEmpty() // Allows parent items even if no pricing exists
+                            where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                  && ic.Status == (int)StatusEnum.Active
+                                  && ic.Type.HasValue && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
+                                  && ic.QuickBookId != null
+                                  && ic.ParentItemCodeId == null // to retrieve parent items
+                                  && (pci == null || (pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved && pci.VendorId == vendorId))
+                            select ic;
 
-                            var combinedList = query
+                var combinedList = query
                .Select(dt => new ItemCodeSelectListData
                {
                    id = dt.ItemCodeId.ToString(),
