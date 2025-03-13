@@ -451,33 +451,15 @@
 
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
-                                                    <label>Item Class<samp class="text-danger">*</samp></label>
+                                                    <label>Item Class <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
-                                                        <select id="ItemClassIds" multiple="multiple" class="chosen-select-no-results form-control ItemClassIds" name="ItemClassIds" tabindex="11">
-                                                            @{
-                                                                @if (Model.ListOfClass != null)
-                                                                {
-                                                                    foreach (var item in Model.ListOfClass)
-                                                                    {
-                                                                        if (item.Text != null)
-                                                                        {
-                                                                            if (item.Selected)
-                                                                            {
-                                                                                <option value="@item.Value" selected="selected">
-                                                                                    @item.Text
-                                                                                </option>
-                                                                            }
-                                                                            else
-                                                                            {
-                                                                                <option value="@item.Value">
-                                                                                    @item.Text
-                                                                                </option>
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        </select>
+                                                        @Html.DropDownListFor(
+                                                                 m => m.ItemClassIds,
+                                                                 new SelectList(Model.ListOfClass, "Value", "Text", Model.ItemClassIds?.FirstOrDefault()),
+                                                                 "-- Select --",
+                                                                 new { @class = "form-control" }
+                                                                 )
+                                                        @Html.ValidationMessageFor(m => m.ItemClassIds, "", new { @style = "color:red" })
                                                     </div>
                                                 </div>
                                             </div>

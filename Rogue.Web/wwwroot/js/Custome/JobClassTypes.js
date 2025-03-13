@@ -181,6 +181,25 @@ $(document).ready(function () {
     $(".dropdown-toggle").on("click", function () {
         $(".inner").sortable();
     });
+    $("#GLCodeIdIncomeIds").select2({
+        templateResult: function (option) {
+            if (!option.id) {
+                return option.text;
+            }
+            // Get the parent label from the data attribute
+            var parentLabel = $(option.element).data('parent-label');
+            var $option = $(
+                '<div style="display: flex; justify-content: space-between;">' +
+                '<span>' + option.text + '</span>' +
+                '<span style="color: #666;">' + parentLabel + '</span>' +
+                '</div>'
+            );
+            return $option;
+        },
+        templateSelection: function (option) {
+            return option.text;
+        }
+    });
 
     $(document).on("change", "#columname", function (e) {
         var grid = $("#JobClassTypesGrid").data("kendoGrid");
