@@ -31,6 +31,14 @@ function ReadParamTransport() {
     }
 }
 
+function ReadParamTransportChild() {
+    var ItemCode = document.getElementById('ItemCodeId').value;
+    return {
+        itemCode: ItemCode,
+        "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+    }
+}
+
 function ReadParamTransportPriceCost() {
     var SearchText = document.getElementById('SearchPriceCostText').value;
     return {
@@ -112,7 +120,7 @@ function deleteItemCodeRecord(id) {
             success: function (response) {
                 if (response.Code == 200) {
                     toastr.success(response.Message, "Success");
-                    $("#ItemCodesGrid").data("kendoGrid").dataSource.read();
+                    CommonGridRefresh();
                 }
                 else {
                     toastr.error(response.Message, "Error");
@@ -248,7 +256,10 @@ function ClearCommonModal() {
 }
 
 function CommonGridRefresh() {
-    $('#ItemCodesGrid').data('kendoGrid').dataSource.read();
+    if ($('#ItemCodesGrid').length > 0)
+        $('#ItemCodesGrid').data('kendoGrid').dataSource.read();
+    if ($('#ItemCodesGridChild').length > 0)
+        $('#ItemCodesGridChild').data('kendoGrid').dataSource.read();
 }
 
 function ItemCodeReject(Id) {
@@ -257,9 +268,9 @@ function ItemCodeReject(Id) {
     }
     else {
         $("#modal-common").modal('show');
-        $("#id").val(Id);
-        $("#statusCode").val(3)
-        $("#lblReason").text("Reject Reason ")
+        $("#modal-common #id").val(Id);
+        $("#modal-common #statusCode").val(3)
+        $("#modal-common #lblReason").text("Reject Reason ")
         $("#modal-common .modal-title").text("Reject Reason");
         return;
     }
@@ -521,8 +532,8 @@ function VendorTaxRateValidation() {
 
 // SuperAdmin Reason In Reject
 $(document).on("click", "#btnOk", function (e) {
-    var txtReason = $("#txtReason").val();
-    var status = parseInt($("#statusCode").val());
+    var txtReason = $("#modal-common #txtReason").val();
+    var status = parseInt($("#modal-common #statusCode").val());
     if (status == 3) {
         if (txtReason == "" || txtReason == undefined || txtReason == null) {
             toastr.info("Please enter reject reason.", "Validation");
@@ -601,17 +612,17 @@ $(document).on("change", "#ItemCategoryId", function (e) {
     var itemCategory = $("#ItemCategoryId option:selected").text() != '' ? $("#ItemCategoryId option:selected").text().trim() : '';
     if (itemCategory == 'Employee') {
         //var hiddenvalue = $('#hdnItemDescription').val();
-        $('.ItemDescriptionTitle').val('');
-        $('.ItemDescription').val('');
-        $('.ItemDescriptionTitle').css('display', 'inline-block');
-        $('.ItemDescription').css('display', 'none');
+        $('#formItemCodes .ItemDescriptionTitle').val('');
+        $('#formItemCodes .ItemDescription').val('');
+        $('#formItemCodes .ItemDescriptionTitle').css('display', 'inline-block');
+        $('#formItemCodes .ItemDescription').css('display', 'none');
 
     }
     else {
-        $('.ItemDescriptionTitle').val('');
-        $('.ItemDescription').val('');
-        $('.ItemDescriptionTitle').css('display', 'none');
-        $('.ItemDescription').css('display', 'inline-block');
+        $('#formItemCodes .ItemDescriptionTitle').val('');
+        $('#formItemCodes .ItemDescription').val('');
+        $('#formItemCodes .ItemDescriptionTitle').css('display', 'none');
+        $('#formItemCodes .ItemDescription').css('display', 'inline-block');
     }
 
 });
@@ -699,6 +710,26 @@ $(document).ready(function () {
     });
 
     $("#GLCodeIdExpense").select2({
+        templateResult: function (option) {
+            if (!option.id) {
+                return option.text;
+            }
+            // Get the parent label from the data attribute
+            var parentLabel = $(option.element).data('parent-label');
+            var $option = $(
+                '<div style="display: flex; justify-content: space-between;">' +
+                '<span>' + option.text + '</span>' +
+                '<span style="color: #666;">' + parentLabel + '</span>' +
+                '</div>'
+            );
+            return $option;
+        },
+        templateSelection: function (option) {
+            return option.text;
+        }
+    });
+
+    $("#GLCodeIdExpenseNonBillable").select2({
         templateResult: function (option) {
             if (!option.id) {
                 return option.text;
@@ -996,6 +1027,48 @@ $(document).ready(function () {
                 if (res.Code == 200) {
                     localStorage.setItem("CurrentTab", "");
                     window.location.href = "Index";
+                    toastr.success(res.Message, "Success");
+                } else {
+                    toastr.error(res.Message, "Error");
+                }
+            },
+            Errors: function () {
+                toastr.success("Server get error response.", "Success");
+            }
+        });
+        return false;
+    });
+
+    $(document).on("submit", "#formItemCodesChild", function (e) {
+        if ($("#AddMoreItem #ListOfGLCodeBillable").val() != undefined && $("#AddMoreItem #ListOfGLCodeNonBillable").val() != undefined) {
+            toastr.error("Please select any one GL Code!", "Error");
+            return false;
+        }
+
+        var itemCategory = $("#AddMoreItem #ItemCategoryId option:selected").text() != '' ? $("#AddMoreItem #ItemCategoryId option:selected").text().trim() : ''
+        if (itemCategory == 'Employee') {
+            $('#AddMoreItem .ItemDescription').val($('#AddMoreItem .ItemDescriptionTitle').val());
+        }
+        else {
+            $('#AddMoreItem .ItemDescription').val($('#AddMoreItem .ItemDescription').val());
+        }
+        ItemCodesalidationChild();
+        e.preventDefault();
+
+
+        var form = $(this);
+        form.ajaxSubmit({
+            beforeSubmit: function () {
+                if (!form.valid()) {
+                    return false;
+                }
+                else {
+                }
+            },
+            success: function (res) {
+                if (res.Code == 200) {
+                    localStorage.setItem("CurrentTab", "");
+                    window.location.reload();
                     toastr.success(res.Message, "Success");
                 } else {
                     toastr.error(res.Message, "Error");
@@ -1358,6 +1431,7 @@ function ItemCodesalidation() {
         ignore: "",
         rules: {
             ItemCodeName: { required: true, maxlength: 50 },
+            ItemName: { required: true },
             Status: { required: true },
             ItemCategoryId: { required: true },
             ItemDescription: { required: true },
@@ -1367,6 +1441,49 @@ function ItemCodesalidation() {
             IsSerialNumber: { required: true },
             GLCodeIdIncome: { required: true },
             GLCodeIdExpense: { required: true },
+            GLCodeIdExpenseNonBillable: { required: true },
+            SerialNumber: { maxlength: 50 },
+        },
+        highlight: function (element) {
+            $(element).closest('.form-group').addClass('has-error');
+        },
+        unhighlight: function (element) {
+            $(element).closest('.form-group').removeClass('has-error');
+        },
+        errorPlacement: function (error, element) {
+            if (element.parent('.input-group').length) {
+                error.insertAfter(element.parent());
+            } else {
+                error.insertAfter(element);
+            }
+        }
+    });
+
+    jQuery.validator.addClassRules('srlRequired', {
+        required: true
+    });
+
+    jQuery.validator.addClassRules('priceSheetCatRequired', {
+        required: true
+    });
+}
+
+function ItemCodesalidationChild() {
+    $("#formItemCodesChild").validate({
+        ignore: "",
+        rules: {
+            ItemCodeName: { required: true, maxlength: 50 },
+            ItemName: { required: true },
+            Status: { required: true },
+            ItemCategoryId: { required: true },
+            ItemDescription: { required: true },
+            ItemClassId: { required: true },
+            IsItAsset: { required: true },
+            StockedItems: { required: true },
+            IsSerialNumber: { required: true },
+            GLCodeIdIncome: { required: true },
+            GLCodeIdExpense: { required: true },
+            GLCodeIdExpenseNonBillable: { required: true },
             SerialNumber: { maxlength: 50 },
         },
         highlight: function (element) {
@@ -1916,42 +2033,42 @@ function ddlglinc(e) {
     $(e).closest('tr').find('.MGLCodeIdIncome').val(e.value);
 }
 
-$(document).on("click", "#btnAddMoreItem", function (e) {
-    if ($("#ItemCodeName").val() == '') {
-        toastr.info("Please enter itemcode.", "Validation");
-        return;
-    }
-    if ($("#tblMoreItems tr:last .lstEmployee").val() == '') {
-        toastr.info("Please select employee.", "Validation");
-        return;
-    }
-    if ($("#tblMoreItems tr:last .employeeTitle").val() == '') {
-        toastr.info("Please select employee title.", "Validation");
-        return;
-    }
-    if ($("#tblMoreItems tr:last .qty ").val() == '') {
-        toastr.info("Please enter quantity.", "Validation");
-        return;
-    }
+//$(document).on("click", "#btnAddMoreItem", function (e) {
+//    if ($("#ItemCodeName").val() == '') {
+//        toastr.info("Please enter itemcode.", "Validation");
+//        return;
+//    }
+//    if ($("#tblMoreItems tr:last .lstEmployee").val() == '') {
+//        toastr.info("Please select employee.", "Validation");
+//        return;
+//    }
+//    if ($("#tblMoreItems tr:last .employeeTitle").val() == '') {
+//        toastr.info("Please select employee title.", "Validation");
+//        return;
+//    }
+//    if ($("#tblMoreItems tr:last .qty ").val() == '') {
+//        toastr.info("Please enter quantity.", "Validation");
+//        return;
+//    }
 
-    var ItemId = $("#ItemCodeId").val();
-    var ItemName = $("#ItemCodeName").val();
-    var _url = '/ItemCodes/AddEditMoreItem';
-    $.ajax({
-        url: _url,
-        type: 'POST',
-        data: { itemId: ItemId, itemName: ItemName },
-        success: function (result) {
-            $('#tblMoreItems').append(result);
-            //moreitemselect2()
-            window.scrollTo(0, document.body.scrollHeight);
-        },
-        error: function (jqXHR) {
-        },
-        complete: function (jqXHR, status) {
-        }
-    });
-});
+//    var ItemId = $("#ItemCodeId").val();
+//    var ItemName = $("#ItemCodeName").val();
+//    var _url = '/ItemCodes/AddEditMoreItem';
+//    $.ajax({
+//        url: _url,
+//        type: 'POST',
+//        data: { itemId: ItemId, itemName: ItemName },
+//        success: function (result) {
+//            $('#tblMoreItems').append(result);
+//            //moreitemselect2()
+//            window.scrollTo(0, document.body.scrollHeight);
+//        },
+//        error: function (jqXHR) {
+//        },
+//        complete: function (jqXHR, status) {
+//        }
+//    });
+//});
 
 function EditMoreItem(that) {
     var ItemId = $("#ItemCodeId").val();
@@ -2206,6 +2323,205 @@ $(document).on("click", "#btnAddCustomerPrice", function (e) {
         }
     });
 });
+
+$(document).on("click", "#btnAddMoreItem", function (e) {
+    index = -1;
+    var id = $("#ItemCodeId").val();
+    var _url = '/ItemCodes/AddChildItem';
+    $.ajax({
+        url: _url,
+        type: 'POST',
+        data: { id: id },
+        success: function (result) {
+            $("#AddMoreItem").modal('show');
+            $("#AddMoreItem .modal-title").html("Add Item Code");
+            $("#AddMoreItem .modal-body").html(result);
+            $("#AddMoreItem #GLCodeIdIncome").select2({
+                templateResult: function (option) {
+                    if (!option.id) {
+                        return option.text;
+                    }
+                    // Get the parent label from the data attribute
+                    var parentLabel = $(option.element).data('parent-label');
+                    var $option = $(
+                        '<div style="display: flex; justify-content: space-between;">' +
+                        '<span>' + option.text + '</span>' +
+                        '<span style="color: #666;">' + parentLabel + '</span>' +
+                        '</div>'
+                    );
+                    return $option;
+                },
+                templateSelection: function (option) {
+                    return option.text;
+                }
+            });
+
+            $("#AddMoreItem #GLCodeIdExpense").select2({
+                templateResult: function (option) {
+                    if (!option.id) {
+                        return option.text;
+                    }
+                    // Get the parent label from the data attribute
+                    var parentLabel = $(option.element).data('parent-label');
+                    var $option = $(
+                        '<div style="display: flex; justify-content: space-between;">' +
+                        '<span>' + option.text + '</span>' +
+                        '<span style="color: #666;">' + parentLabel + '</span>' +
+                        '</div>'
+                    );
+                    return $option;
+                },
+                templateSelection: function (option) {
+                    return option.text;
+                }
+            });
+
+            //$("#AddMoreItem #GLCodeIdExpenseNonBillable").select2({
+            //    templateResult: function (option) {
+            //        if (!option.id) {
+            //            return option.text;
+            //        }
+            //        // Get the parent label from the data attribute
+            //        var parentLabel = $(option.element).data('parent-label');
+            //        var $option = $(
+            //            '<div style="display: flex; justify-content: space-between;">' +
+            //            '<span>' + option.text + '</span>' +
+            //            '<span style="color: #666;">' + parentLabel + '</span>' +
+            //            '</div>'
+            //        );
+            //        return $option;
+            //    },
+            //    templateSelection: function (option) {
+            //        return option.text;
+            //    }
+            //});
+
+            $("#AddMoreItem #ItemCategoryId").select2({
+                templateResult: function (option) {
+                    if (!option.id) {
+                        return option.text;
+                    }
+                    // Get the parent label from the data attribute
+                    var parentLabel = $(option.element).data('parent-label');
+                    var $option = $(
+                        '<div style="display: flex; justify-content: space-between;">' +
+                        '<span>' + option.text + '</span>' +
+                        '<span style="color: #666;">' + parentLabel + '</span>' +
+                        '</div>'
+                    );
+                    return $option;
+                },
+                templateSelection: function (option) {
+                    return option.text;
+                }
+            });
+
+            if ($("#AddMoreItem #IsAttachItemToEmployeeTitle").prop("checked") == false) {
+                $('#AddMoreItem #EmployeeTitleId').val('');
+                $('#AddMoreItem .AttachItemToEmployeeTitle').hide();
+            }
+            else {
+                $('#AddMoreItem .AttachItemToEmployeeTitle').show();
+            }
+
+            $("#formItemCodesChild #ItemName").val($("#formItemCodes #ItemName").val());
+            $("#formItemCodesChild #ItemDescription").val($("#formItemCodes #ItemDescription").val());
+            $("#formItemCodesChild #GLCodeIdExpenseNonBillable").val($("#formItemCodes #GLCodeIdExpenseNonBillable").val());
+            $("#formItemCodesChild #ParentItemCodeId").val($("#formItemCodes #ItemCodeId").val());
+        },
+        error: function (jqXHR) {
+        },
+        complete: function (jqXHR, status) {
+        }
+    });
+});
+
+function EditItemCode(id) {
+    index = -1;
+    var id = $("#ItemCodeId").val();
+    var _url = '/ItemCodes/EditChildItem';
+    $.ajax({
+        url: _url,
+        type: 'POST',
+        data: { itemCodeId: id },
+        success: function (result) {
+            $("#AddMoreItem").modal('show');
+            $("#AddMoreItem .modal-title").html("Add Item Code");
+            $("#AddMoreItem .modal-body").html(result);
+            $("#AddMoreItem #GLCodeIdIncome").select2({
+                templateResult: function (option) {
+                    if (!option.id) {
+                        return option.text;
+                    }
+                    // Get the parent label from the data attribute
+                    var parentLabel = $(option.element).data('parent-label');
+                    var $option = $(
+                        '<div style="display: flex; justify-content: space-between;">' +
+                        '<span>' + option.text + '</span>' +
+                        '<span style="color: #666;">' + parentLabel + '</span>' +
+                        '</div>'
+                    );
+                    return $option;
+                },
+                templateSelection: function (option) {
+                    return option.text;
+                }
+            });
+
+            $("#AddMoreItem #GLCodeIdExpense").select2({
+                templateResult: function (option) {
+                    if (!option.id) {
+                        return option.text;
+                    }
+                    // Get the parent label from the data attribute
+                    var parentLabel = $(option.element).data('parent-label');
+                    var $option = $(
+                        '<div style="display: flex; justify-content: space-between;">' +
+                        '<span>' + option.text + '</span>' +
+                        '<span style="color: #666;">' + parentLabel + '</span>' +
+                        '</div>'
+                    );
+                    return $option;
+                },
+                templateSelection: function (option) {
+                    return option.text;
+                }
+            });
+
+            $("#AddMoreItem #ItemCategoryId").select2({
+                templateResult: function (option) {
+                    if (!option.id) {
+                        return option.text;
+                    }
+                    // Get the parent label from the data attribute
+                    var parentLabel = $(option.element).data('parent-label');
+                    var $option = $(
+                        '<div style="display: flex; justify-content: space-between;">' +
+                        '<span>' + option.text + '</span>' +
+                        '<span style="color: #666;">' + parentLabel + '</span>' +
+                        '</div>'
+                    );
+                    return $option;
+                },
+                templateSelection: function (option) {
+                    return option.text;
+                }
+            });
+
+            if ($("#AddMoreItem #IsAttachItemToEmployeeTitle").prop("checked") == false) {
+                $('#AddMoreItem #EmployeeTitleId').val('');
+                $('#AddMoreItem .AttachItemToEmployeeTitle').hide();
+            }
+            else {
+                $('#AddMoreItem .AttachItemToEmployeeTitle').show();
+            }
+        },
+        error: function (jqXHR) {
+        },
+        complete: function (jqXHR, status) {
+        }
+    });
+}
 
 $(document).on("submit", "#formCustomerPriceCost", function (e) {
     CustomerPriceCostValidation();
@@ -2621,42 +2937,42 @@ function AllDelete() {
 
     if (idSArr.length > 0) {
 
-      
-            if (!confirm('Are you sure, you want to Delete ?')) {
-                return;
-            }
-            else {
-                $.ajax({
-                    type: "POST",
-                    url: '/ItemCodes/AllDelete',
-                    data: { ids: idSArr},
-                    dataType: "json",
-                    success: function (res) {
-                        if (res.Code == 200) {
-                            CommonGridRefresh();
-                            toastr.success(res.Message, "Success");
 
-                        } else if (res.Code == 300) {
-                            CommonGridRefresh();
-                            toastr.info(res.Message, "Info");
+        if (!confirm('Are you sure, you want to Delete ?')) {
+            return;
+        }
+        else {
+            $.ajax({
+                type: "POST",
+                url: '/ItemCodes/AllDelete',
+                data: { ids: idSArr },
+                dataType: "json",
+                success: function (res) {
+                    if (res.Code == 200) {
+                        CommonGridRefresh();
+                        toastr.success(res.Message, "Success");
 
-                        } else if (res.Code == 424) {
-                            CommonGridRefresh();
-                            toastr.error(res.Message, "Error");
-                        }
-                        else {
-                            CommonGridRefresh();
-                            toastr.error(res.Message, "Error");
-                        }
-                        $('.checkAllJTList').prop('checked', false);
+                    } else if (res.Code == 300) {
+                        CommonGridRefresh();
+                        toastr.info(res.Message, "Info");
 
-                    },
-                    error: function () {
-                        /*toastr.error("Error while inserting data", "Error");*/
+                    } else if (res.Code == 424) {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
                     }
-                });
-                return false;
-            }
+                    else {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
+                    }
+                    $('.checkAllJTList').prop('checked', false);
+
+                },
+                error: function () {
+                    /*toastr.error("Error while inserting data", "Error");*/
+                }
+            });
+            return false;
+        }
     }
     else {
         toastr.info("Please select at least one ItemCode.", "Validation");

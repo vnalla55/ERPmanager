@@ -138,6 +138,7 @@ namespace Rogue.Common.Models
             ItemUnitOfMeasures = new List<string>();
             ListOfGLCodeIncome = new List<GlCodeSelectListItem>();
             ListOfGLCodeExpense = new List<GlCodeSelectListItem>();
+            ListOfGLCodeExpenseNonBillable = new List<GlCodeSelectListItem>();
             ListOfCategories = new List<CategorySelectListItem>();
             MoreItems = new List<AddMoreItemViewModal>();
             //UnitOfMeasureIncomes = new List<string>();

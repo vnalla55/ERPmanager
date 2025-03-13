@@ -2395,11 +2395,11 @@ namespace Rogue.API.Repository
                                                     //where pci.VendorId == vendorId   
                                                 where ic.Status == (int)StatusEnum.Active
                                                       && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                      && (ic.Type.HasValue ? ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false)
+                                                      && (ic.Type.HasValue ? ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false) && ic.ParentItemCodeId == null
                                                 orderby ic.ItemDescription ascending
                                                 select new SelectListItem()
                                                 {
-                                                    Text = ic.ItemDescription,
+                                                    Text = ic.ItemName,
                                                     Value = ic.ItemCodeId.ToString(),
                                                 }).Distinct().ToList();
                 if (vendorId.HasValue)
@@ -2529,11 +2529,11 @@ namespace Rogue.API.Repository
                                       //where pci.VendorId == vendorId   
                                   where ic.Status == (int)StatusEnum.Active
                                         && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                        && (ic.Type.HasValue ? ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false)
+                                        && (ic.Type.HasValue ? ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service : false) && ic.ParentItemCodeId == null
                                   orderby ic.ItemDescription ascending
                                   select new SelectListItem()
                                   {
-                                      Text = ic.ItemDescription,
+                                      Text = ic.ItemName,
                                       Value = ic.ItemCodeId.ToString(),
                                   }).Distinct().ToList(),
                     ListOfTax = (from p in db.TaxMaster

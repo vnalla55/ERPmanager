@@ -31,6 +31,8 @@ namespace Rogue.API.Repository
         /// </returns>
         ApiResponseModel GetAllItemCode(SearchRequestModel searchRequest);
 
+        ApiResponseModel GetAllItemCodeChild(SearchRequestModel searchRequest);
+
         /// <summary>
         /// Get item code by perticular item code id from database.
         /// </summary>
@@ -386,6 +388,44 @@ namespace Rogue.API.Repository
             }
         }
 
+        public ApiResponseModel GetAllItemCodeChild(SearchRequestModel searchRequest)
+        {
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                ItemCodeListViewModelData itemCodeListViewModelData = new ItemCodeListViewModelData();
+                List<ItemCodeListViewModel> model = new List<ItemCodeListViewModel>();
+                db.LoadStoredProc("dbo.SP_Datatable_ItemCodeChild")
+                    .WithSqlParam("@ItemCodeId", searchRequest.ItemCodeId)
+                   .ExecuteStoredProc((handler) =>
+                   {
+                       model = handler.ReadToList<ItemCodeListViewModel>().OrderBy(s => s.ItemCodeName).ToList();
+                   });
+                IQueryable<ItemCodeListViewModel> itemCodeListViewModels = model.AsQueryable<ItemCodeListViewModel>();
+                if (!string.IsNullOrEmpty(searchRequest.searchText))
+                {
+                    string searchTextLower = searchRequest.searchText.ToLower();
+                    itemCodeListViewModels = itemCodeListViewModels.Where(e => e.ItemCodeName.ToLower().Contains(searchTextLower) || (!string.IsNullOrEmpty(e.ItemDescription) && e.ItemDescription.ToLower().Contains(searchTextLower))
+                    || (!string.IsNullOrEmpty(e.ItemCategoryFullQualifiedName) && e.ItemCategoryFullQualifiedName.ToLower().Contains(searchTextLower)) || (!string.IsNullOrEmpty(e.ItemClassName) && e.ItemClassName.ToLower().Contains(searchTextLower))
+                    || (!string.IsNullOrEmpty(e.GLCodeExpense) && e.GLCodeExpense.ToLower().Contains(searchTextLower)) || (!string.IsNullOrEmpty(e.GLCodeIncome) && e.GLCodeIncome.ToLower().Contains(searchTextLower))
+                    || (!string.IsNullOrEmpty(e.StatusText) && e.StatusText.ToLower().Contains(searchTextLower)));
+                }
+                itemCodeListViewModels = itemCodeListViewModels.ApplyFiltering(searchRequest.request.Filters);
+                itemCodeListViewModelData.Total = itemCodeListViewModels.Count();
+                itemCodeListViewModels = itemCodeListViewModels.ApplySorting(searchRequest.request.Sorts);
+                itemCodeListViewModels = itemCodeListViewModels.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                itemCodeListViewModelData.Data = itemCodeListViewModels.ToList();
+
+                response.Data = itemCodeListViewModelData;
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodeRepo GetAllItemCodeChild - {ex}");
+                return null;
+            }
+        }
+
         public ApiResponseModel GetItemCode(Guid itemCodeId)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -421,6 +461,9 @@ namespace Rogue.API.Repository
                                                            Status = a.Status,
                                                            SerialNumber = a.SerialNumber,
                                                            ItemDescriptionTitle = a.ItemDescription,
+                                                           ItemName = a.ItemName,
+                                                           GLCodeIdExpenseNonBillable = a.GLCodeIdExpenseNonBillable,
+                                                           ParentItemCodeId = a.ParentItemCodeId
                                                        }).FirstOrDefault();
                 if (itemCodeViewModel != null)
                 {
@@ -572,6 +615,19 @@ namespace Rogue.API.Repository
                                                                  ParentId = title.ParentGLCodeId,
                                                                  AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(atm.IncomeTypeOrExpenseType)
                                                              }).ToList();
+                    itemCodeViewModel.ListOfGLCodeExpenseNonBillable = (from title in db.EquipmentGLCode
+                                                                        join a in db.AccountTypeMaster on title.AccountTypeId equals a.AccountTypeId into aa
+                                                                        from atm in aa.DefaultIfEmpty()
+                                                                        where atm.IncomeTypeOrExpenseType == (int)IncomeExpenseEnum.Expense
+                                                                        && title.Status == (int)StatusEnum.Active
+                                                                        orderby title.GLCode ascending
+                                                                        select new GlCodeSelectListItem()
+                                                                        {
+                                                                            GLCode = title.GLCode + " - " + title.GLName,
+                                                                            Id = title.EquipmentGLCodeId,
+                                                                            ParentId = title.ParentGLCodeId,
+                                                                            AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(atm.IncomeTypeOrExpenseType)
+                                                                        }).ToList();
                     itemCodeViewModel.ListOfCategories = (from g in db.ItemCategory
                                                               //join b in db.ItemCategory on g.ItemCategoryId equals b.ParentCategoryId into bb
                                                               //from subcat in bb.DefaultIfEmpty()
@@ -587,40 +643,40 @@ namespace Rogue.API.Repository
                     itemCodeViewModel.ListOfStockedItems = yesNoList;
                     itemCodeViewModel.ListOfSerialNumber = yesNoList;
 
-                    itemCodeViewModel.MoreItems = (from a in db.ItemCode
-                                                   where a.Status != (int)StatusEnum.Deleted
-                                                   && a.ItemCodeId != itemCodeViewModel.ItemCodeId
-                                                   && a.ItemCodeName.ToLower() == itemCodeViewModel.ItemCodeName.ToLower()
-                                                   select new AddMoreItemViewModal()
-                                                   {
-                                                       MId = a.ItemCodeId,
-                                                       MItemCodeName = a.ItemCodeName,
-                                                       MItemDescription = a.ItemDescription,
-                                                       MItemCategoryId = a.ItemCategoryId.Value,
-                                                       MItemClassId = a.ItemClassId,
-                                                       MItemClassName = db.ItemClass.FirstOrDefault(r => r.ItemClassId == a.ItemClassId).ItemClassName,
-                                                       MItemCategoryName = db.ItemCategory.FirstOrDefault(r => r.ItemCategoryId == a.ItemCategoryId).FullyQualifiedCategoryName,
-                                                       //MItemCategoryName = GetRecursiveCategoryNames(a.ItemCategoryId.Value),
-                                                       MStockedItems = a.StockedItems,
-                                                       MIsCustomerRate = a.IsCustomerRate,
-                                                       MIsTaxable = a.IsTaxable,
-                                                       MGLCodeIdIncome = a.GLCodeIdIncome,
-                                                       MGLCodeIdIncomeName = (from gl in db.EquipmentGLCode
-                                                                              where gl.EquipmentGLCodeId == a.GLCodeIdIncome
-                                                                              select gl.GLCode + " - " + gl.GLName).FirstOrDefault() ?? string.Empty,
-                                                       MGLCodeIdExpenseName = (from gl in db.EquipmentGLCode
-                                                                               where gl.EquipmentGLCodeId == a.GLCodeIdExpense
-                                                                               select gl.GLCode + " - " + gl.GLName).FirstOrDefault() ?? string.Empty,
-                                                       MGLCodeIdExpense = a.GLCodeIdExpense.Value,
-                                                       MApprovedStatus = a.ApprovedStatus,
-                                                       CreatedBy = (Guid)a.CreatedBy,
-                                                       CreatedDate = a.CreatedDate,
-                                                       UpdatedBy = a.UpdatedBy,
-                                                       UpdatedDate = a.UpdatedDate,
-                                                       Status = a.Status,
-                                                       MSerialNumber = a.SerialNumber,
-                                                       MItemDescriptionTitle = a.ItemDescription,
-                                                   }).ToList();
+                    //itemCodeViewModel.MoreItems = (from a in db.ItemCode
+                    //                               where a.Status != (int)StatusEnum.Deleted
+                    //                               && a.ItemCodeId != itemCodeViewModel.ItemCodeId
+                    //                               && a.ItemCodeName.ToLower() == itemCodeViewModel.ItemCodeName.ToLower()
+                    //                               select new AddMoreItemViewModal()
+                    //                               {
+                    //                                   MId = a.ItemCodeId,
+                    //                                   MItemCodeName = a.ItemCodeName,
+                    //                                   MItemDescription = a.ItemDescription,
+                    //                                   MItemCategoryId = a.ItemCategoryId.Value,
+                    //                                   MItemClassId = a.ItemClassId,
+                    //                                   MItemClassName = db.ItemClass.FirstOrDefault(r => r.ItemClassId == a.ItemClassId).ItemClassName,
+                    //                                   MItemCategoryName = db.ItemCategory.FirstOrDefault(r => r.ItemCategoryId == a.ItemCategoryId).FullyQualifiedCategoryName,
+                    //                                   //MItemCategoryName = GetRecursiveCategoryNames(a.ItemCategoryId.Value),
+                    //                                   MStockedItems = a.StockedItems,
+                    //                                   MIsCustomerRate = a.IsCustomerRate,
+                    //                                   MIsTaxable = a.IsTaxable,
+                    //                                   MGLCodeIdIncome = a.GLCodeIdIncome,
+                    //                                   MGLCodeIdIncomeName = (from gl in db.EquipmentGLCode
+                    //                                                          where gl.EquipmentGLCodeId == a.GLCodeIdIncome
+                    //                                                          select gl.GLCode + " - " + gl.GLName).FirstOrDefault() ?? string.Empty,
+                    //                                   MGLCodeIdExpenseName = (from gl in db.EquipmentGLCode
+                    //                                                           where gl.EquipmentGLCodeId == a.GLCodeIdExpense
+                    //                                                           select gl.GLCode + " - " + gl.GLName).FirstOrDefault() ?? string.Empty,
+                    //                                   MGLCodeIdExpense = a.GLCodeIdExpense.Value,
+                    //                                   MApprovedStatus = a.ApprovedStatus,
+                    //                                   CreatedBy = (Guid)a.CreatedBy,
+                    //                                   CreatedDate = a.CreatedDate,
+                    //                                   UpdatedBy = a.UpdatedBy,
+                    //                                   UpdatedDate = a.UpdatedDate,
+                    //                                   Status = a.Status,
+                    //                                   MSerialNumber = a.SerialNumber,
+                    //                                   MItemDescriptionTitle = a.ItemDescription,
+                    //                               }).ToList();
 
                     response.Data = itemCodeViewModel;
 
@@ -784,7 +840,12 @@ namespace Rogue.API.Repository
                         itemCode = db.ItemCode.FirstOrDefault(p => p.ItemCodeId == request.ItemCodeId);
                         itemCode.UpdatedBy = request.UpdatedBy;
                         itemCode.UpdatedDate = request.UpdatedDate;
-                        db.Entry(itemCode).State = EntityState.Modified;
+                        itemCode.ItemName = request.ItemName;
+                        itemCode.ItemDescription = request.ItemDescription;
+                        itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
+                        itemCode.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+
+                       db.Entry(itemCode).State = EntityState.Modified;
 
                         #region Delete PriceCostInfoDetails
 
@@ -916,6 +977,15 @@ namespace Rogue.API.Repository
 
                         #endregion
 
+                        var itemsList = db.ItemCode.Where(p => p.ParentItemCodeId == request.ItemCodeId).ToList();
+                        foreach (var item in itemsList)
+                        {
+                            item.ItemName = request.ItemName;
+                            item.ItemDescription = request.ItemDescription;
+                            item.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
+                            db.Entry(item).State = EntityState.Modified;
+                        }
+                        db.SaveChanges();
                         actionForHistory = CommonString.Edited;
                     }
                     else //Insert
@@ -928,25 +998,25 @@ namespace Rogue.API.Repository
                         };
                         db.ItemCode.Add(itemCode);
                         actionForHistory = CommonString.Added;
-                    }
-                    itemCode.ItemCodeName = request.ItemCodeName;
-                    itemCode.Status = request.Status;
-                    itemCode.ItemDescription = request.ItemDescription;
-                    itemCode.StockedItems = request.StockedItems;
-                    itemCode.ItemClassId = request.ItemClassId;
-                    itemCode.ItemCategoryId = request.ItemCategoryId;
-                    itemCode.IsCustomerRate = request.IsCustomerRate;
-                    itemCode.IsTaxable = request.IsTaxable;
-                    itemCode.GLCodeIdIncome = request.GLCodeIdIncome;
-                    itemCode.GLCodeIdExpense = request.GLCodeIdExpense;
-                    itemCode.ApprovedBy = request.ApprovedBy;
-                    itemCode.RejectReason = request.RejectReason;
-                    itemCode.SerialNumber = request.SerialNumber;
-                    itemCode.ApprovedStatus = request.ApprovedStatus == 0 ? (int)ApprovedStatusEnum.Pending : request.ApprovedStatus;
-                    itemCode.Type = (int)Intuit.Ipp.Data.ItemTypeEnum.Service;
-                    db.SaveChanges();
-                    if (request.ItemCodeId == Guid.Empty)//Insert
-                    {
+                        itemCode.ItemCodeName = request.ItemCodeName;
+                        itemCode.Status = request.Status;
+                        itemCode.ItemDescription = request.ItemDescription;
+                        itemCode.StockedItems = request.StockedItems;
+                        itemCode.ItemClassId = request.ItemClassId;
+                        itemCode.ItemCategoryId = request.ItemCategoryId;
+                        itemCode.IsCustomerRate = request.IsCustomerRate;
+                        itemCode.IsTaxable = request.IsTaxable;
+                        itemCode.GLCodeIdIncome = request.GLCodeIdIncome;
+                        itemCode.GLCodeIdExpense = request.GLCodeIdExpense;
+                        itemCode.ApprovedBy = request.ApprovedBy;
+                        itemCode.RejectReason = request.RejectReason;
+                        itemCode.SerialNumber = request.SerialNumber;
+                        itemCode.ApprovedStatus = request.ApprovedStatus == 0 ? (int)ApprovedStatusEnum.Pending : request.ApprovedStatus;
+                        itemCode.Type = (int)Intuit.Ipp.Data.ItemTypeEnum.Service;
+                        itemCode.ItemName = request.ItemName;
+                        itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
+                        itemCode.ParentItemCodeId = request.ParentItemCodeId;
+                        db.SaveChanges();
                         #region Inserting In Detail Table For Add Mode
                         List<ItemPriceCostInfo> itemPriceCostInfos = request.ItemPriceCostInfos.Select(p => new ItemPriceCostInfo
                         {
@@ -1007,80 +1077,80 @@ namespace Rogue.API.Repository
 
                     #region More Item Add / Update / Delete
 
-                    if (!string.IsNullOrEmpty(request.MItemCodeDeleteIds))
-                    {
-                        foreach (var item in request.MItemCodeDeleteIds.Split(','))
-                        {
-                            var icode = db.ItemCode.FirstOrDefault(r => r.ItemCodeId == Guid.Parse(item));
-                            if (icode != null)
-                            {
-                                itemCode.Status = (int)StatusEnum.Deleted;
-                                db.Entry(itemCode).State = EntityState.Modified;
-                                db.SaveChanges();
-                            }
-                        }
-                    }
-                    List<ItemCode> mitemCodeList = new List<ItemCode>();
-                    if (request.MoreItems != null && request.MoreItems.Count() > 0)
-                    {
-                        foreach (var mitem in request.MoreItems)
-                        {
-                            string mactionForHistory = "";
-                            ItemCode mitemCode;
+                    //if (!string.IsNullOrEmpty(request.MItemCodeDeleteIds))
+                    //{
+                    //    foreach (var item in request.MItemCodeDeleteIds.Split(','))
+                    //    {
+                    //        var icode = db.ItemCode.FirstOrDefault(r => r.ItemCodeId == Guid.Parse(item));
+                    //        if (icode != null)
+                    //        {
+                    //            itemCode.Status = (int)StatusEnum.Deleted;
+                    //            db.Entry(itemCode).State = EntityState.Modified;
+                    //            db.SaveChanges();
+                    //        }
+                    //    }
+                    //}
+                    //List<ItemCode> mitemCodeList = new List<ItemCode>();
+                    //if (request.MoreItems != null && request.MoreItems.Count() > 0)
+                    //{
+                    //    foreach (var mitem in request.MoreItems)
+                    //    {
+                    //        string mactionForHistory = "";
+                    //        ItemCode mitemCode;
 
-                            if (mitem.MId != Guid.Empty)//Update
-                            {
-                                mitemCode = db.ItemCode.FirstOrDefault(p => p.ItemCodeId == mitem.MId);
-                                mitemCode.UpdatedBy = Guid.Parse(userid);
-                                mitemCode.UpdatedDate = DateTime.UtcNow;
-                                db.Entry(mitemCode).State = EntityState.Modified;
-                                mactionForHistory = CommonString.Edited;
-                            }
-                            else //Insert
-                            {
-                                mitemCode = new ItemCode
-                                {
-                                    ItemCodeId = Guid.NewGuid(),
-                                    CreatedBy = Guid.Parse(userid),
-                                    CreatedDate = DateTime.UtcNow,
-                                };
-                                db.ItemCode.Add(mitemCode);
-                                mactionForHistory = CommonString.Added;
-                            }
+                    //        if (mitem.MId != Guid.Empty)//Update
+                    //        {
+                    //            mitemCode = db.ItemCode.FirstOrDefault(p => p.ItemCodeId == mitem.MId);
+                    //            mitemCode.UpdatedBy = Guid.Parse(userid);
+                    //            mitemCode.UpdatedDate = DateTime.UtcNow;
+                    //            db.Entry(mitemCode).State = EntityState.Modified;
+                    //            mactionForHistory = CommonString.Edited;
+                    //        }
+                    //        else //Insert
+                    //        {
+                    //            mitemCode = new ItemCode
+                    //            {
+                    //                ItemCodeId = Guid.NewGuid(),
+                    //                CreatedBy = Guid.Parse(userid),
+                    //                CreatedDate = DateTime.UtcNow,
+                    //            };
+                    //            db.ItemCode.Add(mitemCode);
+                    //            mactionForHistory = CommonString.Added;
+                    //        }
 
-                            mitemCode.ItemCodeName = mitem.MItemCodeName;
-                            mitemCode.Status = mitem.Status;
-                            mitemCode.ItemDescription = mitem.MItemDescription;
-                            mitemCode.StockedItems = mitem.MStockedItems;
-                            mitemCode.ItemClassId = mitem.MItemClassId;
-                            mitemCode.ItemCategoryId = mitem.MItemCategoryId;
-                            mitemCode.IsCustomerRate = mitem.MIsCustomerRate;
-                            mitemCode.IsTaxable = mitem.MIsTaxable;
-                            mitemCode.GLCodeIdIncome = mitem.MGLCodeIdIncome;
-                            mitemCode.GLCodeIdExpense = mitem.MGLCodeIdExpense;
-                            mitemCode.SerialNumber = mitem.MSerialNumber;
-                            mitemCode.ApprovedStatus = mitem.MApprovedStatus == 0 ? (int)ApprovedStatusEnum.Pending : mitem.MApprovedStatus;
-                            mitemCode.Type = (int)Intuit.Ipp.Data.ItemTypeEnum.Service;
-                            db.SaveChanges();
-                            mitemCodeList.Add(mitemCode);
-                            #region Manage History
+                    //        mitemCode.ItemCodeName = mitem.MItemCodeName;
+                    //        mitemCode.Status = mitem.Status;
+                    //        mitemCode.ItemDescription = mitem.MItemDescription;
+                    //        mitemCode.StockedItems = mitem.MStockedItems;
+                    //        mitemCode.ItemClassId = mitem.MItemClassId;
+                    //        mitemCode.ItemCategoryId = mitem.MItemCategoryId;
+                    //        mitemCode.IsCustomerRate = mitem.MIsCustomerRate;
+                    //        mitemCode.IsTaxable = mitem.MIsTaxable;
+                    //        mitemCode.GLCodeIdIncome = mitem.MGLCodeIdIncome;
+                    //        mitemCode.GLCodeIdExpense = mitem.MGLCodeIdExpense;
+                    //        mitemCode.SerialNumber = mitem.MSerialNumber;
+                    //        mitemCode.ApprovedStatus = mitem.MApprovedStatus == 0 ? (int)ApprovedStatusEnum.Pending : mitem.MApprovedStatus;
+                    //        mitemCode.Type = (int)Intuit.Ipp.Data.ItemTypeEnum.Service;
+                    //        db.SaveChanges();
+                    //        mitemCodeList.Add(mitemCode);
+                    //        #region Manage History
 
-                            ItemCodeHistory mitemCodeHistory = new ItemCodeHistory
-                            {
-                                Id = Guid.NewGuid(),
-                                ItemCodeId = mitemCode.ItemCodeId,
-                                EffectDate = DateTime.UtcNow,
-                                Action = mactionForHistory,
-                                ChangesMadeBy = changesMadeBy,
-                                Notes = "",
-                            };
-                            db.ItemCodeHistory.Add(mitemCodeHistory);
-                            db.SaveChanges();
-                            #endregion
+                    //        ItemCodeHistory mitemCodeHistory = new ItemCodeHistory
+                    //        {
+                    //            Id = Guid.NewGuid(),
+                    //            ItemCodeId = mitemCode.ItemCodeId,
+                    //            EffectDate = DateTime.UtcNow,
+                    //            Action = mactionForHistory,
+                    //            ChangesMadeBy = changesMadeBy,
+                    //            Notes = "",
+                    //        };
+                    //        db.ItemCodeHistory.Add(mitemCodeHistory);
+                    //        db.SaveChanges();
+                    //        #endregion
 
-                            _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.ItemCodeApproval, mitemCode.ItemCodeId.ToString(), Guid.Parse(userid), changesMadeBy, mitem.MId == Guid.Empty ? false : true);
-                        }
-                    }
+                    //        _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.ItemCodeApproval, mitemCode.ItemCodeId.ToString(), Guid.Parse(userid), changesMadeBy, mitem.MId == Guid.Empty ? false : true);
+                    //    }
+                    //}
 
                     #endregion
 
@@ -1352,6 +1422,19 @@ namespace Rogue.API.Repository
                                                ParentId = title.ParentGLCodeId,
                                                AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(atm.IncomeTypeOrExpenseType)
                                            }).ToList(),
+                    ListOfGLCodeExpenseNonBillable = (from title in db.EquipmentGLCode
+                                                      join a in db.AccountTypeMaster on title.AccountTypeId equals a.AccountTypeId into aa
+                                                      from atm in aa.DefaultIfEmpty()
+                                                      where atm.IncomeTypeOrExpenseType == (int)IncomeExpenseEnum.Expense
+                                                      && title.Status == (int)StatusEnum.Active
+                                                      orderby title.GLCode ascending
+                                                      select new GlCodeSelectListItem()
+                                                      {
+                                                          GLCode = title.GLCode + " - " + title.GLName,
+                                                          Id = title.EquipmentGLCodeId,
+                                                          ParentId = title.ParentGLCodeId,
+                                                          AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(atm.IncomeTypeOrExpenseType)
+                                                      }).ToList(),
 
                     ListOfStockedItems = yesNoList,
                     ListOfSerialNumber = yesNoList,
@@ -1688,7 +1771,7 @@ namespace Rogue.API.Repository
                                                            from GLIncome in GLCodeIncomeJoin.DefaultIfEmpty()
                                                            join GLCodeExpense in db.EquipmentGLCode on ic.GLCodeIdExpense equals GLCodeExpense.EquipmentGLCodeId into GLCodeExpenseJoin
                                                            from GLCodeExpense in GLCodeExpenseJoin.DefaultIfEmpty()
-                                                           where ic.Status != (int)StatusEnum.Deleted 
+                                                           where ic.Status != (int)StatusEnum.Deleted
                                                            && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                            && ic.ItemCodeId == itemCodeId
                                                            select new ItemDetailViewModel()
@@ -1948,7 +2031,7 @@ namespace Rogue.API.Repository
                             itemCode.Status = (int)StatusEnum.Deleted;
                             db.Entry(itemCode).State = EntityState.Modified;
                             db.SaveChanges();
-                           
+
                             if (IsSyncWithQuickbook)
                             {
                                 _quickbookRepository.DeleteQuickBookItem(itemCode.QuickBookId);

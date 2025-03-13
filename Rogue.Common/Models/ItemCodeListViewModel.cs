@@ -19,6 +19,7 @@ namespace Rogue.Common.Models
         public string ItemClassName { get; set; }
 
         public string GLCodeIncome { get; set; }
+        public string GLCodeExpenseNonBillable { get; set; }
 
         public string GLCodeExpense { get; set; }
         public string GLCodeInc { get; set; }

@@ -28,7 +28,7 @@
                     <div class="col-sm-7 headNavigation">
                         <h1 class="font-size20 text-danger d-inline-block">
                             <a href="@Url.Action("Index", "Purchases")" class="text-danger">Purchases</a>  &gt;
-                            Item Codes
+                            Items
                         </h1>
                     </div>
                 </div>
@@ -136,20 +136,20 @@
                         //columns.Bound(c => c.ItemCodeName).Title("Item Code");
                         if (isUpdatePerm)
                         {
-                            columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code Name").HeaderHtmlAttributes((new { @class = "text-left" }))
                             .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "ItemCodes", new { itemCodeId = "#= ItemCodeId #", isListlocation = "No" }) + "' " + "" +
                             "" +
                             "> #= ItemCodeName #</a>" + "#} #").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
                         else
                         {
-                            columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                            columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code Name").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
                         columns.Bound(c => c.ItemDescription).Width("16%").Title("Item Description").Filterable(true); //.Filterable(f => f.UI("ItemDescriptionFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(c => c.ItemCategoryFullQualifiedName).Width("16%").Title("Item Category").Filterable(true); //.Filterable(f => f.UI("ItemCatFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(c => c.ItemClassName).Width("10%").Title("Item Class").Filterable(true); //.Filterable(f => f.UI("ItemClassFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(c => c.GLCodeIncome).Width("12%").Title("GL Code-Income").Filterable(true); //.Filterable(f => f.UI("GLCodeIncomeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(c => c.GLCodeExpense).Width("12%").Title("GL Code-Expense").Filterable(true); //.Filterable(f => f.UI("GLCodeExpenseFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        //columns.Bound(c => c.ItemCategoryFullQualifiedName).Width("16%").Title("Item Category").Filterable(true); //.Filterable(f => f.UI("ItemCatFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        //columns.Bound(c => c.ItemClassName).Width("10%").Title("Item Class").Filterable(true); //.Filterable(f => f.UI("ItemClassFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        //columns.Bound(c => c.GLCodeIncome).Width("12%").Title("GL Code-Income").Filterable(true); //.Filterable(f => f.UI("GLCodeIncomeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.GLCodeExpenseNonBillable).Width("12%").Title("GL Code-Expense Non-Billable").Filterable(true); //.Filterable(f => f.UI("GLCodeExpenseFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.StatusText).Width("7%").Title("Item Status").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear()
                         .IsEqualTo("Is Equal To"))));
                         columns.Bound(c => c.ApprovedStatus).Width("7%").Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterItem").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);

@@ -71,6 +71,35 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+
+        [HttpPost]
+        [Route("GetAllItemCodeChild")]
+        public IActionResult GetAllItemCodeChild([FromBody] SearchRequestModel request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _itemCodeRepo.GetAllItemCodeChild(request);
+                if (result != null)
+                {
+                    response.Data = result.Data;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"ItemCodeController GetAllItemCodeChild - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
         #endregion
 
         #region Save & Update
@@ -91,22 +120,22 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                if (request == null || string.IsNullOrEmpty(request.ItemCodeName) || string.IsNullOrEmpty(request.StockedItems) || request.ItemCategoryId <= 0 || request.ItemClassId <= 0 ||
-                     request.GLCodeIdIncome == Guid.Empty || request.GLCodeIdExpense == Guid.Empty)
-                {
-                    response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = CommonString.InvalidInputValues;
+                //if (request == null || string.IsNullOrEmpty(request.ItemCodeName) || string.IsNullOrEmpty(request.StockedItems) || request.ItemCategoryId <= 0 || request.ItemClassId <= 0 ||
+                //     request.GLCodeIdIncome == Guid.Empty || request.GLCodeIdExpense == Guid.Empty)
+                //{
+                //    response.Code = (int)HttpStatusCode.BadRequest;
+                //    response.Message = CommonString.InvalidInputValues;
 
-                    return StatusCode(response.Code, response);
-                }
-                var isDuplicate = _itemCodeRepo.IsDuplicateItemCodeName(request.ItemCodeName, request.ItemCodeId, request.ItemDescription);
-                if (isDuplicate)
-                {
-                    response.Code = (int)HttpStatusCode.AlreadyReported;
-                    response.Message = $"Item already exists.";
+                //    return StatusCode(response.Code, response);
+                //}
+                //var isDuplicate = _itemCodeRepo.IsDuplicateItemCodeName(request.ItemCodeName, request.ItemCodeId, request.ItemDescription);
+                //if (isDuplicate)
+                //{
+                //    response.Code = (int)HttpStatusCode.AlreadyReported;
+                //    response.Message = $"Item already exists.";
 
-                    return StatusCode(response.Code, response);
-                }
+                //    return StatusCode(response.Code, response);
+                //}
                 var isDuplicateDesc = _itemCodeRepo.IsDuplicateItemCodeNameDescribation(request.ItemCodeId, request.ItemCategoryId, request.ItemDescription);
                 if (isDuplicateDesc)
                 {
