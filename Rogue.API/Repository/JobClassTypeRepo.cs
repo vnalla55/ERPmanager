@@ -129,16 +129,24 @@ namespace Rogue.API.Repository
                                                                                                                      where blm.JobClassTypeId == j.JobClassTypeId
                                                                                                                      select b.BranchLocationName)),
                                                                                 BilligTypeName = string.Join(" @,@ ", (from b in db.FieldTicketBilingType
-                                                                                                                     join blm in db.JobClassTypeBillingTypesMapping on b.BilingTypeId equals blm.BillingTypeId
-                                                                                                                     where blm.JobClassTypeId == j.JobClassTypeId
-                                                                                                                     select b.BilingTypeName)),
+                                                                                                                       join blm in db.JobClassTypeBillingTypesMapping on b.BilingTypeId equals blm.BillingTypeId
+                                                                                                                       where blm.JobClassTypeId == j.JobClassTypeId
+                                                                                                                       select b.BilingTypeName)),
                                                                                 ItemCategoryName = string.Join(" @,@ ", (from b in db.ItemCategory
-                                                                                                                     join blm in db.JobClassTypeItemCategoryMapping on b.ItemCategoryId equals blm.ItemCategoryId
-                                                                                                                     where blm.JobClassTypeId == j.JobClassTypeId
-                                                                                                                     select b.ItemCategoryName)),
+                                                                                                                         join blm in db.JobClassTypeItemCategoryMapping on b.ItemCategoryId equals blm.ItemCategoryId
+                                                                                                                         where blm.JobClassTypeId == j.JobClassTypeId
+                                                                                                                         select b.ItemCategoryName)),
                                                                                 ApprovedStatus = j.ApprovedStatus,
                                                                                 ApprovedBy = j.ApprovedBy,
-                                                                                RejectReason = j.RejectReason ?? ""
+                                                                                RejectReason = j.RejectReason ?? "",
+                                                                                 // Fetch associated GL Codes (Income)
+                                                                        ListOfGLCodeIncome = (from mapping in db.JobClassTypeGLCodeMapping
+                                                                                              join glCode in db.EquipmentGLCode on mapping.EquipmentGLCodeId equals glCode.EquipmentGLCodeId
+                                                                                              where mapping.JobClassTypeId == j.JobClassTypeId
+                                                                                              select new GlCodeSelectListItem()
+                                                                                              {
+                                                                                                  GLCode = glCode.GLCode + " - " + glCode.GLName
+                                                                                              }).ToList()
                                                                             });
 
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
@@ -211,7 +219,7 @@ namespace Rogue.API.Repository
 
                     jobClassTypeViewModel.BillingTypeIds = (from am in db.JobClassTypeBillingTypesMapping
                                                             where am.JobClassTypeId == jobClassTypeViewModel.JobClassTypeId
-                                                        select am.BillingTypeId).ToList();
+                                                            select am.BillingTypeId).ToList();
 
                     jobClassTypeViewModel.ListOfBillingTypes = (from bm in db.BilingTypeBranchMapping
                                                                 join r in db.FieldTicketBilingType on bm.BilingTypeId equals r.BilingTypeId
@@ -237,7 +245,7 @@ namespace Rogue.API.Repository
 
                     jobClassTypeViewModel.ItemCategoryIds = (from am in db.JobClassTypeItemCategoryMapping
                                                              where am.JobClassTypeId == jobClassTypeViewModel.JobClassTypeId
-                                                            select am.ItemCategoryId).ToList();
+                                                             select am.ItemCategoryId).ToList();
 
                     //jobClassTypeViewModel.ListOfBillingTypes = (from r in db.ItemCategory
                     //                                            where r.Status == (int)StatusEnum.Active
@@ -262,9 +270,31 @@ namespace Rogue.API.Repository
                                                                 {
                                                                     CategoryName = s.ItemCategoryName,
                                                                     Id = s.ItemCategoryId,
-                                                                    ParentId = s.ParentCategoryId == null ? 0: s.ParentCategoryId,
+                                                                    ParentId = s.ParentCategoryId == null ? 0 : s.ParentCategoryId,
                                                                     ParentCategoryName = s.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == s.ParentCategoryId).ItemCategoryName : string.Empty,
                                                                 }).ToList();
+                    // Fetch associated GL Codes (Income)
+                    jobClassTypeViewModel.GLCodeIdIncomeIds = db.JobClassTypeGLCodeMapping
+                        .Where(g => g.JobClassTypeId == jobClassTypeId)
+                        .Select(g => g.EquipmentGLCodeId)
+                        .ToList();
+                    // Fetch the details of the GL Code Income
+                    jobClassTypeViewModel.ListOfGLCodeIncome = (from mapping in db.JobClassTypeGLCodeMapping
+                                                                join glCode in db.EquipmentGLCode on mapping.EquipmentGLCodeId equals glCode.EquipmentGLCodeId
+                                                                join account in db.AccountTypeMaster on glCode.AccountTypeId equals account.AccountTypeId into acc
+                                                                from accountMaster in acc.DefaultIfEmpty()
+                                                                where mapping.JobClassTypeId == jobClassTypeId
+                                                                && accountMaster.IncomeTypeOrExpenseType == (int)IncomeExpenseEnum.Income
+                                                                select new GlCodeSelectListItem()
+                                                                {
+                                                                    GLCode = glCode.GLCode + " - " + glCode.GLName,
+                                                                    Id = glCode.EquipmentGLCodeId,
+                                                                    ParentId = glCode.ParentGLCodeId,
+                                                                    AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(accountMaster.IncomeTypeOrExpenseType)
+                                                                }).ToList();
+                    jobClassTypeViewModel.GLCodeIdIncomeIds = (from am in db.JobClassTypeGLCodeMapping
+                                                                        where am.JobClassTypeId == jobClassTypeViewModel.JobClassTypeId
+                                                               select am.EquipmentGLCodeId).ToList();
                     response.Data = jobClassTypeViewModel;
                 }
                 else
@@ -313,15 +343,28 @@ namespace Rogue.API.Repository
                     //                          Value = r.ItemCategoryId.ToString(),
                     //                      }).ToList()
                     ListOfItemCategory = (from s in db.ItemCategory
-                                                                    where s.Status == (int)StatusEnum.Active
-                                                                    orderby s.ItemCategoryName ascending
-                                                                    select new CategorySelectListItem()
-                                                                    {
-                                                                        CategoryName = s.ItemCategoryName,
-                                                                        Id = s.ItemCategoryId,
-                                                                        ParentId = s.ParentCategoryId == null ? 0 : s.ParentCategoryId,
-                                                                        ParentCategoryName = s.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == s.ParentCategoryId).ItemCategoryName : string.Empty,
-                                                                    }).ToList()
+                                          where s.Status == (int)StatusEnum.Active
+                                          orderby s.ItemCategoryName ascending
+                                          select new CategorySelectListItem()
+                                          {
+                                              CategoryName = s.ItemCategoryName,
+                                              Id = s.ItemCategoryId,
+                                              ParentId = s.ParentCategoryId == null ? 0 : s.ParentCategoryId,
+                                              ParentCategoryName = s.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == s.ParentCategoryId).ItemCategoryName : string.Empty,
+                                          }).ToList(),
+                    ListOfGLCodeIncome = (from title in db.EquipmentGLCode
+                                          join a in db.AccountTypeMaster on title.AccountTypeId equals a.AccountTypeId into aa
+                                          from atm in aa.DefaultIfEmpty()
+                                          where atm.IncomeTypeOrExpenseType == (int)IncomeExpenseEnum.Income
+                                          && title.Status == (int)StatusEnum.Active
+                                          orderby title.GLCode ascending
+                                          select new GlCodeSelectListItem()
+                                          {
+                                              GLCode = title.GLCode + " - " + title.GLName,
+                                              Id = title.EquipmentGLCodeId,
+                                              ParentId = title.ParentGLCodeId,
+                                              AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(atm.IncomeTypeOrExpenseType)
+                                          }).ToList()
                 };
                 return jobClassTypeViewModel;
             }
@@ -364,149 +407,139 @@ namespace Rogue.API.Repository
         public ApiResponseModel SaveJobClassType(JobClassTypeViewModel request, string changesMadeBy)
         {
             ApiResponseModel response = new ApiResponseModel();
-            try
+
+            using (var transaction = db.Database.BeginTransaction()) // Ensure atomicity
             {
-                JobClassType jobClassType;
-                if (request.JobClassTypeId != Guid.Empty)//Update
+                try
                 {
-                    jobClassType = db.JobClassType.FirstOrDefault(p => p.JobClassTypeId == request.JobClassTypeId);
-                    jobClassType.UpdatedBy = request.UpdatedBy;
-                    jobClassType.UpdatedDate = request.UpdatedDate;
-                    db.Entry(jobClassType).State = EntityState.Modified;
+                    JobClassType jobClassType;
 
-                    #region Delete & Insert  Mappig data
+                    if (request.JobClassTypeId != Guid.Empty) // Update existing JobClassType
+                    {
+                        jobClassType = db.JobClassType.FirstOrDefault(p => p.JobClassTypeId == request.JobClassTypeId);
 
-                    List<JobClassTypeBranchMapping> oldJobClassTypeBranchMappingList = db.JobClassTypeBranchMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
-                    if (oldJobClassTypeBranchMappingList != null && oldJobClassTypeBranchMappingList.Count > 0)
+                        if (jobClassType == null)
+                        {
+                            throw new Exception($"JobClassTypeId {request.JobClassTypeId} does not exist.");
+                        }
+
+                        jobClassType.UpdatedBy = request.UpdatedBy;
+                        jobClassType.UpdatedDate = request.UpdatedDate;
+                        db.Entry(jobClassType).State = EntityState.Modified;
+                    }
+                    else // Insert new JobClassType
+                    {
+                        jobClassType = new JobClassType
+                        {
+                            JobClassTypeId = Guid.NewGuid(),
+                            CreatedBy = request.CreatedBy,
+                            CreatedDate = request.CreatedDate,
+                            Status = (int)StatusEnum.Active
+                        };
+
+                        db.JobClassType.Add(jobClassType);
+                    }
+
+
+                    jobClassType.JobClassTypeName = request.JobClassTypeName;
+                    jobClassType.TaxApplicable = request.TaxApplicable;
+                    jobClassType.Note = request.Note;
+                    jobClassType.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+
+                    db.SaveChanges(); // Ensure JobClassType is saved before inserting related data
+
+                    #region Delete & Insert Mapping Data
+
+                    // Delete old mappings only if they exist
+                    var oldJobClassTypeBranchMappingList = db.JobClassTypeBranchMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
+                    if (oldJobClassTypeBranchMappingList.Any())
                     {
                         db.JobClassTypeBranchMapping.RemoveRange(oldJobClassTypeBranchMappingList);
                     }
-                    if (request.BranchsIds != null)
-                    {
-                        List<JobClassTypeBranchMapping> jobClassTypeBranchMappings = request.BranchsIds.Select(p => new JobClassTypeBranchMapping
-                        {
-                            JobClassTypeId = jobClassType.JobClassTypeId,
-                            BranchId = p,
-                        }).ToList();
-                        if (jobClassTypeBranchMappings != null && jobClassTypeBranchMappings.Count > 0)
-                        {
-                            db.JobClassTypeBranchMapping.AddRange(jobClassTypeBranchMappings);
-                        }
-                    }
 
-                    List<JobClassTypeBillingTypesMapping> oldJobClassTypeBillingTypesMapping = db.JobClassTypeBillingTypesMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
-                    if (oldJobClassTypeBillingTypesMapping != null && oldJobClassTypeBillingTypesMapping.Count > 0)
+                    var oldJobClassTypeBillingTypesMapping = db.JobClassTypeBillingTypesMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
+                    if (oldJobClassTypeBillingTypesMapping.Any())
                     {
                         db.JobClassTypeBillingTypesMapping.RemoveRange(oldJobClassTypeBillingTypesMapping);
                     }
-                    if (request.BranchsIds != null)
-                    {
-                        List<JobClassTypeBillingTypesMapping> jobClassTypeBillingTypesMappings = request.BillingTypeIds.Select(p => new JobClassTypeBillingTypesMapping
-                        {
-                            JobClassTypeId = jobClassType.JobClassTypeId,
-                            BillingTypeId = p,
-                        }).ToList();
-                        if (jobClassTypeBillingTypesMappings != null && jobClassTypeBillingTypesMappings.Count > 0)
-                        {
-                            db.JobClassTypeBillingTypesMapping.AddRange(jobClassTypeBillingTypesMappings);
-                        }
-                    }
 
-                    List<JobClassTypeItemCategoryMapping> oldJobClassTypeItemCategoryMapping = db.JobClassTypeItemCategoryMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
-                    if (oldJobClassTypeItemCategoryMapping != null && oldJobClassTypeItemCategoryMapping.Count > 0)
+                    var oldJobClassTypeItemCategoryMapping = db.JobClassTypeItemCategoryMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
+                    if (oldJobClassTypeItemCategoryMapping.Any())
                     {
                         db.JobClassTypeItemCategoryMapping.RemoveRange(oldJobClassTypeItemCategoryMapping);
                     }
-                    if (request.BranchsIds != null)
+
+                    var oldBillingTypeGlCodeMappingList = db.JobClassTypeGLCodeMapping.Where(p => p.JobClassTypeId == jobClassType.JobClassTypeId).ToList();
+                    if (oldBillingTypeGlCodeMappingList.Any())
                     {
-                        List<JobClassTypeItemCategoryMapping> jobClassTypeItemCategoryMappings = request.ItemCategoryIds.Select(p => new JobClassTypeItemCategoryMapping
-                        {
-                            JobClassTypeId = jobClassType.JobClassTypeId,
-                            ItemCategoryId = p,
-                        }).ToList();
-                        if (jobClassTypeItemCategoryMappings != null && jobClassTypeItemCategoryMappings.Count > 0)
-                        {
-                            db.JobClassTypeItemCategoryMapping.AddRange(jobClassTypeItemCategoryMappings);
-                        }
+                        db.JobClassTypeGLCodeMapping.RemoveRange(oldBillingTypeGlCodeMappingList);
                     }
-                    #endregion
-                }
-                else //Insert
-                {
-                    jobClassType = new JobClassType
-                    {
-                        JobClassTypeId = Guid.NewGuid(),
-                        CreatedBy = request.CreatedBy,
-                        CreatedDate = request.CreatedDate,
-                        Status = (int)StatusEnum.Active
-                    };
-                    db.JobClassType.Add(jobClassType);
-                }
-                jobClassType.JobClassTypeName = request.JobClassTypeName;
-                jobClassType.TaxApplicable = request.TaxApplicable;
-                jobClassType.Note = request.Note;
-                jobClassType.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
-                db.SaveChanges();
 
+                    db.SaveChanges(); // Ensure old data is removed before inserting new mappings
 
-                if (request.JobClassTypeId == Guid.Empty)
-                {
-                    #region Insert In  BranchLocationCustomerMapping
-                    if (request.BranchsIds != null)
+                    // Insert new mappings if data is provided
+                    if (request.BranchsIds != null && request.BranchsIds.Any())
                     {
-                        List<JobClassTypeBranchMapping> jobClassTypeBranchMappings = request.BranchsIds.Select(p => new JobClassTypeBranchMapping
+                        db.JobClassTypeBranchMapping.AddRange(request.BranchsIds.Select(p => new JobClassTypeBranchMapping
                         {
                             JobClassTypeId = jobClassType.JobClassTypeId,
                             BranchId = p,
-                        }).ToList();
-                        if (jobClassTypeBranchMappings != null && jobClassTypeBranchMappings.Count > 0)
-                        {
-                            db.JobClassTypeBranchMapping.AddRange(jobClassTypeBranchMappings);
-                        }
-                        db.SaveChanges();
+                        }));
                     }
-                    if (request.BillingTypeIds != null)
+
+                    if (request.BillingTypeIds != null && request.BillingTypeIds.Any())
                     {
-                        List<JobClassTypeBillingTypesMapping> jobClassTypeBillingTypesMappings = request.BillingTypeIds.Select(p => new JobClassTypeBillingTypesMapping
+                        db.JobClassTypeBillingTypesMapping.AddRange(request.BillingTypeIds.Select(p => new JobClassTypeBillingTypesMapping
                         {
                             JobClassTypeId = jobClassType.JobClassTypeId,
                             BillingTypeId = p,
-                        }).ToList();
-                        if (jobClassTypeBillingTypesMappings != null && jobClassTypeBillingTypesMappings.Count > 0)
-                        {
-                            db.JobClassTypeBillingTypesMapping.AddRange(jobClassTypeBillingTypesMappings);
-                        }
-                        db.SaveChanges();
+                        }));
                     }
 
-                    if (request.ItemCategoryIds != null)
+                    if (request.ItemCategoryIds != null && request.ItemCategoryIds.Any())
                     {
-                        List<JobClassTypeItemCategoryMapping> jobClassTypeItemCategoryMappings = request.ItemCategoryIds.Select(p => new JobClassTypeItemCategoryMapping
+                        db.JobClassTypeItemCategoryMapping.AddRange(request.ItemCategoryIds.Select(p => new JobClassTypeItemCategoryMapping
                         {
                             JobClassTypeId = jobClassType.JobClassTypeId,
                             ItemCategoryId = p,
-                        }).ToList();
-                        if (jobClassTypeItemCategoryMappings != null && jobClassTypeItemCategoryMappings.Count > 0)
-                        {
-                            db.JobClassTypeItemCategoryMapping.AddRange(jobClassTypeItemCategoryMappings);
-                        }
-                        db.SaveChanges();
+                        }));
                     }
+
+                    if (request.GLCodeIdIncomeIds != null && request.GLCodeIdIncomeIds.Any())
+                    {
+                        db.JobClassTypeGLCodeMapping.AddRange(request.GLCodeIdIncomeIds.Select(p => new JobClassTypeGLCodeMapping
+                        {
+                            Id = Guid.NewGuid(),
+                            JobClassTypeId = jobClassType.JobClassTypeId, // Use saved ID
+                            EquipmentGLCodeId = p,
+                        }));
+                    }
+
+                    db.SaveChanges(); // Save all inserted mappings
+                    transaction.Commit(); // Commit transaction if everything succeeds
+
                     #endregion
 
+                    response.Message = $"Job Class Type {CommonString.SaveMsg}";
+                    response.Data = jobClassType.JobClassTypeId;
+
+                    _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(
+                        CommonString.TicketClassApproval,
+                        jobClassType.JobClassTypeId.ToString(),
+                        request.JobClassTypeId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy,
+                        changesMadeBy,
+                        request.JobClassTypeId != Guid.Empty
+                    );
                 }
-                response.Message = $"Job Class Type {CommonString.SaveMsg}";
-                response.Data = jobClassType.JobClassTypeId;
-
-                _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.TicketClassApproval, jobClassType.JobClassTypeId.ToString(), request.JobClassTypeId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.JobClassTypeId == Guid.Empty ? false : true);
-
+                catch (Exception ex)
+                {
+                    transaction.Rollback(); // Rollback if anything fails
+                    _logger.LogError($"JobClassTypeRepo SaveJobClassType - {ex}");
+                    response.Code = (int)HttpStatusCode.InternalServerError;
+                    response.Message = CommonString.InternalServerError;
+                }
             }
-            catch (Exception ex)
-            {
-                _logger.LogError($"JobClassTypeRepo SaveJobClassType - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-            }
+
             return response;
         }
 
