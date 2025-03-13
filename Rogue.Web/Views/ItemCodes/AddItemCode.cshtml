@@ -3,12 +3,21 @@
 @model Rogue.Common.Models.ItemCodeViewModel
 @{
     if (Model.ItemCodeId != Guid.Empty)
-        ViewData["Title"] = "Solo Manager | Edit Item Code";
+        ViewData["Title"] = "Solo Manager | Edit Item";
     else
-        ViewData["Title"] = "Solo Manager |  Add Item Code";
+        ViewData["Title"] = "Solo Manager |  Add Item";
 
     Layout = "~/Views/Shared/_Layout.cshtml";
     var isListLocation = TempData["IsListLocation"];
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcodes" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcodes" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    bool isApproveOrReject = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcodes" && m.MenuItemActionName == "Approve/Reject" && m.IsAccess).Any());
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    int isApproveOrRejectInt = isApproveOrReject == true ? 1 : 0;
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    var IsNAdmin = UserSession.UserRoles.Contains("Admin");
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
 }
 <head>
     <style>
@@ -49,9 +58,9 @@
                                 <h1 class="font-size20 text-danger d-inline-block">
                                     <a href="@Url.Action("Index", "purchases")" class="text-danger">Purchases</a>  &gt;
                                     <a class="text-danger" href="@Url.Action("Index", "itemcodes")">
-                                        Item Codes
+                                        Item
                                     </a> &gt;
-                                    Edit Item Code
+                                    Edit Item
                                 </h1>
                                 <span>&nbsp;&nbsp; : @Model.ItemDescription </span>
                             }
@@ -61,7 +70,7 @@
                                 {
                                     <h1 class="font-size20 text-danger d-inline-block">
                                         <a href="@Url.Action("Index", "purchases")" class="text-danger">Purchases</a>  &gt;
-                                        Add Item Code
+                                        Add Item
                                     </h1>
                                 }
                                 else
@@ -69,9 +78,9 @@
                                     <h1 class="font-size20 text-danger d-inline-block">
                                         <a href="@Url.Action("Index", "purchases")" class="text-danger">Purchases</a>  &gt;
                                         <a class="text-danger" href="@Url.Action("Index", "itemcodes")">
-                                            Item Codes
+                                            Item
                                         </a> &gt;
-                                        Add Item Code
+                                        Add Item
                                     </h1>
                                 }
                             }
@@ -94,7 +103,7 @@
         {
             <div id="parentHorizontalTab" class="mt-3">
                 <ul class="resp-tabs-list hor_1">
-                    <li class="tab1">Add Item Code</li>
+                    <li class="tab1">Add Item</li>
                     <li id="PriceCostInfo" class="tab2">Price Cost Info</li>
                     <li id="CustomerPriceCostInfo" class="tab3">Customer Price Sheet</li>
                     <li id="VendorTax" class="tab4">
@@ -104,18 +113,21 @@
                 <div class="resp-tabs-container hor_1 boxshadow">
                     <div class="page1 p-3">
                         <div class="row gutter-20">
-                            <div class="col-sm-12 col-md-6">
-                                <div id="parentCategoryContainer">
-                                    <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">Item Category</label>
-                                        <samp class="text-danger">*</samp>
-                                        <div class="form-group">
-                                            @functions {
+                            @Html.HiddenFor(p => p.ItemCodeId)
+                             @if (Model.ItemCodeId == Guid.Empty)
+                            {
+                                <div class="col-sm-12 col-md-6">
+                                    <div id="parentCategoryContainer">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Item Category</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @functions {
                                             async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null)
                                             {
                                                 foreach (var item in categories)
                                                 {
-                                                    // Indentation for each level using non-breaking spaces
+                                                // Indentation for each level using non-breaking spaces
                                                     string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
                                                     string currentParentLabel = parentName == null ? /* item.CategoryName */ string.Empty : $"Sub of {parentName}";
                                                     //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
@@ -150,48 +162,43 @@
                                         <select id="ItemCategoryId" class="form-control ItemCategoryId" name="ItemCategoryId">
                                             <option value="">-- Select --</option>
                                             @{
-                                                    var rootItemscat = Model.ListOfCategories.Where(x => x.ParentId == null || x.ParentId <= 0);
-                                                    await RenderOptions(rootItemscat, Model.ItemCategoryId);
-                                                }
-                                            </select>
+                                                        var rootItemscat = Model.ListOfCategories.Where(x => x.ParentId == null || x.ParentId <= 0);
+                                                        await RenderOptions(rootItemscat, Model.ItemCategoryId);
+                                                    }
+                                                </select>
+                                            </div>
+
                                         </div>
-
                                     </div>
                                 </div>
-                            </div>
-
-                            <div class="col-sm-6 col-md-3">
-                                <div class="form-group position-relative">
-                                    <label for="exampleInputEmail1">Item Class <samp class="text-danger">*</samp></label>
-                                    <div class="form-group">
-                                        @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                        @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
+                            }
+                            @if (Model.ItemCodeId == Guid.Empty)
+                            {
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Item Class <samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
+                            }
                             <div class="col-sm-6 col-md-3">
                                 <div class="form-group position-relative">
-                                    @Html.HiddenFor(p => p.ItemCodeId)
-                                    <label for=@Model.ItemCodeName>Item Code <samp class="text-danger">*</samp></label>
-                                    @Html.TextBoxFor(p => p.ItemCodeName, "", new { @class = "form-control", @maxlength = "50" })
+                                    <label for=@Model.ItemName>Item Name <samp class="text-danger">*</samp></label>
+                                    @Html.TextBoxFor(p => p.ItemName, "", new { @class = "form-control", @maxlength = "50" })
                                 </div>
                             </div>
-
-
-
-
-
-                            @*<div class="col-sm-6 col-md-3">
-                        <div class="form-group position-relative">
-                        <label for="exampleInputEmail1">Item Category <samp class="text-danger">*</samp></label>
-                        <div class="form-group">
-                        @Html.DropDownListFor(m => m.ItemCategoryId, new SelectList(Model.ListOfCategory, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                        @Html.ValidationMessageFor(a => a.ItemCategoryId, "", new { @style = "color:red" })
-                        </div>
-                        </div>
-                        </div>*@
-
-
+                            @if (Model.ItemCodeId == Guid.Empty)
+                            {
+                                <div class="col-sm-6 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for=@Model.ItemCodeName>Item Code <samp class="text-danger">*</samp></label>
+                                        @Html.TextBoxFor(p => p.ItemCodeName, "", new { @class = "form-control", @maxlength = "50" })
+                                    </div>
+                                </div>
+                            }
                             <div class="col-sm-6 col-md-4">
                                 <div class="form-group position-relative">
                                     <label for="exampleInputEmail1">Item description <samp class="text-danger">*</samp></label>
@@ -200,44 +207,45 @@
                                     @Html.DropDownListFor(m => m.ItemDescriptionTitle, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescriptionTitle", style = "display: none;" })
                                 </div>
                             </div>
-
-                            <div class="col-sm-4 col-md-2">
-                                <div class="form-group position-relative">
-                                    <label for="exampleInputEmail1">Status<samp class="text-danger">*</samp></label>
-                                    <div class="form-group">
-                                        @Html.DropDownListFor(m => m.Status, new SelectList(Model.ListOfStatus, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                        @Html.ValidationMessageFor(a => a.Status, "", new { @style = "color:red" })
+                            @if (Model.ItemCodeId == Guid.Empty)
+                            {
+                                <div class="col-sm-4 col-md-2">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Status<samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.Status, new SelectList(Model.ListOfStatus, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.Status, "", new { @style = "color:red" })
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-group position-relative">
-                                    <label for="exampleInputEmail1">Serial Number <samp class="text-danger">*</samp></label>
-                                    <div class="form-group">
-                                        @Html.DropDownListFor(m => m.SerialNumber, new SelectList(Model.ListOfSerialNumber, "Value", "Text"), new { @class = "form-control" })
-                                        @Html.ValidationMessageFor(a => a.SerialNumber, "", new { @style = "color:red" })
+                                <div class="col-sm-4 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Serial Number <samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.SerialNumber, new SelectList(Model.ListOfSerialNumber, "Value", "Text"), new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.SerialNumber, "", new { @style = "color:red" })
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-group position-relative">
-                                    <label for="exampleInputEmail1">Stocked Items <samp class="text-danger">*</samp></label>
-                                    <div class="form-group">
-                                        @Html.DropDownListFor(m => m.StockedItems, new SelectList(Model.ListOfStockedItems, "Value", "Text"), new { @class = "form-control" })
-                                        @Html.ValidationMessageFor(a => a.StockedItems, "", new { @style = "color:red" })
+                                <div class="col-sm-4 col-md-3">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Stocked Items <samp class="text-danger">*</samp></label>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.StockedItems, new SelectList(Model.ListOfStockedItems, "Value", "Text"), new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.StockedItems, "", new { @style = "color:red" })
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
 
 
-                            <div class="col-sm-12 col-md-6">
-                                <div class="form-group position-relative">
-                                    <label for="exampleInputEmail1"> <b>Select GL Code - Income</b> <samp class="text-danger">*</samp> </label>
-                                    <div class="form-group">
-                                        @functions {
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1"> <b>Select GL Code - Income</b> <samp class="text-danger">*</samp> </label>
+                                        <div class="form-group">
+                                            @functions {
                                         async Task RenderOptions(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
                                         {
                                             foreach (var item in glCodes)
@@ -277,46 +285,46 @@
                                     <select id="GLCodeIdIncome" class="form-control GLCodeIdIncome" name="GLCodeIdIncome">
                                         <option value="">-- Select --</option>
                                         @{
-                                                var rootItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == null);
-                                                await RenderOptions(rootItems, Model.GLCodeIdIncome);
-                                            }
-                                        </select>
+                                                    var rootItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == null);
+                                                    await RenderOptions(rootItems, Model.GLCodeIdIncome);
+                                                }
+                                            </select>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-group position-relative">
-                                    <label for="exampleInputEmail1">Attach to customer rate? <samp class="text-danger">*</samp></label>
-                                    <div class="clearfix">
-                                        <label>
-                                            @Html.RadioButtonFor(model => model.IsCustomerRate, true) Yes
-                                        </label>
-                                        <label>
-                                            @Html.RadioButtonFor(model => model.IsCustomerRate, false) No
-                                        </label>
+                                <div class="col-sm-3 col-md-2">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Attach to customer rate? <samp class="text-danger">*</samp></label>
+                                        <div class="clearfix">
+                                            <label>
+                                                @Html.RadioButtonFor(model => model.IsCustomerRate, true) Yes
+                                            </label>
+                                            <label>
+                                                @Html.RadioButtonFor(model => model.IsCustomerRate, false) No
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-sm-4 col-md-3">
-                                <div class="form-group position-relative">
-                                    <label for="IsTaxable">Is Taxable <samp class="text-danger">*</samp></label>
-                                    <div class="clearfix">
-                                        <label>
-                                            @Html.RadioButtonFor(model => model.IsTaxable, true) Yes
-                                        </label>
-                                        <label>
-                                            @Html.RadioButtonFor(model => model.IsTaxable, false) No
-                                        </label>
+                                <div class="col-sm-3 col-md-1">
+                                    <div class="form-group position-relative">
+                                        <label for="IsTaxable">Is Taxable <samp class="text-danger">*</samp></label>
+                                        <div class="clearfix">
+                                            <label>
+                                                @Html.RadioButtonFor(model => model.IsTaxable, true) Yes
+                                            </label>
+                                            <label>
+                                                @Html.RadioButtonFor(model => model.IsTaxable, false) No
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="col-sm-12 col-md-6">
-                                <div class="form-group position-relative">
-                                    <label for="exampleInputEmail1"><b>Select GL Code - Expense</b> <samp class="text-danger">*</samp> </label>
-                                    <div class="form-group">
-                                        @functions {
+                                <div class="col-sm-12 col-md-6">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1"><b>Select GL Code - Expense Billable</b> <samp class="text-danger">*</samp> </label>
+                                        <div class="form-group">
+                                            @functions {
                                         async Task RenderOptionsExpense(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
                                         {
                                             foreach (var item in glCodes)
@@ -356,8 +364,60 @@
                                     <select id="GLCodeIdExpense" class="form-control GLCodeIdExpense" name="GLCodeIdExpense">
                                         <option value="">-- Select --</option>
                                         @{
-                                                var rootItemsExpense = Model.ListOfGLCodeExpense.Where(x => x.ParentId == null);
-                                                await RenderOptionsExpense(rootItemsExpense, Model.GLCodeIdExpense);
+                                                    var rootItemsExpense = Model.ListOfGLCodeExpense.Where(x => x.ParentId == null);
+                                                    await RenderOptionsExpense(rootItemsExpense, Model.GLCodeIdExpense);
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1"><b>Select GL Code - Expense Non-Billable</b> <samp class="text-danger">*</samp> </label>
+                                    <div class="form-group">
+                                        @functions {
+                                        async Task RenderOptionsExpenseNonBillable(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
+                                        {
+                                            foreach (var item in glCodes)
+                                            {
+                                                // Indentation for each level using non-breaking spaces
+                                                string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                                                //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                // Render the option element with data attributes for self and parent labels
+                                                <text>
+                                                    @if (Convert.ToString(Model.GLCodeIdExpenseNonBillable).ToLower() == Convert.ToString(item.Id).ToLower())
+                                                    {
+                                                        <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                            @Html.Raw(indent)@item.GLCode
+                                                        </option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                            @Html.Raw(indent)@item.GLCode
+                                                        </option>
+                                                    }
+                                                </text>
+
+                                                // Recursively render child items
+                                                var childItems = Model.ListOfGLCodeExpenseNonBillable.Where(x => x.ParentId == item.Id);
+                                                if (childItems.Any())
+                                                {
+                                                    await RenderOptionsExpenseNonBillable(childItems, selectedId, level + 1, item.GLCode);
+                                                }
+                                            }
+                                            await Task.CompletedTask;
+                                        }
+                                    }
+
+                                    <select id="GLCodeIdExpenseNonBillable" class="form-control GLCodeIdExpenseNonBillable" name="GLCodeIdExpenseNonBillable">
+                                        <option value="">-- Select --</option>
+                                        @{
+                                                var rootItemsExpenseNonBilliable = Model.ListOfGLCodeExpenseNonBillable.Where(x => x.ParentId == null);
+                                                await RenderOptionsExpenseNonBillable(rootItemsExpenseNonBilliable, Model.GLCodeIdExpenseNonBillable);
                                             }
                                         </select>
                                     </div>
@@ -366,54 +426,116 @@
 
 
                         </div>
+                        @if (Model.ItemCodeId != Guid.Empty)
+                        {
+                            <div class="row mt-3 mb-2">
+                                <div class="col-md-12">
+                                    <div class="bg-white boxshadow h-100">
+                                        <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                                            <div class="row align-items-center">
+                                                <div class="col-sm-10 font-size18 dark-black">Item Codes</div>
 
-                        <div class="row mt-3 mb-2">
-                            <div class="col-md-12">
-                                <div class="bg-white boxshadow h-100">
-                                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
-                                        <div class="row align-items-center">
-                                            <div class="col-sm-10 font-size18 dark-black">More Items</div>
-                                            <div class="col-sm-2 text-sm-right text-right mt-1 mt-sm-0">
-                                                <a class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddMoreItem">Add New</a>
+                                                <div class="col-sm-2 text-sm-right text-right mt-1 mt-sm-0">
+                                                    <a class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddMoreItem">Add New</a>
+                                                </div>
+
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-12">
-                                            <div class="table-responsive">
-                                                <table class="table table-bordered table-style text-nowrap mbp0" id="tblMoreItems">
-                                                    <thead>
-                                                        <tr>
-                                                            <th class="text-left">Item Code</th>
-                                                            <th class="text-left">Item Cateogry</th>
-                                                            <th class="text-left">Item Class</th>
-                                                            <th class="text-left">Income GL Code</th>
-                                                            <th class="text-left">Expense GL Code</th>
-                                                            <th class="text-left">Item Description</th>
-                                                            <th class="text-left">Serial #</th>
-                                                            <th class="text-left">Stocked Items</th>
-                                                            <th class="text-left">Customer Rate</th>
-                                                            <th class="text-left">Is Taxable</th>
-                                                            <th class="text-left">Status</th>
-                                                            <th class="text-center">Action</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        @foreach (var item in Model.MoreItems)
+                                        <div class="row">
+                                            <!--<div class="col-12">
+                                                <div class="table-responsive">
+                                                    <table class="table table-bordered table-style text-nowrap mbp0" id="tblMoreItems">
+                                                        <thead>
+                                                            <tr>
+                                                                <th class="text-left">Item Code</th>
+                                                                <th class="text-left">Item Cateogry</th>
+                                                                <th class="text-left">Item Class</th>
+                                                                <th class="text-left">Income GL Code</th>
+                                                                <th class="text-left">Expense GL Code</th>
+                                                                <th class="text-left">Item Description</th>
+                                                                <th class="text-left">Serial #</th>
+                                                                <th class="text-left">Stocked Items</th>
+                                                                <th class="text-left">Customer Rate</th>
+                                                                <th class="text-left">Is Taxable</th>
+                                                                <th class="text-left">Status</th>
+                                                                <th class="text-center">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            @foreach (var item in Model.MoreItems)
+                                                            {
+                                                                { await Html.RenderPartialAsync("_MoreItems", item); }
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>-->
+                                            <div class="col-md-12">
+                                                <div class="bg-white boxshadow h-100 table-bordered">
+                                                    @(Html.Kendo().Grid<Rogue.Common.Models.ItemCodeListViewModel>()
+                                                        .Name("ItemCodesGridChild")
+                                                        .Columns(columns =>
                                                         {
-                                                            { await Html.RenderPartialAsync("_MoreItems", item); }
-                                                        }
-                                                    </tbody>
-                                                </table>
+                                                            columns.Bound(c => c.ItemCodeId).Hidden();
+                                                        //if (IsAdmin)
+                                                            //{
+                                                            //    columns.Bound(c => c.ItemCodeId).Width("2.5%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' data-approvedstatus='#= ApprovedStatus #'  class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                                                            //}
+                                                            ////columns.Select().Width(30);
+                                                            ////columns.Bound(c => c.ItemCodeName).Title("Item Code");
+                                                            if (isUpdatePerm)
+                                                            {
+                                                                columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                                                .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "ItemCodes", new { itemCodeId = "#= ItemCodeId #", isListlocation = "No" }) + "' " + "" +
+                                                                "" +
+                                                                "> #= ItemCodeName #</a>" + "#} #").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                            }
+                                                            else
+                                                            {
+                                                                columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                            }
+                                                            columns.Bound(c => c.ItemCategoryName).Width("16%").Title("Item Code Category").Filterable(true); //.Filterable(f => f.UI("ItemCatFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                            columns.Bound(c => c.ItemClassName).Width("10%").Title("Item Code Class").Filterable(true); //.Filterable(f => f.UI("ItemClassFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                            columns.Bound(c => c.GLCodeIncome).Width("12%").Title("Item Code GL Code-Income").Filterable(true); //.Filterable(f => f.UI("GLCodeIncomeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                            columns.Bound(c => c.GLCodeExpense).Width("12%").Title("Item Code GL Code-Expense").Filterable(true); //.Filterable(f => f.UI("GLCodeExpenseFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                            columns.Bound(c => c.StatusText).Width("7%").Title("Item Code Status").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                                            .IsEqualTo("Is Equal To"))));
+                                                            columns.Bound(c => c.ApprovedStatus).Width("7%").Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilterItem").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                                            @* columns.Bound(u => u.ItemCodeId).Width("10%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "ItemCodes", new { itemCodeId = "#= ItemCodeId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(" + @isDeletePermInt + "==1){#<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteItemCodeRecord(\"${ ItemCodeId }\");'><i class='fas fa-trash-alt'></i></span> #}#" + "### #").Filterable(false).Sortable(false); *@
+                                                            columns.Bound(u => u.ItemCodeId).Width("8%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='javascript:void(0);' onclick='EditItemCode(\"${ ItemCodeId }\")' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "#if(ApprovedStatus==1){#  #if(" + @isApproveOrRejectInt + "==1 && " + IsAdminPermInt + "== 1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ItemCodeApprove(\"${ ItemCodeId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ItemCodeReject(\"${ ItemCodeId }\")' class='ml-1' title='Reject'><i class='far fa-times-circle'></i></a> #}#" + "#} " + "#" + "#if(" + @isDeletePermInt + "==1){#<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteItemCodeRecord(\"${ ItemCodeId }\");'><i class='fas fa-trash-alt'></i></span> #}#" + "### #").Filterable(false).Sortable(false);
+                                                        })
+                                                        .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+                                                        .Sortable()
+                                                        .Scrollable()
+                                                        .Pageable(pageable =>
+                                                        {
+                                                            pageable.Refresh(true);
+                                                            pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                                        })
+                                                        .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                                        .Contains("Contains")
+                                                        .DoesNotContain("Does Not Contain")
+                                                        .StartsWith("Starts With")
+                                                        .EndsWith("Ends With")
+                                                        .IsEqualTo("Is Equal To")
+                                                        .IsNotEqualTo("Is Not Equal To")
+                                                        )))
+                                                        .DataSource(dataSource => dataSource.Ajax()
+                                                        .Model(model => model.Id(p => p.ItemCodeId))
+                                                        .Read(read => read.Action("GetAllItemCodesChild", "ItemCodes").Data("ReadParamTransportChild"))
+                                                        .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                                        .ServerOperation(true)
+                                                        ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                                        .Reorderable(reorder => reorder.Columns(true))
+                                                        )
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
-
-                        </div>
-
-
+                        }
                     </div>
                     <div class="page2 p-3">
                         <div class="row align-items-center mb-2">
@@ -513,7 +635,7 @@
                                 ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                                 )
                         </div>
-                        
+
                         <div class="table-responsive d-none">
                             <table class="table table-bordered table-style text-nowrap mbp0" id="tblPriceCost">
                                 <tbody>
@@ -531,20 +653,20 @@
                                 <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnAddCustomerPrice" onclick="location.href='#'">Add New</button>
                             </div>
                         </div>
-                            <div class="bg-white boxshadow h-100">
-                                @(Html.Kendo().Grid<CustomerPriceSheetDetailViewModel>()
-                                    .Name("CustomerPriceSheetGrid")
-                                    .Columns(columns =>
-                                    {
-                                        columns.Bound(c => c.Id).Hidden();
-                                        columns.Bound(c => c.UnitOfMeasureName).Hidden();
-                                        columns.Bound(c => c.UOMForCustomerAndVendorId).Hidden();
-                                        columns.Bound(c => c.CustomerId).Hidden();
-                                        columns.Bound(c => c.UniqueId).Hidden();
-                                        columns.Bound(c => c.CustomerName)
-                                        .Width(150).Sortable(false)
-                                        .Title("Customer Name")
-                                        .ClientTemplate(@"
+                        <div class="bg-white boxshadow h-100">
+                            @(Html.Kendo().Grid<CustomerPriceSheetDetailViewModel>()
+                                .Name("CustomerPriceSheetGrid")
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.Id).Hidden();
+                                    columns.Bound(c => c.UnitOfMeasureName).Hidden();
+                                    columns.Bound(c => c.UOMForCustomerAndVendorId).Hidden();
+                                    columns.Bound(c => c.CustomerId).Hidden();
+                                    columns.Bound(c => c.UniqueId).Hidden();
+                                    columns.Bound(c => c.CustomerName)
+                                    .Width(150).Sortable(false)
+                                    .Title("Customer Name")
+                                    .ClientTemplate(@"
                         <span class='customerName'>#= CustomerName #</span>
                         # if (Id === '00000000-0000-0000-0000-000000000000' || AddEditAction === 1) { #
                         <input type='hidden' name='AddEditAction' value='1' />
@@ -558,117 +680,117 @@
                         ");
 
 
-                                        columns.Bound(c => c.UnitOfMeasureName)
-                                        .Title("Unit of Measure")
-                                        .Width(150)
-                                        .HeaderHtmlAttributes(new { @class = "text-left" })
-                                        .HtmlAttributes(new { @class = "text-left" });
+                                    columns.Bound(c => c.UnitOfMeasureName)
+                                    .Title("Unit of Measure")
+                                    .Width(150)
+                                    .HeaderHtmlAttributes(new { @class = "text-left" })
+                                    .HtmlAttributes(new { @class = "text-left" });
 
-                                        columns.Bound(c => c.Price)
-                                        .Title("Price")
-                                        .Width(100)
-                                        .Format("{0:C}")
-                                        .HtmlAttributes(new { @class = "text-right" })
-                                        .HeaderHtmlAttributes(new { @class = "text-right" });
-                                        columns.Bound(c => c.Taxable)
-                                        .Title("Taxable")
-                                        .Width(150)
-                                        .HeaderHtmlAttributes(new { @class = "text-left" })
-                                        .HtmlAttributes(new { @class = "text-left" });
+                                    columns.Bound(c => c.Price)
+                                    .Title("Price")
+                                    .Width(100)
+                                    .Format("{0:C}")
+                                    .HtmlAttributes(new { @class = "text-right" })
+                                    .HeaderHtmlAttributes(new { @class = "text-right" });
+                                    columns.Bound(c => c.Taxable)
+                                    .Title("Taxable")
+                                    .Width(150)
+                                    .HeaderHtmlAttributes(new { @class = "text-left" })
+                                    .HtmlAttributes(new { @class = "text-left" });
 
-                                        columns.Bound(c => c.ApprovedStatus)
-                                        .Title("Status")
-                                        .Width(150)
-                                        .ClientTemplate(
-                                        "# if (ApprovedStatus == 1) { #" +
-                                        "<span class='badge badge-warning'>Pending</span>" +
-                                        "# } else if (ApprovedStatus == 0) { #" +
-                                        "<span class='badge badge-dark'>Draft</span>" +
-                                        "# } else if (ApprovedStatus == 2) { #" +
-                                        "<span class='badge badge-success'>Approved</span>" +
-                                        "<span data-toggle='tooltip' data-placement='top' title='Approved By: #: ApprovedBy #' class='ml-1'>" +
-                                        "<i class='fas fa-info-circle'></i>" +
-                                        "</span>" +
-                                        "# } else if (ApprovedStatus == 3) { #" +
-                                        "<span class='badge badge-danger'>Rejected</span>" +
-                                        "<span data-toggle='tooltip' data-placement='top' title='Rejected By: #: ApprovedBy # &#013;Reason: #: RejectReason #' class='ml-1'>" +
-                                        "<i class='fas fa-info-circle'></i>" +
-                                        "</span>" +
-                                        "# } #"
-                                        )
-                                        .HtmlAttributes(new { @class = "text-center" })
-                                        .HeaderHtmlAttributes(new { @class = "text-center" });
-                                        columns.Bound(c => c.Id)
-                                        .Title("Actions")
-                                        .Width(150)
-                                        .ClientTemplate(
-                                        "<a class='grid-icon' href='javascript:void(0)' onclick='EditCustomerPriceCostNew(this)'>" +
-                                        "<i class='far fa-edit'></i></a> " +
+                                    columns.Bound(c => c.ApprovedStatus)
+                                    .Title("Status")
+                                    .Width(150)
+                                    .ClientTemplate(
+                                    "# if (ApprovedStatus == 1) { #" +
+                                    "<span class='badge badge-warning'>Pending</span>" +
+                                    "# } else if (ApprovedStatus == 0) { #" +
+                                    "<span class='badge badge-dark'>Draft</span>" +
+                                    "# } else if (ApprovedStatus == 2) { #" +
+                                    "<span class='badge badge-success'>Approved</span>" +
+                                    "<span data-toggle='tooltip' data-placement='top' title='Approved By: #: ApprovedBy #' class='ml-1'>" +
+                                    "<i class='fas fa-info-circle'></i>" +
+                                    "</span>" +
+                                    "# } else if (ApprovedStatus == 3) { #" +
+                                    "<span class='badge badge-danger'>Rejected</span>" +
+                                    "<span data-toggle='tooltip' data-placement='top' title='Rejected By: #: ApprovedBy # &#013;Reason: #: RejectReason #' class='ml-1'>" +
+                                    "<i class='fas fa-info-circle'></i>" +
+                                    "</span>" +
+                                    "# } #"
+                                    )
+                                    .HtmlAttributes(new { @class = "text-center" })
+                                    .HeaderHtmlAttributes(new { @class = "text-center" });
+                                    columns.Bound(c => c.Id)
+                                    .Title("Actions")
+                                    .Width(150)
+                                    .ClientTemplate(
+                                    "<a class='grid-icon' href='javascript:void(0)' onclick='EditCustomerPriceCostNew(this)'>" +
+                                    "<i class='far fa-edit'></i></a> " +
                                     "<a class='grid-icon' href='javascript:void(0)' onclick='DeleteCustomerPriceCostInfo(this)'>" +
-                                        "<i class='far fa-trash-alt'></i></a>"
-                                        )
-                                        .HtmlAttributes(new { @class = "text-center" })
-                                        .HeaderHtmlAttributes(new { @class = "text-center" });
-                                        // columns.Bound(c => c.Id) // Replace `Id` with your primary key
-                                        // .Title("Actions")
-                                        // .Width(150)
-                                        // .ClientTemplate(
-                                        // "<a href='#' onclick='EditVendorTaxRate(#= Id #)' class='grid-icon'>" +
-                                        // "<i class='far fa-edit'></i>" +
-                                        // "</a>" +
-                                        // "<a href='#' onclick='DeleteVendorTaxRate(#= Id #)' class='grid-icon'>" +
-                                        // "<i class='far fa-trash-alt'></i>" +
-                                        // "</a>"
-                                        // )
-                                        // .HtmlAttributes(new { @class = "text-center" })
-                                        // .HeaderHtmlAttributes(new { @class = "text-center" });
+                                    "<i class='far fa-trash-alt'></i></a>"
+                                    )
+                                    .HtmlAttributes(new { @class = "text-center" })
+                                    .HeaderHtmlAttributes(new { @class = "text-center" });
+                                    // columns.Bound(c => c.Id) // Replace `Id` with your primary key
+                                    // .Title("Actions")
+                                    // .Width(150)
+                                    // .ClientTemplate(
+                                    // "<a href='#' onclick='EditVendorTaxRate(#= Id #)' class='grid-icon'>" +
+                                    // "<i class='far fa-edit'></i>" +
+                                    // "</a>" +
+                                    // "<a href='#' onclick='DeleteVendorTaxRate(#= Id #)' class='grid-icon'>" +
+                                    // "<i class='far fa-trash-alt'></i>" +
+                                    // "</a>"
+                                    // )
+                                    // .HtmlAttributes(new { @class = "text-center" })
+                                    // .HeaderHtmlAttributes(new { @class = "text-center" });
 
-                                    })
-                                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
-                                    .Sortable(false)
-                                    .Scrollable()
-                                    .Pageable(pageable =>
-                                    {
-                                        pageable.Refresh(true);
-                                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
-                                    })
-                                    // .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
-                                    // .Contains("Contains")
-                                    // .DoesNotContain("Does Not Contain")
-                                    // .StartsWith("Starts With")
-                                    // .EndsWith("Ends With")
-                                    // .IsEqualTo("Is Equal To")
-                                    // .IsNotEqualTo("Is Not Equal To")
-                                    // )))
-                                    .DataSource(dataSource => dataSource.Ajax()
-                                    .Model(model => model.Id(p => p.Id))
+                                })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable(false)
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                // .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                // .Contains("Contains")
+                                // .DoesNotContain("Does Not Contain")
+                                // .StartsWith("Starts With")
+                                // .EndsWith("Ends With")
+                                // .IsEqualTo("Is Equal To")
+                                // .IsNotEqualTo("Is Not Equal To")
+                                // )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.Id))
                                 .Read(read => read.Action("GetCustomerPriceSheet", "ItemCodes").Data("GetCustomerPriceSheet"))
-                                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
-                                    .ServerOperation(true)
-                                    )
-                                    .NoRecords(n => n.Template("<div class='empty-grid'>No records available</div>"))
-                                    )
-                            </div>
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                )
+                                .NoRecords(n => n.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                        </div>
                         <div class="table-responsive d-none">
-                                <table class="table table-bordered table-style text-nowrap mbp0" id="tblCustomerPriceCost">
-                                    <thead>
-                                        <tr>
-                                            <th class="text-left">Customer Name</th>
-                                            <th class="text-left">Unit of Measure</th>
-                                            <th class="text-right">Price ($)</th>
-                                            <th class="text-right">Taxable</th>
-                                            <th class="text-center">Status</th>
-                                            <th width="10%" class="text-center">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var item in Model.CustomerItemPriceCostInfos)
-                                        {
-                                            { await Html.RenderPartialAsync("_CustomerPriceCostInfos", item); }
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
+                            <table class="table table-bordered table-style text-nowrap mbp0" id="tblCustomerPriceCost">
+                                <thead>
+                                    <tr>
+                                        <th class="text-left">Customer Name</th>
+                                        <th class="text-left">Unit of Measure</th>
+                                        <th class="text-right">Price ($)</th>
+                                        <th class="text-right">Taxable</th>
+                                        <th class="text-center">Status</th>
+                                        <th width="10%" class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.CustomerItemPriceCostInfos)
+                                    {
+                                        { await Html.RenderPartialAsync("_CustomerPriceCostInfos", item); }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                     <div class="page4 p-3">
                         <div class="row align-items-center mb-2">
@@ -785,6 +907,21 @@
                 <input type="hidden" id="GridDataUid">
                 <h5 class="modal-title" id="exampleModalLongTitle"></h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="AddMoreItem" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" onclick="location.reload()" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

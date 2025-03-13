@@ -17,6 +17,7 @@ namespace Rogue.API.CustomBinding
             ItemClassName,
             GLCodeIncome,
             GLCodeExpense,
+            GLCodeExpenseNonBillable,
             StatusText,
             ApprovedStatus
         }
@@ -230,6 +231,34 @@ namespace Rogue.API.CustomBinding
                             break;
                     }
                     break;
+                case ItemCodeListFields.GLCodeExpenseNonBillable:
+                    string gLCodeExpenseNonBillable = Convert.ToString(filterDescriptor.Value);
+                    if (!string.IsNullOrEmpty(gLCodeExpenseNonBillable))
+                    {
+                        gLCodeExpenseNonBillable = gLCodeExpenseNonBillable.ToLower();
+                    }
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.GLCodeExpenseNonBillable) && o.GLCodeExpenseNonBillable.ToLower().Contains(gLCodeExpenseNonBillable));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.GLCodeExpenseNonBillable) && !o.GLCodeExpenseNonBillable.ToLower().Contains(gLCodeExpenseNonBillable));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.GLCodeExpenseNonBillable) && Equals(o.GLCodeExpenseNonBillable.ToLower(), gLCodeExpenseNonBillable) == true));
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.GLCodeExpenseNonBillable) && Equals(o.GLCodeExpenseNonBillable.ToLower(), gLCodeExpenseNonBillable) == false));
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.GLCodeExpenseNonBillable) && o.GLCodeExpenseNonBillable.ToLower().StartsWith(gLCodeExpenseNonBillable) == true));
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.GLCodeExpenseNonBillable) && o.GLCodeExpenseNonBillable.ToLower().EndsWith(gLCodeExpenseNonBillable) == true));
+                            break;
+                    }
+                    break;
                 case ItemCodeListFields.ApprovedStatus:
                     int approvedstatus = Convert.ToInt32(filterDescriptor.Value.ToString());
                     int itemCodeStatus = -1;
@@ -308,6 +337,9 @@ namespace Rogue.API.CustomBinding
                     case ItemCodeListFields.GLCodeExpense:
                         data = data.OrderBy(order => order.GLCodeExpense);
                         break;
+                    case ItemCodeListFields.GLCodeExpenseNonBillable:
+                        data = data.OrderBy(order => order.GLCodeExpenseNonBillable);
+                        break;
                     case ItemCodeListFields.ApprovedStatus:
                         data = data.OrderBy(order => order.ApprovedStatus);
                         break;
@@ -340,6 +372,9 @@ namespace Rogue.API.CustomBinding
                         break;
                     case ItemCodeListFields.GLCodeExpense:
                         data = data.OrderByDescending(order => order.GLCodeExpense);
+                        break;
+                    case ItemCodeListFields.GLCodeExpenseNonBillable:
+                        data = data.OrderByDescending(order => order.GLCodeExpenseNonBillable);
                         break;
                     case ItemCodeListFields.ApprovedStatus:
                         data = data.OrderByDescending(order => order.ApprovedStatus);

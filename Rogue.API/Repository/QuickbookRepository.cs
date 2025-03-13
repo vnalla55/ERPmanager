@@ -7744,20 +7744,18 @@ namespace Rogue.API.Repository
                               select a.ID).FirstOrDefault();
                 foreach (var item in itemList)
                 {
-                    var itemCode = db.ItemCode.FirstOrDefault(p => p.QuickBookId == item.Id && p.Type == null);
-                    if (itemCode != null)
+                    var itemCode = db.ItemCode.FirstOrDefault(p => p.QuickBookId == item.Id);
+                    if (itemCode != null && item.Sku != null)
                     {
+                        itemCode.ItemCodeName = item.Sku;
                         itemCode.Type = (int)item.Type;
-                        itemCode.ParentRefName = item.ParentRef?.name;
-                        itemCode.ParentRefType = item.ParentRef?.type;
-                        itemCode.ParentRefValue = item.ParentRef?.Value;
+                        //itemCode.ParentRefName = item.ParentRef?.name;
+                        //itemCode.ParentRefType = item.ParentRef?.type;
+                        //itemCode.ParentRefValue = item.ParentRef?.Value;
                         db.ItemCode.Update(itemCode);
                     }
-
                 }
-
                 db.SaveChanges();
-
             }
             catch (Exception ex)
             {
@@ -10635,7 +10633,7 @@ namespace Rogue.API.Repository
                 int batchSize = 100;
 
                 QueryService<Intuit.Ipp.Data.Item> entityQuery = new QueryService<Intuit.Ipp.Data.Item>(qboContextoAuth);
-                var query = $"SELECT * FROM Item WHERE Metadata.CreateTime < '{minCreateDate.ToString("yyyy-MM-ddTHH:mm:sszzz")}' ORDER BY Metadata.CreateTime desc MAXRESULTS {batchSize}";
+                var query = $"SELECT * FROM Item WHERE Type = 'Service' AND Metadata.CreateTime < '{minCreateDate.ToString("yyyy-MM-ddTHH:mm:sszzz")}' ORDER BY Metadata.CreateTime desc MAXRESULTS {batchSize}";
                 return entityQuery.ExecuteIdsQuery(query).ToList();
             }
             catch (Exception)

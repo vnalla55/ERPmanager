@@ -213,6 +213,43 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        [HttpPost]
+        public IActionResult GetAllItemCodesChild([DataSourceRequest] DataSourceRequest request, Guid itemCode)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                Rogue.Common.Models.SearchRequestModel searchRequest = new Rogue.Common.Models.SearchRequestModel
+                {
+                    ItemCodeId = itemCode,
+                    request = Rogue.Web.Common.CommonHelper.GetDataSourceRequestModel(request)
+                };
+
+                string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                response = _apiHelper.PostAsync("ItemCode/GetAllItemCodeChild", requestBody, tokenValue);
+                if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    ItemCodeListViewModelData objDataResponse = JsonConvert.DeserializeObject<ItemCodeListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    var result = new DataSourceResult() { Data = objDataResponse.Data, Total = objDataResponse.Total };
+                    return Json(result);
+                }
+                else
+                {
+                    return Json(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+
+                _logger.LogError($"ItemCodes - GetAllItemCodes  {ex.Message}");
+                return Json(response);
+            }
+        }
+
         /// <summary>
         /// Displays the view for adding a new item code. If successful, initializes the view model with default values for a new item code.
         /// </summary>
@@ -1557,6 +1594,69 @@ namespace Rogue.Web.Controllers
             {
                 _logger.LogError($"ItemCodes - AddCustomerPriceCost  {ex.Message}");
                 return PartialView("_AddCustomerPriceCost", new CustomerPriceSheetDetailViewModel());
+            }
+        }
+
+        /// <summary>
+        /// Initializes and displays a partial view for adding item price and cost information.
+        /// </summary>
+        /// <returns>
+        /// Returns a partial view populated with an <see cref="CustomerPriceSheetDetailViewModel"/> model. 
+        /// If the data retrieval is successful, the model is populated with item price and cost information, 
+        /// an approved status of "Pending", and a new unique identifier. 
+        /// If data retrieval fails or an exception occurs, the partial view is returned with an empty model.
+        /// </returns>
+        public IActionResult AddChildItem()
+        {
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("ItemCode/Add", tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    ItemCodeViewModel itemCodeViewModel = JsonConvert.DeserializeObject<ItemCodeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    ViewBag.IsViewOnly = false;
+                    ViewBag.IsAddUpdateText = "Save";
+                    itemCodeViewModel.IsCustomerRate = true;
+                    return PartialView("_AddChildItem", itemCodeViewModel);
+                }
+                else
+                {
+                    return PartialView("_AddChildItem", new ItemCodeViewModel());
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodes - AddChildItem  {ex.Message}");
+                return PartialView("_AddChildItem", new ItemCodeViewModel());
+            }
+        }
+
+        public IActionResult EditChildItem(Guid itemCodeId)
+        {
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("ItemCode/Edit?itemCodeId=" + itemCodeId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    ItemCodeViewModel itemCodeViewModel = JsonConvert.DeserializeObject<ItemCodeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    ViewBag.IsViewOnly = false;
+                    ViewBag.IsAddUpdateText = "Save";
+                    itemCodeViewModel.IsCustomerRate = true;
+                    return PartialView("_AddChildItem", itemCodeViewModel);
+                }
+                else
+                {
+                    return PartialView("_AddChildItem", new ItemCodeViewModel());
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodes - AddChildItem  {ex.Message}");
+                return PartialView("_AddChildItem", new ItemCodeViewModel());
             }
         }
 
