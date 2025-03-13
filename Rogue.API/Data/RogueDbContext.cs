@@ -307,6 +307,7 @@ namespace Rogue.API.Data
         public DbSet<ReceivePaymentQBSync> ReceivePaymentQBSync { get; set; }
 
         public DbSet<BillingTypeGlCodeMapping> BillingTypeGlCodeMapping { get; set; }
+        public DbSet<JobClassTypeGLCodeMapping> JobClassTypeGLCodeMapping { get; set; }
         public DbSet<Bundle> Bundle { get; set; }
         public DbSet<BundleItemMapping> BundleItemMapping { get; set; }
         public DbSet<PurchaseOrderInvoiceApprovers> PurchaseOrderInvoiceApprovers { get; set; }
