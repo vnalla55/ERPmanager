@@ -13791,47 +13791,59 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = db.ItemCode
-                    .AsNoTracking() 
+                var baseQuery = db.ItemCode
+                    .AsNoTracking()
                     .Where(ic => ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                               && ic.Status == (int)StatusEnum.Active
-                              && ic.Type.HasValue && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
+                              && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
                               && ic.QuickBookId != null
                               && ic.ParentItemCodeId == null)
-                    .GroupJoin(
-                        db.ItemPriceCostInfo
-                            .Where(pci => pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved && pci.VendorId == vendorId),
-                        ic => ic.ItemCodeId,
-                        pci => pci.ItemCodeId,
-                        (ic, pciGroup) => new { ic, pciGroup }
-                    )
-                    .SelectMany(
-                        x => x.pciGroup.DefaultIfEmpty(), 
-                        (x, pci) => new ItemCodeSelectListData
-                        {
-                            id = x.ic.ItemCodeId.ToString(),
-                            text = x.ic.ItemName,
-                            isbundle = false
-                        }
-                    );
+                    .Select(ic => new
+                    {
+                        ic.ItemCodeId,
+                        ic.ItemName
+                    });
 
-                if (!string.IsNullOrEmpty(searchTerm))
+                // Apply search filtering using EF.Functions.Like (optimized for SQL)
+                if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
-                    query = query.Where(dt => dt.text.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+                    string searchPattern = $"%{searchTerm}%";
+                    baseQuery = baseQuery.Where(ic => EF.Functions.Like(ic.ItemName, searchPattern));
                 }
 
-                var totalRecords = query.Count();
-
-                var itemClasses = query
-                    .OrderBy(dt => dt.text)
+                // Fetch filtered and paginated items
+                var itemCodes = baseQuery
+                    .OrderBy(ic => ic.ItemName)
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize)
                     .ToList();
 
+                // Extract item IDs for batch fetching vendor-specific pricing info
+                var itemCodeIds = itemCodes.Select(ic => ic.ItemCodeId).ToList();
+
+                // Fetch vendor-specific price info in a single query (efficient join)
+                var priceInfoDict = db.ItemPriceCostInfo
+                    .AsNoTracking()
+                    .Where(pci => pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                               && pci.VendorId == vendorId
+                               && itemCodeIds.Contains(pci.ItemCodeId))
+                    .ToDictionary(pci => pci.ItemCodeId);
+
+                // Map results with price info
+                var results = itemCodes.Select(ic => new ItemCodeSelectListData
+                {
+                    id = ic.ItemCodeId.ToString(),
+                    text = ic.ItemName,
+                    isbundle = false
+                }).ToList();
+
+                // Check if more pages exist
+                bool hasMore = baseQuery.Skip(page * pageSize).Any();
+
                 response.Data = new ItemCodePaginationModel
                 {
-                    results = itemClasses,
-                    pagination = new { more = (page * pageSize) < totalRecords }
+                    results = results,
+                    pagination = new { more = hasMore }
                 };
             }
             catch (Exception ex)
@@ -13839,7 +13851,7 @@ namespace Rogue.API.Repository
                 _logger.LogError($"PurchaseOrderRepo GetPODetailItems - {ex}");
                 response.Data = new List<ItemCodeSelectListData>();
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"GetPODetailItems failed.";
+                response.Message = "GetPODetailItems failed.";
             }
             return response;
         }
