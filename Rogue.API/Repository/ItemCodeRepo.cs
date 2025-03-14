@@ -1766,20 +1766,26 @@ namespace Rogue.API.Repository
             try
             {
                 ItemDetailViewModel itemDetailViewModel = (from ic in db.ItemCode
-                                                           join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
-                                                           join GLIncome in db.EquipmentGLCode on ic.GLCodeIdIncome equals GLIncome.EquipmentGLCodeId into GLCodeIncomeJoin
+                                                           join pci in db.ItemPriceCostInfo
+                                                               on ic.ItemCodeId equals pci.ItemCodeId into pciJoin
+                                                           from pci in pciJoin.DefaultIfEmpty() // LEFT JOIN to avoid missing records
+                                                           join GLIncome in db.EquipmentGLCode
+                                                               on ic.GLCodeIdIncome equals GLIncome.EquipmentGLCodeId into GLCodeIncomeJoin
                                                            from GLIncome in GLCodeIncomeJoin.DefaultIfEmpty()
-                                                           join GLCodeExpense in db.EquipmentGLCode on ic.GLCodeIdExpense equals GLCodeExpense.EquipmentGLCodeId into GLCodeExpenseJoin
+                                                           join GLCodeExpense in db.EquipmentGLCode
+                                                               on ic.GLCodeIdExpense equals GLCodeExpense.EquipmentGLCodeId into GLCodeExpenseJoin
                                                            from GLCodeExpense in GLCodeExpenseJoin.DefaultIfEmpty()
                                                            where ic.Status != (int)StatusEnum.Deleted
-                                                           && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                           && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                           && (pci == null || pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved) // Handle NULL values
+                                                           && (pci == null || pci.VendorId == VendorId) // Ensure Vendor-specific data
                                                            && ic.ItemCodeId == itemCodeId
                                                            select new ItemDetailViewModel()
                                                            {
-                                                               ItemCodeName = ic.ItemCodeName,
+                                                               ItemName = ic.ItemName,
                                                                ItemDescription = ic.ItemDescription,
-                                                               GLCodeIncome = $"{GLIncome.GLCode} - {GLIncome.GLName}",
-                                                               GLCodeExpense = $"{GLCodeExpense.GLCode} - {GLCodeExpense.GLName}"
+                                                               GLCodeIncome = GLIncome != null ? $"{GLIncome.GLCode} - {GLIncome.GLName}" : "",
+                                                               GLCodeExpense = GLCodeExpense != null ? $"{GLCodeExpense.GLCode} - {GLCodeExpense.GLName}" : ""
                                                            }).FirstOrDefault();
                 if (itemDetailViewModel != null)
                 {
