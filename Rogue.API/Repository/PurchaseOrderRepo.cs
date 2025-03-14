@@ -2024,6 +2024,7 @@ namespace Rogue.API.Repository
                                                                                 IsBillable = podtl.IsBillable,
                                                                                 IsApplyTax = podtl.IsTaxApply,
                                                                                 ItemCodeName = a.ItemCodeName,
+                                                                                ItemName = a.ItemName,
                                                                                 ItemDescription = (from ic in db.ItemCode
                                                                                                    where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                                                                    && ic.Status == (int)StatusEnum.Active && ic.ItemCodeId == podtl.ItemCodeId
@@ -2068,7 +2069,7 @@ namespace Rogue.API.Repository
                     {
                         //purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription = listOfItemCode);
 
-                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemCodeId.ToString(), text = p.ItemCodeName })
+                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemCodeId.ToString(), text = p.ItemName })
                                                                                              );
 
                         purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(x => x.IsTaxApply = (from itd in db.ItemTaxRatesDetail
