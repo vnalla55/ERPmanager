@@ -51,6 +51,7 @@ namespace Rogue.Common.Models
         public bool IsApplyTax { get; set; }
 
         public string ItemCodeName { get; set; }
+        public string ItemName { get; set; }
 
         public PurchaseOrderDetailViewModel()
         {
