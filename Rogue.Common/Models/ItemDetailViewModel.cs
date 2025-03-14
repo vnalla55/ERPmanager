@@ -21,6 +21,7 @@ namespace Rogue.Common.Models
         public List<DisplyItemTaxDetail> DisplyItemTaxDetails { get; set; }
 
         public List<DisplyItemPriceDetail> DisplyItemPriceDetails { get; set; }
+        public string ItemName { get; set; }
 
         public ItemDetailViewModel()
         {
