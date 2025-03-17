@@ -17,7 +17,7 @@ namespace Rogue.Common.Models
         public Guid ItemCodeId { get; set; }
 
         public string ItemDescription { get; set; }
-
+        public string ItemName { get; set; }
         public string ItemClassName { get; set; }
         public Nullable<long> ItemClassId { get; set; }
         public DateTime ReceivedDate { get; set; }
@@ -169,6 +169,7 @@ namespace Rogue.Common.Models
     public class AssignAssetItemDetailViewModel
     {
         public string ItemDescription { get; set; }
+        public string ItemName { get; set; }
 
         public string ItemClassName { get; set; }
 

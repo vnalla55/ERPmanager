@@ -37,7 +37,7 @@
 
                     <div class="col-md-12">
 
-                        <div class="row box">
+                       @*  <div class="row box">
                             <div class="col-sm bx1">
                                 Item
                             </div>
@@ -48,6 +48,26 @@
                                 @Html.HiddenFor(p => p.AssetCategoryId)
                                 @Html.HiddenFor(p => p.ItemDescription)
                                 @Model.ItemDescription
+                            </div>
+                            <div class="col-sm bx1">
+                                Received date
+                            </div>
+                            <div class="col-sm">
+                                @Html.HiddenFor(p => p.ReceivedDate)
+                                @Model.ReceivedDate
+                            </div>
+                        </div> *@
+                        <div class="row box">
+                            <div class="col-sm bx1">
+                                Item Name
+                            </div>
+                            <div class="col-sm">
+                                @Html.HiddenFor(p => p.PurchaseOrderId)
+                                @Html.HiddenFor(p => p.PurchaseOrderDetailId)
+                                @Html.HiddenFor(p => p.ItemCodeId)
+                                @Html.HiddenFor(p => p.AssetCategoryId)
+                                @Html.HiddenFor(p => p.ItemDescription)
+                                @Model.ItemName
                             </div>
                             <div class="col-sm bx1">
                                 Received date
