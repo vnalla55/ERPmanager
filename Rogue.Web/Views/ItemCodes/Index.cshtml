@@ -136,14 +136,14 @@
                         //columns.Bound(c => c.ItemCodeName).Title("Item Code");
                         if (isUpdatePerm)
                         {
-                            columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Name").HeaderHtmlAttributes((new { @class = "text-left" }))
                             .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "ItemCodes", new { itemCodeId = "#= ItemCodeId #", isListlocation = "No" }) + "' " + "" +
                             "" +
                             "> #= ItemCodeName #</a>" + "#} #").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
                         else
                         {
-                            columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code Name").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                            columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Name").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
                         columns.Bound(c => c.ItemDescription).Width("16%").Title("Item Description").Filterable(true); //.Filterable(f => f.UI("ItemDescriptionFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         //columns.Bound(c => c.ItemCategoryFullQualifiedName).Width("16%").Title("Item Category").Filterable(true); //.Filterable(f => f.UI("ItemCatFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);

@@ -7532,6 +7532,30 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        public IActionResult AddItem()
+        {
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("ItemCode/Add", tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    ItemCodeViewModel itemCodeViewModel = JsonConvert.DeserializeObject<ItemCodeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    itemCodeViewModel.ApprovedStatus = (int)ApprovedStatusEnum.Approved;
+                    return PartialView("_AddItem", itemCodeViewModel);
+                }
+                //vendorMasterViewModel.VendorName = vendorName;
+                return PartialView("_AddItem", new ItemCodeViewModel());
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PurchaseOrder - AddItem  {ex.Message}");
+                return PartialView("_AddItem", new ItemCodeViewModel());
+
+            }
+        }
+
         public IActionResult GetNetDueById(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();

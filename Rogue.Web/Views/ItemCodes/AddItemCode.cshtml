@@ -485,15 +485,16 @@
                                                             ////columns.Bound(c => c.ItemCodeName).Title("Item Code");
                                                             if (isUpdatePerm)
                                                             {
-                                                                columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                                                columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Name").HeaderHtmlAttributes((new { @class = "text-left" }))
                                                                 .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "ItemCodes", new { itemCodeId = "#= ItemCodeId #", isListlocation = "No" }) + "' " + "" +
                                                                 "" +
                                                                 "> #= ItemCodeName #</a>" + "#} #").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                                             }
                                                             else
                                                             {
-                                                                columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Code").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                                columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Name").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                                             }
+                                                            columns.Bound(c => c.ItemName).Width("16%").Title("Item Code ").Filterable(true);
                                                             columns.Bound(c => c.ItemCategoryName).Width("16%").Title("Item Code Category").Filterable(true); //.Filterable(f => f.UI("ItemCatFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                                             columns.Bound(c => c.ItemClassName).Width("10%").Title("Item Code Class").Filterable(true); //.Filterable(f => f.UI("ItemClassFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                                             columns.Bound(c => c.GLCodeIncome).Width("12%").Title("Item Code GL Code-Income").Filterable(true); //.Filterable(f => f.UI("GLCodeIncomeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);

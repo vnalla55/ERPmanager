@@ -13844,7 +13844,7 @@ namespace Rogue.API.Repository
 
                 // Check if more pages exist
                 bool hasMore = baseQuery.Skip(page * pageSize).Any();
-
+                results.Insert(0, new ItemCodeSelectListData { text = "+ Add New Item", id = "-1" });
                 response.Data = new ItemCodePaginationModel
                 {
                     results = results,

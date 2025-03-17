@@ -773,6 +773,122 @@ $(document).on("change", "#formPurchaseOrder #VendorId", function (e) {
     }
 });
 
+$(document).on("submit", "#formItemCodes", function (e) {
+    if ($("#ListOfGLCodeBillable").val() != undefined && $("#ListOfGLCodeNonBillable").val() != undefined) {
+        toastr.error("Please select any one GL Code!", "Error");
+        return false;
+    }
+
+    var itemCategory = $("#ItemCategoryId option:selected").text() != '' ? $("#ItemCategoryId option:selected").text().trim() : ''
+    if (itemCategory == 'Employee') {
+        $('.ItemDescription').val($('.ItemDescriptionTitle').val());
+    }
+    else {
+        $('.ItemDescription').val($('.ItemDescription').val());
+    }
+    ItemCodesalidation();
+    e.preventDefault();
+
+
+    var form = $(this);
+    form.ajaxSubmit({
+        beforeSubmit: function () {
+            if (!form.valid()) {
+                return false;
+            }
+            else {
+            }
+        },
+        success: function (res) {
+            if (res.Code == 200) {
+                isAddOnFlyItem = true;
+
+                var newItem = new Option($("#VendorSideModal #ItemName").val(), res.Data, false, true);
+
+                var $dropdown = $(currentControl);
+
+                // Ensure Select2 is initialized before appending
+                if ($dropdown.hasClass("select2-hidden-accessible")) {
+                    console.log("Appending new item...");
+                    $dropdown.append(newItem).trigger("change");
+                } else {
+                    console.log("Select2 not initialized, initializing now...");
+                    $dropdown.select2();
+                    $dropdown.append(newItem).trigger("change");
+                }
+                $("#VendorSideModal #ItemName").val('');
+                $("#VendorSideModal #ItemCodeName").val('');
+                $("#VendorSideModal #ItemDescription").val('');
+                $("#VendorSideModal").modal('hide');
+
+                toastr.success(res.Message, "Success");
+            } else if (res.Code == 201) {
+                isAddOnFlyItem = true;
+                var newItem = new Option($("#VendorSideModal #ItemName").val(), res.Data, false, true);
+
+                var $dropdown = $(currentControl);
+
+                // Ensure Select2 is initialized before appending
+                if ($dropdown.hasClass("select2-hidden-accessible")) {
+                    console.log("Appending new item...");
+                    $dropdown.append(newItem).trigger("change");
+                } else {
+                    console.log("Select2 not initialized, initializing now...");
+                    $dropdown.select2();
+                    $dropdown.append(newItem).trigger("change");
+                }
+                $("#VendorSideModal #ItemName").val('');
+                $("#VendorSideModal #ItemCodeName").val('');
+                $("#VendorSideModal #ItemDescription").val('');
+                $("#VendorSideModal").modal('hide');
+
+                toastr.success(res.Message, "Success");
+            }
+            else {
+                toastr.error(res.Message, "Error");
+            }
+        },
+        Errors: function () {
+            toastr.success("Server get error response.", "Success");
+        }
+    });
+    return false;
+});
+
+function ItemCodesalidation() {
+    $("#formItemCodes").validate({
+        ignore: "",
+        rules: {
+            ItemCodeName: { required: true, maxlength: 50 },
+            ItemName: { required: true },
+            Status: { required: true },
+            ItemCategoryId: { required: true },
+            ItemDescription: { required: true },
+            ItemClassId: { required: true },
+            IsItAsset: { required: true },
+            StockedItems: { required: true },
+            IsSerialNumber: { required: true },
+            GLCodeIdIncome: { required: true },
+            GLCodeIdExpense: { required: true },
+            GLCodeIdExpenseNonBillable: { required: true },
+            SerialNumber: { maxlength: 50 },
+        },
+        highlight: function (element) {
+            $(element).closest('.form-group').addClass('has-error');
+        },
+        unhighlight: function (element) {
+            $(element).closest('.form-group').removeClass('has-error');
+        },
+        errorPlacement: function (error, element) {
+            if (element.parent('.input-group').length) {
+                error.insertAfter(element.parent());
+            } else {
+                error.insertAfter(element);
+            }
+        }
+    });
+}
+
 $(document).on("change", "#VendorSideModal #PaymentCycleId", function (e) {
     var paymentTerm = $(this).val();
     if (paymentTerm != undefined && paymentTerm == "-1") {
@@ -1162,7 +1278,7 @@ function addFilesToQueue(files) {
 }
 
 function uploadFiles() {
-    
+
     /*const files = document.getElementById("fileInput").files;*/
     if (fileQueue.length > 0) {
 
@@ -1248,7 +1364,7 @@ function uploadFiles() {
 }
 
 $(document).ready(function () {
-     isResizing = false;
+    isResizing = false;
     var startY, startHeight;
 
     $(".grid-resizer").on("mousedown", startResize);
@@ -1259,10 +1375,10 @@ $(document).ready(function () {
         $(this).toggleClass("active");
     });
 
-   
+
 
     handleSelectAllCheckbox(".checkAllRows", ".row-checkbox");
-   // applyPOListColumnVisibility();
+    // applyPOListColumnVisibility();
     //applyPOOpenListColumnVisibility();
     updateButtonState();
 
@@ -1299,68 +1415,69 @@ $(document).ready(function () {
         fileInput.addEventListener('click', () => fileInput.click());
     }
 
-   
 
-    $(document).on("focus", ".ItemDescription", function (e) {
+    var isAddOnFlyItem = false;
+    $(document).on("focus", "#formPurchaseOrder .ItemDescription", function (e) {
+        if (!isAddOnFlyItem) {
+            var $this = $(this);
+            var vendorId = $("#VendorId").val();
+            if (vendorId == '')
+                return;
+            // Check if Select2 is already initialized
+            if (!$this.data("select2")) {
 
-        var $this = $(this);
-        var vendorId = $("#VendorId").val();
-        if (vendorId == '')
-            return;
-        // Check if Select2 is already initialized
-        if (!$this.data("select2")) {
-
-            $(this).select2({
-                placeholder: "-- Select --",
-                ajax: {
-                    url: '/PurchaseOrder/GetPODetailItems',
-                    dataType: 'json',
-                    delay: 250,
-                    data: function (params) {
-                        return {
-                            searchTerm: params.term,
-                            page: params.page || 1,
-                            vendorId: vendorId
-                        };
+                $(this).select2({
+                    placeholder: "-- Select --",
+                    ajax: {
+                        url: '/PurchaseOrder/GetPODetailItems',
+                        dataType: 'json',
+                        delay: 250,
+                        data: function (params) {
+                            return {
+                                searchTerm: params.term,
+                                page: params.page || 1,
+                                vendorId: vendorId
+                            };
+                        },
+                        processResults: function (data) {
+                            return {
+                                results: data.results,
+                                pagination: {
+                                    more: data.pagination ? data.pagination.more : false
+                                }
+                            };
+                        }
                     },
-                    processResults: function (data) {
-                        return {
-                            results: data.results,
-                            pagination: {
-                                more: data.pagination.more
-                            }
-                        };
-                    }
-                },
-                minimumInputLength: 0,
-                width: 'resolve',
-                dropdownParent: $('#dropdown-container'),
-                templateResult: function (item) {
-                    // Customize how results appear in the dropdown
-                    if (!item.id) {
-                        return item.text; // For the placeholder
-                    }
-                    const category = item.category ? item.category : ''; // Show blank if category is null
-                    const bundle = item.isbundle;
-                    return $(
-                        `<div style="display: flex; justify-content: space-between;">
+                    minimumInputLength: 0,
+                    width: 'resolve',
+                    dropdownParent: $('#dropdown-container'),
+                    templateResult: function (item) {
+                        // Customize how results appear in the dropdown
+                        if (!item.id) {
+                            return item.text; // For the placeholder
+                        }
+                        const category = item.category ? item.category : ''; // Show blank if category is null
+                        const bundle = item.isbundle;
+                        return $(
+                            `<div style="display: flex; justify-content: space-between;">
                                 <span data-bundle="${bundle}">${item.text}</span>
                                 <small class="text-muted">${category}</small>
                             </div>`
-                    );
-                },
-                templateSelection: function (item) {
-                    // Customize how selected item appears
-                    if (!item.id) {
-                        return item.text; // For the placeholder
+                        );
+                    },
+                    templateSelection: function (item) {
+                        // Customize how selected item appears
+                        if (!item.id) {
+                            return item.text; // For the placeholder
+                        }
+                        //const category = item.category ? ` (${item.category})` : '';
+                        //return `${item.text}${category}`;
+                        return `${item.text}`;
                     }
-                    //const category = item.category ? ` (${item.category})` : '';
-                    //return `${item.text}${category}`;
-                    return `${item.text}`;
-                }
-            });
+                });
 
-            $this.select2("open");
+                $this.select2("open");
+            }
         }
     });
 
@@ -2349,7 +2466,7 @@ function AllPOApproveOrReject(status) {
         var grid = row.closest(".k-grid").data("kendoGrid");
         var dataItem = grid.dataItem(row);
         console.log("DataItem", dataItem)
-         if (dataItem.ApprovedStatus === 1) {
+        if (dataItem.ApprovedStatus === 1) {
             idSArr.push(dataItem.id);
         }
     });
@@ -2646,7 +2763,7 @@ function PurchaseOrderApprove(Id) {
     if (!confirm('Are you sure, you want to Approve ?')) {
         return;
     }
-   
+
     var statuscode = 2;
     var _url = '/PurchaseOrder/PurchaseOrderApproveReject';
     $.ajax({
@@ -2830,7 +2947,7 @@ function InvoiceApproveEdit(Id) {
     if (!confirm('Are you sure, you want to Approve ?')) {
         return;
     }
-   
+
     var statuscode = 2;
     var _url = '/PurchaseOrder/InvoiceApproveReject';
     $.ajax({
@@ -3150,11 +3267,11 @@ function ManualuAchive(Id) {
         success: function (res) {
             if (res.Code == 200) {
                 var grid = $('#POListGrid').data('kendoGrid');
-                var dataItem = grid.dataSource.get(Id); 
-               
+                var dataItem = grid.dataSource.get(Id);
+
                 if (dataItem) {
-                    dataItem.set('Action', 'Archived');  
-                    grid.dataSource.sync(); 
+                    dataItem.set('Action', 'Archived');
+                    grid.dataSource.sync();
                     toastr.success(res.Message, "Success");
                 }
             } else {
@@ -3550,7 +3667,7 @@ function ReciptReload(id) {
 
 
 function PrivewFileInvoice(id) {
-   
+
     fileQueue = [];
     $('#divShowAttchFileNames').html('');
     $('#documentViewer').addClass('d-none');
@@ -3651,7 +3768,7 @@ function PrivewFiles() {
     var html = '<div class="col-md-12">' +
         '<div class="col-12" >' +
         '<div class="row gutter-20">' +
-        '<embed id="embedJobsheet" src="" ' + documentType +' frameBorder="0" scrolling="auto" style="height:750px;width:100%;"/>' +
+        '<embed id="embedJobsheet" src="" ' + documentType + ' frameBorder="0" scrolling="auto" style="height:750px;width:100%;"/>' +
         '</div></div></div>'
     if ($('#POInvoice_DocumentFile')[0].files[0] == undefined || $('#POInvoice_DocumentFile')[0].files[0] == '') {
         if ($(".fullPath").val() != undefined && $(".fullPath").val() != '') {
@@ -3688,7 +3805,7 @@ function PrivewFiles() {
 
 function ClosePrivewFiles() {
     //$(".divInvoiceDetails").removeClass("d-none");
-    $("#embedJobsheet").attr('src','');
+    $("#embedJobsheet").attr('src', '');
     fileQueue = [];
     $('#divShowAttchFileNames').html('');
     $(".divDocumentViewer").addClass("d-none");
@@ -3709,7 +3826,7 @@ function GetPOInvoiceAttachements(id) {
         beforeSend: function () {
         },
         success: function (res) {
-            if (res.Code == 200 && res.Data!=null) {
+            if (res.Code == 200 && res.Data != null) {
 
                 var html = "";
                 for (let i = 0; i < res.Data.length; i++) {
@@ -3734,7 +3851,7 @@ function GetPOInvoiceAttachements(id) {
                     '<div class="row gutter-20">' +
                     '<embed id="embedJobsheet" src="" ' + documentType + ' frameBorder="0" scrolling="auto" style="height:750px;width:100%;"/>' +
                     '</div></div></div>'
-                if (res.Data.length>0 &&  res.Data[0].AttachementUrl != undefined && res.Data[0].AttachementUrl != '') {
+                if (res.Data.length > 0 && res.Data[0].AttachementUrl != undefined && res.Data[0].AttachementUrl != '') {
                     $("#documentViewer").html('');
                     $("#documentViewer").html(html);
                     $("#documentViewer embed").attr('src', '');
@@ -3743,7 +3860,7 @@ function GetPOInvoiceAttachements(id) {
                     //$(".divCloseViewBill").removeClass("col-md-3");
                     //$(".divCloseViewBill").addClass("col-md-10");
                     $('#documentViewer').removeClass('d-none');
-                    
+
                 }
                 else {
                     $('.divNewAttachement').removeClass("d-none");
@@ -3870,7 +3987,7 @@ function updateEmbedSrc(url) {
 //        toastr.info("Please select at least one file.",'Validation');
 //        return;
 //    }
-    
+
 //    const allowedExtensions = ['pdf'];
 //    let invalidFiles = [];
 //    const formData = new FormData();
@@ -4262,7 +4379,7 @@ function LoadInvTabs(id, poid) {
             $('#divLoading').show(); // Ensure loader is displayed
         },
         success: function (result) {
-            $('#divLoading').show(); 
+            $('#divLoading').show();
 
             $("#BilledOutDetailTabs").html('');
             $("#BilledOutDetailTabs").html(result);
@@ -4294,12 +4411,12 @@ function LoadInvTabs(id, poid) {
                 }
             });
 
-            $('#divLoading').hide(); 
+            $('#divLoading').hide();
 
-           //AddServiceDate();
+            //AddServiceDate();
         },
         error: function (jqXHR) {
-           $('#divLoading').hide(); 
+            $('#divLoading').hide();
         },
         complete: function (jqXHR, status) {
         }
@@ -4508,7 +4625,7 @@ $(document).on("change", "#BranchLocationId", function (e) {
                         $("#BillingTypeId").append("<option value='" + response.Data.ListOfBilingType[i].Value + "'>" + response.Data.ListOfBilingType[i].Text + "</option>");
                     }
                 }
-               
+
                 $("#CustomerId").empty();
                 $("#CustomerId").append("<option value>-- Select --</option>");
                 if (response.Data.ListOfCustomer.length > 0) {
@@ -4522,7 +4639,7 @@ $(document).on("change", "#BranchLocationId", function (e) {
             }
         },
         error: function () {
-            
+
         }
     });
 
@@ -4534,7 +4651,7 @@ $(document).on('click', '#InvoiceDetailTab', function () {
     var invoiceId = $(".card-footer #InvoiceId").val();
     if (invoiceId != undefined && invoiceId != '' && invoiceId != '00000000-0000-0000-0000-000000000000')
         LoadInvTabs(invoiceId, $('.PoId').val());
-    else{
+    else {
         LoadInvTabs('', $('.PoId').val());
     }
 

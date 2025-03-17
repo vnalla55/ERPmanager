@@ -1386,6 +1386,7 @@ namespace Rogue.API.Repository
                         var newItem = new Intuit.Ipp.Data.Item
                         {
                             Name = itemCode.ItemDescription,
+                            Sku = itemCode.ItemCodeName,
                             FullyQualifiedName = itemCode.ItemCodeName,
                             Taxable = itemCode.IsTaxable,
                             ClassRef = !string.IsNullOrEmpty(itemClassId) ? new ReferenceType()
@@ -1411,6 +1412,7 @@ namespace Rogue.API.Repository
                     else
                     {
                         existingItem.Name = itemCode.ItemDescription;
+                        existingItem.Sku = itemCode.ItemCodeName;
                         existingItem.FullyQualifiedName = itemCode.ItemCodeName;
                         existingItem.Taxable = itemCode.IsTaxable;
                         existingItem.ClassRef = !string.IsNullOrEmpty(itemClassId) ? new ReferenceType()
@@ -3426,6 +3428,7 @@ namespace Rogue.API.Repository
                                     db.ItemCategory.Add(category);
                                 }
                                 category.ItemCategoryName = qbItemCode.Name;
+
                                 category.FullyQualifiedCategoryName = qbItemCode.FullyQualifiedName;
                                 category.Status = qbItemCode.Active ? (int)StatusEnum.Active : (int)StatusEnum.Deleted;
                                 category.CategoryDescription = qbItemCode?.FullyQualifiedName ?? string.Empty; ;
@@ -3471,7 +3474,8 @@ namespace Rogue.API.Repository
                                     itemCode.SyncToken = qbItemCode?.SyncToken ?? string.Empty;
                                     db.ItemCode.Add(itemCode);
                                 }
-                                itemCode.ItemCodeName = qbItemCode?.Name ?? string.Empty;
+                                itemCode.ItemCodeName = qbItemCode?.Sku ?? string.Empty;
+                                itemCode.ItemName = qbItemCode?.Name ?? string.Empty;
                                 itemCode.ItemDescription = qbItemCode?.FullyQualifiedName ?? string.Empty;
                                 itemCode.StockedItems = "Yes";
                                 itemCode.SerialNumber = "Yes";
