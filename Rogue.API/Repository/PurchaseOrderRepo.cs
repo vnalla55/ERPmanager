@@ -3874,6 +3874,7 @@ namespace Rogue.API.Repository
                                                            select new AssignAssetItemDetailViewModel
                                                            {
                                                                ItemDescription = ic.ItemDescription,
+                                                               ItemName = ic.ItemName,
                                                                ItemClassName = cls.ItemClassName,
                                                                Cost = pod.UnitPrice,
                                                                ItemCategoryId = ic.ItemCategoryId.Value,
@@ -3889,6 +3890,7 @@ namespace Rogue.API.Repository
                 AssignAssetsViewModel assignAssetsViewModel = new AssignAssetsViewModel
                 {
                     ItemDescription = itemCode.ItemDescription,
+                    ItemName = itemCode.ItemName,
                     ItemClassName = itemCode.ItemClassName,
                     PurchaseOrderId = purchaseOrderId,
                     PurchaseOrderDetailId = purchaseOrderDetailId,
