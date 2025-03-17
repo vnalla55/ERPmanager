@@ -206,6 +206,11 @@
             opacity: 1;
         }
 
+    .k-header.sort-highlight {
+        background-color: #f5c6cb !important; 
+        color: #721c24 !important; 
+    }
+
 </style>
 <section class="content-topspace">
     <div class="container-fluid">
@@ -269,6 +274,7 @@
                                     {
                                         <option data-icon="fas fa-ellipsis-v">Request Date</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">PO Name</option>
                                         <option data-icon="fas fa-ellipsis-v">PO Type</option>
                                         <option data-icon="fas fa-ellipsis-v">Action</option>
                                         <option data-icon="fas fa-ellipsis-v">Billable</option>
@@ -378,6 +384,7 @@
                                 {
                                     columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #").HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("POListPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                 }
+                                columns.Bound(c => c.POName).Width(150).Title("PO Name").HeaderHtmlAttributes((new { @class = "text-left" }));
                                 columns.Bound(c => c.PORecurringTypeName).Width(100).Title("PO Type").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("POListPOTypeListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                 columns.Bound(c => c.Action).Width(100).Title("Action").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("POListActionListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                 columns.Bound(c => c.BillableTypeName).Width(120).Title("Billable").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListBillableListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
@@ -546,6 +553,7 @@
                                     {
                                         <option data-icon="fas fa-ellipsis-v">Request Date</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">PO Name</option>
                                         <option data-icon="fas fa-ellipsis-v">PO Type</option>
                                         <option data-icon="fas fa-ellipsis-v">Action</option>
                                         <option data-icon="fas fa-ellipsis-v">Billable</option>
@@ -634,6 +642,7 @@
                                 {
                                     columns.Bound(c => c.PurchaseOrderNo).Width(80).Title("PO #"); //.Filterable(f => f.UI("POOpenPONumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                 }
+                                columns.Bound(c => c.POName).Width(150).Title("PO Name").HeaderHtmlAttributes((new { @class = "text-left" }));
                                 columns.Bound(c => c.PORecurringTypeName).Width(100).Title("PO Type").HeaderHtmlAttributes((new { @class = "text-center" })).Filterable(f => f.UI("POOpenPOTypeListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                 columns.Bound(c => c.Action).Width(100).HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListActionListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                 columns.Bound(c => c.BillableTypeName).Width(120).Title("Billable").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POOpenBillableListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
@@ -775,6 +784,7 @@
                                     else
                                     {
                                         <option data-icon="fas fa-ellipsis-v" selected="">PO #</option>
+                                        <option data-icon="fas fa-ellipsis-v" selected="">PO Name</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Item</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Vendor</option>
                                         <option data-icon="fas fa-ellipsis-v" selected="">Total Price ($)</option>
@@ -845,6 +855,7 @@
                                 "" +
                                 "> #= MarkUp # %</a>" + "#} #");
                                 columns.Bound(c => c.RequestedDate).Width("10%").Title("Requested Date").ClientTemplate("#= RequestedDate ? kendo.toString(kendo.parseDate(RequestedDate), 'MM-dd-yyyy') : '' #");
+                                columns.Bound(c => c.POName).Width(150).Title("PO Name").HeaderHtmlAttributes((new { @class = "text-left" }));
                                 columns.Bound(c => c.InvoiceDate).Width("10%").Title("Invoice Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
                                 columns.Bound(c => c.ReceivedDate).Width("10%").Title("Received Date").ClientTemplate("#= ReceivedDate ? kendo.toString(kendo.parseDate(ReceivedDate), 'MM-dd-yyyy') : '' #");
                                 columns.Bound(c => c.InvoiceApprovalDate).Width("13%").Title("Invoice Approval Date").ClientTemplate("#= InvoiceApprovalDate ? kendo.toString(kendo.parseDate(InvoiceApprovalDate), 'MM-dd-yyyy') : '' #");
@@ -880,7 +891,7 @@
                             .ServerOperation(true)
                             ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                             )
-                      @*   <div class="grid-resizer"> <i class="fas fa-arrows-alt-v"></i></div> *@
+                        @*   <div class="grid-resizer"> <i class="fas fa-arrows-alt-v"></i></div> *@
                     </div>
                 </div>
             </div>
@@ -1236,6 +1247,7 @@
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
     <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
     <script src="@Url.Content("~/js/Custome/Purchase.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/PurchaseOrder.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/Custome/POFilters.js")" asp-append-version="true"></script>
     <script>
         function onDataBoundPOList(e) {
@@ -1243,6 +1255,8 @@
             let totalPOInvoicescost = 0;
             let totalPOUseINJTLine = 0;
             let grid = $("#POListGrid").data("kendoGrid");
+
+               storeGridSortState(grid, "POListGrid");
 
             // Iterate through the grid data to sum up PurchasePrice
             grid.dataSource.view().forEach(function (dataItem) {
@@ -1259,6 +1273,8 @@
             $("#pageWiseMarkper").text(markuPer.toFixed(2) + "%");
 
             $("#pageWisePOTotal").text("$ " + kendo.toString(totalPOPrice, "n2"));
+                 // *** HIGHLIGHT SORTED COLUMNS ***
+         highlightSortedColumn(grid);
         }
 
         function onDataBoundPOOpenList(e) {
@@ -1267,6 +1283,7 @@
             let totalPOInvoicescost = 0;
             let grid = $("#POOpenListGrid").data("kendoGrid");
 
+             storeGridSortState(grid, "POOpenListGrid");
             // Iterate through the grid data to sum up PurchasePrice
             grid.dataSource.view().forEach(function (dataItem) {
                 totalPOUseINJTLine += dataItem.POUseInJTTotal || 0;
@@ -1282,6 +1299,8 @@
 
             // Display the total in the specified element
             $("#pageWiseOpenPOTotal").text("$ " + kendo.toString(totalPOPrice, "n2"));
+                          // *** HIGHLIGHT SORTED COLUMNS ***
+        highlightSortedColumn(grid);
         }
 
         function onDataBoundPOCloseList(e) {
@@ -1290,6 +1309,7 @@
             let totalPOInvoicescost = 0;
             let grid = $("#CloseListGrid").data("kendoGrid");
 
+               storeGridSortState(grid, "CloseListGrid");
             // Iterate through the grid data to sum up PurchasePrice
             grid.dataSource.view().forEach(function (dataItem) {
                 totalPOUseINJTLine += dataItem.POUseInJTTotal || 0;
@@ -1305,6 +1325,8 @@
             $("#pageWiseClosePOMarkper").text(markuPer.toFixed(2) + "%");
 
             $("#pageWiseClosePOTotalPrice").text("$ " + kendo.toString(totalprice, "n2"));
+                          // *** HIGHLIGHT SORTED COLUMNS ***
+         highlightSortedColumn(grid);
         }
     </script>
 }

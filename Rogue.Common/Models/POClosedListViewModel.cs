@@ -23,6 +23,7 @@ namespace Rogue.Common.Models
         public decimal POUseInJTTotal { get; set; }
         public string CustomerName { get; set; }
         public string CustomerRepresentative { get; set; }
+        public string POName { get; set; }
         public string BranchLocationName { get; set; }
     }
 
