@@ -403,6 +403,10 @@
         text-decoration: underline;
         cursor: pointer;
     }
+
+    #VendorSideModal .modal-body .select2.select2-container {
+        width: 100% !important;
+    }
 </style>
 
 <div class="container-fluid">
@@ -1931,18 +1935,19 @@
         }
 
         var idx = 0;
-
+        var currentControl;
         function GetItemDetail(that) {
             var selectdEmp = 0;
             var Id = $(that).closest('tr').find('.ItemDescription').val().toLowerCase();
-            if ($('.itemCodeId').hasClass(Id)) {
-                toastr.info("Please select different item.", "Validation");
-                var itemEleId = "#" + $(that).closest('tr').find(".ItemDescription")[0].id;
-                $("#" + $(that).closest('tr').find(itemEleId)).select2('open');
-                return;
-            } else {
-                $('.itemCodeId').addClass(Id);
-            }
+            $('.itemCodeId').addClass(Id)
+            //if ($('.itemCodeId').hasClass(Id)) {
+            //    toastr.info("Please select different item.", "Validation");
+            //    var itemEleId = "#" + $(that).closest('tr').find(".ItemDescription")[0].id;
+            //    $("#" + $(that).closest('tr').find(itemEleId)).select2('open');
+            //    return;
+            //} else {
+            //    $('.itemCodeId').addClass(Id);
+            //}
             // if (Id != "" && Id != undefined && Id != "00000000-0000-0000-0000-000000000000") {
             //     selectdEmp = $('#maintable .itemCodeId').filter(function () { return this.value == Id }).length;
             //     if (selectdEmp > 0) {
@@ -1952,8 +1957,127 @@
             //         return;
             //     }
             // }
+            if(Id != undefined && Id == "-1") {
+                var _url = '/PurchaseOrder/AddItem';
+                $.ajax({
+                    url: _url,
+                    type: 'POST',
+                    success: function (result) {
+                        currentControl = that;
+                        $("#VendorSideModal").modal('show');
+                        $("#VendorSideModal .modal-title")
+                        $("#VendorSideModal .modal-dialog").addClass("modal-xl");
+                        $("#dvvendorhtml").html(result);
+                        $('#parentHorizontalTab').easyResponsiveTabs({
+                            type: 'default', //Types: default, vertical, accordion
+                            width: 'auto', //auto or any width like 600px
+                            fit: true, // 100% fit in a container
+                            tabidentify: 'hor_1', // The tab groups identifier
+                            activate: function (event) { // Callback function if tab is switched
+                                var $tab = $(this);
+                                var $info = $('#nested-tabInfo');
+                                var $name = $('span', $info);
+                                $name.text($tab.text());
+                                $info.show();
+                            }
+                        });
 
-            if (Id != undefined && Id != null && Id != "") {
+                        $("#GLCodeIdIncome").select2({
+                            templateResult: function (option) {
+                                if (!option.id) {
+                                    return option.text;
+                                }
+                                // Get the parent label from the data attribute
+                                var parentLabel = $(option.element).data('parent-label');
+                                var $option = $(
+                                    '<div style="display: flex; justify-content: space-between;">' +
+                                    '<span>' + option.text + '</span>' +
+                                    '<span style="color: #666;">' + parentLabel + '</span>' +
+                                    '</div>'
+                                );
+                                return $option;
+                            },
+                            templateSelection: function (option) {
+                                return option.text;
+                            }
+                        });
+
+                        $("#GLCodeIdExpense").select2({
+                            templateResult: function (option) {
+                                if (!option.id) {
+                                    return option.text;
+                                }
+                                // Get the parent label from the data attribute
+                                var parentLabel = $(option.element).data('parent-label');
+                                var $option = $(
+                                    '<div style="display: flex; justify-content: space-between;">' +
+                                    '<span>' + option.text + '</span>' +
+                                    '<span style="color: #666;">' + parentLabel + '</span>' +
+                                    '</div>'
+                                );
+                                return $option;
+                            },
+                            templateSelection: function (option) {
+                                return option.text;
+                            }
+                        });
+
+                        $("#GLCodeIdExpenseNonBillable").select2({
+                            templateResult: function (option) {
+                                if (!option.id) {
+                                    return option.text;
+                                }
+                                // Get the parent label from the data attribute
+                                var parentLabel = $(option.element).data('parent-label');
+                                var $option = $(
+                                    '<div style="display: flex; justify-content: space-between;">' +
+                                    '<span>' + option.text + '</span>' +
+                                    '<span style="color: #666;">' + parentLabel + '</span>' +
+                                    '</div>'
+                                );
+                                return $option;
+                            },
+                            templateSelection: function (option) {
+                                return option.text;
+                            }
+                        });
+
+
+                        $("#ItemCategoryId").select2({
+                            templateResult: function (option) {
+                                if (!option.id) {
+                                    return option.text;
+                                }
+                                // Get the parent label from the data attribute
+                                var parentLabel = $(option.element).data('parent-label');
+                                var $option = $(
+                                    '<div style="display: flex; justify-content: space-between;">' +
+                                    '<span>' + option.text + '</span>' +
+                                    '<span style="color: #666;">' + parentLabel + '</span>' +
+                                    '</div>'
+                                );
+                                return $option;
+                            },
+                            templateSelection: function (option) {
+                                return option.text;
+                            }
+                        });
+
+                        if ($("#IsAttachItemToEmployeeTitle").prop("checked") == false) {
+                            $('#EmployeeTitleId').val('');
+                            $('.AttachItemToEmployeeTitle').hide();
+                        }
+                        else {
+                            $('.AttachItemToEmployeeTitle').show();
+                        }
+                    },
+                    error: function (jqXHR) {
+                    },
+                    complete: function (jqXHR, status) {
+                    }
+                });
+            }
+            else if (Id != undefined && Id != null && Id != "") {
                 var vendorId = $("#VendorId").val();
                 $.ajax({
                     type: "GET",

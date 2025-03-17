@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
+using Microsoft.Graph.Models;
 using Rogue.API.CustomBinding;
 using Rogue.API.Data;
 using Rogue.API.Helpers;
@@ -845,7 +846,7 @@ namespace Rogue.API.Repository
                         itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
                         itemCode.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
 
-                       db.Entry(itemCode).State = EntityState.Modified;
+                        db.Entry(itemCode).State = EntityState.Modified;
 
                         #region Delete PriceCostInfoDetails
 
@@ -1183,7 +1184,38 @@ namespace Rogue.API.Repository
                     ////    _quickbookRepository.SyncItemCodeWithQuickBooks(itemCode, request.MItemCodeDeleteIds, mitemCodeList);
                     ////}
                     //_backgroundJobClient.Enqueue(() => _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.ItemCodeApproval, itemCode.ItemCodeId.ToString(), request.ItemCodeId != Guid.Empty ? request.UpdatedBy.Value: request.CreatedBy,changesMadeBy));
-                    _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.ItemCodeApproval, itemCode.ItemCodeId.ToString(), request.ItemCodeId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.ItemCodeId == Guid.Empty ? false : true);
+                    var userRoleMapping = (from urm in db.UserRoleMapping
+                                           join r in db.Role on urm.RoleId equals r.RoleId
+                                           where r.Status == (int)StatusEnum.Active
+                                           where urm.UserId == Guid.Parse(userid)
+                                           select new UserRoleMapingRoleIds
+                                           {
+                                               RoleId = urm.RoleId
+                                           }).ToList();
+                    var roleIds = userRoleMapping.Select(p => p.RoleId).ToList();
+                    var rolePermissions = (from rpm in db.RolePermission
+                                           join mi in db.MenuItem on rpm.MenuItemId equals mi.MenuItemId
+                                           join mia in db.MenuItemAction on rpm.MenuItemActionId equals mia.MenuItemActionId
+                                           join a in db.MenuItem on mi.ParentID equals a.MenuItemId into aa
+                                           from pmi in aa.DefaultIfEmpty()
+                                           where roleIds.Contains(rpm.RoleId) && mi.MenuItemController.ToLower() == "itemcodes" && mia.ActionName == "Approve/Reject"
+                                           select new
+                                           {
+                                               isAccess = rpm.IsAccess,
+                                           }).FirstOrDefault();
+                    if (request.ItemCodeId == Guid.Empty && request.ApprovedStatus == (int)ApprovedStatusEnum.Approved && rolePermissions != null && rolePermissions.isAccess)
+                    {
+                        _CommonRepo.ApproveRecordDirectly(itemCode, CommonString.ItemCodeApproval, changesMadeBy, itemCode.ItemName, Guid.Parse(userid), true, false);
+                    }
+                    else
+                    {
+                        if (request.ItemCodeId == Guid.Empty && request.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
+                        {
+                            response.Code = (int)HttpStatusCode.Created;
+                            response.Message = "Item created successfully but requires approval first.";
+                        }
+                        _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.ItemCodeApproval, itemCode.ItemCodeId.ToString(), request.ItemCodeId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.ItemCodeId == Guid.Empty ? false : true);
+                    }
                 }
                 catch (Exception ex)
                 {

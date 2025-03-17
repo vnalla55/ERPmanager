@@ -24,7 +24,7 @@
             @*<input class="form-control form-control-sm grid-input-min-w" type="text" placeholder="Search & Select">*@
         </td>
         <td width="33%">
-            @Html.TextBoxFor(p => p.ItemDescription, new { @class = "form-control ItemFullDesc", @readonly = "readonly" })
+            @Html.TextBoxFor(p => p.ItemDescription, new { @class = "form-control ItemFullDesc" })
         </td>
         <td width="3%">
             @Html.CheckBox("IsBillable", new { @class = "form-control" })

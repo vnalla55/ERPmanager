@@ -13827,7 +13827,7 @@ namespace Rogue.API.Repository
                                       text = dt.text,
                                       isbundle = dt.isbundle
                                   }).ToList();
-
+                itemClasses.Insert(0, new ItemCodeSelectListData { text = "+ Add New Item", id = "-1" });
                 ItemCodePaginationModel itemCodePagination = new ItemCodePaginationModel
                 {
                     results = itemClasses,

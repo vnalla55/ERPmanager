@@ -14,6 +14,7 @@ namespace Rogue.Common.Models
         public string ItemDescription { get; set; }
 
         public string ItemCategoryName { get; set; }
+        public string ItemName { get; set; }
         public string ItemCategoryFullQualifiedName { get; set; }
 
         public string ItemClassName { get; set; }
