@@ -1257,10 +1257,10 @@ namespace Rogue.API.Repository
                                                                              Id = jtf.Id,
                                                                              PurchaseOrderId = jtf.PurchaseOrderId == Guid.Empty ? jtf.AssignAssetId.Value : jtf.PurchaseOrderId.Value,
                                                                              IsAsset = jtf.PurchaseOrderId == Guid.Empty ? true : false,
-                                                                             POName = jtf.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemCodeName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemCodeName,
+                                                                             POName = jtf.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
                                                                              JobTicketId = jtf.JobTicketId,
                                                                              FleetId = jtf.FleetId,
-                                                                             FleetName = icn.ItemCodeName,
+                                                                             FleetName = icn.ItemName,
                                                                              UOMforCustomerAndVendorId = jtf.UOMforCustomerAndVendorId,
                                                                              UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
                                                                              IsMarkUp = jtf.IsMarkUp,
@@ -1356,8 +1356,8 @@ namespace Rogue.API.Repository
                                                                                   Id = jte.Id,
                                                                                   JobTicketId = jte.JobTicketId,
                                                                                   EquipmentId = jte.EquipmentId,
-                                                                                  POName = jte.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemCodeName : "PO" + po.PurchaseOrderNo + " - " + icn.ItemCodeName,
-                                                                                  EquipmentName = icn.ItemCodeName,
+                                                                                  POName = jte.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + po.PurchaseOrderNo + " - " + icn.ItemName,
+                                                                                  EquipmentName = icn.ItemName,
                                                                                   Quantity = jte.Quantity,
                                                                                   IsMarkUp = jte.IsMarkUp,
                                                                                   UOMforCustomerAndVendorId = jte.UOMforCustomerAndVendorId,
@@ -1444,9 +1444,9 @@ namespace Rogue.API.Repository
                                                                         {
                                                                             Id = jth.Id,
                                                                             JobTicketId = jth.JobTicketId,
-                                                                            POName = jth.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemCodeName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemCodeName,
+                                                                            POName = jth.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
                                                                             HaulId = jth.HaulId,
-                                                                            HaulName = icn.ItemCodeName,
+                                                                            HaulName = icn.ItemName,
                                                                             Quantity = jth.Quantity,
                                                                             IsMarkUp = jth.IsMarkUp,
                                                                             UOMforCustomerAndVendorId = jth.UOMforCustomerAndVendorId,
@@ -1536,8 +1536,8 @@ namespace Rogue.API.Repository
                                                                                Id = jts.Id,
                                                                                JobTicketId = jts.JobTicketId,
                                                                                ServiceId = jts.ServiceId,
-                                                                               POName = jts.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemCodeName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemCodeName,
-                                                                               ServiceName = icn.ItemCodeName,
+                                                                               POName = jts.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
+                                                                               ServiceName = icn.ItemName,
                                                                                Quantity = jts.Quantity,
                                                                                IsMarkUp = jts.IsMarkUp,
                                                                                UOMforCustomerAndVendorId = jts.UOMforCustomerAndVendorId,
@@ -1627,8 +1627,8 @@ namespace Rogue.API.Repository
                                                                                 Id = jtm.Id,
                                                                                 JobTicketId = jtm.JobTicketId,
                                                                                 MaterialId = jtm.MaterialId,
-                                                                                POName = jtm.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemCodeName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemCodeName,
-                                                                                MaterialName = icn.ItemCodeName,
+                                                                                POName = jtm.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
+                                                                                MaterialName = icn.ItemName,
                                                                                 Quantity = jtm.Quantity,
                                                                                 IsMarkUp = jtm.IsMarkUp,
                                                                                 UOMforCustomerAndVendorId = jtm.UOMforCustomerAndVendorId,
@@ -4248,7 +4248,7 @@ namespace Rogue.API.Repository
                                                                  && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                                  select new SelectListItem()
                                                                  {
-                                                                     Text = po.PurchaseOrderNo != null ? po.PurchaseOrderNo + '-' + ast.AssignAssetNo + '-' + ic.ItemCodeName : ast.AssignAssetNo + '-' + ic.ItemCodeName,
+                                                                     Text = po.PurchaseOrderNo != null ? po.PurchaseOrderNo + '-' + ast.AssignAssetNo + '-' + ic.ItemName : ast.AssignAssetNo + '-' + ic.ItemName,
                                                                      Value = ast.Id.ToString()
                                                                  }).ToList();
                 #endregion
@@ -4501,7 +4501,7 @@ namespace Rogue.API.Repository
                                                                                && ast.IsDeleted == false
                                                                                select new SelectListItemCustome()
                                                                                {
-                                                                                   Text = ast.AssignAssetNo + " - " + ic.ItemCodeName,
+                                                                                   Text = ast.AssignAssetNo + " - " + ic.ItemName,
                                                                                    Value = ast.Id.ToString() + "," + ic.ItemCodeId.ToString(),
                                                                                    IsAsset = true
                                                                                }).Distinct().ToList());
@@ -4602,7 +4602,7 @@ namespace Rogue.API.Repository
                                                                        && ast.IsDeleted == false
                                                                        select new SelectListItemCustome()
                                                                        {
-                                                                           Text = ast.AssignAssetNo + " - " + ic.ItemCodeName,
+                                                                           Text = ast.AssignAssetNo + " - " + ic.ItemName,
                                                                            Value = ast.Id.ToString() + "," + ic.ItemCodeId.ToString(),
                                                                            IsAsset = true
                                                                        }).Distinct().ToList());
@@ -4707,7 +4707,7 @@ namespace Rogue.API.Repository
                                                                       && ast.IsDeleted == false
                                                                       select new SelectListItemCustome()
                                                                       {
-                                                                          Text = ast.AssignAssetNo + " - " + ic.ItemCodeName,
+                                                                          Text = ast.AssignAssetNo + " - " + ic.ItemName,
                                                                           Value = ast.Id.ToString() + "," + ic.ItemCodeId.ToString(),
                                                                           IsAsset = true
                                                                       }).Distinct().ToList());
@@ -4810,7 +4810,7 @@ namespace Rogue.API.Repository
                                                                          && ast.IsDeleted == false
                                                                          select new SelectListItemCustome()
                                                                          {
-                                                                             Text = ast.AssignAssetNo + " - " + ic.ItemCodeName,
+                                                                             Text = ast.AssignAssetNo + " - " + ic.ItemName,
                                                                              Value = ast.Id.ToString() + "," + ic.ItemCodeId.ToString(),
                                                                              IsAsset = true
                                                                          }).Distinct().ToList());
@@ -4913,7 +4913,7 @@ namespace Rogue.API.Repository
                                                                           && ast.IsDeleted == false
                                                                           select new SelectListItemCustome()
                                                                           {
-                                                                              Text = ast.AssignAssetNo + " - " + ic.ItemCodeName,
+                                                                              Text = ast.AssignAssetNo + " - " + ic.ItemName,
                                                                               Value = ast.Id.ToString() + "," + ic.ItemCodeId.ToString(),
                                                                               IsAsset = true
                                                                           }).Distinct().ToList());
@@ -4994,7 +4994,7 @@ namespace Rogue.API.Repository
 
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -5014,7 +5014,7 @@ namespace Rogue.API.Repository
 
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -5075,7 +5075,7 @@ namespace Rogue.API.Repository
                                                               && ast.IsDeleted == false
                                                               select new SelectListItem()
                                                               {
-                                                                  Text = ic.ItemCodeName,
+                                                                  Text = ic.ItemName,
                                                                   Value = ic.ItemCodeId.ToString()
                                                               }).FirstOrDefault();
                 assignAssetJobTicketResponseModel.ListOfRateType = customerUnitsList;
@@ -5329,7 +5329,7 @@ namespace Rogue.API.Repository
                                       && jtc.Name.ToLower() == "equipment"
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -5348,7 +5348,7 @@ namespace Rogue.API.Repository
                                       && jtc.Name.ToLower() == "equipment"
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -5722,7 +5722,7 @@ namespace Rogue.API.Repository
                                       && jtc.Name.ToLower() == "hauler"
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -5741,7 +5741,7 @@ namespace Rogue.API.Repository
                                       && jtc.Name.ToLower() == "hauler"
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -6155,7 +6155,7 @@ namespace Rogue.API.Repository
                                       && jtc.Name.ToLower() == "service"
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -6174,7 +6174,7 @@ namespace Rogue.API.Repository
                                       && jtc.Name.ToLower() == "service"
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -6530,7 +6530,7 @@ namespace Rogue.API.Repository
                                       && jtc.Name.ToLower() == "material"
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -6549,7 +6549,7 @@ namespace Rogue.API.Repository
                                       && jtc.Name.ToLower() == "material"
                                 select new SelectListItem()
                                 {
-                                    Text = itm.ItemCodeName,
+                                    Text = itm.ItemName,
                                     Value = itm.ItemCodeId.ToString(),
                                 }).Distinct().ToList();
                 }
@@ -9318,7 +9318,7 @@ namespace Rogue.API.Repository
                                                                   Id = jtf.Id,
                                                                   FleetId = jtf.FleetId,
                                                                   ItemCategory = ica.ItemCategoryName,
-                                                                  FleetName = icn.ItemCodeName,
+                                                                  FleetName = icn.ItemName,
                                                                   UOMforCustomerAndVendorId = jtf.UOMforCustomerAndVendorId,
                                                                   UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
                                                                   Hours = jtf.Hours,
@@ -9381,7 +9381,7 @@ namespace Rogue.API.Repository
                                                                        JobTicketId = jte.JobTicketId,
                                                                        EquipmentId = jte.EquipmentId,
                                                                        ItemCategory = ica.ItemCategoryName,
-                                                                       EquipmentName = icn.ItemCodeName,
+                                                                       EquipmentName = icn.ItemName,
                                                                        Quantity = jte.Quantity,
                                                                        UOMforCustomerAndVendorId = jte.UOMforCustomerAndVendorId,
                                                                        UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
@@ -9444,7 +9444,7 @@ namespace Rogue.API.Repository
                                                                  JobTicketId = jth.JobTicketId,
                                                                  HaulId = jth.HaulId,
                                                                  ItemCategory = ica.ItemCategoryName,
-                                                                 HaulName = icn.ItemCodeName,
+                                                                 HaulName = icn.ItemName,
                                                                  Quantity = jth.Quantity,
                                                                  UOMforCustomerAndVendorId = jth.UOMforCustomerAndVendorId,
                                                                  UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
@@ -9505,7 +9505,7 @@ namespace Rogue.API.Repository
                                                                     JobTicketId = jts.JobTicketId,
                                                                     ServiceId = jts.ServiceId,
                                                                     ItemCategory = ica.ItemCategoryName,
-                                                                    ServiceName = icn.ItemCodeName,
+                                                                    ServiceName = icn.ItemName,
                                                                     Quantity = jts.Quantity,
                                                                     UOMforCustomerAndVendorId = jts.UOMforCustomerAndVendorId,
                                                                     UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
@@ -9566,7 +9566,7 @@ namespace Rogue.API.Repository
                                                                      Id = jtm.Id,
                                                                      JobTicketId = jtm.JobTicketId,
                                                                      MaterialId = jtm.MaterialId,
-                                                                     MaterialName = icn.ItemCodeName,
+                                                                     MaterialName = icn.ItemName,
                                                                      ItemCategory = ica.ItemCategoryName,
                                                                      Quantity = jtm.Quantity,
                                                                      UOMforCustomerAndVendorId = jtm.UOMforCustomerAndVendorId,
@@ -13452,7 +13452,7 @@ namespace Rogue.API.Repository
                    .Select(dt => new ItemCodeSelectListData
                    {
                        id = dt.ItemCodeId.ToString(),
-                       text = dt.ItemCodeName,
+                       text = dt.ItemName,
                        category = dt.ItemCategoryId.ToString()
                    })
                    .Union(bundles.Select(b => new ItemCodeSelectListData
@@ -13745,7 +13745,7 @@ namespace Rogue.API.Repository
                .Select(dt => new ItemCodeSelectListData
                {
                    id = dt.ItemCodeId.ToString(),
-                   text = dt.ItemCodeName,
+                   text = dt.ItemName,
                    category = dt.ItemCategoryId.ToString(),
                    isbundle = false
                })
@@ -13780,7 +13780,7 @@ namespace Rogue.API.Repository
                                        select new ItemCodeSelectListData
                                        {
                                            id = i.ItemCodeId.ToString(),
-                                           text = i.ItemCodeName,
+                                           text = i.ItemName,
                                            category = i.ItemCategoryId.ToString(),
                                            isbundle = false
                                        }).FirstOrDefault();
@@ -13856,7 +13856,7 @@ namespace Rogue.API.Repository
                .Select(dt => new ItemCodeSelectListData
                {
                    id = dt.ItemCodeId.ToString(),
-                   text = dt.ItemCodeName,
+                   text = dt.ItemName,
                    category = dt.ItemCategoryId.ToString(),
                    itemclassid = dt.ItemClassId,
                    isbundle = false
@@ -14763,7 +14763,7 @@ namespace Rogue.API.Repository
                                                       where jtf.JobTicketId == jobTicketId
                                                       select new Equipment()
                                                       {
-                                                          Name = icn.ItemCodeName,
+                                                          Name = icn.ItemName,
                                                           RateType = uomcv.UnitOfMeasureName,
                                                           Qty = jtf.Hours,
                                                           Rate = jtf.Rate,
@@ -14786,7 +14786,7 @@ namespace Rogue.API.Repository
                                                            where jte.JobTicketId == jobTicketId
                                                            select new Equipment()
                                                            {
-                                                               Name = icn.ItemCodeName,
+                                                               Name = icn.ItemName,
                                                                RateType = uomcv.UnitOfMeasureName,
                                                                Qty = jte.Quantity,
                                                                Rate = jte.Rate,
@@ -14809,7 +14809,7 @@ namespace Rogue.API.Repository
                                                      where jth.JobTicketId == jobTicketId
                                                      select new Equipment()
                                                      {
-                                                         Name = icn.ItemCodeName,
+                                                         Name = icn.ItemName,
                                                          RateType = uomcv.UnitOfMeasureName,
                                                          Qty = jth.Quantity,
                                                          Rate = jth.Rate,
@@ -14832,7 +14832,7 @@ namespace Rogue.API.Repository
                                                         where jts.JobTicketId == jobTicketId
                                                         select new Equipment()
                                                         {
-                                                            Name = icn.ItemCodeName,
+                                                            Name = icn.ItemName,
                                                             RateType = uomcv.UnitOfMeasureName,
                                                             Qty = jts.Quantity,
                                                             Rate = jts.Rate,
@@ -14855,7 +14855,7 @@ namespace Rogue.API.Repository
                                                          where jtm.JobTicketId == jobTicketId
                                                          select new Equipment()
                                                          {
-                                                             Name = icn.ItemCodeName,
+                                                             Name = icn.ItemName,
                                                              RateType = uomcv.UnitOfMeasureName,
                                                              Qty = jtm.Quantity,
                                                              Rate = jtm.Rate,
