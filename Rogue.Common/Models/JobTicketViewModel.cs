@@ -110,6 +110,7 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfLeaselocations { get; set; }
 
         public List<SelectListItem> ListOfSupervisor { get; set; }
+        public long? SelectedItemClassId { get; set; }
         public List<long> ItemClassIds { get; set; }
         public List<SelectListItem> ListOfClass { get; set; }
 
