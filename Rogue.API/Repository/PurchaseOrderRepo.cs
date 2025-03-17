@@ -1521,7 +1521,8 @@ namespace Rogue.API.Repository
                     (e.BatchNo != null && e.BatchNo.ToLower().Contains(searchTextLower)) ||
                     (e.POStatusText != null && e.POStatusText.ToLower().Contains(searchTextLower)) ||
                      e.InvoiceAmount.ToString().Contains(searchTextLower) ||
-                     (e.AssignToName != null && e.AssignToName.ToLower().Contains(searchTextLower))
+                     (e.AssignToName != null && e.AssignToName.ToLower().Contains(searchTextLower)) ||
+                    (e.POName != null && e.POName.ToLower().Contains(searchTextLower))
                     );
                 }
 
@@ -1739,7 +1740,8 @@ namespace Rogue.API.Repository
                     e.ApprovedStatusText.Contains(searchText, letterEqual) ||
                    (e.ApprovedBy != null && e.ApprovedBy.Contains(searchText, letterEqual)) ||
                    (e.RejectReason != null && e.RejectReason.Contains(searchText, letterEqual)) ||
-                   e.InvoiceAmount.ToString().Contains(searchText)
+                   e.InvoiceAmount.ToString().Contains(searchText) ||
+                   (e.POName != null && e.POName.Contains(searchText, letterEqual))
                    );
                 }
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyFiltering(searchRequest.request.Filters);
@@ -1927,6 +1929,8 @@ namespace Rogue.API.Repository
                      e.InvoiceApprovalDate.ToString().Contains(searchTextLower) ||
                      e.BatchDate.ToString().Contains(searchTextLower) ||
                      e.BatchApprovalDate.ToString().Contains(searchTextLower)
+                     ||
+                     e.POName.ToString().Contains(searchTextLower)
                    );
                 }
 
