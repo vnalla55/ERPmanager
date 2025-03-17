@@ -95,11 +95,11 @@
                         }
                         else
                         {
-                            <option data-icon="fas fa-ellipsis-v" selected="">Item Code</option>
-                            <option data-icon="fas fa-ellipsis-v" selected="">Item Description</option>
-                            <option data-icon="fas fa-ellipsis-v" selected="">Item Category</option>
-                            <option data-icon="fas fa-ellipsis-v" selected="">Item Class</option>
-                            <option data-icon="fas fa-ellipsis-v" selected="">Unit of Measure</option>
+                            <option data-icon="fas fa-ellipsis-v" selected="">Item Name</option>
+@*                             <option data-icon="fas fa-ellipsis-v" selected="">Item Description</option>
+ *@                          @*   <option data-icon="fas fa-ellipsis-v" selected="">Item Category</option> *@
+@*                             <option data-icon="fas fa-ellipsis-v" selected="">Item Class</option>
+ *@                            <option data-icon="fas fa-ellipsis-v" selected="">Unit of Measure</option>
                             <option data-icon="fas fa-ellipsis-v" selected="">Price ($)</option>
                             <option data-icon="fas fa-ellipsis-v" selected="">New Price ($)</option>
                             <option data-icon="fas fa-ellipsis-v" selected="">Taxable</option>
@@ -169,10 +169,10 @@
                             {
                                 columns.Bound(c => c.Id).Width("2%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("#if(ApprovedStatus==1) { #" + "<input type='checkbox' class='k-checkbox checkbox check-box-inner' />" + "#} else { #" + "" + "#} #").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
                             }
-                            columns.Bound(c => c.ItemCodeName).Width("12%").Title("Item Code").ClientTemplate("## <a href='" + Url.Action("EditCusPriceSheet", "Customer", new { id = "#= Id #" }) + "' title='Edit'>#= ItemCodeName #</a>##").Filterable(true); //.Filterable(f => f.UI("CPSItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.ItemDescription).Width("16%").Title("Item Description").Filterable(true); //.Filterable(f => f.UI("CPSItemDescFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.FullyQualifiedCategoryName).Width("16%").Title("Item Category").Filterable(true); //.Filterable(f => f.UI("CPSItemCategoryFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.ItemClassName).Width("10%").Title("Item Class").Filterable(true); //.Filterable(f => f.UI("CPSItemClassFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                            columns.Bound(c => c.ItemCodeName).Width("12%").Title("Item Name").ClientTemplate("## <a href='" + Url.Action("EditCusPriceSheet", "Customer", new { id = "#= Id #" }) + "' title='Edit'>#= ItemCodeName #</a>##").Filterable(true); //.Filterable(f => f.UI("CPSItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                          @*   columns.Bound(c => c.ItemDescription).Width("16%").Title("Item Description").Filterable(true); *@ //.Filterable(f => f.UI("CPSItemDescFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                           @*  columns.Bound(c => c.FullyQualifiedCategoryName).Width("16%").Title("Item Category").Filterable(true); *@ //.Filterable(f => f.UI("CPSItemCategoryFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                           @*  columns.Bound(c => c.ItemClassName).Width("10%").Title("Item Class").Filterable(true); *@ //.Filterable(f => f.UI("CPSItemClassFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                             columns.Bound(c => c.UnitOfMeasureName).Width("8%").Title("Unit of Measure").Filterable(true); //.Filterable(f => f.UI("CPSUOMFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                             columns.Bound(c => c.Price).Width("7%").Title("Price ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" }));
                             //columns.Bound(c => c.NewPrice).Width("7%").Title("New Price ($)").ClientTemplate("#= NewPrice != null ? kendo.toString(NewPrice, '$ 0.00') : '-' #").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" }));
@@ -244,9 +244,10 @@
                     <table class="table table-striped table-bordered table-hover" id="priceHistory">
                         <thead class="table-dark">
                             <tr>
-                                <th>Item Description</th>
-                                <th>Item Category</th>
-                                <th>Item Class</th>
+                              @*   <th>Item Description</th> *@
+@*                                 <th>Item Category</th>
+ *@                               @*  <th>Item Class</th> *@
+                                <th>Item Name</th>
                                 <th>Unit of Measure</th>
                                 <th class="text-right">Price ($)</th>
                                 <th>Date</th>

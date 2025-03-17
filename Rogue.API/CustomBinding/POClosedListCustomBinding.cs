@@ -13,6 +13,7 @@ namespace Rogue.API.CustomBinding
         {
             PurchaseOrderNo,
             Item,
+            POName,
             //ItemClass,
             VendorName,
             TotalPrice,
@@ -68,6 +69,30 @@ namespace Rogue.API.CustomBinding
                             break;
                         case (int)FilterOperatorType.EndsWith:
                             source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.EndsWith(purchaseOrderNo) == true);
+                            break;
+                    }
+                    break;
+                case POClosedFields.POName:
+                    string poName = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && o.POName.Contains(poName));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && !o.POName.Contains(poName));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && Equals(o.POName, poName) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && Equals(o.POName, poName) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && o.POName.StartsWith(poName) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && o.POName.EndsWith(poName) == true);
                             break;
                     }
                     break;
@@ -503,6 +528,9 @@ namespace Rogue.API.CustomBinding
                     case POClosedFields.PurchaseOrderNo:
                         data = data.OrderBy(order => order.PurchaseOrderNo);
                         break;
+                    case POClosedFields.POName:
+                        data = data.OrderBy(order => order.POName);
+                        break;
                     case POClosedFields.Item:
                         data = data.OrderBy(order => order.Item);
                         break;
@@ -559,6 +587,9 @@ namespace Rogue.API.CustomBinding
                 {
                     case POClosedFields.PurchaseOrderNo:
                         data = data.OrderByDescending(order => order.PurchaseOrderNo);
+                        break;
+                    case POClosedFields.POName:
+                        data = data.OrderByDescending(order => order.POName);
                         break;
                     case POClosedFields.Item:
                         data = data.OrderByDescending(order => order.Item);

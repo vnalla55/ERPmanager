@@ -43,6 +43,8 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfBillingTypes { get; set; }
         public List<SelectListItem> ItemCategory { get; set; }
         public List<CategorySelectListItem> ListOfItemCategory { get; set; }
+        public List<GlCodeSelectListItem> ListOfGLCodeIncome { get; set; }
+        public List<Guid> GLCodeIdIncomeIds { get; set; }
 
         public JobClassTypeViewModel()
         {

@@ -1569,6 +1569,12 @@ $(document).ready(function () {
         else {
             grid.hideColumn("PurchaseOrderNo");
         }
+        if (findValueInArray("PO Name", ColumnName)) {
+            grid.showColumn("POName");
+        }
+        else {
+            grid.hideColumn("POName");
+        }
         if (findValueInArray("PO Type", ColumnName)) {
             grid.showColumn("PORecurringTypeName");
         }
@@ -1781,6 +1787,12 @@ $(document).ready(function () {
         }
         else {
             grid.hideColumn("PORecurringTypeName");
+        }
+        if (findValueInArray("PO Name", ColumnName)) {
+            grid.showColumn("POName");
+        }
+        else {
+            grid.hideColumn("POName");
         }
         if (findValueInArray("Action", ColumnName)) {
             grid.showColumn("Action");
@@ -2178,6 +2190,12 @@ $(document).ready(function () {
         }
         else {
             grid.hideColumn("VendorName");
+        }
+        if (findValueInArray("PO Name", ColumnName)) {
+            grid.showColumn("POName");
+        }
+        else {
+            grid.hideColumn("POName");
         }
         if (findValueInArray("Total Price ($)", ColumnName)) {
             grid.showColumn("TotalPrice");

@@ -1521,7 +1521,8 @@ namespace Rogue.API.Repository
                     (e.BatchNo != null && e.BatchNo.ToLower().Contains(searchTextLower)) ||
                     (e.POStatusText != null && e.POStatusText.ToLower().Contains(searchTextLower)) ||
                      e.InvoiceAmount.ToString().Contains(searchTextLower) ||
-                     (e.AssignToName != null && e.AssignToName.ToLower().Contains(searchTextLower))
+                     (e.AssignToName != null && e.AssignToName.ToLower().Contains(searchTextLower)) ||
+                    (e.POName != null && e.POName.ToLower().Contains(searchTextLower))
                     );
                 }
 
@@ -1739,7 +1740,8 @@ namespace Rogue.API.Repository
                     e.ApprovedStatusText.Contains(searchText, letterEqual) ||
                    (e.ApprovedBy != null && e.ApprovedBy.Contains(searchText, letterEqual)) ||
                    (e.RejectReason != null && e.RejectReason.Contains(searchText, letterEqual)) ||
-                   e.InvoiceAmount.ToString().Contains(searchText)
+                   e.InvoiceAmount.ToString().Contains(searchText) ||
+                   (e.POName != null && e.POName.Contains(searchText, letterEqual))
                    );
                 }
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyFiltering(searchRequest.request.Filters);
@@ -1927,6 +1929,8 @@ namespace Rogue.API.Repository
                      e.InvoiceApprovalDate.ToString().Contains(searchTextLower) ||
                      e.BatchDate.ToString().Contains(searchTextLower) ||
                      e.BatchApprovalDate.ToString().Contains(searchTextLower)
+                     ||
+                     e.POName.ToString().Contains(searchTextLower)
                    );
                 }
 
@@ -2024,6 +2028,7 @@ namespace Rogue.API.Repository
                                                                                 IsBillable = podtl.IsBillable,
                                                                                 IsApplyTax = podtl.IsTaxApply,
                                                                                 ItemCodeName = a.ItemCodeName,
+                                                                                ItemName = a.ItemName,
                                                                                 ItemDescription = (from ic in db.ItemCode
                                                                                                    where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                                                                    && ic.Status == (int)StatusEnum.Active && ic.ItemCodeId == podtl.ItemCodeId
@@ -2068,7 +2073,7 @@ namespace Rogue.API.Repository
                     {
                         //purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription = listOfItemCode);
 
-                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemCodeId.ToString(), text = p.ItemCodeName })
+                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemCodeId.ToString(), text = p.ItemName })
                                                                                              );
 
                         purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(x => x.IsTaxApply = (from itd in db.ItemTaxRatesDetail
@@ -13791,61 +13796,70 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = (from ic in db.ItemCode
-                             join pci in db.ItemPriceCostInfo on ic.ItemCodeId equals pci.ItemCodeId
-                             where ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                             && pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                             && ic.Status == (int)StatusEnum.Active
-                             && (ic.Type.HasValue && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service)
-                             && pci.VendorId == vendorId
-                             && ic.QuickBookId != null
-                             && ic.ParentItemCodeId == null
-                             select ic).Distinct();
+                var baseQuery = db.ItemCode
+                    .AsNoTracking()
+                    .Where(ic => ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                              && ic.Status == (int)StatusEnum.Active
+                              && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
+                              && ic.QuickBookId != null
+                              && ic.ParentItemCodeId == null)
+                    .Select(ic => new
+                    {
+                        ic.ItemCodeId,
+                        ic.ItemName
+                    });
 
-                            var combinedList = query
-               .Select(dt => new ItemCodeSelectListData
-               {
-                   id = dt.ItemCodeId.ToString(),
-                   text = dt.ItemName,
-                   isbundle = false
-               });
-
-                if (!string.IsNullOrEmpty(searchTerm))
+                // Apply search filtering using EF.Functions.Like (optimized for SQL)
+                if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
-                    combinedList = combinedList.Where(dt => dt.text.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+                    string searchPattern = $"%{searchTerm}%";
+                    baseQuery = baseQuery.Where(ic => EF.Functions.Like(ic.ItemName, searchPattern));
                 }
 
-                var totalRecords = combinedList.Count();
+                // Fetch filtered and paginated items
+                var itemCodes = baseQuery
+                    .OrderBy(ic => ic.ItemName)
+                    .Skip((page - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
 
-                var itemClasses = combinedList
-                                  .OrderBy(dt => dt.text)
-                                  .Skip((page - 1) * pageSize)
-                                  .Take(pageSize)
-                                  .Select(dt => new ItemCodeSelectListData
-                                  {
-                                      id = dt.id.ToString(),
-                                      text = dt.text,
-                                      isbundle = dt.isbundle
-                                  }).ToList();
-                itemClasses.Insert(0, new ItemCodeSelectListData { text = "+ Add New Item", id = "-1" });
-                ItemCodePaginationModel itemCodePagination = new ItemCodePaginationModel
+                // Extract item IDs for batch fetching vendor-specific pricing info
+                var itemCodeIds = itemCodes.Select(ic => ic.ItemCodeId).ToList();
+
+                // Fetch vendor-specific price info in a single query (efficient join)
+                var priceInfoDict = db.ItemPriceCostInfo
+                    .AsNoTracking()
+                    .Where(pci => pci.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                               && pci.VendorId == vendorId
+                               && itemCodeIds.Contains(pci.ItemCodeId))
+                    .ToDictionary(pci => pci.ItemCodeId);
+
+                // Map results with price info
+                var results = itemCodes.Select(ic => new ItemCodeSelectListData
                 {
-                    results = itemClasses,
-                    pagination = new { more = (page * pageSize) < totalRecords }
-                };
+                    id = ic.ItemCodeId.ToString(),
+                    text = ic.ItemName,
+                    isbundle = false
+                }).ToList();
 
-                response.Data = itemCodePagination;
+                // Check if more pages exist
+                bool hasMore = baseQuery.Skip(page * pageSize).Any();
+                results.Insert(0, new ItemCodeSelectListData { text = "+ Add New Item", id = "-1" });
+                response.Data = new ItemCodePaginationModel
+                {
+                    results = results,
+                    pagination = new { more = hasMore }
+                };
             }
             catch (Exception ex)
             {
                 _logger.LogError($"PurchaseOrderRepo GetPODetailItems - {ex}");
                 response.Data = new List<ItemCodeSelectListData>();
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"GetPODetailItems failed.";
+                response.Message = "GetPODetailItems failed.";
             }
             return response;
         }
-
         public ApiResponseModel GetPOInvoiceAttachements(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();

@@ -1,4 +1,5 @@
-﻿@model Rogue.Common.Models.JobClassTypeViewModel
+﻿@using Rogue.Common.Models
+@model Rogue.Common.Models.JobClassTypeViewModel
 @{
     ViewData["Title"] = "Solo Manager | View Job Types";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -80,6 +81,54 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="col-sm-12 col-md-6">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1"> <b>GL Code - Income</b> </label>
+                                            <div class="form-group">
+                                                @functions {
+                                                async Task RenderOptions(IEnumerable<GlCodeSelectListItem> glCodes, List<Guid>? selectedIds, int level = 0, string parentName = null)
+                                                {
+                                                    foreach (var item in glCodes)
+                                                    {
+                                                        // Indentation for each level using non-breaking spaces
+                                                        string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                        string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                                                        //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                        bool isSelected = selectedIds != null && selectedIds.Contains(item.Id);
+                                                        @if (isSelected)
+                                                        {
+                                                            <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                                @Html.Raw(indent)@item.GLCode
+                                                            </option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                                @Html.Raw(indent)@item.GLCode
+                                                            </option>
+                                                        }
+
+                                                        // Recursively render child items
+                                                        var childItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == item.Id);
+                                                        if (childItems.Any())
+                                                        {
+                                                            await RenderOptions(childItems, selectedIds, level + 1, item.GLCode);
+                                                        }
+                                                    }
+                                                    await Task.CompletedTask;
+                                                }
+                                            }
+
+                                            <select id="GLCodeIdIncomeIds" class="form-control GlCodeIncomeIds" name="GLCodeIdIncomeIds" multiple>
+                                                @{
+                                                        var rootItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == null);
+                                                        await RenderOptions(rootItems, Model.GLCodeIdIncomeIds);
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -111,6 +160,37 @@
             f.elements[i].disabled = true;
         }
         $('button').prop('disabled', false);
+    </script>
+    <script>
+        <script>
+            $(document).ready(function () {
+                $("#GLCodeIdIncomeIds").select2({
+                    templateResult: function (option) {
+                        if (!option.id) {
+                            return option.text;
+                        }
+                        // Get the parent label from the data attribute
+                        var parentLabel = $(option.element).data('parent-label');
+                        var $option = $(
+                            '<div style="display: flex; justify-content: space-between;">' +
+                            '<span>' + option.text + '</span>' +
+                            '<span style="color: #666;">' + parentLabel + '</span>' +
+                            '</div>'
+                        );
+                        return $option;
+                    },
+                    templateSelection: function (option) {
+                        return option.text;
+                    }
+                });
+
+            });
+        var f = document.forms['formBillingTypes'];
+        for (var i = 0, fLen = f.length; i < fLen; i++) {
+            f.elements[i].disabled = true;
+        }
+        $('button').prop('disabled', true);
+        $('.btnBack').prop('disabled', false);
     </script>
 
 }
