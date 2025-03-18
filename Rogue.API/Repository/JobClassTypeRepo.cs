@@ -273,28 +273,23 @@ namespace Rogue.API.Repository
                                                                     ParentId = s.ParentCategoryId == null ? 0 : s.ParentCategoryId,
                                                                     ParentCategoryName = s.ParentCategoryId != null ? db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId == s.ParentCategoryId).ItemCategoryName : string.Empty,
                                                                 }).ToList();
-                    // Fetch associated GL Codes (Income)
-                    jobClassTypeViewModel.GLCodeIdIncomeIds = db.JobClassTypeGLCodeMapping
-                        .Where(g => g.JobClassTypeId == jobClassTypeId)
-                        .Select(g => g.EquipmentGLCodeId)
-                        .ToList();
-                    // Fetch the details of the GL Code Income
-                    jobClassTypeViewModel.ListOfGLCodeIncome = (from mapping in db.JobClassTypeGLCodeMapping
-                                                                join glCode in db.EquipmentGLCode on mapping.EquipmentGLCodeId equals glCode.EquipmentGLCodeId
-                                                                join account in db.AccountTypeMaster on glCode.AccountTypeId equals account.AccountTypeId into acc
-                                                                from accountMaster in acc.DefaultIfEmpty()
-                                                                where mapping.JobClassTypeId == jobClassTypeId
-                                                                && accountMaster.IncomeTypeOrExpenseType == (int)IncomeExpenseEnum.Income
-                                                                select new GlCodeSelectListItem()
-                                                                {
-                                                                    GLCode = glCode.GLCode + " - " + glCode.GLName,
-                                                                    Id = glCode.EquipmentGLCodeId,
-                                                                    ParentId = glCode.ParentGLCodeId,
-                                                                    AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(accountMaster.IncomeTypeOrExpenseType)
-                                                                }).ToList();
+       
+                    jobClassTypeViewModel.ListOfGLCodeIncome = (from title in db.EquipmentGLCode
+                                                                         join a in db.AccountTypeMaster on title.AccountTypeId equals a.AccountTypeId into aa
+                                                                         from atm in aa.DefaultIfEmpty()
+                                                                         where atm.IncomeTypeOrExpenseType == (int)IncomeExpenseEnum.Income
+                                                                         && title.Status == (int)StatusEnum.Active
+                                                                         orderby title.GLCode ascending
+                                                                         select new GlCodeSelectListItem()
+                                                                         {
+                                                                             GLCode = title.GLCode + " - " + title.GLName,
+                                                                             Id = title.EquipmentGLCodeId,
+                                                                             ParentId = title.ParentGLCodeId,
+                                                                             AccountType = CommonMethods.GetEnumDescription<IncomeExpenseEnum>(atm.IncomeTypeOrExpenseType)
+                                                                         }).ToList();
                     jobClassTypeViewModel.GLCodeIdIncomeIds = (from am in db.JobClassTypeGLCodeMapping
-                                                                        where am.JobClassTypeId == jobClassTypeViewModel.JobClassTypeId
-                                                               select am.EquipmentGLCodeId).ToList();
+                                                               where am.JobClassTypeId == jobClassTypeViewModel.JobClassTypeId
+                                                                        select am.EquipmentGLCodeId).ToList();
                     response.Data = jobClassTypeViewModel;
                 }
                 else
