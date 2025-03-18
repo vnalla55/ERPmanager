@@ -4426,7 +4426,7 @@ namespace Rogue.API.Repository
                                                      && jtc.Name.Trim() == jobTicketCateogy.Trim()
                                                      select new SelectListItem()
                                                      {
-                                                         Text = ic.ItemDescription,
+                                                         Text = ic.ItemName,
                                                          Value = ic.ItemCodeId.ToString(),
                                                      }).Distinct().ToList();
                 #endregion

@@ -2175,12 +2175,12 @@ namespace Rogue.API.Repository
                                   where itm.Status == (int)StatusEnum.Active
                                   && itm.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                   && itm.ItemClassId == itemClassId
-                                  orderby itm.ItemDescription
+                                  orderby itm.ItemName
                                   select new SelectListItem()
                                   {
-                                      Text = itm.ItemDescription,
+                                      Text = itm.ItemName,
                                       Value = itm.ItemCodeId.ToString(),
-                                  }).ToList();
+                                  }).Distinct().ToList();
                 if (listOfItemCode == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
