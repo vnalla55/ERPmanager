@@ -1,4 +1,5 @@
 ﻿using Rogue.Common.Enums;
+using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
@@ -468,30 +469,30 @@ namespace Rogue.API.CustomBinding
                             break;
                     }
                     break;
-                //case POClosedFields.BillableItemsCost:
-                //    decimal billableitemsCost = Convert.ToDecimal(filterDescriptor.Value.ToString());
-                //    switch (filterDescriptor.OperatorType)
-                //    {
-                //        case (int)FilterOperatorType.IsEqualTo:
-                //            source = source.Where(o => o.BillableItemsCost == billableitemsCost);
-                //            break;
-                //        case (int)FilterOperatorType.IsGreaterThan:
-                //            source = source.Where(o => o.BillableItemsCost > billableitemsCost);
-                //            break;
-                //        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
-                //            source = source.Where(o => o.BillableItemsCost >= billableitemsCost);
-                //            break;
-                //        case (int)FilterOperatorType.IsLessThan:
-                //            source = source.Where(o => o.BillableItemsCost < billableitemsCost);
-                //            break;
-                //        case (int)FilterOperatorType.IsLessThanOrEqualTo:
-                //            source = source.Where(o => o.BillableItemsCost <= billableitemsCost);
-                //            break;
-                //        case (int)FilterOperatorType.IsNotEqualTo:
-                //            source = source.Where(o => o.BillableItemsCost != billableitemsCost);
-                //            break;
-                //    }
-                //    break;
+                    //case POClosedFields.BillableItemsCost:
+                    //    decimal billableitemsCost = Convert.ToDecimal(filterDescriptor.Value.ToString());
+                    //    switch (filterDescriptor.OperatorType)
+                    //    {
+                    //        case (int)FilterOperatorType.IsEqualTo:
+                    //            source = source.Where(o => o.BillableItemsCost == billableitemsCost);
+                    //            break;
+                    //        case (int)FilterOperatorType.IsGreaterThan:
+                    //            source = source.Where(o => o.BillableItemsCost > billableitemsCost);
+                    //            break;
+                    //        case (int)FilterOperatorType.IsGreaterThanOrEqualTo:
+                    //            source = source.Where(o => o.BillableItemsCost >= billableitemsCost);
+                    //            break;
+                    //        case (int)FilterOperatorType.IsLessThan:
+                    //            source = source.Where(o => o.BillableItemsCost < billableitemsCost);
+                    //            break;
+                    //        case (int)FilterOperatorType.IsLessThanOrEqualTo:
+                    //            source = source.Where(o => o.BillableItemsCost <= billableitemsCost);
+                    //            break;
+                    //        case (int)FilterOperatorType.IsNotEqualTo:
+                    //            source = source.Where(o => o.BillableItemsCost != billableitemsCost);
+                    //            break;
+                    //    }
+                    //    break;
             }
             return source;
         }
@@ -515,6 +516,12 @@ namespace Rogue.API.CustomBinding
                     data = AddSortExpression(data, sortDescriptor.Direction, sortDescriptor.Field);
                 }
             }
+            else
+            {
+                data = data.Where(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo) != null)
+               .OrderByDescending(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo))
+               .ThenByDescending(order => order.PurchaseOrderNo);
+            }
             return data;
         }
 
@@ -526,7 +533,9 @@ namespace Rogue.API.CustomBinding
                 switch (expressionFields)
                 {
                     case POClosedFields.PurchaseOrderNo:
-                        data = data.OrderBy(order => order.PurchaseOrderNo);
+                        data = data.Where(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo) != null)
+.OrderBy(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo))
+.ThenBy(order => order.PurchaseOrderNo);
                         break;
                     case POClosedFields.POName:
                         data = data.OrderBy(order => order.POName);
@@ -573,12 +582,12 @@ namespace Rogue.API.CustomBinding
                     case POClosedFields.BranchLocationName:
                         data = data.OrderBy(order => order.BranchLocationName);
                         break;
-                    //case POClosedFields.BillableItemsCost:
-                    //    data = data.OrderBy(order => order.BillableItemsCost);
-                    //    break;
-                    //case POClosedFields.BilledOutTotal:
-                    //    data = data.OrderBy(order => order.BilledOutTotal);
-                    //    break;
+                        //case POClosedFields.BillableItemsCost:
+                        //    data = data.OrderBy(order => order.BillableItemsCost);
+                        //    break;
+                        //case POClosedFields.BilledOutTotal:
+                        //    data = data.OrderBy(order => order.BilledOutTotal);
+                        //    break;
                 }
             }
             else
@@ -586,7 +595,9 @@ namespace Rogue.API.CustomBinding
                 switch (expressionFields)
                 {
                     case POClosedFields.PurchaseOrderNo:
-                        data = data.OrderByDescending(order => order.PurchaseOrderNo);
+                        data = data.Where(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo) != null)
+.OrderByDescending(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo))
+.ThenByDescending(order => order.PurchaseOrderNo);
                         break;
                     case POClosedFields.POName:
                         data = data.OrderByDescending(order => order.POName);
