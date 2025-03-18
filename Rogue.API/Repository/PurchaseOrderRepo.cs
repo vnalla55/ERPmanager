@@ -1529,6 +1529,9 @@ namespace Rogue.API.Repository
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyFiltering(searchRequest.request.Filters);
                 poListViewModelData.Total = purchaseOrderListViewModel.Count();
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplySorting(searchRequest.request.Sorts);
+                //Maintaining the POs with Approved Status as Pending at the top.
+                purchaseOrderListViewModel = purchaseOrderListViewModel
+    .OrderBy(order => order.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
 
                 poListViewModelData.Data = purchaseOrderListViewModel.ToList();
@@ -1747,6 +1750,9 @@ namespace Rogue.API.Repository
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyFiltering(searchRequest.request.Filters);
                 poOpenListViewModelData.Total = purchaseOrderListViewModel.Count();
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplySorting(searchRequest.request.Sorts);
+                //Maintaining the POs with Approved Status as Pending at the top.
+                purchaseOrderListViewModel = purchaseOrderListViewModel
+    .OrderBy(order => order.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
                 poOpenListViewModelData.Data = purchaseOrderListViewModel.ToList();
 

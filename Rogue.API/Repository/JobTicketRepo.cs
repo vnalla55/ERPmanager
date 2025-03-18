@@ -3882,10 +3882,32 @@ namespace Rogue.API.Repository
                     //                                                       Text = ic.FirstName + ' ' + ic.LastName,
                     //                                                       Value = ic.ID.ToString(),
                     //                                                   }).ToList();
+                    jobTicketEmployeeDetailViewModel.ListOfEmployeeTitle = (from r in db.EmployeeTitle
+                                                                            where r.Status == (int)StatusEnum.Active
+                                                                            orderby r.EmployeeTitleName ascending
+                                                                            select new SelectListItem()
+                                                                            {
+                                                                                Text = r.EmployeeTitleName,
+                                                                                Value = r.EmployeeTitleId.ToString(),
+                                                                            }).ToList();
                 }
                 else
                 {
-                    //var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    jobTicketEmployeeDetailViewModel.ListOfEmployeeTitle = (from r in db.EmployeeTitle
+                                                                            join e in db.Employee 
+                                                                            on r.EmployeeTitleId equals e.EmployeeTitleId
+                                                                            join asm in db.EmployeeAssignToMapping
+                                                                             on e.ID equals asm.EmployeeId
+                                                                            where r.Status == (int)StatusEnum.Active && asm.AssignedToId == employeeId
+                                                                            orderby r.EmployeeTitleName ascending
+                                                                            select new SelectListItem()
+                                                                            {
+                                                                                Text = r.EmployeeTitleName,
+                                                                                Value = r.EmployeeTitleId.ToString(),
+                                                                            }).ToList();
+
+                   
                     //jobTicketEmployeeDetailViewModel.ListOfEmployee = (from asm in db.EmployeeAssignToMapping
                     //                                                   join ep in db.Employee on asm.EmployeeId equals ep.ID
                     //                                                   where asm.AssignedToId == employeeId
@@ -3917,14 +3939,7 @@ namespace Rogue.API.Repository
                 //                                                            Value = i.ItemCodeId.ToString()
                 //                                                        }).ToList();
 
-                jobTicketEmployeeDetailViewModel.ListOfEmployeeTitle = (from r in db.EmployeeTitle
-                                                                        where r.Status == (int)StatusEnum.Active
-                                                                        orderby r.EmployeeTitleName ascending
-                                                                        select new SelectListItem()
-                                                                        {
-                                                                            Text = r.EmployeeTitleName,
-                                                                            Value = r.EmployeeTitleId.ToString(),
-                                                                        }).ToList();
+
 
                 jobTicketEmployeeDetailViewModel.ListOfEmployeeChargesType = GetCustomerUnits(customerId);
                 return jobTicketEmployeeDetailViewModel;
