@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Rogue.API.Helpers;
 using static Rogue.API.CustomBinding.POOpenListViewModelCustomBinding;
+using Rogue.Common.Helper;
 
 namespace Rogue.API.CustomBinding
 {
@@ -844,12 +845,15 @@ namespace Rogue.API.CustomBinding
         private static IQueryable<POListViewModel> AddSortExpression(IQueryable<POListViewModel> data, int sortDirection, string memberName)
         {
             POListViewModelFields expressionFields = GetFieldEnum(memberName);
+            data = data.OrderBy(order => order.POStatusText != "Pending");
             if (sortDirection == (int)SortDirectionType.Ascending)
             {
                 switch (expressionFields)
                 {
                     case POListViewModelFields.PurchaseOrderNo:
-                        data = data.OrderBy(order => order.PurchaseOrderNo);
+                        data = data.Where(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo) != null)
+                   .OrderBy(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo))
+                   .ThenBy(order => order.PurchaseOrderNo);
                         break;
                     case POListViewModelFields.POName:
                         data = data.OrderBy(order => order.POName);
@@ -947,7 +951,9 @@ namespace Rogue.API.CustomBinding
                 switch (expressionFields)
                 {
                     case POListViewModelFields.PurchaseOrderNo:
-                        data = data.OrderByDescending(order => order.PurchaseOrderNo);
+                        data = data.Where(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo) != null)
+                    .OrderByDescending(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo))
+                    .ThenByDescending(order => order.PurchaseOrderNo);
                         break;
                     case POListViewModelFields.POName:
                         data = data.OrderByDescending(order => order.POName);
