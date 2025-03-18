@@ -944,6 +944,12 @@ namespace Rogue.API.CustomBinding
                     data = AddSortExpression(data, sortDescriptor.Direction, sortDescriptor.Field);
                 }
             }
+            else
+            {
+                data = data.Where(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo) != null)
+               .OrderByDescending(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo))
+               .ThenByDescending(order => order.PurchaseOrderNo);
+            }
             return data;
         }
 
