@@ -159,7 +159,7 @@ namespace Rogue.API.Repository
                                                                        from tm in cc.DefaultIfEmpty()
                                                                        join ep in db.EquipmentGLCode on e.EquipmentGLCodeId equals ep.ParentGLCodeId into epp
                                                                        from ppq in epp.DefaultIfEmpty()
-                                                                       where e.Status != (int)StatusEnum.Deleted
+                                                                       where e.Status == (int)StatusEnum.Active 
                                                                        select new EquipmentGLCodeViewModel()
                                                                        {
                                                                            EquipmentGLCodeId = e.EquipmentGLCodeId,
