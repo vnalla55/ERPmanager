@@ -3,6 +3,24 @@
 <tr class="data-item">
     @using (Html.BeginCollectionItem("JobTicketEmployeeDetailViewModels"))
     {
+        <td style="text-align:left" width="11%">
+            @if (Model.Id != 0)
+            {
+                if (Model.PerDiemRequestId != Guid.Empty)
+                    @Model.PerDiemName
+                else if (Model.MileageRequestId.HasValue && Model.MileageRequestId.Value != Guid.Empty)
+                    @Model.MileageSettingName
+                else
+                    @Model.EmployeeTitleName
+            }
+            else
+            {
+                <div class="form-group">
+                    @Html.DropDownListFor(m => m.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text"), "-- Select --", new { @onchange = "GetPrediemData(this);", @class = "form-control employeeTitle", @style = "width:100%" })
+                    @Html.ValidationMessageFor(a => a.EmployeeTitleId, "", new { @style = "color:red" })
+                </div>
+            }
+        </td>
         <td style="text-align:left" width="17%">
             @if (Model.Id != 0)
             {
@@ -17,24 +35,7 @@
             }
         </td>
         @*<td> @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control employeeTitle" })</td>*@
-        <td style="text-align:left" width="11%">
-            @if (Model.Id != 0)
-            {
-                if (Model.PerDiemRequestId != Guid.Empty)
-                    @Model.PerDiemName
-                else if(Model.MileageRequestId.HasValue && Model.MileageRequestId.Value!=Guid.Empty)
-                    @Model.MileageSettingName
-                else
-                    @Model.EmployeeTitleName
-            }
-            else
-            {
-                <div class="form-group">
-                    @Html.DropDownListFor(m => m.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text"), "-- Select --", new { @onchange = "GetPrediemData(this);", @class = "form-control employeeTitle", @style = "width:100%" })
-                    @Html.ValidationMessageFor(a => a.EmployeeTitleId, "", new { @style = "color:red" })
-                </div>
-            }
-        </td>
+       
         <td width="15%" style="text-align:left">
             <div class="form-group item">
                 @if (Model.IsOverTime)

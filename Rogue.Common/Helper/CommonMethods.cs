@@ -199,7 +199,7 @@ namespace Rogue.Common.Helper
             return $"data:image/png;base64,{base64Image}";
         }
 
-       public static long ExtractNumbers(string input)
+        public static long ExtractNumbers(string input)
         {
             long result = 0;
             if (!string.IsNullOrEmpty(input))
@@ -210,6 +210,16 @@ namespace Rogue.Common.Helper
             }
             return result;
         }
+
+        public static int? ExtractNumericPart(string purchaseOrderNo)
+        {
+            // Regular expression to match numeric part in the string
+            var match = Regex.Match(purchaseOrderNo, @"\d+");
+
+            // If a numeric part is found, return it as an integer
+            return match.Success ? int.Parse(match.Value) : (int?)null;
+        }
+
 
         #region Enums functions
 

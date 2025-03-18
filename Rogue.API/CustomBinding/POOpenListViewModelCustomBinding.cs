@@ -1,4 +1,5 @@
 ﻿using Rogue.Common.Enums;
+using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
@@ -42,7 +43,7 @@ namespace Rogue.API.CustomBinding
             Billed,
             InvoiceNo,
             BatchNo,
-            CustomerName, 
+            CustomerName,
             CustomerRepresentative,
             BranchLocationName,
             BillableItemsCost,
@@ -954,7 +955,9 @@ namespace Rogue.API.CustomBinding
                 switch (expressionFields)
                 {
                     case POOpenListViewModelFields.PurchaseOrderNo:
-                        data = data.OrderBy(order => order.PurchaseOrderNo);
+                        data = data.Where(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo) != null)
+.OrderBy(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo))
+.ThenBy(order => order.PurchaseOrderNo);
                         break;
                     case POOpenListViewModelFields.POName:
                         data = data.OrderBy(order => order.POName);
@@ -1065,7 +1068,9 @@ namespace Rogue.API.CustomBinding
                 switch (expressionFields)
                 {
                     case POOpenListViewModelFields.PurchaseOrderNo:
-                        data = data.OrderByDescending(order => order.PurchaseOrderNo);
+                        data = data.Where(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo) != null)
+.OrderByDescending(order => CommonMethods.ExtractNumericPart(order.PurchaseOrderNo))
+.ThenByDescending(order => order.PurchaseOrderNo);
                         break;
                     case POOpenListViewModelFields.POName:
                         data = data.OrderByDescending(order => order.POName);
