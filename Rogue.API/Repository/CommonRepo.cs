@@ -749,7 +749,7 @@ namespace Rogue.API.Repository
                                                           IsVisible = p.IsVisible,
                                                           UserId = p.UserId,
                                                           DisplayName = p.DisplayName,
-                                                          ColumnWidth = p.ColumnWidth,
+                                                          ColumnWidth = p.ColumnWidth ?? "80",
                                                           SortOrder = p.SortOrder
                                                       }).ToList();
 
