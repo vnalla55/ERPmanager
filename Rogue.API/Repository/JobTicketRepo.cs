@@ -2451,6 +2451,7 @@ namespace Rogue.API.Repository
                             {
                                 updateFleet.JobTicketId = jobTicket.JobTicketId;
                                 updateFleet.FleetId = item.FleetId;
+                                updateFleet.ItemCodeId = item.ItemCodeId;
                                 updateFleet.IsMarkUp = item.IsMarkUp;
                                 updateFleet.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
                                 updateFleet.Hours = item.Hours;
@@ -2474,6 +2475,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             FleetId = p.FleetId,
+                            ItemCodeId = p.ItemCodeId,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
                             Hours = p.Hours,
@@ -2518,6 +2520,7 @@ namespace Rogue.API.Repository
                             {
                                 updateEquipment.JobTicketId = jobTicket.JobTicketId;
                                 updateEquipment.EquipmentId = item.EquipmentId;
+                                updateEquipment.ItemCodeId = item.ItemCodeId;
                                 updateEquipment.Quantity = item.Quantity;
                                 updateEquipment.IsMarkUp = item.IsMarkUp;
                                 updateEquipment.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
@@ -2540,6 +2543,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             EquipmentId = p.EquipmentId,
+                            ItemCodeId = p.ItemCodeId,
                             Quantity = p.Quantity,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
@@ -2582,6 +2586,7 @@ namespace Rogue.API.Repository
                             {
                                 updatedHaul.JobTicketId = jobTicket.JobTicketId;
                                 updatedHaul.HaulId = item.HaulId;
+                                updatedHaul.ItemCodeId = item.ItemCodeId;
                                 updatedHaul.Quantity = item.Quantity;
                                 updatedHaul.IsMarkUp = item.IsMarkUp;
                                 updatedHaul.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
@@ -2604,6 +2609,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             HaulId = p.HaulId,
+                            ItemCodeId = p.ItemCodeId,
                             Quantity = p.Quantity,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
@@ -2646,6 +2652,7 @@ namespace Rogue.API.Repository
                             {
                                 updatedService.JobTicketId = jobTicket.JobTicketId;
                                 updatedService.ServiceId = item.ServiceId;
+                                updatedService.ItemCodeId = item.ItemCodeId;
                                 updatedService.Quantity = item.Quantity;
                                 updatedService.IsMarkUp = item.IsMarkUp;
                                 updatedService.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
@@ -2668,6 +2675,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             ServiceId = p.ServiceId,
+                            ItemCodeId = p.ItemCodeId,
                             Quantity = p.Quantity,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
@@ -2710,6 +2718,7 @@ namespace Rogue.API.Repository
                             {
                                 updateMaterial.JobTicketId = jobTicket.JobTicketId;
                                 updateMaterial.MaterialId = item.MaterialId;
+                                updateMaterial.ItemCodeId = item.ItemCodeId;
                                 updateMaterial.Quantity = item.Quantity;
                                 updateMaterial.IsMarkUp = item.IsMarkUp;
                                 updateMaterial.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
@@ -2732,6 +2741,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             MaterialId = p.MaterialId,
+                            ItemCodeId = p.ItemCodeId,
                             Quantity = p.Quantity,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
@@ -2855,6 +2865,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             FleetId = p.FleetId,
+                            ItemCodeId = p.ItemCodeId,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
                             Hours = p.Hours,
@@ -2876,6 +2887,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             EquipmentId = p.EquipmentId,
+                            ItemCodeId = p.ItemCodeId,
                             Quantity = p.Quantity,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
@@ -2896,6 +2908,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             HaulId = p.HaulId,
+                            ItemCodeId = p.ItemCodeId,
                             Quantity = p.Quantity,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
@@ -2916,6 +2929,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             ServiceId = p.ServiceId,
+                            ItemCodeId = p.ItemCodeId,
                             Quantity = p.Quantity,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
@@ -2936,6 +2950,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             MaterialId = p.MaterialId,
+                            ItemCodeId = p.ItemCodeId,
                             Quantity = p.Quantity,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,

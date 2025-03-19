@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Internal;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using Rogue.API.CustomBinding;
 using Rogue.API.Data;
 using Rogue.Common.DBModels;
@@ -10,6 +11,7 @@ using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net;
 
@@ -160,6 +162,19 @@ namespace Rogue.API.Repository
                 jobClassTypeViewModelData.Total = jobClassTypeViewModels.Count();
                 jobClassTypeViewModels = jobClassTypeViewModels.ApplySorting(searchRequest.request.Sorts);
                 jobClassTypeViewModels = jobClassTypeViewModels.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                //var stopwatch = Stopwatch.StartNew();
+                //try
+                //{
+                //    jobClassTypeViewModelData.Data = jobClassTypeViewModels.ToList();
+                //    stopwatch.Stop();
+                //    _logger.LogInformation($"Query Execution Time: {stopwatch.ElapsedMilliseconds} ms");
+                //}
+                //catch (Exception ex)
+                //{
+                //    stopwatch.Stop();
+                //    _logger.LogError($"Query Failed after {stopwatch.ElapsedMilliseconds} ms - {ex}");
+                //    return new ApiResponseModel { Code = 500, Message = "Internal Server Error", Data = null };
+                //}
                 jobClassTypeViewModelData.Data = jobClassTypeViewModels.ToList();
                 response.Data = jobClassTypeViewModelData;
                 return response;
