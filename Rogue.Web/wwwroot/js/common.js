@@ -120,6 +120,93 @@ function GetGridDataSourceRequest(gridName) {
     return request;
 }
 
+function onGridColumnResize(e) {
+    var grid = e.sender;
+    var columnWidths = {};
+
+    var gridName = grid.element.attr('id');
+
+    grid.columns.forEach(function (column) {
+        columnWidths[column.field] = column.width;
+    });
+
+    $.ajax({
+        url: '/Common/SaveColumnWidths', 
+        type: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+            GridName: gridName, 
+            ColumnWidths: columnWidths
+        }),
+        success: function (response) {
+            console.log('Column width updated successfully');
+        },
+        error: function (err) {
+            console.log('Error updating column width', err);
+        }
+    });
+}
+function GridColumnWidthSave(e) {
+    var grid = e.sender;
+    var column = e.column;
+    var newWidth = e.newWidth;
+
+    var arr = new Array();
+    var allColumns = new Array();
+
+    var data = {};
+    let obj = column;
+    data.ColumnName = obj.field;
+    data.DisplayName = obj.title;
+    data.IsVisible = true;
+    data.ColumnWidth = (obj.field === obj.field) ? newWidth : obj.width;
+    arr.push(data);
+
+    grid.columns.forEach(function (col) {
+        let colData = {};
+        colData.ColumnName = col.field;
+        colData.DisplayName = col.title;
+        colData.IsVisible = col.hidden ? false : true;
+
+        colData.ColumnWidth = parseInt(col.width) || 100;  
+
+        allColumns.push(colData);
+    });
+
+    var gridName = grid.element.attr("id");
+    if (gridName.toLowerCase().endsWith("grid")) {
+        gridName = gridName.slice(0, gridName.length - 4); 
+    }
+
+    if (arr.length > 0) {
+        var _url = '/Common/SaveGridColumnWidth';
+        $.ajax({
+            url: _url,
+            type: "POST",
+            data: {
+                columnList: arr,
+                allColumns: allColumns,
+                gridName: gridName
+            },
+            success: function (response) {
+                if (response.Code == 200) {
+                    toastr.success("Grid Column saved successfully.", "Success");
+                } else {
+                    toastr.error("Internal Server Error", "Error");
+                }
+            },
+            error: function () {
+                toastr.error("Internal Server Error", "Error");
+            }
+        });
+    } else {
+        toastr.info("Please select Setup Columns.", "Info");
+    }
+}
+
+
+
+
 
 
 

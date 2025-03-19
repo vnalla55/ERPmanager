@@ -165,5 +165,29 @@ namespace Rogue.Web.Controllers
             List<EnumModel> enumJobPayType = ((ApprovedStatusEnum[])Enum.GetValues(typeof(ApprovedStatusEnum))).Select(c => new EnumModel() { Value = (int)c, Name = c.ToString() }).Where(c => c.Value != (int)ApprovedStatusEnum.Draft).ToList();
             return Json(enumJobPayType);
         }
+        [HttpPost]
+        public IActionResult SaveGridColumnWidth(AddGridColumnRequest request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
+                response = _apiHelper.PostAsync("Common/SaveGridColumnWidth", requestBody, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Common - SavePOListGridColumnDynamic  {ex}");
+                return Json(response);
+            }
+        }
     }
 }

@@ -847,7 +847,7 @@ namespace Rogue.API.Repository
         /// <param name="purchaseOrderId">The purchase order identifier.</param>
         /// <returns>if exist then return true else false</returns>
         bool IsDuplicateJobTicketNo(string jobTicketNo, Guid jobTicketId);
-        List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId);
+        List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId);
     }
 
 
@@ -16483,21 +16483,49 @@ namespace Rogue.API.Repository
             }
         }
 
-        public List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId)
+        public List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId)
         {
             try
             {
                 List<SelectListItem> employeesModel = new List<SelectListItem>();
 
-                employeesModel = (from e in db.Employee
-                                  join et in db.EmployeeTitle
-                                  on e.EmployeeTitleId equals et.EmployeeTitleId
-                                  where et.EmployeeTitleId == employeeTitleId
-                                  select new SelectListItem()
-                                  {
-                                      Value = e.ID.ToString(),
-                                      Text = e.FirstName + " " + e.LastName
-                                  }).ToList();
+                var rolename = (from u in db.Users 
+                                join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                join r in db.Role on ur.RoleId equals r.RoleId
+                                where r.Status == (int)StatusEnum.Active
+                                where u.ID == userId
+                                select r.RoleName).ToList();
+
+                if (rolename.Contains("Super Admin"))
+                {
+
+                    employeesModel = (from e in db.Employee
+                                      join et in db.EmployeeTitle
+                                      on e.EmployeeTitleId equals et.EmployeeTitleId
+                                      where et.EmployeeTitleId == employeeTitleId
+                                      select new SelectListItem()
+                                      {
+                                          Value = e.ID.ToString(),
+                                          Text = e.FirstName + " " + e.LastName
+                                      }).ToList();
+                }
+                else
+                {
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim())?.ID;
+
+                    employeesModel = (from e in db.Employee
+                                      join et in db.EmployeeTitle
+                                      on e.EmployeeTitleId equals et.EmployeeTitleId
+                                      join eatm in db.EmployeeAssignToMapping
+                                      on e.ID equals eatm.EmployeeId
+                                      where et.EmployeeTitleId == employeeTitleId && eatm.AssignedToId == userId    
+                                      select new SelectListItem()
+                                      {
+                                          Value = e.ID.ToString(),
+                                          Text = e.FirstName + " " + e.LastName
+                                      }).ToList();
+                }
+                    
 
                 return employeesModel;
             }

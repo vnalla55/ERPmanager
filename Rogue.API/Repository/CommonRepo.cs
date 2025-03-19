@@ -610,6 +610,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel CheckOpenPOCriteriaStatus(Guid purchaseOrderId);
+        ApiResponseModel SaveOrUpdateColumnWidth(AddGridColumnRequest request, Guid currentUserId);
 
         DataTable ToDataTable<T>(List<T> items);
     }
@@ -748,6 +749,7 @@ namespace Rogue.API.Repository
                                                           IsVisible = p.IsVisible,
                                                           UserId = p.UserId,
                                                           DisplayName = p.DisplayName,
+                                                          ColumnWidth = p.ColumnWidth,
                                                           SortOrder = p.SortOrder
                                                       }).ToList();
 
@@ -777,6 +779,10 @@ namespace Rogue.API.Repository
             {
                 var gridcolumn = db.GridViewColumnDynamic.Where(p => p.UserId == currentUserId && p.GridName.ToLower() == request.GridName.ToLower()).ToList();
 
+                Dictionary<string, string> existingColumnWidths = gridcolumn.ToDictionary(
+       p => p.ColumnName,
+       p => !string.IsNullOrEmpty(p.ColumnWidth) ? p.ColumnWidth : "80");
+
                 if (gridcolumn != null && gridcolumn.Count() > 0)
                 {
                     db.GridViewColumnDynamic.RemoveRange(gridcolumn);
@@ -798,6 +804,10 @@ namespace Rogue.API.Repository
                         gvcdm.IsVisible = item.IsVisible;
                         gvcdm.DisplayName = item.DisplayName;
                         gvcdm.SortOrder = item.SortOrder;
+                        string columnWidth = item.ColumnWidth;
+                        gvcdm.ColumnWidth = string.IsNullOrEmpty(columnWidth)
+         ? existingColumnWidths.GetValueOrDefault(item.ColumnName, "80") 
+         : columnWidth;
                         gvcdmList.Add(gvcdm);
                     }
                 }
@@ -835,6 +845,93 @@ namespace Rogue.API.Repository
             return response;
         }
 
+        public ApiResponseModel SaveOrUpdateColumnWidth(AddGridColumnRequest request, Guid currentUserId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var existingUserColumnMapping = db.GridViewColumnDynamic.FirstOrDefault(x => x.GridName.Trim().ToLower() == request.GridName.Trim().ToLower() && x.UserId == currentUserId);
+                if (existingUserColumnMapping == null && request.AllColumns != null)
+                {
+                    List<GridViewColumnDynamic> gvcdmList = new List<GridViewColumnDynamic>();
+
+                    for (var i = 0; i < request.AllColumns.Count(); i++)
+                    {
+                        GridViewColumnDynamic gvcdm = new GridViewColumnDynamic();
+                        request.AllColumns[i].SortOrder = i;
+                        gvcdm.Id = Guid.NewGuid();
+                        gvcdm.UserId = currentUserId;
+                        gvcdm.GridName = request.GridName;
+                        gvcdm.ColumnName = request.AllColumns[i]?.ColumnName;
+                        gvcdm.IsVisible = true;
+                        gvcdm.DisplayName = request.AllColumns[i]?.DisplayName;
+                        gvcdm.SortOrder = request.AllColumns[i].SortOrder;
+                        gvcdm.ColumnWidth = request.AllColumns[i]?.ColumnWidth;
+                        gvcdmList.Add(gvcdm);
+                    }
+
+                    db.GridViewColumnDynamic.AddRange(gvcdmList);
+                }
+                else
+                {
+                    var gridcolumn = db.GridViewColumnDynamic.Where(p => p.UserId == currentUserId && p.GridName.ToLower() == request.GridName.ToLower() && p.ColumnName == request.ColumnList.FirstOrDefault().ColumnName).FirstOrDefault();
+
+                    if (gridcolumn != null)
+                    {
+                        gridcolumn.ColumnWidth = request.ColumnList.FirstOrDefault()?.ColumnWidth;
+                    }
+
+                    else
+                    {
+                        GridViewColumnDynamic gvcdm = new GridViewColumnDynamic();
+
+
+                        gvcdm.Id = Guid.NewGuid();
+                        gvcdm.UserId = currentUserId;
+                        gvcdm.GridName = request.GridName;
+                        gvcdm.ColumnName = request.ColumnList.FirstOrDefault()?.ColumnName;
+                        gvcdm.IsVisible = true;
+                        gvcdm.DisplayName = request.ColumnList.FirstOrDefault()?.DisplayName;
+                        //gvcdm.SortOrder = item.SortOrder;
+                        gvcdm.ColumnWidth = request.ColumnList.FirstOrDefault()?.ColumnWidth;
+                        db.GridViewColumnDynamic.Add(gvcdm);
+
+                    }
+                }
+
+                db.SaveChanges();
+
+                var gridViewColumnDynamicViewModel = (from p in db.GridViewColumnDynamic
+                                                      where p.GridName.ToLower() == request.GridName.ToLower() && p.UserId == currentUserId
+                                                      orderby p.SortOrder
+                                                      select new GridViewColumnDynamicViewModel()
+                                                      {
+                                                          Id = p.Id,
+                                                          GridName = p.GridName,
+                                                          ColumnName = p.ColumnName,
+                                                          IsVisible = p.IsVisible,
+                                                          UserId = p.UserId,
+                                                          DisplayName = p.DisplayName,
+                                                          ColumnWidth = p.ColumnWidth,
+                                                          SortOrder = p.SortOrder
+                                                      }).ToList();
+
+                if (gridViewColumnDynamicViewModel.Count > 0)
+                {
+                    response.Data = gridViewColumnDynamicViewModel;
+                }
+
+                response.Message = "Column width save successfully.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CommonRepo SaveOrUpdateColumnWidth - {ex.Message}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"CommonRepo SaveOrUpdateColumnWidth failed.";
+            }
+            return response;
+        }
+
         public ApiResponseModel GetMultiGridViewColumnDynamic(string gridNames, Guid currentUserId)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -851,7 +948,8 @@ namespace Rogue.API.Repository
                                                           IsVisible = p.IsVisible,
                                                           UserId = p.UserId,
                                                           DisplayName = p.DisplayName,
-                                                          SortOrder = p.SortOrder
+                                                          ColumnWidth = p.ColumnWidth,
+                                                          SortOrder = p.SortOrder,
                                                       }).OrderBy(p => p.SortOrder).ThenBy(p => p.DisplayName).ToList();
                 if (gridViewColumnDynamicViewModel.Count > 0)
                 {
@@ -3501,7 +3599,7 @@ namespace Rogue.API.Repository
                                   {
                                       Count = g.Count(),
                                       ApprovalCriteriaId = g.Key
-                                  }).OrderByDescending(x => x.Count).ToList();        
+                                  }).OrderByDescending(x => x.Count).ToList();
             // Retrieve request details
             //var requestDetails = db.WorkFlowApprovalRequestDetail
             //                        .Where(p => p.WorkFlowApprovalRequestId == itemrule.Id
@@ -3517,7 +3615,7 @@ namespace Rogue.API.Repository
             foreach (var itemruledetail in requestDetails)
             {
                 var approvalCriteriaValues = db.WorkFlowApprovalRequestDetail
-                                               .Where(wrd => wrd.ApprovalCriteriaId == itemruledetail.ApprovalCriteriaId && wrd.WorkFlowApprovalRequestId== itemrule.Id)
+                                               .Where(wrd => wrd.ApprovalCriteriaId == itemruledetail.ApprovalCriteriaId && wrd.WorkFlowApprovalRequestId == itemrule.Id)
                                                .ToList();
 
                 var matchingCriteria = db.WorkFlowApprovalCriteria

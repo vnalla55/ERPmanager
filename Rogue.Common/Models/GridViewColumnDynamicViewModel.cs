@@ -16,6 +16,7 @@ namespace Rogue.Common.Models
 
         public bool IsVisible { get; set; }
         public int SortOrder { get; set; }
+        public string ColumnWidth { get; set; }
 
     }
 
@@ -36,5 +37,6 @@ namespace Rogue.Common.Models
         public string DisplayName { get; set; }
         public bool IsVisible { get; set; }
         public int SortOrder { get; set; }
+        public string ColumnWidth { get; set; }
     }
 }

@@ -2118,5 +2118,31 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
 
+        [HttpPost]
+        [Route("SaveGridColumnWidth")]
+        public IActionResult SaveGridColumnWidth(AddGridColumnRequest request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (request == null || string.IsNullOrEmpty(request.GridName))
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+
+                    return StatusCode(response.Code, response);
+                }
+                var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
+                response = _commonRepo.SaveOrUpdateColumnWidth(request, Guid.Parse(userId));
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"CommonController GridViewColumnDynamic SaveGridColumn - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
     }
 }

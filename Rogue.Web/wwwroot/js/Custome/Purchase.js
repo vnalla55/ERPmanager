@@ -4645,15 +4645,58 @@ $(document).on("change", "#BranchLocationId", function (e) {
 
 });
 
+function POClosedListGridColumnWidthSave(e) {
+   var grid = e.sender;
+    var column = e.column;
+    var newWidth = e.newWidth;
 
+    var arr = new Array();
+    var allColumns = new Array();
 
-$(document).on('click', '#InvoiceDetailTab', function () {
-    var invoiceId = $(".card-footer #InvoiceId").val();
-    if (invoiceId != undefined && invoiceId != '' && invoiceId != '00000000-0000-0000-0000-000000000000')
-        LoadInvTabs(invoiceId, $('.PoId').val());
-    else {
-        LoadInvTabs('', $('.PoId').val());
+    var data = {};
+    let obj = column;
+    data.ColumnName = obj.field;
+    data.DisplayName = obj.title;
+    data.IsVisible = true;
+    data.ColumnWidth = (obj.field === obj.field) ? newWidth : obj.width;
+    arr.push(data);
+
+    grid.columns.forEach(function (col) {
+        let colData = {};
+        colData.ColumnName = col.field;
+        colData.DisplayName = col.title;
+        colData.IsVisible = col.hidden ? false : true;
+
+        colData.ColumnWidth = parseInt(col.width) || 100;  
+
+        allColumns.push(colData);
+    });
+
+    var gridName = "POClosedList";
+  
+    if (arr.length > 0) {
+        var _url = '/Common/SaveGridColumnWidth';
+        $.ajax({
+            url: _url,
+            type: "POST",
+            data: {
+                columnList: arr,
+                allColumns: allColumns,
+                gridName: gridName
+            },
+            success: function (response) {
+                if (response.Code == 200) {
+                    toastr.success("Grid Column saved successfully.", "Success");
+                } else {
+                    toastr.error("Internal Server Error", "Error");
+                }
+            },
+            error: function () {
+                toastr.error("Internal Server Error", "Error");
+            }
+        });
+    } else {
+        toastr.info("Please select Setup Columns.", "Info");
     }
-
-});
+}
 

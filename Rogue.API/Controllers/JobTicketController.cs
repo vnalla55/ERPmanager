@@ -589,7 +589,7 @@ namespace Rogue.API.Controllers
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                var result = _jobTicketRepo.GetEmployeesByTitleId(employeTitleId);
+                var result = _jobTicketRepo.GetEmployeesByTitleId(employeTitleId, Guid.Parse(userId));
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.InternalServerError;
