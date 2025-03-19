@@ -164,7 +164,7 @@ namespace Rogue.API.Repository
                 //Task Progress Calculation
                 foreach (var item in FinalData)
                 {
-                    var per = Convert.ToDecimal((decimal)item.CompleteTaskCount / item.TotalTaskcount * 100).ToString("0.00");
+                    var per = item.TotalTaskcount > 0 ? Convert.ToDecimal((decimal)item.CompleteTaskCount / item.TotalTaskcount * 100).ToString("0.00") : "0.00";
                     item.completePercentage = Convert.ToDecimal(per);
                 }
 
@@ -174,7 +174,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"EmployeeOnboardingRepo GetAllEmployeeOnboarding - {ex }");
+                _logger.LogError($"EmployeeOnboardingRepo GetAllEmployeeOnboarding - {ex}");
                 return null;
             }
         }
@@ -247,9 +247,9 @@ namespace Rogue.API.Repository
                                    Duedate = eaot.Duedate,
                                    IsComplete = eaot.IsComplete,
                                    ListOfEmployee = (from u in db.Employee
-                                                     //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                     //join r in db.Role on ur.RoleId equals r.RoleId
-                                                     //where r.Status == (int)StatusEnum.Active
+                                                         //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                         //join r in db.Role on ur.RoleId equals r.RoleId
+                                                         //where r.Status == (int)StatusEnum.Active
                                                      where u.Status == (int)StatusEnum.Active
                                                      //&& r.RoleName == "Employee"
                                                      orderby u.FirstName + ' ' + u.LastName ascending
@@ -278,7 +278,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"EmployeeOnboardingRepo GetEmpOnboardingTaskTemplate - {ex }");
+                _logger.LogError($"EmployeeOnboardingRepo GetEmpOnboardingTaskTemplate - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
@@ -293,9 +293,9 @@ namespace Rogue.API.Repository
                 EmployeeAssignOnboardingTaskViewModel emptaskModel = new EmployeeAssignOnboardingTaskViewModel();
 
                 emptaskModel.ListOfEmployee = (from u in db.Employee
-                                               //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                               //join r in db.Role on ur.RoleId equals r.RoleId
-                                               //where r.Status == (int)StatusEnum.Active
+                                                   //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                   //join r in db.Role on ur.RoleId equals r.RoleId
+                                                   //where r.Status == (int)StatusEnum.Active
                                                where u.Status == (int)StatusEnum.Active
                                                //&& r.RoleName == "Employee"
                                                orderby u.FirstName + ' ' + u.LastName ascending
@@ -352,7 +352,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"EmployeeOnboardingRepo GetSupervisor - {ex }");
+                _logger.LogError($"EmployeeOnboardingRepo GetSupervisor - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
@@ -382,9 +382,9 @@ namespace Rogue.API.Repository
                                                                                                    AssignEmpId = r.EmployeeId,
                                                                                                    IsComplete = false,
                                                                                                    ListOfEmployee = (from u in db.Employee
-                                                                                                                     //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                                                                                     //join rl in db.Role on ur.RoleId equals rl.RoleId
-                                                                                                                     //where rl.Status == (int)StatusEnum.Active
+                                                                                                                         //join ur in db.UserRoleMapping on u.ID equals ur.UserId
+                                                                                                                         //join rl in db.Role on ur.RoleId equals rl.RoleId
+                                                                                                                         //where rl.Status == (int)StatusEnum.Active
                                                                                                                      where u.Status == (int)StatusEnum.Active
                                                                                                                      //&& rl.RoleName == "Employee"
                                                                                                                      orderby u.FirstName + ' ' + u.LastName ascending
@@ -407,7 +407,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"EmployeeOnboardingRepo GetTemplateOnboardTask - {ex }");
+                _logger.LogError($"EmployeeOnboardingRepo GetTemplateOnboardTask - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
@@ -473,18 +473,21 @@ namespace Rogue.API.Repository
 
                         foreach (var item in request.EmployeeAssignOnboardTaskModel)
                         {
-                            List<EmployeeAssignOnboardingTask> empAssignOnboardingTask = item.EmployeeAsignTaskModel.Select(p => new EmployeeAssignOnboardingTask //.Where(x => x.AssignEmpId != null)
+                            if (item != null)
                             {
-                                Id = Guid.NewGuid(),
-                                EmpOnboardingId = employeeOnboarding.Id,
-                                TaskName = p.Task,
-                                SectionName = p.SectionName,
-                                AssignEmpId = p.AssignEmpId,
-                                Duedate = p.Duedate,
-                                IsComplete = p.IsComplete
-                            }).ToList();
-                            db.EmployeeAssignOnboardingTask.AddRange(empAssignOnboardingTask);
-                            db.SaveChanges();
+                                List<EmployeeAssignOnboardingTask> empAssignOnboardingTask = item.EmployeeAsignTaskModel.Select(p => new EmployeeAssignOnboardingTask //.Where(x => x.AssignEmpId != null)
+                                {
+                                    Id = Guid.NewGuid(),
+                                    EmpOnboardingId = employeeOnboarding.Id,
+                                    TaskName = p.Task,
+                                    SectionName = p.SectionName,
+                                    AssignEmpId = p.AssignEmpId,
+                                    Duedate = p.Duedate,
+                                    IsComplete = p.IsComplete
+                                }).ToList();
+                                db.EmployeeAssignOnboardingTask.AddRange(empAssignOnboardingTask);
+                                db.SaveChanges();
+                            }
 
                         }
 
@@ -510,14 +513,14 @@ namespace Rogue.API.Repository
                 catch (Exception ex)
                 {
                     transaction.Rollback();
-                    _logger.LogError($"EmployeeOnboardingRepo Save - {ex }");
+                    _logger.LogError($"EmployeeOnboardingRepo Save - {ex}");
                     response.Code = (int)HttpStatusCode.InternalServerError;
                     response.Message = $"Onboarding  Template Assign to Employee {CommonString.SaveFailedMsg}";
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError($"EmployeeOnboardingRepo Save - {ex }");
+                _logger.LogError($"EmployeeOnboardingRepo Save - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
@@ -549,7 +552,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"EmployeeOnboarding Delete - {ex }");
+                _logger.LogError($"EmployeeOnboarding Delete - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = $"EmployeeOnboarding {CommonString.DeleteFailedMsg}";
             }

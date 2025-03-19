@@ -338,7 +338,7 @@
                                 columns.Bound(c => c.InvoiceNo).Width(120).Title("Invoice #").HeaderHtmlAttributes(new { @class = "text-left" }).Filterable(true);//.Filterable(f => f.UI("InvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                             }
                             columns.Bound(c => c.InvoiceDate).Width(130).Title("Invoice Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.JobTicketNo).Width(120).Title("JobTicket #").HeaderHtmlAttributes(new { @class = "text-left" });
+                            columns.Bound(c => c.JobTicketNo).Width(120).Title("JobTicket #").HeaderHtmlAttributes(new { @class = "text-left" }).Sortable(false).Filterable(false);
                             columns.Bound(c => c.CreatedDate).Width(130).Title("Created Date").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
                             columns.Bound(c => c.CustomerName).Width(150).Title("Customer Name").HeaderHtmlAttributes(new { @class = "text-left" }).Filterable(true); //.Filterable(f => f.UI("InvoiceCustomerNameListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                             columns.Bound(c => c.Total).Width(130).Title("Total Amount ($)").Format("$ {0:0.00}").HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }));

@@ -760,7 +760,7 @@
                                                 columns.Bound(c => c.InvoiceNo).Width(120).Title("Invoice #").HeaderHtmlAttributes(new { @class = "text-left" }); //.Filterable(f => f.UI("InvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                             }
                                             columns.Bound(c => c.InvoiceDate).Width(130).Title("Invoice Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #").Filterable(f => f.Extra(true));
-                                            columns.Bound(c => c.JobTicketNo).Width(120).Title("JobTicket #").HeaderHtmlAttributes(new { @class = "text-left" });
+                                            columns.Bound(c => c.JobTicketNo).Width(120).Title("JobTicket #").HeaderHtmlAttributes(new { @class = "text-left" }).Sortable(false).Filterable(false);
                                             columns.Bound(c => c.CreatedDate)
                                             .Width(130)
                                             .Title("Created Date")
