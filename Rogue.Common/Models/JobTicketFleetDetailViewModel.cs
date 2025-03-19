@@ -13,6 +13,7 @@ namespace Rogue.Common.Models
         public Guid PurchaseOrderId { get; set; }
         public Guid RemovePurchaseOrderId { get; set; }
         public Guid FleetId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
         public string ItemCategory { get; set; }
         //public Guid AssignAssetId { get; set; }
 

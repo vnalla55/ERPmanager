@@ -15,6 +15,7 @@ namespace Rogue.Common.Models
         public long PurchaseOrderDetailId { get; set; }
         public string POName { get; set; }
         public Guid HaulId { get; set; }
+        public Nullable<Guid> ItemCodeId { get; set; }
         public string ItemCategory { get; set; }
 
         public string HaulName { get; set; }
