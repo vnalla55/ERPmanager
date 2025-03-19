@@ -26,7 +26,7 @@ $(document).ready(function () {
                 if (res.Code != "404") {
                     $('#txtSupervisor').val(res.Data);
                 } else {
-                    toastr.info("No data found.", "Info");
+                    /*toastr.info("No data found.", "Info");*/
                 }
             },
             error: function (jqXHR) {
