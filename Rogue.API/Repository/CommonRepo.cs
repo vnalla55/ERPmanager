@@ -858,7 +858,7 @@ namespace Rogue.API.Repository
                     for (var i = 0; i < request.AllColumns.Count(); i++)
                     {
                         GridViewColumnDynamic gvcdm = new GridViewColumnDynamic();
-                        request.AllColumns[i].SortOrder = i;
+                        request.AllColumns[i].SortOrder = i + 1;
                         gvcdm.Id = Guid.NewGuid();
                         gvcdm.UserId = currentUserId;
                         gvcdm.GridName = request.GridName;
@@ -867,9 +867,13 @@ namespace Rogue.API.Repository
                         gvcdm.DisplayName = request.AllColumns[i]?.DisplayName;
                         gvcdm.SortOrder = request.AllColumns[i].SortOrder;
                         gvcdm.ColumnWidth = request.AllColumns[i]?.ColumnWidth;
-                        gvcdmList.Add(gvcdm);
-                    }
+                        if (request.AllColumns[i]?.ColumnName != "PurchaseOrderId")
+                        {
+                            gvcdmList.Add(gvcdm);
 
+                        }
+
+                    }
                     db.GridViewColumnDynamic.AddRange(gvcdmList);
                 }
                 else
