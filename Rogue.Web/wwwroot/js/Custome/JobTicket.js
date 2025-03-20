@@ -4817,29 +4817,39 @@ function SetEmployeeRate(that) {
 
 
 
-function GetEmployeesByTitleId(employeeTitleId) {
+function GetEmployeesByTitleId(employeeTitleId, row) {
+    debugger;
     if (employeeTitleId) {
         $.ajax({
             url: "/JobTicket/GetEmployeesByTitleId",
             type: 'GET',
             data: { employeeTitleId: employeeTitleId },
             success: function (data) {
-                var dropdown = $('#EmployeeId');
-                var currentSelection = dropdown.val(); // Store the currently selected value
+                // Find the employee dropdown in the given row
+                var dropdown = row.find('.listEmployee');
+
+                // Store the currently selected value before clearing the options
+                var currentSelection = dropdown.val();
+
+                // Get the existing options
                 var existingOptions = dropdown.find('option').map(function () {
                     return $(this).val();
                 }).get();
 
+                // Check if the new options are different from the existing ones
                 var isSameOptions = data.length === existingOptions.length && data.every(emp => existingOptions.includes(emp.Value));
 
                 if (!isSameOptions) {
+                    // Clear the dropdown and append new options
                     dropdown.empty();
                     dropdown.append('<option value="">-- Select --</option>');
 
+                    // Add new employee options
                     $.each(data, function (index, employee) {
                         dropdown.append('<option value="' + employee.Value + '">' + employee.Text + '</option>');
                     });
 
+                    // If the previous selection is still valid, keep it selected
                     if (currentSelection && dropdown.find('option[value="' + currentSelection + '"]').length > 0) {
                         dropdown.val(currentSelection);
                     }
@@ -4856,13 +4866,13 @@ function GetEmployeesByTitleId(employeeTitleId) {
 
 
 
+
 function GetPrediemData(element) {
     var employeeTitleId = $(element).val(); 
-    var that = element; 
-    console.log("EmployeeTitleId", employeeTitleId)
-
+    var that = $(element).closest('tr');
+    debugger;
     if (employeeTitleId) {
-        GetEmployeesByTitleId(employeeTitleId);
+        GetEmployeesByTitleId(employeeTitleId, that);
     }
     $(that).closest('tr').find(".empHours").val(0);
         $(that).closest('tr').find(".employeeRate").val(0.00);
