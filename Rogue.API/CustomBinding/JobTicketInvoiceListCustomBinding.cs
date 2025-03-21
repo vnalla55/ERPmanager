@@ -1,6 +1,7 @@
 ﻿using Intuit.Ipp.Data;
 using Microsoft.EntityFrameworkCore;
 using Rogue.Common.Enums;
+using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
@@ -502,6 +503,12 @@ namespace Rogue.API.CustomBinding
                 {
                     data = AddSortExpression(data, sortDescriptor.Direction, sortDescriptor.Field);
                 }
+            }
+            else
+            {
+                data = data.Where(order => CommonMethods.ExtractNumericPart(order.InvoiceNo) != null)
+                   .OrderByDescending(order => CommonMethods.ExtractNumericPart(order.InvoiceNo))
+                   .ThenByDescending(order => order.InvoiceNo);
             }
             return data;
         }
