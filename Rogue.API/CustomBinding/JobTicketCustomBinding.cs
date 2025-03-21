@@ -1,4 +1,5 @@
 ﻿using Rogue.Common.Enums;
+using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
@@ -479,6 +480,12 @@ namespace Rogue.API.CustomBinding
                     data = AddSortExpression(data, sortDescriptor.Direction, sortDescriptor.Field);
                 }
             }
+            else
+            {
+                data = data.Where(order => CommonMethods.ExtractNumericPart(order.JobTicketNo) != null)
+                   .OrderByDescending(order => CommonMethods.ExtractNumericPart(order.JobTicketNo))
+                   .ThenByDescending(order => order.JobTicketNo);
+            }
             return data;
         }
 
@@ -490,7 +497,9 @@ namespace Rogue.API.CustomBinding
                 switch (expressionFields)
                 {
                     case JobTicketFields.JobTicketNo:
-                        data = data.OrderBy(order => order.JobTicketNo);
+                        data = data.Where(order => CommonMethods.ExtractNumericPart(order.JobTicketNo) != null)
+                  .OrderBy(order => CommonMethods.ExtractNumericPart(order.JobTicketNo))
+                  .ThenBy(order => order.JobTicketNo);
                         break;
                     case JobTicketFields.CustomerName:
                         data = data.OrderBy(order => order.CustomerName);
@@ -535,7 +544,9 @@ namespace Rogue.API.CustomBinding
                 switch (expressionFields)
                 {
                     case JobTicketFields.JobTicketNo:
-                        data = data.OrderByDescending(order => order.JobTicketNo);
+                        data = data.Where(order => CommonMethods.ExtractNumericPart(order.JobTicketNo) != null)
+                    .OrderByDescending(order => CommonMethods.ExtractNumericPart(order.JobTicketNo))
+                    .ThenByDescending(order => order.JobTicketNo);
                         break;
                     case JobTicketFields.CustomerName:
                         data = data.OrderByDescending(order => order.CustomerName);

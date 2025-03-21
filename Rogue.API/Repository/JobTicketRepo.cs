@@ -908,6 +908,8 @@ namespace Rogue.API.Repository
                     jobTicketListViewModel = jobTicketListViewModel.ApplyFiltering(searchRequest.request.Filters);
                     jobTicketListViewModelData.Total = jobTicketListViewModel.Count();
                     jobTicketListViewModel = jobTicketListViewModel.ApplySorting(searchRequest.request.Sorts);
+                    jobTicketListViewModel = jobTicketListViewModel
+                       .OrderBy(order => order.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
                     jobTicketListViewModel = jobTicketListViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
                     jobTicketListViewModelData.Data = jobTicketListViewModel.ToList();
                 }
@@ -916,6 +918,8 @@ namespace Rogue.API.Repository
                     //jobTicketListViewModelData.Total = jobTicketListViewModel.Where(x => x.ApprovedStatus == searchRequest.IsApprovedTickets).Count();
                     jobTicketListViewModel = jobTicketListViewModel.ApplyFiltering(searchRequest.request.Filters);
                     jobTicketListViewModel = jobTicketListViewModel.ApplySorting(searchRequest.request.Sorts);
+                    jobTicketListViewModel = jobTicketListViewModel
+             .OrderBy(order => order.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
                     jobTicketListViewModel = jobTicketListViewModel.Where(x => x.ApprovedStatus == searchRequest.IsApprovedTickets || searchRequest.IsApprovedTickets == -1);
                     jobTicketListViewModelData.Total = jobTicketListViewModel.Count();
                     jobTicketListViewModel = jobTicketListViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
