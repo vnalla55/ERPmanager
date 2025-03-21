@@ -4462,9 +4462,8 @@ namespace Rogue.API.Repository
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
                 .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                .WithSqlParam("JTCategory", "Equipment")
                 .WithSqlParam("ProjectId", request.ProjectId)
-                .WithSqlParam("CategoryIds", categoryIdsCsv)
+                .WithSqlParam("ItemClassId", categoryIdsCsv)
                .ExecuteStoredProc((handler) =>
                {
                    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
