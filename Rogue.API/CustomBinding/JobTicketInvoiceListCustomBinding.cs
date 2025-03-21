@@ -506,9 +506,9 @@ namespace Rogue.API.CustomBinding
             }
             else
             {
-                data = data.Where(order => CommonMethods.ExtractNumericPart(order.InvoiceNo) != null)
+                data = data.AsEnumerable().Where(order => CommonMethods.ExtractNumericPart(order.InvoiceNo) != null)
                    .OrderByDescending(order => CommonMethods.ExtractNumericPart(order.InvoiceNo))
-                   .ThenByDescending(order => order.InvoiceNo);
+                   .ThenByDescending(order => order.InvoiceNo).AsQueryable();
             }
             return data;
         }
