@@ -44,16 +44,16 @@ namespace Rogue.API.Repository
                 RecurringJob.RemoveIfExists("RefreshQBApiToken");
                 RecurringJob.AddOrUpdate<SchedulingHelper>("RefreshQBApiToken", i => i.RefreshQBApiToken(), Cron.Hourly());
 
-                var cronExpression = db.Setting.FirstOrDefault(x => x.SettingOption == "SoloManagerAzureEmailSyncCronExpression")?.Value;
-                RecurringJob.RemoveIfExists("SoloManagerAzureEmailSync");
-                RecurringJob.AddOrUpdate<SchedulingHelper>("SoloManagerAzureEmailSync", i => i.SoloManagerAzureEmailSync(), !string.IsNullOrWhiteSpace(cronExpression) ? cronExpression : "* * * * *");
+                //var cronExpression = db.Setting.FirstOrDefault(x => x.SettingOption == "SoloManagerAzureEmailSyncCronExpression")?.Value;
+                //RecurringJob.RemoveIfExists("SoloManagerAzureEmailSync");
+                //RecurringJob.AddOrUpdate<SchedulingHelper>("SoloManagerAzureEmailSync", i => i.SoloManagerAzureEmailSync(), !string.IsNullOrWhiteSpace(cronExpression) ? cronExpression : "* * * * *");
 
-                RecurringJob.RemoveIfExists("SoloManagerAzureCustomerInvoiceSync");
-                RecurringJob.AddOrUpdate<SchedulingHelper>("SoloManagerAzureCustomerInvoiceSync", i => i.SoloManagerAzureCustomerInvoiceSync(), !string.IsNullOrWhiteSpace(cronExpression) ? cronExpression : "* * * * *");
+                //RecurringJob.RemoveIfExists("SoloManagerAzureCustomerInvoiceSync");
+                //RecurringJob.AddOrUpdate<SchedulingHelper>("SoloManagerAzureCustomerInvoiceSync", i => i.SoloManagerAzureCustomerInvoiceSync(), !string.IsNullOrWhiteSpace(cronExpression) ? cronExpression : "* * * * *");
 
 
-                RecurringJob.RemoveIfExists("UpdateJobTicketInvoiceWithOpenInvoiceLive");
-                RecurringJob.AddOrUpdate<SchedulingHelper>("UpdateJobTicketInvoiceWithOpenInvoiceLive", i => i.UpdateJobTicketInvoiceWithOpenInvoiceLive(), "*/15 * * * *");
+                //RecurringJob.RemoveIfExists("UpdateJobTicketInvoiceWithOpenInvoiceLive");
+                //RecurringJob.AddOrUpdate<SchedulingHelper>("UpdateJobTicketInvoiceWithOpenInvoiceLive", i => i.UpdateJobTicketInvoiceWithOpenInvoiceLive(), "*/15 * * * *");
                 //bool IsSyncQuickBookWebHookEnable = false;
                 //IsSyncQuickBookWebHookEnable = !string.IsNullOrEmpty(_configuration.GetSection("SyncQuickBookWebHookEnable").Value) ?
                 //bool.Parse(_configuration.GetSection("SyncQuickBookWebHookEnable").Value) : false;
