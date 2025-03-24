@@ -1065,10 +1065,9 @@ namespace Rogue.API.Repository
                                                            Value = uomcv.Id.ToString(),
                                                            Text = uomcv.UnitOfMeasureName,
                                                        }).ToList();
-                    try
-                    {
+                    
 
-                        db.LoadStoredProc("dbo.GetJobTicketEmployeeDetails")
+                        db.LoadStoredProc("dbo.SP_DataTable_GetJobTicketEmployeeDetails")
                             .WithSqlParam("JobTicketId", jobTicketViewModel.JobTicketId)
                             .WithSqlParam("JobDate", jobTicketViewModel.JobDate)
                             .WithSqlParam("JobClassTypeId", jobTicketViewModel.JobClassTypeId)
@@ -1095,18 +1094,13 @@ namespace Rogue.API.Repository
                                 jobTicketViewModel.JobTicketEmployeeDetailViewModels = detailList;
                             });
 
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
+                    
                         foreach (var item in jobTicketViewModel.JobTicketEmployeeDetailViewModels)
                     {
                         if (item.ListOfEmployeeChargesType == null || !item.ListOfEmployeeChargesType.Any())
                             item.ListOfEmployeeChargesType = GetCustomerUnits(jobTicketViewModel.CustomerId);
                     }
-                    try
-                    {
+                   
 
 
                         jobTicketViewModel.JobTicketEquipmentsDetailViewModels = (from jte in db.JobTicketEquipmentsDetail
@@ -1203,17 +1197,12 @@ namespace Rogue.API.Repository
                                                                                                                                                                             Value = uom.Id.ToString(),
                                                                                                                                                                         }).ToList()
                                                                                   }).ToList();
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
+                   
                     //if (jobTicketViewModel.JobTicketEquipmentsDetailViewModels != null && jobTicketViewModel.JobTicketEquipmentsDetailViewModels.Count > 0)
                     //{
                     //    jobTicketViewModel.JobTicketEquipmentsDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
                     //}
-                    try
-                    {
+                   
 
 
                         jobTicketViewModel.JobTicketHaulDetailViewModels = (from jth in db.JobTicketHaulDetail
@@ -1303,19 +1292,12 @@ namespace Rogue.API.Repository
                                                                                 //POUOMforCustomerAndVendorId = uomcvp.Id,
                                                                                 //POUOMforCustomerAndVendorName = uomp.UnitOfMeasureName
                                                                             }).ToList();
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
+                    
                     //if (jobTicketViewModel.JobTicketHaulDetailViewModels != null && jobTicketViewModel.JobTicketHaulDetailViewModels.Count > 0)
                     //{
                     //    jobTicketViewModel.JobTicketHaulDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
                     //}
-                    try
-                    {
-
-
+                  
                         jobTicketViewModel.JobTicketServiceDetailViewModels = (from jts in db.JobTicketServiceDetail
                                                                                join ic in db.ItemCode on jts.ServiceId equals ic.ItemCodeId into aa
                                                                                from icn in aa.DefaultIfEmpty()
@@ -1403,18 +1385,12 @@ namespace Rogue.API.Repository
                                                                                    //POUOMforCustomerAndVendorId = uomcvp.Id,
                                                                                    //POUOMforCustomerAndVendorName = uomp.UnitOfMeasureName
                                                                                }).ToList();
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
+                   
                     //if (jobTicketViewModel.JobTicketServiceDetailViewModels != null && jobTicketViewModel.JobTicketServiceDetailViewModels.Count > 0)
                     //{
                     //    jobTicketViewModel.JobTicketServiceDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
                     //}
-                    try
-                    {
-
+                  
 
                         jobTicketViewModel.JobTicketMaterialDetailViewModels = (from jtm in db.JobTicketMaterialDetail
                                                                                 join ic in db.ItemCode on jtm.MaterialId equals ic.ItemCodeId into aa
@@ -1519,11 +1495,7 @@ namespace Rogue.API.Repository
                                                                              ChangesMadeBy = jth.ChangesMadeBy,
                                                                              Notes = jth.Notes
                                                                          }).ToList();
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
+                   
                     if (jobTicketViewModel.CustomerSalesTaxTypeId == (int)CustomerSalesTaxTypeEnum.CustomTax)
                     {
                         jobTicketViewModel.ListOfCustomTaxRates = (from ctm in db.CustomTaxRatesMaster
@@ -1546,9 +1518,7 @@ namespace Rogue.API.Repository
                                                              Text = c.CustomerName,
                                                              Value = c.CustomerId.ToString(),
                                                          }).ToList();
-                    try
-                    {
-
+                  
 
                         jobTicketViewModel.ListOfLeaselocations = (from r in db.LeaseLocation
                                                                    where r.Status == (int)StatusEnum.Active
@@ -1708,11 +1678,7 @@ namespace Rogue.API.Repository
                                                                         Value = bci.BidItemId.ToString(),
                                                                     }).ToList();
                     }
-                    }
-                    catch (Exception ex)
-                    {
-                        throw;
-                    }
+                  
                     //List<AllPurchaseOrderNo> allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
                     //List<AllPurchaseOrderNo> allPurchaseOrderNo = new List<AllPurchaseOrderNo>();
                     //FillPurchaseOrderNo fillPurchaseOrderNo = new FillPurchaseOrderNo();
@@ -1801,7 +1767,6 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                throw;
                 _logger.LogError($"JobTicketRepo GetJobTicket - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
