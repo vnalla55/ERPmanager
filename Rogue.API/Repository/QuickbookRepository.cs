@@ -7869,9 +7869,10 @@ namespace Rogue.API.Repository
                 foreach (var item in itemList)
                 {
                     var itemCode = db.ItemCode.FirstOrDefault(p => p.QuickBookId == item.Id);
-                    if (itemCode != null && item.Sku != null)
+                    if (itemCode != null)
                     {
                         itemCode.ItemCodeName = item.Sku;
+                        itemCode.ItemName = item.Name;
                         itemCode.Type = (int)item.Type;
                         //itemCode.ParentRefName = item.ParentRef?.name;
                         //itemCode.ParentRefType = item.ParentRef?.type;
