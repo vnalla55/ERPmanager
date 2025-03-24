@@ -84,6 +84,8 @@ namespace Rogue.API.Repository
         /// </summary>
         /// <returns></returns>
         ApiResponseModel SyncQuickBookCustomerPeriodically();
+
+        ApiResponseModel SyncQuickBookVendorPeriodically();
         ApiResponseModel UpdateSyncQuickBookCustomer();
 
         /// <summary>
@@ -2656,7 +2658,7 @@ namespace Rogue.API.Repository
                         _logger.LogError($"QuickbookRepository QuickBookWebHookSync - {ex}");
                         continue;
                     }
-                    
+
                 }
             }
             catch (Exception ex)
@@ -4791,7 +4793,55 @@ namespace Rogue.API.Repository
             }
             return response;
         }
+        public ApiResponseModel SyncQuickBookVendorPeriodically()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var qbSetting = GetQuickbookSettings();
+                if (qbSetting != null)
+                {
+                    var servicecontext = GetServiceContext(qbSetting);
+                    if (servicecontext == null)
+                    {
+                        response.Message = "Access token not exist for quickbook.";
+                        response.Code = (int)HttpStatusCode.BadRequest;
+                        return response;
+                    }
 
+                    var createdDatesPayment = db.VendorMaster
+                        .Where(p => p.QuickBookId != null)
+                        .Select(invoice => invoice.CreatedDate)
+                        .ToList(); // Bring data into memory
+
+                    var minCreatedDateP = createdDatesPayment.Any()
+                        ? createdDatesPayment.Max()
+                        : DateTime.Parse("1970-01-01"); // Handle empty collection
+                    while (true)
+                    {
+                        servicecontext = GetServiceContext(qbSetting);
+
+                        var quickBookGlCodes = _quickBookHelper.GetAllVendorPeriodicallyBatches(servicecontext, minCreatedDateP);
+                        minCreatedDateP = quickBookGlCodes.Select(p => p.MetaData.CreateTime).DefaultIfEmpty(DateTime.MinValue).Max();
+
+                        if (quickBookGlCodes.Count == 0)
+                            break;
+
+                        if (quickBookGlCodes != null)
+                        {
+                            SaveSyncVendorPeriodicallyDataUs(quickBookGlCodes);
+                            response.Message = "Quickbook GlCodes sync successfully.";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"QuickbookRepository SyncQuickBookGLCodePeriodically - {ex}");
+                return null;
+            }
+            return response;
+        }
         public ApiResponseModel UpdateSyncQuickBookCustomer()
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -6671,6 +6721,76 @@ namespace Rogue.API.Repository
                 throw;
             }
         }
+        private void SaveSyncVendorPeriodicallyDataUs(List<Intuit.Ipp.Data.Vendor> vendors)
+        {
+            try
+            {
+                var userId = (from a in db.Users
+                              join ur in db.UserRoleMapping on a.ID equals ur.UserId
+                              join r in db.Role on ur.RoleId equals r.RoleId
+                              where a.Status != (int)StatusEnum.Deleted && r.RoleName.Contains("Super Admin")
+                              select a.ID).FirstOrDefault();
+                foreach (var vendor in vendors)
+                {
+                    var existVendor = db.VendorMaster.FirstOrDefault(p => p.QuickBookId == vendor.Id);
+                    if (existVendor == null)
+                    {
+                        existVendor = db.VendorMaster.FirstOrDefault(p => p.VendorName == vendor.DisplayName);
+                        if (existVendor == null)
+                        {
+                            existVendor = new VendorMaster
+                            {
+                                QuickBookId = vendor.Id,
+                                SyncToken = vendor.SyncToken,
+                                Status = (int)StatusEnum.Active,
+                                UpdatedDate = vendor.MetaData.LastUpdatedTime.ToPacificTime(),
+                                CreatedDate = vendor.MetaData.CreateTime.ToPacificTime(),
+                            };
+                            db.VendorMaster.Add(existVendor);
+                        };
+                        existVendor.VendorID = vendor.AcctNum != null ? vendor.AcctNum : string.Empty;
+                        existVendor.VendorName = vendor.DisplayName ?? string.Empty;
+                        existVendor.CompanyName = vendor.CompanyName;
+                        existVendor.ContactName = vendor.ContactName;
+                        existVendor.Note = vendor.Notes;
+                        existVendor.Email = vendor.PrimaryEmailAddr?.Address ?? string.Empty;
+                        existVendor.Web = vendor.WebAddr?.URI;
+                        existVendor.Phone1 = vendor.PrimaryPhone?.FreeFormNumber;
+                        existVendor.Phone2 = vendor.AlternatePhone?.FreeFormNumber;
+                        existVendor.BillingAddress = vendor.BillAddr != null ? $" {vendor.BillAddr.Line1} {vendor.BillAddr.Line2} {vendor.BillAddr.Line3} {vendor.BillAddr.Line4} {vendor.BillAddr.City} {vendor.BillAddr.CountrySubDivisionCode} {vendor.BillAddr.Country} {vendor.BillAddr.PostalCode} " : "";
+                        existVendor.QbBalance = vendor.Balance;
+                        existVendor.QbBillAddrId = vendor?.BillAddr?.Id;
+                        existVendor.QbBillAddrLine1 = vendor?.BillAddr?.Line1;
+                        existVendor.QbBillAddrCity = vendor?.BillAddr?.City;
+                        existVendor.QbBillAddrCountrySubDivisionCode = vendor?.BillAddr?.CountrySubDivisionCode;
+                        existVendor.QbBillAddrPostalCode = vendor?.BillAddr?.PostalCode;
+                        existVendor.QbBillAddrLat = vendor?.BillAddr?.Lat;
+                        existVendor.QbBillAddrLong = vendor?.BillAddr?.Long;
+                        existVendor.QbVendor1099 = vendor.Vendor1099;
+                        existVendor.QbCurrencyRefValue = vendor.CurrencyRef?.Value;
+                        existVendor.QbCurrencyRefName = vendor.CurrencyRef?.name;
+                        existVendor.QbFamilyName = vendor.FamilyName;
+                        existVendor.QbCompanyName = vendor.CompanyName;
+                        existVendor.QbDisplayName = vendor.DisplayName;
+                        existVendor.QbPrintOnCheckName = vendor.PrintOnCheckName;
+                    }
+                    else
+                    {
+                        existVendor.QuickBookId = vendor.Id;
+                        existVendor.CreatedDate = vendor.MetaData.CreateTime.ToPacificTime();
+                        existVendor.UpdatedDate = vendor.MetaData.LastUpdatedTime.ToPacificTime();
+                        existVendor.SyncToken = vendor.SyncToken;
+                        db.VendorMaster.Update(existVendor);
+                    }
+                }
+                db.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error in SaveSyncVendorPeriodicallyDataUs: {ex}");
+                throw;
+            }
+        }
 
         private void SaveSyncInvoiceDepartmentPeriodicallyDataUs(List<Intuit.Ipp.Data.Department> departments)
         {
@@ -8039,6 +8159,7 @@ namespace Rogue.API.Repository
                     var minCreatedDate = createdDates.Any()
                         ? createdDates.Min()
                         : DateTime.Now; // Handle empty collection
+                    minCreatedDate = DateTime.Now;
                     while (true)
                     {
                         servicecontext = GetServiceContext(qbSetting);
@@ -10913,6 +11034,22 @@ namespace Rogue.API.Repository
 
                 QueryService<Intuit.Ipp.Data.Account> entityQuery = new QueryService<Intuit.Ipp.Data.Account>(qboContextoAuth);
                 var query = $"SELECT * FROM Account WHERE Metadata.CreateTime > '{minCreateDate.ToString("yyyy-MM-ddTHH:mm:sszzz")}' ORDER BY Metadata.CreateTime ASC MAXRESULTS {batchSize}";
+                return entityQuery.ExecuteIdsQuery(query).ToList();
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+        }
+
+        public List<Intuit.Ipp.Data.Vendor> GetAllVendorPeriodicallyBatches(ServiceContext qboContextoAuth, DateTime minCreateDate)
+        {
+            try
+            {
+                int batchSize = 100;
+
+                QueryService<Intuit.Ipp.Data.Vendor> entityQuery = new QueryService<Intuit.Ipp.Data.Vendor>(qboContextoAuth);
+                var query = $"SELECT * FROM Vendor WHERE Metadata.CreateTime > '{minCreateDate.ToString("yyyy-MM-ddTHH:mm:sszzz")}' ORDER BY Metadata.CreateTime ASC MAXRESULTS {batchSize}";
                 return entityQuery.ExecuteIdsQuery(query).ToList();
             }
             catch (Exception)
