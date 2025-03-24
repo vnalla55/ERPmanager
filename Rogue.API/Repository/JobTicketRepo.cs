@@ -4358,9 +4358,9 @@ namespace Rogue.API.Repository
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
                 .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                .WithSqlParam("JTCategory", "Fleet")
+                //.WithSqlParam("JTCategory", "Fleet")
                 .WithSqlParam("ProjectId", request.ProjectId)
-                .WithSqlParam("CategoryIds", categoryIdsCsv)
+                .WithSqlParam("ItemClassId", categoryIdsCsv)
                .ExecuteStoredProc((handler) =>
                {
                    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
@@ -4461,9 +4461,9 @@ namespace Rogue.API.Repository
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
                 .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                .WithSqlParam("JTCategory", "Hauler")
+                //.WithSqlParam("JTCategory", "Hauler")
                 .WithSqlParam("ProjectId", request.ProjectId)
-                .WithSqlParam("CategoryIds", categoryIdsCsv)
+                .WithSqlParam("ItemClassId", categoryIdsCsv)
                .ExecuteStoredProc((handler) =>
                {
                    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
@@ -4565,9 +4565,9 @@ namespace Rogue.API.Repository
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
                 .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                .WithSqlParam("JTCategory", "Service")
+                //.WithSqlParam("JTCategory", "Service")
                 .WithSqlParam("ProjectId", request.ProjectId)
-                .WithSqlParam("CategoryIds", categoryIdsCsv)
+                .WithSqlParam("ItemClassId", categoryIdsCsv)
                .ExecuteStoredProc((handler) =>
                {
                    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
