@@ -201,6 +201,7 @@ namespace Rogue.API.Repository
             {
                 _quickbookRepository.SyncQuickBookGLCodePeriodically();
                 _quickbookRepository.SyncQuickBookCustomerPeriodically();
+                //_quickbookRepository.SyncQuickBookVendorPeriodically();
                 _quickbookRepository.SyncQuickBookPaymentMethosPeriodically();
                 _quickbookRepository.SyncQuickBookDepartmentPeriodically();
                 _quickbookRepository.SyncQuickBookItemClassPeriodically();
