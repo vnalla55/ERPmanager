@@ -10759,7 +10759,7 @@ namespace Rogue.API.Repository
                 int batchSize = 100;
 
                 QueryService<Intuit.Ipp.Data.Item> entityQuery = new QueryService<Intuit.Ipp.Data.Item>(qboContextoAuth);
-                var query = $"SELECT * FROM Item WHERE Type = 'Service' AND Metadata.CreateTime < '{minCreateDate.ToString("yyyy-MM-ddTHH:mm:sszzz")}' ORDER BY Metadata.CreateTime desc MAXRESULTS {batchSize}";
+                var query = $"SELECT * FROM Item WHERE Type = 'Service'  ORDER BY Metadata.CreateTime desc MAXRESULTS {batchSize}";
                 return entityQuery.ExecuteIdsQuery(query).ToList();
             }
             catch (Exception)
