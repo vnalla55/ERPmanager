@@ -987,10 +987,12 @@ namespace Rogue.API.Repository
         }
 
         public ApiResponseModel GetJobTicket(string jobTicketId, Guid currentUserId)
-        {
+            {
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                db.Database.SetCommandTimeout(6000);
                 JobTicketViewModel jobTicketViewModel = (from jt in db.JobTicket
                                                          where jt.JobTicketId.ToString() == jobTicketId
                                                          select new JobTicketViewModel()
@@ -1063,595 +1065,206 @@ namespace Rogue.API.Repository
                                                            Value = uomcv.Id.ToString(),
                                                            Text = uomcv.UnitOfMeasureName,
                                                        }).ToList();
-                    jobTicketViewModel.JobTicketEmployeeDetailViewModels = (from jte in db.JobTicketEmployeeDetail
-                                                                            join usr in db.Employee on jte.EmployeeId equals usr.ID into aa
-                                                                            from emp in aa.DefaultIfEmpty()
-                                                                                //join ic in db.ItemCode on jte.EmployeeItemId equals ic.ItemCodeId into bb
-                                                                                //from ic in bb.DefaultIfEmpty()
-                                                                            join p in db.EmployeePayrollSetting on emp.ID equals p.EmployeeId into xx
-                                                                            from p in xx.DefaultIfEmpty()
-                                                                            join pay in db.PaySchedule on p.PayScheduleId equals pay.PayScheduleId into bb
-                                                                            from pay in bb.DefaultIfEmpty()
-                                                                            join pdr in db.PerDiemRequest on jte.PerDiemRequestId equals pdr.Id into cc
-                                                                            from pdr in cc.DefaultIfEmpty()
-                                                                            join pds in db.PerDiemSetting on pdr.PerDiemSettingId equals pds.Id into ee
-                                                                            from pds in ee.DefaultIfEmpty()
-                                                                            join l in db.MileageRequest on jte.MileageRequestId equals l.Id into ll
-                                                                            from mlr in ll.DefaultIfEmpty()
-                                                                            join g in db.MileageSetting on mlr.MileageSettingId equals g.Id into gg
-                                                                            from ms in gg.DefaultIfEmpty()
-                                                                            join d in db.EmployeeTitle on jte.EmployeeTitleId equals d.EmployeeTitleId into dd
-                                                                            from title in dd.DefaultIfEmpty()
-                                                                            join uomcv in db.UOMforCustomerAndVendor on jte.UOMforCustomerAndVendorId equals uomcv.Id
-                                                                            where uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                            //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId
-                                                                            join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into ff
-                                                                            from uomt in ff.DefaultIfEmpty()
-                                                                            where jte.JobTicketId.ToString() == jobTicketId
-                                                                            select new JobTicketEmployeeDetailViewModel()
-                                                                            {
-                                                                                Id = jte.Id,
-                                                                                JobTicketId = jte.JobTicketId,
-                                                                                EmployeeId = jte.EmployeeId,
-                                                                                EmployeeName = emp.FirstName + ' ' + emp.LastName,
-                                                                                PerDiemName = pds.Name,
-                                                                                EmployeeTitleName = title.EmployeeTitleName,
-                                                                                Hours = jte.Hours,
-                                                                                Starttime = new DateTime().Add(jte.Starttime.Value).ToString("hh:mm tt"),
-                                                                                Endtime = new DateTime().Add(jte.Endtime.Value).ToString("hh:mm tt"),
-                                                                                UOMforCustomerAndVendorId = jte.UOMforCustomerAndVendorId,
-                                                                                //EmployeeTitleId = jte.EmployeeTitleId == Guid.Empty  ? jte.PerDiemRequestId : jte.EmployeeTitleId,
-                                                                                EmployeeTitleId = jte.EmployeeTitleId == Guid.Empty && (jte.MileageRequestId == null || jte.MileageRequestId == Guid.Empty) ? jte.PerDiemRequestId : jte.EmployeeTitleId,
-                                                                                PerDiemRequestId = jte.PerDiemRequestId,
-                                                                                MileageRequestId = jte.MileageRequestId,
-                                                                                MileageSettingName = ms.Name,
-                                                                                IsPrediem = jte.EmployeeTitleId == Guid.Empty ? true : false,
-                                                                                ChargesTypeName = uomcv.UnitOfMeasureName,
-                                                                                Rate = jte.Rate,
-                                                                                IsTaxApply = jte.IsTaxApply,
-                                                                                TaxAmount = jte.TaxAmount,
-                                                                                Note = jte.Note,
-                                                                                RefId = jte.RefId,
-                                                                                JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
-                                                                                UOMType = uomt.MeasureTypeName,
-                                                                                Amount = jte.Amount,
-                                                                                IsProjectMarkup = isMarkupDisable,
-                                                                                IsOverTime = jte.IsOverTime,
-                                                                                UsedHours = (from jthm in db.JobTicketEmployeeHoursMapping
-                                                                                             join p in db.PayScheduleDetail on jthm.PayScheduleDetailId equals p.Id
-                                                                                             where (p.PayScheduleStartDate <= jobTicketViewModel.JobDate && p.PayScheduleEndDate >= jobTicketViewModel.JobDate) && jthm.EmployeeId == jte.EmployeeId
-                                                                                             select new
-                                                                                             {
-                                                                                                 jthm.Hours
-                                                                                             }).Sum(x => x.Hours),
-                                                                                TotalHours = pay.PayFrequency == (int)PayFrequencyType.Weekly ? 40 : 80,
-                                                                                NoOfHoursDay = p.NoOfHoursDay,
-                                                                                ListOfEmployeeChargesType = jte.MileageRequestId.HasValue && jte.MileageRequestId != Guid.Empty ? mileageUOM : jte.IsOverTime ? (from uomcv in db.UOMforCustomerAndVendor
-                                                                                                                                                                                                                 where uomcv.UnitOfMeasureName.ToLower() == "hourly"
-                                                                                                                                                                                                                 && uomcv.Status == (int)StatusEnum.Active
-                                                                                                                                                                                                                 && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                                                                 && uomcv.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                                                                                                                                                                                 orderby uomcv.CreatedDate
-                                                                                                                                                                                                                 select new SelectListItem()
-                                                                                                                                                                                                                 {
-                                                                                                                                                                                                                     Text = "Hourly-Overtime",
-                                                                                                                                                                                                                     Value = uomcv.Id.ToString(),
-                                                                                                                                                                                                                 }).ToList() : jte.EmployeeTitleId == Guid.Empty ? (from pdr in db.PerDiemRequest
-                                                                                                                                                                                                                                                                    join pds in db.PerDiemSetting on pdr.PerDiemSettingId equals pds.Id
-                                                                                                                                                                                                                                                                    join uomcv in db.UOMforCustomerAndVendor on pdr.UOMId equals uomcv.Id
-                                                                                                                                                                                                                                                                    join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into bb
-                                                                                                                                                                                                                                                                    from uomt in bb.DefaultIfEmpty()
-                                                                                                                                                                                                                                                                    where pdr.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                                                                                                                    && pdr.Status == (int)StatusEnum.Active
-                                                                                                                                                                                                                                                                    && pdr.EmployeeId == jte.EmployeeId && pdr.Id == jte.PerDiemRequestId
-                                                                                                                                                                                                                                                                    && pdr.IsUsed == false
-                                                                                                                                                                                                                                                                    select new SelectListItem
-                                                                                                                                                                                                                                                                    {
-                                                                                                                                                                                                                                                                        Text = uomcv.UnitOfMeasureName,
-                                                                                                                                                                                                                                                                        Value = uomcv.Id.ToString(),
-                                                                                                                                                                                                                                                                    }).ToList() : isMarkupDisable ? (from uomcv in db.UOMforCustomerAndVendor
-                                                                                                                                                                                                                                                                                                     where (uomcv.UnitOfMeasureName.ToLower() == "daily" || uomcv.UnitOfMeasureName.ToLower() == "hourly")
-                                                                                                                                                                                                                                                                                                     && uomcv.Status == (int)StatusEnum.Active
-                                                                                                                                                                                                                                                                                                     && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                                                                                                                                                     && uomcv.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                                                                                                                                                                                                                                                                     orderby uomcv.CreatedDate
-                                                                                                                                                                                                                                                                                                     select new SelectListItem()
-                                                                                                                                                                                                                                                                                                     {
-                                                                                                                                                                                                                                                                                                         Text = uomcv.UnitOfMeasureName,
-                                                                                                                                                                                                                                                                                                         Value = uomcv.Id.ToString(),
-                                                                                                                                                                                                                                                                                                     }).ToList() : (from cpd in db.CustomerPriceSheetDetail
-                                                                                                                                                                                                                                                                                                                    join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
-                                                                                                                                                                                                                                                                                                                    from uom in aa.DefaultIfEmpty()
-                                                                                                                                                                                                                                                                                                                    where uom.Status == (int)StatusEnum.Active
-                                                                                                                                                                                                                                                                                                                        && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                                                                                                                                                                        && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                                                                                                                                                                                                                                                                                        //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                                                                                                                                                                        && cpd.CustomerPriceSheetId == customerPriceSheetid
-                                                                                                                                                                                                                                                                                                                         && cpd.IsDeleted == false && cpd.ItemCodeId == db.ItemCode.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.ItemDescription == db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == jte.EmployeeTitleId).EmployeeTitleName).ItemCodeId
-                                                                                                                                                                                                                                                                                                                    select new SelectListItem()
-                                                                                                                                                                                                                                                                                                                    {
-                                                                                                                                                                                                                                                                                                                        Text = uom.UnitOfMeasureName,
-                                                                                                                                                                                                                                                                                                                        Value = uom.Id.ToString(),
-                                                                                                                                                                                                                                                                                                                    }).ToList()
-                                                                            }).ToList();
-                    foreach (var item in jobTicketViewModel.JobTicketEmployeeDetailViewModels)
+                    try
                     {
-                        if (!item.ListOfEmployeeChargesType.Any())
+
+                        db.LoadStoredProc("dbo.GetJobTicketEmployeeDetails")
+                            .WithSqlParam("JobTicketId", jobTicketViewModel.JobTicketId)
+                            .WithSqlParam("JobDate", jobTicketViewModel.JobDate)
+                            .WithSqlParam("JobClassTypeId", jobTicketViewModel.JobClassTypeId)
+                            .WithSqlParam("IsMarkupDisable", isMarkupDisable)
+                            .WithSqlParam("CustomerPriceSheetId", customerPriceSheetid)
+                            .ExecuteStoredProc((handler) =>
+                            {
+                                // First result set: list of JobTicketEmployeeDetailViewModel
+                                var detailList = handler.ReadToList<JobTicketEmployeeDetailViewModel>().ToList();
+
+                                // Second result set: charges type options
+                                var chargesTypeList = handler.ReadToList<UOMForChargesTypeViewModel>().ToList();
+
+                                // Now assign the SelectListItems to each detail
+                                foreach (var detail in detailList)
+                                {
+                                    detail.ListOfEmployeeChargesType = chargesTypeList.Select(c => new SelectListItem
+                                    {
+                                        Value = c.Value.ToString(),
+                                        Text = c.Text
+                                    }).ToList();
+                                }
+
+                                jobTicketViewModel.JobTicketEmployeeDetailViewModels = detailList;
+                            });
+
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                        foreach (var item in jobTicketViewModel.JobTicketEmployeeDetailViewModels)
+                    {
+                        if (item.ListOfEmployeeChargesType == null || !item.ListOfEmployeeChargesType.Any())
                             item.ListOfEmployeeChargesType = GetCustomerUnits(jobTicketViewModel.CustomerId);
                     }
+                    try
+                    {
 
-                    //if (jobTicketViewModel.JobTicketEmployeeDetailViewModels != null && jobTicketViewModel.JobTicketEmployeeDetailViewModels.Count > 0)
-                    //{
-                    //    jobTicketViewModel.JobTicketEmployeeDetailViewModels.ForEach(p => p.ListOfEmployeeChargesType = customerUnitsList);
-                    //}
 
-                    //jobTicketViewModel.JobTicketContractEmployeeViewModels = (from jtc in db.JobTicketContractEmployee
-                    //                                                          join usr in db.Users on jtc.EmployeeId equals usr.ID into aa
-                    //                                                          from emp in aa.DefaultIfEmpty()
-                    //                                                          join d in db.EmployeeTitle on jtc.EmployeeTitleId equals d.EmployeeTitleId into dd
-                    //                                                          from title in dd.DefaultIfEmpty()
-                    //                                                          join uomcv in db.UOMforCustomerAndVendor on jtc.UOMforCustomerAndVendorId equals uomcv.Id
-                    //                                                          where uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                    //                                                          join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId
-                    //                                                          where jtc.JobTicketId.ToString() == jobTicketId
-                    //                                                          select new JobTicketContractEmployeeViewModel()
-                    //                                                          {
-                    //                                                              Id = jtc.Id,
-                    //                                                              JobTicketId = jtc.JobTicketId,
-                    //                                                              EmployeeId = jtc.EmployeeId,
-                    //                                                              EmployeeName = emp.FirstName + ' ' + emp.LastName,
-                    //                                                              EmployeeTitleId = jtc.EmployeeTitleId,
-                    //                                                              EmployeeTitleName = title.EmployeeTitleName,
-                    //                                                              Hours = jtc.Hours,
-                    //                                                              UOMforCustomerAndVendorId = jtc.UOMforCustomerAndVendorId,
-                    //                                                              ChargesTypeName = uom.UnitOfMeasureName,
-                    //                                                              Rate = jtc.Rate,
-                    //                                                              IsTaxApply = jtc.IsTaxApply,
-                    //                                                              TaxAmount = jtc.TaxAmount,
-                    //                                                              Note = jtc.Note,
-                    //                                                              RefId = jtc.RefId
-                    //                                                          }).ToList();
-                    //jobTicketViewModel.JobTicketPerDiemRequestViewModels = (from jpdr in db.JobTicketPerDiemRequestDetail
-                    //                                                        join emp in db.Users on jpdr.EmployeeId equals emp.ID
-                    //                                                        join pdr in db.PerDiemRequest on jpdr.PerDiemRequestId equals pdr.Id
-                    //                                                        join pds in db.PerDiemSetting on pdr.PerDiemSettingId equals pds.Id
-                    //                                                        join uomcv in db.UOMforCustomerAndVendor on pdr.UOMId equals uomcv.Id
-                    //                                                        where uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                    //                                                        join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId
-                    //                                                        where jpdr.JobTicketId.ToString() == jobTicketId
-                    //                                                        select new JobTicketPerDiemRequestViewModel()
-                    //                                                        {
-                    //                                                            Id = jpdr.Id,
-                    //                                                            JobTicketId = jpdr.JobTicketId,
-                    //                                                            BillableRate = pdr.BillableRate,
-                    //                                                            EmployeeId = jpdr.EmployeeId,
-                    //                                                            EmployeeName = emp.FirstName + ' ' + emp.LastName,
-                    //                                                            PayDiemRate = pdr.PayDiemRate,
-                    //                                                            Date = pdr.Date.ToString("MM-dd-yyyy"),
-                    //                                                            UOM = uom.UnitOfMeasureName,
-                    //                                                            PerDiemName = pds.Name,
-                    //                                                            PerDiemRequestId = jpdr.PerDiemRequestId
-                    //                                                        }).ToList();
+                        jobTicketViewModel.JobTicketEquipmentsDetailViewModels = (from jte in db.JobTicketEquipmentsDetail
+                                                                                  join ic in db.ItemCode on jte.EquipmentId equals ic.ItemCodeId into aa
+                                                                                  from icn in aa.DefaultIfEmpty()
+                                                                                  join p in db.PurchaseOrder on jte.PurchaseOrderId equals p.PurchaseOrderId into bb
+                                                                                  from po in bb.DefaultIfEmpty()
+                                                                                  join uomcv in db.UOMforCustomerAndVendor on jte.UOMforCustomerAndVendorId equals uomcv.Id into cc
+                                                                                  from uomcv in cc.DefaultIfEmpty()
+                                                                                  where (uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcv == null)
+                                                                                  //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId into dd
+                                                                                  //from uom in dd.DefaultIfEmpty()
+                                                                                  join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into ff
+                                                                                  from uomt in ff.DefaultIfEmpty()
+                                                                                  join ass in db.AssignAsset on jte.AssignAssetId equals ass.Id into ee
+                                                                                  from ass in ee.DefaultIfEmpty()
 
-                    jobTicketViewModel.JobTicketFleetDetailViewModels = (from jtf in db.JobTicketFleetDetail
-                                                                         join ic in db.ItemCode on jtf.FleetId equals ic.ItemCodeId into aa
-                                                                         from icn in aa.DefaultIfEmpty()
-                                                                         join p in db.PurchaseOrder on jtf.PurchaseOrderId equals p.PurchaseOrderId into bb
-                                                                         from p in bb.DefaultIfEmpty()
-                                                                         join uomcv in db.UOMforCustomerAndVendor on jtf.UOMforCustomerAndVendorId equals uomcv.Id into cc
-                                                                         from uomcv in cc.DefaultIfEmpty()
-                                                                         where (uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcv == null)
-                                                                         //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId into dd
-                                                                         //from uom in dd.DefaultIfEmpty()
-                                                                         join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into ff
-                                                                         from uomt in ff.DefaultIfEmpty()
-                                                                         join ass in db.AssignAsset on jtf.AssignAssetId equals ass.Id into ee
-                                                                         from ass in ee.DefaultIfEmpty()
-                                                                             //join pod in db.PurchaseOrderDetail on p.PurchaseOrderId equals pod.PurchaseOrderId into gg
-                                                                             //from pod in gg.DefaultIfEmpty()
-                                                                             //where pod.ItemCodeId == jtf.FleetId
-                                                                             //join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                             //from uomcvp in ccc.DefaultIfEmpty()
-                                                                             //where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                             //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                             //from uomp in ddd.DefaultIfEmpty()
-                                                                         where jtf.JobTicketId.ToString() == jobTicketId
-                                                                         select new JobTicketFleetDetailViewModel()
-                                                                         {
-                                                                             Id = jtf.Id,
-                                                                             PurchaseOrderId = jtf.PurchaseOrderId == Guid.Empty ? jtf.AssignAssetId.Value : jtf.PurchaseOrderId.Value,
-                                                                             IsAsset = jtf.PurchaseOrderId == Guid.Empty ? true : false,
-                                                                             POName = jtf.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
-                                                                             JobTicketId = jtf.JobTicketId,
-                                                                             FleetId = jtf.FleetId,
-                                                                             FleetName = icn.ItemName,
-                                                                             UOMforCustomerAndVendorId = jtf.UOMforCustomerAndVendorId,
-                                                                             UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
-                                                                             IsMarkUp = jtf.IsMarkUp,
-                                                                             RateTypeName = uomcv.UnitOfMeasureName,
-                                                                             Hours = jtf.Hours,
-                                                                             Rate = jtf.Rate,
-                                                                             IsTaxApply = jtf.IsTaxApply,
-                                                                             TaxAmount = jtf.TaxAmount,
-                                                                             Note = jtf.Note,
-                                                                             RefId = jtf.RefId,
-                                                                             MarkUpAmount = jtf.MarkUpAmount,
-                                                                             JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
-                                                                             IsMarkUpDisable = isMarkupDisable,
-                                                                             UOMType = uomt.MeasureTypeName,
-                                                                             Amount = jtf.Amount,
-                                                                             POUOMforCustomerAndVendorId = jtf.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
-                                                                                                                                                where p.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                                where (pod.ItemCodeId == jtf.FleetId)
-                                                                                                                                                join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                                                                                from uomcvp in ccc.DefaultIfEmpty()
-                                                                                                                                                where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                                                                                                //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                                                                                //from uompp in ddd.DefaultIfEmpty()
-                                                                                                                                                select new
-                                                                                                                                                {
-                                                                                                                                                    uomcvp.Id
-                                                                                                                                                }).FirstOrDefault().Id : Guid.Empty,
-                                                                             POUOMforCustomerAndVendorName = jtf.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
-                                                                                                                                                  where p.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                                  where (pod.ItemCodeId == jtf.FleetId)
-                                                                                                                                                  join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                                                                                  from uomcvp in ccc.DefaultIfEmpty()
-                                                                                                                                                  where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                                                                                                  //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                                                                                  //from uomp in ddd.DefaultIfEmpty()
-                                                                                                                                                  select new
-                                                                                                                                                  {
-                                                                                                                                                      uomcvp.UnitOfMeasureName
-                                                                                                                                                  }).FirstOrDefault().UnitOfMeasureName : string.Empty,
-                                                                             ListOfRateType = jtf.FleetId == Guid.Empty ? customerUnitsList : (from cpd in db.CustomerPriceSheetDetail
-                                                                                                                                               join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
-                                                                                                                                               from uom in aa.DefaultIfEmpty()
-                                                                                                                                               where uom.Status == (int)StatusEnum.Active
-                                                                                                                                                   && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                   && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                                                                                                                   // && cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                   && cpd.CustomerPriceSheetId == customerPriceSheetid
-                                                                                                                                                    && cpd.IsDeleted == false && cpd.ItemCodeId == jtf.FleetId
-                                                                                                                                               select new SelectListItem()
-                                                                                                                                               {
-                                                                                                                                                   Text = uom.UnitOfMeasureName,
-                                                                                                                                                   Value = uom.Id.ToString(),
-                                                                                                                                               }).ToList()
-                                                                         }).ToList();
-                    //if (jobTicketViewModel.JobTicketFleetDetailViewModels != null && jobTicketViewModel.JobTicketFleetDetailViewModels.Count > 0)
-                    //{
-                    //    jobTicketViewModel.JobTicketFleetDetailViewModels.ForEach(p => p.ListOfRateType = customerUnitsList);
-                    //}
-                    jobTicketViewModel.JobTicketEquipmentsDetailViewModels = (from jte in db.JobTicketEquipmentsDetail
-                                                                              join ic in db.ItemCode on jte.EquipmentId equals ic.ItemCodeId into aa
-                                                                              from icn in aa.DefaultIfEmpty()
-                                                                              join p in db.PurchaseOrder on jte.PurchaseOrderId equals p.PurchaseOrderId into bb
-                                                                              from po in bb.DefaultIfEmpty()
-                                                                              join uomcv in db.UOMforCustomerAndVendor on jte.UOMforCustomerAndVendorId equals uomcv.Id into cc
-                                                                              from uomcv in cc.DefaultIfEmpty()
-                                                                              where (uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcv == null)
-                                                                              //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId into dd
-                                                                              //from uom in dd.DefaultIfEmpty()
-                                                                              join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into ff
-                                                                              from uomt in ff.DefaultIfEmpty()
-                                                                              join ass in db.AssignAsset on jte.AssignAssetId equals ass.Id into ee
-                                                                              from ass in ee.DefaultIfEmpty()
+                                                                                      //from pod in db.PurchaseOrderDetail where po.PurchaseOrderId == pod.PurchaseOrderId
+                                                                                      //where (pod.ItemCodeId == jte.EquipmentId)
+                                                                                      //join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                      //from uomcvpp in ccc.DefaultIfEmpty()
+                                                                                      //where (uomcvpp.Status == (int)StatusEnum.Active && uomcvpp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvpp == null)
+                                                                                      //join uomp in db.UnitOfMeasureMaster on uomcvpp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                      //from uompp in ddd.DefaultIfEmpty()
 
-                                                                                  //from pod in db.PurchaseOrderDetail where po.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                  //where (pod.ItemCodeId == jte.EquipmentId)
-                                                                                  //join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                  //from uomcvpp in ccc.DefaultIfEmpty()
-                                                                                  //where (uomcvpp.Status == (int)StatusEnum.Active && uomcvpp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvpp == null)
-                                                                                  //join uomp in db.UnitOfMeasureMaster on uomcvpp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                  //from uompp in ddd.DefaultIfEmpty()
-
-                                                                                  //join pod in db.PurchaseOrderDetail on po.PurchaseOrderId equals pod.PurchaseOrderId into gg
-                                                                                  //from podp in gg.DefaultIfEmpty()
-                                                                                  //where (podp.ItemCodeId == jte.EquipmentId)
-                                                                                  //join uomcvp in db.UOMforCustomerAndVendor on podp.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                  //from uomcvpp in ccc.DefaultIfEmpty()
-                                                                                  //where (uomcvpp.Status == (int)StatusEnum.Active && uomcvpp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvpp == null)
-                                                                                  //join uomp in db.UnitOfMeasureMaster on uomcvpp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                  //from uompp in ddd.DefaultIfEmpty()
-                                                                              where jte.JobTicketId.ToString() == jobTicketId
-                                                                              select new JobTicketEquipmentsDetailViewModel()
-                                                                              {
-                                                                                  Id = jte.Id,
-                                                                                  JobTicketId = jte.JobTicketId,
-                                                                                  EquipmentId = jte.EquipmentId,
-                                                                                  POName = jte.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + po.PurchaseOrderNo + " - " + icn.ItemName,
-                                                                                  EquipmentName = icn.ItemName,
-                                                                                  Quantity = jte.Quantity,
-                                                                                  IsMarkUp = jte.IsMarkUp,
-                                                                                  UOMforCustomerAndVendorId = jte.UOMforCustomerAndVendorId,
-                                                                                  UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
-                                                                                  ChargesTypeName = uomcv.UnitOfMeasureName,
-                                                                                  Rate = jte.Rate,
-                                                                                  IsTaxApply = jte.IsTaxApply,
-                                                                                  TaxAmount = jte.TaxAmount,
-                                                                                  MarkUpAmount = jte.MarkUpAmount,
-                                                                                  Note = jte.Note,
-                                                                                  PurchaseOrderId = jte.PurchaseOrderId == Guid.Empty ? jte.AssignAssetId.Value : jte.PurchaseOrderId.Value,
-                                                                                  IsAsset = jte.PurchaseOrderId == Guid.Empty ? true : false,
-                                                                                  JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
-                                                                                  IsMarkUpDisable = isMarkupDisable,
-                                                                                  UOMType = uomt.MeasureTypeName,
-                                                                                  Amount = jte.Amount,
-                                                                                  POUOMforCustomerAndVendorId = jte.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
-                                                                                                                                                     where po.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                                     where (pod.ItemCodeId == jte.EquipmentId)
-                                                                                                                                                     join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                                                                                     from uomcvp in ccc.DefaultIfEmpty()
-                                                                                                                                                     where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                                                                                                     //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                                                                                     //from uompp in ddd.DefaultIfEmpty()
-                                                                                                                                                     select new
-                                                                                                                                                     {
-                                                                                                                                                         uomcvp.Id
-                                                                                                                                                     }).FirstOrDefault().Id : Guid.Empty,
-                                                                                  POUOMforCustomerAndVendorName = jte.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
-                                                                                                                                                       where po.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                                       where (pod.ItemCodeId == jte.EquipmentId)
-                                                                                                                                                       join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                                                                                       from uomcvp in ccc.DefaultIfEmpty()
-                                                                                                                                                       where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                                                                                                       //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                                                                                       //from uomp in ddd.DefaultIfEmpty()
-                                                                                                                                                       select new
-                                                                                                                                                       {
-                                                                                                                                                           uomcvp.UnitOfMeasureName
-                                                                                                                                                       }).FirstOrDefault().UnitOfMeasureName : string.Empty,
-                                                                                  ListOfEquipmentChargesType = jte.EquipmentId == Guid.Empty ? customerUnitsList : (from cpd in db.CustomerPriceSheetDetail
-                                                                                                                                                                    join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
-                                                                                                                                                                    from uom in aa.DefaultIfEmpty()
-                                                                                                                                                                    where uom.Status == (int)StatusEnum.Active
-                                                                                                                                                                        && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                        && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                                                                                                                                        //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                        && cpd.CustomerPriceSheetId == customerPriceSheetid
-                                                                                                                                                                         && cpd.IsDeleted == false && cpd.ItemCodeId == jte.EquipmentId
-                                                                                                                                                                    select new SelectListItem()
-                                                                                                                                                                    {
-                                                                                                                                                                        Text = uom.UnitOfMeasureName,
-                                                                                                                                                                        Value = uom.Id.ToString(),
-                                                                                                                                                                    }).ToList()
-                                                                              }).ToList();
+                                                                                      //join pod in db.PurchaseOrderDetail on po.PurchaseOrderId equals pod.PurchaseOrderId into gg
+                                                                                      //from podp in gg.DefaultIfEmpty()
+                                                                                      //where (podp.ItemCodeId == jte.EquipmentId)
+                                                                                      //join uomcvp in db.UOMforCustomerAndVendor on podp.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                      //from uomcvpp in ccc.DefaultIfEmpty()
+                                                                                      //where (uomcvpp.Status == (int)StatusEnum.Active && uomcvpp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvpp == null)
+                                                                                      //join uomp in db.UnitOfMeasureMaster on uomcvpp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                      //from uompp in ddd.DefaultIfEmpty()
+                                                                                  where jte.JobTicketId.ToString() == jobTicketId
+                                                                                  select new JobTicketEquipmentsDetailViewModel()
+                                                                                  {
+                                                                                      Id = jte.Id,
+                                                                                      JobTicketId = jte.JobTicketId,
+                                                                                      EquipmentId = jte.EquipmentId,
+                                                                                      POName = jte.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + po.PurchaseOrderNo + " - " + icn.ItemName,
+                                                                                      EquipmentName = icn.ItemName,
+                                                                                      Quantity = jte.Quantity,
+                                                                                      IsMarkUp = jte.IsMarkUp,
+                                                                                      UOMforCustomerAndVendorId = jte.UOMforCustomerAndVendorId,
+                                                                                      UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
+                                                                                      ChargesTypeName = uomcv.UnitOfMeasureName,
+                                                                                      Rate = jte.Rate,
+                                                                                      IsTaxApply = jte.IsTaxApply,
+                                                                                      TaxAmount = jte.TaxAmount,
+                                                                                      MarkUpAmount = jte.MarkUpAmount,
+                                                                                      Note = jte.Note,
+                                                                                      PurchaseOrderId = jte.PurchaseOrderId == Guid.Empty ? jte.AssignAssetId.Value : jte.PurchaseOrderId.Value,
+                                                                                      IsAsset = jte.PurchaseOrderId == Guid.Empty ? true : false,
+                                                                                      JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
+                                                                                      IsMarkUpDisable = isMarkupDisable,
+                                                                                      UOMType = uomt.MeasureTypeName,
+                                                                                      Amount = jte.Amount,
+                                                                                      POUOMforCustomerAndVendorId = jte.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
+                                                                                                                                                         where po.PurchaseOrderId == pod.PurchaseOrderId
+                                                                                                                                                         where (pod.ItemCodeId == jte.EquipmentId)
+                                                                                                                                                         join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                                                                                         from uomcvp in ccc.DefaultIfEmpty()
+                                                                                                                                                         where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
+                                                                                                                                                         //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                                                                                         //from uompp in ddd.DefaultIfEmpty()
+                                                                                                                                                         select new
+                                                                                                                                                         {
+                                                                                                                                                             uomcvp.Id
+                                                                                                                                                         }).FirstOrDefault().Id : Guid.Empty,
+                                                                                      POUOMforCustomerAndVendorName = jte.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
+                                                                                                                                                           where po.PurchaseOrderId == pod.PurchaseOrderId
+                                                                                                                                                           where (pod.ItemCodeId == jte.EquipmentId)
+                                                                                                                                                           join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                                                                                           from uomcvp in ccc.DefaultIfEmpty()
+                                                                                                                                                           where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
+                                                                                                                                                           //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                                                                                           //from uomp in ddd.DefaultIfEmpty()
+                                                                                                                                                           select new
+                                                                                                                                                           {
+                                                                                                                                                               uomcvp.UnitOfMeasureName
+                                                                                                                                                           }).FirstOrDefault().UnitOfMeasureName : string.Empty,
+                                                                                      ListOfEquipmentChargesType = jte.EquipmentId == Guid.Empty ? customerUnitsList : (from cpd in db.CustomerPriceSheetDetail
+                                                                                                                                                                        join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
+                                                                                                                                                                        from uom in aa.DefaultIfEmpty()
+                                                                                                                                                                        where uom.Status == (int)StatusEnum.Active
+                                                                                                                                                                            && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                                                                                                            && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
+                                                                                                                                                                            //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                                                                                                            && cpd.CustomerPriceSheetId == customerPriceSheetid
+                                                                                                                                                                             && cpd.IsDeleted == false && cpd.ItemCodeId == jte.EquipmentId
+                                                                                                                                                                        select new SelectListItem()
+                                                                                                                                                                        {
+                                                                                                                                                                            Text = uom.UnitOfMeasureName,
+                                                                                                                                                                            Value = uom.Id.ToString(),
+                                                                                                                                                                        }).ToList()
+                                                                                  }).ToList();
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
                     //if (jobTicketViewModel.JobTicketEquipmentsDetailViewModels != null && jobTicketViewModel.JobTicketEquipmentsDetailViewModels.Count > 0)
                     //{
                     //    jobTicketViewModel.JobTicketEquipmentsDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
                     //}
-                    jobTicketViewModel.JobTicketHaulDetailViewModels = (from jth in db.JobTicketHaulDetail
-                                                                        join ic in db.ItemCode on jth.HaulId equals ic.ItemCodeId into aa
-                                                                        from icn in aa.DefaultIfEmpty()
-                                                                        join p in db.PurchaseOrder on jth.PurchaseOrderId equals p.PurchaseOrderId into bb
-                                                                        from p in bb.DefaultIfEmpty()
-                                                                        join uomcv in db.UOMforCustomerAndVendor on jth.UOMforCustomerAndVendorId equals uomcv.Id into cc
-                                                                        from uomcv in cc.DefaultIfEmpty()
-                                                                        where (uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcv == null)
-                                                                        //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId into dd
-                                                                        //from uom in dd.DefaultIfEmpty()
-                                                                        join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into ff
-                                                                        from uomt in ff.DefaultIfEmpty()
-                                                                        join ass in db.AssignAsset on jth.AssignAssetId equals ass.Id into ee
-                                                                        from ass in ee.DefaultIfEmpty()
-                                                                            //join pod in db.PurchaseOrderDetail on p.PurchaseOrderId equals pod.PurchaseOrderId into gg
-                                                                            //from pod in gg.DefaultIfEmpty()
-                                                                            //where pod.ItemCodeId == jth.HaulId
-                                                                            //join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                            //from uomcvp in ccc.DefaultIfEmpty()
-                                                                            //where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                            //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                            //from uomp in ddd.DefaultIfEmpty()
-                                                                        where jth.JobTicketId.ToString() == jobTicketId
-                                                                        select new JobTicketHaulDetailViewModel()
-                                                                        {
-                                                                            Id = jth.Id,
-                                                                            JobTicketId = jth.JobTicketId,
-                                                                            POName = jth.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
-                                                                            HaulId = jth.HaulId,
-                                                                            HaulName = icn.ItemName,
-                                                                            Quantity = jth.Quantity,
-                                                                            IsMarkUp = jth.IsMarkUp,
-                                                                            UOMforCustomerAndVendorId = jth.UOMforCustomerAndVendorId,
-                                                                            UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
-                                                                            RateTypeName = uomcv.UnitOfMeasureName,
-                                                                            Rate = jth.Rate,
-                                                                            IsTaxApply = jth.IsTaxApply,
-                                                                            TaxAmount = jth.TaxAmount,
-                                                                            Note = jth.Note,
-                                                                            PurchaseOrderId = jth.PurchaseOrderId == Guid.Empty ? jth.AssignAssetId.Value : jth.PurchaseOrderId.Value,
-                                                                            IsAsset = jth.PurchaseOrderId == Guid.Empty ? true : false,
-                                                                            JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
-                                                                            IsMarkUpDisable = isMarkupDisable,
-                                                                            MarkUpAmount = jth.MarkUpAmount,
-                                                                            UOMType = uomt.MeasureTypeName,
-                                                                            Amount = jth.Amount,
-                                                                            POUOMforCustomerAndVendorId = jth.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
-                                                                                                                                               where p.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                               where (pod.ItemCodeId == jth.HaulId)
-                                                                                                                                               join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                                                                               from uomcvp in ccc.DefaultIfEmpty()
-                                                                                                                                               where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                                                                                               //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                                                                               //from uompp in ddd.DefaultIfEmpty()
-                                                                                                                                               select new
-                                                                                                                                               {
-                                                                                                                                                   uomcvp.Id
-                                                                                                                                               }).FirstOrDefault().Id : Guid.Empty,
-                                                                            POUOMforCustomerAndVendorName = jth.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
-                                                                                                                                                 where p.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                                 where (pod.ItemCodeId == jth.HaulId)
-                                                                                                                                                 join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                                                                                 from uomcvp in ccc.DefaultIfEmpty()
-                                                                                                                                                 where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                                                                                                 //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                                                                                 //from uomp in ddd.DefaultIfEmpty()
-                                                                                                                                                 select new
-                                                                                                                                                 {
-                                                                                                                                                     uomcvp.UnitOfMeasureName
-                                                                                                                                                 }).FirstOrDefault().UnitOfMeasureName : string.Empty,
-                                                                            ListOfEquipmentChargesType = jth.HaulId == Guid.Empty ? customerUnitsList : (from cpd in db.CustomerPriceSheetDetail
-                                                                                                                                                         join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
-                                                                                                                                                         from uom in aa.DefaultIfEmpty()
-                                                                                                                                                         where uom.Status == (int)StatusEnum.Active
-                                                                                                                                                             && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                             && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                                                                                                                             //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                             && cpd.CustomerPriceSheetId == customerPriceSheetid
-                                                                                                                                                              && cpd.IsDeleted == false && cpd.ItemCodeId == jth.HaulId
-                                                                                                                                                         select new SelectListItem()
-                                                                                                                                                         {
-                                                                                                                                                             Text = uom.UnitOfMeasureName,
-                                                                                                                                                             Value = uom.Id.ToString(),
-                                                                                                                                                         }).ToList()
-                                                                            //POUOMforCustomerAndVendorId = uomcvp.Id,
-                                                                            //POUOMforCustomerAndVendorName = uomp.UnitOfMeasureName
-                                                                        }).ToList();
-                    //if (jobTicketViewModel.JobTicketHaulDetailViewModels != null && jobTicketViewModel.JobTicketHaulDetailViewModels.Count > 0)
-                    //{
-                    //    jobTicketViewModel.JobTicketHaulDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
-                    //}
-                    jobTicketViewModel.JobTicketServiceDetailViewModels = (from jts in db.JobTicketServiceDetail
-                                                                           join ic in db.ItemCode on jts.ServiceId equals ic.ItemCodeId into aa
-                                                                           from icn in aa.DefaultIfEmpty()
-                                                                           join p in db.PurchaseOrder on jts.PurchaseOrderId equals p.PurchaseOrderId into bb
-                                                                           from p in bb.DefaultIfEmpty()
-                                                                           join uomcv in db.UOMforCustomerAndVendor on jts.UOMforCustomerAndVendorId equals uomcv.Id into cc
-                                                                           from uomcv in cc.DefaultIfEmpty()
-                                                                           where (uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcv == null)
-                                                                           //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId into dd
-                                                                           //from uom in dd.DefaultIfEmpty()
-                                                                           join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into ff
-                                                                           from uomt in ff.DefaultIfEmpty()
-                                                                           join ass in db.AssignAsset on jts.AssignAssetId equals ass.Id into ee
-                                                                           from ass in ee.DefaultIfEmpty()
-                                                                               //join pod in db.PurchaseOrderDetail on p.PurchaseOrderId equals pod.PurchaseOrderId into gg
-                                                                               //from pod in gg.DefaultIfEmpty()
-                                                                               //where pod.ItemCodeId == jts.ServiceId
-                                                                               //join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                               //from uomcvp in ccc.DefaultIfEmpty()
-                                                                               //where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                               //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                               //from uomp in ddd.DefaultIfEmpty()
-                                                                           where jts.JobTicketId.ToString() == jobTicketId
-                                                                           select new JobTicketServiceDetailViewModel()
-                                                                           {
-                                                                               Id = jts.Id,
-                                                                               JobTicketId = jts.JobTicketId,
-                                                                               ServiceId = jts.ServiceId,
-                                                                               POName = jts.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
-                                                                               ServiceName = icn.ItemName,
-                                                                               Quantity = jts.Quantity,
-                                                                               IsMarkUp = jts.IsMarkUp,
-                                                                               UOMforCustomerAndVendorId = jts.UOMforCustomerAndVendorId,
-                                                                               UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
-                                                                               RateTypeName = uomcv.UnitOfMeasureName,
-                                                                               Rate = jts.Rate,
-                                                                               IsTaxApply = jts.IsTaxApply,
-                                                                               TaxAmount = jts.TaxAmount,
-                                                                               Note = jts.Note,
-                                                                               PurchaseOrderId = jts.PurchaseOrderId == Guid.Empty ? jts.AssignAssetId.Value : jts.PurchaseOrderId.Value,
-                                                                               IsAsset = jts.PurchaseOrderId == Guid.Empty ? true : false,
-                                                                               JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
-                                                                               IsMarkUpDisable = isMarkupDisable,
-                                                                               MarkUpAmount = jts.MarkUpAmount,
-                                                                               UOMType = uomt.MeasureTypeName,
-                                                                               Amount = jts.Amount,
-                                                                               POUOMforCustomerAndVendorId = jts.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
-                                                                                                                                                  where p.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                                  where (pod.ItemCodeId == jts.ServiceId)
-                                                                                                                                                  join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                                                                                  from uomcvp in ccc.DefaultIfEmpty()
-                                                                                                                                                  where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                                                                                                  //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                                                                                  //from uompp in ddd.DefaultIfEmpty()
-                                                                                                                                                  select new
-                                                                                                                                                  {
-                                                                                                                                                      uomcvp.Id
-                                                                                                                                                  }).FirstOrDefault().Id : Guid.Empty,
-                                                                               POUOMforCustomerAndVendorName = jts.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
-                                                                                                                                                    where p.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                                    where (pod.ItemCodeId == jts.ServiceId)
-                                                                                                                                                    join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
-                                                                                                                                                    from uomcvp in ccc.DefaultIfEmpty()
-                                                                                                                                                    where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
-                                                                                                                                                    //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
-                                                                                                                                                    //from uomp in ddd.DefaultIfEmpty()
-                                                                                                                                                    select new
-                                                                                                                                                    {
-                                                                                                                                                        uomcvp.UnitOfMeasureName
-                                                                                                                                                    }).FirstOrDefault().UnitOfMeasureName : string.Empty,
-                                                                               ListOfEquipmentChargesType = jts.ServiceId == Guid.Empty ? customerUnitsList : (from cpd in db.CustomerPriceSheetDetail
-                                                                                                                                                               join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
-                                                                                                                                                               from uom in aa.DefaultIfEmpty()
-                                                                                                                                                               where uom.Status == (int)StatusEnum.Active
-                                                                                                                                                                   && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                   && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                                                                                                                                   //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                   && cpd.CustomerPriceSheetId == customerPriceSheetid
-                                                                                                                                                                    && cpd.IsDeleted == false && cpd.ItemCodeId == jts.ServiceId
-                                                                                                                                                               select new SelectListItem()
-                                                                                                                                                               {
-                                                                                                                                                                   Text = uom.UnitOfMeasureName,
-                                                                                                                                                                   Value = uom.Id.ToString(),
-                                                                                                                                                               }).ToList()
-                                                                               //POUOMforCustomerAndVendorId = uomcvp.Id,
-                                                                               //POUOMforCustomerAndVendorName = uomp.UnitOfMeasureName
-                                                                           }).ToList();
-                    //if (jobTicketViewModel.JobTicketServiceDetailViewModels != null && jobTicketViewModel.JobTicketServiceDetailViewModels.Count > 0)
-                    //{
-                    //    jobTicketViewModel.JobTicketServiceDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
-                    //}
-                    jobTicketViewModel.JobTicketMaterialDetailViewModels = (from jtm in db.JobTicketMaterialDetail
-                                                                            join ic in db.ItemCode on jtm.MaterialId equals ic.ItemCodeId into aa
+                    try
+                    {
+
+
+                        jobTicketViewModel.JobTicketHaulDetailViewModels = (from jth in db.JobTicketHaulDetail
+                                                                            join ic in db.ItemCode on jth.HaulId equals ic.ItemCodeId into aa
                                                                             from icn in aa.DefaultIfEmpty()
-                                                                            join p in db.PurchaseOrder on jtm.PurchaseOrderId equals p.PurchaseOrderId into bb
+                                                                            join p in db.PurchaseOrder on jth.PurchaseOrderId equals p.PurchaseOrderId into bb
                                                                             from p in bb.DefaultIfEmpty()
-                                                                            join uomcv in db.UOMforCustomerAndVendor on jtm.UOMforCustomerAndVendorId equals uomcv.Id into cc
+                                                                            join uomcv in db.UOMforCustomerAndVendor on jth.UOMforCustomerAndVendorId equals uomcv.Id into cc
                                                                             from uomcv in cc.DefaultIfEmpty()
                                                                             where (uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcv == null)
                                                                             //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId into dd
                                                                             //from uom in dd.DefaultIfEmpty()
                                                                             join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into ff
                                                                             from uomt in ff.DefaultIfEmpty()
-                                                                            join ass in db.AssignAsset on jtm.AssignAssetId equals ass.Id into ee
+                                                                            join ass in db.AssignAsset on jth.AssignAssetId equals ass.Id into ee
                                                                             from ass in ee.DefaultIfEmpty()
                                                                                 //join pod in db.PurchaseOrderDetail on p.PurchaseOrderId equals pod.PurchaseOrderId into gg
                                                                                 //from pod in gg.DefaultIfEmpty()
-                                                                                //where pod.ItemCodeId == jtm.MaterialId
+                                                                                //where pod.ItemCodeId == jth.HaulId
                                                                                 //join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
                                                                                 //from uomcvp in ccc.DefaultIfEmpty()
                                                                                 //where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
                                                                                 //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
                                                                                 //from uomp in ddd.DefaultIfEmpty()
-                                                                            where jtm.JobTicketId.ToString() == jobTicketId
-                                                                            select new JobTicketMaterialDetailViewModel()
+                                                                            where jth.JobTicketId.ToString() == jobTicketId
+                                                                            select new JobTicketHaulDetailViewModel()
                                                                             {
-                                                                                Id = jtm.Id,
-                                                                                JobTicketId = jtm.JobTicketId,
-                                                                                MaterialId = jtm.MaterialId,
-                                                                                POName = jtm.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
-                                                                                MaterialName = icn.ItemName,
-                                                                                Quantity = jtm.Quantity,
-                                                                                IsMarkUp = jtm.IsMarkUp,
-                                                                                UOMforCustomerAndVendorId = jtm.UOMforCustomerAndVendorId,
+                                                                                Id = jth.Id,
+                                                                                JobTicketId = jth.JobTicketId,
+                                                                                POName = jth.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
+                                                                                HaulId = jth.HaulId,
+                                                                                HaulName = icn.ItemName,
+                                                                                Quantity = jth.Quantity,
+                                                                                IsMarkUp = jth.IsMarkUp,
+                                                                                UOMforCustomerAndVendorId = jth.UOMforCustomerAndVendorId,
                                                                                 UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
                                                                                 RateTypeName = uomcv.UnitOfMeasureName,
-                                                                                Rate = jtm.Rate,
-                                                                                IsTaxApply = jtm.IsTaxApply,
-                                                                                TaxAmount = jtm.TaxAmount,
-                                                                                Note = jtm.Note,
-                                                                                PurchaseOrderId = jtm.PurchaseOrderId == Guid.Empty ? jtm.AssignAssetId.Value : jtm.PurchaseOrderId.Value,
-                                                                                IsAsset = jtm.PurchaseOrderId == Guid.Empty ? true : false,
+                                                                                Rate = jth.Rate,
+                                                                                IsTaxApply = jth.IsTaxApply,
+                                                                                TaxAmount = jth.TaxAmount,
+                                                                                Note = jth.Note,
+                                                                                PurchaseOrderId = jth.PurchaseOrderId == Guid.Empty ? jth.AssignAssetId.Value : jth.PurchaseOrderId.Value,
+                                                                                IsAsset = jth.PurchaseOrderId == Guid.Empty ? true : false,
                                                                                 JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
                                                                                 IsMarkUpDisable = isMarkupDisable,
-                                                                                MarkUpAmount = jtm.MarkUpAmount,
+                                                                                MarkUpAmount = jth.MarkUpAmount,
                                                                                 UOMType = uomt.MeasureTypeName,
-                                                                                Amount = jtm.Amount,
-                                                                                POUOMforCustomerAndVendorId = jtm.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
+                                                                                Amount = jth.Amount,
+                                                                                POUOMforCustomerAndVendorId = jth.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
                                                                                                                                                    where p.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                                   where (pod.ItemCodeId == jtm.MaterialId)
+                                                                                                                                                   where (pod.ItemCodeId == jth.HaulId)
                                                                                                                                                    join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
                                                                                                                                                    from uomcvp in ccc.DefaultIfEmpty()
                                                                                                                                                    where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
@@ -1661,9 +1274,9 @@ namespace Rogue.API.Repository
                                                                                                                                                    {
                                                                                                                                                        uomcvp.Id
                                                                                                                                                    }).FirstOrDefault().Id : Guid.Empty,
-                                                                                POUOMforCustomerAndVendorName = jtm.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
+                                                                                POUOMforCustomerAndVendorName = jth.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
                                                                                                                                                      where p.PurchaseOrderId == pod.PurchaseOrderId
-                                                                                                                                                     where (pod.ItemCodeId == jtm.MaterialId)
+                                                                                                                                                     where (pod.ItemCodeId == jth.HaulId)
                                                                                                                                                      join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
                                                                                                                                                      from uomcvp in ccc.DefaultIfEmpty()
                                                                                                                                                      where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
@@ -1673,39 +1286,244 @@ namespace Rogue.API.Repository
                                                                                                                                                      {
                                                                                                                                                          uomcvp.UnitOfMeasureName
                                                                                                                                                      }).FirstOrDefault().UnitOfMeasureName : string.Empty,
-                                                                                ListOfEquipmentChargesType = jtm.MaterialId == Guid.Empty ? customerUnitsList : (from cpd in db.CustomerPriceSheetDetail
-                                                                                                                                                                 join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
-                                                                                                                                                                 from uom in aa.DefaultIfEmpty()
-                                                                                                                                                                 where uom.Status == (int)StatusEnum.Active
-                                                                                                                                                                     && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                     && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                                                                                                                                     //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                                                                                                     && cpd.CustomerPriceSheetId == customerPriceSheetid
-                                                                                                                                                                      && cpd.IsDeleted == false && cpd.ItemCodeId == jtm.MaterialId
-                                                                                                                                                                 select new SelectListItem()
-                                                                                                                                                                 {
-                                                                                                                                                                     Text = uom.UnitOfMeasureName,
-                                                                                                                                                                     Value = uom.Id.ToString(),
-                                                                                                                                                                 }).ToList()
+                                                                                ListOfEquipmentChargesType = jth.HaulId == Guid.Empty ? customerUnitsList : (from cpd in db.CustomerPriceSheetDetail
+                                                                                                                                                             join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
+                                                                                                                                                             from uom in aa.DefaultIfEmpty()
+                                                                                                                                                             where uom.Status == (int)StatusEnum.Active
+                                                                                                                                                                 && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                                                                                                 && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
+                                                                                                                                                                 //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                                                                                                 && cpd.CustomerPriceSheetId == customerPriceSheetid
+                                                                                                                                                                  && cpd.IsDeleted == false && cpd.ItemCodeId == jth.HaulId
+                                                                                                                                                             select new SelectListItem()
+                                                                                                                                                             {
+                                                                                                                                                                 Text = uom.UnitOfMeasureName,
+                                                                                                                                                                 Value = uom.Id.ToString(),
+                                                                                                                                                             }).ToList()
                                                                                 //POUOMforCustomerAndVendorId = uomcvp.Id,
                                                                                 //POUOMforCustomerAndVendorName = uomp.UnitOfMeasureName
                                                                             }).ToList();
-                    //if (jobTicketViewModel.JobTicketMaterialDetailViewModels != null && jobTicketViewModel.JobTicketMaterialDetailViewModels.Count > 0)
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                    //if (jobTicketViewModel.JobTicketHaulDetailViewModels != null && jobTicketViewModel.JobTicketHaulDetailViewModels.Count > 0)
                     //{
-                    //    jobTicketViewModel.JobTicketMaterialDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
+                    //    jobTicketViewModel.JobTicketHaulDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
                     //}
-                    jobTicketViewModel.JobTicketHistoryViewModels = (from jth in db.JobTicketHistory
-                                                                     where jth.JobTicketId.ToString() == jobTicketId
-                                                                     orderby jth.EffectDate descending
-                                                                     select new JobTicketHistoryViewModel()
-                                                                     {
-                                                                         JobTicketHistoryId = jth.JobTicketHistoryId,
-                                                                         JobTicketId = jth.JobTicketId,
-                                                                         EffectDate = jth.EffectDate,
-                                                                         Action = jth.Action,
-                                                                         ChangesMadeBy = jth.ChangesMadeBy,
-                                                                         Notes = jth.Notes
-                                                                     }).ToList();
+                    try
+                    {
+
+
+                        jobTicketViewModel.JobTicketServiceDetailViewModels = (from jts in db.JobTicketServiceDetail
+                                                                               join ic in db.ItemCode on jts.ServiceId equals ic.ItemCodeId into aa
+                                                                               from icn in aa.DefaultIfEmpty()
+                                                                               join p in db.PurchaseOrder on jts.PurchaseOrderId equals p.PurchaseOrderId into bb
+                                                                               from p in bb.DefaultIfEmpty()
+                                                                               join uomcv in db.UOMforCustomerAndVendor on jts.UOMforCustomerAndVendorId equals uomcv.Id into cc
+                                                                               from uomcv in cc.DefaultIfEmpty()
+                                                                               where (uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcv == null)
+                                                                               //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId into dd
+                                                                               //from uom in dd.DefaultIfEmpty()
+                                                                               join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into ff
+                                                                               from uomt in ff.DefaultIfEmpty()
+                                                                               join ass in db.AssignAsset on jts.AssignAssetId equals ass.Id into ee
+                                                                               from ass in ee.DefaultIfEmpty()
+                                                                                   //join pod in db.PurchaseOrderDetail on p.PurchaseOrderId equals pod.PurchaseOrderId into gg
+                                                                                   //from pod in gg.DefaultIfEmpty()
+                                                                                   //where pod.ItemCodeId == jts.ServiceId
+                                                                                   //join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                   //from uomcvp in ccc.DefaultIfEmpty()
+                                                                                   //where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
+                                                                                   //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                   //from uomp in ddd.DefaultIfEmpty()
+                                                                               where jts.JobTicketId.ToString() == jobTicketId
+                                                                               select new JobTicketServiceDetailViewModel()
+                                                                               {
+                                                                                   Id = jts.Id,
+                                                                                   JobTicketId = jts.JobTicketId,
+                                                                                   ServiceId = jts.ServiceId,
+                                                                                   POName = jts.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
+                                                                                   ServiceName = icn.ItemName,
+                                                                                   Quantity = jts.Quantity,
+                                                                                   IsMarkUp = jts.IsMarkUp,
+                                                                                   UOMforCustomerAndVendorId = jts.UOMforCustomerAndVendorId,
+                                                                                   UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
+                                                                                   RateTypeName = uomcv.UnitOfMeasureName,
+                                                                                   Rate = jts.Rate,
+                                                                                   IsTaxApply = jts.IsTaxApply,
+                                                                                   TaxAmount = jts.TaxAmount,
+                                                                                   Note = jts.Note,
+                                                                                   PurchaseOrderId = jts.PurchaseOrderId == Guid.Empty ? jts.AssignAssetId.Value : jts.PurchaseOrderId.Value,
+                                                                                   IsAsset = jts.PurchaseOrderId == Guid.Empty ? true : false,
+                                                                                   JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
+                                                                                   IsMarkUpDisable = isMarkupDisable,
+                                                                                   MarkUpAmount = jts.MarkUpAmount,
+                                                                                   UOMType = uomt.MeasureTypeName,
+                                                                                   Amount = jts.Amount,
+                                                                                   POUOMforCustomerAndVendorId = jts.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
+                                                                                                                                                      where p.PurchaseOrderId == pod.PurchaseOrderId
+                                                                                                                                                      where (pod.ItemCodeId == jts.ServiceId)
+                                                                                                                                                      join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                                                                                      from uomcvp in ccc.DefaultIfEmpty()
+                                                                                                                                                      where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
+                                                                                                                                                      //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                                                                                      //from uompp in ddd.DefaultIfEmpty()
+                                                                                                                                                      select new
+                                                                                                                                                      {
+                                                                                                                                                          uomcvp.Id
+                                                                                                                                                      }).FirstOrDefault().Id : Guid.Empty,
+                                                                                   POUOMforCustomerAndVendorName = jts.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
+                                                                                                                                                        where p.PurchaseOrderId == pod.PurchaseOrderId
+                                                                                                                                                        where (pod.ItemCodeId == jts.ServiceId)
+                                                                                                                                                        join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                                                                                        from uomcvp in ccc.DefaultIfEmpty()
+                                                                                                                                                        where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
+                                                                                                                                                        //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                                                                                        //from uomp in ddd.DefaultIfEmpty()
+                                                                                                                                                        select new
+                                                                                                                                                        {
+                                                                                                                                                            uomcvp.UnitOfMeasureName
+                                                                                                                                                        }).FirstOrDefault().UnitOfMeasureName : string.Empty,
+                                                                                   ListOfEquipmentChargesType = jts.ServiceId == Guid.Empty ? customerUnitsList : (from cpd in db.CustomerPriceSheetDetail
+                                                                                                                                                                   join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
+                                                                                                                                                                   from uom in aa.DefaultIfEmpty()
+                                                                                                                                                                   where uom.Status == (int)StatusEnum.Active
+                                                                                                                                                                       && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                                                                                                       && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
+                                                                                                                                                                       //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                                                                                                       && cpd.CustomerPriceSheetId == customerPriceSheetid
+                                                                                                                                                                        && cpd.IsDeleted == false && cpd.ItemCodeId == jts.ServiceId
+                                                                                                                                                                   select new SelectListItem()
+                                                                                                                                                                   {
+                                                                                                                                                                       Text = uom.UnitOfMeasureName,
+                                                                                                                                                                       Value = uom.Id.ToString(),
+                                                                                                                                                                   }).ToList()
+                                                                                   //POUOMforCustomerAndVendorId = uomcvp.Id,
+                                                                                   //POUOMforCustomerAndVendorName = uomp.UnitOfMeasureName
+                                                                               }).ToList();
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
+                    //if (jobTicketViewModel.JobTicketServiceDetailViewModels != null && jobTicketViewModel.JobTicketServiceDetailViewModels.Count > 0)
+                    //{
+                    //    jobTicketViewModel.JobTicketServiceDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
+                    //}
+                    try
+                    {
+
+
+                        jobTicketViewModel.JobTicketMaterialDetailViewModels = (from jtm in db.JobTicketMaterialDetail
+                                                                                join ic in db.ItemCode on jtm.MaterialId equals ic.ItemCodeId into aa
+                                                                                from icn in aa.DefaultIfEmpty()
+                                                                                join p in db.PurchaseOrder on jtm.PurchaseOrderId equals p.PurchaseOrderId into bb
+                                                                                from p in bb.DefaultIfEmpty()
+                                                                                join uomcv in db.UOMforCustomerAndVendor on jtm.UOMforCustomerAndVendorId equals uomcv.Id into cc
+                                                                                from uomcv in cc.DefaultIfEmpty()
+                                                                                where (uomcv.Status == (int)StatusEnum.Active && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcv == null)
+                                                                                //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId into dd
+                                                                                //from uom in dd.DefaultIfEmpty()
+                                                                                join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId into ff
+                                                                                from uomt in ff.DefaultIfEmpty()
+                                                                                join ass in db.AssignAsset on jtm.AssignAssetId equals ass.Id into ee
+                                                                                from ass in ee.DefaultIfEmpty()
+                                                                                    //join pod in db.PurchaseOrderDetail on p.PurchaseOrderId equals pod.PurchaseOrderId into gg
+                                                                                    //from pod in gg.DefaultIfEmpty()
+                                                                                    //where pod.ItemCodeId == jtm.MaterialId
+                                                                                    //join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                    //from uomcvp in ccc.DefaultIfEmpty()
+                                                                                    //where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
+                                                                                    //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                    //from uomp in ddd.DefaultIfEmpty()
+                                                                                where jtm.JobTicketId.ToString() == jobTicketId
+                                                                                select new JobTicketMaterialDetailViewModel()
+                                                                                {
+                                                                                    Id = jtm.Id,
+                                                                                    JobTicketId = jtm.JobTicketId,
+                                                                                    MaterialId = jtm.MaterialId,
+                                                                                    POName = jtm.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
+                                                                                    MaterialName = icn.ItemName,
+                                                                                    Quantity = jtm.Quantity,
+                                                                                    IsMarkUp = jtm.IsMarkUp,
+                                                                                    UOMforCustomerAndVendorId = jtm.UOMforCustomerAndVendorId,
+                                                                                    UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName,
+                                                                                    RateTypeName = uomcv.UnitOfMeasureName,
+                                                                                    Rate = jtm.Rate,
+                                                                                    IsTaxApply = jtm.IsTaxApply,
+                                                                                    TaxAmount = jtm.TaxAmount,
+                                                                                    Note = jtm.Note,
+                                                                                    PurchaseOrderId = jtm.PurchaseOrderId == Guid.Empty ? jtm.AssignAssetId.Value : jtm.PurchaseOrderId.Value,
+                                                                                    IsAsset = jtm.PurchaseOrderId == Guid.Empty ? true : false,
+                                                                                    JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
+                                                                                    IsMarkUpDisable = isMarkupDisable,
+                                                                                    MarkUpAmount = jtm.MarkUpAmount,
+                                                                                    UOMType = uomt.MeasureTypeName,
+                                                                                    Amount = jtm.Amount,
+                                                                                    POUOMforCustomerAndVendorId = jtm.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
+                                                                                                                                                       where p.PurchaseOrderId == pod.PurchaseOrderId
+                                                                                                                                                       where (pod.ItemCodeId == jtm.MaterialId)
+                                                                                                                                                       join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                                                                                       from uomcvp in ccc.DefaultIfEmpty()
+                                                                                                                                                       where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
+                                                                                                                                                       //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                                                                                       //from uompp in ddd.DefaultIfEmpty()
+                                                                                                                                                       select new
+                                                                                                                                                       {
+                                                                                                                                                           uomcvp.Id
+                                                                                                                                                       }).FirstOrDefault().Id : Guid.Empty,
+                                                                                    POUOMforCustomerAndVendorName = jtm.PurchaseOrderId != Guid.Empty ? (from pod in db.PurchaseOrderDetail
+                                                                                                                                                         where p.PurchaseOrderId == pod.PurchaseOrderId
+                                                                                                                                                         where (pod.ItemCodeId == jtm.MaterialId)
+                                                                                                                                                         join uomcvp in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcvp.Id into ccc
+                                                                                                                                                         from uomcvp in ccc.DefaultIfEmpty()
+                                                                                                                                                         where (uomcvp.Status == (int)StatusEnum.Active && uomcvp.ApprovedStatus == (int)ApprovedStatusEnum.Approved || uomcvp == null)
+                                                                                                                                                         //join uomp in db.UnitOfMeasureMaster on uomcvp.UnitOfMeasureId equals uomp.UnitOfMeasureId into ddd
+                                                                                                                                                         //from uomp in ddd.DefaultIfEmpty()
+                                                                                                                                                         select new
+                                                                                                                                                         {
+                                                                                                                                                             uomcvp.UnitOfMeasureName
+                                                                                                                                                         }).FirstOrDefault().UnitOfMeasureName : string.Empty,
+                                                                                    ListOfEquipmentChargesType = jtm.MaterialId == Guid.Empty ? customerUnitsList : (from cpd in db.CustomerPriceSheetDetail
+                                                                                                                                                                     join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
+                                                                                                                                                                     from uom in aa.DefaultIfEmpty()
+                                                                                                                                                                     where uom.Status == (int)StatusEnum.Active
+                                                                                                                                                                         && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                                                                                                         && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
+                                                                                                                                                                         //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                                                                                                         && cpd.CustomerPriceSheetId == customerPriceSheetid
+                                                                                                                                                                          && cpd.IsDeleted == false && cpd.ItemCodeId == jtm.MaterialId
+                                                                                                                                                                     select new SelectListItem()
+                                                                                                                                                                     {
+                                                                                                                                                                         Text = uom.UnitOfMeasureName,
+                                                                                                                                                                         Value = uom.Id.ToString(),
+                                                                                                                                                                     }).ToList()
+                                                                                    //POUOMforCustomerAndVendorId = uomcvp.Id,
+                                                                                    //POUOMforCustomerAndVendorName = uomp.UnitOfMeasureName
+                                                                                }).ToList();
+                        //if (jobTicketViewModel.JobTicketMaterialDetailViewModels != null && jobTicketViewModel.JobTicketMaterialDetailViewModels.Count > 0)
+                        //{
+                        //    jobTicketViewModel.JobTicketMaterialDetailViewModels.ForEach(p => p.ListOfEquipmentChargesType = customerUnitsList);
+                        //}
+                        jobTicketViewModel.JobTicketHistoryViewModels = (from jth in db.JobTicketHistory
+                                                                         where jth.JobTicketId.ToString() == jobTicketId
+                                                                         orderby jth.EffectDate descending
+                                                                         select new JobTicketHistoryViewModel()
+                                                                         {
+                                                                             JobTicketHistoryId = jth.JobTicketHistoryId,
+                                                                             JobTicketId = jth.JobTicketId,
+                                                                             EffectDate = jth.EffectDate,
+                                                                             Action = jth.Action,
+                                                                             ChangesMadeBy = jth.ChangesMadeBy,
+                                                                             Notes = jth.Notes
+                                                                         }).ToList();
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
+                    }
                     if (jobTicketViewModel.CustomerSalesTaxTypeId == (int)CustomerSalesTaxTypeEnum.CustomTax)
                     {
                         jobTicketViewModel.ListOfCustomTaxRates = (from ctm in db.CustomTaxRatesMaster
@@ -1728,114 +1546,119 @@ namespace Rogue.API.Repository
                                                              Text = c.CustomerName,
                                                              Value = c.CustomerId.ToString(),
                                                          }).ToList();
-                    jobTicketViewModel.ListOfLeaselocations = (from r in db.LeaseLocation
-                                                               where r.Status == (int)StatusEnum.Active
-                                                                && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                && r.CustomerId == jobTicketViewModel.CustomerId
-                                                               orderby r.LeaseLocationName ascending
-                                                               select new SelectListItem()
-                                                               {
-                                                                   Text = r.LeaseLocationName,
-                                                                   Value = r.LeaseLocationId.ToString(),
-                                                               }).ToList();
-                    jobTicketViewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
-                                                           join btbm in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals btbm.BillingTypeId
-                                                           where bt.Status == (int)StatusEnum.Active && btbm.JobClassTypeId == jobTicketViewModel.JobClassTypeId
-                                                           orderby bt.BilingTypeName ascending
-                                                           select new SelectListItem()
-                                                           {
-                                                               Text = bt.BilingTypeName,
-                                                               Value = bt.BilingTypeId.ToString(),
-                                                           }).ToList();
-                    jobTicketViewModel.ListOfClass = (from c in db.ItemClass
-                                                      join jctbm in db.ItemClassBranchMapping on c.ItemClassId equals jctbm.ItemClassId
-                                                      where c.Status == (int)StatusEnum.Active && jctbm.BranchId == jobTicketViewModel.BranchLocationId && c.QuickBookId != null
-                                                      orderby c.ItemClassName ascending
-                                                      select new SelectListItem()
-                                                      {
-                                                          Text = c.ItemClassName,
-                                                          Value = c.ItemClassId.ToString(),
-                                                      }).ToList();
-                    jobTicketViewModel.ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
-                                                           join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
-                                                           where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
-                                                            && u.BranchLocationId == jobTicketViewModel.BranchLocationId
-                                                           orderby u.FirstName + ' ' + u.LastName ascending
-                                                           select new SelectListItem()
-                                                           {
-                                                               Text = u.FirstName + ' ' + u.LastName,
-                                                               Value = u.ID.ToString(),
-                                                           }).ToList();
-                    jobTicketViewModel.ListOfJobClassType = (from jct in db.JobClassType
-                                                             join jctbm in db.JobClassTypeBranchMapping on jct.JobClassTypeId equals jctbm.JobClassTypeId
-                                                             where jct.Status == (int)StatusEnum.Active && jctbm.BranchId == jobTicketViewModel.BranchLocationId
-                                                             orderby jct.JobClassTypeName ascending
-                                                             select new SelectListJTItemOption()
-                                                             {
-                                                                 Text = jct.JobClassTypeName,
-                                                                 Value = jct.JobClassTypeId.ToString(),
-                                                                 IsTaxable = jct.TaxApplicable
-                                                             }).ToList();
-                    jobTicketViewModel.ListOfCustomerForeman = (from cf in db.CustomerForeman
-                                                                where cf.Status == (int)StatusEnum.Active
-                                                                && cf.CustomerId == jobTicketViewModel.CustomerId
-                                                                orderby cf.FirstName + ' ' + cf.LastName ascending
-                                                                select new SelectListItem()
-                                                                {
-                                                                    Text = cf.FirstName + ' ' + cf.LastName,
-                                                                    Value = cf.CustomerForemanId.ToString(),
-                                                                }).ToList();
-                    jobTicketViewModel.ListOfBranchLocation = (from bl in db.BranchLocation
-                                                               where bl.Status == (int)StatusEnum.Active && bl.QuickBookId != null
-                                                               orderby bl.BranchLocationName ascending
-                                                               select new SelectListItem()
-                                                               {
-                                                                   Text = bl.BranchLocationName,
-                                                                   Value = bl.BranchId.ToString(),
-                                                               }).ToList();
+                    try
+                    {
 
-                    //jobTicketViewModel.EquipmentsPOListIds = (from map in db.JobTicketsPOMapping
-                    //                                          join ps in db.PriceSheetMaster on map.ItemCategoryId equals ps.CategoryId
-                    //                                          join jtc in db.JobTicketCategory on ps.JobTicketCategoryId equals jtc.Id
-                    //                                          where map.JobTicketId == jobTicketViewModel.JobTicketId && jtc.Name == "Equipment"
-                    //                                          select map.PurchaseOrderId.ToString()).ToList();
-                    //jobTicketViewModel.HaulPOListIds = (from map in db.JobTicketsPOMapping
-                    //                                    join ps in db.PriceSheetMaster on map.ItemCategoryId equals ps.CategoryId
-                    //                                    join jtc in db.JobTicketCategory on ps.JobTicketCategoryId equals jtc.Id
-                    //                                    where map.JobTicketId == jobTicketViewModel.JobTicketId && jtc.Name == "Hauler"
-                    //                                    select map.PurchaseOrderId.ToString()).ToList();
-                    //jobTicketViewModel.ServicesPOListIds = (from map in db.JobTicketsPOMapping
-                    //                                        join ps in db.PriceSheetMaster on map.ItemCategoryId equals ps.CategoryId
-                    //                                        join jtc in db.JobTicketCategory on ps.JobTicketCategoryId equals jtc.Id
-                    //                                        where map.JobTicketId == jobTicketViewModel.JobTicketId && jtc.Name == "Service"
-                    //                                        select map.PurchaseOrderId.ToString()).ToList();
-                    //jobTicketViewModel.MaterialPOListIds = (from map in db.JobTicketsPOMapping
-                    //                                        join ps in db.PriceSheetMaster on map.ItemCategoryId equals ps.CategoryId
-                    //                                        join jtc in db.JobTicketCategory on ps.JobTicketCategoryId equals jtc.Id
-                    //                                        where map.JobTicketId == jobTicketViewModel.JobTicketId && jtc.Name == "Material"
-                    //                                        select map.PurchaseOrderId.ToString()).ToList();
-                    jobTicketViewModel.ListOfProjects = (from p in db.Project
-                                                         where p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved
-                                                         && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                         orderby p.ProjectName ascending
-                                                         select new SelectListItem()
-                                                         {
-                                                             Text = p.ProjectName,
-                                                             Value = p.ProjectId.ToString(),
-                                                         }).ToList();
-                    jobTicketViewModel.ListChangeOrderRequest = (from p in db.ChangeOrderRequest
-                                                                 where
-                                                                  //p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved &&
-                                                                  p.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                  && p.ProjectId == jobTicketViewModel.ProjectId
-                                                                 orderby p.ChangeOrderName ascending
-                                                                 select new SelectListItem()
+
+                        jobTicketViewModel.ListOfLeaselocations = (from r in db.LeaseLocation
+                                                                   where r.Status == (int)StatusEnum.Active
+                                                                    && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                    && r.CustomerId == jobTicketViewModel.CustomerId
+                                                                   orderby r.LeaseLocationName ascending
+                                                                   select new SelectListItem()
+                                                                   {
+                                                                       Text = r.LeaseLocationName,
+                                                                       Value = r.LeaseLocationId.ToString(),
+                                                                   }).ToList();
+                        jobTicketViewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
+                                                               join btbm in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals btbm.BillingTypeId
+                                                               where bt.Status == (int)StatusEnum.Active && btbm.JobClassTypeId == jobTicketViewModel.JobClassTypeId
+                                                               orderby bt.BilingTypeName ascending
+                                                               select new SelectListItem()
+                                                               {
+                                                                   Text = bt.BilingTypeName,
+                                                                   Value = bt.BilingTypeId.ToString(),
+                                                               }).ToList();
+                        jobTicketViewModel.ListOfClass = (from c in db.ItemClass
+                                                          join jctbm in db.ItemClassBranchMapping on c.ItemClassId equals jctbm.ItemClassId
+                                                          where c.Status == (int)StatusEnum.Active && jctbm.BranchId == jobTicketViewModel.BranchLocationId && c.QuickBookId != null
+                                                          orderby c.ItemClassName ascending
+                                                          select new SelectListItem()
+                                                          {
+                                                              Text = c.ItemClassName,
+                                                              Value = c.ItemClassId.ToString(),
+                                                          }).ToList();
+                        jobTicketViewModel.ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
+                                                               join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
+                                                               where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
+                                                                && u.BranchLocationId == jobTicketViewModel.BranchLocationId
+                                                               orderby u.FirstName + ' ' + u.LastName ascending
+                                                               select new SelectListItem()
+                                                               {
+                                                                   Text = u.FirstName + ' ' + u.LastName,
+                                                                   Value = u.ID.ToString(),
+                                                               }).ToList();
+                        jobTicketViewModel.ListOfJobClassType = (from jct in db.JobClassType
+                                                                 join jctbm in db.JobClassTypeBranchMapping on jct.JobClassTypeId equals jctbm.JobClassTypeId
+                                                                 where jct.Status == (int)StatusEnum.Active && jctbm.BranchId == jobTicketViewModel.BranchLocationId
+                                                                 orderby jct.JobClassTypeName ascending
+                                                                 select new SelectListJTItemOption()
                                                                  {
-                                                                     Text = p.ChangeOrderName,
-                                                                     Value = p.ChangeOrderId.ToString(),
+                                                                     Text = jct.JobClassTypeName,
+                                                                     Value = jct.JobClassTypeId.ToString(),
+                                                                     IsTaxable = jct.TaxApplicable
                                                                  }).ToList();
+                        jobTicketViewModel.ListOfCustomerForeman = (from cf in db.CustomerForeman
+                                                                    where cf.Status == (int)StatusEnum.Active
+                                                                    && cf.CustomerId == jobTicketViewModel.CustomerId
+                                                                    orderby cf.FirstName + ' ' + cf.LastName ascending
+                                                                    select new SelectListItem()
+                                                                    {
+                                                                        Text = cf.FirstName + ' ' + cf.LastName,
+                                                                        Value = cf.CustomerForemanId.ToString(),
+                                                                    }).ToList();
+                        jobTicketViewModel.ListOfBranchLocation = (from bl in db.BranchLocation
+                                                                   where bl.Status == (int)StatusEnum.Active && bl.QuickBookId != null
+                                                                   orderby bl.BranchLocationName ascending
+                                                                   select new SelectListItem()
+                                                                   {
+                                                                       Text = bl.BranchLocationName,
+                                                                       Value = bl.BranchId.ToString(),
+                                                                   }).ToList();
 
-                    var billtypeName = db.FieldTicketBilingType.Where(x => x.BilingTypeId == jobTicketViewModel.BillingTypeId).Select(x => x.BilingTypeName).FirstOrDefault();
+                        //jobTicketViewModel.EquipmentsPOListIds = (from map in db.JobTicketsPOMapping
+                        //                                          join ps in db.PriceSheetMaster on map.ItemCategoryId equals ps.CategoryId
+                        //                                          join jtc in db.JobTicketCategory on ps.JobTicketCategoryId equals jtc.Id
+                        //                                          where map.JobTicketId == jobTicketViewModel.JobTicketId && jtc.Name == "Equipment"
+                        //                                          select map.PurchaseOrderId.ToString()).ToList();
+                        //jobTicketViewModel.HaulPOListIds = (from map in db.JobTicketsPOMapping
+                        //                                    join ps in db.PriceSheetMaster on map.ItemCategoryId equals ps.CategoryId
+                        //                                    join jtc in db.JobTicketCategory on ps.JobTicketCategoryId equals jtc.Id
+                        //                                    where map.JobTicketId == jobTicketViewModel.JobTicketId && jtc.Name == "Hauler"
+                        //                                    select map.PurchaseOrderId.ToString()).ToList();
+                        //jobTicketViewModel.ServicesPOListIds = (from map in db.JobTicketsPOMapping
+                        //                                        join ps in db.PriceSheetMaster on map.ItemCategoryId equals ps.CategoryId
+                        //                                        join jtc in db.JobTicketCategory on ps.JobTicketCategoryId equals jtc.Id
+                        //                                        where map.JobTicketId == jobTicketViewModel.JobTicketId && jtc.Name == "Service"
+                        //                                        select map.PurchaseOrderId.ToString()).ToList();
+                        //jobTicketViewModel.MaterialPOListIds = (from map in db.JobTicketsPOMapping
+                        //                                        join ps in db.PriceSheetMaster on map.ItemCategoryId equals ps.CategoryId
+                        //                                        join jtc in db.JobTicketCategory on ps.JobTicketCategoryId equals jtc.Id
+                        //                                        where map.JobTicketId == jobTicketViewModel.JobTicketId && jtc.Name == "Material"
+                        //                                        select map.PurchaseOrderId.ToString()).ToList();
+                        jobTicketViewModel.ListOfProjects = (from p in db.Project
+                                                             where p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved
+                                                             && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                             orderby p.ProjectName ascending
+                                                             select new SelectListItem()
+                                                             {
+                                                                 Text = p.ProjectName,
+                                                                 Value = p.ProjectId.ToString(),
+                                                             }).ToList();
+                        jobTicketViewModel.ListChangeOrderRequest = (from p in db.ChangeOrderRequest
+                                                                     where
+                                                                      //p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved &&
+                                                                      p.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                      && p.ProjectId == jobTicketViewModel.ProjectId
+                                                                     orderby p.ChangeOrderName ascending
+                                                                     select new SelectListItem()
+                                                                     {
+                                                                         Text = p.ChangeOrderName,
+                                                                         Value = p.ChangeOrderId.ToString(),
+                                                                     }).ToList();
+
+                        var billtypeName = db.FieldTicketBilingType.Where(x => x.BilingTypeId == jobTicketViewModel.BillingTypeId).Select(x => x.BilingTypeName).FirstOrDefault();
+                   
 
                     if (billtypeName.ToLower() == "changeorder")
                     {
@@ -1884,6 +1707,11 @@ namespace Rogue.API.Repository
                                                                         Text = bci.BidItemName,
                                                                         Value = bci.BidItemId.ToString(),
                                                                     }).ToList();
+                    }
+                    }
+                    catch (Exception ex)
+                    {
+                        throw;
                     }
                     //List<AllPurchaseOrderNo> allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
                     //List<AllPurchaseOrderNo> allPurchaseOrderNo = new List<AllPurchaseOrderNo>();
@@ -1973,6 +1801,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
+                throw;
                 _logger.LogError($"JobTicketRepo GetJobTicket - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
@@ -3368,11 +3197,11 @@ namespace Rogue.API.Repository
 
                     var jtDetails = JobTicketDetailForPrint(jobTicket.JobTicketId);
                     StringBuilder FTHtml = new StringBuilder();
-                    FTHtml = TicketDetailHTMLForPrint(jtDetails);
-                    if (!string.IsNullOrWhiteSpace(Convert.ToString(FTHtml)))
-                    {
-                        InvoicePDFwithJT(FTHtml.ToString(), PrintFileName, "JobTicketFile");
-                    }
+                    //FTHtml = TicketDetailHTMLForPrint(jtDetails);
+                    //if (!string.IsNullOrWhiteSpace(Convert.ToString(FTHtml)))
+                    //{
+                    //    InvoicePDFwithJT(FTHtml.ToString(), PrintFileName, "JobTicketFile");
+                    //}
                     List<Guid> purchaseOrderIds = db.JobTicketsPOMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).Select(p => p.PurchaseOrderId).Distinct().ToList();
                     transaction.Commit();
                     response.Message = $"Job Ticket {CommonString.SaveMsg}";
