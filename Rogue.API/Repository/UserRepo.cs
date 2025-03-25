@@ -4735,7 +4735,9 @@ namespace Rogue.API.Repository
                         {
                             msgs.Add($"User is already verified, so the email was not sent to {user.FirstName} {user.LastName}'s registered email address.");
                         }
+                        user.ApprovedStatus = (int)ApprovedStatusEnum.Approved;
                     }
+                    db.SaveChanges();
                     response.Message = string.Join("<br />", msgs);
                 }
                 else
