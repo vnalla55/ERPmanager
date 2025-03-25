@@ -213,6 +213,8 @@ namespace Rogue.Common.Helper
 
         public static int? ExtractNumericPart(string purchaseOrderNo)
         {
+            if(string.IsNullOrWhiteSpace(purchaseOrderNo))
+                return 0;
             // Regular expression to match numeric part in the string
             var match = Regex.Match(purchaseOrderNo, @"\d+");
 
