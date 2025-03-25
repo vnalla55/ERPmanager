@@ -866,12 +866,13 @@ $('#btnImportCustPrice').click(function () {
         toastr.info("Please choose file.", "Validation");
         return;
     }
-    debugger;
     var url = "/Customer/UploadExcel";
     formData = new FormData();
     formData.append("files", $('#FileUpload')[0].files[0]);
     formData.append("CustomerPriceSheetId", $("#CustomerPriceSheetId").val());
     formData.append("CustomerId", $("#CustomerId").val());
+    $('#divLoading').show(); // Ensure loader is displayed
+
     $.ajax({
         url: url,
         type: "POST",
@@ -913,14 +914,18 @@ $('#btnImportCustPrice').click(function () {
                 $("#CustomerPriceSheetGrid").data("kendoGrid").dataSource.read();
                 $('#FileUpload').val('');
                 toastr.success(res.Message, "Success");
+                $('#divLoading').hide(); 
                 //window.location.reload();
             } else if (res.Code == 400) {
+                $('#divLoading').hide(); 
                 toastr.info(res.Message, "Validation");
             } else {
+                $('#divLoading').hide(); 
                 toastr.error(res.Message, "Error");
             }
         },
         Errors: function () {
+            $('#divLoading').hide(); 
             toastr.success("Server get error response.", "Success");
         }
     });
