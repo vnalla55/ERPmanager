@@ -1751,7 +1751,6 @@ namespace Rogue.API.Repository
                                                        select am.ItemCategoryId).ToList();
                     foreach (long selectedValue in jobTicketViewModel.ItemClassIds)
                     {
-                        jobTicketViewModel.ItemClassId = selectedValue;
                         foreach (SelectListItem item in jobTicketViewModel.ListOfClass)
                         {
                             if (Convert.ToString(selectedValue) == item.Value)
