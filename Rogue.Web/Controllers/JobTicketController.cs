@@ -4817,9 +4817,12 @@ namespace Rogue.Web.Controllers
                         }
                         else
                         {
-                            multiContent.Add(new StringContent(Convert.ToString(request.InvoiceDocument[m].DocumentId)), "InvoiceDocument[" + m + "].DocumentId");
-                            multiContent.Add(new StringContent(Convert.ToString(request.InvoiceDocument[m].FileName)), "InvoiceDocument[" + m + "].FileName");
-                            multiContent.Add(new StringContent(Convert.ToString(request.InvoiceDocument[m].IsAttachToEmail)), "InvoiceDocument[" + m + "].IsAttachToEmail");
+                            if (request.InvoiceDocument[m].DocumentId != null)
+                                multiContent.Add(new StringContent(Convert.ToString(request.InvoiceDocument[m].DocumentId)), "InvoiceDocument[" + m + "].DocumentId");
+                            if (request.InvoiceDocument[m].FileName != null)
+                                multiContent.Add(new StringContent(Convert.ToString(request.InvoiceDocument[m].FileName)), "InvoiceDocument[" + m + "].FileName");
+                            if (request.InvoiceDocument[m].IsAttachToEmail != null)
+                                multiContent.Add(new StringContent(Convert.ToString(request.InvoiceDocument[m].IsAttachToEmail)), "InvoiceDocument[" + m + "].IsAttachToEmail");
                             if (request.InvoiceDocument[m].OriginalFileName != null)
                                 multiContent.Add(new StringContent(Convert.ToString(request.InvoiceDocument[m].OriginalFileName)), "InvoiceDocument[" + m + "].OriginalFileName");
                         }
