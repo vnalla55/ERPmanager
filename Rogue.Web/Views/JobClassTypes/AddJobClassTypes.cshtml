@@ -7,51 +7,7 @@
         ViewData["Title"] = "Solo Manager | Add Job Type";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<style>
-    .dropdown-menu {
-        max-height: 250px; /* Adjust the height as needed */
-        overflow-y: auto; /* Enable vertical scrolling */
-        width: 475px; /* Adjust the width */
-    }
 
-        .dropdown-menu ul {
-            padding-left: 15px;
-        }
-
-    .selected-categories {
-        margin-top: 10px;
-        font-weight: bold;
-    }
-
-    .csmCategory {
-        background: #fff;
-        color: #333;
-        border-color: #ced4da;
-        display: block;
-        width: 100%;
-        text-align: left;
-    }
-
-        .csmCategory + div > ul {
-            margin-left: 0 !important;
-            padding-left: 0 !important;
-        }
-
-            .csmCategory + div > ul > ul {
-                padding-left: 0;
-            }
-
-    .show > .btn-primary.dropdown-toggle.csmCategory,
-    .btn-primary.dropdown-toggle.csmCategory:hover,
-    .btn-primary.dropdown-toggle.csmCategory:focus,
-    .btn-primary.dropdown-toggle.csmCategory:focus-visible {
-        background-color: transparent;
-        border-color: #ced4da;
-        box-shadow: none;
-        color: #000;
-    }
-
-</style>
 <div class="container-fluid">
     <div class="row align-items-center">
         <div class="col-sm-12">
@@ -170,42 +126,14 @@
                                     </div>
 
                                     <div class="col-sm-6 col-md-3">
+                                        <label class="d-none d-md-block invisible"> <b>Category</b> </label>
                                         <div class="dropdown">
-                                            <button class="btn btn-primary dropdown-toggle csmCategory" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            <button class="btn btn-primary dropdown-toggle csmCategory" type="button" id="dropdownMenuButton"
+                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                                 Select Categories
                                             </button>
-                                            <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                @*<ul class="list-unstyled">
-                                            @foreach (var parent in Model.ListOfItemCategory.Where(c => c.ParentId == null || c.ParentId <= 0))
-                                            {
-                                            <li>
-                                            @{
-                                            var IsCheckd = "";
-                                            if (Model.CategoryIds.Any(p => p.ToString() == parent.Id.ToString()))
-                                            {
-                                            IsCheckd = "Checked";
-                                            }
-                                            }
-                                            <input type="checkbox" class="parent-checkbox" @IsCheckd value="@parent.Id"> <strong>@parent.CategoryName</strong>
-                                            <ul class="list-unstyled ml-3">
-                                            @foreach (var child in Model.ListOfItemCategory.Where(c => c.ParentId == parent.Id))
-                                            {
-                                            if (Model.CategoryIds.Any(p => p.ToString() == child.Id.ToString()))
-                                            {
-                                            IsCheckd = "Checked";
-                                            }
-                                            else
-                                            {
-                                            IsCheckd = "";
-                                            }
-                                            <li>
-                                            <input type="checkbox" class="child-checkbox" value="@child.Id" data-parent="@parent.Id"> @child.CategoryName
-                                            </li>
-                                            }
-                                            </ul>
-                                            </li>
-                                            }
-                                            </ul>*@
+
+                                            <div class="dropdown-menu p-2" aria-labelledby="dropdownMenuButton">
                                                 @functions {
                                                 void RenderCategoryTree(List<CategorySelectListItem> categories, List<long> selectedCategoryIds, long parentId = 0)
                                                 {
@@ -216,7 +144,12 @@
                                                         @foreach (var category in children)
                                                         {
                                                             var isChecked = selectedCategoryIds != null && selectedCategoryIds.Contains(category.Id) ? "checked" : "";
+                                                            var hasChildren = categories.Any(c => c.ParentId == category.Id);
                                                             <li>
+                                                                @if (hasChildren)
+                                                                {
+                                                                    <span class="toggle-icon">▶</span>
+                                                                }
                                                                 <input type="checkbox" class="category-checkbox" @isChecked value="@category.Id" data-parent="@category.ParentId">
                                                                 <strong>@category.CategoryName</strong>
                                                                 @{
@@ -227,16 +160,13 @@
                                                     </ul>
                                                 }
                                             }
-
-                                            <ul class="list-unstyled">
+                                            <input type="text" id="categorySearchInput" class="form-control mb-2" placeholder="Search categories..." />
+                                            <ul class="list-unstyled category-tree">
                                                 @{
                                                         RenderCategoryTree(Model.ListOfItemCategory, Model.ItemCategoryIds);
                                                     }
                                                 </ul>
-
-
                                             </div>
-
                                         </div>
                                     </div>
                                     <div class="col-sm-12 col-md-6">
@@ -320,12 +250,118 @@
     }
 </div>
 
-@section Scripts{
+@section Scripts {
     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
     <script src="~/js/select2.min.js"></script>
     <link href="~/css/select2.min.css" rel="stylesheet" />
+    <link href="~/css/custom.css" rel="stylesheet" />
     <script src="@Url.Content("~/js/Custome/JobClassTypes.js")" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Prevent dropdown from closing when clicking inside it
+            document.querySelectorAll('.dropdown-menu').forEach(function (dropdown) {
+                dropdown.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                });
+            });
+
+            // Expand/Collapse tree logic
+            const treeItems = document.querySelectorAll('.dropdown-menu li');
+
+            treeItems.forEach(function (li) {
+                const childUl = li.querySelector('ul');
+                const toggle = li.querySelector('.toggle-icon');
+
+                if (childUl && toggle) {
+                    li.classList.add('collapsed'); // start collapsed
+
+                    toggle.addEventListener('click', function (e) {
+                        e.stopPropagation(); // prevent dropdown from closing
+                        li.classList.toggle('collapsed');
+                        toggle.textContent = li.classList.contains('collapsed') ? '▶' : '▼';
+                    });
+                }
+            });
+
+            const searchInput = document.getElementById("categorySearchInput");
+            if (searchInput) {
+                searchInput.addEventListener("input", function () {
+                    const query = this.value.toLowerCase();
+                    // If search is empty, collapse all nodes and reset visibility
+                    if (!query) {
+                        document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
+                            li.style.display = "";
+                            const childUl = li.querySelector("ul");
+                            const toggle = li.querySelector(".toggle-icon");
+
+                            if (childUl && toggle) {
+                                li.classList.add("collapsed");
+                                toggle.textContent = "▶";
+                            }
+                        });
+
+                        return; // Skip rest of search logic
+                    }
+
+                    document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
+                        const label = li.innerText.toLowerCase();
+                        const childUl = li.querySelector('ul');
+                        const toggle = li.querySelector('.toggle-icon');
+
+                        if (label.includes(query)) {
+                            li.style.display = "";
+                            showAllParents(li);
+
+                            // Expand matching parents for visibility
+                            if (childUl && toggle) {
+                                li.classList.remove('collapsed');
+                                toggle.textContent = "▼";
+                            }
+                        } else {
+                            li.style.display = "none";
+                        }
+                    });
+
+                    // Restore tree toggle event after filtering
+                    restoreToggleAfterSearch();
+                });
+
+                function showAllParents(element) {
+                    let parent = element.closest("ul");
+                    while (parent && parent.closest("li")) {
+                        const parentLi = parent.closest("li");
+                        parentLi.style.display = "";
+                        parentLi.classList.remove("collapsed");
+
+                        const toggle = parentLi.querySelector('.toggle-icon');
+                        if (toggle) toggle.textContent = "▼";
+
+                        parent = parentLi.closest("ul");
+                    }
+                }
+
+                function restoreToggleAfterSearch() {
+                    document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
+                        const childUl = li.querySelector("ul");
+                        const toggle = li.querySelector(".toggle-icon");
+
+                        if (childUl && toggle) {
+                            // Remove previous click event to prevent duplication
+                            const clone = toggle.cloneNode(true);
+                            toggle.parentNode.replaceChild(clone, toggle);
+
+                            clone.addEventListener("click", function (e) {
+                                e.stopPropagation();
+                                li.classList.toggle("collapsed");
+                                clone.textContent = li.classList.contains("collapsed") ? "▶" : "▼";
+                            });
+                        }
+                    });
+                }
+            }
+        });
+    </script>
 }
 
 

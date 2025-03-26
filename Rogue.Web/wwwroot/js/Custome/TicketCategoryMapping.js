@@ -119,6 +119,7 @@ function Edit(Id) {
             $("#addPriceSheet").modal('show');
             $("#addPriceSheet .modal-body").html(result);
             LoadSelect2();
+            initializeCategoryTreeDropdown();
             $(".parent-checkbox").trigger("change");
             updateSelectedCategories();
         },
@@ -150,58 +151,6 @@ function ClearAllFilters(gridName) {
 }
 
 $(document).ready(function () {
-   
-    $(document).on("change", ".parent-checkbox", function (e) {
-    /*$(".parent-checkbox").change(function () {*/
-        var parentId = $(this).val();
-        $(".child-checkbox[data-parent='" + parentId + "']").prop("checked", $(this).prop("checked"));
-        updateSelectedCategories();
-    });
-
-    /*$(".child-checkbox").change(function () {*/
-    $(document).on("change", ".child-checkbox", function (e) {
-        var parentId = $(this).data("parent");
-        var allChecked = $(".child-checkbox[data-parent='" + parentId + "']:checked").length === $(".child-checkbox[data-parent='" + parentId + "']").length;
-        $(".parent-checkbox[value='" + parentId + "']").prop("checked", allChecked);
-        updateSelectedCategories();
-    });
-
-    $(document).on("change", ".category-checkbox", function (e) {
-    /*$(".category-checkbox").on("change", function () {*/
-        var isChecked = $(this).prop("checked");
-        var parentId = $(this).val();
-
-        // Select/Deselect all child checkboxes
-        $("input[data-parent='" + parentId + "']").prop("checked", isChecked);
-
-        // Check/uncheck parents if all children are selected
-        updateParentSelection($(this));
-    });
-
-    // When a child checkbox is clicked
-    $(document).on("change", ".category-checkbox", function (e) {
-    /*$(".category-checkbox").on("change", function () {*/
-        updateParentSelection($(this));
-    });
-
-    function updateParentSelection(childCheckbox) {
-        var parentId = childCheckbox.attr("data-parent");
-
-        if (parentId) {
-            var parentCheckbox = $("input[value='" + parentId + "']");
-            var allSiblings = $("input[data-parent='" + parentId + "']");
-            var allChecked = allSiblings.length === allSiblings.filter(":checked").length;
-
-            // Check parent if all children are checked, else uncheck
-            parentCheckbox.prop("checked", allChecked);
-
-            // Recursively update ancestors
-            updateParentSelection(parentCheckbox);
-        }
-    }
-
-
-
     $(document).on("submit", "#formPriceSheet", function (e) {
         if ($('input[type="checkbox"]:checked').length <= 0) {
             toastr.info("Please select at least one category.", "Validation");
@@ -411,6 +360,10 @@ $(document).on("click", "#btnAddNewPriceSheet", function (e) {
         success: function (result) {
             $("#addPriceSheet").modal('show');
             $("#addPriceSheet .modal-body").html(result);
+            setTimeout(function () {
+                initializeCategoryTreeDropdown();
+            }, 0);
+
             LoadSelect2();
             updateSelectedCategories();
         },
@@ -513,3 +466,119 @@ function LoadSelect2() {
         }
     });
 }
+
+function initializeCategoryTreeDropdown() {
+    document.querySelectorAll('.dropdown-menu').forEach(function (dropdown) {
+        dropdown.addEventListener('click', function (e) {
+            e.stopPropagation();
+        });
+    });
+
+    const treeItems = document.querySelectorAll('.dropdown-menu li');
+    treeItems.forEach(function (li) {
+        const childUl = li.querySelector('ul');
+        const toggle = li.querySelector('.toggle-icon');
+        if (childUl && toggle) {
+            li.classList.add('collapsed');
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                li.classList.toggle('collapsed');
+                toggle.textContent = li.classList.contains('collapsed') ? '▶' : '▼';
+            });
+        }
+    });
+
+    // Checkbox sync
+    $(document).on("change", ".category-checkbox", function () {
+        let isChecked = $(this).prop("checked");
+        let currentId = $(this).val();
+        $("input[data-parent='" + currentId + "']").prop("checked", isChecked);
+        updateParentSelection($(this));
+    });
+
+    function updateParentSelection(childCheckbox) {
+        let parentId = childCheckbox.attr("data-parent");
+        if (parentId) {
+            let parentCheckbox = $("input[value='" + parentId + "']");
+            let allSiblings = $("input[data-parent='" + parentId + "']");
+            let allChecked = allSiblings.length === allSiblings.filter(":checked").length;
+            parentCheckbox.prop("checked", allChecked);
+            updateParentSelection(parentCheckbox);
+        }
+    }
+
+    // Search logic
+    const searchInput = document.getElementById("categorySearchInput");
+    if (searchInput) {
+        searchInput.addEventListener("input", function () {
+            const query = this.value.toLowerCase();
+
+            if (!query) {
+                // Clear search: show everything and collapse all
+                document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
+                    li.style.display = "";
+                    const childUl = li.querySelector("ul");
+                    const toggle = li.querySelector(".toggle-icon");
+                    if (childUl && toggle) {
+                        li.classList.add("collapsed");
+                        toggle.textContent = "▶";
+                    }
+                });
+                return;
+            }
+
+            // Apply filter
+            document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
+                const label = li.innerText.toLowerCase();
+                const childUl = li.querySelector('ul');
+                const toggle = li.querySelector('.toggle-icon');
+
+                if (label.includes(query)) {
+                    li.style.display = "";
+                    showAllParents(li);
+
+                    if (childUl && toggle) {
+                        li.classList.remove('collapsed');
+                        toggle.textContent = "▼";
+                    }
+                } else {
+                    li.style.display = "none";
+                }
+            });
+
+            // Restore toggle behavior
+            restoreToggleAfterSearch();
+        });
+
+        function showAllParents(element) {
+            let parent = element.closest("ul");
+            while (parent && parent.closest("li")) {
+                const parentLi = parent.closest("li");
+                parentLi.style.display = "";
+                parentLi.classList.remove("collapsed");
+                const toggle = parentLi.querySelector('.toggle-icon');
+                if (toggle) toggle.textContent = "▼";
+                parent = parentLi.closest("ul");
+            }
+        }
+
+        function restoreToggleAfterSearch() {
+            document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
+                const childUl = li.querySelector("ul");
+                const toggle = li.querySelector(".toggle-icon");
+
+                if (childUl && toggle) {
+                    const clone = toggle.cloneNode(true);
+                    toggle.parentNode.replaceChild(clone, toggle);
+
+                    clone.addEventListener("click", function (e) {
+                        e.stopPropagation();
+                        li.classList.toggle("collapsed");
+                        clone.textContent = li.classList.contains("collapsed") ? "▶" : "▼";
+                    });
+                }
+            });
+        }
+    }
+}
+

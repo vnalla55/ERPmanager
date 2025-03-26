@@ -8,56 +8,41 @@
     <div class="col-md-12 mb-3">
         <span>@Model.JobTicketCategoryName </span>
     </div>
-    <div class="col-md-12">
+    <div class="col-md-12  mb-3">
         <div class="dropdown">
             <button class="btn btn-primary dropdown-toggle csmCategory" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 Select Categories
             </button>
             <div class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                @*<ul class="list-unstyled">
-            @foreach (var parent in Model.ListOfItemCategory.Where(c => c.ParentId == null || c.ParentId <= 0))
-            {
-            <li>
-            @{
-            var IsCheckd = "";
-            if (Model.CategoryIds.Any(p => p.ToString() == parent.Id.ToString()))
-            {
-            IsCheckd = "Checked";
-            }
-            }
-            <input type="checkbox" class="parent-checkbox" @IsCheckd value="@parent.Id"> <strong>@parent.CategoryName</strong>
-            <ul class="list-unstyled ml-3">
-            @foreach (var child in Model.ListOfItemCategory.Where(c => c.ParentId == parent.Id))
-            {
-            if (Model.CategoryIds.Any(p => p.ToString() == child.Id.ToString()))
-            {
-            IsCheckd = "Checked";
-            }
-            else
-            {
-            IsCheckd = "";
-            }
-            <li>
-            <input type="checkbox" class="child-checkbox" value="@child.Id" data-parent="@parent.Id"> @child.CategoryName
-            </li>
-            }
-            </ul>
-            </li>
-            }
-            </ul>*@
                 @functions {
                 void RenderCategoryTree(List<CategorySelectListItem> categories, List<long> selectedCategoryIds, long parentId = 0)
                 {
                     var children = categories.Where(c => c.ParentId == parentId).ToList();
                     if (!children.Any()) return;
-
                     <ul class="list-unstyled ml-3">
                         @foreach (var category in children)
                         {
                             var isChecked = selectedCategoryIds.Contains(category.Id) ? "checked" : "";
+                            var hasChildren = categories.Any(c => c.ParentId == category.Id);
+
                             <li>
-                                <input type="checkbox" class="category-checkbox" @isChecked value="@category.Id" data-parent="@category.ParentId">
+                                @if (hasChildren)
+                                {
+                                    <span class="toggle-icon">▶</span>
+                                }
+                                else
+                                {
+                                    <span class="toggle-icon" style="visibility: hidden;">▶</span>
+                                }
+
+                                <input type="checkbox"
+                                       class="category-checkbox"
+                                @isChecked
+                                       value="@category.Id"
+                                       data-parent="@category.ParentId" />
+
                                 <strong>@category.CategoryName</strong>
+
                                 @{
                                     RenderCategoryTree(categories, selectedCategoryIds, category.Id);
                                 }
@@ -66,17 +51,15 @@
                     </ul>
                 }
             }
-
+            <input type="text" id="categorySearchInput" class="form-control mb-2" placeholder="Search categories..." />
             <ul class="list-unstyled">
                 @{
                         RenderCategoryTree(Model.ListOfItemCategory, Model.CategoryIds);
                     }
                 </ul>
-
-
+            </div>
         </div>
     </div>
-</div>
     <div class="selected-categories d-none">
         <span>Selected: </span><span id="selectedCategories">None</span>
     </div>
@@ -85,7 +68,7 @@
             Associate Job Ticket Category<samp class="text-danger">*</samp>
         </label>
         <div class="form-group">
-            @Html.HiddenFor(p=>p.Id)
+            @Html.HiddenFor(p => p.Id)
             @Html.DropDownListFor(m => m.JobTicketCategoryId, new SelectList(Model.ListOfJobTicketCategoryName, "Value", "Text"), "-- Select --", new { @class = "form-control" })
             @Html.ValidationMessageFor(a => a.JobTicketCategoryId, "", new { @style = "color:red" })
         </div>

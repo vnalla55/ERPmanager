@@ -2412,7 +2412,7 @@ namespace Rogue.API.Repository
                                                                                                                                           {
                                                                                                                                               Id = porid.Id,
                                                                                                                                               POReceiveItemId = porid.POReceiveItemId,
-                                                                                                                                              ItemDescription = ic.ItemCodeName,
+                                                                                                                                              ItemDescription = ic.ItemName,
                                                                                                                                               ReceiveQty = porid.ReceiveQty,
                                                                                                                                               TotalQty = porid.TotalQty,
                                                                                                                                               POInvoiceItemReceiveTotal = (from pid in db.PurchaseOrderInvoiceDetail
@@ -4858,10 +4858,10 @@ namespace Rogue.API.Repository
                                                                  join i in db.ItemCode on r.ItemCodeId equals i.ItemCodeId
                                                                  where r.PurchaseOrderId == purchaseOrderId && i.Status == (int)StatusEnum.Active
                                                                  && r.IsRelease == false
-                                                                 orderby i.ItemCodeName ascending
+                                                                 orderby i.ItemName ascending
                                                                  select new SelectListItem()
                                                                  {
-                                                                     Text = i.ItemCodeName,
+                                                                     Text = i.ItemName,
                                                                      Value = r.PurchaseOrderDetailId.ToString(),
                                                                  }).ToList();
                     releasePurchaseOrderViewModel.PurchaseOrderId = purchaseOrderId;
@@ -8351,7 +8351,7 @@ namespace Rogue.API.Repository
                                                                                   where pod.PurchaseOrderId == purchaseOrder.PurchaseOrderId
                                                                                   select new CustomPOItemListViewModel()
                                                                                   {
-                                                                                      ItemDescription = ic.ItemCodeName,
+                                                                                      ItemDescription = ic.ItemName,
                                                                                       ItemCodeId = ic.ItemCodeId,
                                                                                       TotalQty = pod.Qty,
                                                                                       RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
@@ -8578,7 +8578,7 @@ namespace Rogue.API.Repository
                                             where pod.ItemCodeId == item.ItemCodeId && pod.PurchaseOrderId == request.PurchaseOrderId
                                             select new CustomPOItemListViewModel()
                                             {
-                                                ItemDescription = ic.ItemCodeName,
+                                                ItemDescription = ic.ItemName,
                                                 ItemCodeId = ic.ItemCodeId,
                                                 TotalQty = pod.Qty,
                                                 RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
@@ -8635,7 +8635,7 @@ namespace Rogue.API.Repository
                                             where pod.ItemCodeId == item.ItemCodeId && pod.PurchaseOrderId == request.PurchaseOrderId
                                             select new CustomPOItemListViewModel()
                                             {
-                                                ItemDescription = ic.ItemCodeName,
+                                                ItemDescription = ic.ItemName,
                                                 ItemCodeId = ic.ItemCodeId,
                                                 TotalQty = pod.Qty,
                                                 RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
@@ -8748,7 +8748,7 @@ namespace Rogue.API.Repository
                                             where pod.ItemCodeId == item.ItemCodeId && pod.PurchaseOrderId == request.PurchaseOrderId
                                             select new CustomPOItemListViewModel()
                                             {
-                                                ItemDescription = ic.ItemCodeName,
+                                                ItemDescription = ic.ItemName,
                                                 ItemCodeId = ic.ItemCodeId,
                                                 TotalQty = pod.Qty,
                                                 RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
@@ -8865,7 +8865,7 @@ namespace Rogue.API.Repository
                                                                                   where pod.PurchaseOrderId == purchaseOrderReceiveItemsViewModel.PurchaseOrderId
                                                                                   select new CustomPOItemListViewModel()
                                                                                   {
-                                                                                      ItemDescription = ic.ItemDescription,
+                                                                                      ItemDescription = ic.ItemName,
                                                                                       ItemCodeId = ic.ItemCodeId,
                                                                                       TotalQty = pod.Qty,
                                                                                       RemainingQty = pod.Qty - (from pods in db.PurchaseOrderReceiveItemsDetail
