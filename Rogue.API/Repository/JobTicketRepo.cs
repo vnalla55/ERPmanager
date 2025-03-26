@@ -4371,17 +4371,32 @@ namespace Rogue.API.Repository
                 List<AllPurchaseOrderNo> allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
                 List<AllPurchaseOrderNo> allUnUsedPurchaseOrderNos = new List<AllPurchaseOrderNo>();
 
-                db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
-                .WithSqlParam("CustomerId", request.CustomerId)
-                .WithSqlParam("UserId", userId)
-                .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                .WithSqlParam("JTCategory", "Fleet")
-                .WithSqlParam("ProjectId", request.ProjectId)
-                .WithSqlParam("ItemClassId", categoryIdsCsv)
-               .ExecuteStoredProc((handler) =>
-               {
-                   allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
-               });
+                // db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                // .WithSqlParam("CustomerId", request.CustomerId)
+                // .WithSqlParam("UserId", userId)
+                // .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                // .WithSqlParam("JTCategory", "Fleet")
+                // .WithSqlParam("ProjectId", request.ProjectId)
+                // .WithSqlParam("ItemClassId", categoryIdsCsv)
+                //.ExecuteStoredProc((handler) =>
+                //{
+                //    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                //});
+
+                var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                          .WithSqlParam("CustomerId", request.CustomerId)
+                          .WithSqlParam("UserId", userId)
+                          .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                          .WithSqlParam("JTCategory", "Fleet")
+                          .WithSqlParam("ProjectId", request.ProjectId)
+                          .WithSqlParam("ItemClassId", categoryIdsCsv);
+
+                command.CommandTimeout = 300;
+
+                command.ExecuteStoredProc((handler) =>
+                {
+                    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                });
 
                 foreach (var item in allPurchaseOrderNos)
                 {
@@ -4474,18 +4489,31 @@ namespace Rogue.API.Repository
                 List<AllPurchaseOrderNo> allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
                 List<AllPurchaseOrderNo> allUnUsedPurchaseOrderNos = new List<AllPurchaseOrderNo>();
 
-                db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
-                .WithSqlParam("CustomerId", request.CustomerId)
-                .WithSqlParam("UserId", userId)
-                .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                .WithSqlParam("JTCategory", "Hauler")
-                .WithSqlParam("ProjectId", request.ProjectId)
-                .WithSqlParam("ItemClassId", categoryIdsCsv)
-               .ExecuteStoredProc((handler) =>
-               {
-                   allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
-               });
+                // db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                // .WithSqlParam("CustomerId", request.CustomerId)
+                // .WithSqlParam("UserId", userId)
+                // .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                // .WithSqlParam("JTCategory", "Hauler")
+                // .WithSqlParam("ProjectId", request.ProjectId)
+                // .WithSqlParam("ItemClassId", categoryIdsCsv)
+                //.ExecuteStoredProc((handler) =>
+                //{
+                //    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                //});
+                var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                           .WithSqlParam("CustomerId", request.CustomerId)
+                           .WithSqlParam("UserId", userId)
+                           .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                           .WithSqlParam("JTCategory", "Hauler")
+                           .WithSqlParam("ProjectId", request.ProjectId)
+                           .WithSqlParam("ItemClassId", categoryIdsCsv);
 
+                command.CommandTimeout = 300;
+
+                command.ExecuteStoredProc((handler) =>
+                {
+                    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                });
 
                 foreach (var item in allPurchaseOrderNos)
                 {
@@ -4578,19 +4606,33 @@ namespace Rogue.API.Repository
                 List<AllPurchaseOrderNo> allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
                 List<AllPurchaseOrderNo> allUnUsedPurchaseOrderNos = new List<AllPurchaseOrderNo>();
 
-                db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
-                .WithSqlParam("CustomerId", request.CustomerId)
-                .WithSqlParam("UserId", userId)
-                .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                .WithSqlParam("JTCategory", "Service")
-                .WithSqlParam("ProjectId", request.ProjectId)
-                .WithSqlParam("ItemClassId", categoryIdsCsv)
-               .ExecuteStoredProc((handler) =>
-               {
-                   allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
-               });
+                // db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                // .WithSqlParam("CustomerId", request.CustomerId)
+                // .WithSqlParam("UserId", userId)
+                // .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                // .WithSqlParam("JTCategory", "Service")
+                // .WithSqlParam("ProjectId", request.ProjectId)
+                // .WithSqlParam("ItemClassId", categoryIdsCsv)
+                //.ExecuteStoredProc((handler) =>
+                //{
+                //    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                //});
 
-                foreach (var item in allPurchaseOrderNos.Where(p => p.Name == "Service"))
+                var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                          .WithSqlParam("CustomerId", request.CustomerId)
+                          .WithSqlParam("UserId", userId)
+                          .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                          .WithSqlParam("JTCategory", "Service")
+                          .WithSqlParam("ProjectId", request.ProjectId)
+                          .WithSqlParam("ItemClassId", categoryIdsCsv);
+
+                command.CommandTimeout = 300;
+
+                command.ExecuteStoredProc((handler) =>
+                {
+                    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                });
+                foreach (var item in allPurchaseOrderNos)
                 {
                     //var poitem = db.PurchaseOrderDetail.Where(p => p.PurchaseOrderId.ToString() == item.Value).Count();
                     //var poitemcount = (from p in db.PurchaseOrderDetail
@@ -4680,17 +4722,32 @@ namespace Rogue.API.Repository
                 List<AllPurchaseOrderNo> allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
                 List<AllPurchaseOrderNo> allUnUsedPurchaseOrderNos = new List<AllPurchaseOrderNo>();
 
-                db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
-                .WithSqlParam("CustomerId", request.CustomerId)
-                .WithSqlParam("UserId", userId)
-                .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                .WithSqlParam("JTCategory", "Material")
-                .WithSqlParam("ProjectId", request.ProjectId)
-                .WithSqlParam("CategoryIds", categoryIdsCsv)
-               .ExecuteStoredProc((handler) =>
-               {
-                   allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
-               });
+                // db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                // .WithSqlParam("CustomerId", request.CustomerId)
+                // .WithSqlParam("UserId", userId)
+                // .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                // .WithSqlParam("JTCategory", "Material")
+                // .WithSqlParam("ProjectId", request.ProjectId)
+                // .WithSqlParam("CategoryIds", categoryIdsCsv)
+                //.ExecuteStoredProc((handler) =>
+                //{
+                //    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                //});
+
+                var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                          .WithSqlParam("CustomerId", request.CustomerId)
+                          .WithSqlParam("UserId", userId)
+                          .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                          .WithSqlParam("JTCategory", "Material")
+                          .WithSqlParam("ProjectId", request.ProjectId)
+                          .WithSqlParam("ItemClassId", categoryIdsCsv);
+
+                command.CommandTimeout = 300;
+
+                command.ExecuteStoredProc((handler) =>
+                {
+                    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                });
 
                 foreach (var item in allPurchaseOrderNos)
                 {
