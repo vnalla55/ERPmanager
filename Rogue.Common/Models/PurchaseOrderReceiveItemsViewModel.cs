@@ -114,6 +114,7 @@ namespace Rogue.Common.Models
         public Guid POReceiveItemId { get; set; }
 
         public string ItemDescription { get; set; }
+        public string ItemName { get; set; }
 
         public decimal ReceiveQty { get; set; }
 
