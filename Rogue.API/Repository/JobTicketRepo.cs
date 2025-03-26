@@ -4257,6 +4257,7 @@ namespace Rogue.API.Repository
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
                 .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                .WithSqlParam("JTCategory", "Equipment")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("ItemClassId", categoryIdsCsv)
                .ExecuteStoredProc((handler) =>
@@ -4359,7 +4360,7 @@ namespace Rogue.API.Repository
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
                 .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                //.WithSqlParam("JTCategory", "Fleet")
+                .WithSqlParam("JTCategory", "Fleet")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("ItemClassId", categoryIdsCsv)
                .ExecuteStoredProc((handler) =>
@@ -4462,7 +4463,7 @@ namespace Rogue.API.Repository
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
                 .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                //.WithSqlParam("JTCategory", "Hauler")
+                .WithSqlParam("JTCategory", "Hauler")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("ItemClassId", categoryIdsCsv)
                .ExecuteStoredProc((handler) =>
@@ -4566,7 +4567,7 @@ namespace Rogue.API.Repository
                 .WithSqlParam("CustomerId", request.CustomerId)
                 .WithSqlParam("UserId", userId)
                 .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                //.WithSqlParam("JTCategory", "Service")
+                .WithSqlParam("JTCategory", "Service")
                 .WithSqlParam("ProjectId", request.ProjectId)
                 .WithSqlParam("ItemClassId", categoryIdsCsv)
                .ExecuteStoredProc((handler) =>
