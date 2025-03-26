@@ -408,7 +408,9 @@
         width: 100% !important;
     }
 </style>
-
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+</head>
 <div class="container-fluid">
     <div class="row align-items-center">
         <div class="col-sm-12">
@@ -573,7 +575,7 @@
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Select Customers Account <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control select2" })
                                                         @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
                                                     </div>
                                                 </div>
@@ -613,7 +615,7 @@
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Customer Representative</label>
                                                     <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.CustomerForemanId, new SelectList(Model.ListOfCustomerRepresentative, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.DropDownListFor(m => m.CustomerForemanId, new SelectList(Model.ListOfCustomerRepresentative, "Value", "Text"), "-- Select --", new { @class = "form-control select2" })
                                                         @Html.ValidationMessageFor(a => a.CustomerForemanId, "", new { @style = "color:red" })
                                                     </div>
                                                 </div>
@@ -624,7 +626,7 @@
                                                     <div class="form-group position-relative">
                                                         <label for="exampleInputEmail1">Select Vendor <samp class="text-danger">*</samp></label>
                                                         <div class="form-group">
-                                                            @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control", @onchange = "ClearItemDetail()" })
+                                                            @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control select2", @onchange = "ClearItemDetail()" })
                                                             @Html.ValidationMessageFor(a => a.VendorId, "", new { @style = "color:red" })
                                                         </div>
                                                     </div>
@@ -636,7 +638,7 @@
                                                     <div class="form-group position-relative">
                                                         <label for="exampleInputEmail1">Select Vendor <samp class="text-danger">*</samp></label>
                                                         <div class="form-group">
-                                                            @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control", @disabled = "disabled" })
+                                                            @Html.DropDownListFor(m => m.VendorId, new SelectList(Model.ListOfVendor, "Value", "Text"), "-- Select --", new { @class = "form-control select2", @disabled = "disabled" })
                                                             @Html.HiddenFor(m => m.VendorId)
                                                         </div>
                                                     </div>
@@ -690,7 +692,7 @@
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Select Lease Location <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfLeaseLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                        @Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfLeaseLocation, "Value", "Text"), "-- Select --", new { @class = "form-control select2" })
                                                         @Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
                                                     </div>
                                                 </div>
@@ -1231,7 +1233,13 @@
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
     <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
     <script src="@Url.Content("~/js/Custome/Purchase.js")" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     <script>
+        function initSelect2() {
+            $('.select2').select2({
+                width: '100%',
+            });
+        }
         var IsAdmin = '@UserSession.UserRoles.Contains("Super Admin")';
         var IsDisabled = "";
         $('#parentHorizontalTab').easyResponsiveTabs({
@@ -1245,9 +1253,16 @@
                 var $name = $('span', $info);
                 $name.text($tab.text());
                 $info.show();
+                 setTimeout(function () {
+                initSelect2();
+            }, 200);
             }
         });
-
+             $(window).on('resize', function () {
+            setTimeout(function () {
+                initSelect2();
+            }, 300);
+        });
         $(".projectDetail").hide();
 
         $(document).on("change", "#BillingTypeId", function (e) {
@@ -1306,7 +1321,7 @@
         //var fileCollection = new Array;
         var fileCollection = new Array;
         $(document).ready(function () {
-
+             initSelect2();
             if ($('#SalesTaxIdValue').val() == '') {
                 $('#SalesTaxId').val('');
             }
