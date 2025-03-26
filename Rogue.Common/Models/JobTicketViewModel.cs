@@ -26,6 +26,7 @@ namespace Rogue.Common.Models
         public Nullable<Guid> JobClassTypeId { get; set; }
 
         public Guid LeaseLocationId { get; set; }
+        public long ItemClassId { get; set; } = 0;
 
         public long BranchLocationId { get; set; }
 
