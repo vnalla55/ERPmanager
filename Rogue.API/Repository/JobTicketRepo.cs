@@ -4253,17 +4253,32 @@ namespace Rogue.API.Repository
                 List<AllPurchaseOrderNo> allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
                 List<AllPurchaseOrderNo> allUnUsedPurchaseOrderNos = new List<AllPurchaseOrderNo>();
 
-                db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
-                .WithSqlParam("CustomerId", request.CustomerId)
-                .WithSqlParam("UserId", userId)
-                .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                .WithSqlParam("JTCategory", "Equipment")
-                .WithSqlParam("ProjectId", request.ProjectId)
-                .WithSqlParam("ItemClassId", categoryIdsCsv)
-               .ExecuteStoredProc((handler) =>
-               {
-                   allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
-               });
+                // db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                // .WithSqlParam("CustomerId", request.CustomerId)
+                // .WithSqlParam("UserId", userId)
+                // .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                // .WithSqlParam("JTCategory", "Equipment")
+                // .WithSqlParam("ProjectId", request.ProjectId)
+                // .WithSqlParam("ItemClassId", categoryIdsCsv)
+                //.ExecuteStoredProc((handler) =>
+                //{
+                //    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                //});
+
+                var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
+                            .WithSqlParam("CustomerId", request.CustomerId)
+                            .WithSqlParam("UserId", userId)
+                            .WithSqlParam("JobTypeId", request.JobClassTypeId)
+                            .WithSqlParam("JTCategory", "Equipment")
+                            .WithSqlParam("ProjectId", request.ProjectId)
+                            .WithSqlParam("ItemClassId", categoryIdsCsv);
+
+                command.CommandTimeout = 300; 
+
+                command.ExecuteStoredProc((handler) =>
+                {
+                    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
+                });
 
                 foreach (var item in allPurchaseOrderNos)
                 {
