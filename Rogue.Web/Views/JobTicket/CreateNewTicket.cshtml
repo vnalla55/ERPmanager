@@ -454,8 +454,8 @@
                                                     <label>Item Class <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
                                                         @Html.DropDownListFor(
-                                                                 m => m.ItemClassIds,
-                                                                 new SelectList(Model.ListOfClass, "Value", "Text", Model.ItemClassIds?.FirstOrDefault()),
+                                                                 m => m.ItemClassId,
+                                                                 new SelectList(Model.ListOfClass, "Value", "Text", Model.ItemClassId),
                                                                  "-- Select --",
                                                                  new { @class = "form-control" }
                                                                  )

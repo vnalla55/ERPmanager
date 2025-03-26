@@ -5834,7 +5834,14 @@ $(document).on("change", "#BranchLocationId", function (e) {
                 // Refresh the Chosen plugin
                 $("#ItemClassIds").trigger("chosen:updated");
 
-
+                $("#ItemClassId").empty();
+                $("#ItemClassId").append("<option value>-- Select --</option>");
+                if (response.Data.ListOfClass.length > 0) {
+                    for (var i = 0; i < response.Data.ListOfClass.length; i++) {
+                        $("#ItemClassId").append("<option value='" + response.Data.ListOfClass[i].Value + "'>" + response.Data.ListOfClass[i].Text + "</option>");
+                    }
+                }
+                $("#ItemClassId").trigger("chosen:updated");
                 $("#SupervisorId").empty();
                 $("#SupervisorId").append("<option value>-- Select --</option>");
                 if (response.Data.ListOfSupervisor.length > 0) {
