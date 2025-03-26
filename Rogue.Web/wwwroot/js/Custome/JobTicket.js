@@ -3992,7 +3992,7 @@ $(document).ready(function () {
     GetAfeNumber();
     GetTaxes();
 
-    $("#ItemClassIds").change(function () {
+    $("#ItemClassId").change(function () {
         dvHidetblclearAll();
         dvHidetblclearAllCard();
     });
@@ -5803,8 +5803,8 @@ function GetAfeNumber() {
 $(document).on("change", "#BranchLocationId", function (e) {
 
     if ($("#BranchLocationId").val() == '' || $("#BranchLocationId").val() == undefined) {
-        $("#ItemClassIds").empty();
-        $("#ItemClassIds").trigger("chosen:updated");
+        $("#ItemClassId").empty();
+        $("#ItemClassId").trigger("chosen:updated");
         $("#SupervisorId").empty();
         $("#SupervisorId").append("<option value>-- Select --</option>");
         //$("#BillingTypeId").empty();
@@ -5825,14 +5825,14 @@ $(document).on("change", "#BranchLocationId", function (e) {
         data: { branchLocationId: branchLocationId },
         success: function (response) {
             if (response.Code == 200) {
-                $("#ItemClassIds").empty();
+                $("#ItemClassId").empty();
                 if (response.Data.ListOfClass.length > 0) {
                     for (var i = 0; i < response.Data.ListOfClass.length; i++) {
-                        $("#ItemClassIds").append("<option value='" + response.Data.ListOfClass[i].Value + "'>" + response.Data.ListOfClass[i].Text + "</option>");
+                        $("#ItemClassId").append("<option value='" + response.Data.ListOfClass[i].Value + "'>" + response.Data.ListOfClass[i].Text + "</option>");
                     }
                 }
                 // Refresh the Chosen plugin
-                $("#ItemClassIds").trigger("chosen:updated");
+                $("#ItemClassId").trigger("chosen:updated");
 
                 $("#ItemClassId").empty();
                 $("#ItemClassId").append("<option value>-- Select --</option>");
@@ -5989,7 +5989,7 @@ function JobTicketValidation() {
             LeaseLocationId: { required: true },
             BranchLocationId: { required: true },
             PurchaseOrderId: { required: true },
-            ItemClassIds: { required: true },
+            ItemClassId: { required: true },
             AFENumber: { required: true, maxlength: 100 },
             JobTicketNo: { required: true }
         },
@@ -6247,7 +6247,7 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassIds").val()
+        var ItemCategories = $("#ItemClassId").val()
 
         if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
             /*$("#divLoading").hide();*/
@@ -6313,7 +6313,7 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassIds").val()
+        var ItemCategories = $("#ItemClassId").val()
 
         if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
             /*$("#divLoading").hide();*/
@@ -6378,7 +6378,7 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassIds").val()
+        var ItemCategories = $("#ItemClassId").val()
 
         if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
             /*$("#divLoading").hide();*/
@@ -6445,7 +6445,7 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassIds").val()
+        var ItemCategories = $("#ItemClassId").val()
 
         if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
             /*$("#divLoading").hide();*/
@@ -6511,7 +6511,7 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassIds").val()
+        var ItemCategories = $("#ItemClassId").val()
 
         if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
             /*$("#divLoading").hide();*/
@@ -6608,7 +6608,7 @@ function GetPOListFleet() {
 }
 
 function SetFleetPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -6886,7 +6886,7 @@ function GetPOListEquipment() {
 }
 
 function SetEqupmentPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val()
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -7163,7 +7163,7 @@ function GetPOListHaul() {
 }
 
 function SetHaulPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -7436,7 +7436,7 @@ function GetPOListMaterial() {
 }
 
 function SetMaterialPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -7705,7 +7705,7 @@ function GetPOListService() {
 }
 
 function SetServicePoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();

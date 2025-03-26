@@ -67,7 +67,7 @@ $("#btnMVAddNewEquipments").click(function () {
         return;
     }
 
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassId").val()
 
     if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
         $('#btnMVAddNewEquipments').css('pointer-events', 'unset');
@@ -113,7 +113,7 @@ $("#btnAddNewMaterialMV").click(function () {
         return;
     }
 
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassId").val()
 
     if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
         /*$("#divLoading").hide();*/
@@ -176,7 +176,7 @@ $("#btnAddNewFleetsmv").click(function () {
         return;
     }
 
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassId").val()
 
     if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
         $('#btnAddNewFleetsmv').css('pointer-events', 'unset');
@@ -222,7 +222,7 @@ $("#btnAddNewHaulMV").click(function () {
         return;
     }
 
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassId").val()
 
     if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
         /*$("#divLoading").hide();*/
@@ -288,7 +288,7 @@ $("#btnAddNewServiceMV").click(function () {
         return;
     }
 
-    var ItemCategories = $("#ItemClassIds").val()
+    var ItemCategories = $("#ItemClassId").val()
 
     if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
         /*$("#divLoading").hide();*/
@@ -342,7 +342,7 @@ $("#btnAddNewServiceMV").click(function () {
 });
 
 function SetEquipmentPoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -380,7 +380,7 @@ function SetEquipmentPoBlankItemToGridMV() {
 }
 
 function SetMaterialPoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -417,7 +417,7 @@ function SetMaterialPoBlankItemToGridMV() {
 }
 
 function SetServicePoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val()
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -467,7 +467,7 @@ function SetServicePoBlankItemToGridMV() {
 }
 
 function SetFleetPoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -812,7 +812,7 @@ function GetFleetPOItemDataMV(that) {
 }
 
 function SetHaulPoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassIds").val();
+    var ItemCategories = $("#ItemClassId").val();
     var JobClassTypeId = $("#JobClassTypeId").val()
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
