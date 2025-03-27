@@ -1805,7 +1805,11 @@ namespace Rogue.API.Repository
                     ////    }
                     ////}
                     #endregion
-
+                    if (request.ItemClassId != 0 && request.ItemClassIds == null)
+                    {
+                        request.ItemClassIds = new List<long>();
+                        request.ItemClassIds.Add(request.ItemClassId);
+                    }
                     #region Hours Conflicts Error With Clock In Clock Out
 
                     foreach (var item in request.JobTicketEmployeeDetailViewModels)
@@ -1959,7 +1963,7 @@ namespace Rogue.API.Repository
                         {
                             db.JobTicketItemCategoryToMapping.RemoveRange(oldJobTicketItemCategoryToMapping);
                         }
-
+                      
                         List<JobTicketItemCategoryToMapping> jobTicketItemCategoryToMappings = request.ItemClassIds.Select(p => new JobTicketItemCategoryToMapping
                         {
                             Id = Guid.NewGuid(),
