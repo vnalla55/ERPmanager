@@ -4868,20 +4868,20 @@ function GetEmployeesByTitleId(employeeTitleId, row) {
 
 
 function GetPrediemData(element) {
-    var employeeTitleId = $(element).val(); 
+    var employeeTitleId = $(element).val();
     var that = $(element).closest('tr');
-    debugger;
-    if (employeeTitleId) {
+    var empId = $(that).closest('tr').find(".listEmployee").val();
+    if (employeeTitleId && (empId == '' || empId == undefined)) {
         GetEmployeesByTitleId(employeeTitleId, that);
     }
     $(that).closest('tr').find(".empHours").val(0);
-        $(that).closest('tr').find(".employeeRate").val(0.00);
-        $(that).closest('tr').find(".ttlItem").val(0);
-        if ($(that).val() == '') {
-            $(that).closest('tr').find(".listEmpCharges").val('');
-            $(that).closest('tr').find(".listEmpCharges").trigger("change");
-            return;
-        }
+    $(that).closest('tr').find(".employeeRate").val(0.00);
+    $(that).closest('tr').find(".ttlItem").val(0);
+    if ($(that).closest('tr').find(".employeeTitle").val() == '') {
+        $(that).closest('tr').find(".listEmpCharges").val('');
+        $(that).closest('tr').find(".listEmpCharges").trigger("change");
+        return;
+    }
     if ($(that).closest('tr').find('.employeeTitle option:selected').attr("data-isprediem") == 'true' || $(that).closest('tr').find('.employeeTitle option:selected').attr("data-isprediem") == 'True') {
         $(that).closest('tr').find(".listEmpCharges").val('');
         $(that).closest('tr').find(".listEmpCharges").removeProp('disabled');
@@ -4990,7 +4990,7 @@ function GetPrediemData(element) {
 
         var ProjectId = $("#ProjectId").val();
         var cusId = $("#CustomerId").val();
-        var employeeTitleId = $(that).val();
+        var employeeTitleId = $(that).closest('tr').find(".employeeTitle").val();
 
         var _url = '/JobTicket/GetEmployeeUOM';
         $.ajax({
@@ -6239,6 +6239,14 @@ $(document).ready(function () {
         $('#btnAddNewFleet').css('pointer-events', 'none');
         /*$("#divLoading").show();*/
 
+        var branchId = $("#BranchLocationId").val();
+        if (branchId == undefined || branchId == "") {
+            /*$("#divLoading").hide();*/
+            $('#btnAddNewFleet').css('pointer-events', 'unset');
+            toastr.info("Please select Branch Location", "Validation");
+            return;
+        }
+
         var cusId = $("#CustomerId").val();
         if (cusId == undefined || cusId == "") {
             /*$("#divLoading").hide();*/
@@ -6305,6 +6313,14 @@ $(document).ready(function () {
         $('#btnAddNewEquipments').css('pointer-events', 'none');
         /*$("#divLoading").show();*/
 
+        var branchId = $("#BranchLocationId").val();
+        if (branchId == undefined || branchId == "") {
+            /*$("#divLoading").hide();*/
+            $('#btnAddNewEquipments').css('pointer-events', 'unset');
+            toastr.info("Please select Branch Location", "Validation");
+            return;
+        }
+
         var cusId = $("#CustomerId").val();
         if (cusId == undefined || cusId == "") {
             /*$("#divLoading").hide();*/
@@ -6369,6 +6385,14 @@ $(document).ready(function () {
     $("#btnAddNewHaul").click(function () {
         $('#btnAddNewHaul').css('pointer-events', 'none');
         /*$("#divLoading").show();*/
+
+        var branchId = $("#BranchLocationId").val();
+        if (branchId == undefined || branchId == "") {
+            /*$("#divLoading").hide();*/
+            $('#btnAddNewHaul').css('pointer-events', 'unset');
+            toastr.info("Please select Branch Location", "Validation");
+            return;
+        }
 
         var cusId = $("#CustomerId").val();
         if (cusId == undefined || cusId == "") {
@@ -6437,6 +6461,14 @@ $(document).ready(function () {
         $('#btnAddNewService').css('pointer-events', 'none');
         /*$("#divLoading").show();*/
 
+        var branchId = $("#BranchLocationId").val();
+        if (branchId == undefined || branchId == "") {
+            /*$("#divLoading").hide();*/
+            $('#btnAddNewService').css('pointer-events', 'unset');
+            toastr.info("Please select Branch Location", "Validation");
+            return;
+        }
+
         var cusId = $("#CustomerId").val();
         if (cusId == undefined || cusId == "") {
             /*$("#divLoading").hide();*/
@@ -6502,6 +6534,14 @@ $(document).ready(function () {
     $("#btnAddNewMaterial").click(function () {
         $('#btnAddNewMaterial').css('pointer-events', 'none');
         /*$("#divLoading").show();*/
+
+        var branchId = $("#BranchLocationId").val();
+        if (branchId == undefined || branchId == "") {
+            /*$("#divLoading").hide();*/
+            $('#btnAddNewMaterial').css('pointer-events', 'unset');
+            toastr.info("Please select Branch Location", "Validation");
+            return;
+        }
 
         var cusId = $("#CustomerId").val();
         if (cusId == undefined || cusId == "") {
@@ -6612,6 +6652,7 @@ function SetFleetPoBlankItemToGrid() {
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
+    var branId = $("#BranchLocationId").val();
     if (cusId == undefined || cusId == "") {
         /*toastr.error("Please select Customer", "error");*/
         return;
@@ -6620,7 +6661,7 @@ function SetFleetPoBlankItemToGrid() {
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId:JobClassTypeId },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
         },
@@ -6890,10 +6931,11 @@ function SetEqupmentPoBlankItemToGrid() {
     var JobClassTypeId = $("#JobClassTypeId").val()
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
+    var branId = $("#BranchLocationId").val();
     var _url = '/JobTicket/AddBlankEquipmentList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -7167,10 +7209,11 @@ function SetHaulPoBlankItemToGrid() {
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
+    var branId = $("#BranchLocationId").val();
     var _url = '/JobTicket/AddBlankHaulList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -7440,10 +7483,11 @@ function SetMaterialPoBlankItemToGrid() {
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
+    var branId = $("#BranchLocationId").val();
     var _url = '/JobTicket/AddBlankMaterialList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -7709,10 +7753,11 @@ function SetServicePoBlankItemToGrid() {
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
+    var branId = $("#BranchLocationId").val();
     var _url = '/JobTicket/AddBlankServiceList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
