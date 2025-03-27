@@ -3755,7 +3755,7 @@ namespace Rogue.API.Repository
 
 
 
-                jobTicketEmployeeDetailViewModel.ListOfEmployeeChargesType = GetCustomerUnits(customerId);
+                //jobTicketEmployeeDetailViewModel.ListOfEmployeeChargesType = GetCustomerUnits(customerId);
                 return jobTicketEmployeeDetailViewModel;
             }
             catch (Exception ex)
@@ -4267,6 +4267,7 @@ namespace Rogue.API.Repository
 
                 var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                             .WithSqlParam("CustomerId", request.CustomerId)
+                            .WithSqlParam("BranchId", request.BranchLocationId)
                             .WithSqlParam("UserId", userId)
                             .WithSqlParam("JobTypeId", request.JobClassTypeId)
                             .WithSqlParam("JTCategory", "Equipment")
@@ -4385,6 +4386,7 @@ namespace Rogue.API.Repository
 
                 var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                           .WithSqlParam("CustomerId", request.CustomerId)
+                          .WithSqlParam("BranchId", request.BranchLocationId)
                           .WithSqlParam("UserId", userId)
                           .WithSqlParam("JobTypeId", request.JobClassTypeId)
                           .WithSqlParam("JTCategory", "Fleet")
@@ -4502,6 +4504,7 @@ namespace Rogue.API.Repository
                 //});
                 var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                            .WithSqlParam("CustomerId", request.CustomerId)
+                           .WithSqlParam("BranchId", request.BranchLocationId)
                            .WithSqlParam("UserId", userId)
                            .WithSqlParam("JobTypeId", request.JobClassTypeId)
                            .WithSqlParam("JTCategory", "Hauler")
@@ -4620,6 +4623,7 @@ namespace Rogue.API.Repository
 
                 var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                           .WithSqlParam("CustomerId", request.CustomerId)
+                          .WithSqlParam("BranchId", request.BranchLocationId)
                           .WithSqlParam("UserId", userId)
                           .WithSqlParam("JobTypeId", request.JobClassTypeId)
                           .WithSqlParam("JTCategory", "Service")
@@ -4736,6 +4740,7 @@ namespace Rogue.API.Repository
 
                 var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                           .WithSqlParam("CustomerId", request.CustomerId)
+                          .WithSqlParam("BranchId", request.BranchLocationId)
                           .WithSqlParam("UserId", userId)
                           .WithSqlParam("JobTypeId", request.JobClassTypeId)
                           .WithSqlParam("JTCategory", "Material")
