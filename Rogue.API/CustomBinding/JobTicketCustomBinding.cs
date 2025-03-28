@@ -128,219 +128,219 @@ namespace Rogue.API.CustomBinding
                     }
                     break;
                 case JobTicketFields.CustomerName:
-                    string customerName = Convert.ToString(filterDescriptor.Value);
+                    string customerName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.Contains(customerName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().Contains(customerName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.Contains(customerName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.ToLower().Contains(customerName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName.ToLower(), customerName) == true));
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == false));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName.ToLower(), customerName) == false));
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.StartsWith(customerName) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().StartsWith(customerName) == true));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.EndsWith(customerName) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().EndsWith(customerName) == true));
                             break;
                     }
                     break;
                 case JobTicketFields.InvoiceNos:
-                    string InvoiceNos = Convert.ToString(filterDescriptor.Value);
+                    string InvoiceNos = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNos) && o.InvoiceNos.Contains(InvoiceNos));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNos) && o.InvoiceNos.ToLower().Contains(InvoiceNos));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNos) && !o.InvoiceNos.Contains(InvoiceNos));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNos) && !o.InvoiceNos.ToLower().Contains(InvoiceNos));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.InvoiceNos) && Equals(o.InvoiceNos, InvoiceNos) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.InvoiceNos) && Equals(o.InvoiceNos.ToLower(), InvoiceNos) == true));
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.InvoiceNos) && Equals(o.InvoiceNos, InvoiceNos) == false));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.InvoiceNos) && Equals(o.InvoiceNos.ToLower(), InvoiceNos) == false));
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.InvoiceNos) && o.InvoiceNos.StartsWith(InvoiceNos) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.InvoiceNos) && o.InvoiceNos.ToLower().StartsWith(InvoiceNos) == true));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.InvoiceNos) && o.InvoiceNos.EndsWith(InvoiceNos) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.InvoiceNos) && o.InvoiceNos.ToLower().EndsWith(InvoiceNos) == true));
                             break;
                     }
                     break;
                 case JobTicketFields.CreatedByName:
-                    string createdByName = Convert.ToString(filterDescriptor.Value);
+                    string createdByName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.Contains(createdByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower().Contains(createdByName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && !o.CreatedByName.Contains(createdByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && !o.CreatedByName.ToLower().Contains(createdByName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && Equals(o.CreatedByName, createdByName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && Equals(o.CreatedByName.ToLower(), createdByName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && Equals(o.CreatedByName, createdByName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && Equals(o.CreatedByName.ToLower(), createdByName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.StartsWith(createdByName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower().StartsWith(createdByName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.EndsWith(createdByName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower().EndsWith(createdByName) == true);
                             break;
                     }
                     break;
                 case JobTicketFields.UpdatedByName:
-                    string updatedByName = Convert.ToString(filterDescriptor.Value);
+                    string updatedByName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.Contains(updatedByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.ToLower().Contains(updatedByName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && !o.UpdatedByName.Contains(updatedByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && !o.UpdatedByName.ToLower().Contains(updatedByName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && Equals(o.UpdatedByName, updatedByName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && Equals(o.UpdatedByName.ToLower(), updatedByName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && Equals(o.UpdatedByName, updatedByName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && Equals(o.UpdatedByName.ToLower(), updatedByName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.StartsWith(updatedByName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.ToLower().StartsWith(updatedByName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.EndsWith(updatedByName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.ToLower().EndsWith(updatedByName) == true);
                             break;
                     }
                     break;
                 case JobTicketFields.SupervisorName:
-                    string supervisorName = Convert.ToString(filterDescriptor.Value);
+                    string supervisorName = Convert.ToString(filterDescriptor.Value).ToLower();
                    
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.Contains(supervisorName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.ToLower().Contains(supervisorName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && !o.SupervisorName.Contains(supervisorName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && !o.SupervisorName.ToLower().Contains(supervisorName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && Equals(o.SupervisorName, supervisorName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && Equals(o.SupervisorName.ToLower(), supervisorName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && Equals(o.SupervisorName, supervisorName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && Equals(o.SupervisorName.ToLower(), supervisorName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.StartsWith(supervisorName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.ToLower().StartsWith(supervisorName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.EndsWith(supervisorName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.ToLower().EndsWith(supervisorName) == true);
                             break;
                     }
                     break;
                 case JobTicketFields.LeaseLocationName:
-                    string leaseLocationName = Convert.ToString(filterDescriptor.Value);
+                    string leaseLocationName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.Contains(leaseLocationName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().Contains(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && !o.LeaseLocationName.Contains(leaseLocationName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && !o.LeaseLocationName.ToLower().Contains(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName, leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName.ToLower(), leaseLocationName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName, leaseLocationName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName.ToLower(), leaseLocationName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.StartsWith(leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().StartsWith(leaseLocationName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.EndsWith(leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().EndsWith(leaseLocationName) == true);
                             break;
                     }
                     break;
                 case JobTicketFields.AFENumber:
-                    string afeNumber = Convert.ToString(filterDescriptor.Value);
+                    string afeNumber = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.Contains(afeNumber));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.ToLower().Contains(afeNumber));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && !o.AFENumber.Contains(afeNumber));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && !o.AFENumber.ToLower().Contains(afeNumber));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && Equals(o.AFENumber, afeNumber) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && Equals(o.AFENumber.ToLower(), afeNumber) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && Equals(o.AFENumber, afeNumber) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && Equals(o.AFENumber.ToLower(), afeNumber) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.StartsWith(afeNumber) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.ToLower().StartsWith(afeNumber) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.EndsWith(afeNumber) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.ToLower().EndsWith(afeNumber) == true);
                             break;
                     }
                     break;
                 case JobTicketFields.BilingTypeName:
-                    string bilingTypeName = Convert.ToString(filterDescriptor.Value);
+                    string bilingTypeName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && o.BilingTypeName.Contains(bilingTypeName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && o.BilingTypeName.ToLower().Contains(bilingTypeName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && !o.BilingTypeName.Contains(bilingTypeName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && !o.BilingTypeName.ToLower().Contains(bilingTypeName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && Equals(o.BilingTypeName, bilingTypeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && Equals(o.BilingTypeName.ToLower(), bilingTypeName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && Equals(o.BilingTypeName, bilingTypeName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && Equals(o.BilingTypeName.ToLower(), bilingTypeName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && o.BilingTypeName.StartsWith(bilingTypeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && o.BilingTypeName.ToLower().StartsWith(bilingTypeName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && o.BilingTypeName.EndsWith(bilingTypeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BilingTypeName) && o.BilingTypeName.ToLower().EndsWith(bilingTypeName) == true);
                             break;
                     }
                     break;
                 case JobTicketFields.JobClassTypeName:
-                    string jobClassTypeName = Convert.ToString(filterDescriptor.Value);
+                    string jobClassTypeName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && o.JobClassTypeName.Contains(jobClassTypeName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && o.JobClassTypeName.ToLower().Contains(jobClassTypeName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && !o.JobClassTypeName.Contains(jobClassTypeName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && !o.JobClassTypeName.ToLower().Contains(jobClassTypeName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && Equals(o.JobClassTypeName, jobClassTypeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && Equals(o.JobClassTypeName.ToLower(), jobClassTypeName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && Equals(o.JobClassTypeName, jobClassTypeName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && Equals(o.JobClassTypeName.ToLower(), jobClassTypeName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && o.JobClassTypeName.StartsWith(jobClassTypeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && o.JobClassTypeName.ToLower().StartsWith(jobClassTypeName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && o.JobClassTypeName.EndsWith(jobClassTypeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.JobClassTypeName) && o.JobClassTypeName.ToLower().EndsWith(jobClassTypeName) == true);
                             break;
                     }
                     break;
