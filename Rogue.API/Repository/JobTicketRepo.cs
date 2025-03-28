@@ -848,6 +848,8 @@ namespace Rogue.API.Repository
         /// <returns>if exist then return true else false</returns>
         bool IsDuplicateJobTicketNo(string jobTicketNo, Guid jobTicketId);
         List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId);
+
+        ApiResponseModel GetAFEs(string menuName, long customerId);
     }
 
 
@@ -4328,13 +4330,45 @@ namespace Rogue.API.Repository
                     }
                 }
 
-                fillPurchaseOrderNo.ListOfEquipmentTypePurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
-                new SelectListItemCustome
+                UserModel userRequiredInfo = (from a in db.Users
+                                              where a.Status != (int)StatusEnum.Deleted
+                                               && a.ID == userId
+                                              select new UserModel
+                                              {
+                                                  FullName = a.FirstName + ' ' + a.LastName,
+                                                  userRoles = (from ua in db.UserRoleMapping
+                                                               join r in db.Role on ua.RoleId equals r.RoleId
+                                                               where ua.UserId == userId
+                                                               select r.RoleName
+                                                                                ).ToList(),
+                                              }).FirstOrDefault();
+                if (userRequiredInfo.userRoles.Contains("Super Admin"))
                 {
-                    Text = "PO" + p.Text + " - " + p.ItemName,  //p.POName + " [" + p.Text + "] - " + p.ItemName,
-                    Value = p.POId + "," + p.ItemCodeId,
-                    IsAsset = false
-                }).ToList();
+                    fillPurchaseOrderNo.ListOfEquipmentTypePurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
+                            new SelectListItemCustome
+                            {
+                                Text = "PO" + p.Text + " - " + p.ItemName,  //p.POName + " [" + p.Text + "] - " + p.ItemName,
+                                Value = p.POId + "," + p.ItemCodeId,
+                                IsAsset = false
+                            }).ToList();
+                }
+                else
+                {
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    var assignedPOs = db.PurchaseOrderAssignToMapping
+                    .Where(p => p.AssignedToId == employeeId)
+                    .Select(p => p.PurchaseOrderId)
+                    .ToList();
+
+                    fillPurchaseOrderNo.ListOfEquipmentTypePurchaseOrder = allUnUsedPurchaseOrderNos
+                        .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
+                        .Select(p => new SelectListItemCustome
+                        {
+                            Text = "PO" + p.Text + " - " + p.ItemName,
+                            Value = p.POId + "," + p.ItemCodeId,
+                            IsAsset = false
+                        }).ToList();
+                }
 
                 fillPurchaseOrderNo.ListOfEquipmentTypePurchaseOrder.AddRange((from ast in db.AssignAsset
                                                                                join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
@@ -4445,13 +4479,45 @@ namespace Rogue.API.Repository
                     }
                 }
 
-                fillPurchaseOrderNo.ListOfFleetPurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
+                UserModel userRequiredInfo = (from a in db.Users
+                                              where a.Status != (int)StatusEnum.Deleted
+                                               && a.ID == userId
+                                              select new UserModel
+                                              {
+                                                  FullName = a.FirstName + ' ' + a.LastName,
+                                                  userRoles = (from ua in db.UserRoleMapping
+                                                               join r in db.Role on ua.RoleId equals r.RoleId
+                                                               where ua.UserId == userId
+                                                               select r.RoleName
+                                                                                ).ToList(),
+                                              }).FirstOrDefault();
+                if (userRequiredInfo.userRoles.Contains("Super Admin"))
+                {
+                    fillPurchaseOrderNo.ListOfFleetPurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
                 new SelectListItemCustome
                 {
                     Text = "PO" + p.Text + " - " + p.ItemName, //p.POName + " [" + p.Text + "] - " + p.ItemName,
                     Value = p.POId + "," + p.ItemCodeId,
                     IsAsset = false
                 }).ToList();
+                }
+                else
+                {
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    var assignedPOs = db.PurchaseOrderAssignToMapping
+                    .Where(p => p.AssignedToId == employeeId)
+                    .Select(p => p.PurchaseOrderId)
+                    .ToList();
+
+                    fillPurchaseOrderNo.ListOfFleetPurchaseOrder = allUnUsedPurchaseOrderNos
+                        .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
+                        .Select(p => new SelectListItemCustome
+                        {
+                            Text = "PO" + p.Text + " - " + p.ItemName,
+                            Value = p.POId + "," + p.ItemCodeId,
+                            IsAsset = false
+                        }).ToList();
+                }
 
                 fillPurchaseOrderNo.ListOfFleetPurchaseOrder.AddRange((from ast in db.AssignAsset
                                                                        join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
@@ -4564,13 +4630,46 @@ namespace Rogue.API.Repository
                     }
                 }
 
-                fillPurchaseOrderNo.ListOfHaulPurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
+
+                UserModel userRequiredInfo = (from a in db.Users
+                                              where a.Status != (int)StatusEnum.Deleted
+                                               && a.ID == userId
+                                              select new UserModel
+                                              {
+                                                  FullName = a.FirstName + ' ' + a.LastName,
+                                                  userRoles = (from ua in db.UserRoleMapping
+                                                               join r in db.Role on ua.RoleId equals r.RoleId
+                                                               where ua.UserId == userId
+                                                               select r.RoleName
+                                                                                ).ToList(),
+                                              }).FirstOrDefault();
+                if (userRequiredInfo.userRoles.Contains("Super Admin"))
+                {
+                    fillPurchaseOrderNo.ListOfHaulPurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
                 new SelectListItemCustome
                 {
                     Text = "PO" + p.Text + " - " + p.ItemName, //p.POName + " [" + p.Text + "] - " + p.ItemName,
                     Value = p.POId + "," + p.ItemCodeId,
                     IsAsset = false
                 }).ToList();
+                }
+                else
+                {
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    var assignedPOs = db.PurchaseOrderAssignToMapping
+                    .Where(p => p.AssignedToId == employeeId)
+                    .Select(p => p.PurchaseOrderId)
+                    .ToList();
+
+                    fillPurchaseOrderNo.ListOfHaulPurchaseOrder = allUnUsedPurchaseOrderNos
+                        .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
+                        .Select(p => new SelectListItemCustome
+                        {
+                            Text = "PO" + p.Text + " - " + p.ItemName,
+                            Value = p.POId + "," + p.ItemCodeId,
+                            IsAsset = false
+                        }).ToList();
+                }
 
                 fillPurchaseOrderNo.ListOfHaulPurchaseOrder.AddRange((from ast in db.AssignAsset
                                                                       join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
@@ -4682,14 +4781,45 @@ namespace Rogue.API.Repository
                     }
                 }
 
-                fillPurchaseOrderNo.ListOfServicePurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
+                UserModel userRequiredInfo = (from a in db.Users
+                                              where a.Status != (int)StatusEnum.Deleted
+                                               && a.ID == userId
+                                              select new UserModel
+                                              {
+                                                  FullName = a.FirstName + ' ' + a.LastName,
+                                                  userRoles = (from ua in db.UserRoleMapping
+                                                               join r in db.Role on ua.RoleId equals r.RoleId
+                                                               where ua.UserId == userId
+                                                               select r.RoleName
+                                                                                ).ToList(),
+                                              }).FirstOrDefault();
+                if (userRequiredInfo.userRoles.Contains("Super Admin"))
+                {
+                    fillPurchaseOrderNo.ListOfServicePurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
                new SelectListItemCustome
                {
                    Text = "PO" + p.Text + " - " + p.ItemName,   //p.POName + " [" + p.Text + "] - " + p.ItemName,
                    Value = p.POId + "," + p.ItemCodeId,
                    IsAsset = false
                }).ToList();
+                }
+                else
+                {
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    var assignedPOs = db.PurchaseOrderAssignToMapping
+                    .Where(p => p.AssignedToId == employeeId)
+                    .Select(p => p.PurchaseOrderId)
+                    .ToList();
 
+                    fillPurchaseOrderNo.ListOfServicePurchaseOrder = allUnUsedPurchaseOrderNos
+                        .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
+                        .Select(p => new SelectListItemCustome
+                        {
+                            Text = "PO" + p.Text + " - " + p.ItemName,
+                            Value = p.POId + "," + p.ItemCodeId,
+                            IsAsset = false
+                        }).ToList();
+                }
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange((from ast in db.AssignAsset
                                                                          join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
                                                                          join ls in db.LeaseStartAsset on ast.Id equals ls.AssignAssetId
@@ -4801,13 +4931,45 @@ namespace Rogue.API.Repository
                     }
                 }
 
-                fillPurchaseOrderNo.ListOfMaterialPurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
+                UserModel userRequiredInfo = (from a in db.Users
+                                              where a.Status != (int)StatusEnum.Deleted
+                                               && a.ID == userId
+                                              select new UserModel
+                                              {
+                                                  FullName = a.FirstName + ' ' + a.LastName,
+                                                  userRoles = (from ua in db.UserRoleMapping
+                                                               join r in db.Role on ua.RoleId equals r.RoleId
+                                                               where ua.UserId == userId
+                                                               select r.RoleName
+                                                                                ).ToList(),
+                                              }).FirstOrDefault();
+                if (userRequiredInfo.userRoles.Contains("Super Admin"))
+                {
+                    fillPurchaseOrderNo.ListOfMaterialPurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
                new SelectListItemCustome
                {
                    Text = "PO" + p.Text + " - " + p.ItemName,  //p.POName + " [" + p.Text + "] - " + p.ItemName,
                    Value = p.POId + "," + p.ItemCodeId,
                    IsAsset = false
                }).ToList();
+                }
+                else
+                {
+                    var employeeId = db.Employee.FirstOrDefault(p => p.EmailId.Trim() == db.Users.FirstOrDefault(p => p.ID == userId).EmailId.Trim()).ID;
+                    var assignedPOs = db.PurchaseOrderAssignToMapping
+                    .Where(p => p.AssignedToId == employeeId)
+                    .Select(p => p.PurchaseOrderId)
+                    .ToList();
+
+                    fillPurchaseOrderNo.ListOfMaterialPurchaseOrder = allUnUsedPurchaseOrderNos
+                        .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
+                        .Select(p => new SelectListItemCustome
+                        {
+                            Text = "PO" + p.Text + " - " + p.ItemName,
+                            Value = p.POId + "," + p.ItemCodeId,
+                            IsAsset = false
+                        }).ToList();
+                }
 
                 fillPurchaseOrderNo.ListOfMaterialPurchaseOrder.AddRange((from ast in db.AssignAsset
                                                                           join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
@@ -16428,6 +16590,44 @@ namespace Rogue.API.Repository
             {
                 _logger.LogError($"JobTicketRepo GetEmployeesByTitleId - {ex}");
                 return null;
+            }
+        }
+
+        public ApiResponseModel GetAFEs(string menuName, long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var ListOfMenus = (from c in db.AFENumber
+                                   where c.Status == (int)StatusEnum.Active
+                                   && c.AFENumberOrAFEProperty.Contains(menuName) && c.CustomerId == customerId
+                                   orderby c.AFENumberOrAFEProperty ascending
+                                   select new SelectListItem()
+                                   {
+                                       Text = c.AFENumberOrAFEProperty,
+                                       Value = c.AFENumberOrAFEProperty,
+                                   }).Distinct().ToList();
+
+                if (ListOfMenus == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = new List<SelectListItem>();
+                }
+                else
+                {
+                    response.Data = ListOfMenus;
+                    response.Message = "AFEsList Success.";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo GetAFEs - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"AFEsList failed.";
+                response.Data = new List<SelectListItem>();
+                return response;
             }
         }
 

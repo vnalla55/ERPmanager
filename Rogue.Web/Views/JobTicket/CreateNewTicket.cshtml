@@ -445,7 +445,7 @@
                                                 <div class="form-group position-relative">
                                                     @Html.LabelFor(p => p.AFENumber, "AFE/Property #")
                                                     <samp class="text-danger">*</samp>
-                                                    @Html.TextBoxFor(p => p.AFENumber, "", new { @class = "form-control", @maxlength = "100" })
+                                                    @Html.TextBoxFor(p => p.AFENumber, "", new { @class = "form-control",@onfocus="autocomplateforbox(this)", @maxlength = "100" })
                                                 </div>
                                             </div>
 

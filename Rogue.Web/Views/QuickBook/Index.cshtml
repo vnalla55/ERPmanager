@@ -211,6 +211,21 @@
             </div>
             <div class="col-md-3">
                 <div class="form-group position-relative">
+                    <label for="exampleInputEmail1">QuickBooks Connection Status</label>
+                    <div class="clearfix">
+                        @if (Model.QuickBookIsConnected)
+                        {
+                            <span class="text-success">Connected</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger">Disconnected</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group position-relative">
                     <label for="exampleInputEmail1">QuickBook Refresh Token</label>
                     <div class="clearfix">
                         @Html.TextBoxFor(p => p.QuickBookAPIToken, "", new { @class = "form-control" })
