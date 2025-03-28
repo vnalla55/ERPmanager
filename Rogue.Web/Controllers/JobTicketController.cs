@@ -6366,6 +6366,34 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        public IActionResult GetAFEs(string afeName, long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("JobTicket/GetAFEs?afeName=" + afeName+ "&customerId="+customerId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    return Json(data);
+                }
+                else
+                {
+                    return Json(response);
+                }
+
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                _logger.LogError($"JobTicketController - GetAFEs  {ex.Message}");
+                return Json(response);
+            }
+        }
+
     }
 }
 

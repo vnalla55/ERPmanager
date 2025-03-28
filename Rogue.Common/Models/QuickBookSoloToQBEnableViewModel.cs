@@ -20,6 +20,7 @@ namespace Rogue.Common.Models
         public bool SoloToQbUserEnable { get; set; } = false;
         public bool EnableDeletionOfInvoicesFromSolo { get; set; } = false;
         public bool QuickBookToSoloWebHookEnable { get; set; } = false;
+        public bool QuickBookIsConnected { get; set; } = true;
         public string QuickBookAPIToken{ get; set; }
     }
 }

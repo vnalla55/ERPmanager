@@ -232,9 +232,21 @@ namespace Rogue.API.Repository
                                 setting.Value = tokenResponse.RefreshToken;
                                 db.SaveChanges();
                             }
+                            var settings = db.Setting.FirstOrDefault(t => t.SettingOption == "QuickBookIsConnected");
+                            if (settings != null)
+                            {
+                                settings.Value = "True";
+                                db.SaveChanges();
+                            }
                         }
                         else
                         {
+                            var settings = db.Setting.FirstOrDefault(t => t.SettingOption == "QuickBookIsConnected");
+                            if (settings != null)
+                            {
+                                settings.Value = "False";
+                                db.SaveChanges();
+                            }
                             _logger.LogError($"QuickbookRepository RefreshToken - {tokenResponse.Error}");
                             throw new Exception("Refresh token failed - " + tokenResponse.Error);
                         }
@@ -9732,6 +9744,7 @@ namespace Rogue.API.Repository
                 quickBookSetttingModel.EnableDeletionOfInvoicesFromSolo = Convert.ToBoolean(setting.FirstOrDefault(x => x.SettingOption == "EnableDeletionOfInvoicesFromSolo")?.Value);
                 quickBookSetttingModel.SoloToQbItemCategoryEnable = Convert.ToBoolean(setting.FirstOrDefault(x => x.SettingOption == "SyncSoloToQbItemCategory")?.Value);
                 quickBookSetttingModel.QuickBookAPIToken = setting.FirstOrDefault(x => x.SettingOption == "QBApiToken")?.Value;
+                quickBookSetttingModel.QuickBookIsConnected = Convert.ToBoolean(setting.FirstOrDefault(x => x.SettingOption == "QuickBookIsConnected")?.Value);
                 apiResponse.Data = quickBookSetttingModel;
             }
             catch (Exception ex)
@@ -10249,90 +10262,114 @@ namespace Rogue.API.Repository
 
         private Dictionary<string, string> GetAccessTokenUsingRestAPI(string clientID, string clientSecret, string refreshToken, string realmID, string baseAuthURL)
         {
-            Dictionary<string, string> dictionary = new Dictionary<string, string>();
-            if (!_cache.TryGetValue("QBAccessToken", out string accessToken))
+            try
             {
-                using (var client = new HttpClient())
+                Dictionary<string, string> dictionary = new Dictionary<string, string>();
+                if (!_cache.TryGetValue("QBAccessToken", out string accessToken))
                 {
-                    using (var request = new HttpRequestMessage(HttpMethod.Post, baseAuthURL))
+                    using (var client = new HttpClient())
                     {
-                        var authorization = System.Text.Encoding.UTF8.GetBytes($"{clientID}:{clientSecret}");
+                        using (var request = new HttpRequestMessage(HttpMethod.Post, baseAuthURL))
+                        {
+                            var authorization = System.Text.Encoding.UTF8.GetBytes($"{clientID}:{clientSecret}");
 
-                        request.Headers.Add("Accept", "application/json");
-                        request.Headers.Add("Authorization", $"Basic {Convert.ToBase64String(authorization)}");
+                            request.Headers.Add("Accept", "application/json");
+                            request.Headers.Add("Authorization", $"Basic {Convert.ToBase64String(authorization)}");
 
-                        var collection = new List<KeyValuePair<string, string>>
+                            var collection = new List<KeyValuePair<string, string>>
                         {
                             new("grant_type", "refresh_token"),
                             new("refresh_token", refreshToken)
                         };
 
-                        var content = new FormUrlEncodedContent(collection);
-                        request.Content = content;
+                            var content = new FormUrlEncodedContent(collection);
+                            request.Content = content;
 
-                        var response = client.SendAsync(request).Result;
-                        response.EnsureSuccessStatusCode();
+                            var response = client.SendAsync(request).Result;
+                            response.EnsureSuccessStatusCode();
 
-                        var tokenResponse = JsonConvert.DeserializeObject<QuickBooksTokenResponse>(response.Content.ReadAsStringAsync().Result);
+                            var tokenResponse = JsonConvert.DeserializeObject<QuickBooksTokenResponse>(response.Content.ReadAsStringAsync().Result);
 
-                        if (tokenResponse != null && string.IsNullOrWhiteSpace(tokenResponse.Error))
-                        {
-                            _cache.Set("QBAccessToken", tokenResponse.AccessToken, new MemoryCacheEntryOptions
+                            if (tokenResponse != null && string.IsNullOrWhiteSpace(tokenResponse.Error))
                             {
-                                AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(tokenResponse.ExpiresIn).Add(TimeSpan.FromSeconds(-300))
-                            });
+                                _cache.Set("QBAccessToken", tokenResponse.AccessToken, new MemoryCacheEntryOptions
+                                {
+                                    AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(tokenResponse.ExpiresIn).Add(TimeSpan.FromSeconds(-300))
+                                });
 
-                            var setting = db.Setting.FirstOrDefault(t => t.SettingOption == "QBApiToken");
-                            if (setting != null)
-                            {
-                                setting.Value = tokenResponse.RefreshToken;
-                                db.SaveChanges();
+                                var setting = db.Setting.FirstOrDefault(t => t.SettingOption == "QBApiToken");
+                                if (setting != null)
+                                {
+                                    setting.Value = tokenResponse.RefreshToken;
+                                    db.SaveChanges();
+                                }
+                                var settings = db.Setting.FirstOrDefault(t => t.SettingOption == "QuickBookIsConnected");
+                                if (settings != null)
+                                {
+                                    settings.Value = "True";
+                                    db.SaveChanges();
+                                }
+                                var folderPath = System.IO.Path.Combine(_hostingEnvironment.ContentRootPath, "Resources", "QuickBookData");
+                                string filePath = Path.Combine(folderPath, "QBTkn");
+                                if (!Directory.Exists(folderPath))
+                                {
+                                    Directory.CreateDirectory(folderPath);
+                                }
+                                if (!dictionary.ContainsKey("accessToken"))
+                                {
+                                    dictionary.Add("accessToken", tokenResponse.AccessToken);
+                                }
+                                if (!dictionary.ContainsKey("refreshToken"))
+                                {
+                                    dictionary.Add("refreshToken", tokenResponse.RefreshToken);
+                                }
+                                if (!dictionary.ContainsKey("realmId"))
+                                {
+                                    dictionary.Add("realmId", realmID);
+                                }
+                                return dictionary;
                             }
-                            var folderPath = System.IO.Path.Combine(_hostingEnvironment.ContentRootPath, "Resources", "QuickBookData");
-                            string filePath = Path.Combine(folderPath, "QBTkn");
-                            if (!Directory.Exists(folderPath))
+                            else
                             {
-                                Directory.CreateDirectory(folderPath);
+                                var settings = db.Setting.FirstOrDefault(t => t.SettingOption == "QuickBookIsConnected");
+                                if (settings != null)
+                                {
+                                    settings.Value = "False";
+                                    db.SaveChanges();
+                                }
+                                _logger.LogError($"QuickbookRepository GetAccessTokenUsingRestAPI - {tokenResponse.Error}");
+                                throw new Exception("Refresh token failed - " + tokenResponse.Error);
                             }
-                            if (!dictionary.ContainsKey("accessToken"))
-                            {
-                                dictionary.Add("accessToken", tokenResponse.AccessToken);
-                            }
-                            if (!dictionary.ContainsKey("refreshToken"))
-                            {
-                                dictionary.Add("refreshToken", tokenResponse.RefreshToken);
-                            }
-                            if (!dictionary.ContainsKey("realmId"))
-                            {
-                                dictionary.Add("realmId", realmID);
-                            }
-                            return dictionary;
-                        }
-                        else
-                        {
-                            _logger.LogError($"QuickbookRepository GetAccessTokenUsingRestAPI - {tokenResponse.Error}");
-                            throw new Exception("Refresh token failed - " + tokenResponse.Error);
                         }
                     }
                 }
+                else
+                {
+                    if (!dictionary.ContainsKey("accessToken"))
+                    {
+                        dictionary.Add("accessToken", accessToken);
+                    }
+                    if (!dictionary.ContainsKey("refreshToken"))
+                    {
+                        dictionary.Add("refreshToken", refreshToken);
+                    }
+                    if (!dictionary.ContainsKey("realmId"))
+                    {
+                        dictionary.Add("realmId", realmID);
+                    }
+                    return dictionary;
+                }
             }
-            else
+            catch (Exception ex)
             {
-                if (!dictionary.ContainsKey("accessToken"))
+                var settings = db.Setting.FirstOrDefault(t => t.SettingOption == "QuickBookIsConnected");
+                if (settings != null)
                 {
-                    dictionary.Add("accessToken", accessToken);
+                    settings.Value = "False";
+                    db.SaveChanges();
                 }
-                if (!dictionary.ContainsKey("refreshToken"))
-                {
-                    dictionary.Add("refreshToken", refreshToken);
-                }
-                if (!dictionary.ContainsKey("realmId"))
-                {
-                    dictionary.Add("realmId", realmID);
-                }
-                return dictionary;
+                throw ex;
             }
-
         }
 
         private string GetNewRefreshToken(string clientID, string clientSecret, string refreshToken, string realmID, string appEnvironment, string returnUri)

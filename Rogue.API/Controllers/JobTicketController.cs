@@ -3555,5 +3555,34 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
+        /// <summary>
+        ///  Get all menu with it's link for direct redirect 
+        /// </summary>
+        /// <param name="menuName">For perticular menu like PurchaseOrder,JobTicket etc..</param>
+        /// <returns>
+        /// An <see cref="ApiResponseModel"/> containing:
+        /// - A 404 status code if the menuName is invalid.
+        /// - A 200 status code if the retrieval is successful, with the menu with it's link data in the response.
+        /// - A 500 status code if an exception occurs.
+        /// </returns>
+        [HttpGet]
+        [Route("GetAFEs")]
+        public IActionResult GetAFEs(string afeName, long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _jobTicketRepo.GetAFEs(afeName, customerId);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"JobTicketController GetAFEs - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
     }
 }

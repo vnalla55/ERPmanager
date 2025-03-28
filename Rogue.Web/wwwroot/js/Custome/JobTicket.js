@@ -4865,7 +4865,33 @@ function GetEmployeesByTitleId(employeeTitleId, row) {
 }
 
 
-
+function autocomplateforbox(that) {
+    $("#AFENumber").autocomplete({
+        source: function (request, response) {
+            var _url = "/JobTicket/GetAFEs?afeName=" + $('#AFENumber').val() + "&customerId=" + $("#CustomerId").val();
+            $.ajax({
+                url: _url,
+                success: function (data) {
+                    if (data != undefined && data.length > 0) {
+                        response($.map(data, function (item) {
+                            return { lable: item.Value, value: item.Text }
+                        }))
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    var err = eval("(" + XMLHttpRequest.responseText + ")");
+                    alert(err.Message)
+                },
+                complete: function (jqXHR, status) {
+                }
+            });
+        },
+        select: function (event, ui) {
+          ui.item.lable;
+        },
+        minLength: 2
+    })
+}
 
 function GetPrediemData(element) {
     var employeeTitleId = $(element).val();
