@@ -146,6 +146,14 @@
         overflow: hidden; /* Prevent extra scrollbar */
     }
 
+    #po-list-wrapper {
+        width: 100%;
+        min-height: 300px;
+        position: relative;
+        border: 1px solid #ddd;
+        overflow: hidden; /* Prevent extra scrollbar */
+    }
+
     /* Ensure the Kendo Grid fills the wrapper completely */
     .k-grid {
         height: 100% !important;
@@ -370,7 +378,7 @@
                             </div>
                         </div>
                     </div>
-                    <div id="grid-wrapper">
+                    <div id="po-list-wrapper">
                         @(
                             Html.Kendo().Grid<Rogue.Common.Models.POListViewModel>
                             ()
@@ -496,7 +504,7 @@
                             .ServerOperation(true)
                             ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                             )
-                        <div class="grid-resizer"> <i class="fas fa-arrows-alt-v"></i></div>
+                        <div class="grid-resizer" data-target="#po-list-wrapper" data-grid="#POListGrid"> <i class="fas fa-arrows-alt-v"></i></div>
 
                     </div>
 

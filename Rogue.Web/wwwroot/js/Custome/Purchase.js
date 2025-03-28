@@ -2413,7 +2413,7 @@ $(document).ready(function () {
 function startResize(e) {
     isResizing = true;
     startY = e.clientY;
-    startHeight = $("#grid-wrapper").height();
+    startHeight = $("#po-list-wrapper").height();
 
     // Prevent text selection while dragging
     $("body").css("user-select", "none");
@@ -2425,7 +2425,7 @@ function doResize(e) {
 
         // Apply min/max height limits
         if (newHeight >= 300 /*&& newHeight <= 800*/) {
-            $("#grid-wrapper").height(newHeight);
+            $("#po-list-wrapper").height(newHeight);
             $("#POListGrid").height(newHeight - 10);
             resizeKendoGrid();
             $(".grid-resizer").css("top", newHeight - 30 + "px");
@@ -2441,20 +2441,22 @@ function stopResize() {
 function resizeKendoGrid() {
     var grid = $("#POListGrid").data("kendoGrid");
     if (grid) {
-        var wrapperHeight = $("#grid-wrapper").height(); // Get new wrapper height
-        var headerHeight = $(".k-grid-header").outerHeight() || 0; // Get grid header height
-        var pagerHeight = $(".k-grid-pager").outerHeight() || 50; // Ensure pagination height is reserved
+        var $wrapper = $("#po-list-wrapper");
+        var wrapperHeight = $wrapper.height(); // Get new wrapper height
+        var headerHeight = $wrapper.find(".k-grid-header").outerHeight() || 0; // Scoped header height
+        var pagerHeight = $wrapper.find(".k-grid-pager").outerHeight() || 50;  // Scoped pager height
 
-        var newContentHeight = wrapperHeight - headerHeight - pagerHeight; // Adjust for header & pagination
+        var newContentHeight = wrapperHeight - headerHeight - pagerHeight;
 
-        $(".k-grid-content").css({
+        $wrapper.find(".k-grid-content").css({
             "height": newContentHeight + "px",
-            "overflow-y": "auto" // Ensure scrolling remains inside the grid
+            "overflow-y": "auto"
         });
 
-        grid.resize(); // Resize the Kendo Grid dynamically
+        grid.resize();
     }
 }
+
 
 //Super Admin All Checked PO Approve / Reject 
 function AllPOApproveOrReject(status) {

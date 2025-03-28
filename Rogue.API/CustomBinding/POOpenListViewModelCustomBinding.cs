@@ -70,194 +70,194 @@ namespace Rogue.API.CustomBinding
             switch (filterEnum)
             {
                 case POOpenListViewModelFields.PurchaseOrderNo:
-                    string purchaseOrderNo = Convert.ToString(filterDescriptor.Value);
+                    string purchaseOrderNo = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.Contains(purchaseOrderNo));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.ToLower().Contains(purchaseOrderNo));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && !o.PurchaseOrderNo.Contains(purchaseOrderNo));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && !o.PurchaseOrderNo.ToLower().Contains(purchaseOrderNo));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && Equals(o.PurchaseOrderNo, purchaseOrderNo) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && Equals(o.PurchaseOrderNo.ToLower(), purchaseOrderNo) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && Equals(o.PurchaseOrderNo, purchaseOrderNo) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && Equals(o.PurchaseOrderNo.ToLower(), purchaseOrderNo) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.StartsWith(purchaseOrderNo) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.ToLower().StartsWith(purchaseOrderNo) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.EndsWith(purchaseOrderNo) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PurchaseOrderNo) && o.PurchaseOrderNo.ToLower().EndsWith(purchaseOrderNo) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.POName:
-                    string poName = Convert.ToString(filterDescriptor.Value);
+                    string poName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && o.POName.Contains(poName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && o.POName.ToLower().Contains(poName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && !o.POName.Contains(poName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && !o.POName.ToLower().Contains(poName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && Equals(o.POName, poName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && Equals(o.POName.ToLower(), poName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && Equals(o.POName, poName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && Equals(o.POName.ToLower(), poName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && o.POName.StartsWith(poName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && o.POName.ToLower().StartsWith(poName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && o.POName.EndsWith(poName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POName) && o.POName.ToLower().EndsWith(poName) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.Billed:
-                    string billed = Convert.ToString(filterDescriptor.Value);
+                    string billed = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && o.Billed.Contains(billed));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && o.Billed.ToLower().Contains(billed));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && !o.Billed.Contains(billed));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && !o.Billed.ToLower().Contains(billed));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && Equals(o.Billed, billed) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && Equals(o.Billed.ToLower(), billed) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && Equals(o.Billed, billed) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && Equals(o.Billed.ToLower(), billed) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && o.Billed.StartsWith(billed) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && o.Billed.ToLower().StartsWith(billed) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && o.Billed.EndsWith(billed) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Billed) && o.Billed.ToLower().EndsWith(billed) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.RequestorName:
-                    string requestBy = Convert.ToString(filterDescriptor.Value);
+                    string requestBy = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && o.RequestorName.Contains(requestBy));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && o.RequestorName.ToLower().Contains(requestBy));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && !o.RequestorName.Contains(requestBy));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && !o.RequestorName.ToLower().Contains(requestBy));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && Equals(o.RequestorName, requestBy) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && Equals(o.RequestorName.ToLower(), requestBy) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && Equals(o.RequestorName, requestBy) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && Equals(o.RequestorName.ToLower(), requestBy) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && o.RequestorName.StartsWith(requestBy) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && o.RequestorName.ToLower().StartsWith(requestBy) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && o.RequestorName.EndsWith(requestBy) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.RequestorName) && o.RequestorName.ToLower().EndsWith(requestBy) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.BillableTypeName:
-                    string billableName = Convert.ToString(filterDescriptor.Value);
+                    string billableName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && o.BillableTypeName.Contains(billableName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && o.BillableTypeName.ToLower().Contains(billableName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && !o.BillableTypeName.Contains(billableName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && !o.BillableTypeName.ToLower().Contains(billableName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && Equals(o.BillableTypeName, billableName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && Equals(o.BillableTypeName.ToLower(), billableName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && Equals(o.BillableTypeName, billableName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && Equals(o.BillableTypeName.ToLower(), billableName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && o.BillableTypeName.StartsWith(billableName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && o.BillableTypeName.ToLower().StartsWith(billableName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && o.BillableTypeName.EndsWith(billableName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BillableTypeName) && o.BillableTypeName.ToLower().EndsWith(billableName) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.PORecurringTypeName:
-                    string poRecurringTypeName = Convert.ToString(filterDescriptor.Value);
+                    string poRecurringTypeName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && o.PORecurringTypeName.Contains(poRecurringTypeName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && o.PORecurringTypeName.ToLower().Contains(poRecurringTypeName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && !o.PORecurringTypeName.Contains(poRecurringTypeName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && !o.PORecurringTypeName.ToLower().Contains(poRecurringTypeName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && Equals(o.PORecurringTypeName, poRecurringTypeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && Equals(o.PORecurringTypeName.ToLower(), poRecurringTypeName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && Equals(o.PORecurringTypeName, poRecurringTypeName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && Equals(o.PORecurringTypeName.ToLower(), poRecurringTypeName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && o.PORecurringTypeName.StartsWith(poRecurringTypeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && o.PORecurringTypeName.ToLower().StartsWith(poRecurringTypeName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && o.PORecurringTypeName.EndsWith(poRecurringTypeName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.PORecurringTypeName) && o.PORecurringTypeName.ToLower().EndsWith(poRecurringTypeName) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.Action:
-                    string action = Convert.ToString(filterDescriptor.Value);
+                    string action = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && o.Action.Contains(action));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && o.Action.ToLower().Contains(action));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && !o.Action.Contains(action));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && !o.Action.ToLower().Contains(action));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && Equals(o.Action, action) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && Equals(o.Action.ToLower(), action) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && Equals(o.Action, action) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && Equals(o.Action.ToLower(), action) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && o.Action.StartsWith(action) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && o.Action.ToLower().StartsWith(action) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && o.Action.EndsWith(action) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Action) && o.Action.ToLower().EndsWith(action) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.Item:
-                    string item = Convert.ToString(filterDescriptor.Value);
+                    string item = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && o.Item.Contains(item));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && o.Item.ToLower().Contains(item));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && !o.Item.Contains(item));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && !o.Item.ToLower().Contains(item));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && Equals(o.Item, item) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && Equals(o.Item.ToLower(), item) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && Equals(o.Item, item) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && Equals(o.Item.ToLower(), item) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && o.Item.StartsWith(item) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && o.Item.ToLower().StartsWith(item) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && o.Item.EndsWith(item) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Item) && o.Item.ToLower().EndsWith(item) == true);
                             break;
                     }
                     break;
@@ -286,122 +286,122 @@ namespace Rogue.API.CustomBinding
                 //    }
                 //    break;
                 case POOpenListViewModelFields.InvoiceNo:
-                    string invoiceNo = Convert.ToString(filterDescriptor.Value);
+                    string invoiceNo = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && o.InvoiceNo.Contains(invoiceNo));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && o.InvoiceNo.ToLower().Contains(invoiceNo));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && !o.InvoiceNo.Contains(invoiceNo));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && !o.InvoiceNo.ToLower().Contains(invoiceNo));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && Equals(o.InvoiceNo, invoiceNo) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && Equals(o.InvoiceNo.ToLower(), invoiceNo) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && Equals(o.InvoiceNo, invoiceNo) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && Equals(o.InvoiceNo.ToLower(), invoiceNo) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && o.InvoiceNo.StartsWith(invoiceNo) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && o.InvoiceNo.ToLower().StartsWith(invoiceNo) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && o.InvoiceNo.EndsWith(invoiceNo) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.InvoiceNo) && o.InvoiceNo.ToLower().EndsWith(invoiceNo) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.AssignedTo:
-                    string assignedTo = Convert.ToString(filterDescriptor.Value);
+                    string assignedTo = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && o.AssignedTo.Contains(assignedTo));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && o.AssignedTo.ToLower().Contains(assignedTo));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && !o.AssignedTo.Contains(assignedTo));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && !o.AssignedTo.ToLower().Contains(assignedTo));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && Equals(o.AssignedTo, assignedTo) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && Equals(o.AssignedTo.ToLower(), assignedTo) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && Equals(o.AssignedTo, assignedTo) == false);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && Equals(o.AssignedTo.ToLower(), assignedTo) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && o.AssignedTo.StartsWith(assignedTo) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && o.AssignedTo.ToLower().StartsWith(assignedTo) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && o.AssignedTo.EndsWith(assignedTo) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.AssignedTo) && o.AssignedTo.ToLower().EndsWith(assignedTo) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.VendorName:
-                    string vendorName = Convert.ToString(filterDescriptor.Value);
+                    string vendorName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && o.VendorName.Contains(vendorName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && o.VendorName.ToLower().Contains(vendorName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && !o.VendorName.Contains(vendorName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && !o.VendorName.ToLower().Contains(vendorName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && Equals(o.VendorName, vendorName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && Equals(o.VendorName.ToLower(), vendorName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && Equals(o.VendorName, vendorName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && Equals(o.VendorName.ToLower(), vendorName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && o.VendorName.StartsWith(vendorName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && o.VendorName.ToLower().StartsWith(vendorName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && o.VendorName.EndsWith(vendorName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.VendorName) && o.VendorName.ToLower().EndsWith(vendorName) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.SupervisorName:
-                    string supervisorName = Convert.ToString(filterDescriptor.Value);
+                    string supervisorName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.Contains(supervisorName));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.ToLower().Contains(supervisorName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && !o.SupervisorName.Contains(supervisorName));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && !o.SupervisorName.ToLower().Contains(supervisorName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && Equals(o.SupervisorName, supervisorName) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && Equals(o.SupervisorName.ToLower(), supervisorName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && Equals(o.SupervisorName, supervisorName) == false);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && Equals(o.SupervisorName.ToLower(), supervisorName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.StartsWith(supervisorName) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.ToLower().StartsWith(supervisorName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.EndsWith(supervisorName) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.SupervisorName) && o.SupervisorName.ToLower().EndsWith(supervisorName) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.LeaseLocationName:
-                    string leaseLocationName = Convert.ToString(filterDescriptor.Value);
+                    string leaseLocationName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.Contains(leaseLocationName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().Contains(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && !o.LeaseLocationName.Contains(leaseLocationName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && !o.LeaseLocationName.ToLower().Contains(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName, leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName.ToLower(), leaseLocationName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName, leaseLocationName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName.ToLower(), leaseLocationName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.StartsWith(leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().StartsWith(leaseLocationName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.EndsWith(leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().EndsWith(leaseLocationName) == true);
                             break;
                     }
                     break;
@@ -430,26 +430,26 @@ namespace Rogue.API.CustomBinding
                     }
                     break;
                 case POOpenListViewModelFields.ReceivedItems:
-                    string receivedItems = Convert.ToString(filterDescriptor.Value);
+                    string receivedItems = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && o.ReceivedItems.Contains(receivedItems));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && o.ReceivedItems.ToLower().Contains(receivedItems));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && !o.ReceivedItems.Contains(receivedItems));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && !o.ReceivedItems.ToLower().Contains(receivedItems));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && Equals(o.ReceivedItems, receivedItems) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && Equals(o.ReceivedItems.ToLower(), receivedItems) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && Equals(o.ReceivedItems, receivedItems) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && Equals(o.ReceivedItems.ToLower(), receivedItems) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && o.ReceivedItems.StartsWith(receivedItems) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && o.ReceivedItems.ToLower().StartsWith(receivedItems) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && o.LeaseLocationName.EndsWith(receivedItems) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedItems) && o.LeaseLocationName.ToLower().EndsWith(receivedItems) == true);
                             break;
                     }
                     break;
@@ -550,50 +550,50 @@ namespace Rogue.API.CustomBinding
                     }
                     break;
                 case POOpenListViewModelFields.ReceivedStatus:
-                    string receivedStatus = Convert.ToString(filterDescriptor.Value);
+                    string receivedStatus = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && o.ReceivedStatus.Contains(receivedStatus));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && o.ReceivedStatus.ToLower().Contains(receivedStatus));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && !o.ReceivedStatus.Contains(receivedStatus));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && !o.ReceivedStatus.ToLower().Contains(receivedStatus));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && Equals(o.ReceivedStatus, receivedStatus) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && Equals(o.ReceivedStatus.ToLower(), receivedStatus) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && Equals(o.ReceivedStatus, receivedStatus) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && Equals(o.ReceivedStatus.ToLower(), receivedStatus) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && o.ReceivedStatus.StartsWith(receivedStatus) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && o.ReceivedStatus.ToLower().StartsWith(receivedStatus) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && o.ReceivedStatus.EndsWith(receivedStatus) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ReceivedStatus) && o.ReceivedStatus.ToLower().EndsWith(receivedStatus) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.Reason:
-                    string reason = Convert.ToString(filterDescriptor.Value);
+                    string reason = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && o.Reason.Contains(reason));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && o.Reason.ToLower().Contains(reason));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && !o.Reason.Contains(reason));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && !o.Reason.ToLower().Contains(reason));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && Equals(o.Reason, reason) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && Equals(o.Reason.ToLower(), reason) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && Equals(o.Reason, reason) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && Equals(o.Reason.ToLower(), reason) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && o.Reason.StartsWith(reason) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && o.Reason.ToLower().StartsWith(reason) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && o.Reason.EndsWith(reason) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Reason) && o.Reason.ToLower().EndsWith(reason) == true);
                             break;
                     }
                     break;
@@ -640,26 +640,26 @@ namespace Rogue.API.CustomBinding
                         }
                     break;
                 case POOpenListViewModelFields.POCriteriaStatusText:
-                    string poCriteriaStatusText = Convert.ToString(filterDescriptor.Value);
+                    string poCriteriaStatusText = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && o.POCriteriaStatusText.Contains(poCriteriaStatusText));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && o.POCriteriaStatusText.ToLower().Contains(poCriteriaStatusText));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && !o.POCriteriaStatusText.Contains(poCriteriaStatusText));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && !o.POCriteriaStatusText.ToLower().Contains(poCriteriaStatusText));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && Equals(o.POCriteriaStatusText, poCriteriaStatusText) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && Equals(o.POCriteriaStatusText.ToLower(), poCriteriaStatusText) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && Equals(o.POCriteriaStatusText, poCriteriaStatusText) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && Equals(o.POCriteriaStatusText.ToLower(), poCriteriaStatusText) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && o.POCriteriaStatusText.StartsWith(poCriteriaStatusText) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && o.POCriteriaStatusText.ToLower().StartsWith(poCriteriaStatusText) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && o.POCriteriaStatusText.EndsWith(poCriteriaStatusText) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.POCriteriaStatusText) && o.POCriteriaStatusText.ToLower().EndsWith(poCriteriaStatusText) == true);
                             break;
                     }
                     break;
@@ -730,146 +730,146 @@ namespace Rogue.API.CustomBinding
                     }
                     break;
                 case POOpenListViewModelFields.SubmittedBy:
-                    string SubmittedBy = Convert.ToString(filterDescriptor.Value);
+                    string SubmittedBy = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && o.SubmittedBy.Contains(SubmittedBy));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && o.SubmittedBy.ToLower().Contains(SubmittedBy));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && !o.SubmittedBy.Contains(SubmittedBy));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && !o.SubmittedBy.ToLower().Contains(SubmittedBy));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && Equals(o.SubmittedBy, SubmittedBy) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && Equals(o.SubmittedBy.ToLower(), SubmittedBy) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && Equals(o.SubmittedBy, SubmittedBy) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && Equals(o.SubmittedBy.ToLower(), SubmittedBy) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && o.SubmittedBy.StartsWith(SubmittedBy) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && o.SubmittedBy.ToLower().StartsWith(SubmittedBy) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && o.SubmittedBy.EndsWith(SubmittedBy) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.SubmittedBy) && o.SubmittedBy.ToLower().EndsWith(SubmittedBy) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.ApprovedBy:
-                    string ApprovedBy = Convert.ToString(filterDescriptor.Value);
+                    string ApprovedBy = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.Contains(ApprovedBy));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.ToLower().Contains(ApprovedBy));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && !o.ApprovedBy.Contains(ApprovedBy));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && !o.ApprovedBy.ToLower().Contains(ApprovedBy));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && Equals(o.ApprovedBy, ApprovedBy) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && Equals(o.ApprovedBy.ToLower(), ApprovedBy) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && Equals(o.ApprovedBy, ApprovedBy) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && Equals(o.ApprovedBy.ToLower(), ApprovedBy) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.StartsWith(ApprovedBy) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.ToLower().StartsWith(ApprovedBy) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.EndsWith(ApprovedBy) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.ToLower().EndsWith(ApprovedBy) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.BatchNo:
-                    string poType = Convert.ToString(filterDescriptor.Value);
+                    string poType = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && o.BatchNo.Contains(poType));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && o.BatchNo.ToLower().Contains(poType));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && !o.BatchNo.Contains(poType));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && !o.BatchNo.ToLower().Contains(poType));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && Equals(o.BatchNo, poType) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && Equals(o.BatchNo.ToLower(), poType) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && Equals(o.BatchNo, poType) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && Equals(o.BatchNo.ToLower(), poType) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && o.BatchNo.StartsWith(poType) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && o.BatchNo.ToLower().StartsWith(poType) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && o.BatchNo.EndsWith(poType) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BatchNo) && o.BatchNo.ToLower().EndsWith(poType) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.CustomerName:
-                    string customerName = Convert.ToString(filterDescriptor.Value);
+                    string customerName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.Contains(customerName));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().Contains(customerName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.Contains(customerName));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.ToLower().Contains(customerName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName.ToLower(), customerName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == false);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName.ToLower(), customerName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.StartsWith(customerName) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().StartsWith(customerName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.EndsWith(customerName) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().EndsWith(customerName) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.CustomerRepresentative:
-                    string customerRepresentative = Convert.ToString(filterDescriptor.Value);
+                    string customerRepresentative = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.Contains(customerRepresentative));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.ToLower().Contains(customerRepresentative));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && !o.CustomerRepresentative.Contains(customerRepresentative));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && !o.CustomerRepresentative.ToLower().Contains(customerRepresentative));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative, customerRepresentative) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative.ToLower(), customerRepresentative) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative, customerRepresentative) == false);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && Equals(o.CustomerRepresentative.ToLower(), customerRepresentative) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.StartsWith(customerRepresentative) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.ToLower().StartsWith(customerRepresentative) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.EndsWith(customerRepresentative) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.CustomerRepresentative) && o.CustomerRepresentative.ToLower().EndsWith(customerRepresentative) == true);
                             break;
                     }
                     break;
                 case POOpenListViewModelFields.BranchLocationName:
-                    string branchlocationName = Convert.ToString(filterDescriptor.Value);
+                    string branchlocationName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.Contains(branchlocationName));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.ToLower().Contains(branchlocationName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && !o.BranchLocationName.Contains(branchlocationName));
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && !o.BranchLocationName.ToLower().Contains(branchlocationName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName, branchlocationName) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName.ToLower(), branchlocationName) == true);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName, branchlocationName) == false);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && Equals(o.BranchLocationName.ToLower(), branchlocationName) == false);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.StartsWith(branchlocationName) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.ToLower().StartsWith(branchlocationName) == true);
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.EndsWith(branchlocationName) == true);
+                            source = source.ToList().AsQueryable<POOpenListViewModel>().Where(o => !string.IsNullOrEmpty(o.BranchLocationName) && o.BranchLocationName.ToLower().EndsWith(branchlocationName) == true);
                             break;
                     }
                     break;
