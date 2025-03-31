@@ -1492,6 +1492,16 @@ namespace Rogue.API.Repository
         {
             try
             {
+                var sortInfo = db.GridViewColumnDynamic.FirstOrDefault(x => x.UserId == currentUserId && x.GridName == GridNamesEnum.POList.ToString() && x.IsSortApplicable == true);
+                if(sortInfo != null && searchRequest.request.Sorts?.Count() == 0)
+                {
+                    searchRequest.request.Sorts.Add(new SortDescriptorModel
+                    {
+                        Direction = sortInfo.SortDirection,
+                        Field = sortInfo.ColumnName
+                    });
+
+                }
                 ApiResponseModel response = new ApiResponseModel();
                 POListViewModelData poListViewModelData = new POListViewModelData();
                 List<POListViewModel> model = new List<POListViewModel>();

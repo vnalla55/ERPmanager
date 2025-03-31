@@ -611,7 +611,7 @@ namespace Rogue.API.Repository
         /// </returns>
         ApiResponseModel CheckOpenPOCriteriaStatus(Guid purchaseOrderId);
         ApiResponseModel SaveOrUpdateColumnWidth(AddGridColumnRequest request, Guid currentUserId);
-
+   
         DataTable ToDataTable<T>(List<T> items);
     }
     public class CommonRepo : ICommonRepo
@@ -850,13 +850,32 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var existingUserColumnMapping = db.GridViewColumnDynamic.FirstOrDefault(x => x.GridName.Trim().ToLower() == request.GridName.Trim().ToLower() && x.UserId == currentUserId);
+                var gridName = request?.GridName?.Trim().ToLower();
+
+                var existingUserColumnMapping = db.GridViewColumnDynamic
+                    .FirstOrDefault(x =>
+                        x.GridName != null &&
+                        gridName != null &&
+                        x.GridName.Trim().ToLower() == gridName &&
+                        x.UserId == currentUserId);
+
                 if (existingUserColumnMapping == null && request.AllColumns != null)
                 {
                     List<GridViewColumnDynamic> gvcdmList = new List<GridViewColumnDynamic>();
-
+                    var sortDirection = 0;
+                    var isSorted = false;
                     for (var i = 0; i < request.AllColumns.Count(); i++)
                     {
+                        if (request.AllColumns[i]?.ColumnName.ToLower() == request.SortColumn?.ToLower())
+                        {
+                            sortDirection = request.SortDirection == "desc" ? 1 : 0;
+                            isSorted = true;
+                        }
+                        else
+                        {
+                            sortDirection = 0;
+                            isSorted = false;
+                        }
                         GridViewColumnDynamic gvcdm = new GridViewColumnDynamic();
                         request.AllColumns[i].SortOrder = i + 1;
                         gvcdm.Id = Guid.NewGuid();
@@ -867,6 +886,8 @@ namespace Rogue.API.Repository
                         gvcdm.DisplayName = request.AllColumns[i]?.DisplayName;
                         gvcdm.SortOrder = request.AllColumns[i].SortOrder;
                         gvcdm.ColumnWidth = request.AllColumns[i]?.ColumnWidth;
+                        gvcdm.IsSortApplicable = isSorted;
+                        gvcdm.SortDirection = sortDirection;
                         if (request.AllColumns[i]?.ColumnName != "PurchaseOrderId")
                         {
                             gvcdmList.Add(gvcdm);
@@ -878,14 +899,21 @@ namespace Rogue.API.Repository
                 }
                 else
                 {
-                    var gridcolumn = db.GridViewColumnDynamic.Where(p => p.UserId == currentUserId && p.GridName.ToLower() == request.GridName.ToLower() && p.ColumnName == request.ColumnList.FirstOrDefault().ColumnName).FirstOrDefault();
+                    var gridcolumns = db.GridViewColumnDynamic.Where(p => p.UserId == currentUserId && p.GridName.ToLower() == request.GridName.ToLower()).ToList();
+
+                    var gridcolumn = gridcolumns.Where(p => p.ColumnName == request.ColumnList?.FirstOrDefault().ColumnName).FirstOrDefault();
 
                     if (gridcolumn != null)
                     {
                         gridcolumn.ColumnWidth = request.ColumnList.FirstOrDefault()?.ColumnWidth;
+                         if(gridcolumn.ColumnName?.ToLower() == request?.SortColumn?.ToLower())
+                        {
+                            gridcolumn.IsSortApplicable = true;
+                            gridcolumn.SortDirection = request?.SortDirection == "desc" ? 1 : 0;
+                        }
                     }
 
-                    else
+                    else if(request.ColumnList != null)
                     {
                         GridViewColumnDynamic gvcdm = new GridViewColumnDynamic();
 
@@ -895,11 +923,26 @@ namespace Rogue.API.Repository
                         gvcdm.GridName = request.GridName;
                         gvcdm.ColumnName = request.ColumnList.FirstOrDefault()?.ColumnName;
                         gvcdm.IsVisible = true;
+                        gvcdm.IsSortApplicable = true;
+                        gvcdm.SortDirection = request.SortDirection == "desc" ? 1 : 0;
                         gvcdm.DisplayName = request.ColumnList.FirstOrDefault()?.DisplayName;
                         //gvcdm.SortOrder = item.SortOrder;
                         gvcdm.ColumnWidth = request.ColumnList.FirstOrDefault()?.ColumnWidth;
                         db.GridViewColumnDynamic.Add(gvcdm);
 
+                    }
+                    foreach (var col in gridcolumns)
+                    {
+                        if (request.SortColumn != null && col.ColumnName.ToLower() != request.SortColumn?.ToLower())
+                        {
+                            col.IsSortApplicable = false;
+                            col.SortDirection = 0;
+                        }
+                        if (request.SortColumn == null && request.ColumnList == null)
+                        {
+                            col.IsSortApplicable = false;
+                            col.SortDirection = 0;
+                        }
                     }
                 }
 
@@ -954,6 +997,8 @@ namespace Rogue.API.Repository
                                                           DisplayName = p.DisplayName,
                                                           ColumnWidth = p.ColumnWidth,
                                                           SortOrder = p.SortOrder,
+                                                          IsSortApplicable = p.IsSortApplicable,
+                                                          SortDirection = p.SortDirection
                                                       }).OrderBy(p => p.SortOrder).ThenBy(p => p.DisplayName).ToList();
                 if (gridViewColumnDynamicViewModel.Count > 0)
                 {

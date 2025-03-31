@@ -3,30 +3,28 @@
     let gridPOOpenList = $("#POOpenListGrid").data("kendoGrid");
     let gridPOCloseList = $("#CloseListGrid").data("kendoGrid");
 
-    // Apply stored sort state for each grid
-    applyGridSortState(gridPOList, "POListGrid");
-    applyGridSortState(gridPOOpenList, "POOpenListGrid");
-    applyGridSortState(gridPOCloseList, "CloseListGrid");
-
-    // After applying the sort state, highlight the sorted columns for each grid
-    highlightSortedColumn(gridPOList);
-    highlightSortedColumn(gridPOOpenList);
-    highlightSortedColumn(gridPOCloseList);
+    bindGridHeaderClickEvent(gridPOList);
+    bindGridHeaderClickEvent(gridPOOpenList);
+    bindGridHeaderClickEvent(gridPOCloseList);
+  
 });
+//let sortedField = null;
 
-function highlightSortedColumn(grid) {
+function highlightSortedColumn(grid, columnName, sortDirection) {
     // Remove existing highlights only for the current grid's headers
+    let sortedField = GetHighlightInfoFromLocalStorage(grid, grid.wrapper.attr('id'));
     grid.wrapper.find(".k-grid-header .k-header").removeClass("sort-highlight");
 
-    // Get the sorted field for the current grid
-    let sortedFields = grid.dataSource.sort();
-    if (sortedFields && sortedFields.length > 0) {
-        // Apply the highlight to the sorted column header
-        sortedFields.forEach(function (sortField) {
-            let columnHeader = grid.wrapper.find(".k-grid-header th[data-field='" + sortField.field + "']");
-            columnHeader.addClass("sort-highlight");
-        });
+    if (sortedField ==null) {
+        // Get the sorted field for the current grid
+        let columnHeader = grid.wrapper.find(".k-grid-header th[data-field='" + columnName + "']");
+        columnHeader.addClass("sort-highlight");
     }
+    else {
+        let columnHeader = grid.wrapper.find(".k-grid-header th[data-field='" + sortedField + "']");
+        columnHeader.addClass("sort-highlight");
+    }
+   
 }
 
 
@@ -46,10 +44,22 @@ function storeGridSortState(grid, gridId) {
 }
 
 // Function to apply the stored sorting state from localStorage
-function applyGridSortState(grid, gridId) {
+function GetHighlightInfoFromLocalStorage(grid, gridId) {
     let storedSort = localStorage.getItem(gridId + "-sort");
+    let sortedField = null;
+
     if (storedSort) {
         let sortInfo = JSON.parse(storedSort);
-        grid.dataSource.sort({ field: sortInfo.field, dir: sortInfo.dir });
+        sortedField = sortInfo.field;
     }
+
+    return sortedField;
+}
+
+function bindGridHeaderClickEvent(grid) {
+    grid.wrapper.on("click", ".k-grid-header th", function () {
+        let columnName = $(this).data("field");
+        highlightSortedColumn(grid, columnName, 0);
+        storeGridSortState(grid, grid.wrapper.attr('id'));
+    });
 }
