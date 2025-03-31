@@ -4738,7 +4738,7 @@ function SavePOClosedListGrid(e) {
             },
             success: function (response) {
                 if (response.Code == 200) {
-                    toastr.success("Grid changes saved successfully.", "Success");
+                 //   toastr.success("Grid changes saved successfully.", "Success");
                 } else {
                     toastr.error("Internal Server Error", "Error");
                 }
