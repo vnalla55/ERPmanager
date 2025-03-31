@@ -1417,15 +1417,21 @@ $(document).ready(function () {
 
 
     var isAddOnFlyItem = false;
+
     $(document).on("focus", "#formPurchaseOrder .ItemDescription", function (e) {
         if (!isAddOnFlyItem) {
             var $this = $(this);
+            $(this).removeAttr('aria-hidden');
             var vendorId = $("#VendorId").val();
-            if (vendorId == '')
-                return;
+            if (vendorId == '') return;
+
             // Check if Select2 is already initialized
             if (!$this.data("select2")) {
+                // Temporarily disable the global ajaxStart and ajaxComplete handlers
+                //$(document).off('ajaxStart');
+                //$(document).off('ajaxComplete');
 
+                // Initialize Select2 with AJAX
                 $(this).select2({
                     placeholder: "-- Select --",
                     ajax: {
@@ -1439,6 +1445,17 @@ $(document).ready(function () {
                                 vendorId: vendorId
                             };
                         },
+                        // Show the loader before the request is sent
+                        beforeSend: function () {
+                            $('#divLoading').hide();
+                        },
+                        // Hide the loader after the request completes
+                        complete: function (xhr) {
+                            if (xhr.status == 401) {
+                                location.reload(true);
+                            }
+                            hideLoader();  // Hide the loader after the request completes
+                        },
                         processResults: function (data) {
                             return {
                                 results: data.results,
@@ -1448,6 +1465,7 @@ $(document).ready(function () {
                             };
                         }
                     },
+
                     minimumInputLength: 0,
                     width: 'resolve',
                     dropdownParent: $('#dropdown-container'),
@@ -1458,28 +1476,31 @@ $(document).ready(function () {
                         }
                         const category = item.category ? item.category : ''; // Show blank if category is null
                         const bundle = item.isbundle;
-                        return $(
-                            `<div style="display: flex; justify-content: space-between;">
-                                <span data-bundle="${bundle}">${item.text}</span>
-                                <small class="text-muted">${category}</small>
-                            </div>`
-                        );
+                        return $(` 
+                        <div style="display: flex; justify-content: space-between;">
+                            <span data-bundle="${bundle}">${item.text}</span>
+                            <small class="text-muted">${category}</small>
+                        </div>
+                    `);
                     },
                     templateSelection: function (item) {
                         // Customize how selected item appears
                         if (!item.id) {
                             return item.text; // For the placeholder
                         }
-                        //const category = item.category ? ` (${item.category})` : '';
-                        //return `${item.text}${category}`;
                         return `${item.text}`;
                     }
                 });
 
-                $this.select2("open");
+                // Open the Select2 dropdown only after the initialization
+                setTimeout(function () {
+                    $this.select2("open");
+                }, 10);
             }
         }
     });
+
+
 
     $('.datetimepickerReceivedDate').datetimepicker({
         useCurrent: false,
