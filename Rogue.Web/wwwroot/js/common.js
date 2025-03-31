@@ -1,4 +1,4 @@
-$(document).ready(function () {
+﻿$(document).ready(function () {
    
 
     $("#main-nav").mCustomScrollbar({
@@ -146,51 +146,79 @@ function onGridColumnResize(e) {
         }
     });
 }
-function GridColumnWidthSave(e) {
+function SaveGridChanges(e) {
     var grid = e.sender;
-    var column = e.column;
-    var newWidth = e.newWidth;
 
-    var arr = new Array();
-    var allColumns = new Array();
+    setTimeout(function () {
+        var resizedColumn = e.column;
+        var newWidth = e.newWidth;
 
-    var data = {};
-    let obj = column;
-    data.ColumnName = obj.field;
-    data.DisplayName = obj.title;
-    data.IsVisible = true;
-    data.ColumnWidth = (obj.field === obj.field) ? newWidth : obj.width;
-    arr.push(data);
+        var columnList = [];
+        var allColumns = [];
 
-    grid.columns.forEach(function (col) {
-        let colData = {};
-        colData.ColumnName = col.field;
-        colData.DisplayName = col.title;
-        colData.IsVisible = col.hidden ? false : true;
+        // Add resized column (if any)
+        if (resizedColumn) {
+            columnList.push({
+                ColumnName: resizedColumn.field,
+                DisplayName: resizedColumn.title,
+                IsVisible: true,
+                ColumnWidth: newWidth || resizedColumn.width
+            });
+        }
 
-        colData.ColumnWidth = parseInt(col.width) || 100;  
+        // Add all columns to allColumns array
+        grid.columns.forEach(function (col) {
+            let colData = {
+                ColumnName: col.field,
+                DisplayName: col.title,
+                IsVisible: col.hidden ? false : true,
+                ColumnWidth: parseInt(col.width) || 100
+            };
+            allColumns.push(colData);
+        });
 
-        allColumns.push(colData);
-    });
+        // Get updated sort info
+        var sortInfo = grid.dataSource.sort();
+        var sortColumn = null;
+        var sortDir = null;
 
-    var gridName = grid.element.attr("id");
-    if (gridName.toLowerCase().endsWith("grid")) {
-        gridName = gridName.slice(0, gridName.length - 4); 
-    }
+        if (sortInfo && sortInfo.length > 0) {
+            sortColumn = sortInfo[0].field;
+            sortDir = sortInfo[0].dir;
 
-    if (arr.length > 0) {
-        var _url = '/Common/SaveGridColumnWidth';
+            // 🔁 Add sorted column to columnList if it's not already there
+            var alreadyExists = columnList.some(c => c.ColumnName === sortColumn);
+            if (!alreadyExists) {
+                var sortedCol = grid.columns.find(c => c.field === sortColumn);
+                if (sortedCol) {
+                    columnList.push({
+                        ColumnName: sortedCol.field,
+                        DisplayName: sortedCol.title,
+                        IsVisible: sortedCol.hidden ? false : true,
+                        ColumnWidth: parseInt(sortedCol.width) || 100
+                    });
+                }
+            }
+        }
+
+        var gridName = grid.element.attr("id");
+        if (gridName.toLowerCase().endsWith("grid")) {
+            gridName = gridName.slice(0, gridName.length - 4);
+        }
+
         $.ajax({
-            url: _url,
+            url: '/Common/SaveGridColumnWidth',
             type: "POST",
             data: {
-                columnList: arr,
+                columnList: columnList,
                 allColumns: allColumns,
-                gridName: gridName
+                gridName: gridName,
+                sortColumn: sortColumn,
+                sortDirection: sortDir
             },
             success: function (response) {
                 if (response.Code == 200) {
-                    toastr.success("Grid Column saved successfully.", "Success");
+                    toastr.success("Grid changes saved successfully.", "Success");
                 } else {
                     toastr.error("Internal Server Error", "Error");
                 }
@@ -199,10 +227,12 @@ function GridColumnWidthSave(e) {
                 toastr.error("Internal Server Error", "Error");
             }
         });
-    } else {
-        toastr.info("Please select Setup Columns.", "Info");
-    }
+    }, 100); // Allow Kendo to finish sorting first
 }
+
+
+
+
 
 
 

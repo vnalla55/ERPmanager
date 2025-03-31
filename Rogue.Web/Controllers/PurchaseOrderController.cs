@@ -100,6 +100,33 @@ namespace Rogue.Web.Controllers
                 ViewBag.CloumnPOClosedList = gcdv.Where(p => p.GridName == "POClosedList").ToList();
                 ViewBag.CloumnInvoiceOnHold = gcdv.Where(p => p.GridName == "InvoiceOnHoldList").ToList();
                 ViewBag.CloumnInvoiceReadyToBatch = gcdv.Where(p => p.GridName == "InvoiceReadyToBatchList").ToList();
+                ViewBag.POListHighlightedColumn = gcdv
+     .Where(p => p.GridName == "POList" && p.IsSortApplicable == true)
+     .Select(p => p.ColumnName)
+     .FirstOrDefault();
+                ViewBag.POListColumnSortDirection = gcdv
+     .Where(p => p.GridName == "POList" && p.IsSortApplicable == true)
+     .Select(p => p.SortDirection)
+     .FirstOrDefault();
+
+                ViewBag.POOpenListHighlightedColumn = gcdv
+    .Where(p => p.GridName == "POOpenList" && p.IsSortApplicable == true)
+    .Select(p => p.ColumnName)
+    .FirstOrDefault();
+                ViewBag.POOpenListColumnSortDirection = gcdv
+     .Where(p => p.GridName == "POOpenList" && p.IsSortApplicable == true)
+     .Select(p => p.SortDirection)
+     .FirstOrDefault();
+
+                ViewBag.POClosedListHighlightedColumn = gcdv
+   .Where(p => p.GridName == "POClosedList" && p.IsSortApplicable == true)
+   .Select(p => p.ColumnName)
+   .FirstOrDefault();
+                ViewBag.POClosedListColumnSortDirection = gcdv
+     .Where(p => p.GridName == "POClosedList" && p.IsSortApplicable == true)
+     .Select(p => p.SortDirection)
+     .FirstOrDefault();
+
             }
             else
             {

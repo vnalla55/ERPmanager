@@ -476,7 +476,7 @@
 
                             })
                             .HtmlAttributes(new { style = "overflow-y:auto;overflow-x:auto;" })
-                            .Events(events => events.DataBound("onDataBoundPOList").ColumnResize("GridColumnWidthSave"))
+                            .Events(events => events.DataBound("onDataBoundPOList").ColumnResize("SaveGridChanges").Sort("SaveGridChanges"))
                             .Sortable()
                             .Resizable(resizable => resizable.Columns(true)
                             ) 
@@ -501,6 +501,24 @@
                             .Model(model => model.Id(p => p.PurchaseOrderId))
                             .Read(read => read.Action("GetAllPOList", "PurchaseOrder").Data("ReadParamTransport"))
                             .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .Sort(sort =>
+                            {
+                                var column = ViewBag.POListHighlightedColumn as string;
+                                var sortDirection = ViewBag.POListColumnSortDirection;
+
+                                if (!string.IsNullOrEmpty(column))
+                                {
+                                    // Apply dynamic sorting based on ViewBag values
+                                    if (sortDirection == 0)
+                                    {
+                                        sort.Add(column).Ascending();
+                                    }
+                                    else if (sortDirection == 1)
+                                    {
+                                        sort.Add(column).Descending();
+                                    }
+                                }
+                            })
                             .ServerOperation(true)
                             ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                             )
@@ -736,7 +754,7 @@
 
                             })
                             .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
-                            .Events(events => events.DataBound("onDataBoundPOOpenList").ColumnResize("GridColumnWidthSave"))
+                            .Events(events => events.DataBound("onDataBoundPOOpenList").ColumnResize("SaveGridChanges").Sort("SaveGridChanges"))
                             .Sortable()
                             .Resizable(resizable => resizable.Columns(true))
                             .Scrollable()
@@ -745,6 +763,7 @@
                                 pageable.Refresh(true);
                                 pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
                             })
+                           
                             //.Events(ev => { ev.DataBound("onDataBoundEM"); })
                             //.AutoBind(false)
                             .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
@@ -759,6 +778,24 @@
                             .Model(model => model.Id(p => p.PurchaseOrderId))
                             .Read(read => read.Action("GetAllOpenPOList", "PurchaseOrder").Data("ReadParamTransportPOOpenList"))
                             .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .Sort(sort =>
+                            {
+                                var column = ViewBag.POOpenListHighlightedColumn as string;
+                                var sortDirection = ViewBag.POOpenListColumnSortDirection;
+
+                                if (!string.IsNullOrEmpty(column))
+                                {
+                                    // Apply dynamic sorting based on ViewBag values
+                                    if (sortDirection == 0)
+                                    {
+                                        sort.Add(column).Ascending();
+                                    }
+                                    else if (sortDirection == 1)
+                                    {
+                                        sort.Add(column).Descending();
+                                    }
+                                }
+                            })
                             .ServerOperation(true)
                             ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                             )
@@ -892,7 +929,7 @@
                                 columns.Bound(c => c.BranchLocationName).Title("BranchLocation Name").Width(poClosedColumnWidths.ContainsKey("BranchLocationName") ? poClosedColumnWidths["BranchLocationName"] : 150).HeaderHtmlAttributes((new { @class = "text-left" }));
                             })
                             .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
-                            .Events(events => events.DataBound("onDataBoundPOCloseList").ColumnResize("POClosedListGridColumnWidthSave"))
+                            .Events(events => events.DataBound("onDataBoundPOCloseList").ColumnResize("SavePOClosedListGrid").Sort("SavePOClosedListGrid"))
                             .Sortable()
                             .Resizable(resizable => resizable.Columns(true))
                             .Scrollable()
@@ -915,6 +952,24 @@
                             .Model(model => model.Id(p => p.PurchaseOrderId))
                             .Read(read => read.Action("GetAllClose", "PurchaseOrder").Data("ReadParamTransportCloseList"))
                             .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                            .Sort(sort =>
+                            {
+                                var column = ViewBag.POClosedListHighlightedColumn as string;
+                                var sortDirection = ViewBag.POClosedListColumnSortDirection;
+
+                                if (!string.IsNullOrEmpty(column))
+                                {
+                                    // Apply dynamic sorting based on ViewBag values
+                                    if (sortDirection == 0)
+                                    {
+                                        sort.Add(column).Ascending();
+                                    }
+                                    else if (sortDirection == 1)
+                                    {
+                                        sort.Add(column).Descending();
+                                    }
+                                }
+                            })
                             .ServerOperation(true)
                             ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                             )
@@ -1302,7 +1357,7 @@
 
             $("#pageWisePOTotal").text("$ " + kendo.toString(totalPOPrice, "n2"));
                  // *** HIGHLIGHT SORTED COLUMNS ***
-         highlightSortedColumn(grid);
+         highlightSortedColumn(grid, '@ViewBag.POListHighlightedColumn', '@ViewBag.POListColumnSortDirection');
         }
 
         function onDataBoundPOOpenList(e) {
@@ -1328,7 +1383,7 @@
             // Display the total in the specified element
             $("#pageWiseOpenPOTotal").text("$ " + kendo.toString(totalPOPrice, "n2"));
                           // *** HIGHLIGHT SORTED COLUMNS ***
-        highlightSortedColumn(grid);
+        highlightSortedColumn(grid, '@ViewBag.POOpenListHighlightedColumn', '@ViewBag.POOpenListColumnSortDirection');
         }
 
         function onDataBoundPOCloseList(e) {
@@ -1354,7 +1409,7 @@
 
             $("#pageWiseClosePOTotalPrice").text("$ " + kendo.toString(totalprice, "n2"));
                           // *** HIGHLIGHT SORTED COLUMNS ***
-         highlightSortedColumn(grid);
+        highlightSortedColumn(grid, '@ViewBag.POClosedListHighlightedColumn', '@ViewBag.POClosedListColumnSortDirection');
         }
     </script>
 }

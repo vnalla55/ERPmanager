@@ -17,6 +17,8 @@ namespace Rogue.Common.Models
         public bool IsVisible { get; set; }
         public int SortOrder { get; set; }
         public string ColumnWidth { get; set; }
+        public bool? IsSortApplicable { get; set; }
+        public int SortDirection { get; set; }
 
     }
 
