@@ -234,6 +234,7 @@ function SaveGridChanges(e) {
     }, 100); // Allow Kendo to finish sorting first
 }
 
+
 function SaveApprovedJobTicketGrid(e) {
     var grid = e.sender;
 

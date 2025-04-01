@@ -6092,3 +6092,101 @@ function ExportBidQAllPages() {
 
     return false;
 }
+
+function SaveProjectQuoteGrid(e) {
+    var grid = e.sender;
+
+    setTimeout(function () {
+        var resizedColumn = e.column;
+        var newWidth = e.newWidth;
+
+        var columnList = [];
+        var allColumns = [];
+
+        // Add resized column (if any)
+        if (resizedColumn) {
+            columnList.push({
+                ColumnName: resizedColumn.field,
+                DisplayName: resizedColumn.title,
+                IsVisible: true,
+                ColumnWidth: newWidth || resizedColumn.width
+            });
+        }
+
+        // Add all columns to allColumns array
+        grid.columns.forEach(function (col) {
+            let colData = {
+                ColumnName: col.field,
+                DisplayName: col.title,
+                IsVisible: col.hidden ? false : true,
+                ColumnWidth: parseInt(col.width) || 100
+            };
+            allColumns.push(colData);
+        });
+
+        // Get updated sort info
+        var sortInfo = grid.dataSource.sort();
+        var sortColumn = null;
+        var sortDir = null;
+
+        if (sortInfo && sortInfo.length > 0) {
+            sortColumn = sortInfo[0].field;
+            sortDir = sortInfo[0].dir;
+
+            // 🔁 Add sorted column to columnList if it's not already there
+            var alreadyExists = columnList.some(c => c.ColumnName === sortColumn);
+            if (!alreadyExists) {
+                var sortedCol = grid.columns.find(c => c.field === sortColumn);
+                if (sortedCol) {
+                    columnList.push({
+                        ColumnName: sortedCol.field,
+                        DisplayName: sortedCol.title,
+                        IsVisible: sortedCol.hidden ? false : true,
+                        ColumnWidth: parseInt(sortedCol.width) || 100
+                    });
+                }
+            }
+        }
+
+        var gridName = "ProjectQuote";
+
+
+        $.ajax({
+            url: '/Common/SaveGridColumnWidth',
+            type: "POST",
+            data: {
+                columnList: columnList,
+                allColumns: allColumns,
+                gridName: gridName,
+                sortColumn: sortColumn,
+                sortDirection: sortDir
+            },
+            success: function (response) {
+                if (response.Code == 200) {
+                    //   toastr.success("Grid changes saved successfully.", "Success");
+                } else {
+                    toastr.error("Internal Server Error", "Error");
+                }
+            },
+            error: function () {
+                toastr.error("Internal Server Error", "Error");
+            }
+        });
+    }, 100); // Allow Kendo to finish sorting first
+}
+function highlightSortedColumn(grid, columnName, isInitialRender) {
+    // Remove existing highlights only for the current grid's headers
+    let sortedField = GetHighlightInfoFromLocalStorage(grid, grid.wrapper.attr('id'));
+    grid.wrapper.find(".k-grid-header .k-header").removeClass("sort-highlight");
+
+    if (sortedField == null && isInitialRender == 1) {
+        // Get the sorted field for the current grid
+        let columnHeader = grid.wrapper.find(".k-grid-header th[data-field='" + columnName + "']");
+        columnHeader.addClass("sort-highlight");
+    }
+    else {
+        let columnHeader = grid.wrapper.find(".k-grid-header th[data-field='" + sortedField + "']");
+        columnHeader.addClass("sort-highlight");
+    }
+
+}

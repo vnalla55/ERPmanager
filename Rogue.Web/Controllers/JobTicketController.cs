@@ -2085,6 +2085,14 @@ namespace Rogue.Web.Controllers
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
                 ViewBag.CloumnListInvoiceTracker = gcdv;
+                ViewBag.InvoiceTrackerHighlightedColumn = gcdv
+                    .Where(p => p.GridName == GridNamesEnum.InvoiceTracker.ToString() && p.IsSortApplicable == true)
+                    .Select(p => p.ColumnName)
+                    .FirstOrDefault();
+                ViewBag.InvoiceTrackerSortDirection = gcdv
+                         .Where(p => p.GridName == GridNamesEnum.InvoiceTracker.ToString() && p.IsSortApplicable == true)
+                         .Select(p => p.SortDirection)
+                         .FirstOrDefault();
             }
             else
             {

@@ -73,12 +73,20 @@ namespace Rogue.Web.Controllers
             if (TempData["Message"] != null)
                 ViewBag.Message = (string)TempData["Message"];
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ChangeOrderRequestGrid", tokenValue);
+            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ChangeOrderRequest", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
                 ViewBag.CloumnList = gcdv;
+                ViewBag.ChangeOrderListHighlightedColumn = gcdv
+                        .Where(p => p.GridName == GridNamesEnum.ChangeOrderRequest.ToString() && p.IsSortApplicable == true)
+                        .Select(p => p.ColumnName)
+                        .FirstOrDefault();
+                ViewBag.ChangeOrderListColumnSortDirection = gcdv
+                         .Where(p => p.GridName == GridNamesEnum.ChangeOrderRequest.ToString() && p.IsSortApplicable == true)
+                         .Select(p => p.SortDirection)
+                         .FirstOrDefault();
             }
             else
             {
@@ -112,7 +120,7 @@ namespace Rogue.Web.Controllers
 
                 AddGirdColumn agc = new AddGirdColumn();
                 agc.GridColumn = columnList;
-                agc.GridName = "ChangeOrderRequestGrid";
+                agc.GridName = "ChangeOrderRequest";
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
@@ -153,7 +161,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ChangeOrderRequestGrid", tokenValue);
+                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ChangeOrderRequest", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

@@ -5,6 +5,8 @@
     ViewData["Title"] = "Solo Manager | Bid Quotes";
     Layout = "~/Views/Shared/_Layout.cshtml";
 
+    var projectQuoteColumnWidths = new Dictionary<string, int>();
+
     bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
     bool isAddPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Add" && m.IsAccess).Any());
     bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "project" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
@@ -25,6 +27,11 @@
     <style>
         #ProjectGrid table {
             min-width: 100%;
+        }
+
+        .k-header.sort-highlight {
+            background-color: #f5c6cb !important;
+            color: #721c24 !important;
         }
     </style>
 </head>
@@ -50,6 +57,21 @@
                 <select id="columnameProjectQuote" name="columnameProjectQuote" class="form-control selectpicker" required multiple data-selected-text-format="count">
                     @if (ViewBag.CloumnListProjectQuote != null && ViewBag.CloumnListProjectQuote.Count > 0)
                     {
+                        projectQuoteColumnWidths = ((IEnumerable<dynamic>)ViewBag.CloumnListProjectQuote)
+                        .GroupBy(x => x.ColumnName)
+                        .Select(g => g.First())
+                        .ToDictionary(
+                        x => (string)x.ColumnName,
+                        x =>
+                        {
+                            var width = x.ColumnWidth;
+                            int parsedWidth = 0;
+                            if (!string.IsNullOrEmpty(width) && int.TryParse(width, out parsedWidth))
+                            {
+                                return parsedWidth;
+                            }
+                            return parsedWidth;
+                        });
                         @foreach (var item in ViewBag.CloumnListProjectQuote)
                         {
                             if (item.IsVisible == true)
@@ -136,26 +158,26 @@
                         //columns.Bound(c => c.ProjectOrQuoteName).Title("Project Quote Name");
                         if (isUpdatePerm)
                         {
-                            columns.Bound(c => c.ProjectOrQuoteName).Width(200).Title("Project Quote Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            columns.Bound(c => c.ProjectOrQuoteName).Width(projectQuoteColumnWidths.ContainsKey("ProjectOrQuoteName") && projectQuoteColumnWidths["ProjectOrQuoteName"] != 0 ? projectQuoteColumnWidths["ProjectOrQuoteName"] : 200).Title("Project Quote Name").HeaderHtmlAttributes((new { @class = "text-left" }))
                             .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "Project", new { projectId = "#= ProjectId #", location = "Index" }) + "' " + "" +
                             "" +
                             "> #= ProjectOrQuoteName #</a>" + "#} #"); //.Filterable(f => f.UI("ProjectQuoteNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
                         else
                         {
-                            columns.Bound(c => c.ProjectOrQuoteName).Width(200).Title("Project Quote Name"); //.Filterable(f => f.UI("ProjectQuoteNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                            columns.Bound(c => c.ProjectOrQuoteName).Width(projectQuoteColumnWidths.ContainsKey("ProjectOrQuoteName") && projectQuoteColumnWidths["ProjectOrQuoteName"] != 0 ? projectQuoteColumnWidths["ProjectOrQuoteName"] : 200).Title("Project Quote Name"); //.Filterable(f => f.UI("ProjectQuoteNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
-                        columns.Bound(c => c.CustomerName).Width(150).Title("Customer"); //.Filterable(f => f.UI("ProjectQuoteCustomerNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(c => c.TotalCost).Width(150).Title("Total Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
-                        columns.Bound(c => c.TotalQuote).Width(150).Title("Total Quote ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
-                        columns.Bound(c => c.CreatedDate).Width(180).Title("Created Date").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
-                        columns.Bound(c => c.ProjectType).Width(180).Title("Project Type").Filterable(f => f.UI("ProjectTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(c => c.ApprovedStatus).Width(180).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#}else if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
-                        columns.Bound(c => c.ContactPersonName).Width(180).Title("Contact name"); //.Filterable(f => f.UI("ProjectQuoteContactNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(c => c.CustomerReceivedDate).Width(200).Title("Customer Received Date").Filterable(false).ClientTemplate("#= CustomerReceivedDate ? kendo.toString(kendo.parseDate(CustomerReceivedDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.CustomerName).Width(projectQuoteColumnWidths.ContainsKey("CustomerName") && projectQuoteColumnWidths["CustomerName"] != 0 ? projectQuoteColumnWidths["CustomerName"] : 150).Title("Customer"); //.Filterable(f => f.UI("ProjectQuoteCustomerNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.TotalCost).Width(projectQuoteColumnWidths.ContainsKey("TotalCost") && projectQuoteColumnWidths["TotalCost"] != 0 ? projectQuoteColumnWidths["TotalCost"] : 150).Title("Total Cost ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                        columns.Bound(c => c.TotalQuote).Width(projectQuoteColumnWidths.ContainsKey("TotalQuote") && projectQuoteColumnWidths["TotalQuote"] != 0 ? projectQuoteColumnWidths["TotalQuote"] : 150).Title("Total Quote ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+                        columns.Bound(c => c.CreatedDate).Width(projectQuoteColumnWidths.ContainsKey("CreatedDate") && projectQuoteColumnWidths["CreatedDate"] != 0 ? projectQuoteColumnWidths["CreatedDate"] : 180).Title("Created Date").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+                        columns.Bound(c => c.ProjectType).Width(projectQuoteColumnWidths.ContainsKey("ProjectType") && projectQuoteColumnWidths["ProjectType"] != 0 ? projectQuoteColumnWidths["ProjectType"] : 180).Title("Project Type").Filterable(f => f.UI("ProjectTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.ApprovedStatus).Width(projectQuoteColumnWidths.ContainsKey("ApprovedStatus") && projectQuoteColumnWidths["ApprovedStatus"] != 0 ? projectQuoteColumnWidths["ApprovedStatus"] : 180).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#}else if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                        columns.Bound(c => c.ContactPersonName).Width(projectQuoteColumnWidths.ContainsKey("ContactPersonName") && projectQuoteColumnWidths["ContactPersonName"] != 0 ? projectQuoteColumnWidths["ContactPersonName"] : 180).Title("Contact name"); //.Filterable(f => f.UI("ProjectQuoteContactNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.CustomerReceivedDate).Width(projectQuoteColumnWidths.ContainsKey("CustomerReceivedDate") && projectQuoteColumnWidths["CustomerReceivedDate"] != 0 ? projectQuoteColumnWidths["CustomerReceivedDate"] : 200).Title("Customer Received Date").Filterable(false).ClientTemplate("#= CustomerReceivedDate ? kendo.toString(kendo.parseDate(CustomerReceivedDate), 'MM-dd-yyyy') : '' #");
 
                         //old //columns.Bound(c => c.CustomerApprovedStatus).Width(180).Title("Customer Approval").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(CustomerApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#}  else if(CustomerApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ CustomerQuoteApproverName }\",\"${ CustomerRejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= CustomerQuoteApproverName # &#013;Reason: #= CustomerRejectReason #' onclick='AproveRejectReason(\"${ CustomerQuoteApproverName }\",\"${ CustomerRejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(CustomerApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ CustomerQuoteApproverName }\",\"${ CustomerRejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= CustomerQuoteApproverName # &#013;Reason: #= CustomerRejectReason #' onclick='AproveRejectReason(\"${ CustomerQuoteApproverName }\",\"${ CustomerRejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} ###" + "#if(CustomerApprovedStatus==1){#  #if(" + @isCustomerApproveOrRejectInt + "==1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ProjectCustomerApprove(\"${ ProjectId }\")' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ProjectCustomerReject(\"${ ProjectId }\")' title='Reject'><i class='far fa-times-circle'></i></a> #}" + "#" + "#}## #").Filterable(f => f.UI("StatusFilterCustomerApproval").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
-                        columns.Bound(c => c.CustomerApprovedStatus).Width(180).Title("Customer Approval").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" })
+                        columns.Bound(c => c.CustomerApprovedStatus).Width(projectQuoteColumnWidths.ContainsKey("CustomerApprovedStatus") && projectQuoteColumnWidths["CustomerApprovedStatus"] != 0 ? projectQuoteColumnWidths["CustomerApprovedStatus"] : 180).Title("Customer Approval").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" })
                         .ClientTemplate("#if(CustomerApprovedStatus==1) { #" +
                         "<span class='badge badge-warning'>Pending</span>" +
                         "#}  else if(CustomerApprovedStatus==2) { #" +
@@ -174,8 +196,10 @@
                         //after approval//columns.Bound(u => u.ProjectId).Width(250).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "Project", new { projectId = "#= ProjectId #", location = "Index" }) + "' " + " class='k-button k-button-icontext' title='Edit Project'>Edit Project</a>#}#" + "#if(" + @isUpdatePermInt + "==1){#<a class='grid-icon' href='" + Url.Action("AddProjectBidJobs", "Project", new { projectId = "#= ProjectId #", location = "Index" }) + "' " + " class='k-button k-button-icontext' title='Edit Job Bid'>Edit Job Bid</a>#}#" + "#if(ApprovedStatus==2) { #" + "#if(" + @isSendQuoteInt + "==1 && CustomerApprovedStatus==1){# <a class='grid-icon' href='" + Url.Action("CreateQuote", "Project", new { projectId = "#= ProjectId #" }) + "' " + " class='k-button k-button-icontext' title='Send Quote'>Send Quote</a>#}#" + "#} ## #").Filterable(false).Sortable(false);
                     })
                     .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                    .Events(events => events.DataBound("onDataBoundProjectQuoteList").ColumnResize("SaveProjectQuoteGrid").Sort("SaveProjectQuoteGrid"))
                     .Sortable()
                     .Scrollable()
+                    .Resizable(resizable => resizable.Columns(true))
                     .Pageable(pageable =>
                     {
                         pageable.Refresh(true);
@@ -193,6 +217,24 @@
                     .Model(model => model.Id(p => p.ProjectId))
                     .Read(read => read.Action("GetAllProjects", "Project").Data("ReadParamTransport"))
                     .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                    .Sort(sort =>
+                    {
+                        var column = ViewBag.ProjectQuoteHighlightedColumn as string;
+                        var sortDirection = ViewBag.ProjectQuoteColumnSortDirection;
+
+                        if (!string.IsNullOrEmpty(column))
+                        {
+                            // Apply dynamic sorting based on ViewBag values
+                            if (sortDirection == 0)
+                            {
+                                sort.Add(column).Ascending();
+                            }
+                            else if (sortDirection == 1)
+                            {
+                                sort.Add(column).Descending();
+                            }
+                        }
+                    })
                     .ServerOperation(true)
                     ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                     )
@@ -246,4 +288,15 @@
     <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
     @*<script src="@Url.Content("~/js/Custome/project.js")" asp-append-version="true"></script>*@
     <script src="@Url.Content("~/js/Custome/projectQuote.js")" asp-append-version="true"></script>
+    <script>
+         function onDataBoundProjectQuoteList(e) {
+
+            let grid = $("#ProjectGrid").data("kendoGrid");
+
+               storeGridSortState(grid, "ProjectGrid");
+
+         highlightSortedColumn(grid, '@ViewBag.ProjectQuoteHighlightedColumn', '@ViewBag.ProjectQuoteColumnSortDirection');
+        }
+
+    </script>
 }

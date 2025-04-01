@@ -32,8 +32,22 @@
 
     var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
     int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+
+    var invoiceTrackerColumnWidths = new Dictionary<string, int>();
 }
 <style>
+    .k-header.sort-highlight {
+        background-color: #f5c6cb !important;
+        color: #721c24 !important;
+    }
+
+    #grid-wrapper {
+        width: 100%;
+        min-height: 300px;
+        position: relative;
+        border: 1px solid #ddd;
+        overflow: hidden; /* Prevent extra scrollbar */
+    }
     .k-grid-header th.k-header > .k-link {
         text-wrap: auto;
     }
@@ -126,8 +140,8 @@
         border-right: .45em solid transparent;
         border-left: .45em solid transparent;
     }
-
-</style>
+   
+    </style>
 <section class="content-topspace">
     <div class="container-fluid">
         <div class="row align-items-center">
@@ -174,6 +188,21 @@
                     <select id="columnameInvoiceTracker" name="columnameInvoiceTracker" class="form-control selectpicker" required multiple data-selected-text-format="count">
                         @if (ViewBag.CloumnListInvoiceTracker != null && ViewBag.CloumnListInvoiceTracker.Count > 0)
                         {
+                            invoiceTrackerColumnWidths = ((IEnumerable<dynamic>)ViewBag.CloumnListInvoiceTracker)
+                            .GroupBy(x => x.ColumnName)
+                            .Select(g => g.First())
+                            .ToDictionary(
+                            x => (string)x.ColumnName,
+                            x =>
+                            {
+                                var width = x.ColumnWidth;
+                                int parsedWidth = 0;
+                                if (!string.IsNullOrEmpty(width) && int.TryParse(width, out parsedWidth))
+                                {
+                                    return parsedWidth;
+                                }
+                                return parsedWidth;
+                            });
                             @foreach (var item in ViewBag.CloumnListInvoiceTracker)
                             {
                                 if (item.IsVisible == true)
@@ -261,6 +290,7 @@
         <div class="row mt-3 mt-xl-3 mb-2">
             <div class="col-md-12">
                 <div class="bg-white boxshadow h-100">
+                    <div id="grid-wrapper">
                     @*@(Html.Kendo().Grid<Rogue.Common.Models.InvoiceTrackerListViewModel>
                     ()
                     .Name("InvoiceTrackerGrid")
@@ -318,7 +348,7 @@
                     @(Html.Kendo().Grid<Rogue.Common.Models.JobTicketInvoiceListViewModel>
                         ()
                         .Name("InvoiceTrackerGrid")
-                        .Events(e => e.ExcelExport("ExportInvoiceTrackerListHeader"))
+                        .Events(e => e.ExcelExport("ExportInvoiceTrackerListHeader").DataBound("onDataBoundInvoiceTrackerList").ColumnResize("SaveGridChanges").Sort("SaveGridChanges"))
                         .Columns(columns =>
                         {
                             columns.Bound(c => c.Id).Hidden();
@@ -328,31 +358,31 @@
                             }
                             if (isViewInvoicePerm)
                             {
-                                columns.Bound(c => c.InvoiceNo).Width(120).Title("Invoice #").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                columns.Bound(c => c.InvoiceNo).Width(invoiceTrackerColumnWidths.ContainsKey("InvoiceNo") && invoiceTrackerColumnWidths["InvoiceNo"] != 0 ? invoiceTrackerColumnWidths["InvoiceNo"] : 120).Title("Invoice #").HeaderHtmlAttributes((new { @class = "text-left" }))
                                 .ClientTemplate("#{ #" + "<a class='pointer' href='" + Url.Action("EditJobTicketInvoice", "JobTicket", new { id = "#= Id #" }) + "' " + "' " + "" +
                                 "" +
                                 "> #= InvoiceNo #</a>" + "#} #").Filterable(true);//.Filterable(f => f.UI("InvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                             }
                             else
                             {
-                                columns.Bound(c => c.InvoiceNo).Width(120).Title("Invoice #").HeaderHtmlAttributes(new { @class = "text-left" }).Filterable(true);//.Filterable(f => f.UI("InvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                columns.Bound(c => c.InvoiceNo).Width(invoiceTrackerColumnWidths.ContainsKey("InvoiceNo") && invoiceTrackerColumnWidths["InvoiceNo"] != 0 ? invoiceTrackerColumnWidths["InvoiceNo"] : 120).Title("Invoice #").HeaderHtmlAttributes(new { @class = "text-left" }).Filterable(true);//.Filterable(f => f.UI("InvoiceNumberListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                             }
-                            columns.Bound(c => c.InvoiceDate).Width(130).Title("Invoice Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.JobTicketNo).Width(120).Title("JobTicket #").HeaderHtmlAttributes(new { @class = "text-left" }).Sortable(false).Filterable(false);
-                            columns.Bound(c => c.CreatedDate).Width(130).Title("Created Date").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.CustomerName).Width(150).Title("Customer Name").HeaderHtmlAttributes(new { @class = "text-left" }).Filterable(true); //.Filterable(f => f.UI("InvoiceCustomerNameListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.Total).Width(130).Title("Total Amount ($)").Format("$ {0:0.00}").HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }));
-                            columns.Bound(c => c.DueDate).Width(130).Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.EmailedToCustomer).Width(150).Title("Emailed To Customer").ClientTemplate("#= EmailedToCustomer ? kendo.toString(kendo.parseDate(EmailedToCustomer), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.EnteredInOT).Width(130).Title("Entered In OT").ClientTemplate("#= EnteredInOT ? kendo.toString(kendo.parseDate(EnteredInOT), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.ApprovedInOT).Width(130).Title("Approved In OT").ClientTemplate("#= ApprovedInOT ? kendo.toString(kendo.parseDate(ApprovedInOT), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.EnteredInOI).Width(130).Title("Entered In OI").ClientTemplate("#= EnteredInOI ? kendo.toString(kendo.parseDate(EnteredInOI), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.ApprovedInOI).Width(130).Title("Approved In OI").ClientTemplate("#= ApprovedInOI ? kendo.toString(kendo.parseDate(ApprovedInOI), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.EmailedToAP).Width(130).Title("Emailed To AP").ClientTemplate("#= EmailedToAP ? kendo.toString(kendo.parseDate(EmailedToAP), 'MM-dd-yyyy') : '' #");
-                            columns.Bound(c => c.IsCustomerSignedYesNo).Width(120).Title("Customer Signed").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListBilledListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                            columns.Bound(c => c.ApprovedStatusText).Width(110).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "#} else if(ApprovedStatus==4) { #" + "<span class='badge badge-info'>Void</span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' title='Approved By: #= ApprovedBy #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("JobTicketStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false).Filterable(true);
+                            columns.Bound(c => c.InvoiceDate).Width(invoiceTrackerColumnWidths.ContainsKey("InvoiceDate") && invoiceTrackerColumnWidths["InvoiceDate"] != 0 ? invoiceTrackerColumnWidths["InvoiceDate"] : 130).Title("Invoice Date").ClientTemplate("#= InvoiceDate ? kendo.toString(kendo.parseDate(InvoiceDate), 'MM-dd-yyyy') : '' #");
+                            columns.Bound(c => c.JobTicketNo).Width(invoiceTrackerColumnWidths.ContainsKey("JobTicketNo") && invoiceTrackerColumnWidths["JobTicketNo"] != 0 ? invoiceTrackerColumnWidths["JobTicketNo"] : 120).Title("JobTicket #").HeaderHtmlAttributes(new { @class = "text-left" }).Sortable(false).Filterable(false);
+                            columns.Bound(c => c.CreatedDate).Width(invoiceTrackerColumnWidths.ContainsKey("CreatedDate") && invoiceTrackerColumnWidths["CreatedDate"] != 0 ? invoiceTrackerColumnWidths["CreatedDate"] : 130).Title("Created Date").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+                            columns.Bound(c => c.CustomerName).Width(invoiceTrackerColumnWidths.ContainsKey("CustomerName") && invoiceTrackerColumnWidths["CustomerName"] != 0 ? invoiceTrackerColumnWidths["CustomerName"] : 150).Title("Customer Name").HeaderHtmlAttributes(new { @class = "text-left" }).Filterable(true); //.Filterable(f => f.UI("InvoiceCustomerNameListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                            columns.Bound(c => c.Total).Width(invoiceTrackerColumnWidths.ContainsKey("Total") && invoiceTrackerColumnWidths["Total"] != 0 ? invoiceTrackerColumnWidths["Total"] : 130).Title("Total Amount ($)").Format("$ {0:0.00}").HeaderHtmlAttributes(new { @class = "text-right" }).HtmlAttributes((new { @class = "text-right" }));
+                            columns.Bound(c => c.DueDate).Width(invoiceTrackerColumnWidths.ContainsKey("DueDate") && invoiceTrackerColumnWidths["DueDate"] != 0 ? invoiceTrackerColumnWidths["DueDate"] : 130).Title("Due Date").ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #");
+                            columns.Bound(c => c.EmailedToCustomer).Width(invoiceTrackerColumnWidths.ContainsKey("EmailedToCustomer") && invoiceTrackerColumnWidths["EmailedToCustomer"] != 0 ? invoiceTrackerColumnWidths["EmailedToCustomer"] : 150).Title("Emailed To Customer").ClientTemplate("#= EmailedToCustomer ? kendo.toString(kendo.parseDate(EmailedToCustomer), 'MM-dd-yyyy') : '' #");
+                            columns.Bound(c => c.EnteredInOT).Width(invoiceTrackerColumnWidths.ContainsKey("EnteredInOT") && invoiceTrackerColumnWidths["EnteredInOT"] != 0 ? invoiceTrackerColumnWidths["EnteredInOT"] : 130).Title("Entered In OT").ClientTemplate("#= EnteredInOT ? kendo.toString(kendo.parseDate(EnteredInOT), 'MM-dd-yyyy') : '' #");
+                            columns.Bound(c => c.ApprovedInOT).Width(invoiceTrackerColumnWidths.ContainsKey("ApprovedInOT") && invoiceTrackerColumnWidths["ApprovedInOT"] != 0 ? invoiceTrackerColumnWidths["ApprovedInOT"] : 130).Title("Approved In OT").ClientTemplate("#= ApprovedInOT ? kendo.toString(kendo.parseDate(ApprovedInOT), 'MM-dd-yyyy') : '' #");
+                            columns.Bound(c => c.EnteredInOI).Width(invoiceTrackerColumnWidths.ContainsKey("EnteredInOI") && invoiceTrackerColumnWidths["EnteredInOI"] != 0 ? invoiceTrackerColumnWidths["EnteredInOI"] : 130).Title("Entered In OI").ClientTemplate("#= EnteredInOI ? kendo.toString(kendo.parseDate(EnteredInOI), 'MM-dd-yyyy') : '' #");
+                            columns.Bound(c => c.ApprovedInOI).Width(invoiceTrackerColumnWidths.ContainsKey("ApprovedInOI") && invoiceTrackerColumnWidths["ApprovedInOI"] != 0 ? invoiceTrackerColumnWidths["ApprovedInOI"] : 130).Title("Approved In OI").ClientTemplate("#= ApprovedInOI ? kendo.toString(kendo.parseDate(ApprovedInOI), 'MM-dd-yyyy') : '' #");
+                            columns.Bound(c => c.EmailedToAP).Width(invoiceTrackerColumnWidths.ContainsKey("EmailedToAP") && invoiceTrackerColumnWidths["EmailedToAP"] != 0 ? invoiceTrackerColumnWidths["EmailedToAP"] : 130).Title("Emailed To AP").ClientTemplate("#= EmailedToAP ? kendo.toString(kendo.parseDate(EmailedToAP), 'MM-dd-yyyy') : '' #");
+                            columns.Bound(c => c.IsCustomerSignedYesNo).Width(invoiceTrackerColumnWidths.ContainsKey("IsCustomerSignedYesNo") && invoiceTrackerColumnWidths["IsCustomerSignedYesNo"] != 0 ? invoiceTrackerColumnWidths["IsCustomerSignedYesNo"] : 120).Title("Customer Signed").HeaderHtmlAttributes((new { @class = "text-left" })).Filterable(f => f.UI("POListBilledListFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                            columns.Bound(c => c.ApprovedStatusText).Width(invoiceTrackerColumnWidths.ContainsKey("ApprovedStatusText") && invoiceTrackerColumnWidths["ApprovedStatusText"] != 0 ? invoiceTrackerColumnWidths["ApprovedStatusText"] : 110).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "#} else if(ApprovedStatus==4) { #" + "<span class='badge badge-info'>Void</span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' title='Approved By: #= ApprovedBy #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("JobTicketStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false).Filterable(true);
                             columns.Bound(c => c.PaymentStatusText)
-                            .Width(150)
+                            .Width(invoiceTrackerColumnWidths.ContainsKey("PaymentStatusText") && invoiceTrackerColumnWidths["PaymentStatusText"] != 0 ? invoiceTrackerColumnWidths["PaymentStatusText"] : 150)
                             .Title("Payment Status")
                             .HtmlAttributes(new { @class = "text-center" })
                             .HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" })
@@ -427,6 +457,7 @@
                         .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
                         .Events(events => events.DataBound("onDataBoundInvTracker"))
                         .Sortable()
+                        .Resizable(resizable => resizable.Columns(true))
                         .Scrollable()
                         .Pageable(pageable =>
                         {
@@ -445,6 +476,24 @@
                         .Model(model => model.Id(p => p.Id))
                         .Read(read => read.Action("GetAllInvoice", "JobTicket").Data("ReadParamTransport"))
                         .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                        .Sort(sort =>
+                        {
+                            var column = ViewBag.InvoiceTrackerHighlightedColumn as string;
+                            var sortDirection = ViewBag.InvoiceTrackerSortDirection;
+
+                            if (!string.IsNullOrEmpty(column))
+                            {
+                                // Apply dynamic sorting based on ViewBag values
+                                if (sortDirection == 0)
+                                {
+                                    sort.Add(column).Ascending();
+                                }
+                                else if (sortDirection == 1)
+                                {
+                                    sort.Add(column).Descending();
+                                }
+                            }
+                        })
                         .ServerOperation(true)
                         //.Sort(sort => sort.Add(c => c.InvoiceNo).Descending())
                         ).Excel(e => e
@@ -452,6 +501,7 @@
                         .AllPages(true)
                         ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                         )
+                </div>
                 </div>
             </div>
 
@@ -857,6 +907,14 @@
         //    }
         //    return false;
         //}
+         function onDataBoundCustomerList(e) {
+
+            let grid = $("#InvoiceTrackerGrid").data("kendoGrid");
+
+               storeGridSortState(grid, "InvoiceTrackerGrid");
+
+         highlightSortedColumn(grid, '@ViewBag.InvoiceTrackerHighlightedColumn', '@ViewBag.InvoiceTrackerSortDirection');
+        }
 
     </script>
 }
