@@ -2853,6 +2853,7 @@ namespace Rogue.API.Repository
                     user.Password = CommonMethods.Encrypt(request.NewPassword);
                     user.UpdatedBy = user.ID;
                     user.UpdatedDate = DateTime.Now;
+                    user.Status = (int)StatusEnum.Active;
                     db.Entry(user).State = EntityState.Modified;
                     db.SaveChanges();
                     response.Data = user.ID;
