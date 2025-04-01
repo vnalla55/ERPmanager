@@ -4,6 +4,8 @@
     ViewData["Title"] = "Solo Manager | Customer List";
     Layout = "~/Views/Shared/_Layout.cshtml";
 
+    var customerColumnWidths = new Dictionary<string, int>();
+
     bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
     bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
     bool isDetailviewPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customer" && m.MenuItemActionName == "DetailView" && m.IsAccess).Any());
@@ -20,8 +22,34 @@
         white-space: normal;
     }
 
+    .k-pager-info {
+        display: block !important;
+    }
+
+    .k-grid-content {
+        overflow-x: auto;
+        position: relative;
+    }
+
+    .k-grid {
+        height: 100% !important;
+        overflow: hidden !important; /* Prevent external scrollbars */
+    }
     #gridCustomer table {
         min-width: 100%;
+    }
+    /* Ensure the grid wrapper resizes infinitely without triggering scrollbars */
+    #grid-wrapper {
+        width: 100%;
+        min-height: 300px;
+        position: relative;
+        border: 1px solid #ddd;
+        overflow: hidden; /* Prevent extra scrollbar */
+    }
+
+    .k-header.sort-highlight {
+        background-color: #f5c6cb !important;
+        color: #721c24 !important;
     }
 </style>
 <div class="container-fluid">
@@ -47,6 +75,21 @@
                 <select id="ccolumname" name="ccolumname" class="form-control selectpicker" required multiple data-selected-text-format="count">
                     @if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
                     {
+                        customerColumnWidths = ((IEnumerable<dynamic>)ViewBag.CloumnList)
+                        .GroupBy(x => x.ColumnName)
+                        .Select(g => g.First())
+                        .ToDictionary(
+                        x => (string)x.ColumnName,
+                        x =>
+                        {
+                            var width = x.ColumnWidth;
+                            int parsedWidth = 0;
+                            if (!string.IsNullOrEmpty(width) && int.TryParse(width, out parsedWidth))
+                            {
+                                return parsedWidth;
+                            }
+                            return parsedWidth;
+                        });
                         @foreach (var item in ViewBag.CloumnList)
                         {
                             if (item.IsVisible == true)
@@ -128,68 +171,85 @@
             </div>
         </div>
     </div>
-    <div class="row mt-3 mt-xl-3 mb-2">
-        <div class="col-md-12">
-            <div class="bg-white boxshadow h-100 table-bordered">
-                                @(Html.Kendo().Grid<Rogue.Common.Models.CustomerViewModel>
-    ()
-    .Name("gridCustomer")
-    .Columns(columns =>
-    {
-        columns.Bound(c => c.CustomerId).Hidden();
-                        if (IsAdmin)
-                        {
-                            columns.Bound(c => c.CustomerId).Width("5%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
-                        }
-        //columns.Select().Width(30);
-        //columns.Bound(c => c.CustomerName).Title("Customer/Company Name");
-        if (isUpdatePerm)
-        {
-            columns.Bound(c => c.CustomerName).Width("20%").Title("Customer/Company Name").HeaderHtmlAttributes((new { @class = "text-left" }))
-                                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #", isListlocation = "No", IsViewOnly = false }) + "' " + "" +
-                                            "" +
-                                            "> #= CustomerName #</a>" + "#} #");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-        }
-        else
-        {
-            columns.Bound(c => c.CustomerName).Width("20%").Title("Customer/Company Name");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-        }
-        columns.Bound(c => c.Phone).Width("7%").Title("Phone");
-        columns.Bound(c => c.Email).Width("10%").Title("Email");
-        columns.Bound(c => c.BranchNames).Width("10%").Title("Branch Locations").ClientTemplate("#=showBranchNameList(data)#").Filterable(false); //.Filterable(f => f.UI("VendorClassTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-        columns.Bound(c => c.ParentCustomerName).Width("13%").Title("Parent Customer");
-        columns.Bound(c => c.Address).Width("12%").Title("Address");
-        columns.Bound(c => c.CreatedDate).Width("7%").Title("Date Added").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
-        //columns.Bound(u => u.CustomerId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #",isListlocation = "No", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #",isListlocation = "No",IsViewOnly =true  }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "<a class='grid-icon' href='" + Url.Action("CustomerPriceSheet", "Customer", new { customerId = "#= CustomerId #"}) + "' " + " class='k-button k-button-icontext' title='Customer Rates'><i class='fas fa-file-invoice-dollar'></i></a>" + "<span class='grid-icon text-danger' onclick='deleteVendorRecord(\"${ CustomerId }\");'><i class='fas fa-trash-alt'></i></span> ##").Filterable(false).Sortable(false);
-        columns.Bound(u => u.CustomerId).Width("9%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #", isListlocation = "No", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + " #if(" + isDetailviewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Views", "Customer", new { eqCusid = "#= CustomerId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a> #}#" + "#if(" + isCustomerRatesPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("CustomerPriceSheet", "Customer", new { customerId = "#= CustomerId #" }) + "' " + " class='k-button k-button-icontext' title='Customer Rates'><i class='fas fa-file-invoice-dollar'></i></a> #}#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteVendorRecord(\"${ CustomerId }\");'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+    <div id="grid-wrapper">
+        @(Html.Kendo().Grid<Rogue.Common.Models.CustomerViewModel>
+            ()
+            .Name("gridCustomer")
+            .Columns(columns =>
+            {
+                columns.Bound(c => c.CustomerId).Hidden();
+                if (IsAdmin)
+                {
+                    columns.Bound(c => c.CustomerId).Width("5%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                }
+                //columns.Select().Width(30);
+                //columns.Bound(c => c.CustomerName).Title("Customer/Company Name");
+                if (isUpdatePerm)
+                {
+                    columns.Bound(c => c.CustomerName).Width(customerColumnWidths.ContainsKey("CustomerName") && customerColumnWidths["CustomerName"] != 0 ? customerColumnWidths["CustomerName"] : 200).Title("Customer/Company Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                    .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #", isListlocation = "No", IsViewOnly = false }) + "' " + "" +
+                    "" +
+                    "> #= CustomerName #</a>" + "#} #");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                }
+                else
+                {
+                    columns.Bound(c => c.CustomerName).Width(customerColumnWidths.ContainsKey("CustomerName") && customerColumnWidths["CustomerName"] != 0 ? customerColumnWidths["CustomerName"] : 200).Title("Customer/Company Name").HeaderHtmlAttributes((new { @class = "text-left" }));//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                }
+                columns.Bound(c => c.Phone).Width(customerColumnWidths.ContainsKey("Phone") && customerColumnWidths["Phone"] != 0 ? customerColumnWidths["Phone"] : 70).Title("Phone").HeaderHtmlAttributes((new { @class = "text-left" }));
+                columns.Bound(c => c.Email).Width(customerColumnWidths.ContainsKey("Email") && customerColumnWidths["Email"] != 0 ? customerColumnWidths["Email"] : 100).Title("Email").HeaderHtmlAttributes((new { @class = "text-left" }));
+                columns.Bound(c => c.BranchNames).Width(customerColumnWidths.ContainsKey("BranchNames") && customerColumnWidths["BranchNames"] != 0 ? customerColumnWidths["BranchNames"] : 100).Title("Branch Locations").ClientTemplate("#=showBranchNameList(data)#").Filterable(false).HeaderHtmlAttributes((new { @class = "text-left" })); //.Filterable(f => f.UI("VendorClassTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                columns.Bound(c => c.ParentCustomerName).Width(customerColumnWidths.ContainsKey("ParentCustomerName") && customerColumnWidths["ParentCustomerName"] != 0 ? customerColumnWidths["ParentCustomerName"] : 130).Title("Parent Customer").HeaderHtmlAttributes((new { @class = "text-left" }));
+                columns.Bound(c => c.Address).Width(customerColumnWidths.ContainsKey("Address") && customerColumnWidths["Address"] != 0 ? customerColumnWidths["Address"] : 120).Title("Address").HeaderHtmlAttributes((new { @class = "text-left" }));
+                columns.Bound(c => c.CreatedDate).Width(customerColumnWidths.ContainsKey("CreatedDate") && customerColumnWidths["CreatedDate"] != 0 ? customerColumnWidths["CreatedDate"] : 70).Title("Date Added").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #").HeaderHtmlAttributes((new { @class = "text-left" }));
+               
+                columns.Bound(u => u.CustomerId).Width("9%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "Customer", new { eqCusid = "#= CustomerId #", isListlocation = "No", IsViewOnly = false }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + " #if(" + isDetailviewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Views", "Customer", new { eqCusid = "#= CustomerId #", isListlocation = "No" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a> #}#" + "#if(" + isCustomerRatesPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("CustomerPriceSheet", "Customer", new { customerId = "#= CustomerId #" }) + "' " + " class='k-button k-button-icontext' title='Customer Rates'><i class='fas fa-file-invoice-dollar'></i></a> #}#" + "#if(" + @isDeletePermInt + "==1){# <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteVendorRecord(\"${ CustomerId }\");'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
 
-    })
-    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
-    .Sortable()
-    .Scrollable()
-    .Pageable(pageable =>
-    {
-        pageable.Refresh(true);
-        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
-    })
-    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
-    .Contains("Contains")
-    .DoesNotContain("Does Not Contain")
-    .StartsWith("Starts With")
-    .EndsWith("Ends With")
-    .IsEqualTo("Is Equal To")
-    .IsNotEqualTo("Is Not Equal To")
-    )))
-    .DataSource(dataSource => dataSource.Ajax()
-    .Model(model => model.Id(p => p.CustomerId))
-    .Read(read => read.Action("GetAllCustomer", "Customer").Data("ReadParamTransport"))
-    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
-    .ServerOperation(true)
-    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
-    )
-            </div>
-        </div>
+            })
+            .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
+            .Events(events => events.DataBound("onDataBoundCustomerList").ColumnResize("SaveGridChanges").Sort("SaveGridChanges"))
+            .Sortable()
+            .Resizable(resizable => resizable.Columns(true))
+            .Scrollable()
+            .Pageable(pageable =>
+            {
+                pageable.Refresh(true);
+                pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+            })
+            .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+            .Contains("Contains")
+            .DoesNotContain("Does Not Contain")
+            .StartsWith("Starts With")
+            .EndsWith("Ends With")
+            .IsEqualTo("Is Equal To")
+            .IsNotEqualTo("Is Not Equal To")
+            )))
+            .DataSource(dataSource => dataSource.Ajax()
+            .Model(model => model.Id(p => p.CustomerId))
+            .Read(read => read.Action("GetAllCustomer", "Customer").Data("ReadParamTransport"))
+            .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+            .Sort(sort =>
+            {
+                var column = ViewBag.CustomerListHighlightedColumn as string;
+                var sortDirection = ViewBag.CustomerListColumnSortDirection;
+
+                if (!string.IsNullOrEmpty(column))
+                {
+                    // Apply dynamic sorting based on ViewBag values
+                    if (sortDirection == 0)
+                    {
+                        sort.Add(column).Ascending();
+                    }
+                    else if (sortDirection == 1)
+                    {
+                        sort.Add(column).Descending();
+                    }
+                }
+            })
+            .ServerOperation(true)
+            ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+            )
     </div>
+
 </div>
 <div class="modal fade" id="CustomberTbl" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
@@ -226,7 +286,6 @@
                             </tr>
                         </thead>
                         <tbody>
-                            
                         </tbody>
                     </table>
                 </div>
@@ -239,9 +298,20 @@
         </div>
     </div>
 </div>
-@section Scripts{
+@section Scripts {
     <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
     <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
     <script src="@Url.Content("~/js/Custome/Customer.js")" asp-append-version="true"></script>
+    <script>
+         function onDataBoundCustomerList(e) {
+         
+            let grid = $("#gridCustomer").data("kendoGrid");
+
+               storeGridSortState(grid, "gridCustomer");
+
+         highlightSortedColumn(grid, '@ViewBag.CustomerListHighlightedColumn', '@ViewBag.CustomerListColumnSortDirection');
+        }
+
+</script>
 }

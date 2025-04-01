@@ -6257,7 +6257,13 @@ function clearTRValue(that) {
 ///////////////////////////  New Code Start  15-06-2023 ///////////////////////////////////
 
 $(document).ready(function () {
+    let jobTicketList = $("#JobTicketGrid").data("kendoGrid");
+    let approvedList = $("#ApprovedJobTicketGrid").data("kendoGrid");
+    let invoiceTrackerList = $("#InvoiceTrackerGrid").data("kendoGrid");
 
+    bindGridHeaderClickEvent(jobTicketList);
+    bindGridHeaderClickEvent(approvedList);
+    bindGridHeaderClickEvent(invoiceTrackerList);
     /////////////////////////  Fleet /////////////////////////////////
     $("#btnAddNewFleet").click(function () {
         $('#btnAddNewFleet').css('pointer-events', 'none');

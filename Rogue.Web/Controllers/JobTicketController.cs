@@ -71,6 +71,14 @@ namespace Rogue.Web.Controllers
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
                 ViewBag.CloumnList = gcdv;
+                ViewBag.JobTicketHighlightedColumn = gcdv
+                     .Where(p => p.GridName == GridNamesEnum.JobTicket.ToString() && p.IsSortApplicable == true)
+                     .Select(p => p.ColumnName)
+                     .FirstOrDefault();
+                ViewBag.JobTicketSortDirection = gcdv
+                         .Where(p => p.GridName == GridNamesEnum.JobTicket.ToString() && p.IsSortApplicable == true)
+                         .Select(p => p.SortDirection)
+                         .FirstOrDefault();
             }
             else
             {
@@ -83,6 +91,14 @@ namespace Rogue.Web.Controllers
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response1.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
                 ViewBag.CloumnListInvoiceTracker = gcdv;
+                ViewBag.InvoiceTrackerHighlightedColumn = gcdv
+                   .Where(p => p.GridName == GridNamesEnum.InvoiceTracker.ToString() && p.IsSortApplicable == true)
+                   .Select(p => p.ColumnName)
+                   .FirstOrDefault();
+                ViewBag.InvoiceTrackerSortDirection = gcdv
+                         .Where(p => p.GridName == GridNamesEnum.InvoiceTracker.ToString() && p.IsSortApplicable == true)
+                         .Select(p => p.SortDirection)
+                         .FirstOrDefault();
             }
             else
             {
@@ -95,6 +111,14 @@ namespace Rogue.Web.Controllers
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response2.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
                 ViewBag.CloumnListApproved = gcdv;
+                ViewBag.JobTicketApprovedHighlightedColumn = gcdv
+                   .Where(p => p.GridName == GridNamesEnum.JobTicketApproved.ToString() && p.IsSortApplicable == true)
+                   .Select(p => p.ColumnName)
+                   .FirstOrDefault();
+                ViewBag.JobTicketApprovedSortDirection = gcdv
+                         .Where(p => p.GridName == GridNamesEnum.JobTicketApproved.ToString() && p.IsSortApplicable == true)
+                         .Select(p => p.SortDirection)
+                         .FirstOrDefault();
             }
             else
             {
