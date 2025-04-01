@@ -808,7 +808,7 @@ namespace Rogue.API.Repository
                         gvcdm.SortOrder = item.SortOrder;
                         string columnWidth = item.ColumnWidth;
                         gvcdm.ColumnWidth = string.IsNullOrEmpty(columnWidth)
-         ? existingColumnWidths.GetValueOrDefault(item.ColumnName, "80") 
+         ? existingColumnWidths.GetValueOrDefault(item.ColumnName, "0") 
          : columnWidth;
                         gvcdmList.Add(gvcdm);
                     }
@@ -890,7 +890,7 @@ namespace Rogue.API.Repository
                         gvcdm.ColumnWidth = request.AllColumns[i]?.ColumnWidth;
                         gvcdm.IsSortApplicable = isSorted;
                         gvcdm.SortDirection = sortDirection;
-                        if (request.AllColumns[i]?.ColumnName != "PurchaseOrderId" && request.AllColumns[i]?.ColumnName != "JobTicketId" && request.AllColumns[i]?.ColumnName != "Id" && request.AllColumns[i]?.ColumnName != "CustomerId")
+                        if (request.AllColumns[i]?.ColumnName != "PurchaseOrderId" && request.AllColumns[i]?.ColumnName != "JobTicketId" && request.AllColumns[i]?.ColumnName != "Id" && request.AllColumns[i]?.ColumnName != "CustomerId" && request.AllColumns[i]?.ColumnName != "ChangeOrderId" && request.AllColumns[i]?.ColumnName != "ItemCodeId" && request.AllColumns[i]?.ColumnName != "ProjectId")
                         {
                             gvcdmList.Add(gvcdm);
 
@@ -915,7 +915,8 @@ namespace Rogue.API.Repository
                         }
                     }
 
-                    else if(request.ColumnList != null)
+                    else if(request.ColumnList != null && request.ColumnList.FirstOrDefault().ColumnName != "PurchaseOrderId" && request.ColumnList.FirstOrDefault().ColumnName != "JobTicketId" && request.ColumnList.FirstOrDefault().ColumnName != "Id" && request.ColumnList.FirstOrDefault().ColumnName != "CustomerId" && request.ColumnList.FirstOrDefault().ColumnName != "ChangeOrderId" && request.ColumnList.FirstOrDefault().ColumnName != "ItemCodeId"
+                        && request.ColumnList.FirstOrDefault().ColumnName != "ProjectId")
                     {
                         GridViewColumnDynamic gvcdm = new GridViewColumnDynamic();
 

@@ -391,12 +391,20 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response1 = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=CustomerPriceSheetGrid", tokenValue);
+                var response1 = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=CustomerPriceSheet", tokenValue);
                 if (response1.Code == (int)HttpStatusCode.OK && response1.Data != null)
                 {
                     List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response1.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
                     ViewBag.CloumnList = gcdv;
+                    ViewBag.CustomerPriceSheetHighlightedColumn = gcdv
+                       .Where(p => p.GridName == GridNamesEnum.CustomerPriceSheet.ToString() && p.IsSortApplicable == true)
+                       .Select(p => p.ColumnName)
+                       .FirstOrDefault();
+                    ViewBag.CustomerPriceSheetColumnSortDirection = gcdv
+                             .Where(p => p.GridName == GridNamesEnum.CustomerPriceSheet.ToString() && p.IsSortApplicable == true)
+                             .Select(p => p.SortDirection)
+                             .FirstOrDefault();
                 }
                 else
                 {
@@ -446,7 +454,7 @@ namespace Rogue.Web.Controllers
 
                 AddGirdColumn agc = new AddGirdColumn();
                 agc.GridColumn = columnList;
-                agc.GridName = "CustomerPriceSheetGrid";
+                agc.GridName = "CustomerPriceSheet";
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
@@ -485,7 +493,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=CustomerPriceSheetGrid", tokenValue);
+                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=CustomerPriceSheet", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

@@ -8,6 +8,9 @@
         JobTicket,
         InvoiceTracker,
         JobTicketApproved,
-        Customer
+        Customer,
+        ChangeOrderRequest,
+        CustomerPriceSheet,
+        ProjectQuote
     }
 }
