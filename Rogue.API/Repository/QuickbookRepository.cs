@@ -2842,7 +2842,7 @@ namespace Rogue.API.Repository
                                 {
                                     //if (salesItemLineDetail.ItemRef != null && activeItems.Any(p => p.Id == salesItemLineDetail.ItemRef?.Value))
                                     //{
-                                    var itemId = GetItemCodeIdByName(salesItemLineDetail.ItemRef?.name);
+                                    var itemId = GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value);
                                     jtNo = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id && p.ItemId == itemId).FirstOrDefault()?.TicketNo;
                                     JobTicketId = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id && p.ItemId == itemId).FirstOrDefault()?.JobTicketId;
                                     decimal unitPrice = 0;
@@ -2861,7 +2861,7 @@ namespace Rogue.API.Repository
                                     {
                                         Id = Guid.NewGuid(),
                                         JobTicketInvoiceId = jobTicketInvoice.Id,
-                                        ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.name) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                                        ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                         ItemName = salesItemLineDetail.ItemRef?.name,
                                         ItemDescription = line.Description,
                                         TicketNo = jtNo,
@@ -2903,7 +2903,7 @@ namespace Rogue.API.Repository
                                 else if (line.DetailType == LineDetailTypeEnum.GroupLineDetail &&
                                     line.AnyIntuitObject is GroupLineDetail groupLineDetail)
                                 {
-                                    var itemId = GetItemCodeIdByName(groupLineDetail.GroupItemRef?.name);
+                                    var itemId = GetItemCodeIdByName(groupLineDetail.GroupItemRef?.Value);
                                     jtNo = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id && p.ItemId == itemId).FirstOrDefault()?.TicketNo;
                                     JobTicketId = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id && p.ItemId == itemId).FirstOrDefault()?.JobTicketId;
                                     Guid invoiceDetailId = Guid.NewGuid();
@@ -2945,7 +2945,7 @@ namespace Rogue.API.Repository
                                                     }
                                                 }
 
-                                                itemId = GetItemCodeIdByName(salesItemLineDetailInner.ItemRef?.name);
+                                                itemId = GetItemCodeIdByName(salesItemLineDetailInner.ItemRef?.Value);
                                                 jtNo = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id && p.ItemId == itemId).FirstOrDefault()?.TicketNo;
                                                 JobTicketId = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id && p.ItemId == itemId).FirstOrDefault()?.JobTicketId;
                                                 var invoiceBundleDetail = new JobTicketInvoiceDetail
@@ -2953,7 +2953,7 @@ namespace Rogue.API.Repository
                                                     Id = Guid.NewGuid(),
                                                     LineNum = Convert.ToInt64(item.LineNum),
                                                     JobTicketInvoiceId = jobTicketInvoice.Id,
-                                                    ItemId = salesItemLineDetailInner.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetailInner.ItemRef?.name) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                                                    ItemId = salesItemLineDetailInner.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetailInner.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                                     ItemName = salesItemLineDetailInner.ItemRef?.name,
                                                     ItemDescription = item.Description,
                                                     TicketNo = jtNo,
@@ -5794,7 +5794,7 @@ namespace Rogue.API.Repository
                             {
                                 Id = Guid.NewGuid(),
                                 JobTicketInvoiceId = jobTicketInvoice.Id,
-                                ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.name) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                                ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                 ItemName = salesItemLineDetail.ItemRef?.name,
                                 ItemDescription = line.Description,
                                 Quantity = Convert.ToDecimal(salesItemLineDetail.Qty),
@@ -5826,7 +5826,7 @@ namespace Rogue.API.Repository
                                 Id = invoiceDetailId,
                                 LineNum = Convert.ToInt64(line.LineNum),
                                 JobTicketInvoiceId = jobTicketInvoice.Id,
-                                ItemId = groupLineDetail.GroupItemRef != null ? GetItemCodeIdByName(groupLineDetail.GroupItemRef?.name) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                                ItemId = groupLineDetail.GroupItemRef != null ? GetItemCodeIdByName(groupLineDetail.GroupItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                 ItemName = groupLineDetail.GroupItemRef?.name,
                                 ItemDescription = line.Description,
                                 Quantity = Convert.ToDecimal(groupLineDetail.Quantity),
@@ -5861,7 +5861,7 @@ namespace Rogue.API.Repository
                                         Id = Guid.NewGuid(),
                                         LineNum = Convert.ToInt64(item.LineNum),
                                         JobTicketInvoiceId = jobTicketInvoice.Id,
-                                        ItemId = salesItemLineDetailInner.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetailInner.ItemRef?.name) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                                        ItemId = salesItemLineDetailInner.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetailInner.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                         ItemName = salesItemLineDetailInner.ItemRef?.name,
                                         ItemDescription = line.Description,
                                         Quantity = Convert.ToDecimal(salesItemLineDetailInner.Qty),
@@ -6132,7 +6132,7 @@ namespace Rogue.API.Repository
                                 {
                                     Id = Guid.NewGuid(),
                                     JobTicketInvoiceId = jobTicketInvoice.Id,
-                                    ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.name) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                                    ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                     ItemName = salesItemLineDetail.ItemRef?.name,
                                     ItemDescription = line.Description,
                                     Quantity = Convert.ToDecimal(salesItemLineDetail.Qty),
@@ -7061,7 +7061,7 @@ namespace Rogue.API.Repository
                                 {
                                     Id = Guid.NewGuid(),
                                     JobTicketInvoiceId = jobTicketInvoice.Id,
-                                    ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.name) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                                    ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                     ItemName = salesItemLineDetail.ItemRef?.name,
                                     ItemDescription = line.Description,
                                     Quantity = Convert.ToDecimal(salesItemLineDetail.Qty),
@@ -7172,7 +7172,7 @@ namespace Rogue.API.Repository
                             {
                                 //if (salesItemLineDetail.ItemRef != null && activeItems.Any(p => p.Id == salesItemLineDetail.ItemRef?.Value))
                                 //{
-                                var itemId = GetItemCodeIdByName(salesItemLineDetail.ItemRef?.name);
+                                var itemId = GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value);
                                 decimal unitPrice = 0;
                                 if (salesItemLineDetail.AnyIntuitObject != null)
                                 {
@@ -7189,7 +7189,7 @@ namespace Rogue.API.Repository
                                 {
                                     Id = Guid.NewGuid(),
                                     JobTicketInvoiceId = jobTicketInvoice.Id,
-                                    ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.name) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                                    ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                     ItemName = salesItemLineDetail.ItemRef?.name,
                                     ItemDescription = line.Description,
                                     Quantity = Convert.ToDecimal(salesItemLineDetail.Qty),
@@ -7271,7 +7271,7 @@ namespace Rogue.API.Repository
                                             Id = Guid.NewGuid(),
                                             LineNum = Convert.ToInt64(item.LineNum),
                                             JobTicketInvoiceId = jobTicketInvoice.Id,
-                                            ItemId = salesItemLineDetailUnder.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetailUnder.ItemRef?.name) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                                            ItemId = salesItemLineDetailUnder.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetailUnder.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                             ItemName = salesItemLineDetailUnder.ItemRef?.name,
                                             ItemDescription = item.Description,
                                             Quantity = Convert.ToDecimal(salesItemLineDetailUnder.Qty),
@@ -10108,9 +10108,9 @@ namespace Rogue.API.Repository
                 return Guid.NewGuid();
         }
 
-        public Guid GetItemCodeIdByName(string ItemName)
+        public Guid GetItemCodeIdByName(string quickBookId)
         {
-            Guid? itemId = db.ItemCode.Where(p => p.ItemDescription.ToLower() == ItemName.ToLower()).FirstOrDefault()?.ItemCodeId;
+            Guid? itemId = db.ItemCode.Where(p => p.QuickBookId.ToLower() == quickBookId.ToLower()).FirstOrDefault()?.ItemCodeId;
             if (itemId != null && itemId != Guid.Empty)
                 return itemId.Value;
             else
