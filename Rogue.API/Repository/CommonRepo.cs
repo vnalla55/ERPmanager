@@ -749,8 +749,10 @@ namespace Rogue.API.Repository
                                                           IsVisible = p.IsVisible,
                                                           UserId = p.UserId,
                                                           DisplayName = p.DisplayName,
-                                                          ColumnWidth = p.ColumnWidth ?? "80",
-                                                          SortOrder = p.SortOrder
+                                                          ColumnWidth = p.ColumnWidth,
+                                                          SortOrder = p.SortOrder,
+                                                          IsSortApplicable = p.IsSortApplicable,
+                                                          SortDirection = p.SortDirection
                                                       }).ToList();
 
                 if (gridViewColumnDynamicViewModel.Count > 0)
@@ -888,7 +890,7 @@ namespace Rogue.API.Repository
                         gvcdm.ColumnWidth = request.AllColumns[i]?.ColumnWidth;
                         gvcdm.IsSortApplicable = isSorted;
                         gvcdm.SortDirection = sortDirection;
-                        if (request.AllColumns[i]?.ColumnName != "PurchaseOrderId")
+                        if (request.AllColumns[i]?.ColumnName != "PurchaseOrderId" && request.AllColumns[i]?.ColumnName != "JobTicketId" && request.AllColumns[i]?.ColumnName != "Id" && request.AllColumns[i]?.ColumnName != "CustomerId")
                         {
                             gvcdmList.Add(gvcdm);
 

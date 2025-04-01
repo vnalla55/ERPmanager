@@ -101,31 +101,31 @@ namespace Rogue.Web.Controllers
                 ViewBag.CloumnInvoiceOnHold = gcdv.Where(p => p.GridName == "InvoiceOnHoldList").ToList();
                 ViewBag.CloumnInvoiceReadyToBatch = gcdv.Where(p => p.GridName == "InvoiceReadyToBatchList").ToList();
                 ViewBag.POListHighlightedColumn = gcdv
-     .Where(p => p.GridName == "POList" && p.IsSortApplicable == true)
-     .Select(p => p.ColumnName)
-     .FirstOrDefault();
+                         .Where(p => p.GridName == GridNamesEnum.POList.ToString() && p.IsSortApplicable == true)
+                         .Select(p => p.ColumnName)
+                         .FirstOrDefault();
                 ViewBag.POListColumnSortDirection = gcdv
-     .Where(p => p.GridName == "POList" && p.IsSortApplicable == true)
-     .Select(p => p.SortDirection)
-     .FirstOrDefault();
+                         .Where(p => p.GridName == GridNamesEnum.POList.ToString() && p.IsSortApplicable == true)
+                         .Select(p => p.SortDirection)
+                         .FirstOrDefault();
 
                 ViewBag.POOpenListHighlightedColumn = gcdv
-    .Where(p => p.GridName == "POOpenList" && p.IsSortApplicable == true)
-    .Select(p => p.ColumnName)
-    .FirstOrDefault();
+                        .Where(p => p.GridName == GridNamesEnum.POOpenList.ToString() && p.IsSortApplicable == true)
+                        .Select(p => p.ColumnName)
+                        .FirstOrDefault();
                 ViewBag.POOpenListColumnSortDirection = gcdv
-     .Where(p => p.GridName == "POOpenList" && p.IsSortApplicable == true)
-     .Select(p => p.SortDirection)
-     .FirstOrDefault();
+                     .Where(p => p.GridName == GridNamesEnum.POOpenList.ToString() && p.IsSortApplicable == true)
+                     .Select(p => p.SortDirection)
+                     .FirstOrDefault();
 
                 ViewBag.POClosedListHighlightedColumn = gcdv
-   .Where(p => p.GridName == "POClosedList" && p.IsSortApplicable == true)
-   .Select(p => p.ColumnName)
-   .FirstOrDefault();
-                ViewBag.POClosedListColumnSortDirection = gcdv
-     .Where(p => p.GridName == "POClosedList" && p.IsSortApplicable == true)
-     .Select(p => p.SortDirection)
-     .FirstOrDefault();
+                   .Where(p => p.GridName == GridNamesEnum.POClosedList.ToString() && p.IsSortApplicable == true)
+                   .Select(p => p.ColumnName)
+                   .FirstOrDefault();
+                            ViewBag.POClosedListColumnSortDirection = gcdv
+                 .Where(p => p.GridName == GridNamesEnum.POClosedList.ToString() && p.IsSortApplicable == true)
+                 .Select(p => p.SortDirection)
+                 .FirstOrDefault();
 
             }
             else
@@ -1202,7 +1202,7 @@ namespace Rogue.Web.Controllers
         /// Requires the user to have "Update" permissions as specified by the <see cref="ValidateUserPermission"/> attribute.
         /// </remarks>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string purchaseOrderId, string isListlocation,bool isOpenFromBillClosed=false, bool IsFromPayable = false, int tabIndex = 1)
+        public IActionResult Edit(string purchaseOrderId, string isListlocation, bool isOpenFromBillClosed = false, bool IsFromPayable = false, int tabIndex = 1)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2825,7 +2825,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        
+
         public IActionResult AllDeleteArchivedPurchaseOrder(List<Guid> ids)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -3093,7 +3093,7 @@ namespace Rogue.Web.Controllers
 
                 MultipartFormDataContent multiContent = new MultipartFormDataContent
                 {
-                    
+
                     { new StringContent(request.InvoiceId.ToString()), "InvoiceId" },
                     { new StringContent(request.VendorId.ToString()), "VendorId" },
                     { new StringContent(request.PurchaseOrderId.ToString()), "PurchaseOrderId" },
@@ -3112,8 +3112,8 @@ namespace Rogue.Web.Controllers
                     { new StringContent(request.TotalDiscount.ToString()), "TotalDiscount" },
                     { new StringContent(request.GrandTotal.ToString()), "GrandTotal" },
                     { new StringContent(request.ReceiptId.ToString()), "ReceiptId" },
-                    
-                     
+
+
                 };
 
                 if (request.Invoice != null && request.Invoice.Length > 0)
@@ -3135,7 +3135,7 @@ namespace Rogue.Web.Controllers
                     multiContent.Add(fileContent, "InvoiceFile", "PurchaseOrderInvoice.pdf");
                 }
                 //multiContent.Add(new ByteArrayContent(request.Invoice), "Invoice", "PurchaseOrderInvoice.pdf");
-                
+
                 if (request.BillingAddress != null)
                     multiContent.Add(new StringContent(request.BillingAddress.ToString()), "BillingAddress");
                 if (request.Terms != null)
@@ -7939,7 +7939,7 @@ namespace Rogue.Web.Controllers
                 purchaseOrderInvoiceViewModel.InvoiceDate = string.IsNullOrEmpty(Date) ? DateTime.Now : DateTime.Parse(Date);
                 purchaseOrderInvoiceViewModel.DueDate = string.IsNullOrEmpty(dueDate) ? DateTime.Now : DateTime.Parse(dueDate);
                 purchaseOrderInvoiceViewModel.InvoiceNo = invoiceNo;
-                
+
                 #endregion
 
                 #region HighLight Code 
@@ -8523,13 +8523,13 @@ namespace Rogue.Web.Controllers
         }
 
 
-        public IActionResult GetPODetailItems(long vendorId,string searchTerm = "", int page = 1, int pageSize = 25)
+        public IActionResult GetPODetailItems(long vendorId, string searchTerm = "", int page = 1, int pageSize = 25)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PurchaseOrder/GetPODetailItems?vendorId="+ vendorId + "&searchTerm=" + searchTerm + "&page=" + page + "&pageSize=" + pageSize, tokenValue);
+                response = _apiHelper.GetAsync("PurchaseOrder/GetPODetailItems?vendorId=" + vendorId + "&searchTerm=" + searchTerm + "&page=" + page + "&pageSize=" + pageSize, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     ItemCodePaginationModel jobTicketInvoiceFileViewModel = JsonConvert.DeserializeObject<ItemCodePaginationModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -8578,6 +8578,6 @@ namespace Rogue.Web.Controllers
             }
 
         }
- 
+
     }
 }

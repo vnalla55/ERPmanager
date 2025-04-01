@@ -1,11 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Rogue.Common.Enums
+﻿namespace Rogue.Common.Enums
 {
     public enum GridNamesEnum
     {
-        POList 
+        POList,
+        POOpenList,
+        POClosedList,
+        JobTicket,
+        InvoiceTracker,
+        JobTicketApproved,
+        Customer
     }
 }
