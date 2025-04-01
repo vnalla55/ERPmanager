@@ -2548,6 +2548,12 @@ namespace Rogue.API.Repository
                         var accountNumber = chartOfAccount.accountNumber?.Trim();
                         var name = chartOfAccount.name?.Trim();
 
+                        if (string.IsNullOrWhiteSpace(accountNumber))
+                        {
+                            _logger.LogInformation($"[Bill.com] Skipped GL Code due to missing accountNumber. GLName: {name}, BillComId: {chartOfAccount.id}");
+                            continue;
+                        }
+
                         if (string.IsNullOrWhiteSpace(accountNumber) && string.IsNullOrWhiteSpace(name))
                         {
                             _logger.LogInformation($"[Bill.com] Skipped GL Code due to empty name/accountNumber. BillComId: {chartOfAccount.id}");
@@ -2802,6 +2808,15 @@ namespace Rogue.API.Repository
                 {
                     try
                     {
+                        var accountNumber = chartOfAccount.accountNumber?.Trim();
+                        var name = chartOfAccount.name?.Trim();
+
+                        // Skip updates if accountNumber (GLCode) is blank/null
+                        if (string.IsNullOrWhiteSpace(accountNumber))
+                        {
+                            _logger.LogInformation($"[Bill.com] Skipped update due to blank accountNumber. GLName: {name}, BillComId: {chartOfAccount.id}");
+                            continue;
+                        }
                         //GLCodeBillCom gLCodeBillCom = db.GLCodeBillCom.FirstOrDefault(r => r.billComId == chartOfAccount.id);
                         //if (gLCodeBillCom != null)
                         //{
@@ -2821,8 +2836,8 @@ namespace Rogue.API.Repository
                         if (gLCodeBillCom != null)
                         {
                             gLCodeBillCom.BillComId = chartOfAccount.id;
-                            gLCodeBillCom.GLCode = chartOfAccount.accountNumber != null ? chartOfAccount.accountNumber : string.Empty;
-                            gLCodeBillCom.GLName = chartOfAccount.name;
+                            gLCodeBillCom.GLCode = accountNumber;
+                            gLCodeBillCom.GLName = name;
                             gLCodeBillCom.Note = chartOfAccount.description;
                             gLCodeBillCom.AccountTypeId = !string.IsNullOrEmpty(chartOfAccount.accountType) ? GetAccountTypeIdByBillComId(chartOfAccount.accountType) : (Guid?)null;
                             gLCodeBillCom.ParentBillComId = chartOfAccount.parentChartOfAccountId;

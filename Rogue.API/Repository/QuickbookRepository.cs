@@ -6682,14 +6682,14 @@ namespace Rogue.API.Repository
                               select a.ID).FirstOrDefault();
                 foreach (var glcode in glCodes)
                 {
-                    if (string.IsNullOrWhiteSpace(glcode.Name) && string.IsNullOrWhiteSpace(glcode.AcctNum))
+                    string name = glcode.Name?.Trim();
+                    string code = glcode.AcctNum?.Trim();
+
+                    if (string.IsNullOrWhiteSpace(code))
                     {
-                        _logger.LogInformation($"Skipped GL Code due to missing name and code: QB ID = {glcode.Id}");
+                        _logger.LogInformation($"[QuickBooks] Skipped GL Code due to missing AcctNum and Name. QB ID: {glcode.Id}");
                         continue;
                     }
-
-                    string name = glcode.Name?.Trim();
-                    string code = !string.IsNullOrWhiteSpace(glcode.AcctNum) ? glcode.AcctNum.Trim() : name;
 
                     var existGlCode = db.EquipmentGLCode.FirstOrDefault(p => p.QuickBookId == glcode.Id);
                     if (existGlCode == null)
