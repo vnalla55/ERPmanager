@@ -2545,9 +2545,18 @@ namespace Rogue.API.Repository
                 {
                     try
                     {
+                        var accountNumber = chartOfAccount.accountNumber?.Trim();
+                        var name = chartOfAccount.name?.Trim();
+
+                        if (string.IsNullOrWhiteSpace(accountNumber) && string.IsNullOrWhiteSpace(name))
+                        {
+                            _logger.LogInformation($"[Bill.com] Skipped GL Code due to empty name/accountNumber. BillComId: {chartOfAccount.id}");
+                            continue;
+                        }
+
                         // Convert once to lower case for consistency
-                        var accountNumberLower = chartOfAccount.accountNumber != null ? chartOfAccount.accountNumber.ToLower() : string.Empty;
-                        var nameLower = chartOfAccount.name.ToLower();
+                        var accountNumberLower = accountNumber?.ToLower() ?? "";
+                        var nameLower = name?.ToLower() ?? "";
 
                         if (glCodeSet.Contains(accountNumberLower) && glNameSet.Contains(nameLower))
                         {
@@ -3824,9 +3833,10 @@ namespace Rogue.API.Repository
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    string urld = bcSetting.AppEnvironment == "Sandbox"
-                    ? $"{bcSetting.BaseApiUrlSandBox.Replace("api/v2/", "")}DownloadBillDocumentServlet?id={billComDocuments.id}&billId={billdata.BillComId}"
-                    : $"{bcSetting.BaseApiUrlProduction.Replace("api/v2/", "")}DownloadBillDocumentServlet?id={billComDocuments.id}&billId={billdata.BillComId}";
+                    string urld = null;
+                    //string urld = bcSetting.AppEnvironment == "Sandbox"
+                    //? $"{bcSetting.BaseApiUrlSandBox.Replace("api/v2/", "")}DownloadBillDocumentServlet?id={billComDocuments.id}&billId={billdata.BillComId}"
+                    //: $"{bcSetting.BaseApiUrlProduction.Replace("api/v2/", "")}DownloadBillDocumentServlet?id={billComDocuments.id}&billId={billdata.BillComId}";
 
                     client.DefaultRequestHeaders.Clear(); // Clear headers to ensure no conflicts
 
@@ -7107,7 +7117,8 @@ namespace Rogue.API.Repository
                             vm.Status = !string.IsNullOrEmpty(vendor.isActive) ? int.Parse(vendor.isActive) : (int)StatusEnum.Active;
                             vm.BillComPrefPmtMethod = vendor.prefPmtMethod;
                             db.Entry(vm).State = EntityState.Modified;
-                        };
+                        }
+                        ;
 
                     }
                     catch (Exception ex)
@@ -9239,7 +9250,7 @@ namespace Rogue.API.Repository
 
         }
 
-    
+
         #endregion
 
 
