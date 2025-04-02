@@ -12,6 +12,7 @@ namespace Rogue.Common.Enums
         CustomerId,
         ChangeOrderId,
         ItemCodeId,
-        ProjectId
+        ProjectId,
+        BidClassId
     }
 }

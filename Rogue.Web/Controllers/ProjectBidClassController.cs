@@ -52,13 +52,21 @@ namespace Rogue.Web.Controllers
         public IActionResult Index(string isListlocation= "No")
         {
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BidClassGrid", tokenValue);
+            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BidClass", tokenValue);
             TempData["IsListLocation"] = isListlocation;
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
                 ViewBag.CloumnList = gcdv;
+                ViewBag.BidClassGridHighlightedColumn = gcdv
+                      .Where(p => p.GridName == GridNamesEnum.BidClass.ToString() && p.IsSortApplicable == true)
+                      .Select(p => p.ColumnName)
+                      .FirstOrDefault();
+                ViewBag.BidClassGridColumnSortDirection = gcdv
+                         .Where(p => p.GridName == GridNamesEnum.BidClass.ToString() && p.IsSortApplicable == true)
+                         .Select(p => p.SortDirection)
+                         .FirstOrDefault();
             }
             else
             {
@@ -96,7 +104,7 @@ namespace Rogue.Web.Controllers
 
                 AddGirdColumn agc = new AddGirdColumn();
                 agc.GridColumn = columnList;
-                agc.GridName = "BidClassGrid";
+                agc.GridName = "BidClass";
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
@@ -138,7 +146,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BidClassGrid", tokenValue);
+                response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=BidClass", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
