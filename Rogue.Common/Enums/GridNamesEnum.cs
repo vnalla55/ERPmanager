@@ -11,6 +11,8 @@
         Customer,
         ChangeOrderRequest,
         CustomerPriceSheet,
-        ProjectQuote
+        ProjectQuote,
+        Project,
+        BidClass
     }
 }

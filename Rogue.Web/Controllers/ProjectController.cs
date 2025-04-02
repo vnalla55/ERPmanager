@@ -233,6 +233,14 @@ namespace Rogue.Web.Controllers
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
                 ViewBag.CloumnListProject = gcdv;
+                ViewBag.ProjectHighlightedColumn = gcdv
+                     .Where(p => p.GridName == GridNamesEnum.Project.ToString() && p.IsSortApplicable == true)
+                     .Select(p => p.ColumnName)
+                     .FirstOrDefault();
+                ViewBag.ProjectColumnSortDirection = gcdv
+                         .Where(p => p.GridName == GridNamesEnum.Project.ToString() && p.IsSortApplicable == true)
+                         .Select(p => p.SortDirection)
+                         .FirstOrDefault();
             }
             else
             {
