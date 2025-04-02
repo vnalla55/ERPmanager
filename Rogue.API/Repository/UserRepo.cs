@@ -2853,7 +2853,6 @@ namespace Rogue.API.Repository
                     user.Password = CommonMethods.Encrypt(request.NewPassword);
                     user.UpdatedBy = user.ID;
                     user.UpdatedDate = DateTime.Now;
-                    user.Status = (int)StatusEnum.Active;
                     db.Entry(user).State = EntityState.Modified;
                     db.SaveChanges();
                     response.Data = user.ID;
@@ -2898,30 +2897,39 @@ namespace Rogue.API.Repository
 
                 foreach (var itemId in request.IdSList)
                 {
+                    try
+                    {
 
-                    User po = db.Users.FirstOrDefault(p => p.ID == itemId);
+                        User po = db.Users.FirstOrDefault(p => p.ID == itemId);
 
-                    ApproveRejectViewModel arvm = new ApproveRejectViewModel();
-                    arvm.Id = itemId;
-                    arvm.ApprovedStatus = request.ApprovedStatus;
-                    arvm.RejectReason = request.RejectReason;
-                    arvm.NewId = request.NewId;
+                        ApproveRejectViewModel arvm = new ApproveRejectViewModel();
+                        arvm.Id = itemId;
+                        arvm.ApprovedStatus = request.ApprovedStatus;
+                        arvm.RejectReason = request.RejectReason;
+                        arvm.NewId = request.NewId;
 
-                    response = _ApprovalsRequests.ChangeApprovedStatus(arvm, adminUserId, CommonString.UserApproval, true);
+                        response = _ApprovalsRequests.ChangeApprovedStatus(arvm, adminUserId, CommonString.UserApproval, true);
 
-                    JTApprovedModel jtmv = new JTApprovedModel();
-                    jtmv.Id = itemId;
-                    jtmv.Name = po.FirstName + " " + po.LastName;
-                    jtmv.Status = response.Code == 404 ? 3 : response.Code == 500 ? 5 : 1;
-                    jtmv.Code = response.Code;
-                    jtmv.Message = response.Message;
+                        JTApprovedModel jtmv = new JTApprovedModel();
+                        jtmv.Id = itemId;
+                        jtmv.Name = po.FirstName + " " + po.LastName;
+                        jtmv.Status = response.Code == 404 ? 3 : response.Code == 500 ? 5 : 1;
+                        jtmv.Code = response.Code;
+                        jtmv.Message = response.Message;
 
-                    response.Data = jtmv;
-                    jtmvLst.Add(response.Data);
+                        response.Data = jtmv;
+                        jtmvLst.Add(response.Data);
+                    }
+                    catch (Exception e)
+                    {
+
+                        throw;
+                    }
                 }
                 response.Data = jtmvLst;
                 response.Code = (int)HttpStatusCode.OK;
 
+                #region Old code
                 ////UserModel userRequiredInfo = (from a in db.Users
                 ////                              where a.Status == (int)StatusEnum.Active
                 ////                               && a.ID == adminUserId
@@ -3006,6 +3014,8 @@ namespace Rogue.API.Repository
                 //    response.Message = "Only Admin User can approve or reject the Driver.";
                 //    response.Code = (int)HttpStatusCode.Forbidden;
                 //}
+                #endregion
+
                 return response;
             }
             catch (Exception ex)
@@ -3820,8 +3830,8 @@ namespace Rogue.API.Repository
                 IQueryable<DriverUserViewModel> driverUsers = (from u in db.Employee
                                                                join sp in db.Employee on u.SupervisorId equals sp.ID into bb
                                                                from sp in bb.DefaultIfEmpty()
-                                                               //join d in db.Users on u.AssignedToId equals d.ID into dd
-                                                               //from atid in dd.DefaultIfEmpty()
+                                                                   //join d in db.Users on u.AssignedToId equals d.ID into dd
+                                                                   //from atid in dd.DefaultIfEmpty()
                                                                join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId into ett
                                                                from et in ett.DefaultIfEmpty()
                                                                where u.Status == (int)StatusEnum.Active && u.IsDriver == true
@@ -4737,6 +4747,7 @@ namespace Rogue.API.Repository
                             msgs.Add($"User is already verified, so the email was not sent to {user.FirstName} {user.LastName}'s registered email address.");
                         }
                         user.ApprovedStatus = (int)ApprovedStatusEnum.Approved;
+                        user.Status = (int)StatusEnum.Active;
                     }
                     db.SaveChanges();
                     response.Message = string.Join("<br />", msgs);
