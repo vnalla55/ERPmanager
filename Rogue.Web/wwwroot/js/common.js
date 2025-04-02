@@ -363,12 +363,15 @@ function GetHighlightInfoFromLocalStorage(grid, gridId) {
 }
 
 function bindGridHeaderClickEvent(grid) {
-    grid.wrapper.on("click", ".k-grid-header th", function () {
-        let columnName = $(this).data("field");
-        highlightSortedColumn(grid, columnName, 1);
-        storeGridSortState(grid, grid.wrapper.attr('id'));
-    });
+    if (grid && grid.wrapper) {
+        grid.wrapper.on("click", ".k-grid-header th", function () {
+            let columnName = $(this).data("field");
+            highlightSortedColumn(grid, columnName, 1);
+            storeGridSortState(grid, grid.wrapper.attr('id'));
+        });
+    }
 }
+
 
 
 
