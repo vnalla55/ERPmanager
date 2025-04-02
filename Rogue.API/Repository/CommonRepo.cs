@@ -785,6 +785,14 @@ namespace Rogue.API.Repository
        p => p.ColumnName,
        p => !string.IsNullOrEmpty(p.ColumnWidth) ? p.ColumnWidth : "80");
 
+                Dictionary<string, bool> existingColumnSortState = gridcolumn.ToDictionary(
+       p => p.ColumnName,
+       p => p.IsSortApplicable ?? false);
+
+                Dictionary<string, int> existingColumnSortDirection = gridcolumn.ToDictionary(
+p => p.ColumnName,
+p => p.SortDirection);
+
                 if (gridcolumn != null && gridcolumn.Count() > 0)
                 {
                     db.GridViewColumnDynamic.RemoveRange(gridcolumn);
@@ -810,6 +818,9 @@ namespace Rogue.API.Repository
                         gvcdm.ColumnWidth = string.IsNullOrEmpty(columnWidth)
          ? existingColumnWidths.GetValueOrDefault(item.ColumnName, "0") 
          : columnWidth;
+                        gvcdm.IsSortApplicable = existingColumnSortState.GetValueOrDefault(item.ColumnName, false);
+                        gvcdm.SortDirection = existingColumnSortDirection.GetValueOrDefault(item.ColumnName, 0);
+
                         gvcdmList.Add(gvcdm);
                     }
                 }
@@ -890,7 +901,8 @@ namespace Rogue.API.Repository
                         gvcdm.ColumnWidth = request.AllColumns[i]?.ColumnWidth;
                         gvcdm.IsSortApplicable = isSorted;
                         gvcdm.SortDirection = sortDirection;
-                        if (request.AllColumns[i]?.ColumnName != "PurchaseOrderId" && request.AllColumns[i]?.ColumnName != "JobTicketId" && request.AllColumns[i]?.ColumnName != "Id" && request.AllColumns[i]?.ColumnName != "CustomerId" && request.AllColumns[i]?.ColumnName != "ChangeOrderId" && request.AllColumns[i]?.ColumnName != "ItemCodeId" && request.AllColumns[i]?.ColumnName != "ProjectId")
+                        if (request.AllColumns[i]?.ColumnName != null &&
+    !Enum.IsDefined(typeof(RestrictedColumnsEnum), request.AllColumns[i].ColumnName?.Trim()))
                         {
                             gvcdmList.Add(gvcdm);
 
@@ -915,8 +927,9 @@ namespace Rogue.API.Repository
                         }
                     }
 
-                    else if(request.ColumnList != null && request.ColumnList.FirstOrDefault().ColumnName != "PurchaseOrderId" && request.ColumnList.FirstOrDefault().ColumnName != "JobTicketId" && request.ColumnList.FirstOrDefault().ColumnName != "Id" && request.ColumnList.FirstOrDefault().ColumnName != "CustomerId" && request.ColumnList.FirstOrDefault().ColumnName != "ChangeOrderId" && request.ColumnList.FirstOrDefault().ColumnName != "ItemCodeId"
-                        && request.ColumnList.FirstOrDefault().ColumnName != "ProjectId")
+                    else if (request.ColumnList != null &&
+         request.ColumnList.FirstOrDefault()?.ColumnName != null &&
+         !Enum.IsDefined(typeof(RestrictedColumnsEnum), request.ColumnList.FirstOrDefault().ColumnName?.Trim()))
                     {
                         GridViewColumnDynamic gvcdm = new GridViewColumnDynamic();
 
