@@ -1184,7 +1184,7 @@ namespace Rogue.API.Repository
                                                                              Id = jtf.Id,
                                                                              PurchaseOrderId = jtf.PurchaseOrderId == Guid.Empty ? jtf.AssignAssetId.Value : jtf.PurchaseOrderId.Value,
                                                                              IsAsset = jtf.PurchaseOrderId == Guid.Empty ? true : false,
-                                                                             POName = jtf.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO" + p.PurchaseOrderNo + " - " + icn.ItemName,
+                                                                             POName = jtf.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO-" + p.PurchaseOrderNo + " - " + icn.ItemName,
                                                                              JobTicketId = jtf.JobTicketId,
                                                                              FleetId = jtf.FleetId,
                                                                              FleetName = icn.ItemName,
@@ -4638,7 +4638,7 @@ namespace Rogue.API.Repository
                     fillPurchaseOrderNo.ListOfFleetPurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
                 new SelectListItemCustome
                 {
-                    Text = "PO" + p.Text + " - " + p.ItemName, //p.POName + " [" + p.Text + "] - " + p.ItemName,
+                    Text = "PO-" + p.Text + " - " + p.ItemName, //p.POName + " [" + p.Text + "] - " + p.ItemName,
                     Value = p.POId + "," + p.ItemCodeId,
                     IsAsset = false
                 }).ToList();
@@ -4655,7 +4655,7 @@ namespace Rogue.API.Repository
                         .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
                         .Select(p => new SelectListItemCustome
                         {
-                            Text = "PO" + p.Text + " - " + p.ItemName,
+                            Text = "PO-" + p.Text + " - " + p.ItemName,
                             Value = p.POId + "," + p.ItemCodeId,
                             IsAsset = false
                         }).ToList();
@@ -5434,63 +5434,88 @@ namespace Rogue.API.Repository
             {
                 EmployeeTitleUOM employeeTitleUOM = new EmployeeTitleUOM();
                 var projectIsMarkup = false;
+
                 if (projectId != Guid.Empty)
                 {
-                    projectIsMarkup = db.Project.FirstOrDefault(p => p.ProjectId == projectId).IsRateFromMarkup;
+                    projectIsMarkup = db.Project.FirstOrDefault(p => p.ProjectId == projectId)?.IsRateFromMarkup ?? false;
                 }
+
+                var standardUOMs = new[] { "hourly", "daily", "weekly", "monthly" };
+
                 if (projectIsMarkup)
                 {
-                    List<SelectListItem> customerUnits = (from uomcv in db.UOMforCustomerAndVendor
-                                                          where (uomcv.UnitOfMeasureName.ToLower() == "daily" || uomcv.UnitOfMeasureName.ToLower() == "hourly")
-                                                          && uomcv.Status == (int)StatusEnum.Active
-                                                          && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                          && uomcv.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                          orderby uomcv.CreatedDate
-                                                          select new SelectListItem()
-                                                          {
-                                                              Text = uomcv.UnitOfMeasureName,
-                                                              Value = uomcv.Id.ToString(),
-                                                          }).ToList();
+                    var customerUnits = db.UOMforCustomerAndVendor
+                        .Where(u => standardUOMs.Contains(u.UnitOfMeasureName.ToLower())
+                                    && u.Status == (int)StatusEnum.Active
+                                    && u.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                    && u.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer)
+                        .OrderBy(u => u.CreatedDate)
+                        .Select(u => new SelectListItem
+                        {
+                            Text = u.UnitOfMeasureName,
+                            Value = u.Id.ToString()
+                        }).ToList();
 
                     employeeTitleUOM.ListOfEmployeeChargesType = customerUnits;
-
                     employeeTitleUOM.IsProjectMarkup = true;
                 }
                 else
                 {
-                    var customerPriceSheetid = db.CustomerPriceSheet.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == custId).CustomerPriceSheetId;
-                    ItemCode itemCode = db.ItemCode.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.ItemDescription == db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == employeeTitleId).EmployeeTitleName);
-                    if (itemCode != null)
+                    var employeeTitle = db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == employeeTitleId);
+                    if (employeeTitle == null)
                     {
-                        List<SelectListItem> customerUnits = (from cpd in db.CustomerPriceSheetDetail
-                                                              join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
-                                                              from uom in aa.DefaultIfEmpty()
-                                                              where uom.Status == (int)StatusEnum.Active
-                                                                  && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                  && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                               //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                               && cpd.CustomerPriceSheetId == customerPriceSheetid
-                                                                && cpd.IsDeleted == false && cpd.ItemCodeId == itemCode.ItemCodeId
-                                                              select new SelectListItem()
-                                                              {
-                                                                  Text = uom.UnitOfMeasureName,
-                                                                  Value = uom.Id.ToString(),
-                                                              }).ToList();
-                        //if (customerUnits.Any())
-                        //{
-                        employeeTitleUOM.ListOfEmployeeChargesType = customerUnits;
-                        //}
-                        //else
-                        //{
-                        //    employeeTitleUOM.ListOfEmployeeChargesType = GetCustomerUnits(custId);
-                        //}
-                        employeeTitleUOM.IsProjectMarkup = false;
+                        response.Message = "Employee Title not found.";
+                        return response;
                     }
+
+                    var itemCode = db.ItemCode.FirstOrDefault(p =>
+                        p.Status == (int)StatusEnum.Active &&
+                        p.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
+                        p.ItemDescription == employeeTitle.EmployeeTitleName);
+
+                    var customerPriceSheet = db.CustomerPriceSheet
+                        .FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == custId);
+
+                    List<SelectListItem> customerUnits = new();
+
+                    if (itemCode != null && customerPriceSheet != null)
+                    {
+                        customerUnits = (from cpd in db.CustomerPriceSheetDetail
+                                         join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id
+                                         where uom.Status == (int)StatusEnum.Active
+                                             && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                             && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
+                                             && standardUOMs.Contains(uom.UnitOfMeasureName.ToLower())
+                                             && cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId
+                                             && cpd.ItemCodeId == itemCode.ItemCodeId
+                                             && cpd.IsDeleted == false
+                                         select new SelectListItem
+                                         {
+                                             Text = uom.UnitOfMeasureName,
+                                             Value = uom.Id.ToString()
+                                         }).Distinct().ToList();
+                    }
+
+                    // If no UOMs were found from price sheet, fallback to standard list
+                    if (!customerUnits.Any())
+                    {
+                        customerUnits = db.UOMforCustomerAndVendor
+                            .Where(u => standardUOMs.Contains(u.UnitOfMeasureName.ToLower())
+                                        && u.Status == (int)StatusEnum.Active
+                                        && u.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                        && u.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer)
+                            .OrderBy(u => u.CreatedDate)
+                            .Select(u => new SelectListItem
+                            {
+                                Text = u.UnitOfMeasureName,
+                                Value = u.Id.ToString()
+                            }).ToList();
+                    }
+
+                    employeeTitleUOM.ListOfEmployeeChargesType = customerUnits;
+                    employeeTitleUOM.IsProjectMarkup = false;
                 }
-                //if (employeeTitleUOM.ListOfEmployeeChargesType.Count <= 0)
-                //{
-                //    employeeTitleUOM.ListOfEmployeeChargesType = GetCustomerUnits(custId);
-                //}
+
                 response.Data = employeeTitleUOM;
                 return response;
             }
@@ -5498,7 +5523,7 @@ namespace Rogue.API.Repository
             {
                 _logger.LogError($"JobTicket GetEmployeeUOM - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"Get UOM failed.";
+                response.Message = "Get UOM failed.";
                 return response;
             }
         }
