@@ -35,19 +35,34 @@
             }
         </td>
         @*<td> @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control employeeTitle" })</td>*@
-       
         <td width="15%" style="text-align:left">
             <div class="form-group item">
                 @if (Model.IsOverTime)
                 {
-                    @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetEmployeeRate(this);", @class = "form-control listEmpCharges",@readonly="readonly", @style = "width:100%" })
-                    @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+                    @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId,
+                             new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text", Model.UOMforCustomerAndVendorId),
+                             "-- Select --",
+                             new
+                             {
+                                 @onchange = "SetEmployeeRate(this);",
+                                 @class = "form-control listEmpCharges",
+                                 @readonly = "readonly",
+                                 @style = "width:100%"
+                             })
                 }
                 else
                 {
-                    @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetEmployeeRate(this);", @class = "form-control listEmpCharges", @style = "width:100%" })
-                    @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+                    @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId,
+                             new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text", Model.UOMforCustomerAndVendorId),
+                             "-- Select --",
+                             new
+                             {
+                                 @onchange = "SetEmployeeRate(this);",
+                                 @class = "form-control listEmpCharges",
+                                 @style = "width:100%"
+                             })
                 }
+                @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
             </div>
         </td>
         <td style="text-align:left" width="8%">

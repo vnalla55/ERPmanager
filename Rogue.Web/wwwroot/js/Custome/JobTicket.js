@@ -4498,6 +4498,8 @@ var EquipmentRate;
 var HaulRate;
 var ServiceRate;
 var MaterialRate;
+var suppressTitleChange = false;
+
 
 function GetEmployeePrediem(that) {
 
@@ -4509,6 +4511,7 @@ function GetEmployeePrediem(that) {
     $(that).closest('tr').find(".ttlItem").val(0);
 
     var employeeId = $(that).val();
+    var empSelect = $(that).closest('tr').find(".listEmployee");
     var jobTicketDate = $("#JobDate").val();
     var customerId = $("#CustomerId").val();
     var projectId = $("#ProjectId").val();
@@ -4550,14 +4553,15 @@ function GetEmployeePrediem(that) {
                     }
                 }
                 if (response.Data.EmployeeTitleId != '00000000-0000-0000-0000-000000000000') {
-                    $(that).closest('tr').find(".employeeTitle").val(response.Data.EmployeeTitleId.toUpperCase());
-                    $(that).closest('tr').find(".employeeTitle").trigger("change");
-
-                }
-                else {
+                    suppressTitleChange = true;
+                    $(that).closest('tr').find(".employeeTitle")
+                        .val(response.Data.EmployeeTitleId.toUpperCase())
+                        .trigger("change");
+                    suppressTitleChange = false;
+                } else {
                     $(that).closest('tr').find(".employeeTitle").val('');
                 }
-
+                empSelect.val(employeeId);
             }
         },
         error: function () {
@@ -4892,8 +4896,17 @@ $("#AFENumber").autocomplete({
 })
 
 function GetPrediemData(element) {
+    if (typeof suppressTitleChange !== "undefined" && suppressTitleChange) {
+        return; // Skip reset if triggered programmatically
+    }
     var employeeTitleId = $(element).val();
     var that = $(element).closest('tr');
+
+    // Reset employee dropdown
+    var empSelect = that.find(".listEmployee");
+    empSelect.val('');
+    empSelect.empty().append("<option value>-- Select --</option>");
+
     var empId = $(that).closest('tr').find(".listEmployee").val();
     if (employeeTitleId && (empId == '' || empId == undefined)) {
         GetEmployeesByTitleId(employeeTitleId, that);
