@@ -1412,12 +1412,35 @@ namespace Rogue.API.Repository
                     return response;
                 }
 
-                ItemCode itemCode = db.ItemCode.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.ItemDescription == db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == employeeTitleId).EmployeeTitleName);
-                CustomerPriceSheet customerPriceSheet = db.CustomerPriceSheet.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == customerId);
+                var employeeTitle = db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == employeeTitleId);
+                var customerPriceSheet = db.CustomerPriceSheet
+                    .FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == customerId);
+
+                if (employeeTitle == null || customerPriceSheet == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "Employee Title or Customer Price Sheet not found.";
+                    return response;
+                }
+
+                var possibleItemCodes = db.ItemCode
+                    .Where(p => p.Status == (int)StatusEnum.Active &&
+                                p.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
+                                p.ItemDescription != null &&
+                                p.ItemDescription.ToLower().Contains(employeeTitle.EmployeeTitleName.Trim().ToLower()))
+                    .ToList();
+
+                ItemCode itemCode = possibleItemCodes
+                    .FirstOrDefault(ic => db.CustomerPriceSheetDetail.Any(cpd =>
+                        cpd.ItemCodeId == ic.ItemCodeId &&
+                        cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId &&
+                        cpd.UOMForCustomerAndVendorId == UOMForCustomerAndVendorId &&
+                        !cpd.IsDeleted));
+
                 if (itemCode == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
-                    response.Message = $"Item Code record not found.";
+                    response.Message = "No matching ItemCode found in Customer Price Sheet for selected UOM.";
                     return response;
                 }
 
