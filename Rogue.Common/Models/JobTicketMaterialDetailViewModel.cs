@@ -49,6 +49,7 @@ namespace Rogue.Common.Models
         public decimal MarkUpAmount { get; set; }
         public bool IsMarkUpDisable { get; set; }
         public List<SelectListItem> ListOfMaterial { get; set; }
+        public List<SelectListItem> ListOfItemClass { get; set; }
 
         public List<SelectListItem> ListOfEquipmentChargesType { get; set; }
         public List<SelectListItemCustome> ListOfMaterialPurchaseOrder { get; set; }
@@ -56,6 +57,7 @@ namespace Rogue.Common.Models
         public JobTicketMaterialDetailViewModel()
         {
             ListOfMaterial = new List<SelectListItem>();
+            ListOfItemClass = new List<SelectListItem>();
             ListOfEquipmentChargesType = new List<SelectListItem>();
             ListOfMaterialPurchaseOrder = new List<SelectListItemCustome>();
         }

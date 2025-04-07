@@ -1,9 +1,13 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketMaterialDetailViewModel
 
-<tr class="data-item">
+<tr class="data-item" data-category="Material">
     @using (Html.BeginCollectionItem("JobTicketMaterialDetailViewModels"))
     {
+        <td width="15%">
+            @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
+                     new { @class = "form-control item-class-dropdown" })
+        </td>
         <td width="22%">
             @if (Model.Id != 0)
             {
@@ -14,7 +18,7 @@
             else
             {
                 @* <select id="MaterialPOListIds" onchange="GetMaterialPOItemData(this);" class="form-control" name="MaterialPOListIds" tabindex="11"></select>*@
-                <select id="MaterialPOListIds" onchange="GetMaterialPOItemData(this);" class="form-control" name="MaterialPOListIds" tabindex="11">
+                <select id="MaterialPOListIds" onchange="GetMaterialPOItemData(this);" class="form-control po-dropdown" name="MaterialPOListIds" tabindex="11">
                     <option value='' selected>-- Select --</option>
                     @foreach (var item in Model.ListOfMaterialPurchaseOrder)
                     {

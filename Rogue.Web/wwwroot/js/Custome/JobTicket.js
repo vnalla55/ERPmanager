@@ -3446,7 +3446,7 @@ $(document).ready(function () {
     $(".dropdown-toggle").on("click", function () {
         $(".inner").sortable();
     });
-
+    $(".item-class-dropdown").select2();
 });
 
 function generateInvoice(e) {
@@ -4498,7 +4498,6 @@ var EquipmentRate;
 var HaulRate;
 var ServiceRate;
 var MaterialRate;
-var suppressTitleChange = false;
 
 
 function GetEmployeePrediem(that) {
@@ -4511,7 +4510,6 @@ function GetEmployeePrediem(that) {
     $(that).closest('tr').find(".ttlItem").val(0);
 
     var employeeId = $(that).val();
-    var empSelect = $(that).closest('tr').find(".listEmployee");
     var jobTicketDate = $("#JobDate").val();
     var customerId = $("#CustomerId").val();
     var projectId = $("#ProjectId").val();
@@ -4553,15 +4551,12 @@ function GetEmployeePrediem(that) {
                     }
                 }
                 if (response.Data.EmployeeTitleId != '00000000-0000-0000-0000-000000000000') {
-                    suppressTitleChange = true;
                     $(that).closest('tr').find(".employeeTitle")
                         .val(response.Data.EmployeeTitleId.toUpperCase())
-                        .trigger("change");
-                    suppressTitleChange = false;
+                    $(that).closest('tr').find(".employeeTitle").trigger("change");
                 } else {
                     $(that).closest('tr').find(".employeeTitle").val('');
                 }
-                empSelect.val(employeeId);
             }
         },
         error: function () {
@@ -4896,16 +4891,11 @@ $("#AFENumber").autocomplete({
 })
 
 function GetPrediemData(element) {
-    if (typeof suppressTitleChange !== "undefined" && suppressTitleChange) {
-        return; // Skip reset if triggered programmatically
-    }
+
     var employeeTitleId = $(element).val();
     var that = $(element).closest('tr');
 
-    // Reset employee dropdown
-    var empSelect = that.find(".listEmployee");
-    empSelect.val('');
-    empSelect.empty().append("<option value>-- Select --</option>");
+
 
     var empId = $(that).closest('tr').find(".listEmployee").val();
     if (employeeTitleId && (empId == '' || empId == undefined)) {
@@ -6026,7 +6016,7 @@ function JobTicketValidation() {
             LeaseLocationId: { required: true },
             BranchLocationId: { required: true },
             PurchaseOrderId: { required: true },
-            ItemClassId: { required: true },
+            //ItemClassId: { required: true },
             AFENumber: { required: true, maxlength: 100 },
             JobTicketNo: { required: true }
         },
@@ -6298,14 +6288,14 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassId").val()
+        //var ItemCategories = $("#ItemClassId").val()
 
-        if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-            /*$("#divLoading").hide();*/
-            $('#btnAddNewFleet').css('pointer-events', 'unset');
-            toastr.info("Please select at least one Item Class.", "Validation");
-            return;
-        }
+        //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+        //    /*$("#divLoading").hide();*/
+        //    $('#btnAddNewFleet').css('pointer-events', 'unset');
+        //    toastr.info("Please select at least one Item Class.", "Validation");
+        //    return;
+        //}
 
         var billTId = $("#BillingTypeId").val();
         if (billTId == undefined || billTId == "") {
@@ -6372,14 +6362,14 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassId").val()
+        //var ItemCategories = $("#ItemClassId").val()
 
-        if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-            /*$("#divLoading").hide();*/
-            $('#btnAddNewEquipments').css('pointer-events', 'unset');
-            toastr.info("Please select at least one Item Class.", "Validation");
-            return;
-        }
+        //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+        //    /*$("#divLoading").hide();*/
+        //    $('#btnAddNewEquipments').css('pointer-events', 'unset');
+        //    toastr.info("Please select at least one Item Class.", "Validation");
+        //    return;
+        //}
 
         var billTId = $("#BillingTypeId").val();
         if (billTId == undefined || billTId == "") {
@@ -6445,14 +6435,14 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassId").val()
+        //var ItemCategories = $("#ItemClassId").val()
 
-        if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-            /*$("#divLoading").hide();*/
-            $('#btnAddNewHaul').css('pointer-events', 'unset');
-            toastr.info("Please select at least one Item Class.", "Validation");
-            return;
-        }
+        //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+        //    /*$("#divLoading").hide();*/
+        //    $('#btnAddNewHaul').css('pointer-events', 'unset');
+        //    toastr.info("Please select at least one Item Class.", "Validation");
+        //    return;
+        //}
 
         var billTId = $("#BillingTypeId").val();
         if (billTId == undefined || billTId == "") {
@@ -6520,14 +6510,14 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassId").val()
+        //var ItemCategories = $("#ItemClassId").val()
 
-        if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-            /*$("#divLoading").hide();*/
-            $('#btnAddNewService').css('pointer-events', 'unset');
-            toastr.info("Please select at least one Item Class.", "Validation");
-            return;
-        }
+        //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+        //    /*$("#divLoading").hide();*/
+        //    $('#btnAddNewService').css('pointer-events', 'unset');
+        //    toastr.info("Please select at least one Item Class.", "Validation");
+        //    return;
+        //}
 
         var billTId = $("#BillingTypeId").val();
         if (billTId == undefined || billTId == "") {
@@ -6594,14 +6584,14 @@ $(document).ready(function () {
             return;
         }
 
-        var ItemCategories = $("#ItemClassId").val()
+        //var ItemCategories = $("#ItemClassId").val()
 
-        if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-            /*$("#divLoading").hide();*/
-            $('#btnAddNewMaterial').css('pointer-events', 'unset');
-            toastr.info("Please select at least one Item Class.", "Validation");
-            return;
-        }
+        //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+        //    /*$("#divLoading").hide();*/
+        //    $('#btnAddNewMaterial').css('pointer-events', 'unset');
+        //    toastr.info("Please select at least one Item Class.", "Validation");
+        //    return;
+        //}
 
         var billTId = $("#BillingTypeId").val();
         if (billTId == undefined || billTId == "") {
@@ -6968,6 +6958,24 @@ function GetPOListEquipment() {
         }
     });
 }
+//function GetPOListEquipment() {
+//    var customerId = $("#CustomerId").val();
+//    var branchId = $("#BranchLocationId").val();
+//    var projectId = $("#ProjectId").val();
+//    var jobClassTypeId = $("#JobClassTypeId").val();
+
+//    if (!customerId) {
+//        toastr.error("Please select Customer");
+//        return;
+//    }
+
+//    fetchPOItems(customerId, branchId, projectId, null, jobClassTypeId, function (response) {
+//        equipmentPoList = [];
+//        $.each(response, function (key, value) {
+//            equipmentPoList.push({ value: value.Value, Text: value.Text, IsAsset: value.IsAsset });
+//        });
+//    });
+//}
 
 function SetEqupmentPoBlankItemToGrid() {
     var ItemCategories = $("#ItemClassId").val();
@@ -7009,6 +7017,7 @@ function SetEqupmentPoBlankItemToGrid() {
             /*$("#tblEquipments tr:last .listEquipCharges").val('');*/
 
             $(".listEquipCharges").select2();
+            $("#tblEquipments tr:last .item-class-dropdown").select2();
         },
         error: function (jqXHR) {
         },
@@ -9189,4 +9198,65 @@ window.addEventListener("resize", function () {
     clearTimeout(resizeTimeout);
     resizeTimeout = setTimeout(setMobileOrDesktopView, 300); // Adjust debounce time as needed
 });
+
+$(document).on('change', '.item-class-dropdown', function () {
+    const $row = $(this).closest('tr');
+    const itemClassId = $(this).val();
+    const jtCategory = $row.data('category');
+
+    const custId = $("#CustomerId").val();
+    const projectId = $("#ProjectId").val();
+    const branchId = $("#BranchLocationId").val();
+    const jobTypeId = $("#JobClassTypeId").val();
+
+    if (!itemClassId) {
+        $row.find(".po-dropdown").empty().append('<option value="">-- Select --</option>');
+        return;
+    }
+
+    // Map JT category to controller URL
+    let url = '/JobTicket/FillEquipmentPurchaseOrderNo';
+    if (jtCategory === 'Fleet') url = '/JobTicket/FillFleetPurchaseOrderNo';
+    else if (jtCategory === 'Haul') url = '/JobTicket/FillHaulPurchaseOrderNo';
+    else if (jtCategory === 'Service') url = '/JobTicket/FillServicePurchaseOrderNo';
+    else if (jtCategory === 'Material') url = '/JobTicket/FillMaterialPurchaseOrderNo';
+
+    $.ajax({
+        url: url,
+        type: 'POST',
+        data: {
+            custId: custId,
+            projectId: projectId,
+            branchId: branchId,
+            jobClassTypeId: jobTypeId,
+            itemClassId: itemClassId
+        },
+        beforeSend: function () {
+            showLoader();
+        },
+        success: function (res) {
+            const $poDropdown = $row.find(".po-dropdown");
+            $poDropdown.empty().append('<option value="">-- Select --</option>');
+
+            let poList = [];
+            switch (jtCategory) {
+                case 'Fleet':
+                    poList = res.Data?.ListOfFleetPurchaseOrder ?? [];
+                    break;
+                default:
+                    poList = res.Data?.ListOfEquipmentTypePurchaseOrder ?? [];
+            }
+
+            $.each(poList, function (i, item) {
+                $poDropdown.append(
+                    `<option value="${item.Value}" data-isasset="${item.IsAsset}">${item.Text}</option>`
+                );
+            });
+        },
+        complete: function () {
+            hideLoader();
+        }
+    });
+});
+
 

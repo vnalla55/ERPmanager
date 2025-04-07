@@ -304,6 +304,14 @@ namespace Rogue.API.Repository
         ApiResponseModel GetAllItemClass();
 
         /// <summary>
+        /// Get all item class list
+        /// </summary>
+        /// <returns>
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        ApiResponseModel GetItemClassByBranch(long branchId);
+
+        /// <summary>
         /// Get all item category list
         /// </summary>
         /// <returns>
@@ -2100,7 +2108,7 @@ p => p.SortDirection);
                                     select new SelectListItem()
                                     {
                                         Text = et.ItemClassName,
-                                        //Value = et.ItemClassId.ToString(),
+                                        //Value = et.ItemClassId.ToString()
                                     }).Distinct().ToList();
                 ListOfFilter = ListOfFilter.Where(p => p.Text != null).Distinct().ToList();
 
@@ -2125,6 +2133,37 @@ p => p.SortDirection);
                 response.Data = new List<SelectListItem>();
                 return response;
             }
+        }
+        public ApiResponseModel GetItemClassByBranch(long branchId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var itemClasses = (from c in db.ItemClass
+                                   join jctbm in db.ItemClassBranchMapping on c.ItemClassId equals jctbm.ItemClassId
+                                   where c.Status == (int)StatusEnum.Active &&
+                                         jctbm.BranchId == branchId &&
+                                         c.QuickBookId != null
+                                   orderby c.ItemClassName
+                                   select new SelectListItem
+                                   {
+                                       Text = c.ItemClassName,
+                                       Value = c.ItemClassId.ToString()
+                                   }).Distinct().ToList();
+
+                response.Data = itemClasses;
+                response.Code = itemClasses.Any() ? (int)HttpStatusCode.OK : (int)HttpStatusCode.NotFound;
+                response.Message = itemClasses.Any() ? "Success" : "No item classes found.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CommonRepo GetItemClassByBranch - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to fetch item classes.";
+                response.Data = new List<SelectListItem>();
+            }
+
+            return response;
         }
 
         public ApiResponseModel GetAllItemCat()

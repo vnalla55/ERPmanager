@@ -41,5 +41,6 @@ namespace Rogue.Common.DBModels
         public Nullable<DateTime> CreatedDate { get; set; }
 
         public Nullable<DateTime> UpdatedDate { get; set; }
+        public long? ItemClassId { get; set; }
     }
 }
