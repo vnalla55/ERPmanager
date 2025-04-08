@@ -176,4 +176,12 @@ namespace Rogue.Common.Models
         public string Text { get; set; }
         public string IsTaxable { get; set; }
     }
+
+    public class SelectListAFENumber
+    {
+        public Guid AFENumberId { get; set; }
+        public string AFENumber { get; set; }
+        public Guid LeaseLocationId { get; set; }
+        public string LeaseLocationName { get; set; }
+    }
 }

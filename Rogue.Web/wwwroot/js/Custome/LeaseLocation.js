@@ -5,34 +5,41 @@
         "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
     }
 }
-
-function autocomplateforbox(that) {
-    $("#AFENumber").autocomplete({
-        source: function (request, response) {
-            var _url = "/JobTicket/GetAFEs?afeName=" + $('#AFENumber').val() + "&customerId=" + $("#CustomerId").val();
-            $.ajax({
-                url: _url,
-                success: function (data) {
-                    if (data != undefined && data.length > 0) {
-                        response($.map(data, function (item) {
-                            return { lable: item.Value, value: item.Text }
-                        }))
-                    }
-                },
-                error: function (XMLHttpRequest, textStatus, errorThrown) {
-                    var err = eval("(" + XMLHttpRequest.responseText + ")");
-                    alert(err.Message)
-                },
-                complete: function (jqXHR, status) {
+$("#AFENumber").autocomplete({
+    source: function (request, response) {
+        var _url = "/JobTicket/GetAFEs?afeName=" + $('#AFENumber').val() + "&customerId=" + $("#CustomerId").val();
+        $.ajax({
+            url: _url,
+            success: function (data) {
+                if (data != undefined && data.length > 0) {
+                    response($.map(data, function (item) {
+                        return {
+                            label: item.AFENumber,
+                            value: item.AFENumber,
+                            LeaseLocationId: item.LeaseLocationId,
+                            LeaseLocationName: item.LeaseLocationName
+                        };
+                    }))
                 }
-            });
-        },
-        select: function (event, ui) {
-            ui.item.lable;
-        },
-        minLength: 2
-    })
-}
+            },
+            error: function (XMLHttpRequest, textStatus, errorThrown) {
+                var err = eval("(" + XMLHttpRequest.responseText + ")");
+                alert(err.Message)
+            },
+            complete: function (jqXHR, status) {
+            }
+        });
+    },
+    select: function (event, ui) {
+        $("#LeaseLocationId").val(ui.item.LeaseLocationId.toUpperCase()).trigger("change");
+    },
+    minLength: 3
+}).autocomplete("instance")._renderItem = function (ul, item) {
+    return $("<li>")
+        .append("<div><strong>" + item.label + "</strong><br><em style='color: gray;'>"
+            + item.LeaseLocationName + "</em></div>")
+        .appendTo(ul);
+};
 
 function showHideRowLL(row) {
     if ($("#" + row).is(':visible')) {

@@ -4877,7 +4877,12 @@ $("#AFENumber").autocomplete({
             success: function (data) {
                 if (data != undefined && data.length > 0) {
                     response($.map(data, function (item) {
-                        return { lable: item.Value, value: item.Text }
+                        return {
+                            label: item.AFENumber,
+                            value: item.AFENumber,
+                            LeaseLocationId: item.LeaseLocationId,
+                            LeaseLocationName: item.LeaseLocationName
+                        };
                     }))
                 }
             },
@@ -4890,10 +4895,15 @@ $("#AFENumber").autocomplete({
         });
     },
     select: function (event, ui) {
-        ui.item.lable;
+        $("#LeaseLocationId").val(ui.item.LeaseLocationId.toUpperCase()).trigger("change");
     },
     minLength: 3
-})
+}).autocomplete("instance")._renderItem = function (ul, item) {
+    return $("<li>")
+        .append("<div><strong>" + item.label + "</strong><br><em style='color: gray;'>"
+        + item.LeaseLocationName + "</em></div>")
+        .appendTo(ul);
+};
 
 function GetPrediemData(element) {
     if (typeof suppressTitleChange !== "undefined" && suppressTitleChange) {

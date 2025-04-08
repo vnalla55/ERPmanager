@@ -6408,7 +6408,7 @@ namespace Rogue.Web.Controllers
                 response = _apiHelper.GetAsync("JobTicket/GetAFEs?afeName=" + afeName+ "&customerId="+customerId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    List<SelectListAFENumber> data = JsonConvert.DeserializeObject<List<SelectListAFENumber>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                     return Json(data);
                 }
                 else
