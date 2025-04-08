@@ -51,11 +51,13 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfHaul { get; set; }
 
         public List<SelectListItem> ListOfEquipmentChargesType { get; set; }
+        public List<SelectListItem> ListOfItemClass { get; set; }
         public List<SelectListItemCustome> ListOfHaulPurchaseOrder { get; set; }
 
         public JobTicketHaulDetailViewModel()
         {
             ListOfHaul = new List<SelectListItem>();
+            ListOfItemClass = new List<SelectListItem>();
             ListOfEquipmentChargesType = new List<SelectListItem>();
             ListOfHaulPurchaseOrder = new List<SelectListItemCustome>();
         }

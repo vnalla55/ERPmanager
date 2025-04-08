@@ -1184,7 +1184,7 @@ namespace Rogue.API.Repository
                                                                              Id = jtf.Id,
                                                                              PurchaseOrderId = jtf.PurchaseOrderId == Guid.Empty ? jtf.AssignAssetId.Value : jtf.PurchaseOrderId.Value,
                                                                              IsAsset = jtf.PurchaseOrderId == Guid.Empty ? true : false,
-                                                                             POName = jtf.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO-" + p.PurchaseOrderNo + " - " + icn.ItemName,
+                                                                             POName = jtf.PurchaseOrderId == Guid.Empty ? ass.AssignAssetNo + " - " + icn.ItemName : "PO-" + p.POName + " - " + icn.ItemName,
                                                                              JobTicketId = jtf.JobTicketId,
                                                                              FleetId = jtf.FleetId,
                                                                              FleetName = icn.ItemName,
@@ -1198,6 +1198,7 @@ namespace Rogue.API.Repository
                                                                              TaxAmount = jtf.TaxAmount,
                                                                              Note = jtf.Note,
                                                                              RefId = jtf.RefId,
+                                                                             ItemClassId = jtf.ItemClassId,
                                                                              MarkUpAmount = jtf.MarkUpAmount,
                                                                              JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
                                                                              IsMarkUpDisable = isMarkupDisable,
@@ -1296,6 +1297,7 @@ namespace Rogue.API.Repository
                                                                                   TaxAmount = jte.TaxAmount,
                                                                                   MarkUpAmount = jte.MarkUpAmount,
                                                                                   Note = jte.Note,
+                                                                                  ItemClassId = jte.ItemClassId,
                                                                                   PurchaseOrderId = jte.PurchaseOrderId == Guid.Empty ? jte.AssignAssetId.Value : jte.PurchaseOrderId.Value,
                                                                                   IsAsset = jte.PurchaseOrderId == Guid.Empty ? true : false,
                                                                                   JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
@@ -1388,6 +1390,7 @@ namespace Rogue.API.Repository
                                                                             IsTaxApply = jth.IsTaxApply,
                                                                             TaxAmount = jth.TaxAmount,
                                                                             Note = jth.Note,
+                                                                            ItemClassId = jth.ItemClassId,
                                                                             PurchaseOrderId = jth.PurchaseOrderId == Guid.Empty ? jth.AssignAssetId.Value : jth.PurchaseOrderId.Value,
                                                                             IsAsset = jth.PurchaseOrderId == Guid.Empty ? true : false,
                                                                             JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
@@ -1481,6 +1484,7 @@ namespace Rogue.API.Repository
                                                                                IsTaxApply = jts.IsTaxApply,
                                                                                TaxAmount = jts.TaxAmount,
                                                                                Note = jts.Note,
+                                                                               ItemClassId = jts.ItemClassId,
                                                                                PurchaseOrderId = jts.PurchaseOrderId == Guid.Empty ? jts.AssignAssetId.Value : jts.PurchaseOrderId.Value,
                                                                                IsAsset = jts.PurchaseOrderId == Guid.Empty ? true : false,
                                                                                JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
@@ -1575,6 +1579,7 @@ namespace Rogue.API.Repository
                                                                                 IsTaxApply = jtm.IsTaxApply,
                                                                                 TaxAmount = jtm.TaxAmount,
                                                                                 Note = jtm.Note,
+                                                                                ItemClassId = jtm.ItemClassId,
                                                                                 PurchaseOrderId = jtm.PurchaseOrderId == Guid.Empty ? jtm.AssignAssetId.Value : jtm.PurchaseOrderId.Value,
                                                                                 IsAsset = jtm.PurchaseOrderId == Guid.Empty ? true : false,
                                                                                 JobClassType = db.JobClassType.Where(x => x.JobClassTypeId == jobTicketViewModel.JobClassTypeId).Select(x => x.JobClassTypeName).FirstOrDefault(),
@@ -1692,6 +1697,46 @@ namespace Rogue.API.Repository
                                                           Text = c.ItemClassName,
                                                           Value = c.ItemClassId.ToString(),
                                                       }).ToList();
+                    if (jobTicketViewModel.JobTicketEquipmentsDetailViewModels != null)
+                    {
+                        foreach (var row in jobTicketViewModel.JobTicketEquipmentsDetailViewModels)
+                        {
+                            row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+                        }
+                    }
+
+                    if (jobTicketViewModel.JobTicketFleetDetailViewModels != null)
+                    {
+                        foreach (var row in jobTicketViewModel.JobTicketFleetDetailViewModels)
+                        {
+                            row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+                        }
+                    }
+
+                    if (jobTicketViewModel.JobTicketHaulDetailViewModels != null)
+                    {
+                        foreach (var row in jobTicketViewModel.JobTicketHaulDetailViewModels)
+                        {
+                            row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+                        }
+                    }
+
+                    if (jobTicketViewModel.JobTicketServiceDetailViewModels != null)
+                    {
+                        foreach (var row in jobTicketViewModel.JobTicketServiceDetailViewModels)
+                        {
+                            row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+                        }
+                    }
+
+                    if (jobTicketViewModel.JobTicketMaterialDetailViewModels != null)
+                    {
+                        foreach (var row in jobTicketViewModel.JobTicketMaterialDetailViewModels)
+                        {
+                            row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+                        }
+                    }
+
                     jobTicketViewModel.ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                                            join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                                            where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
@@ -2100,6 +2145,43 @@ namespace Rogue.API.Repository
                     jobTicket.CustomTaxRatesId = request.CustomTaxRatesId;
                     jobTicket.ChangeOrderRequestId = request.ChangeOrderId;
                     db.SaveChanges();
+                    // Extract ItemClassIds from all tab detail viewmodels
+                    request.ItemClassIds = new List<long>();
+
+                    if (request.JobTicketEquipmentsDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketEquipmentsDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketFleetDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketFleetDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketHaulDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketHaulDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketServiceDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketServiceDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketMaterialDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketMaterialDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+
+                    // Keep only distinct ItemClassIds
+                    request.ItemClassIds = request.ItemClassIds.Distinct().ToList();
+
                     if (request.JobTicketId != Guid.Empty) //Update
                     {
                         List<JobTicketItemCategoryToMapping> oldJobTicketItemCategoryToMapping = db.JobTicketItemCategoryToMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
@@ -2412,6 +2494,7 @@ namespace Rogue.API.Repository
                                 updateFleet.RefId = item.RefId;
                                 updateFleet.MarkUpAmount = item.MarkUpAmount;
                                 updateFleet.UpdatedDate = request.UpdatedDate;
+                                updateFleet.ItemClassId = item.ItemClassId ?? 0;
                             }
                         }
 
@@ -2436,7 +2519,8 @@ namespace Rogue.API.Repository
                             RefId = p.RefId,
                             MarkUpAmount = p.MarkUpAmount,
                             CreatedDate = request.UpdatedDate,
-                            UpdatedDate = request.UpdatedDate
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId = p.ItemClassId ?? 0
                         }).ToList();
                         if (newFleetAdded != null && newFleetAdded.Count > 0)
                         {
@@ -2480,6 +2564,7 @@ namespace Rogue.API.Repository
                                 updateEquipment.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
                                 updateEquipment.MarkUpAmount = item.MarkUpAmount;
                                 updateEquipment.UpdatedDate = request.UpdatedDate;
+                                updateEquipment.ItemClassId = request.ItemClassId;
                             }
                         }
 
@@ -2502,7 +2587,8 @@ namespace Rogue.API.Repository
                             PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
                             AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
                             MarkUpAmount = p.MarkUpAmount,
-                            UpdatedDate = request.UpdatedDate
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId = p.ItemClassId ?? 0
                         }).ToList();
                         if (newEquipmentAdded != null && newEquipmentAdded.Count > 0)
                         {
@@ -2546,6 +2632,7 @@ namespace Rogue.API.Repository
                                 updatedHaul.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
                                 updatedHaul.MarkUpAmount = item.MarkUpAmount;
                                 updatedHaul.UpdatedDate = request.UpdatedDate;
+                                updatedHaul.ItemClassId = item.ItemClassId ?? 0;
                             }
                         }
 
@@ -2568,7 +2655,8 @@ namespace Rogue.API.Repository
                             PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
                             AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
                             MarkUpAmount = p.MarkUpAmount,
-                            UpdatedDate = request.UpdatedDate
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId = p.ItemClassId ?? 0
                         }).ToList();
                         if (newHaulAdded != null && newHaulAdded.Count > 0)
                         {
@@ -2612,6 +2700,7 @@ namespace Rogue.API.Repository
                                 updatedService.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
                                 updatedService.MarkUpAmount = item.MarkUpAmount;
                                 updatedService.UpdatedDate = request.UpdatedDate;
+                                updatedService.ItemClassId = item.ItemClassId ?? 0;
                             }
                         }
 
@@ -2634,7 +2723,8 @@ namespace Rogue.API.Repository
                             PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
                             AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
                             MarkUpAmount = p.MarkUpAmount,
-                            UpdatedDate = request.UpdatedDate
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId = p.ItemClassId ?? 0
                         }).ToList();
                         if (newServiceAdd != null && newServiceAdd.Count > 0)
                         {
@@ -2678,6 +2768,7 @@ namespace Rogue.API.Repository
                                 updateMaterial.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
                                 updateMaterial.MarkUpAmount = item.MarkUpAmount;
                                 updateMaterial.UpdatedDate = request.UpdatedDate;
+                                updateMaterial.ItemClassId = item.ItemClassId ?? 0;
                             }
                         }
 
@@ -2700,7 +2791,8 @@ namespace Rogue.API.Repository
                             PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
                             AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
                             MarkUpAmount = p.MarkUpAmount,
-                            UpdatedDate = request.UpdatedDate
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId  = p.ItemClassId ?? 0
                         }).ToList();
                         if (newMaterialAdd != null && newMaterialAdd.Count > 0)
                         {
@@ -2825,7 +2917,8 @@ namespace Rogue.API.Repository
                             AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
                             RefId = p.RefId,
                             MarkUpAmount = p.MarkUpAmount,
-                            CreatedDate = request.CreatedDate
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId ?? 0
                         }).ToList();
                         if (jobTicketFleetDetails != null && jobTicketFleetDetails.Count > 0)
                             db.JobTicketFleetDetail.AddRange(jobTicketFleetDetails);
@@ -2846,7 +2939,8 @@ namespace Rogue.API.Repository
                             PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
                             AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
                             MarkUpAmount = p.MarkUpAmount,
-                            CreatedDate = request.CreatedDate
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId ?? 0
                         }).ToList();
                         if (jobTicketEquipmentsDetails != null && jobTicketEquipmentsDetails.Count > 0)
                             db.JobTicketEquipmentsDetail.AddRange(jobTicketEquipmentsDetails);
@@ -2867,7 +2961,8 @@ namespace Rogue.API.Repository
                             PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
                             AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
                             MarkUpAmount = p.MarkUpAmount,
-                            CreatedDate = request.CreatedDate
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId ?? 0
                         }).ToList();
                         if (jobTicketHaulDetails != null && jobTicketHaulDetails.Count > 0)
                             db.JobTicketHaulDetail.AddRange(jobTicketHaulDetails);
@@ -2888,7 +2983,8 @@ namespace Rogue.API.Repository
                             PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
                             AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
                             MarkUpAmount = p.MarkUpAmount,
-                            CreatedDate = request.CreatedDate
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId ?? 0
                         }).ToList();
                         if (jobTicketServiceDetails != null && jobTicketServiceDetails.Count > 0)
                             db.JobTicketServiceDetail.AddRange(jobTicketServiceDetails);
@@ -2909,7 +3005,8 @@ namespace Rogue.API.Repository
                             PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
                             AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
                             MarkUpAmount = p.MarkUpAmount,
-                            CreatedDate = request.CreatedDate
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId ?? 0
                         }).ToList();
                         if (jobTicketMaterialDetails != null && jobTicketMaterialDetails.Count > 0)
                             db.JobTicketMaterialDetail.AddRange(jobTicketMaterialDetails);
@@ -3003,6 +3100,7 @@ namespace Rogue.API.Repository
                                                             db.SaveChanges();
                                                         }
                                                     }
+                                                    #region old commented code
                                                     //var jobTicketEmployeeHoursMapping = db.JobTicketEmployeeHoursMapping.FirstOrDefault(p => p.PayScheduleDetailId == payScheduleDetailId.Id && p.IsOverTime == false);
                                                     //decimal totalHoursOfEmployee = db.JobTicketEmployeeHoursMapping.Where(p => p.PayScheduleDetailId == payScheduleDetailId.Id && p.EmployeeId == item.EmployeeId && p.IsOverTime == false).Sum(p => p.Hours);
                                                     //if (paySchedule.PayFrequency == (int)PaySchedulePayFrequency.Weekly)
@@ -3199,6 +3297,7 @@ namespace Rogue.API.Repository
                                                     //        }
                                                     //    }
                                                     //}
+                                                    #endregion
                                                 }
                                             }
                                         }
@@ -4638,7 +4737,7 @@ namespace Rogue.API.Repository
                     fillPurchaseOrderNo.ListOfFleetPurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
                 new SelectListItemCustome
                 {
-                    Text = "PO-" + p.Text + " - " + p.ItemName, //p.POName + " [" + p.Text + "] - " + p.ItemName,
+                    Text = "PO-" + p.POName + " - " + p.ItemName, //p.POName + " [" + p.Text + "] - " + p.ItemName,
                     Value = p.POId + "," + p.ItemCodeId,
                     IsAsset = false
                 }).ToList();
@@ -4655,7 +4754,7 @@ namespace Rogue.API.Repository
                         .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
                         .Select(p => new SelectListItemCustome
                         {
-                            Text = "PO-" + p.Text + " - " + p.ItemName,
+                            Text = "PO-" + p.POName + " - " + p.ItemName,
                             Value = p.POId + "," + p.ItemCodeId,
                             IsAsset = false
                         }).ToList();

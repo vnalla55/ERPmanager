@@ -42,6 +42,7 @@ namespace Rogue.Common.Models
         public List<EmployeesFleetListing> EmployeesFleetListing { get; set; }  //Old Code Not Used Currently
 
         public List<SelectListItem> ListOfEquipment { get; set; }
+        public List<SelectListItem> ListOfItemClass { get; set; }
 
         public List<SelectListItem> ListOfRateType { get; set; }
 
@@ -59,6 +60,7 @@ namespace Rogue.Common.Models
             EmployeesFleetListing = new List<EmployeesFleetListing>();
             ListOfEquipment = new List<SelectListItem>();
             ListOfRateType = new List<SelectListItem>();
+            ListOfItemClass = new List<SelectListItem>();
             ListOfFleetPurchaseOrder = new List<SelectListItemCustome>();
         }
     }

@@ -1,8 +1,21 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketFleetDetailViewModel
-<tr class="data-item" id="@Model.RefId" data-id="@Model.RefId">
+<tr class="data-item" id="@Model.RefId" data-id="@Model.RefId" data-category="Fleet">
     @using (Html.BeginCollectionItem("JobTicketFleetDetailViewModels"))
     {
+        <td width="15%">
+            @if (Model.Id != 0)
+            {
+                var selectedItem = Model.ListOfItemClass?.FirstOrDefault(x => x.Value == Model.ItemClassId.ToString());
+                @selectedItem?.Text
+                @Html.HiddenFor(m => m.ItemClassId)
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
+                         new { @class = "form-control item-class-dropdown" })
+            }
+        </td>
         <td width="22%">
             @if (Model.Id != 0)
             {
@@ -12,7 +25,7 @@
             }
             else
             {
-                <select id="FleetPOListIds" onchange="GetFleetPOItemData(this);" class="form-control" name="FleetPOListIds" tabindex="11">
+                <select id="FleetPOListIds" onchange="GetFleetPOItemData(this);" class="form-control po-dropdown" name="FleetPOListIds" tabindex="11">
                     <option value='' selected>-- Select --</option>
                     @foreach (var item in Model.ListOfFleetPurchaseOrder)
                     {

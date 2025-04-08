@@ -1029,6 +1029,35 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
+        #region GetItemClassByBranch
+        /// <summary>
+        /// Get all item class list
+        /// </summary>
+        /// <returns>
+        /// An <see cref="ApiResponseModel"/> containing:
+        /// - A 200 status code if the retrieval is successful, with item class dropdown list in the response.
+        /// - A 500 status code if an exception occurs.
+        /// - A 404 status code if the data not found.
+        /// </returns>
+        [HttpGet]
+        [Route("GetItemClassByBranch")]
+        public IActionResult GetItemClassByBranch(long branchId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _commonRepo.GetItemClassByBranch(branchId);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"CommonController GetItemClassByBranch - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+        #endregion
         #region GetAllItemCat
 
         /// <summary>

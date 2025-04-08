@@ -460,21 +460,6 @@
                                                 </div>
                                             </div>
 
-                                            <div class="col-sm-6 col-md-3">
-                                                <div class="form-group position-relative">
-                                                    <label>Item Class <samp class="text-danger">*</samp></label>
-                                                    <div class="form-group">
-                                                        @Html.DropDownListFor(
-                                                                 m => m.ItemClassId,
-                                                                 new SelectList(Model.ListOfClass, "Value", "Text", Model.ItemClassId),
-                                                                 "-- Select --",
-                                                                 new { @class = "form-control" }
-                                                                 )
-                                                        @Html.ValidationMessageFor(m => m.ItemClassId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-
                                             <div class="col-sm-4 col-md-3 col-lg-3 col-xl-3">
                                                 <div class="form-group position-relative">
                                                     <label for="">Customer Sales Tax Type</label>
@@ -682,6 +667,7 @@
                                             <thead>
                                                 <tr>
                                                     @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="19%">Select Fleet</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="18%">UOM</th>
@@ -727,6 +713,7 @@
                                             <thead>
                                                 <tr>
                                                     @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="19%">Select Equipment</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="18%">UOM</th>
@@ -781,6 +768,7 @@
                                             <thead>
                                                 <tr>
                                                     @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="19%">Select Haul</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="18%">UOM</th>
@@ -832,6 +820,7 @@
                                             <thead>
                                                 <tr>
                                                     @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="19%">Select Service</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="18%">UOM</th>
@@ -876,6 +865,7 @@
                                             <thead>
                                                 <tr>
                                                     @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="19%">Select Material</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="18%">UOM</th>
@@ -998,6 +988,7 @@
                                         <table id="tblFleetSumary" class="table table-bordered table-style text-nowrap mbp0">
                                             <thead>
                                                 <tr>
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="22%">Fleet</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="12%">UOM</th>
@@ -1038,6 +1029,7 @@
                                         <table id="tblEquipmentsSumary" class="table table-bordered table-style text-nowrap mbp0">
                                             <thead>
                                                 <tr>
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="22%">Equipment</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="12%">UOM</th>
@@ -1079,6 +1071,7 @@
                                         <table id="tblHaulSumary" class="table table-bordered table-style text-nowrap mbp0">
                                             <thead>
                                                 <tr>
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="22%">Haul</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="12%">UOM</th>
@@ -1118,6 +1111,7 @@
                                         <table id="tblServicesSumary" class="table table-bordered table-style text-nowrap mbp0">
                                             <thead>
                                                 <tr>
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="22%">Service</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="12%">UOM</th>
@@ -1157,6 +1151,7 @@
                                         <table id="tblMaterialsSumary" class="table table-bordered table-style text-nowrap mbp0">
                                             <thead>
                                                 <tr>
+                                                    <th style="text-align:left" width="15%">Item Class</th>
                                                     <th style="text-align:left" width="22%">Material</th>
                                                     <th style="text-align:center" width="5%">Markup</th>
                                                     <th style="text-align:left" width="12%">UOM</th>

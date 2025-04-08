@@ -6,9 +6,26 @@
 
 @using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketEquipmentsDetailViewModel
-<tr class="data-item">
+<tr class="data-item" data-category="Equipment">
     @using (Html.BeginCollectionItem("JobTicketEquipmentsDetailViewModels"))
     {
+       @*  <td width="15%">
+            @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
+                     new { @class = "form-control item-class-dropdown" })
+        </td> *@
+        <td width="15%">
+            @if (Model.Id != 0)
+            {
+                var selectedItem = Model.ListOfItemClass?.FirstOrDefault(x => x.Value == Model.ItemClassId.ToString());
+                @selectedItem?.Text
+                @Html.HiddenFor(m => m.ItemClassId)
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
+                         new { @class = "form-control item-class-dropdown" })
+            }
+        </td>
         <td width="22%">
             @if (Model.Id != 0)
             {
@@ -19,7 +36,7 @@
             else
             {
                 @*  <select id="EquipmentsPOListIds" onchange="GetEquipmentPOItemData(this);" class="form-control" name="EquipmentsPOListIds" tabindex="11"></select>*@
-                <select id="EquipmentsPOListIds" onchange="GetEquipmentPOItemData(this);" class="form-control" name="EquipmentsPOListIds" tabindex="11">
+                <select id="EquipmentsPOListIds" onchange="GetEquipmentPOItemData(this);" class="form-control po-dropdown" name="EquipmentsPOListIds" tabindex="11">
                     <option value='' selected>-- Select --</option>
                     @foreach (var item in Model.ListOfEquipmentTypePurchaseOrder)
                     {
