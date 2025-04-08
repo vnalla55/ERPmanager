@@ -13,6 +13,7 @@ namespace Rogue.Common.Models
         public Guid PurchaseOrderId { get; set; }
         public Guid RemovePurchaseOrderId { get; set; }
         public long PurchaseOrderDetailId { get; set; }
+        public long? ItemClassId { get; set; }
         public string POName { get; set; }
         public Guid MaterialId { get; set; }
         public Nullable<Guid> ItemCodeId { get; set; }
@@ -35,7 +36,6 @@ namespace Rogue.Common.Models
         public bool IsTaxApply { get; set; }
 
         public decimal TaxAmount { get; set; }
-        public Nullable<long> ItemClassId { get; set; }
 
         public decimal Amount { get; set; }
 

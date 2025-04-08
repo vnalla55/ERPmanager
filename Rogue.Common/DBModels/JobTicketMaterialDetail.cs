@@ -8,6 +8,7 @@ namespace Rogue.Common.DBModels
     {
         [Key]
         public long Id { get; set; }
+        public long? ItemClassId { get; set; }
 
         public Guid JobTicketId { get; set; }
         public Nullable<Guid> PurchaseOrderId { get; set; }
