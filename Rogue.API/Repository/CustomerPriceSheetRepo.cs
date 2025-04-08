@@ -236,6 +236,8 @@ namespace Rogue.API.Repository
 
         ApiResponseModel GetItems(string searchTerm = "", int page = 1, int pageSize = 25);
         ApiResponseModel GetHistoryOfCustomerPriceSheet(Guid customerPriceSheetDetailId);
+        ApiResponseModel SeedEmployeeTitleItemCodeMappings();
+
     }
 
     public class CustomerPriceSheetRepo : ICustomerPriceSheetRepo
@@ -1385,129 +1387,99 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                // Get UOM type
                 string UOMType = (from uomcv in db.UOMforCustomerAndVendor
                                   join uomt in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals uomt.MeasureTypeId
                                   where uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved && uomcv.Id == UOMForCustomerAndVendorId
                                   select uomt.MeasureTypeName).FirstOrDefault();
+
                 decimal taxPercentage = GetTaxPercentage(customerId, jobClassTypeId, leaseLocationId, branchLocationId);
+
+                // Project markup fallback logic
                 if (IsProjectMarkup)
                 {
-                    Employee user = db.Employee.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == UserId);
-                    decimal payRollRate = 0;
-                    EmployeePayrollSetting userPayroll = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == user.ID);
-                    var UOMPayrollType = db.UOMforCustomerAndVendor.FirstOrDefault(p => p.Id == UOMForCustomerAndVendorId).UnitOfMeasureName;
-                    if (userPayroll == null)
-                        payRollRate = 0;
-                    else
-                        payRollRate = UOMPayrollType.ToLower().Contains("hourly") ? userPayroll.HourlyPayRate.HasValue ? userPayroll.HourlyPayRate.Value : 0 : userPayroll.DayRatePayRate.HasValue ? userPayroll.DayRatePayRate.Value : 0;
-                    ItemClassRateViewModel itemClassRateViewModel = new ItemClassRateViewModel
+                    var user = db.Employee.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == UserId);
+                    var userPayroll = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == user.ID);
+                    var UOMPayrollType = db.UOMforCustomerAndVendor.FirstOrDefault(p => p.Id == UOMForCustomerAndVendorId)?.UnitOfMeasureName;
+
+                    decimal payrollRate = 0;
+                    if (userPayroll != null && UOMPayrollType != null)
                     {
-                        Rate = payRollRate,
+                        payrollRate = UOMPayrollType.ToLower().Contains("hourly")
+                            ? userPayroll.HourlyPayRate ?? 0
+                            : userPayroll.DayRatePayRate ?? 0;
+                    }
+
+                    response.Data = new ItemClassRateViewModel
+                    {
+                        Rate = payrollRate,
                         IsTaxApply = false,
-                        TaxAmount = taxPercentage > 0 ? (payRollRate * qty) * taxPercentage / 100 : 0,
+                        TaxAmount = taxPercentage > 0 ? (payrollRate * qty) * taxPercentage / 100 : 0,
                         UOMType = UOMType
                     };
-                    response.Data = itemClassRateViewModel;
                     response.Message = "GetItemClassRates Success.";
                     return response;
                 }
 
-                var employeeTitle = db.EmployeeTitle.FirstOrDefault(p => p.EmployeeTitleId == employeeTitleId);
                 var customerPriceSheet = db.CustomerPriceSheet
                     .FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == customerId);
 
-                if (employeeTitle == null || customerPriceSheet == null)
+                if (customerPriceSheet == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
-                    response.Message = "Employee Title or Customer Price Sheet not found.";
+                    response.Message = "Customer Price Sheet not found.";
                     return response;
                 }
 
-                var possibleItemCodes = db.ItemCode
-                    .Where(p => p.Status == (int)StatusEnum.Active &&
-                                p.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
-                                p.ItemDescription != null &&
-                                p.ItemDescription.ToLower().Contains(employeeTitle.EmployeeTitleName.Trim().ToLower()))
-                    .ToList();
+                // Use mapping to get ItemCodeId for EmployeeTitle
+                var mappedItemCodeId = db.EmployeeTitleItemCodeMap
+                    .Where(m => m.EmployeeTitleId == employeeTitleId && m.IsActive)
+                    .Select(m => m.ItemCodeId)
+                    .FirstOrDefault();
 
-                ItemCode itemCode = possibleItemCodes
-                    .FirstOrDefault(ic => db.CustomerPriceSheetDetail.Any(cpd =>
-                        cpd.ItemCodeId == ic.ItemCodeId &&
-                        cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId &&
-                        cpd.UOMForCustomerAndVendorId == UOMForCustomerAndVendorId &&
-                        !cpd.IsDeleted));
-
-                if (itemCode == null)
+                if (mappedItemCodeId == Guid.Empty)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
-                    response.Message = "No matching ItemCode found in Customer Price Sheet for selected UOM.";
+                    response.Message = "No mapped ItemCode found for Employee Title.";
                     return response;
                 }
 
+                // Get exact match from Customer Price Sheet
+                var rateRecord = (from cpd in db.CustomerPriceSheetDetail
+                                  join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
+                                  where cpd.ItemCodeId == mappedItemCodeId
+                                        && cpd.UOMForCustomerAndVendorId == UOMForCustomerAndVendorId
+                                        && cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId
+                                        && cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                        && !cpd.IsDeleted
+                                        && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                  select new ItemClassRateViewModel
+                                  {
+                                      Rate = cpd.Price,
+                                      IsTaxApply = cpd.Taxable == "Yes",
+                                      TaxAmount = taxPercentage > 0 ? (cpd.Price * qty) * taxPercentage / 100 : 0,
+                                      UOMType = UOMType
+                                  }).FirstOrDefault();
 
-                #region New Code For Dynamic Customer Pricesheet tab
-
-                if (itemCode.IsCustomerRate)
+                if (rateRecord == null)
                 {
-                    ItemClassRateViewModel itemClassRateViewModel = (from cpd in db.CustomerPriceSheetDetail
-                                                                     join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
-                                                                     where uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                     where cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                     && cpd.IsDeleted == false
-                                                                     && cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId
-                                                                     && cpd.ItemCodeId == itemCode.ItemCodeId && cpd.UOMForCustomerAndVendorId == UOMForCustomerAndVendorId
-                                                                     select new ItemClassRateViewModel()
-                                                                     {
-                                                                         Rate = cpd.Price,
-                                                                         IsTaxApply = cpd.Taxable == "Yes" ? true : false,
-                                                                         TaxAmount = taxPercentage > 0 ? (cpd.Price * qty) * taxPercentage / 100 : 0,
-                                                                         UOMType = UOMType
-                                                                     }).FirstOrDefault();
-                    if (itemClassRateViewModel == null)
-                    {
-                        itemClassRateViewModel = new ItemClassRateViewModel
-                        {
-                            Rate = 0,
-                            IsTaxApply = false,
-                            TaxAmount = 0,
-                            UOMType = UOMType
-                        };
-                        response.Data = itemClassRateViewModel;
-                        response.Message = "GetItemClassRates Success.";
-                    }
-                    else
-                    {
-                        response.Data = itemClassRateViewModel;
-                        response.Message = "GetItemClassRates Success.";
-                    }
-                }
-                else
-                {
-                    ItemClassRateViewModel itemClassRateViewModel = new ItemClassRateViewModel
-                    {
-                        Rate = 0,
-                        IsTaxApply = false,
-                        TaxAmount = 0,
-                        UOMType = UOMType
-                    };
-
-                    response.Data = itemClassRateViewModel;
-                    response.Message = "GetItemClassRates Success.";
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "Rate not found for mapped ItemCode and selected UOM.";
+                    return response;
                 }
 
-                #endregion
-
+                response.Data = rateRecord;
+                response.Message = "GetItemClassRates Success.";
                 return response;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"CustomerPriceSheetRepo GetItemClassRates - {ex}");
+                _logger.LogError($"CustomerPriceSheetRepo GetItemRatesForEmployee - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"CustomerPriceSheet GetItemClassRates failed.";
+                response.Message = "GetItemClassRates failed.";
                 return response;
             }
         }
-
         public CustomerPriceSheetDetailViewModel AddCustomerPriceSheetDetail(long customerId)
         {
             try
@@ -2468,5 +2440,72 @@ namespace Rogue.API.Repository
             }
             return resonse;
         }
+
+        public ApiResponseModel SeedEmployeeTitleItemCodeMappings()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var allTitles = db.EmployeeTitle
+                    .Where(e => e.Status == (int)StatusEnum.Active && e.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
+                    .ToList();
+
+                var allItemCodes = db.ItemCode
+                    .Where(i => i.Status == (int)StatusEnum.Active &&
+                                i.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
+                                !string.IsNullOrEmpty(i.ItemDescription))
+                    .ToList();
+
+                var newMappings = new List<EmployeeTitleItemCodeMap>();
+
+                foreach (var title in allTitles)
+                {
+                    var matches = allItemCodes
+                        .Where(i => i.ItemDescription.ToLower().Contains(title.EmployeeTitleName.Trim().ToLower()))
+                        .ToList();
+
+                    foreach (var item in matches)
+                    {
+                        bool alreadyExists = db.EmployeeTitleItemCodeMap
+                            .Any(m => m.EmployeeTitleId == title.EmployeeTitleId && m.ItemCodeId == item.ItemCodeId);
+
+                        if (!alreadyExists)
+                        {
+                            newMappings.Add(new EmployeeTitleItemCodeMap
+                            {
+                                Id = Guid.NewGuid(),
+                                EmployeeTitleId = title.EmployeeTitleId,
+                                ItemCodeId = item.ItemCodeId,
+                                IsActive = true,
+                                CreatedDate = DateTime.UtcNow
+                            });
+                        }
+                    }
+                }
+
+                if (newMappings.Any())
+                {
+                    db.EmployeeTitleItemCodeMap.AddRange(newMappings);
+                    db.SaveChanges();
+                    response.Message = $"Seeded {newMappings.Count} mappings.";
+                    response.Data = newMappings.Count;
+                }
+                else
+                {
+                    response.Message = "No new mappings to seed.";
+                    response.Data = 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CustomerPriceSheetRepo SeedEmployeeTitleItemCodeMappings - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Error during seeding EmployeeTitleItemCodeMap.";
+            }
+
+            return response;
+        }
+
+
     }
 }
