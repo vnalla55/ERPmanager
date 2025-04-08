@@ -1,9 +1,13 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketFleetDetailViewModel
 <tr class="data-item" id="@Model.RefId" data-id="@Model.RefId" data-category="Fleet">
-    @using (Html.BeginCollectionItem("JobTicketFleetDetailViewModels"))
-    {
-        <td width="15%">
+	@using (Html.BeginCollectionItem("JobTicketFleetDetailViewModels"))
+	{
+		<td width="15%">
+			@Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
+						new { @class = "form-control item-class-dropdown" })
+		</td>
+		@* <td width="15%">
             @if (Model.Id != 0)
             {
                 var selectedItem = Model.ListOfItemClass?.FirstOrDefault(x => x.Value == Model.ItemClassId.ToString());
@@ -15,28 +19,28 @@
                 @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
                          new { @class = "form-control item-class-dropdown" })
             }
-        </td>
-        <td width="22%">
-            @if (Model.Id != 0)
-            {
-                @Model.POName
-                <input type="hidden" id="hdnFleetId" value="@Model.FleetId" />
-                <input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
-            }
-            else
-            {
-                <select id="FleetPOListIds" onchange="GetFleetPOItemData(this);" class="form-control po-dropdown" name="FleetPOListIds" tabindex="11">
-                    <option value='' selected>-- Select --</option>
-                    @foreach (var item in Model.ListOfFleetPurchaseOrder)
-                    {
-                        <option data-isasset="@item.IsAsset" value="@item.Value" selected>@item.Text</option>
-                    }
-                </select> @*SetFleetPoItemToGrid*@
-                <input type="hidden" id="hdnFleetId" />
-                <input type="hidden" id="hdnPOId" />
-            }
-        </td>
-        @*<td width="16%">
+        </td> *@
+		<td width="22%">
+			@if (Model.Id != 0)
+			{
+				@Model.POName
+				<input type="hidden" id="hdnFleetId" value="@Model.FleetId" />
+				<input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
+			}
+			else
+			{
+				<select id="FleetPOListIds" onchange="GetFleetPOItemData(this);" class="form-control po-dropdown" name="FleetPOListIds" tabindex="11">
+					<option value='' selected>-- Select --</option>
+					@foreach (var item in Model.ListOfFleetPurchaseOrder)
+					{
+						<option data-isasset="@item.IsAsset" value="@item.Value" selected>@item.Text</option>
+					}
+				</select> @*SetFleetPoItemToGrid*@
+				<input type="hidden" id="hdnFleetId" />
+				<input type="hidden" id="hdnPOId" />
+			}
+		</td>
+		@*<td width="16%">
     @if (Model.Id != 0)
     {
     @Model.FleetName
@@ -53,80 +57,80 @@
     </div>
     }
     </td>*@
-        <td width="5%">
-            @if (Model.Id > 0)
-            {
-                if (Model.IsMarkUpDisable == true)
-                {
-                    @Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp", @onclick = "FeetIsMarkUp(this)", @disabled = "disabled" })
-                    <input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
-                }
-                else
-                {
-                    @Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp", @onclick = "FeetIsMarkUp(this)" })
-                    <input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
-                }
-            }
-            else
-            {
-                @Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp", @onclick = "FeetIsMarkUp(this)" })
-                <input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
-            }
-        </td>
-        <td width="20%">
-            <div class="form-group item">
-                @if (Model.Id > 0)
-                {
-                    @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfRateType, "Value", "Text"), "-- Select --", new { @onchange = "SetFleetRate(this);", @class = "form-control listFleetCharges", @style = "width:100%" })
-                }
-                else
-                {
-                    @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfRateType, "Value", "Text"), "-- Select --", new { @onchange = "SetFleetRate(this);", @class = "form-control listFleetCharges", @style = "width:100%" })
-                }
-            </div>
-        </td>
-        <td width="9%"> @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control fleetHours text-right", @onchange = "CalculationTaxForFleet(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })</td>
-        <td width="10%">@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control fleetRate text-right", @step = "any", @onchange = "CalculationTaxForFleet(this,true);", @type = "number" })</td>
-        <td width="6%">
-            @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
-            {
-                @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply text-right", @disabled = "disabled" })
-            }
-            else
-            {
-                @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply text-right", @onchange = "ItemTotal(this);" })
-            }
-            &nbsp; &nbsp; <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
-        </td>
-        <td width="9%"> @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })</td>
-        <td width="23%">@Html.TextBoxFor(p => p.Note, "", new { @class = "form-control note" })</td>
-        <td class="text-center" width="5%">
-            @*<a href="#" onclick="EditEmpoloyee(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
-            <a href="javascript:void(0)" onclick="RemovePoItemRow(this,'FleetPOListIds')" class="grid-icon"><i class="far fa-trash-alt"></i></a>
-        </td>
+		<td width="5%">
+			@if (Model.Id > 0)
+			{
+				if (Model.IsMarkUpDisable == true)
+				{
+					@Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp", @onclick = "FeetIsMarkUp(this)", @disabled = "disabled" })
+					<input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
+				}
+				else
+				{
+					@Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp", @onclick = "FeetIsMarkUp(this)" })
+					<input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
+				}
+			}
+			else
+			{
+				@Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp", @onclick = "FeetIsMarkUp(this)" })
+				<input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
+			}
+		</td>
+		<td width="20%">
+			<div class="form-group item">
+				@if (Model.Id > 0)
+				{
+					@Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfRateType, "Value", "Text"), "-- Select --", new { @onchange = "SetFleetRate(this);", @class = "form-control listFleetCharges", @style = "width:100%" })
+				}
+				else
+				{
+					@Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfRateType, "Value", "Text"), "-- Select --", new { @onchange = "SetFleetRate(this);", @class = "form-control listFleetCharges", @style = "width:100%" })
+				}
+			</div>
+		</td>
+		<td width="9%"> @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control fleetHours text-right", @onchange = "CalculationTaxForFleet(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })</td>
+		<td width="10%">@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control fleetRate text-right", @step = "any", @onchange = "CalculationTaxForFleet(this,true);", @type = "number" })</td>
+		<td width="6%">
+			@if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+			{
+				@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply text-right", @disabled = "disabled" })
+			}
+			else
+			{
+				@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply text-right", @onchange = "ItemTotal(this);" })
+			}
+			&nbsp; &nbsp; <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+		</td>
+		<td width="9%"> @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })</td>
+		<td width="23%">@Html.TextBoxFor(p => p.Note, "", new { @class = "form-control note" })</td>
+		<td class="text-center" width="5%">
+			@*<a href="#" onclick="EditEmpoloyee(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+			<a href="javascript:void(0)" onclick="RemovePoItemRow(this,'FleetPOListIds')" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+		</td>
 
-        @Html.HiddenFor(p => p.IsPoRemove, new { @class = "IsPoRemove" })
-        @Html.HiddenFor(p => p.RemovePurchaseOrderId, new { @class = "RemovePurchaseOrderId" })
-        @Html.HiddenFor(p => p.Id)
-        @Html.HiddenFor(p => p.JobTicketId)
-        @Html.HiddenFor(p => p.PurchaseOrderDetailId, new { @class = "purchaseOrderDetailId" })
-        @Html.HiddenFor(p => p.PurchaseOrderId, new { @class = "PoId" })
-        @Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
-        @Html.HiddenFor(p => p.FleetId, new { @class = "itemId" })
-        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId, new { @class = "UOMforCustomerAndVendorId" })
-        @Html.HiddenFor(p => p.UOMforCustomerAndVendorName, new { @class = "UOMforCustomerAndVendorName" })
-        @Html.HiddenFor(p => p.POUOMforCustomerAndVendorId, new { @class = "POUOMforCustomerAndVendorId" })
-        @Html.HiddenFor(p => p.POUOMforCustomerAndVendorName, new { @class = "POUOMforCustomerAndVendorName" })
-        @Html.HiddenFor(p => p.Hours, new { @class = "usedQty" })
-        @Html.HiddenFor(p => p.RateTypeName)
-        @Html.HiddenFor(p => p.Rate)
-        @Html.HiddenFor(p => p.IsTaxApply)
-        @Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
-        @Html.HiddenFor(p => p.Note)
-        @Html.HiddenFor(p => p.RefId, new { @class = "refId" })
-        @Html.HiddenFor(p => p.IsMarkUp, new { @class = "IsMarkUp" })
-        @Html.HiddenFor(p => p.MarkUpAmount, new { @class = "MarkUpAmount" })
-        @Html.HiddenFor(p => p.IsAsset, new { @class = "IsAsset" })
-        @Html.HiddenFor(p => p.UOMType, new { @class = "UOMType" })
-    }
+		@Html.HiddenFor(p => p.IsPoRemove, new { @class = "IsPoRemove" })
+		@Html.HiddenFor(p => p.RemovePurchaseOrderId, new { @class = "RemovePurchaseOrderId" })
+		@Html.HiddenFor(p => p.Id)
+		@Html.HiddenFor(p => p.JobTicketId)
+		@Html.HiddenFor(p => p.PurchaseOrderDetailId, new { @class = "purchaseOrderDetailId" })
+		@Html.HiddenFor(p => p.PurchaseOrderId, new { @class = "PoId" })
+		@Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
+		@Html.HiddenFor(p => p.FleetId, new { @class = "itemId" })
+		@Html.HiddenFor(p => p.UOMforCustomerAndVendorId, new { @class = "UOMforCustomerAndVendorId" })
+		@Html.HiddenFor(p => p.UOMforCustomerAndVendorName, new { @class = "UOMforCustomerAndVendorName" })
+		@Html.HiddenFor(p => p.POUOMforCustomerAndVendorId, new { @class = "POUOMforCustomerAndVendorId" })
+		@Html.HiddenFor(p => p.POUOMforCustomerAndVendorName, new { @class = "POUOMforCustomerAndVendorName" })
+		@Html.HiddenFor(p => p.Hours, new { @class = "usedQty" })
+		@Html.HiddenFor(p => p.RateTypeName)
+		@Html.HiddenFor(p => p.Rate)
+		@Html.HiddenFor(p => p.IsTaxApply)
+		@Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
+		@Html.HiddenFor(p => p.Note)
+		@Html.HiddenFor(p => p.RefId, new { @class = "refId" })
+		@Html.HiddenFor(p => p.IsMarkUp, new { @class = "IsMarkUp" })
+		@Html.HiddenFor(p => p.MarkUpAmount, new { @class = "MarkUpAmount" })
+		@Html.HiddenFor(p => p.IsAsset, new { @class = "IsAsset" })
+		@Html.HiddenFor(p => p.UOMType, new { @class = "UOMType" })
+	}
 </tr>
