@@ -16875,13 +16875,17 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfMenus = (from c in db.AFENumber
+                                   join l in db.LeaseLocation on c.LeaseLocationId equals l.LeaseLocationId into aa
+                                   from ll in aa.DefaultIfEmpty()
                                    where c.Status == (int)StatusEnum.Active
                                    && c.AFENumberOrAFEProperty.Contains(menuName) && c.CustomerId == customerId
                                    orderby c.AFENumberOrAFEProperty ascending
-                                   select new SelectListItem()
+                                   select new SelectListAFENumber()
                                    {
-                                       Text = c.AFENumberOrAFEProperty,
-                                       Value = c.AFENumberOrAFEProperty,
+                                       AFENumberId = c.AFENumberId,
+                                       AFENumber = c.AFENumberOrAFEProperty,
+                                       LeaseLocationId = c.LeaseLocationId,
+                                       LeaseLocationName = ll.LeaseLocationName
                                    }).Distinct().ToList();
 
                 if (ListOfMenus == null)
