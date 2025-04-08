@@ -1035,6 +1035,13 @@ $(document).ready(function () {
         $("#tblEquipments tbody tr").each(function () {
             var row = $(this);
             var Equipments = {};
+            // Get Item Class name for display
+            var itemClassCell = row.find("td").eq(0);
+            if (itemClassCell.find("select").length > 0) {
+                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+            } else {
+                Equipments.ItemClass = itemClassCell.text().trim();
+            }
             var skillsSelect = row.find("td #EquipmentsPOListIds");
             Equipments.POName = skillsSelect.find(':selected').text();
             if (Equipments.POName == "" || Equipments.POName == undefined || Equipments.POName == "-- Select --") {
@@ -1042,7 +1049,7 @@ $(document).ready(function () {
                     Equipments.POName = "";
                 }
                 else
-                    Equipments.POName = row.find("td").eq(0).html();
+                    Equipments.POName = row.find("td").eq(1).html();
             }
             var RateSelectText = row.find("td .listEquipCharges")
             //Equipments.Equipment = row.find("td").eq(1).html();
@@ -1064,6 +1071,7 @@ $(document).ready(function () {
             if (Equipments.POName != '' && Equipments.POName != undefined) {
                 var html = '';
                 html = '<tr>' +
+                    '<td>' + Equipments.ItemClass + '</td>' +
                     '<td>' + Equipments.POName + '</td>' +
                     //'<td>' + Equipments.Equipment + '</td>' +
                     '<td>' + Equipments.IsMarkUp + '</td>' +
@@ -1244,6 +1252,13 @@ $(document).ready(function () {
         $("#tblFleet tbody tr").each(function () {
             var row = $(this);
             var Fleet = {};
+            // Get Item Class name for display
+            var itemClassCell = row.find("td").eq(0);
+            if (itemClassCell.find("select").length > 0) {
+                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+            } else {
+                Equipments.ItemClass = itemClassCell.text().trim();
+            }
             var skillsSelect = row.find("td #FleetPOListIds");
             Fleet.POName = skillsSelect.find(':selected').text();
             if (Fleet.POName == "" || Fleet.POName == undefined || Fleet.POName == "-- Select --") {
@@ -1251,7 +1266,7 @@ $(document).ready(function () {
                     Fleet.POName = "";
                 }
                 else
-                    Fleet.POName = row.find("td").eq(0).html();
+                    Fleet.POName = row.find("td").eq(1).html();
             }
             //var skillsSelect = row.find("td .ddllistFleet");
             var skillsUOMSelect = row.find("td .listFleetCharges ");
@@ -1501,6 +1516,13 @@ $(document).ready(function () {
         $("#tblHaul tbody tr").each(function () {
             var row = $(this);
             var Haul = {};
+            // Get Item Class name for display
+            var itemClassCell = row.find("td").eq(0);
+            if (itemClassCell.find("select").length > 0) {
+                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+            } else {
+                Equipments.ItemClass = itemClassCell.text().trim();
+            }
             var skillsSelect = row.find("td #HaulPOListIds");
             Haul.POName = skillsSelect.find(':selected').text();
             if (Haul.POName == "" || Haul.POName == undefined || Haul.POName == "-- Select --") {
@@ -1508,7 +1530,7 @@ $(document).ready(function () {
                     Haul.POName = "";
                 }
                 else
-                    Haul.POName = row.find("td").eq(0).html();
+                    Haul.POName = row.find("td").eq(1).html();
             }
             var RateSelectText = row.find("td .listEquipCharges")
             //Haul.Haul = row.find("td").eq(1).html();
@@ -1708,6 +1730,13 @@ $(document).ready(function () {
         $("#tblServices tbody tr").each(function () {
             var row = $(this);
             var Service = {};
+            // Get Item Class name for display
+            var itemClassCell = row.find("td").eq(0);
+            if (itemClassCell.find("select").length > 0) {
+                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+            } else {
+                Equipments.ItemClass = itemClassCell.text().trim();
+            }
             var skillsSelect = row.find("td #ServicesPOListIds");
             Service.POName = skillsSelect.find(':selected').text();
             if (Service.POName == "" || Service.POName == undefined || Service.POName == "-- Select --") {
@@ -1715,7 +1744,7 @@ $(document).ready(function () {
                     Service.POName = "";
                 }
                 else
-                    Service.POName = row.find("td").eq(0).html();
+                    Service.POName = row.find("td").eq(1).html();
             }
             var RateSelectText = row.find("td .listEquipCharges")
             //Service.Services = row.find("td").eq(1).html();
@@ -1915,6 +1944,13 @@ $(document).ready(function () {
         $("#tblMaterial tbody tr").each(function () {
             var row = $(this);
             var Material = {};
+            // Get Item Class name for display
+            var itemClassCell = row.find("td").eq(0);
+            if (itemClassCell.find("select").length > 0) {
+                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+            } else {
+                Equipments.ItemClass = itemClassCell.text().trim();
+            }
             var skillsSelect = row.find("td #MaterialPOListIds");
             Material.POName = skillsSelect.find(':selected').text();
             if (Material.POName == "" || Material.POName == undefined || Material.POName == "-- Select --") {
@@ -1922,7 +1958,7 @@ $(document).ready(function () {
                     Material.POName = "";
                 }
                 else
-                    Material.POName = row.find("td").eq(0).html();
+                    Material.POName = row.find("td").eq(1).html();
             }
             var RateSelectText = row.find("td .listEquipCharges")
             //Material.Material = row.find("td").eq(1).html();
