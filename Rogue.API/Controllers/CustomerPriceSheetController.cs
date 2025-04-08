@@ -824,5 +824,43 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+
+
+        #region Seed: Map Employee Titles to ItemCodes Automatically
+        /// <summary>
+        /// Seeds the EmployeeTitleItemCodeMap table based on fuzzy matching between 
+        /// EmployeeTitleName and ItemCode.ItemDescription.
+        /// This allows the system to deterministically fetch correct rates 
+        /// for Employee Titles from the CustomerPriceSheet without ambiguity.
+        /// 
+        /// Usage:
+        /// - Run this only once (or when new Employee Titles or ItemCodes are added).
+        /// - Accessible via Swagger: POST /CustomerPriceSheet/SeedEmployeeTitleMappings
+        ///
+        /// 
+        /// After seeding:
+        /// - GetItemRatesForEmployee will use this mapping for accurate rate fetching
+        /// </summary>
+        //[AllowAnonymous]
+        //[HttpPost]
+        //[Route("SeedEmployeeTitleMappings")]
+        //public IActionResult SeedEmployeeTitleMappings()
+        //{
+        //    ApiResponseModel response = new ApiResponseModel();
+        //    try
+        //    {
+        //        response = _customerPriceSheetRepo.SeedEmployeeTitleItemCodeMappings();
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"CustomerPriceSheetController SeedEmployeeTitleMappings - {ex}");
+        //        response.Code = (int)HttpStatusCode.InternalServerError;
+        //        response.Message = "Seeding failed due to unexpected error.";
+        //    }
+
+        //    return StatusCode(response.Code, response);
+        //}
+        #endregion
+
     }
 }
