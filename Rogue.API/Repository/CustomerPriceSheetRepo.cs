@@ -869,7 +869,7 @@ namespace Rogue.API.Repository
 
                     }
                     else //Insert
-                        {
+                    {
                         #region Insert In  CustomerPriceSheet
                         CustomerPriceSheet customerPriceSheet;
                         customerPriceSheet = db.CustomerPriceSheet.FirstOrDefault(p => p.CustomerId == request.CustomerId);
@@ -1395,7 +1395,7 @@ namespace Rogue.API.Repository
 
                 decimal taxPercentage = GetTaxPercentage(customerId, jobClassTypeId, leaseLocationId, branchLocationId);
 
-                // Project markup fallback logic
+                // Fallback to user payroll if ProjectMarkup is true
                 if (IsProjectMarkup)
                 {
                     var user = db.Employee.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.ID == UserId);
@@ -1417,10 +1417,11 @@ namespace Rogue.API.Repository
                         TaxAmount = taxPercentage > 0 ? (payrollRate * qty) * taxPercentage / 100 : 0,
                         UOMType = UOMType
                     };
-                    response.Message = "GetItemClassRates Success.";
+                    response.Message = "GetItemClassRates Success (Project Markup).";
                     return response;
                 }
 
+                // Get customer price sheet
                 var customerPriceSheet = db.CustomerPriceSheet
                     .FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == customerId);
 
@@ -1431,45 +1432,45 @@ namespace Rogue.API.Repository
                     return response;
                 }
 
-                // Use mapping to get ItemCodeId for EmployeeTitle
-                var mappedItemCodeId = db.EmployeeTitleItemCodeMap
-                    .Where(m => m.EmployeeTitleId == employeeTitleId && m.IsActive)
-                    .Select(m => m.ItemCodeId)
+                var employeeTitleName = db.EmployeeTitle
+                    .Where(x => x.EmployeeTitleId == employeeTitleId)
+                    .Select(x => x.EmployeeTitleName)
                     .FirstOrDefault();
 
-                if (mappedItemCodeId == Guid.Empty)
+                if (string.IsNullOrEmpty(employeeTitleName))
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
-                    response.Message = "No mapped ItemCode found for Employee Title.";
+                    response.Message = "Employee Title not found.";
                     return response;
                 }
 
-                // Get exact match from Customer Price Sheet
-                var rateRecord = (from cpd in db.CustomerPriceSheetDetail
-                                  join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
-                                  where cpd.ItemCodeId == mappedItemCodeId
-                                        && cpd.UOMForCustomerAndVendorId == UOMForCustomerAndVendorId
-                                        && cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId
-                                        && cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                        && !cpd.IsDeleted
-                                        && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                  select new ItemClassRateViewModel
-                                  {
-                                      Rate = cpd.Price,
-                                      IsTaxApply = cpd.Taxable == "Yes",
-                                      TaxAmount = taxPercentage > 0 ? (cpd.Price * qty) * taxPercentage / 100 : 0,
-                                      UOMType = UOMType
-                                  }).FirstOrDefault();
+                var match = (from cpd in db.CustomerPriceSheetDetail
+                             join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
+                             join ic in db.ItemCode on cpd.ItemCodeId equals ic.ItemCodeId
+                             where cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId
+                                   && cpd.UOMForCustomerAndVendorId == UOMForCustomerAndVendorId
+                                   && cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                   && !cpd.IsDeleted
+                                   && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                   && ic.ItemName == employeeTitleName
+                                   && ic.ParentItemCodeId == null
+                             select new ItemClassRateViewModel
+                             {
+                                 Rate = cpd.Price,
+                                 IsTaxApply = cpd.Taxable == "Yes",
+                                 TaxAmount = taxPercentage > 0 ? (cpd.Price * qty) * taxPercentage / 100 : 0,
+                                 UOMType = UOMType
+                             }).FirstOrDefault();
 
-                if (rateRecord == null)
+                if (match != null)
                 {
-                    response.Code = (int)HttpStatusCode.NotFound;
-                    response.Message = "Rate not found for mapped ItemCode and selected UOM.";
+                    response.Data = match;
+                    response.Message = "GetItemClassRates Success.";
                     return response;
                 }
 
-                response.Data = rateRecord;
-                response.Message = "GetItemClassRates Success.";
+                response.Code = (int)HttpStatusCode.NotFound;
+                response.Message = "No matching rate found.";
                 return response;
             }
             catch (Exception ex)
@@ -2325,7 +2326,7 @@ namespace Rogue.API.Repository
                     p.ItemCategoryName,
                     p.ItemClassName,
                     p.UnitOfMeasureName,
-                    p.Price ,
+                    p.Price,
                     p.Taxable
                 }).ToList());
 
@@ -2452,8 +2453,7 @@ namespace Rogue.API.Repository
 
                 var allItemCodes = db.ItemCode
                     .Where(i => i.Status == (int)StatusEnum.Active &&
-                                i.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
-                                !string.IsNullOrEmpty(i.ItemDescription))
+                                i.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
                     .ToList();
 
                 var newMappings = new List<EmployeeTitleItemCodeMap>();
@@ -2461,8 +2461,14 @@ namespace Rogue.API.Repository
                 foreach (var title in allTitles)
                 {
                     var matches = allItemCodes
-                        .Where(i => i.ItemDescription.ToLower().Contains(title.EmployeeTitleName.Trim().ToLower()))
-                        .ToList();
+    .Where(i =>
+        (!string.IsNullOrEmpty(i.ItemDescription) &&
+         i.ItemDescription.ToLower().Contains(title.EmployeeTitleName.Trim().ToLower()))
+        ||
+        (!string.IsNullOrEmpty(i.ItemFullName) &&
+         i.ItemFullName.ToLower().Split(':').Any(part => part.Trim() == title.EmployeeTitleName.ToLower()))
+    )
+    .ToList();
 
                     foreach (var item in matches)
                     {
