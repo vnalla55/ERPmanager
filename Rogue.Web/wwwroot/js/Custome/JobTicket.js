@@ -642,6 +642,12 @@ $(document).ready(function () {
         $("#tblEmployee tbody tr").each(function () {
             var row = $(this);
             var Employee = {};
+            var itemClassCell = row.find("td").eq(0);
+            if (itemClassCell.find("select").length > 0) {
+                Employee.ItemClass = itemClassCell.find("select option:selected").text();
+            } else {
+                Employee.ItemClass = itemClassCell.text().trim();
+            }
             var skillsSelect = row.find("td .listEmployee");
             var skillsETSelect = row.find("td .employeeTitle");
             var RateSelectText = row.find("td .listEmpCharges")
@@ -651,29 +657,29 @@ $(document).ready(function () {
                     Employee.Employee = "";
                 }
                 else
-                    Employee.Employee = row.find("td").eq(0).html();
+                    Employee.Employee = row.find("td").eq(1).html();
             }
             Employee.TitleName = skillsETSelect.find(':selected').text() == '-- Select --' ? "" : skillsETSelect.find(':selected').text();
             if (Employee.TitleName == "" || Employee.TitleName == undefined) {
-                Employee.TitleName = row.find("td").eq(1).html();
+                Employee.TitleName = row.find("td").eq(2).html();
                 if (Employee.TitleName.length > 250) {
                     Employee.TitleName = "";
                 }
             }
             Employee.Hours = row.find("td .empHours").val();
             if (Employee.Hours == "" || Employee.Hours == undefined) {
-                Employee.Hours = row.find("td").eq(2).html();
+                Employee.Hours = row.find("td").eq(3).html();
             }
             Employee.RateType = RateSelectText.find(':selected').text() == '-- Select --' ? "" : RateSelectText.find(':selected').text(); /*$("td .listEmpCharges option:selected").text();*/
             if (Employee.RateType == "" || Employee.RateType == undefined || Employee.RateType == "- Type and select -") {
-                Employee.RateType = row.find("td").eq(3).html();
+                Employee.RateType = row.find("td").eq(4).html();
                 if (Employee.RateType == undefined || Employee.RateType.length > 1000) {
                     Employee.RateType = "";
                 }
             }
             Employee.Rate = row.find("td .employeeRate").val();
             if (Employee.Rate == "" || Employee.Rate == undefined) {
-                Employee.Rate = row.find("td").eq(4).html();
+                Employee.Rate = row.find("td").eq(5).html();
             }
             if (row.find(".IsTaxApply").is(":checked")) {
                 Employee.Tax = row.find("td .lblTaxAmount").text();
@@ -686,12 +692,12 @@ $(document).ready(function () {
 
             Employee.Total = row.find("td .ttlItem").val();
             if (Employee.Total == "" || Employee.Total == undefined) {
-                Employee.Total = row.find("td").eq(6).html();
+                Employee.Total = row.find("td").eq(7).html();
             }
 
             Employee.Note = row.find("td .note").val();
             if (Employee.Note == "" || Employee.Note == undefined) {
-                Employee.Note = row.find("td").eq(7).html();
+                Employee.Note = row.find("td").eq(8).html();
                 if (Employee.Note == undefined || Employee.Note.length > 210) {
                     Employee.Note = "";
                 }
@@ -699,6 +705,7 @@ $(document).ready(function () {
             if (Employee.Employee != '' && Employee.Employee != undefined) {
                 var html = '';
                 html = '<tr>' +
+                    '<td>' + Employee.ItemClass + '</td>' +
                     '<td>' + Employee.Employee + '</td>' +
                     '<td>' + Employee.TitleName + '</td>' +
                     '<td>' + Employee.RateType + '</td>' +
@@ -4126,11 +4133,17 @@ $(document).ready(function () {
             return;
         }
 
+        var branchId = $("#BranchLocationId").val();
+        if (branchId == undefined || branchId == "") {
+            toastr.info("Please select Branch", "Validation");
+            return;
+        }
+
         var _url = '/JobTicket/AddEmployee';
         $.ajax({
             url: _url,
             type: 'POST',
-            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, isMobileUI: false },
+            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, isMobileUI: false },
             success: function (result) {
                 $('#tblEmployee').append(result);
                 var that = $("#tblEmployee tbody tr:last");
@@ -4139,6 +4152,7 @@ $(document).ready(function () {
 
                 $(".listEmployee").select2();
                 $(".listEmpCharges").select2();
+                $(".item-class-dropdown-employee").select2();
             },
             error: function (jqXHR) {
             },

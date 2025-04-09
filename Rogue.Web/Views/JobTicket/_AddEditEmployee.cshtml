@@ -3,6 +3,10 @@
 <tr class="data-item">
     @using (Html.BeginCollectionItem("JobTicketEmployeeDetailViewModels"))
     {
+        <td width="15%">
+            @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
+                     new { @class = "form-control item-class-dropdown-employee" })
+        </td>
         <td style="text-align:left" width="11%">
             @if (Model.Id != 0)
             {
