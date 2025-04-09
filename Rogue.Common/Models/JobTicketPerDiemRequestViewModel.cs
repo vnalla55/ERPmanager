@@ -19,14 +19,17 @@ namespace Rogue.Common.Models
         public decimal BillableRate { get; set; }
         public string UOM { get; set; }
         public decimal PayDiemRate { get; set; }
+        public Nullable<long> ItemClassId { get; set; }
         public List<SelectListItem> ListOfEmployee { get; set; }
 
         public List<SelectListItem> ListOfDate { get; set; }
+        public List<SelectListItem> ListOfItemClass { get; set; }
 
         public JobTicketPerDiemRequestViewModel()
         {
             ListOfEmployee = new List<SelectListItem>();
             ListOfDate = new List<SelectListItem>();
+            ListOfItemClass = new List<SelectListItem>();
         }
     }
 }

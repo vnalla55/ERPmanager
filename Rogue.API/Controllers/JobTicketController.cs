@@ -543,7 +543,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("AddEmployee")]
-        public IActionResult AddEmployee(long customerId, long id, Guid supervisorId)
+        public IActionResult AddEmployee(long customerId, long id, Guid supervisorId, long branchId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -556,7 +556,7 @@ namespace Rogue.API.Controllers
                     return StatusCode(response.Code, response);
                 }
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                var result = _jobTicketRepo.AddEmployee(Guid.Parse(userId), customerId, id, supervisorId);
+                var result = _jobTicketRepo.AddEmployee(Guid.Parse(userId), customerId, id, supervisorId, branchId);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.InternalServerError;
