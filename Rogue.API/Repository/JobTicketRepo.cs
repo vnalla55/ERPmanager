@@ -1703,46 +1703,128 @@ namespace Rogue.API.Repository
                                                           Text = c.ItemClassName,
                                                           Value = c.ItemClassId.ToString(),
                                                       }).ToList();
+                    if (jobTicketViewModel.JobTicketEmployeeDetailViewModels != null)
+                    {
+                        foreach (var row in jobTicketViewModel.JobTicketEmployeeDetailViewModels)
+                        {
+                            row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+                        }
+                    }
                     if (jobTicketViewModel.JobTicketEquipmentsDetailViewModels != null)
                     {
                         foreach (var row in jobTicketViewModel.JobTicketEquipmentsDetailViewModels)
                         {
+                            
                             row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+
+                            
+                            var request = new PoToItemViewModel
+                            {
+                                CustomerId = jobTicketViewModel.CustomerId,
+                                BranchLocationId = jobTicketViewModel.BranchLocationId,
+                                JobClassTypeId = (Guid)jobTicketViewModel.JobClassTypeId,
+                                Categories = new List<long> { Convert.ToInt64(row.ItemClassId) }
+                            };
+
+                            var result = FillEquipmentPurchaseOrderNo(request, currentUserId);
+                            if (result != null)
+                            {
+                                row.ListOfEquipmentTypePurchaseOrder = result.ListOfEquipmentTypePurchaseOrder;
+                            }
                         }
                     }
-
                     if (jobTicketViewModel.JobTicketFleetDetailViewModels != null)
                     {
                         foreach (var row in jobTicketViewModel.JobTicketFleetDetailViewModels)
                         {
+
                             row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+
+
+                            var request = new PoToItemViewModel
+                            {
+                                CustomerId = jobTicketViewModel.CustomerId,
+                                BranchLocationId = jobTicketViewModel.BranchLocationId,
+                                JobClassTypeId = (Guid)jobTicketViewModel.JobClassTypeId,
+                                Categories = new List<long> { Convert.ToInt64(row.ItemClassId) }
+                            };
+
+                            var result = FillFleetPurchaseOrderNo(request, currentUserId);
+                            if (result != null)
+                            {
+                                row.ListOfFleetPurchaseOrder = result.ListOfFleetPurchaseOrder;
+                            }
                         }
                     }
-
                     if (jobTicketViewModel.JobTicketHaulDetailViewModels != null)
                     {
                         foreach (var row in jobTicketViewModel.JobTicketHaulDetailViewModels)
                         {
+
                             row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+
+
+                            var request = new PoToItemViewModel
+                            {
+                                CustomerId = jobTicketViewModel.CustomerId,
+                                BranchLocationId = jobTicketViewModel.BranchLocationId,
+                                JobClassTypeId = (Guid)jobTicketViewModel.JobClassTypeId,
+                                Categories = new List<long> { Convert.ToInt64(row.ItemClassId) }
+                            };
+
+                            var result = FillHaulPurchaseOrderNo(request, currentUserId);
+                            if (result != null)
+                            {
+                                row.ListOfHaulPurchaseOrder = result.ListOfHaulPurchaseOrder;
+                            }
                         }
                     }
-
                     if (jobTicketViewModel.JobTicketServiceDetailViewModels != null)
                     {
                         foreach (var row in jobTicketViewModel.JobTicketServiceDetailViewModels)
                         {
+
                             row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+
+
+                            var request = new PoToItemViewModel
+                            {
+                                CustomerId = jobTicketViewModel.CustomerId,
+                                BranchLocationId = jobTicketViewModel.BranchLocationId,
+                                JobClassTypeId = (Guid)jobTicketViewModel.JobClassTypeId,
+                                Categories = new List<long> { Convert.ToInt64(row.ItemClassId) }
+                            };
+
+                            var result = FillServicePurchaseOrderNo(request, currentUserId);
+                            if (result != null)
+                            {
+                                row.ListOfServicePurchaseOrder = result.ListOfServicePurchaseOrder;
+                            }
                         }
                     }
-
                     if (jobTicketViewModel.JobTicketMaterialDetailViewModels != null)
                     {
                         foreach (var row in jobTicketViewModel.JobTicketMaterialDetailViewModels)
                         {
+
                             row.ListOfItemClass = jobTicketViewModel.ListOfClass;
+
+
+                            var request = new PoToItemViewModel
+                            {
+                                CustomerId = jobTicketViewModel.CustomerId,
+                                BranchLocationId = jobTicketViewModel.BranchLocationId,
+                                JobClassTypeId = (Guid)jobTicketViewModel.JobClassTypeId,
+                                Categories = new List<long> { Convert.ToInt64(row.ItemClassId) }
+                            };
+
+                            var result = FillMaterialPurchaseOrderNo(request, currentUserId);
+                            if (result != null)
+                            {
+                                row.ListOfMaterialPurchaseOrder = result.ListOfMaterialPurchaseOrder;
+                            }
                         }
                     }
-
                     jobTicketViewModel.ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                                            join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                                            where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
@@ -4663,7 +4745,10 @@ namespace Rogue.API.Repository
             catch (Exception ex)
             {
                 _logger.LogError($"JobTicketRepo FillEquipmentPurchaseOrderNo - {ex}");
-                return null;
+                return new FillPurchaseOrderNo
+                {
+                    ListOfEquipmentTypePurchaseOrder = new List<SelectListItemCustome>()
+                };
             }
         }
 

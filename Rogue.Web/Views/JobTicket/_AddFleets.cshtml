@@ -5,7 +5,7 @@
 	{
 		<td width="15%">
 			@Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
-						new { @class = "form-control item-class-dropdown" })
+						new { @class = "form-control item-class-dropdown", @style = "width:100%" })
 		</td>
 		@* <td width="15%">
             @if (Model.Id != 0)
@@ -21,24 +21,20 @@
             }
         </td> *@
 		<td width="22%">
-			@if (Model.Id != 0)
-			{
-				@Model.POName
-				<input type="hidden" id="hdnFleetId" value="@Model.FleetId" />
-				<input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
-			}
-			else
-			{
-				<select id="FleetPOListIds" onchange="GetFleetPOItemData(this);" class="form-control po-dropdown" name="FleetPOListIds" tabindex="11">
-					<option value='' selected>-- Select --</option>
-					@foreach (var item in Model.ListOfFleetPurchaseOrder)
+			<select id="FleetPOListIds" onchange="GetFleetPOItemData(this);" class="form-control po-dropdown FleetPOListIds" name="FleetPOListIds" tabindex="11">
+				<option value=''>-- Select --</option>
+				@if (Model.ListOfFleetPurchaseOrder != null)
+				{
+					var selectedValue = $"{Model.PurchaseOrderId},{Model.FleetId}";
+					foreach (var item in Model.ListOfFleetPurchaseOrder)
 					{
-						<option data-isasset="@item.IsAsset" value="@item.Value" selected>@item.Text</option>
+						var isSelected = item.Value.ToLower() == selectedValue.ToLower() ? "selected" : "";
+						@Html.Raw($"<option data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
 					}
-				</select> @*SetFleetPoItemToGrid*@
-				<input type="hidden" id="hdnFleetId" />
-				<input type="hidden" id="hdnPOId" />
-			}
+				}
+			</select>
+			<input type="hidden" id="hdnFleetId" value="@Model.FleetId" />
+			<input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
 		</td>
 		@*<td width="16%">
     @if (Model.Id != 0)
@@ -90,7 +86,16 @@
 			</div>
 		</td>
 		<td width="9%"> @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control fleetHours text-right", @onchange = "CalculationTaxForFleet(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })</td>
-		<td width="10%">@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control fleetRate text-right", @step = "any", @onchange = "CalculationTaxForFleet(this,true);", @type = "number" })</td>
+		<td width="10%">
+			@if (Model.Id > 0)
+			{
+				@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control fleetRate text-right", @step = "any", @type = "number", @disabled = "disabled" })
+			}
+			else
+			{
+				@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control fleetRate text-right", @step = "any", @onchange = "CalculationTaxForFleet(this,true);", @type = "number" })
+			}
+		</td>
 		<td width="6%">
 			@if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
 			{
