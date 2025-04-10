@@ -40,7 +40,7 @@ namespace Rogue.Common.Models
         public decimal Amount { get; set; }
 
         public string Note { get; set; }
-
+        public Nullable<long> ItemClassId { get; set; }
         public Nullable<Guid> RefId { get; set; }
         public bool IsPrediem { get; set; }
         public string JobClassType { get; set; }
@@ -59,12 +59,15 @@ namespace Rogue.Common.Models
         public Nullable<Guid> MileageRequestId { get; set; }
 
         public string MileageSettingName { get; set; }
+        public List<SelectListItem> ListOfItemClass { get; set; }
 
         public JobTicketEmployeeDetailViewModel()
         {
             ListOfEmployee = new List<SelectListItem>();
             ListOfEmployeeTitle = new List<SelectListItem>();
             ListOfEmployeeChargesType = new List<SelectListItem>();
+            ListOfItemClass = new List<SelectListItem>();
+
         }
     }
 
@@ -72,7 +75,9 @@ namespace Rogue.Common.Models
     {
         public List<SelectListItem> ListOfEmployeePreDiem { get; set; }
         public List<SelectListItem> ListOfMileageRequest { get; set; }
+        public List<SelectListItem> ListOfItemClass { get; set; }
         public Nullable<Guid> EmployeeTitleId { get; set; }
+        public Nullable<long> ItemClassId { get; set; }
         public decimal TotalHours { get; set; }
         public decimal UsedHours { get; set; }
         public Nullable<decimal> NoOfHoursDay { get; set; }
@@ -82,6 +87,7 @@ namespace Rogue.Common.Models
         {
             ListOfEmployeePreDiem = new List<SelectListItem>();
             ListOfMileageRequest = new List<SelectListItem>();
+            ListOfItemClass = new List<SelectListItem>();
         }
     }
 

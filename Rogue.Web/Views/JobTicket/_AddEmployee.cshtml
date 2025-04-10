@@ -8,6 +8,7 @@
 <tr class="data-item">
     @using (Html.BeginCollectionItem("JobTicketEmployeeDetailViewModels"))
     {
+        <td>@Model.ItemClassId</td>
         <td><a href="#">@Model.EmployeeName</a></td>
         <td>@Model.EmployeeTitleName</td>
         <td>@Model.Hours</td>

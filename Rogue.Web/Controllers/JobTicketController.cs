@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.CodeAnalysis.Operations;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using NPOI.SS.Formula.Functions;
@@ -495,16 +496,25 @@ namespace Rogue.Web.Controllers
         /// It then deserializes the response into a <see cref="JobTicketEmployeeDetailViewModel"/> and returns a partial view for editing the employee details.
         /// In case of an error or if no data is returned, it logs the error and returns a partial view with an empty view model.
         /// </remarks>
-        public IActionResult AddEmployee(long jobTicketDetailId, long customerId, Guid supervisorId, bool isMobileUI = false)
+        public IActionResult AddEmployee(long jobTicketDetailId, long customerId, Guid supervisorId, long branchId, bool isMobileUI = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var itemClassResponse = _apiHelper.GetAsync("Common/GetItemClassByBranch?branchId=" + branchId, tokenValue);
+
+                List<SelectListItem> itemClassList = new List<SelectListItem>();
+                if (itemClassResponse.Code == (int)HttpStatusCode.OK && itemClassResponse.Data != null)
+                {
+                    var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
+                    itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
+                }
                 response = _apiHelper.GetAsync("JobTicket/AddEmployee?customerId=" + customerId + "&id=" + jobTicketDetailId + "&supervisorId=" + supervisorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketEmployeeDetailViewModel jobTicketViewModel = JsonConvert.DeserializeObject<JobTicketEmployeeDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    jobTicketViewModel.ListOfItemClass = itemClassList;
                     //jobTicketViewModel.IsPrediem = false;
                     if (isMobileUI)
                     {
