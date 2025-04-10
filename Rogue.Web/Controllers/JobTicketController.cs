@@ -4782,6 +4782,8 @@ namespace Rogue.Web.Controllers
                     multiContent.Add(new StringContent(Convert.ToString(request.DueDate)), "DueDate");
                 if (request.Description != null)
                     multiContent.Add(new StringContent(Convert.ToString(request.Description)), "Description");
+                if (request.CustomerNote != null)
+                    multiContent.Add(new StringContent(Convert.ToString(request.CustomerNote)), "CustomerNote");
                 if (request.SubTotal != null)
                     multiContent.Add(new StringContent(Convert.ToString(request.SubTotal)), "SubTotal");
                 if (request.TaxTotal != null)
@@ -4980,6 +4982,8 @@ namespace Rogue.Web.Controllers
                             multiContent.Add(new StringContent(Convert.ToString(request.DueDate)), "JobTicketInvoiceViewModels[" + x + "].DueDate");
                         if (request.Description != null)
                             multiContent.Add(new StringContent(Convert.ToString(request.Description)), "JobTicketInvoiceViewModels[" + x + "].Description");
+                        if (request.CustomerNote != null)
+                            multiContent.Add(new StringContent(Convert.ToString(request.CustomerNote)), "JobTicketInvoiceViewModels[" + x + "].CustomerNote");
                         if (request.SubTotal != null)
                             multiContent.Add(new StringContent(Convert.ToString(request.SubTotal)), "JobTicketInvoiceViewModels[" + x + "].SubTotal");
                         if (request.TaxTotal != null)

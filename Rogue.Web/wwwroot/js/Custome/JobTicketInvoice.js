@@ -1,4 +1,18 @@
-﻿$(document).ready(function () {
+﻿function autoResize(textarea) {
+    textarea.style.height = 'auto'; // Reset height
+    textarea.style.height = textarea.scrollHeight + 'px'; // Set to scroll height
+}
+
+function expandOnFocus(textarea) {
+    autoResize(textarea); // Auto expand immediately on focus
+}
+$(document).ready(function () {
+   
+
+    $('.auto-resize').each(function () {
+        autoResize(this);
+    });
+
     $('.datetimepickerInvoiceDate').datetimepicker({
         useCurrent: false,
         format: 'MM/DD/YYYY'

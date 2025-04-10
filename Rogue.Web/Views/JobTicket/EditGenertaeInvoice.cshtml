@@ -10,6 +10,30 @@
     int ApprovedTickets = Convert.ToInt32(TempData["IsApprovedTickets"]);
 }
 <style type="text/css">
+
+    #tblItems {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        #tblItems td, th {
+            border: 1px solid #ccc;
+            padding: 8px;
+            vertical-align: top;
+        }
+
+        #tblItems textarea {
+            width: 100%;
+            overflow-y: hidden;
+            resize: none;
+            min-height: 40px;
+            box-sizing: border-box;
+            transition: height 0.2s ease-in-out;
+        }
+
+            #tblItems textarea:focus {
+                outline: none;
+            }
     label.error {
         display: block;
     }
@@ -633,6 +657,10 @@
                                             <div class="form-group position-relative">
                                                 <label for="exampleInputEmail1">Description / Note</label>
                                                 @Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control" })
+                                            </div>
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Customer Note</label>
+                                                @Html.TextAreaFor(m => m.CustomerNote, new { @rows = "4", @class = "form-control" })
                                             </div>
                                         </div>
                                         <div class="col-md-6 col-lg-7 text-right">

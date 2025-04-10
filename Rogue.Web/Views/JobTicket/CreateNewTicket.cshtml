@@ -16,7 +16,7 @@
 }
 
 <style type="text/css">
-
+   
     .ui-autocomplete {
         max-height: 300px;
         overflow-y: auto;
@@ -456,9 +456,21 @@
                                                 <div class="form-group position-relative">
                                                     @Html.LabelFor(p => p.AFENumber, "AFE/Property #")
                                                     <samp class="text-danger">*</samp>
-                                                    @Html.TextBoxFor(p => p.AFENumber, "", new { @class = "form-control", @maxlength = "100" })
+                                                    <div class="input-group">
+                                                        @Html.TextBoxFor(p => p.AFENumber, new {
+                                                    @class = "form-control",
+                                                    @maxlength = "100",
+                                                    @placeholder = "Type to search for AFENumber"
+                                                    })
+                                                        <div class="input-group-append">
+                                                            <span class="input-group-text">
+                                                                <i class="fa fa-search"></i>
+                                                            </span>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
+
 
                                             <div class="col-sm-4 col-md-3 col-lg-3 col-xl-3">
                                                 <div class="form-group position-relative">

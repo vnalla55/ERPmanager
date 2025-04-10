@@ -4049,40 +4049,41 @@ $(document).ready(function () {
         /* projectList();*/
         $('#tblEmployee tbody').html("");
         $('#mobileviewjtemp').html("");
-        var cusId = $("#CustomerId").val();
-
-        var _url = '/JobTicket/GetAfeNumber';
-        $.ajax({
-            url: _url,
-            type: 'POST',
-            dataType: 'json',
-            data: { custId: cusId, leaseLocId: "00000000-0000-0000-0000-000000000000" },
-            success: function (res) {
-                if (res.Code == 200) {
-                    if (res.Data.ListOfCustomerForeman != undefined && res.Data.ListOfCustomerForeman != null) {
-                        $("#CustomerForemanId").empty();
-                        $("#CustomerForemanId").append("<option value>-- Select --</option>");
-                        if (res.Data.ListOfCustomerForeman.length > 0) {
-                            for (var i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
-                                $("#CustomerForemanId").append("<option value='" + res.Data.ListOfCustomerForeman[i].Value + "'>" + res.Data.ListOfCustomerForeman[i].Text + "</option>");
-                            }
-                            var custForemanId = $('.hdnCustomerForemanId').val();
-                            if (custForemanId != undefined && custForemanId != "00000000-0000-0000-0000-000000000000")
-                                $("#CustomerForemanId").val(custForemanId.toUpperCase());
-                        }
-                    }
-                } else {
-                    //toastr.error("Error while get AFE Number data", "error");
-                }
-            },
-            error: function () {
-                /*toastr.error("Error while inserting data");*/
-            }
-        });
+        //var cusId = $("#CustomerId").val();
+        //var _url = '/JobTicket/GetAfeNumber';
+        //$.ajax({
+        //    url: _url,
+        //    type: 'POST',
+        //    dataType: 'json',
+        //    data: { custId: cusId, leaseLocId: "00000000-0000-0000-0000-000000000000" },
+        //    success: function (res) {
+        //        if (res.Code == 200) {
+        //            if (res.Data.ListOfCustomerForeman != undefined && res.Data.ListOfCustomerForeman != null) {
+        //                $("#CustomerForemanId").empty();
+        //                $("#CustomerForemanId").append("<option value>-- Select --</option>");
+        //                if (res.Data.ListOfCustomerForeman.length > 0) {
+        //                    for (var i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
+        //                        $("#CustomerForemanId").append("<option value='" + res.Data.ListOfCustomerForeman[i].Value + "'>" + res.Data.ListOfCustomerForeman[i].Text + "</option>");
+        //                    }
+        //                    var custForemanId = $('.hdnCustomerForemanId').val();
+        //                    if (custForemanId != undefined && custForemanId != "00000000-0000-0000-0000-000000000000")
+        //                        $("#CustomerForemanId").val(custForemanId.toUpperCase());
+        //                }
+        //            }
+        //        } else {
+        //            //toastr.error("Error while get AFE Number data", "error");
+        //        }
+        //    },
+        //    error: function () {
+        //        /*toastr.error("Error while inserting data");*/
+        //    }
+        //});
     });
 
     $("#LeaseLocationId").change(function () {
-        GetAfeNumber();
+        if ($(this).val() != undefined && $(this).val() != '') {
+            GetAfeNumber();
+        }
     });
 
     $("#JobClassTypeId").change(function () {
@@ -4905,6 +4906,7 @@ $("#AFENumber").autocomplete({
         var _url = "/JobTicket/GetAFEs?afeName=" + $('#AFENumber').val() + "&customerId=" + $("#CustomerId").val();
         $.ajax({
             url: _url,
+            global: false,
             success: function (data) {
                 if (data != undefined && data.length > 0) {
                     response($.map(data, function (item) {
@@ -4926,13 +4928,13 @@ $("#AFENumber").autocomplete({
         });
     },
     select: function (event, ui) {
-        $("#LeaseLocationId").val(ui.item.LeaseLocationId.toUpperCase()).trigger("change");
+        $("#LeaseLocationId").val(ui.item.LeaseLocationId.toUpperCase()).trigger('change.select2');
     },
-    minLength: 3
+    //minLength: 3
 }).autocomplete("instance")._renderItem = function (ul, item) {
     return $("<li>")
         .append("<div><strong>" + item.label + "</strong><br><em style='color: gray;'>"
-        + item.LeaseLocationName + "</em></div>")
+            + item.LeaseLocationName + "</em></div>")
         .appendTo(ul);
 };
 
@@ -5832,7 +5834,7 @@ function GetAfeNumber() {
                     $("#AFENumber").val(res.Data.AFENumber);
                 }
                 else {
-
+                    $("#AFENumber").val('')
                 }
                 if ($(".hndCustomerSalesTaxTypeId").val() == undefined || $(".hndCustomerSalesTaxTypeId").val() == '') {
                     $("#CustomerSalesTaxTypeId").val(res.Data.CustomerSalesTaxTypeId)
@@ -5851,15 +5853,30 @@ function GetAfeNumber() {
                     $(".divCustomTaxName").addClass("d-none");
                     $("#CustomTaxName").val('');
                 }
-
+                if (res.Data.ListOfCustomerForeman != undefined && res.Data.ListOfCustomerForeman != null) {
+                    $("#CustomerForemanId").empty();
+                    $("#CustomerForemanId").append("<option value>-- Select --</option>");
+                    if (res.Data.ListOfCustomerForeman.length > 0) {
+                        for (var i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
+                            $("#CustomerForemanId").append("<option value='" + res.Data.ListOfCustomerForeman[i].Value + "'>" + res.Data.ListOfCustomerForeman[i].Text + "</option>");
+                        }
+                        var custForemanId = $('.hdnCustomerForemanId').val();
+                        if (custForemanId != undefined && custForemanId != "00000000-0000-0000-0000-000000000000")
+                            $("#CustomerForemanId").val(custForemanId.toUpperCase());
+                    }
+                }
                 if (res.Data.ListOfLeaseLocation != undefined && res.Data.ListOfLeaseLocation != null) {
                     $("#LeaseLocationId").empty();
                     $("#LeaseLocationId").append("<option value>-- Select --</option>");
+                    var isLeaseLocationExist = false;
                     if (res.Data.ListOfLeaseLocation.length > 0) {
                         for (var i = 0; i < res.Data.ListOfLeaseLocation.length; i++) {
+                            if (res.Data.LeaseLocationId.toUpperCase() == res.Data.ListOfLeaseLocation[i].Value.toUpperCase()) {
+                                var isLeaseLocationExist = true;
+                            }
                             $("#LeaseLocationId").append("<option value='" + res.Data.ListOfLeaseLocation[i].Value + "'>" + res.Data.ListOfLeaseLocation[i].Text + "</option>");
                         }
-                        if (res.Data.LeaseLocationId != "00000000-0000-0000-0000-000000000000")
+                        if (isLeaseLocationExist)
                             $("#LeaseLocationId").val(res.Data.LeaseLocationId.toUpperCase());
                     }
                 }
@@ -6306,6 +6323,7 @@ function clearTRValue(that) {
 ///////////////////////////  New Code Start  15-06-2023 ///////////////////////////////////
 
 $(document).ready(function () {
+
     let jobTicketList = $("#JobTicketGrid").data("kendoGrid");
     let approvedList = $("#ApprovedJobTicketGrid").data("kendoGrid");
     let invoiceTrackerList = $("#InvoiceTrackerGrid").data("kendoGrid");

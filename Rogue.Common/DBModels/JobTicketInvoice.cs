@@ -17,6 +17,7 @@ namespace Rogue.Common.DBModels
         public DateTime InvoiceDate { get; set; }
         public Nullable<DateTime> DueDate { get; set; }
         public string Description { get; set; }
+        public string CustomerNote { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal SubTotal { get; set; }

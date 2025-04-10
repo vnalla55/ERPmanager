@@ -2,9 +2,19 @@
 @model Rogue.Common.Models.JobTicketInvoiceDetailViewModel
 @{
     int i = ViewBag.Index;
+    var backGroundColor = "none";
+    if (!Model.IsBundleItem || Model.IsBundle)
+    {
+        backGroundColor = "none";
+    }
+    else
+    {
+
+        backGroundColor = "#e9ecef !important";
+    }
 }
 
-<tr class="data-item" data-bundle-id="@Model.BundleId" data-id="@Model.Id">
+<tr class="data-item" style="background-color:@backGroundColor" data-bundle-id="@Model.BundleId" data-id="@Model.Id">
     @using (Html.BeginCollectionItem("JobTicketInvoiceDetailViewModels"))
     {
         if (!Model.IsBundleItem || Model.IsBundle)
@@ -65,8 +75,7 @@
     </td>*@
         @*<td> @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control employeeTitle" })</td>*@
         <td style="text-align:left" width="20%">
-            @*@Model.ItemDescription*@
-            @Html.TextBoxFor(p => p.ItemDescription, "", new { @class = "form-control ItemDescription" })
+            @Html.TextAreaFor(p => p.ItemDescription, new { @class = "form-control ItemDescription auto-resize" ,@oninput="autoResize(this)", @onfocus="expandOnFocus(this)"})
         </td>
         <td width="8%" style="text-align:left">
             @Model.UOMName

@@ -19,6 +19,7 @@ namespace Rogue.Common.Models
         public DateTime InvoiceDate { get; set; }
         public Nullable<DateTime> DueDate { get; set; }
         public string Description { get; set; }
+        public string CustomerNote { get; set; }
         public decimal SubTotal { get; set; }
         public decimal TaxTotal { get; set; }
         public decimal Total { get; set; }

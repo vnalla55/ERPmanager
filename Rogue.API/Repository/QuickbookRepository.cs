@@ -524,6 +524,7 @@ namespace Rogue.API.Repository
                                 existingInvoice.TxnDate = jobTicketInvoice.InvoiceDate;
                                 existingInvoice.DueDate = jobTicketInvoice.DueDate != null ? jobTicketInvoice.DueDate.Value : DateTime.Now;
                                 existingInvoice.PrivateNote = jobTicketInvoice.Description;
+                                existingInvoice.CustomerMemo = new MemoRef() { Value = jobTicketInvoice.CustomerNote };
                                 existingInvoice.TxnDateSpecified = true;
                                 existingInvoice.MetaData = new ModificationMetaData
                                 {
@@ -2812,6 +2813,7 @@ namespace Rogue.API.Repository
                             jobTicketInvoice.InvoiceDate = qbInvoice.TxnDate;
                             jobTicketInvoice.DueDate = qbInvoice.DueDate;
                             jobTicketInvoice.Description = qbInvoice.PrivateNote;
+                            jobTicketInvoice.CustomerNote = qbInvoice.CustomerMemo?.Value;
                             //jobTicketInvoice.SubTotal = (decimal)invoice.;//TODO
                             //jobTicketInvoice.SubTotal = jobTicketInvoice.Total - jobTicketInvoice.TaxTotal;
                             jobTicketInvoice.GrandTotal = (decimal)qbInvoice.TotalAmt;
@@ -2907,6 +2909,18 @@ namespace Rogue.API.Repository
                                     jtNo = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id && p.ItemId == itemId).FirstOrDefault()?.TicketNo;
                                     JobTicketId = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id && p.ItemId == itemId).FirstOrDefault()?.JobTicketId;
                                     Guid invoiceDetailId = Guid.NewGuid();
+                                    string className = "";
+                                    if (groupLineDetail.Line != null)
+                                    {
+                                        foreach (var subLine in groupLineDetail.Line)
+                                        {
+                                            if (subLine.AnyIntuitObject is SalesItemLineDetail salesItemDetail && salesItemDetail.ClassRef != null)
+                                            {
+                                                className = salesItemDetail.ClassRef.name;
+                                                break; // Exit loop after first match (or remove break if you want to process all)
+                                            }
+                                        }
+                                    }
                                     var invoiceDetail = new JobTicketInvoiceDetail
                                     {
                                         Id = invoiceDetailId,
@@ -2918,6 +2932,8 @@ namespace Rogue.API.Repository
                                         ItemName = groupLineDetail.GroupItemRef?.name,
                                         ItemDescription = line.Description,
                                         Quantity = Convert.ToDecimal(groupLineDetail.Quantity),
+                                        JobClassTypeId = !string.IsNullOrEmpty(className) ? GetJobClassTypeId(className) : 0,
+                                        JobClassType = className,
                                         UnitPrice = line.Amount,
                                         Total = line.Amount,
                                         SeviceDate = DateTime.MinValue == groupLineDetail.ServiceDate ? DateTime.Now : groupLineDetail.ServiceDate,
@@ -5731,6 +5747,7 @@ namespace Rogue.API.Repository
                     jobTicketInvoice.InvoiceDate = invoice.TxnDate;
                     jobTicketInvoice.DueDate = invoice.DueDate;
                     jobTicketInvoice.Description = invoice.PrivateNote;
+                    jobTicketInvoice.CustomerNote = invoice.CustomerMemo?.Value;
                     //jobTicketInvoice.SubTotal = (decimal)invoice.;//TODO
                     jobTicketInvoice.TaxTotal = (decimal)(invoice.TxnTaxDetail?.TotalTax ?? 0);
                     jobTicketInvoice.Total = (decimal)invoice.TotalAmt;
@@ -6088,6 +6105,7 @@ namespace Rogue.API.Repository
                         jobTicketInvoice.InvoiceDate = invoice.TxnDate;
                         jobTicketInvoice.DueDate = invoice.DueDate;
                         jobTicketInvoice.Description = invoice.PrivateNote;
+                        jobTicketInvoice.CustomerNote = invoice.CustomerMemo?.Value;
                         //jobTicketInvoice.SubTotal = (decimal)invoice.;//TODO
                         //jobTicketInvoice.SubTotal = jobTicketInvoice.Total - jobTicketInvoice.TaxTotal;
                         jobTicketInvoice.GrandTotal = (decimal)invoice.TotalAmt;
@@ -7169,145 +7187,146 @@ namespace Rogue.API.Repository
                     var jobTicketInvoice = db.JobTicketInvoice.FirstOrDefault(p => p.QuickBookInvoiceId == invoice.Id);
                     if (jobTicketInvoice != null)
                     {
-                        var jtDetail = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id).ToList();
-                        if (jtDetail.Any())
-                        {
-                            db.JobTicketInvoiceDetail.RemoveRange(jtDetail);
-                        }
-                        foreach (var line in invoice.Line)
-                        {
-                            if (line.DetailType == LineDetailTypeEnum.SalesItemLineDetail &&
-                                    line.AnyIntuitObject is SalesItemLineDetail salesItemLineDetail)
-                            {
-                                //if (salesItemLineDetail.ItemRef != null && activeItems.Any(p => p.Id == salesItemLineDetail.ItemRef?.Value))
-                                //{
-                                var itemId = GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value);
-                                decimal unitPrice = 0;
-                                if (salesItemLineDetail.AnyIntuitObject != null)
-                                {
-                                    // Attempt to extract unit price, assuming it might be within AnyIntuitObject
-                                    var unitPriceProperty = salesItemLineDetail.AnyIntuitObject.GetType()
-                                        .GetProperty("UnitPrice");
+                        jobTicketInvoice.CustomerNote = invoice.CustomerMemo?.Value;
+                        //var jtDetail = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id).ToList();
+                        //if (jtDetail.Any())
+                        //{
+                        //    db.JobTicketInvoiceDetail.RemoveRange(jtDetail);
+                        //}
+                        //foreach (var line in invoice.Line)
+                        //{
+                        //    if (line.DetailType == LineDetailTypeEnum.SalesItemLineDetail &&
+                        //            line.AnyIntuitObject is SalesItemLineDetail salesItemLineDetail)
+                        //    {
+                        //        //if (salesItemLineDetail.ItemRef != null && activeItems.Any(p => p.Id == salesItemLineDetail.ItemRef?.Value))
+                        //        //{
+                        //        var itemId = GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value);
+                        //        decimal unitPrice = 0;
+                        //        if (salesItemLineDetail.AnyIntuitObject != null)
+                        //        {
+                        //            // Attempt to extract unit price, assuming it might be within AnyIntuitObject
+                        //            var unitPriceProperty = salesItemLineDetail.AnyIntuitObject.GetType()
+                        //                .GetProperty("UnitPrice");
 
-                                    if (unitPriceProperty != null)
-                                    {
-                                        unitPrice = (decimal)(unitPriceProperty.GetValue(salesItemLineDetail.AnyIntuitObject) ?? 0);
-                                    }
-                                }
-                                var invoiceDetail = new JobTicketInvoiceDetail
-                                {
-                                    Id = Guid.NewGuid(),
-                                    JobTicketInvoiceId = jobTicketInvoice.Id,
-                                    ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
-                                    ItemName = salesItemLineDetail.ItemRef?.name,
-                                    ItemDescription = line.Description,
-                                    Quantity = Convert.ToDecimal(salesItemLineDetail.Qty),
-                                    UnitPrice = Convert.ToDecimal(salesItemLineDetail.AnyIntuitObject),
-                                    Total = line.Amount,
-                                    Tax = Convert.ToDecimal(salesItemLineDetail.TaxCodeRef?.Value == "TAX" ? line.Amount * 0.1M : 0),
-                                    IsTaxApply = salesItemLineDetail.TaxCodeRef?.Value == "TAX",
-                                    SeviceDate = DateTime.MinValue == salesItemLineDetail.ServiceDate ? DateTime.Now : salesItemLineDetail.ServiceDate,
-                                    JobClassTypeId = salesItemLineDetail.ClassRef != null ? GetJobClassTypeId(salesItemLineDetail.ClassRef?.name) : 0,
-                                    JobClassType = salesItemLineDetail.ClassRef?.name,
-                                    SKU = line.CustomField != null ? Convert.ToString(line.CustomField.Where(p => p.Name.ToUpper() == "SKU")?.FirstOrDefault()?.AnyIntuitObject) : string.Empty,
-                                    UOMName = salesItemLineDetail.UOMRef?.Unit,
-                                    UOMId = salesItemLineDetail.UOMRef?.Unit != null ? GetUOMId(salesItemLineDetail.UOMRef?.Unit) : Guid.Empty,
-                                    TaxCodeRef = salesItemLineDetail.TaxCodeRef?.Value,
-                                    TaxCodeRefName = salesItemLineDetail.TaxCodeRef?.name,
-                                    ItemAccountValue = salesItemLineDetail.ItemAccountRef?.Value,
-                                    ItemAccountName = salesItemLineDetail.ItemAccountRef?.name,
-                                    LineNum = Convert.ToInt64(line.LineNum)
-                                };
+                        //            if (unitPriceProperty != null)
+                        //            {
+                        //                unitPrice = (decimal)(unitPriceProperty.GetValue(salesItemLineDetail.AnyIntuitObject) ?? 0);
+                        //            }
+                        //        }
+                        //        var invoiceDetail = new JobTicketInvoiceDetail
+                        //        {
+                        //            Id = Guid.NewGuid(),
+                        //            JobTicketInvoiceId = jobTicketInvoice.Id,
+                        //            ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                        //            ItemName = salesItemLineDetail.ItemRef?.name,
+                        //            ItemDescription = line.Description,
+                        //            Quantity = Convert.ToDecimal(salesItemLineDetail.Qty),
+                        //            UnitPrice = Convert.ToDecimal(salesItemLineDetail.AnyIntuitObject),
+                        //            Total = line.Amount,
+                        //            Tax = Convert.ToDecimal(salesItemLineDetail.TaxCodeRef?.Value == "TAX" ? line.Amount * 0.1M : 0),
+                        //            IsTaxApply = salesItemLineDetail.TaxCodeRef?.Value == "TAX",
+                        //            SeviceDate = DateTime.MinValue == salesItemLineDetail.ServiceDate ? DateTime.Now : salesItemLineDetail.ServiceDate,
+                        //            JobClassTypeId = salesItemLineDetail.ClassRef != null ? GetJobClassTypeId(salesItemLineDetail.ClassRef?.name) : 0,
+                        //            JobClassType = salesItemLineDetail.ClassRef?.name,
+                        //            SKU = line.CustomField != null ? Convert.ToString(line.CustomField.Where(p => p.Name.ToUpper() == "SKU")?.FirstOrDefault()?.AnyIntuitObject) : string.Empty,
+                        //            UOMName = salesItemLineDetail.UOMRef?.Unit,
+                        //            UOMId = salesItemLineDetail.UOMRef?.Unit != null ? GetUOMId(salesItemLineDetail.UOMRef?.Unit) : Guid.Empty,
+                        //            TaxCodeRef = salesItemLineDetail.TaxCodeRef?.Value,
+                        //            TaxCodeRefName = salesItemLineDetail.TaxCodeRef?.name,
+                        //            ItemAccountValue = salesItemLineDetail.ItemAccountRef?.Value,
+                        //            ItemAccountName = salesItemLineDetail.ItemAccountRef?.name,
+                        //            LineNum = Convert.ToInt64(line.LineNum)
+                        //        };
 
-                                db.JobTicketInvoiceDetail.Add(invoiceDetail);
-                                //}
-                            }
-                            else if (line.DetailType == LineDetailTypeEnum.DiscountLineDetail &&
-                                    line.AnyIntuitObject is DiscountLineDetail discountLineDetail)
-                            {
-                                jobTicketInvoice.Discount = line.Amount;
-                                jobTicketInvoice.DiscountType = discountLineDetail.PercentBased ? (int)DiscountType.DiscountPercentage : (int)DiscountType.DiscountValue;
+                        //        db.JobTicketInvoiceDetail.Add(invoiceDetail);
+                        //        //}
+                        //    }
+                        //    else if (line.DetailType == LineDetailTypeEnum.DiscountLineDetail &&
+                        //            line.AnyIntuitObject is DiscountLineDetail discountLineDetail)
+                        //    {
+                        //        jobTicketInvoice.Discount = line.Amount;
+                        //        jobTicketInvoice.DiscountType = discountLineDetail.PercentBased ? (int)DiscountType.DiscountPercentage : (int)DiscountType.DiscountValue;
 
-                            }
-                            else if (line.DetailType == LineDetailTypeEnum.SubTotalLineDetail &&
-                               line.AnyIntuitObject is SubTotalLineDetail subTotalLineDetail)
-                            {
-                                jobTicketInvoice.SubTotal = line.Amount;
+                        //    }
+                        //    else if (line.DetailType == LineDetailTypeEnum.SubTotalLineDetail &&
+                        //       line.AnyIntuitObject is SubTotalLineDetail subTotalLineDetail)
+                        //    {
+                        //        jobTicketInvoice.SubTotal = line.Amount;
 
-                            }
-                            // Check if the line is of type SalesItemLineDetail
-                            else if (line.DetailType == LineDetailTypeEnum.GroupLineDetail &&
-                                line.AnyIntuitObject is GroupLineDetail groupLineDetail)
-                            {
-                                Guid invoiceDetailId = Guid.NewGuid();
-                                var invoiceDetail = new JobTicketInvoiceDetail
-                                {
-                                    Id = invoiceDetailId,
-                                    LineNum = Convert.ToInt64(line.LineNum),
-                                    JobTicketInvoiceId = jobTicketInvoice.Id,
-                                    ItemId = groupLineDetail.GroupItemRef != null ? GetBundleById(groupLineDetail.GroupItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
-                                    ItemName = groupLineDetail.GroupItemRef?.name,
-                                    ItemDescription = line.Description,
-                                    Quantity = Convert.ToDecimal(groupLineDetail.Quantity),
-                                    UnitPrice = line.Amount,
-                                    Total = line.Amount,
-                                    SeviceDate = DateTime.MinValue == groupLineDetail.ServiceDate ? DateTime.Now : groupLineDetail.ServiceDate,
-                                    UOMName = groupLineDetail.UOMRef?.Unit,
-                                    UOMId = groupLineDetail.UOMRef?.Unit != null ? GetUOMId(groupLineDetail.UOMRef?.Unit) : Guid.Empty,
-                                    DetailType = (int)LineDetailTypeEnum.GroupLineDetail,
-                                };
-                                db.JobTicketInvoiceDetail.Add(invoiceDetail);
-                                foreach (var item in groupLineDetail.Line)
-                                {
-                                    if (item.DetailType == LineDetailTypeEnum.SalesItemLineDetail &&
-                                            item.AnyIntuitObject is SalesItemLineDetail salesItemLineDetailUnder)
-                                    {
-                                        decimal unitPrice = 0;
-                                        if (salesItemLineDetailUnder.AnyIntuitObject != null)
-                                        {
-                                            var unitPriceProperty = salesItemLineDetailUnder.AnyIntuitObject.GetType()
-                                                .GetProperty("UnitPrice");
+                        //    }
+                        //    // Check if the line is of type SalesItemLineDetail
+                        //    else if (line.DetailType == LineDetailTypeEnum.GroupLineDetail &&
+                        //        line.AnyIntuitObject is GroupLineDetail groupLineDetail)
+                        //    {
+                        //        Guid invoiceDetailId = Guid.NewGuid();
+                        //        var invoiceDetail = new JobTicketInvoiceDetail
+                        //        {
+                        //            Id = invoiceDetailId,
+                        //            LineNum = Convert.ToInt64(line.LineNum),
+                        //            JobTicketInvoiceId = jobTicketInvoice.Id,
+                        //            ItemId = groupLineDetail.GroupItemRef != null ? GetBundleById(groupLineDetail.GroupItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                        //            ItemName = groupLineDetail.GroupItemRef?.name,
+                        //            ItemDescription = line.Description,
+                        //            Quantity = Convert.ToDecimal(groupLineDetail.Quantity),
+                        //            UnitPrice = line.Amount,
+                        //            Total = line.Amount,
+                        //            SeviceDate = DateTime.MinValue == groupLineDetail.ServiceDate ? DateTime.Now : groupLineDetail.ServiceDate,
+                        //            UOMName = groupLineDetail.UOMRef?.Unit,
+                        //            UOMId = groupLineDetail.UOMRef?.Unit != null ? GetUOMId(groupLineDetail.UOMRef?.Unit) : Guid.Empty,
+                        //            DetailType = (int)LineDetailTypeEnum.GroupLineDetail,
+                        //        };
+                        //        db.JobTicketInvoiceDetail.Add(invoiceDetail);
+                        //        foreach (var item in groupLineDetail.Line)
+                        //        {
+                        //            if (item.DetailType == LineDetailTypeEnum.SalesItemLineDetail &&
+                        //                    item.AnyIntuitObject is SalesItemLineDetail salesItemLineDetailUnder)
+                        //            {
+                        //                decimal unitPrice = 0;
+                        //                if (salesItemLineDetailUnder.AnyIntuitObject != null)
+                        //                {
+                        //                    var unitPriceProperty = salesItemLineDetailUnder.AnyIntuitObject.GetType()
+                        //                        .GetProperty("UnitPrice");
 
-                                            if (unitPriceProperty != null)
-                                            {
-                                                unitPrice = (decimal)(unitPriceProperty.GetValue(salesItemLineDetailUnder.AnyIntuitObject) ?? 0);
-                                            }
-                                        }
+                        //                    if (unitPriceProperty != null)
+                        //                    {
+                        //                        unitPrice = (decimal)(unitPriceProperty.GetValue(salesItemLineDetailUnder.AnyIntuitObject) ?? 0);
+                        //                    }
+                        //                }
 
 
-                                        var invoiceBundleDetail = new JobTicketInvoiceDetail
-                                        {
-                                            Id = Guid.NewGuid(),
-                                            LineNum = Convert.ToInt64(item.LineNum),
-                                            JobTicketInvoiceId = jobTicketInvoice.Id,
-                                            ItemId = salesItemLineDetailUnder.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetailUnder.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
-                                            ItemName = salesItemLineDetailUnder.ItemRef?.name,
-                                            ItemDescription = item.Description,
-                                            Quantity = Convert.ToDecimal(salesItemLineDetailUnder.Qty),
-                                            UnitPrice = Convert.ToDecimal(salesItemLineDetailUnder.AnyIntuitObject),
-                                            Total = Convert.ToDecimal(salesItemLineDetailUnder.Qty) * Convert.ToDecimal(salesItemLineDetailUnder.AnyIntuitObject),
-                                            Tax = Convert.ToDecimal(salesItemLineDetailUnder.TaxCodeRef?.Value == "TAX" ? line.Amount * 0.1M : 0),
-                                            IsTaxApply = salesItemLineDetailUnder.TaxCodeRef?.Value == "TAX",
-                                            SeviceDate = DateTime.MinValue == salesItemLineDetailUnder.ServiceDate ? (DateTime?)null : salesItemLineDetailUnder.ServiceDate,
-                                            JobClassTypeId = salesItemLineDetailUnder.ClassRef != null ? GetJobClassTypeId(salesItemLineDetailUnder.ClassRef?.name) : 0,
-                                            JobClassType = salesItemLineDetailUnder.ClassRef?.name,
-                                            SKU = line.CustomField != null ? Convert.ToString(line.CustomField.Where(p => p.Name.ToUpper() == "SKU")?.FirstOrDefault()?.AnyIntuitObject) : string.Empty,
-                                            UOMName = salesItemLineDetailUnder.UOMRef?.Unit,
-                                            UOMId = salesItemLineDetailUnder.UOMRef?.Unit != null ? GetUOMId(salesItemLineDetailUnder.UOMRef?.Unit) : Guid.Empty,
-                                            TaxCodeRef = salesItemLineDetailUnder.TaxCodeRef?.Value,
-                                            TaxCodeRefName = salesItemLineDetailUnder.TaxCodeRef?.name,
-                                            ItemAccountValue = salesItemLineDetailUnder.ItemAccountRef?.Value,
-                                            ItemAccountName = salesItemLineDetailUnder.ItemAccountRef?.name,
-                                            DetailType = (int)LineDetailTypeEnum.SalesItemLineDetail,
-                                            ParentItemId = invoiceDetailId,
-                                            IsBundleItem = true
-                                        };
+                        //                var invoiceBundleDetail = new JobTicketInvoiceDetail
+                        //                {
+                        //                    Id = Guid.NewGuid(),
+                        //                    LineNum = Convert.ToInt64(item.LineNum),
+                        //                    JobTicketInvoiceId = jobTicketInvoice.Id,
+                        //                    ItemId = salesItemLineDetailUnder.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetailUnder.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
+                        //                    ItemName = salesItemLineDetailUnder.ItemRef?.name,
+                        //                    ItemDescription = item.Description,
+                        //                    Quantity = Convert.ToDecimal(salesItemLineDetailUnder.Qty),
+                        //                    UnitPrice = Convert.ToDecimal(salesItemLineDetailUnder.AnyIntuitObject),
+                        //                    Total = Convert.ToDecimal(salesItemLineDetailUnder.Qty) * Convert.ToDecimal(salesItemLineDetailUnder.AnyIntuitObject),
+                        //                    Tax = Convert.ToDecimal(salesItemLineDetailUnder.TaxCodeRef?.Value == "TAX" ? line.Amount * 0.1M : 0),
+                        //                    IsTaxApply = salesItemLineDetailUnder.TaxCodeRef?.Value == "TAX",
+                        //                    SeviceDate = DateTime.MinValue == salesItemLineDetailUnder.ServiceDate ? (DateTime?)null : salesItemLineDetailUnder.ServiceDate,
+                        //                    JobClassTypeId = salesItemLineDetailUnder.ClassRef != null ? GetJobClassTypeId(salesItemLineDetailUnder.ClassRef?.name) : 0,
+                        //                    JobClassType = salesItemLineDetailUnder.ClassRef?.name,
+                        //                    SKU = line.CustomField != null ? Convert.ToString(line.CustomField.Where(p => p.Name.ToUpper() == "SKU")?.FirstOrDefault()?.AnyIntuitObject) : string.Empty,
+                        //                    UOMName = salesItemLineDetailUnder.UOMRef?.Unit,
+                        //                    UOMId = salesItemLineDetailUnder.UOMRef?.Unit != null ? GetUOMId(salesItemLineDetailUnder.UOMRef?.Unit) : Guid.Empty,
+                        //                    TaxCodeRef = salesItemLineDetailUnder.TaxCodeRef?.Value,
+                        //                    TaxCodeRefName = salesItemLineDetailUnder.TaxCodeRef?.name,
+                        //                    ItemAccountValue = salesItemLineDetailUnder.ItemAccountRef?.Value,
+                        //                    ItemAccountName = salesItemLineDetailUnder.ItemAccountRef?.name,
+                        //                    DetailType = (int)LineDetailTypeEnum.SalesItemLineDetail,
+                        //                    ParentItemId = invoiceDetailId,
+                        //                    IsBundleItem = true
+                        //                };
 
-                                        db.JobTicketInvoiceDetail.Add(invoiceBundleDetail);
-                                    }
-                                }
-                            }
-                        }
+                        //                db.JobTicketInvoiceDetail.Add(invoiceBundleDetail);
+                        //            }
+                        //        }
+                        //    }
+                        //}
                     }
                 }
                 db.SaveChanges();
@@ -7562,6 +7581,7 @@ namespace Rogue.API.Repository
                     jobTicketInvoice.InvoiceDate = invoice.TxnDate;
                     jobTicketInvoice.DueDate = invoice.DueDate;
                     jobTicketInvoice.Description = invoice.PrivateNote;
+                    jobTicketInvoice.CustomerNote = invoice.CustomerMemo?.Value;
                     //jobTicketInvoice.SubTotal = (decimal)invoice.;//TODO
                     jobTicketInvoice.TaxTotal = (decimal)(invoice.TxnTaxDetail?.TotalTax ?? 0);
                     jobTicketInvoice.Total = (decimal)invoice.TotalAmt;
