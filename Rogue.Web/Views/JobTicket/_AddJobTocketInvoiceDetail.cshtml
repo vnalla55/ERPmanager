@@ -5,11 +5,21 @@
     if (TempData["UniqueId"] != null)
     {
         beginInit = "JobTicketInvoiceViewModels[" + Convert.ToString(TempData["UniqueId"]) + "].JobTicketInvoiceDetailViewModels";
-}
+    }
     int i = ViewBag.Index;
+    var backGroundColor = "none";
+    if (!Model.IsBundleItem || Model.IsBundle)
+    {
+        backGroundColor = "none";
+    }
+    else
+    {
+     
+        backGroundColor = "#e9ecef !important";
+    }
 }
 
-<tr class="data-item" data-bundle-id="@Model.BundleId" data-id="@Model.Id" data-bundle-name="@(!string.IsNullOrEmpty(Model.BundleName) ? Model.BundleName.Replace(" ", "") : Model.BundleName)">
+<tr class="data-item" style="background-color:@backGroundColor" data-bundle-id="@Model.BundleId" data-id="@Model.Id" data-bundle-name="@(!string.IsNullOrEmpty(Model.BundleName) ? Model.BundleName.Replace(" ", "") : Model.BundleName)">
     @using (Html.BeginCollectionItem(@beginInit))
     {
         if (!Model.IsBundleItem || Model.IsBundle)
@@ -52,8 +62,8 @@
         @*<td style="text-align:left" width="10%">
     @Html.TextBoxFor(p => p.SKU, "", new { @class = "form-control" })
     </td>*@
-        <td style="text-align:left" width="20%">
-            @Html.TextBoxFor(p => p.ItemDescription, "", new { @class = "form-control ItemDescription" })
+        <td style="width: 20%; vertical-align: top;">
+            @Html.TextAreaFor(p => p.ItemDescription, new { @class = "form-control ItemDescription auto-resize" ,@oninput="autoResize(this)", @onfocus="expandOnFocus(this)"})
         </td>
         <td width="8%" style="text-align:left">
             @if (Model.IsBundle)

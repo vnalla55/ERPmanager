@@ -8218,15 +8218,15 @@ namespace Rogue.API.Repository
                 JobTicketViewModel jobTicketViewModel = new JobTicketViewModel
                 {
 
-                    //ListOfBilingType = (from bt in db.FieldTicketBilingType
-                    //                    join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
-                    //                    where bt.Status == (int)StatusEnum.Active && btbm.BranchId == branchLocationId
-                    //                    orderby bt.BilingTypeName ascending
-                    //                    select new SelectListItem()
-                    //                    {
-                    //                        Text = bt.BilingTypeName,
-                    //                        Value = bt.BilingTypeId.ToString(),
-                    //                    }).ToList(),
+                    ListOfBilingType = (from bt in db.FieldTicketBilingType
+                                        join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
+                                        where bt.Status == (int)StatusEnum.Active && btbm.BranchId == branchLocationId
+                                        orderby bt.BilingTypeName ascending
+                                        select new SelectListItem()
+                                        {
+                                            Text = bt.BilingTypeName,
+                                            Value = bt.BilingTypeId.ToString(),
+                                        }).ToList(),
                     ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
@@ -11127,6 +11127,7 @@ namespace Rogue.API.Repository
                 //    jobTicketInvoice.PrintWithTicketFileName = "";
                 //}
                 jobTicketInvoice.Description = request.Description;
+                jobTicketInvoice.CustomerNote = request.CustomerNote;
                 jobTicketInvoice.SalesTaxId = request.SalesTaxId;
                 jobTicketInvoice.SalesTaxAmount = request.SalesTaxAmount;
                 jobTicketInvoice.SalesTaxPercentage = request.SalesTaxPercentage;
@@ -11981,6 +11982,7 @@ namespace Rogue.API.Repository
                         //}
                         jobTicketInvoice.PrintWithTicketFileName = "";
                         jobTicketInvoice.Description = request.Description;
+                        jobTicketInvoice.CustomerNote = request.CustomerNote;
                         jobTicketInvoice.SalesTaxId = request.SalesTaxId;
                         jobTicketInvoice.SalesTaxAmount = request.SalesTaxAmount;
                         jobTicketInvoice.SalesTaxPercentage = request.SalesTaxPercentage;
@@ -13680,6 +13682,7 @@ namespace Rogue.API.Repository
                                                                   InvoiceDate = JTI.InvoiceDate,
                                                                   DueDate = JTI.DueDate,
                                                                   Description = JTI.Description,
+                                                                  CustomerNote = JTI.CustomerNote,
                                                                   SubTotal = JTI.SubTotal,
                                                                   TaxTotal = JTI.TaxTotal,
                                                                   Total = JTI.Total,

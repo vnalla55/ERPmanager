@@ -4,6 +4,30 @@
     Layout = null;
 }
 <style type="text/css">
+    #tblItems {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        #tblItems td, th {
+            border: 1px solid #ccc;
+            padding: 8px;
+            vertical-align: top;
+        }
+
+        #tblItems textarea {
+            width: 100%;
+            overflow-y: hidden;
+            resize: none;
+            min-height: 40px;
+            box-sizing: border-box;
+            transition: height 0.2s ease-in-out;
+        }
+
+            #tblItems textarea:focus {
+                outline: none;
+            }
+
     label.error {
         display: block;
     }
