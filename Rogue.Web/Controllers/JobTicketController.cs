@@ -332,7 +332,11 @@ namespace Rogue.Web.Controllers
                     TempData["IsApprovedTickets"] = isApprovedTickets;
                     return View("CreateNewTicket", jobTicketViewModel);
                 }
-                return null;
+                else
+                {
+                    TempData["Error"] = response.Message ?? "Unable to load Job Ticket";
+                    return RedirectToAction("Index", "JobTicket");
+                }
             }
             catch (Exception ex)
             {

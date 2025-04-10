@@ -1262,9 +1262,9 @@ $(document).ready(function () {
             // Get Item Class name for display
             var itemClassCell = row.find("td").eq(0);
             if (itemClassCell.find("select").length > 0) {
-                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+                Fleet.ItemClass = itemClassCell.find("select option:selected").text();
             } else {
-                Equipments.ItemClass = itemClassCell.text().trim();
+                Fleet.ItemClass = itemClassCell.text().trim();
             }
             var skillsSelect = row.find("td #FleetPOListIds");
             Fleet.POName = skillsSelect.find(':selected').text();
@@ -1526,9 +1526,9 @@ $(document).ready(function () {
             // Get Item Class name for display
             var itemClassCell = row.find("td").eq(0);
             if (itemClassCell.find("select").length > 0) {
-                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+                Haul.ItemClass = itemClassCell.find("select option:selected").text();
             } else {
-                Equipments.ItemClass = itemClassCell.text().trim();
+                Haul.ItemClass = itemClassCell.text().trim();
             }
             var skillsSelect = row.find("td #HaulPOListIds");
             Haul.POName = skillsSelect.find(':selected').text();
@@ -1740,9 +1740,9 @@ $(document).ready(function () {
             // Get Item Class name for display
             var itemClassCell = row.find("td").eq(0);
             if (itemClassCell.find("select").length > 0) {
-                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+                Service.ItemClass = itemClassCell.find("select option:selected").text();
             } else {
-                Equipments.ItemClass = itemClassCell.text().trim();
+                Service.ItemClass = itemClassCell.text().trim();
             }
             var skillsSelect = row.find("td #ServicesPOListIds");
             Service.POName = skillsSelect.find(':selected').text();
@@ -3490,6 +3490,13 @@ $(document).ready(function () {
         $(".inner").sortable();
     });
     $(".item-class-dropdown").select2();
+
+
+    $('.itemClassDropdown').each(function () {
+        if ($(this).val()) {
+            $(this).trigger('change');
+        }
+    });
 });
 
 function generateInvoice(e) {
