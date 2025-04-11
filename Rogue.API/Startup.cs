@@ -14,6 +14,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Rogue.API.Data;
 using Rogue.API.Helpers;
+using Rogue.API.IRepository;
 using Rogue.API.Repository;
 using System;
 using System.Collections.Generic;
