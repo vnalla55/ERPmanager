@@ -5,6 +5,7 @@ using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System.Net;
 using System;
+using Rogue.API.IRepository;
 
 namespace Rogue.API.Controllers
 {

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Rogue.API.Helpers;
+using Rogue.API.IRepository;
 using Rogue.API.Repository;
 using Rogue.Common.Enums;
 using Rogue.Common.Helper;
