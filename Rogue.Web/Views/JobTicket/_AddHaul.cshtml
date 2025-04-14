@@ -99,7 +99,7 @@
 			}
 			else
 			{
-				@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOS(this,true,4);", @type = "number" })
+				@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOS(this,true,4);", @type = "number", @disabled = "disabled" })
 			}
 		</td>
 		<td width="6%">
