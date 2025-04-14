@@ -31,7 +31,7 @@ namespace Rogue.API.Controllers
         private readonly IHostEnvironment _hostEnvironment;
         private readonly ICommonRepo _commonrepo;
 
-        public JobTicketController(ILogger<JobTicketController> logger, IJobTicketRepo jobTicketRepo, IClaimsHelper claimsHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, IHostEnvironment hostEnvironment,ICommonRepo commonRepo)
+        public JobTicketController(ILogger<JobTicketController> logger, IJobTicketRepo jobTicketRepo, IClaimsHelper claimsHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, IHostEnvironment hostEnvironment, ICommonRepo commonRepo)
         {
             _logger = logger;
             _jobTicketRepo = jobTicketRepo;
@@ -262,7 +262,7 @@ namespace Rogue.API.Controllers
         /// </remarks>
         [HttpGet]
         [Route("Edit")]
-        public IActionResult Edit(string jobTicketId)
+        public  IActionResult Edit(string jobTicketId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -275,7 +275,7 @@ namespace Rogue.API.Controllers
                     return StatusCode(response.Code, response);
                 }
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                response = _jobTicketRepo.GetJobTicket(jobTicketId, Guid.Parse(userId));
+                response =  _jobTicketRepo.GetJobTicket(jobTicketId, Guid.Parse(userId));
             }
             catch (Exception ex)
             {
@@ -429,7 +429,7 @@ namespace Rogue.API.Controllers
                 {
                     ApproveRejectViewModel arvm = new ApproveRejectViewModel();
                     arvm.Id = itemId;
-                    arvm.ApprovedStatus =request.ApprovedStatus;
+                    arvm.ApprovedStatus = request.ApprovedStatus;
                     arvm.RejectReason = request.RejectReason;
 
                     var result = _jobTicketRepo.ChangeApprovedStatus(arvm, Guid.Parse(userId));
@@ -445,7 +445,7 @@ namespace Rogue.API.Controllers
                     #endregion
                 }
                 response.Code = (int)HttpStatusCode.OK;
-                response.Data= jtmvLst;
+                response.Data = jtmvLst;
             }
             catch (Exception ex)
             {
@@ -482,7 +482,7 @@ namespace Rogue.API.Controllers
 
                     var result = _jobTicketRepo.InvoiceChangeApprovedStatus(arvm, Guid.Parse(userId));
                     //response = result;
-                    jtmvLst.Add(result.Data);                
+                    jtmvLst.Add(result.Data);
                 }
                 response.Code = (int)HttpStatusCode.OK;
                 response.Data = jtmvLst;
@@ -681,7 +681,7 @@ namespace Rogue.API.Controllers
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                var result = _jobTicketRepo.AddContractEmployee(Guid.Parse(userId),supervisorId, customerId, id);
+                var result = _jobTicketRepo.AddContractEmployee(Guid.Parse(userId), supervisorId, customerId, id);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.InternalServerError;
@@ -1974,7 +1974,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("MatchPOReceiveQuantity")]
-        public IActionResult MatchPOReceiveQuantity(Guid itemId, Guid poId, int type, int detailId,Guid uomTypeId)
+        public IActionResult MatchPOReceiveQuantity(Guid itemId, Guid poId, int type, int detailId, Guid uomTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2406,7 +2406,7 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                if (request == null || request.JobTicketInvoiceViewModels.Any(p=>p.CustomerId == 0))
+                if (request == null || request.JobTicketInvoiceViewModels.Any(p => p.CustomerId == 0))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.InvalidInputValues;
@@ -2677,7 +2677,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("AddJobTocketInvoiceDetail")]
-        public IActionResult AddJobTocketInvoiceDetail(long customerId,Guid itemId)
+        public IActionResult AddJobTocketInvoiceDetail(long customerId, Guid itemId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
