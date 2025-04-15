@@ -38,11 +38,14 @@ function ClearSearchApprovedTicket() {
 
 
 function fetchJobTicketPrintFilePdf(jobTicketId) {
+    console.log("Triggered fetchJobTicketPrintFilePdf for:", jobTicketId); // Debug log
+    debugger; // So you can verify it hits
     $.ajax({
         url: '/JobTicket/GenerateJobTicketPdf',
         type: 'POST',
         data: { id: jobTicketId },
         success: function (response) {
+            console.log("PDF generation response:", response); // Debug log
             if (response && response.PrintFileName) {
                 $('#JobTicketGrid').data('kendoGrid').dataSource.read();
                 $('#ApprovedJobTicketGrid').data('kendoGrid').dataSource.read();
@@ -51,7 +54,8 @@ function fetchJobTicketPrintFilePdf(jobTicketId) {
                 toastr.error("Failed to generate PDF JobTicket.", "Error");
             }
         },
-        error: function () {
+        error: function (xhr) {
+            console.error("AJAX Error:", xhr);
             toastr.error("An error occurred while generating the JobTicket PDF.", "Error");
         }
     });
@@ -8587,6 +8591,47 @@ function GetJobTicketCommentDetail(Id, jobTicketNo) {
             $("#JobTicketCommentDetail #hdnJobTicketId").val(Id);
             $("#JobTicketCommentDetail .modal-title").html("Job Ticket Comments");
             $("#JobTicketCommentDetail .modal-body").html(result);
+
+            $("#btnAddJTCmnt").off("click").on("click", function (e) {
+                e.preventDefault();
+
+                $("#AddJobTicketComment .modal-body #txtComment").val('');
+                var jobTicketId = $("#JobTicketCommentDetail #hdnJobTicketId").val();
+                $("#AddJobTicketComment").modal('show');
+                $("#AddJobTicketComment .modal-body #JobTicketId").val(jobTicketId);
+            });
+
+            $(document).off("click", "#saveComment").on("click", "#saveComment", function (e) {
+                e.preventDefault();
+
+                AddJobTicketCommentValidation();
+
+                var form = $("#formAddJobTicketComment");
+
+                if (!form.valid()) return;
+
+                form.ajaxSubmit({
+                    dataType: 'json',
+                    success: function (res) {
+                        if (res && res.Code === 200) {
+                            toastr.success(res.Message || "Comment saved successfully.", "Success");
+
+                            $("#AddJobTicketComment .modal-body #txtComment").val('');
+                            $("#AddJobTicketComment").modal('hide');
+
+                            const jobTicketId = $("#AddJobTicketComment .modal-body #JobTicketId").val();
+                            const jobTicketNo = $("#JobTicketCommentDetail .modal-title").text().split(":")[1]?.trim() || "";
+                            GetJobTicketCommentDetail(jobTicketId, jobTicketNo);
+                        } else {
+                            toastr.error(res.Message || "Failed to save comment.", "Error");
+                        }
+                    },
+                    error: function () {
+                        toastr.error("Server error while saving comment.", "Error");
+                    }
+                });
+            });
+
         },
         error: function (jqXHR) {
         },
@@ -8603,40 +8648,12 @@ function ShowFullComment(comment) {
 
 
 $(document).on("click", "#btnAddJTCmnt", function (e) {
+    e.preventDefault();
+
     $("#AddJobTicketComment .modal-body #txtComment").text('');
     var jobTicketId = $("#JobTicketCommentDetail #hdnJobTicketId").val();
     $("#AddJobTicketComment").modal('show');
     $("#AddJobTicketComment .modal-body #JobTicketId").val(jobTicketId);
-});
-
-$(document).on("submit", "#formAddJobTicketComment", function (e) {
-    AddJobTicketCommentValidation();
-    e.preventDefault();
-    var form = $(this);
-    form.ajaxSubmit({
-        beforeSubmit: function () {
-            if (!form.valid()) {
-                return false;
-            }
-            else {
-                return true;
-            }
-        },
-        success: function (res) {
-            if (res.Code == 200) {
-                $("#AddJobTicketComment .modal-body #txtComment").text('');
-                $("#AddJobTicketComment").modal('hide');
-                toastr.success(res.Message, "Success");
-                location.reload();
-            } else {
-                toastr.error(res.Message, "Error");
-            }
-        },
-        Errors: function () {
-            toastr.error("Server get error response.", "Error");
-        }
-    });
-    return false;
 });
 
 function AddJobTicketCommentValidation() {
