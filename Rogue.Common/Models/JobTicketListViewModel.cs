@@ -48,7 +48,7 @@ namespace Rogue.Common.Models
         public int CommentsCount { get; set; }
         public bool IsItemDetailExist { get; set; }
         public string JobTicketFile { get; set; }
-
+        public bool IsJobTicketFileAvailable { get; set; }
 
         public string ApprovedStatusText
         {
