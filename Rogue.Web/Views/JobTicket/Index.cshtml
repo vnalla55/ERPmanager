@@ -660,10 +660,15 @@
 																				"<i class='fas fa-comments'></i></a> #}#" +
 
 																				// Print logic
-																				"#if(JobTicketFile != '' && JobTicketFile != null){# " +
-																				"<a class='grid-icon' href='#=JobTicketFile #' target='_blank' title='Print'><i style='cursor: pointer;' class='far fa-file-pdf-o'></i></a> #} " +
-																				"else {# " +
-																				"<a class='grid-icon' onclick='fetchJobTicketPrintFilePdf(\"#= JobTicketId #\")' title='Print'><i style='cursor: pointer;' class='far fa-file-pdf'></i></a> #}#" +
+																				"# if (IsJobTicketFileAvailable) { #" +
+																				"<a class='grid-icon' href='#= JobTicketFile #' target='_blank' title='Print'>" +
+																				"<i style='cursor: pointer;' class='far fa-file-pdf-o'></i>" +
+																				"</a>" +
+																				"# } else { #" +
+																				"<a class='grid-icon' href='javascript:void(0);' onclick=\"fetchJobTicketPrintFilePdf('#= JobTicketId #')\" title='Print'>" +
+																				"<i style='cursor: pointer;' class='far fa-file-pdf'></i>" +
+																				"</a>" +
+																				"# } #" +
 
 																				// Add comment logic
 																				"#if(" + @isAddCommentPermInt + "==1){# " +
