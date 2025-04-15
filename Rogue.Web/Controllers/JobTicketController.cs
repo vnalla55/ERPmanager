@@ -915,41 +915,44 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(poToItemViewModel, Newtonsoft.Json.Formatting.Indented);
                 var itemClassResponse = _apiHelper.GetAsync("Common/GetItemClassByBranch?branchId=" + branchId, tokenValue);
-
+               
                 List<SelectListItem> itemClassList = new List<SelectListItem>();
                 if (itemClassResponse.Code == (int)HttpStatusCode.OK && itemClassResponse.Data != null)
                 {
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
                 }
-                response = _apiHelper.PostAsync("JobTicket/FillFleetPurchaseOrderNo", requestBody, tokenValue);
-                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
-                {
-                    JobTicketFleetDetailViewModel jobTicketFleetDetailViewModel = new JobTicketFleetDetailViewModel();
-                    FillPurchaseOrderNo fillPurchaseOrderNo = JsonConvert.DeserializeObject<FillPurchaseOrderNo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    jobTicketFleetDetailViewModel.ListOfFleetPurchaseOrder = fillPurchaseOrderNo.ListOfFleetPurchaseOrder;
-                    jobTicketFleetDetailViewModel.ListOfItemClass = itemClassList;
+                JobTicketFleetDetailViewModel jobTicketFleetDetailViewModel = new JobTicketFleetDetailViewModel();
+                jobTicketFleetDetailViewModel.ListOfItemClass = itemClassList;
+                //response = _apiHelper.PostAsync("JobTicket/FillFleetPurchaseOrderNo", requestBody, tokenValue);
+                //if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                //{
+                //    JobTicketFleetDetailViewModel jobTicketFleetDetailViewModel = new JobTicketFleetDetailViewModel();
+                //    FillPurchaseOrderNo fillPurchaseOrderNo = JsonConvert.DeserializeObject<FillPurchaseOrderNo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                //    jobTicketFleetDetailViewModel.ListOfFleetPurchaseOrder = fillPurchaseOrderNo.ListOfFleetPurchaseOrder;
+                //    jobTicketFleetDetailViewModel.ListOfItemClass = itemClassList;
 
-                    if (isMobileUI)
-                    {
-                        return PartialView("_AddFleetMobileUI", jobTicketFleetDetailViewModel);
-                    }
-                    else
-                    {
-                        return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
-                    }
-                }
-                else
-                {
-                    if (isMobileUI)
-                    {
-                        return PartialView("_AddFleetMobileUI", new JobTicketFleetDetailViewModel());
-                    }
-                    else
-                    {
-                        return PartialView("_AddFleets", new JobTicketFleetDetailViewModel());
-                    }
-                }
+                //    if (isMobileUI)
+                //    {
+                //        return PartialView("_AddFleetMobileUI", jobTicketFleetDetailViewModel);
+                //    }
+                //    else
+                //    {
+                //        return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
+                //    }
+                //}
+                //else
+                //{
+                //    if (isMobileUI)
+                //    {
+                //        return PartialView("_AddFleetMobileUI", new JobTicketFleetDetailViewModel());
+                //    }
+                //    else
+                //    {
+                //        return PartialView("_AddFleets", new JobTicketFleetDetailViewModel());
+                //    }
+                //}
+                return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
             }
             catch (Exception ex)
             {
@@ -1143,40 +1146,44 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(poToItemViewModel, Newtonsoft.Json.Formatting.Indented);
                 var itemClassResponse = _apiHelper.GetAsync("Common/GetItemClassByBranch?branchId=" + branchId, tokenValue);
 
+            
                 List<SelectListItem> itemClassList = new List<SelectListItem>();
                 if (itemClassResponse.Code == (int)HttpStatusCode.OK && itemClassResponse.Data != null)
                 {
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
                 }
-                response = _apiHelper.PostAsync("JobTicket/FillEquipmentPurchaseOrderNo", requestBody, tokenValue);
-                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
-                {
-                    JobTicketEquipmentsDetailViewModel jobTicketEquipmentsDetailViewModel = new JobTicketEquipmentsDetailViewModel();
-                    FillPurchaseOrderNo fillPurchaseOrderNo = JsonConvert.DeserializeObject<FillPurchaseOrderNo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    jobTicketEquipmentsDetailViewModel.ListOfEquipmentTypePurchaseOrder = fillPurchaseOrderNo.ListOfEquipmentTypePurchaseOrder;
-                    jobTicketEquipmentsDetailViewModel.ListOfItemClass = itemClassList;
+                JobTicketEquipmentsDetailViewModel jobTicketEquipmentsDetailViewModel = new JobTicketEquipmentsDetailViewModel();
+                jobTicketEquipmentsDetailViewModel.ListOfItemClass = itemClassList;
+                //response = _apiHelper.PostAsync("JobTicket/FillEquipmentPurchaseOrderNo", requestBody, tokenValue);
+                //if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                //{
+                //    JobTicketEquipmentsDetailViewModel jobTicketEquipmentsDetailViewModel = new JobTicketEquipmentsDetailViewModel();
+                //    FillPurchaseOrderNo fillPurchaseOrderNo = JsonConvert.DeserializeObject<FillPurchaseOrderNo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                //    jobTicketEquipmentsDetailViewModel.ListOfEquipmentTypePurchaseOrder = fillPurchaseOrderNo.ListOfEquipmentTypePurchaseOrder;
+                //    jobTicketEquipmentsDetailViewModel.ListOfItemClass = itemClassList;
 
-                    if (isMobileUI)
-                    {
-                        return PartialView("_AddEquipmentsMobileUI", jobTicketEquipmentsDetailViewModel);
-                    }
-                    else
-                    {
-                        return PartialView("_AddEquipments", jobTicketEquipmentsDetailViewModel);
-                    }
-                }
-                else
-                {
-                    if (isMobileUI)
-                    {
-                        return PartialView("_AddEquipmentsMobileUI", new JobTicketEquipmentsDetailViewModel());
-                    }
-                    else
-                    {
-                        return PartialView("_AddEquipments", new JobTicketEquipmentsDetailViewModel());
-                    }
-                }
+                //    if (isMobileUI)
+                //    {
+                //        return PartialView("_AddEquipmentsMobileUI", jobTicketEquipmentsDetailViewModel);
+                //    }
+                //    else
+                //    {
+                //        return PartialView("_AddEquipments", jobTicketEquipmentsDetailViewModel);
+                //    }
+                //}
+                //else
+                //{
+                //    if (isMobileUI)
+                //    {
+                //        return PartialView("_AddEquipmentsMobileUI", new JobTicketEquipmentsDetailViewModel());
+                //    }
+                //    else
+                //    {
+                //        return PartialView("_AddEquipments", new JobTicketEquipmentsDetailViewModel());
+                //    }
+                //}
+                return PartialView("_AddEquipments", jobTicketEquipmentsDetailViewModel);
             }
             catch (Exception ex)
             {
