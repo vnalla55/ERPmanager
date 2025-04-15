@@ -1,4 +1,5 @@
 ﻿using Kendo.Mvc.UI;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -33,12 +34,15 @@ namespace Rogue.Web.Controllers
         private readonly IClaimsHelper _claimsHelper;
         private readonly IApiHelper _apiHelper;
         private readonly HttpClient _httpClient;
-        public JobTicketController(ILogger<JobTicketController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, HttpClient httpClient)
+        private readonly IWebHostEnvironment _webHostEnvironment;
+
+        public JobTicketController(ILogger<JobTicketController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, HttpClient httpClient, IWebHostEnvironment webHostEnvironment)
         {
             _logger = logger;
             _claimsHelper = claimsHelper;
             _apiHelper = apiHelper;
             _httpClient = httpClient;
+            _webHostEnvironment = webHostEnvironment;
         }
 
         /// <summary>
@@ -171,6 +175,19 @@ namespace Rogue.Web.Controllers
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketListViewModelData objDataResponse = JsonConvert.DeserializeObject<JobTicketListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    foreach (var jobTicket in objDataResponse.Data)
+                    {
+                        var fileName = jobTicket.JobTicketFile;
+                        if (!string.IsNullOrEmpty(fileName))
+                        {
+                            var path = Path.Combine(_webHostEnvironment.ContentRootPath, "Resources", "JobTicketFile", fileName);
+                            jobTicket.IsJobTicketFileAvailable = System.IO.File.Exists(path);
+                        }
+                        else
+                        {
+                            jobTicket.IsJobTicketFileAvailable = false;
+                        }
+                    }
                     var result = new DataSourceResult() { Data = objDataResponse.Data, Total = objDataResponse.Total };
                     return Json(result);
                 }
@@ -6231,6 +6248,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        [HttpPost]
         public IActionResult GenerateJobTicketPdf(Guid id)
         {
             ApiResponseModel response = new ApiResponseModel();
