@@ -13,11 +13,8 @@ namespace Rogue.Common.Models
         public string ItemClassName { get; set; }
 
         public List<long> BranchsIds { get; set; }
-        public List<Guid> JobClassTypeIds { get; set; }
         public string BranchesName { get; set; }
-        public string JobTypesName { get; set; }
         public List<SelectListItem> ListOfBranchs { get; set; }
-        public List<SelectListItem> ListOfJobClassTypes { get; set; }
         public string SystemUseNo { get; set; }
 
         public List<SelectListItem> ListOfCategory { get; set; }
@@ -45,7 +42,6 @@ namespace Rogue.Common.Models
         public ItemClassViewModel()
         {
             ListOfCategory = new List<SelectListItem>();
-            ListOfJobClassTypes = new List<SelectListItem>();
         }
 
     }
