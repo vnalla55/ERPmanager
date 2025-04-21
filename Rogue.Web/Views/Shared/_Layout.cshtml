@@ -504,16 +504,13 @@
     <div id="content">
         <header class="fixed-top w-100">
             <div class="container-fluid">
-                <div class="row">
-                    <div class="col-4">
+                <div class="row gutter-10 header_row">
+                    <div class="col-9 col-sm-5 col-lg-4 order-sm-1 d-flex">
                         @* <a href=@Url.Action("Index","dashboard") class="logobg"><img src="@Url.Content("~/images/logo.jpg")" alt="" class="img-fluid"></a> *@
                         <a href=@Url.Action("Index","dashboard") class="logobg"><img style="width:210px;height:52px" alt="" class="img-fluid logo-image" src="@UserSession.CompanyProfile"></a>
                         <button type="button" id="sidebarCollapse" class="btn btn-link text-danger"> <i class="fas fa-bars"></i> </button>
                     </div>
-                    <div class="col-4 text-center d-flex justify-content-end align-items-center" style="padding:10px;">
-                        <input type="search" name="menusearch" id="menusearch" onfocus=autocomplateforbox(this); placeholder="search menu" class="form-control" />
-                    </div>
-                    <div class="col-4 d-flex text-right justify-content-end align-items-center">
+                    <div class="col-3 col-lg-4 order-sm-3 d-flex text-right justify-content-end align-items-center">
                         @* <div class="timezone mr-3">
                         <span style="font-weight:bold">Session Time Remaining &nbsp; </span>
                         <span style="font-weight:bold" id="hours">00</span> :
@@ -531,6 +528,9 @@
                             </div>
                         </div>
                         <a href=@Url.Action("Logout","Home") class="hd-icon" title="Log Out"> <i class="fas fa-sign-out-alt"></i></a>
+                    </div>
+                    <div class="col-12 col-sm-4 col-lg-4 order-sm-2 text-center d-flex justify-content-end align-items-center" style="padding:10px;">
+                        <input type="search" name="menusearch" id="menusearch" onfocus=autocomplateforbox(this); placeholder="search menu" class="form-control" />
                     </div>
                 </div>
             </div>

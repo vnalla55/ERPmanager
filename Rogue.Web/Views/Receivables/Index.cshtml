@@ -11,12 +11,12 @@
             <div class="col-sm-12">
                 <div class="border-bottom pbp10">
                     <div class="row align-items-center">
-                        <div class="col-sm-7 headNavigation">
+                        <div class="col-10 col-sm-7 headNavigation">
                             <h1 class="font-size20 text-danger d-inline-block">Receivables</h1>
                         </div>
-                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <div class="col-2 col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
                             @*<a class="ml-1 roundbtn" href="#"><i class="fas fa-cog"></i></a>*@
-                            <a class="ml-1 roundbtn" href="@Url.Action("Index","Dashboard")"><i class="fas fa-arrow-left" title="Back"></i></a>
+                            <a class="ml-sm-1 roundbtn" href="@Url.Action("Index","Dashboard")"><i class="fas fa-arrow-left" title="Back"></i></a>
                         </div>
                     </div>
 
@@ -25,7 +25,7 @@
             </div>
         </div>
         <div class="row gutter-20">
-            <div class="col-sm-12 mt-3">
+            <div class="col-sm-12 mt-3 d-flex">
                 @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
                 {
                     <a href="@Url.Action("CreateNewTicket", "JobTicket",new { isListlocation="Yes" })" class="boxshadow p-2 borderbox font-size14">
@@ -51,7 +51,7 @@
         <div class="row mt-3 mt-xl-3 mb-2 gutter-20">
             <div class="col-sm-12 mb-4">
                 <div class="bg-white boxshadow h-100 pl-3 -pb-3 pt-1 pb-1">
-                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5">
+                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 row-cols-xl-5">
                         <div class="col mt-3 mb-3">
                             <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Tickets </div>
                             <ul class="linklist">

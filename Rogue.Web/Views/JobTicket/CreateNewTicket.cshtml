@@ -204,7 +204,7 @@
             <div class="col-sm-12">
                 <div class="border-bottom pbp10">
                     <div class="row align-items-center">
-                        <div class="col-sm-4 headNavigation">
+                        <div class="col-10 col-sm-6 col-md-4 headNavigation order-1">
                             @if (ViewBag.IsViewOnly)
                             {
                                 <h1 class="font-size20 text-danger d-inline-block">Job Ticket</h1>
@@ -238,7 +238,7 @@
                                 }
                             }
                         </div>
-                        <div class="col-sm-4 text-sm-center">
+                        <div class="col-sm-4 text-sm-center order-sm-2 order-3">
                             @if (Model.JobTicketId != Guid.Empty)
                             {
                                 @if (Model.PreviousRecordId != null && Model.PreviousRecordId != Guid.Empty)
@@ -247,7 +247,7 @@
                                         <i class="fas fa-chevron-left"></i>
                                     </button>
                                 }
-                                <span class="mx-3">
+                                <span class="mx-1 mx-md-3">
                                     <strong>Job Ticket @Model.JobTicketNo</strong>
                                 </span>
                                 @if (Model.NextRecordId != null && Model.NextRecordId != Guid.Empty)
@@ -258,7 +258,7 @@
                                 }
                             }
                         </div>
-                        <div class="col-sm-4 text-sm-right text-left mt-1 mt-sm-0">
+                        <div class="col-2 col-md-4 text-sm-right text-left mt-1 mt-sm-0 order-2 order-sm-3">
                             @if (isListLocation.ToString() == "No")
                             {
                                 @*<a class="ml-1 roundbtn" href="@Url.Action("Index", "JobTicket")"><i class="fas fa-arrow-left"></i></a>*@
@@ -288,7 +288,7 @@
                                 <div class="col-12">
                                     <div class="p-3">
                                         <div class="row gutter-20">
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Service Date <samp class="text-danger">*</samp></label>
                                                     <div class="input-group" id="datetimepicker1">
@@ -302,7 +302,7 @@
                                             </div>
                                             @if (IsAdmin || isEditJobticketNoPerm)
                                             {
-                                                <div class="col-sm-6 col-md-3">
+                                                <div class="col-sm-6 col-md-4 col-lg-3">
                                                     <div class="form-group position-relative">
                                                         @Html.LabelFor(p => p.JobTicketNo, "Job Ticket No")
                                                         <samp class="text-danger">*</samp>
@@ -312,7 +312,7 @@
                                             }
                                             else
                                             {
-                                                <div class="col-sm-6 col-md-3">
+                                                <div class="col-sm-6 col-md-4 col-lg-3">
                                                     <div class="form-group position-relative">
                                                         @Html.LabelFor(p => p.JobTicketNo, "Job Ticket No")
                                                         <samp class="text-danger">*</samp>
@@ -320,7 +320,7 @@
                                                     </div>
                                                 </div>
                                             }
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Branch Location <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
@@ -329,7 +329,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Select Supervisor <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
@@ -338,7 +338,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Select Customers<samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
@@ -356,7 +356,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Job Type <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
@@ -389,7 +389,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Billing Type <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
@@ -398,7 +398,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3 projectDetail">
+                                            <div class="col-sm-6 col-md-4 col-lg-3 projectDetail">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Select Project</label>
                                                     <div class="form-group">
@@ -407,7 +407,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3 projectDetail projectChangeDetail">
+                                            <div class="col-sm-6 col-md-4 col-lg-3 projectDetail projectChangeDetail">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Select Change Order </label>
                                                     <div class="form-group">
@@ -416,7 +416,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3 projectDetail">
+                                            <div class="col-sm-6 col-md-4 col-lg-3 projectDetail">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Select Bid Class </label>
                                                     <div class="form-group">
@@ -425,7 +425,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3 projectDetail">
+                                            <div class="col-sm-6 col-md-4 col-lg-3 projectDetail">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Select Bid Item </label>
                                                     <div class="form-group">
@@ -434,7 +434,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Customer's Representative <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
@@ -443,7 +443,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Select Lease Location <samp class="text-danger">*</samp></label>
                                                     <div class="form-group">
@@ -452,7 +452,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     @Html.LabelFor(p => p.AFENumber, "AFE/Property #")
                                                     <samp class="text-danger">*</samp>
@@ -472,7 +472,7 @@
                                             </div>
 
 
-                                            <div class="col-sm-4 col-md-3 col-lg-3 col-xl-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="">Customer Sales Tax Type</label>
                                                     <div class="form-group">
@@ -484,7 +484,7 @@
                                             @{
                                                 var IsCustomeTax = Model.CustomerSalesTaxTypeId == 4 ? "" : "d-none";
                                             }
-                                            <div class="col-sm-4 col-md-3 col-lg-3 col-xl-3 divddlCusTax @IsCustomeTax">
+                                            <div class="col-sm-6 col-md-4 col-lg-3 divddlCusTax @IsCustomeTax">
                                                 <div class="form-group position-relative">
                                                     <label for="">Select Custom Tax Name</label>
                                                     <div class="form-group">
@@ -516,7 +516,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <div class="col-sm-6 col-md-3">
+                                            <div class="col-sm-6 col-md-4 col-lg-3">
                                                 <div class="form-group position-relative">
                                                     <label for="exampleInputEmail1">Tax Percentage</label>
                                                     <div class="form-group">
@@ -524,7 +524,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            @*<div class="col-sm-6 col-md-3">
+                                            @*<div class="col-sm-6 col-md-4 col-lg-3">
                                         <div class="form-group position-relative">
                                         <label for="exampleInputEmail1">PO List <samp class="text-danger">*</samp></label>
                                         <div class="form-group">
@@ -593,7 +593,7 @@
                                         </table>
                                     </div>
 
-                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-lg-none">
+                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnAddNewEmpMV" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
                                     </div>
                                     <div id="mobileviewjtemp">
@@ -701,7 +701,7 @@
                                         </table>
                                     </div>
 
-                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-lg-none">
+                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnAddNewFleetsmv" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
                                     </div>
                                     <div id="mobileviewjtfleet">
@@ -752,7 +752,7 @@
                                         </table>
                                     </div>
 
-                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-lg-none">
+                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnMVAddNewEquipments" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
                                     </div>
                                     <div id="mobileviewjtequip">
@@ -806,7 +806,7 @@
                                         </table>
                                     </div>
 
-                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-lg-none">
+                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnAddNewHaulMV" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
                                     </div>
                                     <div id="mobileviewjthaul">
@@ -854,7 +854,7 @@
                                         </table>
                                     </div>
 
-                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-lg-none">
+                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnAddNewServiceMV" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
                                     </div>
                                     <div id="mobileviewjtservice">
@@ -899,7 +899,7 @@
                                         </table>
                                     </div>
 
-                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-lg-none">
+                                    <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnAddNewMaterialMV" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
                                     </div>
                                     <div id="mobileviewjtmaterial">

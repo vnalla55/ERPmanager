@@ -195,7 +195,7 @@
 			<div class="col-sm-12">
 				<div class="border-bottom pbp10">
 					<div class="row align-items-center">
-						<div class="col-sm-7 headNavigation">
+						<div class="col-10 col-sm-7 headNavigation">
 							<h1 class="font-size20 text-danger d-inline-block">
 								<a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
 								@if (isApprovedTickets != null && Convert.ToInt32(isApprovedTickets) == (int)ApprovedStatusEnum.Approved)
@@ -212,7 +212,7 @@
 								}
 							</h1>
 						</div>
-						<div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+						<div class="col-2 col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
 							<input type="hidden" id="locationTab" value="@locationTab" />
 							<a class="ml-1 roundbtn" href="@Url.Action("Index","Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
 						</div>
@@ -229,7 +229,7 @@
 			<div class="resp-tabs-container hor_1 boxshadow">
 				<div class="p-3">
 					<div class="row align-items-center mb-2">
-						<div class="col-8 text-sm-left text-left">
+						<div class="col-md-8 text-md-left text-left">
 							<div class="form-inline mb-2">
 								<label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
 								<select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
@@ -283,7 +283,7 @@
 							</div>
 
 						</div>
-						<div class="col-4 text-sm-right text-right mt-1 mt-sm-0">
+						<div class="col-md-4 text-md-right text-left mt-1 mt-sm-0">
 							@if (IsAdmin)
 							{
 								<a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
@@ -475,7 +475,7 @@
 				</div>
 				<div class="p-3">
 					<div class="row align-items-center mb-2">
-						<div class="col-8 text-sm-left text-left">
+						<div class="col-md-8 text-md-left text-left">
 							<div class="form-inline mb-2">
 								<label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
 								<select id="columnameApproved" name="columnameApproved" class="form-control selectpicker" required multiple data-selected-text-format="count">
@@ -528,15 +528,15 @@
 								<span class="ml-2">Ticket Total:&nbsp;</span><span id="pageWiseRITicketTotal">$ 0.00</span>
 							</div>
 						</div>
-						<div class="col-4 text-sm-right text-right mt-1 mt-sm-0">
+						<div class="col-md-4 text-md-right text-left mt-1 mt-sm-0">
 							@*  @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Combine GenerateInvoice" && m.IsAccess).Any())
                             {
                             <button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnCmndGeberateInvoice" onclick="location.href='#'">Combine & Generate Invoice</button>
                             } *@
 							@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Generate Invoice" && m.IsAccess).Any())
 							{
-								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnGenerateInvoiceMultple" onclick="location.href='#'">Generate Individual invoices</button>
-								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm" id="btnGenerateInvoice" onclick="location.href='#'">Combine & Generate Invoice</button>
+								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoiceMultple" onclick="location.href='#'">Generate Individual invoices</button>
+								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoice" onclick="location.href='#'">Combine & Generate Invoice</button>
 							}
 							@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Export" && m.IsAccess).Any())
 							{
@@ -732,12 +732,12 @@
 					</div>
 				</div>
 				<div class="p-3">
-					<div class="container-fluid">
+					<div>
 						<div class="row align-items-center">
 							<div class="col-sm-12">
 								<div class="pbp10">
 									<div class="row align-items-center">
-										<div class="col-sm-7">
+										<div class="col-md-7">
 											<div class="form-inline mb-2">
 												<label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
 												<select id="columnameInvoiceTracker" name="columnameInvoiceTracker" class="form-control selectpicker" required multiple data-selected-text-format="count">
@@ -793,7 +793,7 @@
 												<span class="ml-2">Invoice Total:&nbsp;</span><span id="pageWiseITicketTotal">$ 0.00</span>
 											</div>
 										</div>
-										<div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+										<div class="col-md-5 text-md-right text-left mt-1 mt-sm-0">
 											@if (IsAdmin)
 											{
 												<a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllInvApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
