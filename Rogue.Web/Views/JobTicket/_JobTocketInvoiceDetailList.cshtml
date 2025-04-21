@@ -44,13 +44,13 @@
             @Html.ValidationMessageFor(a => a.ItemId, "", new { @style = "color:red" })*@
                     <select class="form-control lstItem ItemId ItemIdSelect2" name="ItemIds" onchange="SetItemIdValue(this)">
                         <option value="00000000-0000-0000-0000-000000000000">-- Select --</option>
-                        @if (Model.InvoiceFileType != (int)InvoiceFileTypeEnum.FieldTicketSummary)
-                        {
+                      @*   @if (Model.InvoiceFileType != (int)InvoiceFileTypeEnum.FieldTicketSummary)
+                        { *@
                             @if (Model.ItemId != null && !string.IsNullOrEmpty(Model.ItemName))
                             {
                                 <option selected value="@Model.ItemId">@Model.ItemName</option>
                             }
-                        }
+                        @* } *@
                     </select>
                 </div>
             }

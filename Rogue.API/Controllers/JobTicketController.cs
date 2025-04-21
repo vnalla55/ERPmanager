@@ -1,6 +1,9 @@
 ﻿using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Rogue.API.Helpers;
@@ -11,6 +14,7 @@ using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.Linq;
 using System.Net;
 using System.Security.Claims;
@@ -29,10 +33,12 @@ namespace Rogue.API.Controllers
         private readonly IClaimsHelper _claimsHelper;
         private readonly IPurchaseOrderInvoiceRepo _purchaseOrderInvoiceRepo;
         private readonly IHostEnvironment _hostEnvironment;
+        private readonly IConfiguration _configuration;
         private readonly ICommonRepo _commonrepo;
 
-        public JobTicketController(ILogger<JobTicketController> logger, IJobTicketRepo jobTicketRepo, IClaimsHelper claimsHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, IHostEnvironment hostEnvironment, ICommonRepo commonRepo)
+        public JobTicketController(IConfiguration configuration, ILogger<JobTicketController> logger, IJobTicketRepo jobTicketRepo, IClaimsHelper claimsHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, IHostEnvironment hostEnvironment, ICommonRepo commonRepo)
         {
+            _configuration = configuration;
             _logger = logger;
             _jobTicketRepo = jobTicketRepo;
             _claimsHelper = claimsHelper;
@@ -2287,6 +2293,73 @@ namespace Rogue.API.Controllers
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
                 response = _jobTicketRepo.GetCombineAndGenerateInvoice(request);
+                // Step 2: Get the JobClassTypeId from response.Data (assuming it's a list of dynamic or known structure)
+                var jobClassTypeId = ""; // Set default
+                if (response.Data is IEnumerable<dynamic> jobTicketList)
+                {
+                    var firstTicket = jobTicketList.FirstOrDefault();
+                    if (firstTicket != null && firstTicket.JobClassTypeId != null)
+                    {
+                        jobClassTypeId = firstTicket.JobClassTypeId.ToString();
+                    }
+                }
+
+                // Step 3: If we have a valid ID, run static SQL query
+                if (!string.IsNullOrEmpty(jobClassTypeId))
+                {
+                    var equipmentData = new List<dynamic>();
+
+                    using (var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection")))
+                    {
+                        connection.Open();
+                        var query = $@"
+                    SELECT DISTINCT 
+                        jteds.ItemClassId,
+                        jt.JobTicketId,
+                        jt.JobTicketNo,
+                        jct.JobClassTypeName,
+                        uom.UnitOfMeasureName,
+                        gl.GLCode
+                    FROM JobClassType jct
+                    INNER JOIN JobTicket jt ON jct.JobClassTypeId = jt.JobClassTypeId
+                    INNER JOIN JobTicketEquipmentsDetail jteds ON jt.JobTicketId = jteds.JobTicketId
+                    LEFT JOIN JobClassTypeGLCodeMapping glmap ON jct.JobClassTypeId = glmap.JobClassTypeId
+                    LEFT JOIN EquipmentGLCode gl ON glmap.EquipmentGLCodeId = gl.EquipmentGLCodeId
+                    LEFT JOIN UOMforCustomerAndVendor uom ON jteds.UOMforCustomerAndVendorId = uom.Id
+                    WHERE jct.JobClassTypeId = @JobClassTypeId
+                        AND jct.Status = 1
+                        AND uom.Status = 1
+                        AND gl.Status = 1
+                        AND jct.ApprovedStatus = 2
+                        AND jt.ApprovedStatus = 2
+                        AND gl.ApprovedStatus = 2";
+
+
+                        using (var command = new SqlCommand(query, connection))
+                        {
+                            command.Parameters.AddWithValue("@JobClassTypeId", jobClassTypeId);
+                            using (var reader = command.ExecuteReader())
+                            {
+                                while (reader.Read())
+                                {
+                                    equipmentData.Add(new
+                                    {
+                                        ItemClassId = reader["ItemClassId"],
+                                        JobTicketId = reader["JobTicketId"],
+                                        JobTicketNo = reader["JobTicketNo"].ToString(),
+                                        JobClassTypeName = reader["JobClassTypeName"].ToString(),
+                                        UnitOfMeasureName = reader["UnitOfMeasureName"].ToString(),
+                                        GLCode = reader["GLCode"].ToString()
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    // You can now use this equipmentData list as needed, for example:
+                    response.Data = new { JobTickets = response.Data, EquipmentDetails = equipmentData };
+                    response.Message = "Combined invoice and equipment data fetched successfully.";
+                }
             }
             catch (Exception ex)
             {
@@ -2312,6 +2385,7 @@ namespace Rogue.API.Controllers
         public IActionResult CombineAndGenerateMultiInvoice(GenerateInvoice request)
         {
             ApiResponseModel response = new ApiResponseModel();
+
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
@@ -2322,10 +2396,14 @@ namespace Rogue.API.Controllers
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
 
-                _logger.LogError($"JobTicketController CombineAndGenerateInvoice - {ex}");
+                _logger.LogError($"JobTicketController CombineAndGenerateMultiInvoice - {ex}");
             }
+
             return StatusCode(response.Code, response);
         }
+
+
+
 
         /// <summary>
         /// Combines and generates an invoice and saves it based on the provided request data.
