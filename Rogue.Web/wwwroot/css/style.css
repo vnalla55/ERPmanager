@@ -448,7 +448,9 @@ button.grid-icon{ display: inline-block; padding: 1px 6px; line-height: 15px;}
 .cursor-pointer{
 	cursor:pointer;
 }
-
+.select2.select2-container {
+	width: 100% !important;
+}
 .select2-container--default .select2-selection--single .select2-selection__arrow b {
 	border-color: #888 transparent transparent transparent;
 	border-style: solid;
@@ -479,5 +481,60 @@ button.grid-icon{ display: inline-block; padding: 1px 6px; line-height: 15px;}
 	border: 1px solid #ced4da !important;
 	border-radius: .25rem !important;
 	transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out !important;
+}
+.table-responsive#desktopemptbldiv {
+	overflow-x: auto;
+}
+
+@media (max-width: 768px) {
+	.table-responsive.d-none ~ .col-auto.d-md-none {
+		display: block !important;
+	}
+}
+
+@media (max-width: 767px) {
+	.borderbox {
+		margin-right: 8px;
+	}
+	.borderbox:last-child {
+		margin-right: 0px;
+	}
+	.borderbox span {
+		margin-left: 25px;
+	}
+	.headNavigation .font-size20 {
+		font-size: 18px;
+	}
+}
+
+@media (max-width: 575px) {
+	.header_row .logobg .logo-image {
+		max-width: 176px;
+		max-height: 42px;
+	}
+	.header_row .logobg {
+		padding-right: 8px;
+	}
+	.header_row .hd-icon {
+		padding: 8px 10px;
+		font-size: 17px;
+	}
+	.header_row .form-control {
+		font-size: 13px;
+		padding: 3px 10px;
+		height: 30px;
+	}
+	.content-topspace {
+		margin-top: 105px;
+	}
+	.header_row > .col-12 {
+		padding-top: 5px !important;
+	}
+	#parentHorizontalTab .resp-tab-content.hor_1 .btn {
+		font-size: 13px;
+	}
+	#parentHorizontalTab .ml-1.roundbtn {
+		margin-left: 2px !important;
+	}
 }
 
