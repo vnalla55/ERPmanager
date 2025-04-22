@@ -1,6 +1,9 @@
 ﻿using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Rogue.API.Helpers;
@@ -11,6 +14,7 @@ using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
+using System.Dynamic;
 using System.Linq;
 using System.Net;
 using System.Security.Claims;
@@ -29,10 +33,12 @@ namespace Rogue.API.Controllers
         private readonly IClaimsHelper _claimsHelper;
         private readonly IPurchaseOrderInvoiceRepo _purchaseOrderInvoiceRepo;
         private readonly IHostEnvironment _hostEnvironment;
+        private readonly IConfiguration _configuration;
         private readonly ICommonRepo _commonrepo;
 
-        public JobTicketController(ILogger<JobTicketController> logger, IJobTicketRepo jobTicketRepo, IClaimsHelper claimsHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, IHostEnvironment hostEnvironment, ICommonRepo commonRepo)
+        public JobTicketController(IConfiguration configuration, ILogger<JobTicketController> logger, IJobTicketRepo jobTicketRepo, IClaimsHelper claimsHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, IHostEnvironment hostEnvironment, ICommonRepo commonRepo)
         {
+            _configuration = configuration;
             _logger = logger;
             _jobTicketRepo = jobTicketRepo;
             _claimsHelper = claimsHelper;
@@ -2312,6 +2318,7 @@ namespace Rogue.API.Controllers
         public IActionResult CombineAndGenerateMultiInvoice(GenerateInvoice request)
         {
             ApiResponseModel response = new ApiResponseModel();
+
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
@@ -2322,10 +2329,14 @@ namespace Rogue.API.Controllers
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
 
-                _logger.LogError($"JobTicketController CombineAndGenerateInvoice - {ex}");
+                _logger.LogError($"JobTicketController CombineAndGenerateMultiInvoice - {ex}");
             }
+
             return StatusCode(response.Code, response);
         }
+
+
+
 
         /// <summary>
         /// Combines and generates an invoice and saves it based on the provided request data.

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
@@ -26,6 +27,7 @@ using SendGrid;
 using Snickler.EFCore;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -8529,6 +8531,59 @@ namespace Rogue.API.Repository
                     response.Code = (int)HttpStatusCode.NotFound;
                     response.Message = CommonString.NoRecordFound;
                 }
+                var equipmentData = new List<dynamic>();
+                Guid jobClassTypeId = Guid.Empty;
+                if (response.Data != null)
+                {
+                    jobClassTypeId = Guid.Parse(response.Data.JobClassTypeId.ToString());
+                }
+                foreach (var jobTicketId in request.JobTicketId)
+                {
+                    if (jobClassTypeId != Guid.Empty)
+                    {
+                        using (var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection")))
+                        {
+                            connection.Open();
+                            using (var command = new SqlCommand("GetJobTicketDetailsByJobClassType", connection))
+                            {
+                                command.CommandType = CommandType.StoredProcedure;
+                                command.Parameters.Add("@JobClassTypeId", SqlDbType.UniqueIdentifier).Value = jobClassTypeId;
+                                command.Parameters.AddWithValue("@JobTicketId", jobTicketId);
+                                using (var reader = command.ExecuteReader())
+                                {
+                                    while (reader.Read())
+                                    {
+                                        equipmentData.Add(new
+                                        {
+                                            ItemId = reader["ItemId"],
+                                            ItemName = reader["ItemName"],
+                                            ItemClassId = reader["ItemClassId"],
+                                            JobTicketId = reader["JobTicketId"],
+                                            JobTicketNo = reader["JobTicketNo"]?.ToString(),
+                                            JobClassTypeName = reader["JobClassTypeName"]?.ToString(),
+                                            UOMName = reader["UnitOfMeasureName"]?.ToString(),
+                                            JobClassTypeId = jobClassTypeId,
+                                            ItemDescription = reader["ItemDescription"],
+                                            UnitPrice = reader["Rate"],
+                                            Quantity = reader["Quantity"],
+                                            IsTaxApply = reader["IsTaxApply"],
+                                            TaxAmount = reader["Tax"],
+                                            Total = reader["Total"],
+                                            ListOfItemClass = listItemsClass,
+                                            SeviceDate = reader["ServiceDate"]
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                response.Data = new
+                {
+                    JobTicket = response.Data,
+                    EquipmentDetails = equipmentData
+                };
+                response.Message = "Combined invoice and equipment data fetched successfully.";
             }
             catch (Exception ex)
             {
@@ -9210,6 +9265,66 @@ namespace Rogue.API.Repository
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
                     response.Message = CommonString.NoRecordFound;
+                }
+
+                Guid jobClassTypeId = Guid.Empty;
+                string jobTicketId = string.Empty;
+                if (response.Data is IEnumerable<dynamic> jobTicketList)
+                {
+                    var firstTicket = jobTicketList.FirstOrDefault();
+                    if (firstTicket?.JobClassTypeId != null)
+                    {
+                        jobTicketId = firstTicket.JobTicketInvoiceDetailViewModels[0].JobTicketId.ToString();
+                        jobClassTypeId = Guid.Parse(firstTicket.JobClassTypeId.ToString());
+                    }
+                }
+
+                if (jobClassTypeId != Guid.Empty)
+                {
+                    var equipmentData = new List<dynamic>();
+                    using (var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection")))
+                    {
+                        connection.Open();
+                        using (var command = new SqlCommand("GetJobTicketDetailsByJobClassType", connection))
+                        {
+                            command.CommandType = CommandType.StoredProcedure;
+                            command.Parameters.Add("@JobClassTypeId", SqlDbType.UniqueIdentifier).Value = jobClassTypeId;
+                            command.Parameters.AddWithValue("@JobTicketId", jobTicketId);
+                            using (var reader = command.ExecuteReader())
+                            {
+                                while (reader.Read())
+                                {
+                                    equipmentData.Add(new
+                                    {
+                                        ItemId = reader["ItemId"],
+                                        ItemName = reader["ItemName"],
+                                        ItemClassId = reader["ItemClassId"],
+                                        JobTicketId = reader["JobTicketId"],
+                                        JobTicketNo = reader["JobTicketNo"]?.ToString(),
+                                        JobClassTypeName = reader["JobClassTypeName"]?.ToString(),
+                                        UOMName = reader["UnitOfMeasureName"]?.ToString(),
+                                        JobClassTypeId = jobClassTypeId,
+                                        ItemDescription = reader["ItemDescription"],
+                                        UnitPrice = reader["Rate"],
+                                        Quantity = reader["Quantity"],
+                                        IsTaxApply = reader["IsTaxApply"],
+                                        TaxAmount = reader["Tax"],
+                                        Total = reader["Total"],
+                                        ListOfItemClass = listItemsClass,
+                                        SeviceDate = reader["ServiceDate"]
+                                    });
+                                }
+                            }
+                        }
+                    }
+
+                    // Merge both results into one object
+                    response.Data = new
+                    {
+                        JobTickets = response.Data,
+                        EquipmentDetails = equipmentData
+                    };
+                    response.Message = "Combined invoice and equipment data fetched successfully.";
                 }
             }
             catch (Exception ex)
@@ -15186,6 +15301,57 @@ namespace Rogue.API.Repository
                 return null;
             }
         }
+
+        //public async Task<ApiResponseModel> GetJobTicketEquipmentDataAsync()
+        //{
+        //    var response = new ApiResponseModel();
+
+        //    try
+        //    {
+        //        var data = await (from gl in db.EquipmentGLCode
+        //                          join ic in db.ItemCode on gl.EquipmentGLCodeId equals ic.EquipmentGLCodeId
+        //                          where gl.Status == (int)StatusEnum.Active &&
+        //                                ic.Status == (int)StatusEnum.Active &&
+        //                                !ic.IsDeleted
+        //                          select new
+        //                          {
+        //                              gl.EquipmentGLCodeId,
+        //                              gl.GLCode,
+        //                              gl.GLName,
+        //                              gl.IsBillable,
+        //                              gl.IsReleaseOption,
+        //                              gl.IsRentalTracking,
+        //                              gl.IsTruckCode,
+        //                              gl.AccountType,
+        //                              gl.AccountSubType,
+        //                              ic.ItemCodeId,
+        //                              ic.ItemCodeName
+        //                          }).Distinct().ToListAsync();
+
+        //        if (data == null || !data.Any())
+        //        {
+        //            response.Code = (int)HttpStatusCode.NotFound;
+        //            response.Message = CommonString.NoRecordFound;
+        //            response.Data = new List<object>();
+        //        }
+        //        else
+        //        {
+        //            response.Code = (int)HttpStatusCode.OK;
+        //            response.Message = "Equipment data retrieved successfully.";
+        //            response.Data = data;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"GetJobTicketEquipmentDataAsync Exception: {ex}");
+        //        response.Code = (int)HttpStatusCode.InternalServerError;
+        //        response.Message = "An error occurred while retrieving equipment data.";
+        //        response.Data = new List<object>();
+        //    }
+
+        //    return response;
+        //}
+
 
         public ApiResponseModel GetAFEs(string menuName, long customerId)
         {

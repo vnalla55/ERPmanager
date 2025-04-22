@@ -1,4 +1,5 @@
-﻿using Kendo.Mvc.UI;
+﻿using Kendo.Mvc.Extensions;
+using Kendo.Mvc.UI;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -4731,8 +4732,13 @@ namespace Rogue.Web.Controllers
                 response = _apiHelper.PostAsync("JobTicket/CombineAndGenerateInvoice", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
-                    JobTicketInvoiceViewModel purchaseOrderItemListViewModels = JsonConvert.DeserializeObject<JobTicketInvoiceViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    return View(purchaseOrderItemListViewModels);
+                    JobTicketInvoiceViewModelData purchaseOrderItemListViewModels = JsonConvert.DeserializeObject<JobTicketInvoiceViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    if (purchaseOrderItemListViewModels.JobTicket != null)
+                    {
+                        purchaseOrderItemListViewModels.JobTicket.JobTicketInvoiceDetailViewModels.Clear();
+                        purchaseOrderItemListViewModels.JobTicket.JobTicketInvoiceDetailViewModels.AddRange(purchaseOrderItemListViewModels.EquipmentDetails.Where(x => x.JobClassTypeId == purchaseOrderItemListViewModels.JobTicket.JobClassTypeId).ToList());
+                    }
+                    return View(purchaseOrderItemListViewModels.JobTicket);
                 }
                 else
                 {
@@ -4778,9 +4784,11 @@ namespace Rogue.Web.Controllers
                 response = _apiHelper.PostAsync("JobTicket/CombineAndGenerateMultiInvoice", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
-                    List<JobTicketInvoiceViewModel> purchaseOrderItemListViewModels = JsonConvert.DeserializeObject<List<JobTicketInvoiceViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    foreach (var item in purchaseOrderItemListViewModels)
+                    JobTicketInvoiceViewModelData purchaseOrderItemListViewModels = JsonConvert.DeserializeObject<JobTicketInvoiceViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    foreach (var item in purchaseOrderItemListViewModels.JobTickets)
                     {
+                        item.JobTicketInvoiceDetailViewModels.Clear();
+                        item.JobTicketInvoiceDetailViewModels.AddRange(purchaseOrderItemListViewModels.EquipmentDetails.Where(x => x.JobClassTypeId == item.JobClassTypeId).ToList());
                         multiplJobTicketInvoiceViewModel.JobTicketInvoiceViewModels.Add(item);
                     }
                     return View(multiplJobTicketInvoiceViewModel);
