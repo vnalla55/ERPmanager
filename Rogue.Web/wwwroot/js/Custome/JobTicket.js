@@ -628,12 +628,12 @@ $(document).ready(function () {
     $(".projectDetail").hide();
 
     $(document).on("click", "#tabSummary", function (e) {
-        PrepareSummary();
+        //PrepareSummary();
     });
 
     $(document).on("click", ".resp-tab-active", function (e) {
         if ($(this).text() == 'Summary') {
-            PrepareSummary();
+            //PrepareSummary();
         }
     });
 
@@ -724,6 +724,10 @@ $(document).ready(function () {
                 $('#tblEmployeesSumary').append(html);
 
                 var mvhtml = `<div class="row mvempsummryrow">
+                 <div class="col-12 col-sm-6 pt-2 mb-3">
+                <div class="table-column-head">Item Class</div>
+                     ${Employee.ItemClass}
+                         </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                     ${Employee.Employee}</div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -801,6 +805,7 @@ $(document).ready(function () {
         });
 
         $("#mobileviewjtemp .container-fluid").each(function () {
+            debugger;
             var row = $(this);
             var Employee = {};
             var skillsSelect = row.find(".listEmployee");
@@ -863,6 +868,10 @@ $(document).ready(function () {
             if (Employee.Employee != '' && Employee.Employee != undefined) {
 
                 var mvhtml = `<div class="row mvempsummryrow">
+                 <div class="col-12 col-sm-6 pt-2 mb-3">
+                    <div class="table-column-head">Item Class</div>
+                     ${Employee.ItemClass}
+                         </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                     ${Employee.Employee}</div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1097,6 +1106,10 @@ $(document).ready(function () {
 
 
                 var mvhtml = `<div class="row mvequipsummryrow">
+                <div class="col-12 col-sm-6 pt-2 mb-3">
+                <div class="table-column-head">Item Class</div>
+                    ${Equipments.ItemClass}
+                    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Equipments.POName}
                                     </div>
@@ -1193,6 +1206,10 @@ $(document).ready(function () {
             Equipments.Total = row.find(".ttlItem").val();
             if (Equipments.POName != '' && Equipments.POName != undefined) {
                 var mvhtml = `<div class="row mvequipsummryrow">
+                <div class="col-12 col-sm-6 pt-2 mb-3">
+                 <div class="table-column-head">Item Class</div>
+                 ${Equipments.ItemClass}
+                 </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Equipments.POName}
                                     </div>
@@ -1338,6 +1355,10 @@ $(document).ready(function () {
 
 
                 var mvhtml = `<div class="row mvfleetsummryrow">
+                <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        ${Fleet.ItemClass}
+    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Fleet.POName}
                                     </div>
@@ -1458,6 +1479,10 @@ $(document).ready(function () {
 
             if (Fleet.POName != '' && Fleet.POName != undefined) {
                 var mvhtml = `<div class="row mvfleetsummryrow">
+                 <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        ${Fleet.ItemClass}
+    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Fleet.POName}
                                     </div>
@@ -1577,6 +1602,10 @@ $(document).ready(function () {
 
 
                 var mvhtml = `<div class="row mvhaulsummryrow">
+                 <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        ${Haul.ItemClass}
+    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Haul.POName}
                                     </div>
@@ -1672,6 +1701,10 @@ $(document).ready(function () {
             Haul.Total = row.find(".ttlItem").val();
             if (Haul.POName != '' && Haul.POName != undefined) {
                 var mvhtml = `<div class="row mvhaulsummryrow">
+                        <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        ${Haul.ItemClass}
+    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Haul.POName}
                                     </div>
@@ -1791,6 +1824,10 @@ $(document).ready(function () {
 
 
                 var mvhtml = `<div class="row mvservicesummryrow">
+                        <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        ${Service.ItemClass}
+    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Service.POName}
                                     </div>
@@ -1886,7 +1923,11 @@ $(document).ready(function () {
             Service.Total = row.find(".ttlItem").val();
             if (Service.POName != '' && Service.POName != undefined) {
                 var mvhtml = `<div class="row mvservicesummryrow">
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
+                 <div class="col-12 col-sm-6 pt-2 mb-3">
+                    <div class="table-column-head">Item Class</div>
+                 ${Service.ItemClass}
+                 </div>
+                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Service.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -2004,6 +2045,10 @@ $(document).ready(function () {
                 $('#tblMaterialsSumary').append(html);
 
                 var mvhtml = `<div class="row mvmaterialsummryrow">
+                 <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        ${Material.ItemClass}
+    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Material.POName}
                                     </div>
@@ -2099,6 +2144,10 @@ $(document).ready(function () {
             Material.Total = row.find(".ttlItem").val();
             if (Material.POName != '' && Material.POName != undefined) {
                 var mvhtml = `<div class="row mvmaterialsummryrow">
+                 <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        ${Material.ItemClass}
+    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                             ${Material.POName}
                                     </div>
@@ -3504,6 +3553,7 @@ $(document).ready(function () {
 });
 
 function generateInvoice(e) {
+    debugger;
     if ($('#ddlInvType').val() != "0") {
         var _url = '/JobTicket/GenertaeInvoice';
         var IsMulti = $('#IsMultiple').val();
@@ -5915,89 +5965,78 @@ function GetAfeNumber() {
     });
 }
 
-$(document).on("change", "#BranchLocationId", function (e) {
+$(document).on("change", "#BranchLocationId", function () {
+    var branchLocationId = $(this).val();
 
-    if ($("#BranchLocationId").val() == '' || $("#BranchLocationId").val() == undefined) {
-        $("#ItemClassId").empty();
-        $("#ItemClassId").trigger("chosen:updated");
-        $("#SupervisorId").empty();
-        $("#SupervisorId").append("<option value>-- Select --</option>");
-        //$("#BillingTypeId").empty();
-        //$("#BillingTypeId").append("<option value>-- Select --</option>");
-        $("#JobClassTypeId").empty();
-        $("#JobClassTypeId").append("<option value>-- Select --</option>");
-        $("#CustomerId").empty();
-        $("#CustomerId").append("<option value>-- Select --</option>");
+    if (!branchLocationId) {
+        $("#ItemClassIds").empty().trigger("chosen:updated");
+        $("#SupervisorId").empty().append("<option value>-- Select --</option>");
+        $("#JobClassTypeId").empty().append("<option value>-- Select --</option>");
+        $("#CustomerId").empty().append("<option value>-- Select --</option>");
         return;
     }
 
-    var branchLocationId = $("#BranchLocationId").val();
-    var _url = '/JobTicket/GetBranchMappingData';
     $.ajax({
-        url: _url,
+        url: '/JobTicket/GetBranchMappingData',
         type: 'POST',
         dataType: 'json',
         data: { branchLocationId: branchLocationId },
         success: function (response) {
-            if (response.Code == 200) {
-                $("#ItemClassId").empty();
-                if (response.Data.ListOfClass.length > 0) {
-                    for (var i = 0; i < response.Data.ListOfClass.length; i++) {
-                        $("#ItemClassId").append("<option value='" + response.Data.ListOfClass[i].Value + "'>" + response.Data.ListOfClass[i].Text + "</option>");
-                    }
-                }
-                // Refresh the Chosen plugin
-                $("#ItemClassId").trigger("chosen:updated");
+            if (response.Code === 200) {
+                // Populate ItemClass multiselect
+                $("#ItemClassIds").empty();
+                $.each(response.Data.ListOfClass, function (i, item) {
+                    $("#ItemClassIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+                $("#ItemClassIds").trigger("chosen:updated");
 
-                $("#ItemClassId").empty();
-                $("#ItemClassId").append("<option value>-- Select --</option>");
-                if (response.Data.ListOfClass.length > 0) {
-                    for (var i = 0; i < response.Data.ListOfClass.length; i++) {
-                        $("#ItemClassId").append("<option value='" + response.Data.ListOfClass[i].Value + "'>" + response.Data.ListOfClass[i].Text + "</option>");
-                    }
-                }
-                $("#ItemClassId").trigger("chosen:updated");
-                $("#SupervisorId").empty();
-                $("#SupervisorId").append("<option value>-- Select --</option>");
-                if (response.Data.ListOfSupervisor.length > 0) {
-                    for (var i = 0; i < response.Data.ListOfSupervisor.length; i++) {
-                        $("#SupervisorId").append("<option value='" + response.Data.ListOfSupervisor[i].Value + "'>" + response.Data.ListOfSupervisor[i].Text + "</option>");
-                    }
-                }
+                // Populate Supervisor
+                $("#SupervisorId").empty().append(`<option value="">-- Select --</option>`);
+                $.each(response.Data.ListOfSupervisor, function (i, item) {
+                    $("#SupervisorId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
 
-                //$("#BillingTypeId").empty();
-                //$("#BillingTypeId").append("<option value>-- Select --</option>");
-                //if (response.Data.ListOfBilingType.length > 0) {
-                //    for (var i = 0; i < response.Data.ListOfBilingType.length; i++) {
-                //        $("#BillingTypeId").append("<option value='" + response.Data.ListOfBilingType[i].Value + "'>" + response.Data.ListOfBilingType[i].Text + "</option>");
-                //    }
-                //}
+                // Populate Job Types
+                $("#JobClassTypeId").empty().append(`<option value="">-- Select --</option>`);
+                $.each(response.Data.ListOfJobClassType, function (i, item) {
+                    $("#JobClassTypeId").append(`<option data-tax="${item.IsTaxable}" value="${item.Value}">${item.Text}</option>`);
+                });
 
-                $("#JobClassTypeId").empty();
-                $("#JobClassTypeId").append("<option value>-- Select --</option>");
-                if (response.Data.ListOfJobClassType.length > 0) {
-                    for (var i = 0; i < response.Data.ListOfJobClassType.length; i++) {
-                        $("#JobClassTypeId").append("<option data-tax='" + response.Data.ListOfJobClassType[i].IsTaxable + "' value='" + response.Data.ListOfJobClassType[i].Value + "'>" + response.Data.ListOfJobClassType[i].Text + "</option>");
-                    }
-                }
-                $("#CustomerId").empty();
-                $("#CustomerId").append("<option value>-- Select --</option>");
-                if (response.Data.ListOfCustomer.length > 0) {
-                    for (var i = 0; i < response.Data.ListOfCustomer.length; i++) {
-                        $("#CustomerId").append("<option value='" + response.Data.ListOfCustomer[i].Value + "'>" + response.Data.ListOfCustomer[i].Text + "</option>");
-                    }
-                }
-
-            } else {
-                //toastr.error("Error while get AFE Number data", "error");
+                // Populate Customers
+                $("#CustomerId").empty().append(`<option value="">-- Select --</option>`);
+                $.each(response.Data.ListOfCustomer, function (i, item) {
+                    $("#CustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
             }
-        },
-        error: function () {
-            /*toastr.error("Error while inserting data");*/
         }
     });
 
     GetTaxes();
+});
+
+$(document).on("change", "#ItemClassIds", function () {
+    var selectedItemClassIds = $(this).val();
+
+    if (!selectedItemClassIds || selectedItemClassIds.length === 0) {
+        $("#JobClassTypeId").empty().append(`<option value="">-- Select --</option>`);
+        return;
+    }
+
+    $.ajax({
+        url: '/JobTicket/GetJobClassTypesByItemClass',
+        type: 'POST',
+        dataType: 'json',
+        traditional: true,
+        data: { itemClassIds: selectedItemClassIds },
+        success: function (response) {
+            if (response.Code === 200) {
+                $("#JobClassTypeId").empty().append(`<option value="">-- Select --</option>`);
+                $.each(response.Data, function (i, item) {
+                    $("#JobClassTypeId").append(`<option data-tax="${item.IsTaxable}" value="${item.Value}">${item.Text}</option>`);
+                });
+            }
+        }
+    });
 });
 
 $(document).on("change", "#JobClassTypeId", function (e) {
@@ -7890,7 +7929,8 @@ function GetPOListService() {
 }
 
 function SetServicePoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassId").val();
+    var ItemCategories = $("#ItemClassIds").val();
+    console.log($("#ItemClassIds").val());
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();

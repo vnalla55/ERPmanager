@@ -1,201 +1,202 @@
 ﻿@using Rogue.Common.Models;
 @model Rogue.Common.Models.JobTicketViewModel
 @{
-    if (Model.JobTicketId != Guid.Empty)
-        ViewData["Title"] = "Solo Manager | Edit Job Ticket";
-    else
-        ViewData["Title"] = "Solo Manager | Create Job Ticket";
+	if (Model.JobTicketId != Guid.Empty)
+		ViewData["Title"] = "Solo Manager | Edit Job Ticket";
+	else
+		ViewData["Title"] = "Solo Manager | Create Job Ticket";
 
-    Layout = "~/Views/Shared/_Layout.cshtml";
-    var isListLocation = TempData["IsListLocation"];
-    int ApprovedTickets = Convert.ToInt32(TempData["IsApprovedTickets"]);
+	Layout = "~/Views/Shared/_Layout.cshtml";
+	var isListLocation = TempData["IsListLocation"];
+	int ApprovedTickets = Convert.ToInt32(TempData["IsApprovedTickets"]);
 
-    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
-    int isAdminInt = IsAdmin == true ? 1 : 0;
-    bool isEditJobticketNoPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName.ToLower() == "edit field ticket no" && m.IsAccess).Any());
+	var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+	int isAdminInt = IsAdmin == true ? 1 : 0;
+	bool isEditJobticketNoPerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName.ToLower() == "edit field ticket no" && m.IsAccess).Any());
 }
 
 <style type="text/css">
-   
-    .ui-autocomplete {
-        max-height: 300px;
-        overflow-y: auto;
-        font-family: 'Segoe UI', sans-serif;
-    }
 
-    .ui-menu-item-wrapper {
-        padding: 10px;
-        border-bottom: 1px solid #ddd;
-    }
-    .item {
-        display: block;
-    }
+	.ui-autocomplete {
+		max-height: 300px;
+		overflow-y: auto;
+		font-family: 'Segoe UI', sans-serif;
+	}
 
-    .ItemDescription {
-        float: left;
-        width: 100% !important;
-    }
+	.ui-menu-item-wrapper {
+		padding: 10px;
+		border-bottom: 1px solid #ddd;
+	}
 
-    .item .error {
-        float: right;
-        margin-top: 32px;
-    }
+	.item {
+		display: block;
+	}
 
-    .dvemptbl .table-responsive {
-        overflow: inherit;
-    }
+	.ItemDescription {
+		float: left;
+		width: 100% !important;
+	}
 
-    .bootstrap-datetimepicker-widget table td {
-        border: none !important;
-    }
+	.item .error {
+		float: right;
+		margin-top: 32px;
+	}
 
-    .bootstrap-datetimepicker-widget table td {
-        height: 20px;
-        line-height: 20px;
-        width: 20px;
-    }
+	.dvemptbl .table-responsive {
+		overflow: inherit;
+	}
 
-        .bootstrap-datetimepicker-widget table td i {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            line-height: 20px;
-            margin: 2px 1.5px;
-            cursor: pointer;
-            border-radius: 0.25rem;
-        }
+	.bootstrap-datetimepicker-widget table td {
+		border: none !important;
+	}
 
-    .bootstrap-datetimepicker-widget .timepicker-hour, .bootstrap-datetimepicker-widget .timepicker-minute, .bootstrap-datetimepicker-widget .timepicker-second {
-        width: 20px;
-        font-weight: bold;
-        font-size: 1.2em;
-        margin: 0;
-    }
+	.bootstrap-datetimepicker-widget table td {
+		height: 20px;
+		line-height: 20px;
+		width: 20px;
+	}
 
-    .bootstrap-datetimepicker-widget table td span, .bootstrap-datetimepicker-widget table td i {
-        display: inline-block;
-        width: 20px;
-        height: 20px;
-        line-height: 20px;
-        margin: 2px 1.5px;
-        cursor: pointer;
-        border-radius: 0.25rem;
-    }
+		.bootstrap-datetimepicker-widget table td i {
+			display: inline-block;
+			width: 20px;
+			height: 20px;
+			line-height: 20px;
+			margin: 2px 1.5px;
+			cursor: pointer;
+			border-radius: 0.25rem;
+		}
 
-    .bootstrap-datetimepicker-widget table td, .bootstrap-datetimepicker-widget table th {
-        text-align: center;
-        border-radius: 0.25rem;
-        padding: 0.15em;
-    }
+	.bootstrap-datetimepicker-widget .timepicker-hour, .bootstrap-datetimepicker-widget .timepicker-minute, .bootstrap-datetimepicker-widget .timepicker-second {
+		width: 20px;
+		font-weight: bold;
+		font-size: 1.2em;
+		margin: 0;
+	}
 
+	.bootstrap-datetimepicker-widget table td span, .bootstrap-datetimepicker-widget table td i {
+		display: inline-block;
+		width: 20px;
+		height: 20px;
+		line-height: 20px;
+		margin: 2px 1.5px;
+		cursor: pointer;
+		border-radius: 0.25rem;
+	}
 
-    /* mobile view css */
-    .table-column {
-        background: #ffffff;
-        border: 1px solid #dee2e6;
-        padding: 15px 15px;
-        margin: 15px 0;
-        box-shadow: 1px 2px 5px 0px rgba(211, 211, 211, 1);
-        border-top: solid #000 2px;
-    }
-
-    .table-column-head {
-        font-weight: 600;
-        color: black;
-        margin-bottom: 2px;
-    }
-
-    .table-single-line {
-        font-weight: 600;
-        color: black;
-    }
-
-    .table-column-content {
-        margin-bottom: 15px;
-    }
-
-    .listEquipCharges {
-        width: 100%;
-    }
-
-    .table-column-content label {
-        white-space: nowrap;
-        font-weight: 400;
-        font-size: 15px;
-        letter-spacing: 0px;
-    }
-
-    #btnAddNewEquipments {
-        white-space: nowrap;
-    }
+	.bootstrap-datetimepicker-widget table td, .bootstrap-datetimepicker-widget table th {
+		text-align: center;
+		border-radius: 0.25rem;
+		padding: 0.15em;
+	}
 
 
+	/* mobile view css */
+	.table-column {
+		background: #ffffff;
+		border: 1px solid #dee2e6;
+		padding: 15px 15px;
+		margin: 15px 0;
+		box-shadow: 1px 2px 5px 0px rgba(211, 211, 211, 1);
+		border-top: solid #000 2px;
+	}
 
-    /* check box style */
-    .chkMarkUpMV {
-        position: relative;
-        border: 1px solid #999;
-        border-radius: 4px;
-        background: none;
-        cursor: pointer;
-        line-height: 0;
-        margin: 0;
-        outline: 0;
-        padding: 0 !important;
-        vertical-align: text-top;
-        height: 24px;
-        width: 24px;
-        -webkit-appearance: none;
-    }
+	.table-column-head {
+		font-weight: 600;
+		color: black;
+		margin-bottom: 2px;
+	}
 
-        .chkMarkUpMV:checked {
-            background-color: #000000;
-            opacity: 1;
-            border-color: #000;
-        }
+	.table-single-line {
+		font-weight: 600;
+		color: black;
+	}
 
-        .chkMarkUpMV:before {
-            content: '';
-            position: absolute;
-            right: 50%;
-            top: 50%;
-            width: 7px;
-            height: 14px;
-            border: solid #FFF;
-            border-width: 0 2px 2px 0;
-            margin: -2px -1px 0 0;
-            transform: rotate(45deg) translate(-50%, -50%);
-            z-index: 2;
-        }
+	.table-column-content {
+		margin-bottom: 15px;
+	}
 
-    .grid-icon {
-        font-size: 25px;
-    }
+	.listEquipCharges {
+		width: 100%;
+	}
 
-    label {
-        font-size: 15px;
-    }
+	.table-column-content label {
+		white-space: nowrap;
+		font-weight: 400;
+		font-size: 15px;
+		letter-spacing: 0px;
+	}
 
-    .select2-container--default .select2-selection--single .select2-selection__rendered {
-        color: #000;
-        font-size: 14px;
-        line-height: 25px;
-    }
+	#btnAddNewEquipments {
+		white-space: nowrap;
+	}
 
-    .table-column .select2-container {
-        width: 100% !important;
-    }
 
-    .select2-container--default .select2-results__option--highlighted[aria-selected] {
-        background-color: #FFB703 !important;
-        color: #000;
-    }
 
-    .mvalladdnewbtn {
-        white-space: nowrap;
-    }
+	/* check box style */
+	.chkMarkUpMV {
+		position: relative;
+		border: 1px solid #999;
+		border-radius: 4px;
+		background: none;
+		cursor: pointer;
+		line-height: 0;
+		margin: 0;
+		outline: 0;
+		padding: 0 !important;
+		vertical-align: text-top;
+		height: 24px;
+		width: 24px;
+		-webkit-appearance: none;
+	}
 
-    /* mobile view css */
+		.chkMarkUpMV:checked {
+			background-color: #000000;
+			opacity: 1;
+			border-color: #000;
+		}
+
+		.chkMarkUpMV:before {
+			content: '';
+			position: absolute;
+			right: 50%;
+			top: 50%;
+			width: 7px;
+			height: 14px;
+			border: solid #FFF;
+			border-width: 0 2px 2px 0;
+			margin: -2px -1px 0 0;
+			transform: rotate(45deg) translate(-50%, -50%);
+			z-index: 2;
+		}
+
+	.grid-icon {
+		font-size: 25px;
+	}
+
+	label {
+		font-size: 15px;
+	}
+
+	.select2-container--default .select2-selection--single .select2-selection__rendered {
+		color: #000;
+		font-size: 14px;
+		line-height: 25px;
+	}
+
+	.table-column .select2-container {
+		width: 100% !important;
+	}
+
+	.select2-container--default .select2-results__option--highlighted[aria-selected] {
+		background-color: #FFB703 !important;
+		color: #000;
+	}
+
+	.mvalladdnewbtn {
+		white-space: nowrap;
+	}
+
+	/* mobile view css */
 
 </style>
 <section class="content-topspace">
@@ -346,130 +347,156 @@
                                                     <input type="hidden" class="hndHaulPOIds" value="@Model.HaulPOListIds" />
                                                     <input type="hidden" class="hndServicePOIds" value="@Model.ServicesPOListIds" />
                                                     <input type="hidden" class="hndMaterialPOIds" value="@Model.MaterialPOListIds" />*@
-                                                        <input type="hidden" class="hdnCustomerForemanId" value="@Model.CustomerForemanId" />
-                                                        @Html.HiddenFor(p => p.JobTicketId)
-                                                        @Html.HiddenFor(p => p.JobTicketNo)
-                                                        <input type="hidden" class="hndCustomerSalesTaxTypeId" value="@Model.CustomerSalesTaxTypeId" />
-                                                        <input type="hidden" class="hndTaxPercentage" value="@Model.TaxPercentage" />
-                                                        @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                        @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-md-4 col-lg-3">
-                                                <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Job Type <samp class="text-danger">*</samp></label>
-                                                    <div class="form-group">
-                                                        @*@Html.DropDownListFor(m => m.JobClassTypeId, new SelectList(Model.ListOfJobClassType, "Value", "Text"), "-- Select --", new { @class = "form-control" })*@
-                                                        <select id="JobClassTypeId" class="form-control" name="JobClassTypeId">
-                                                            @if (Model.ListOfJobClassType != null)
-                                                            {
-                                                                <option value="">-- Select --</option>
-                                                                foreach (var item in Model.ListOfJobClassType)
-                                                                {
-                                                                    if (item.Text != null)
-                                                                    {
-                                                                        if (Model.JobClassTypeId == new Guid(item.Value))
-                                                                        {
-                                                                            <option data-tax="@item.IsTaxable" value="@item.Value" selected="selected">
-                                                                                @item.Text
-                                                                            </option>
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <option data-tax="@item.IsTaxable" value="@item.Value">
-                                                                                @item.Text
-                                                                            </option>
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        </select>
-                                                        @Html.ValidationMessageFor(a => a.JobClassTypeId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-md-4 col-lg-3">
-                                                <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Billing Type <samp class="text-danger">*</samp></label>
-                                                    <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.BillingTypeId, new SelectList(Model.ListOfBilingType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                        @Html.ValidationMessageFor(a => a.BillingTypeId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-md-4 col-lg-3 projectDetail">
-                                                <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Select Project</label>
-                                                    <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.ProjectId, new SelectList(Model.ListOfProjects, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                        @Html.ValidationMessageFor(a => a.ProjectId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-md-4 col-lg-3 projectDetail projectChangeDetail">
-                                                <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Select Change Order </label>
-                                                    <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.ChangeOrderId, new SelectList(Model.ListChangeOrderRequest, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                        @Html.ValidationMessageFor(a => a.ChangeOrderId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-md-4 col-lg-3 projectDetail">
-                                                <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Select Bid Class </label>
-                                                    <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.ProjectBidClassId, new SelectList(Model.ListOfProjectBidClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                        @Html.ValidationMessageFor(a => a.ProjectBidClassId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-md-4 col-lg-3 projectDetail">
-                                                <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Select Bid Item </label>
-                                                    <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.ProjectBidItemId, new SelectList(Model.ListOfProjectBidItems, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                        @Html.ValidationMessageFor(a => a.ProjectBidItemId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-md-4 col-lg-3">
-                                                <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Customer's Representative <samp class="text-danger">*</samp></label>
-                                                    <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.CustomerForemanId, new SelectList(Model.ListOfCustomerForeman, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                        @Html.ValidationMessageFor(a => a.CustomerForemanId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-md-4 col-lg-3">
-                                                <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Select Lease Location <samp class="text-danger">*</samp></label>
-                                                    <div class="form-group">
-                                                        @Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfLeaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                        @Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="col-sm-6 col-md-4 col-lg-3">
-                                                <div class="form-group position-relative">
-                                                    @Html.LabelFor(p => p.AFENumber, "AFE/Property #")
-                                                    <samp class="text-danger">*</samp>
-                                                    <div class="input-group">
-                                                        @Html.TextBoxFor(p => p.AFENumber, new {
-                                                    @class = "form-control",
-                                                    @maxlength = "100",
-                                                    @placeholder = "Type to search for AFENumber"
-                                                    })
-                                                        <div class="input-group-append">
-                                                            <span class="input-group-text">
-                                                                <i class="fa fa-search"></i>
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
+														<input type="hidden" class="hdnCustomerForemanId" value="@Model.CustomerForemanId" />
+														@Html.HiddenFor(p => p.JobTicketId)
+														@Html.HiddenFor(p => p.JobTicketNo)
+														<input type="hidden" class="hndCustomerSalesTaxTypeId" value="@Model.CustomerSalesTaxTypeId" />
+														<input type="hidden" class="hndTaxPercentage" value="@Model.TaxPercentage" />
+														@Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+														@Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3">
+												<div class="form-group position-relative">
+													<label for="ItemClassIds">Item Class</label>
+													<select id="ItemClassIds" multiple="multiple" class="chosen-select-no-results form-control ItemClassIds" name="ItemClassIds">
+														@if (Model.ListOfClass != null)
+														{
+															foreach (var item in Model.ListOfClass)
+															{
+																if (!string.IsNullOrEmpty(item.Text))
+																{
+																	if (Model.ItemClassIds != null && Model.ItemClassIds.Contains(Convert.ToInt64(item.Value)))
+																	{
+																		<option value="@item.Value" selected="selected">@item.Text</option>
+																	}
+																	else
+																	{
+																		<option value="@item.Value">@item.Text</option>
+																	}
+																}
+															}
+														}
+													</select>
+													@Html.ValidationMessageFor(a => a.ItemClassIds, "", new { @style = "color:red" })
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3">
+												<div class="form-group position-relative">
+													<label for="exampleInputEmail1">Job Type <samp class="text-danger">*</samp></label>
+													<div class="form-group">
+														@*@Html.DropDownListFor(m => m.JobClassTypeId, new SelectList(Model.ListOfJobClassType, "Value", "Text"), "-- Select --", new { @class = "form-control" })*@
+														<select id="JobClassTypeId" class="form-control" name="JobClassTypeId">
+															@if (Model.ListOfJobClassType != null)
+															{
+																<option value="">-- Select --</option>
+																foreach (var item in Model.ListOfJobClassType)
+																{
+																	if (item.Text != null)
+																	{
+																		if (Model.JobClassTypeId == new Guid(item.Value))
+																		{
+																			<option data-tax="@item.IsTaxable" value="@item.Value" selected="selected">
+																				@item.Text
+																			</option>
+																		}
+																		else
+																		{
+																			<option data-tax="@item.IsTaxable" value="@item.Value">
+																				@item.Text
+																			</option>
+																		}
+																	}
+																}
+															}
+														</select>
+														@Html.ValidationMessageFor(a => a.JobClassTypeId, "", new { @style = "color:red" })
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3">
+												<div class="form-group position-relative">
+													<label for="exampleInputEmail1">Billing Type <samp class="text-danger">*</samp></label>
+													<div class="form-group">
+														@Html.DropDownListFor(m => m.BillingTypeId, new SelectList(Model.ListOfBilingType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+														@Html.ValidationMessageFor(a => a.BillingTypeId, "", new { @style = "color:red" })
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3 projectDetail">
+												<div class="form-group position-relative">
+													<label for="exampleInputEmail1">Select Project</label>
+													<div class="form-group">
+														@Html.DropDownListFor(m => m.ProjectId, new SelectList(Model.ListOfProjects, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+														@Html.ValidationMessageFor(a => a.ProjectId, "", new { @style = "color:red" })
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3 projectDetail projectChangeDetail">
+												<div class="form-group position-relative">
+													<label for="exampleInputEmail1">Select Change Order </label>
+													<div class="form-group">
+														@Html.DropDownListFor(m => m.ChangeOrderId, new SelectList(Model.ListChangeOrderRequest, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+														@Html.ValidationMessageFor(a => a.ChangeOrderId, "", new { @style = "color:red" })
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3 projectDetail">
+												<div class="form-group position-relative">
+													<label for="exampleInputEmail1">Select Bid Class </label>
+													<div class="form-group">
+														@Html.DropDownListFor(m => m.ProjectBidClassId, new SelectList(Model.ListOfProjectBidClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+														@Html.ValidationMessageFor(a => a.ProjectBidClassId, "", new { @style = "color:red" })
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3 projectDetail">
+												<div class="form-group position-relative">
+													<label for="exampleInputEmail1">Select Bid Item </label>
+													<div class="form-group">
+														@Html.DropDownListFor(m => m.ProjectBidItemId, new SelectList(Model.ListOfProjectBidItems, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+														@Html.ValidationMessageFor(a => a.ProjectBidItemId, "", new { @style = "color:red" })
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3">
+												<div class="form-group position-relative">
+													<label for="exampleInputEmail1">Customer's Representative <samp class="text-danger">*</samp></label>
+													<div class="form-group">
+														@Html.DropDownListFor(m => m.CustomerForemanId, new SelectList(Model.ListOfCustomerForeman, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+														@Html.ValidationMessageFor(a => a.CustomerForemanId, "", new { @style = "color:red" })
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3">
+												<div class="form-group position-relative">
+													<label for="exampleInputEmail1">Select Lease Location <samp class="text-danger">*</samp></label>
+													<div class="form-group">
+														@Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfLeaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+														@Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
+													</div>
+												</div>
+											</div>
+											<div class="col-sm-6 col-md-3">
+												<div class="form-group position-relative">
+													@Html.LabelFor(p => p.AFENumber, "AFE/Property #")
+													<samp class="text-danger">*</samp>
+													<div class="input-group">
+														@Html.TextBoxFor(p => p.AFENumber, new
+															{
+																@class = "form-control",
+																@maxlength = "100",
+																@placeholder = "Type to search for AFENumber"
+															})
+														<div class="input-group-append">
+															<span class="input-group-text">
+																<i class="fa fa-search"></i>
+															</span>
+														</div>
+													</div>
+												</div>
+											</div>
 
 
                                             <div class="col-sm-6 col-md-4 col-lg-3">
@@ -534,64 +561,64 @@
                                         </div>
                                         </div>
                                         </div>*@
-                                            <div class="col-sm-12">
-                                                <div class="form-group position-relative">
-                                                    <label for="exampleInputEmail1">Description</label>
-                                                    @Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control" })
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="parentHorizontalTab" class="mt-3">
-                            <ul class="resp-tabs-list hor_1">
-                                <li>Employee</li>
-                                <li>Fleet</li>
-                                <li>Equipment</li>
-                                <li>Haul</li>
-                                <li>Service</li>
-                                <li>Material</li>
-                                <li id="tabSummary">Summary</li>
-                            </ul>
-                            <div class="resp-tabs-container hor_1 boxshadow">
-                                <div class="p-3 dvemptbl">
-                                    <div class="row align-items-center mb-2" id="desktopemphead">
-                                        <div class="col-7">
-                                            <h4 class="font-w400 font-size16">Employees</h4>
-                                        </div>
-                                        <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
-                                            <a href="javascript:;" id="btnAddEmployee" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="desktopemptbldiv">
-                                        <table id="tblEmployee" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    @*<th id="id" width="1px" style="visibility:hidden">ID</th>*@
-                                                    <th style="text-align:left" width="10%">Item Class</th>
-                                                    <th style="text-align:left" width="10%">Title Name</th>
-                                                    <th style="text-align:left" width="14%">Select Employee</th>
-                                                    <th style="text-align:left" width="12%">UOM</th>
-                                                    <th style="text-align:left" width="8%">Start Time</th>
-                                                    <th style="text-align:left" width="8%">End Time</th>
-                                                    <th style="text-align:right" width="7%">Quantity</th>
-                                                    <th style="text-align:right" width="8%">Rate ($)</th>
-                                                    <th style="text-align:right" width="5%">Tax</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="12%">Note</th>
-                                                    <th style="text-align:center" width="5%" class="text-center">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var item in Model.JobTicketEmployeeDetailViewModels)
-                                                {
-                                                    { await Html.RenderPartialAsync("_AddEditEmployee", item); }
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
+											<div class="col-sm-12">
+												<div class="form-group position-relative">
+													<label for="exampleInputEmail1">Description</label>
+													@Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control" })
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div id="parentHorizontalTab" class="mt-3">
+							<ul class="resp-tabs-list hor_1">
+								<li>Employee</li>
+								<li>Fleet</li>
+								<li>Equipment</li>
+								<li>Haul</li>
+								<li>Service</li>
+								<li>Material</li>
+								<li id="tabSummary">Summary</li>
+							</ul>
+							<div class="resp-tabs-container hor_1 boxshadow">
+								<div class="p-3 dvemptbl">
+									<div class="row align-items-center mb-2" id="desktopemphead">
+										<div class="col-7">
+											<h4 class="font-w400 font-size16">Employees</h4>
+										</div>
+										<div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+											<a href="javascript:;" id="btnAddEmployee" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+										</div>
+									</div>
+									<div class="table-responsive" id="desktopemptbldiv">
+										<table id="tblEmployee" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													@*<th id="id" width="1px" style="visibility:hidden">ID</th>*@
+													<th style="text-align:left" width="10%">Item Class</th>
+													<th style="text-align:left" width="10%">Title Name</th>
+													<th style="text-align:left" width="14%">Select Employee</th>
+													<th style="text-align:left" width="12%">UOM</th>
+													<th style="text-align:left" width="8%">Start Time</th>
+													<th style="text-align:left" width="8%">End Time</th>
+													<th style="text-align:right" width="7%">Quantity</th>
+													<th style="text-align:right" width="8%">Rate ($)</th>
+													<th style="text-align:right" width="5%">Tax</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="12%">Note</th>
+													<th style="text-align:center" width="5%" class="text-center">Action</th>
+												</tr>
+											</thead>
+											<tbody>
+												@foreach (var item in Model.JobTicketEmployeeDetailViewModels)
+												{
+													{ await Html.RenderPartialAsync("_AddEditEmployee", item); }
+												}
+											</tbody>
+										</table>
+									</div>
 
                                     <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnAddNewEmpMV" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
@@ -603,7 +630,7 @@
                                         }
                                     </div>
 
-                                    @* <div class="row align-items-center mt-3 mb-2">
+									@* <div class="row align-items-center mt-3 mb-2">
                                 <div class="col-7">
                                 <h4 class="font-w400 font-size16">Contract Employee</h4>
                                 </div>
@@ -665,41 +692,41 @@
                                 </table>
                                 </div>*@
 
-                                </div>
-                                <div class="p-3" style="padding:2px !important">
-                                    <div class="row align-items-center mb-2" id="desktopfleethead">
-                                        <div class="col-10">
-                                            <h4 class="font-w400 font-size16">Fleet</h4>
-                                        </div>
-                                        <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
-                                            <a href="javascript:;" id="btnAddNewFleet" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="desktopfleettbldiv">
-                                        <table id="tblFleet" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
-                                                    <th style="text-align:left" width="15%">Item Class</th>
-                                                    <th style="text-align:left" width="19%">Select Fleet</th>
-                                                    <th style="text-align:center" width="5%">Markup</th>
-                                                    <th style="text-align:left" width="18%">UOM</th>
-                                                    <th style="text-align:right" width="9%">Quantity</th>
-                                                    <th style="text-align:right" width="10%">Rate ($)</th>
-                                                    <th style="text-align:right" width="6%">Tax</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="19%">Note</th>
-                                                    <th style="text-align:center" width="5%">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var item in Model.JobTicketFleetDetailViewModels)
-                                                {
-                                                    { await Html.RenderPartialAsync("_AddFleets", item); }
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
+								</div>
+								<div class="p-3" style="padding:2px !important">
+									<div class="row align-items-center mb-2" id="desktopfleethead">
+										<div class="col-10">
+											<h4 class="font-w400 font-size16">Fleet</h4>
+										</div>
+										<div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+											<a href="javascript:;" id="btnAddNewFleet" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+										</div>
+									</div>
+									<div class="table-responsive" id="desktopfleettbldiv">
+										<table id="tblFleet" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													@*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+													<th style="text-align:left" width="15%">Item Class</th>
+													<th style="text-align:left" width="19%">Select Fleet</th>
+													<th style="text-align:center" width="5%">Markup</th>
+													<th style="text-align:left" width="18%">UOM</th>
+													<th style="text-align:right" width="9%">Quantity</th>
+													<th style="text-align:right" width="10%">Rate ($)</th>
+													<th style="text-align:right" width="6%">Tax</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="19%">Note</th>
+													<th style="text-align:center" width="5%">Action</th>
+												</tr>
+											</thead>
+											<tbody>
+												@foreach (var item in Model.JobTicketFleetDetailViewModels)
+												{
+													{ await Html.RenderPartialAsync("_AddFleets", item); }
+												}
+											</tbody>
+										</table>
+									</div>
 
                                     <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnAddNewFleetsmv" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
@@ -712,45 +739,45 @@
                                     </div>
                                 </div>
 
-                                <div class="p-3" style="padding:2px !important">
-                                    <div class="row align-items-center mb-2" id="desktopequiphead">
-                                        <div class="col-10">
-                                            <h4 class="font-w400 font-size16">Equipments</h4>
-                                        </div>
-                                        <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
-                                            <a href="javascript:;" id="btnAddNewEquipments" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="desktopequiptbldiv">
-                                        <table id="tblEquipments" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
-                                                    <th style="text-align:left" width="15%">Item Class</th>
-                                                    <th style="text-align:left" width="19%">Select Equipment</th>
-                                                    <th style="text-align:center" width="5%">Markup</th>
-                                                    <th style="text-align:left" width="18%">UOM</th>
-                                                    <th style="text-align:right" width="9%">Quantity</th>
-                                                    <th style="text-align:right" width="10%">Rate ($)</th>
-                                                    <th style="text-align:right" width="6%">Tax</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="19%">Note</th>
-                                                    <th width="5%" class="text-center">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var item in Model.JobTicketEquipmentsDetailViewModels)
-                                                {
-                                                    { await Html.RenderPartialAsync("_AddEquipments", item); }
+								<div class="p-3" style="padding:2px !important">
+									<div class="row align-items-center mb-2" id="desktopequiphead">
+										<div class="col-10">
+											<h4 class="font-w400 font-size16">Equipments</h4>
+										</div>
+										<div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+											<a href="javascript:;" id="btnAddNewEquipments" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+										</div>
+									</div>
+									<div class="table-responsive" id="desktopequiptbldiv">
+										<table id="tblEquipments" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													@*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+													<th style="text-align:left" width="15%">Item Class</th>
+													<th style="text-align:left" width="19%">Select Equipment</th>
+													<th style="text-align:center" width="5%">Markup</th>
+													<th style="text-align:left" width="18%">UOM</th>
+													<th style="text-align:right" width="9%">Quantity</th>
+													<th style="text-align:right" width="10%">Rate ($)</th>
+													<th style="text-align:right" width="6%">Tax</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="19%">Note</th>
+													<th width="5%" class="text-center">Action</th>
+												</tr>
+											</thead>
+											<tbody>
+												@foreach (var item in Model.JobTicketEquipmentsDetailViewModels)
+												{
+													{ await Html.RenderPartialAsync("_AddEquipments", item); }
 
-                                                }
-                                                @*@if (Model.JobTicketEquipmentsDetailViewModels != null)
+												}
+												@*@if (Model.JobTicketEquipmentsDetailViewModels != null)
                                             {
                                             { await Html.RenderPartialAsync("_AddEquipments", Model.JobTicketEquipmentsDetailViewModels); }
                                             }*@
-                                            </tbody>
-                                        </table>
-                                    </div>
+											</tbody>
+										</table>
+									</div>
 
                                     <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnMVAddNewEquipments" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
@@ -762,49 +789,49 @@
                                         }
                                     </div>
 
-                                </div>
+								</div>
 
-                                <div class="p-3" style="padding:2px !important">
-                                    <div class="row align-items-center mb-2" id="desktophaulhead">
-                                        <div class="col-10">
-                                            <h4 class="font-w400 font-size16">Haul</h4>
-                                        </div>
-                                        <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
-                                            <a href="javascript:;" id="btnAddNewHaul" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
-                                        </div>
-                                        @*<div class="col-1 text-sm-right text-right mt-1 mt-sm-0">
+								<div class="p-3" style="padding:2px !important">
+									<div class="row align-items-center mb-2" id="desktophaulhead">
+										<div class="col-10">
+											<h4 class="font-w400 font-size16">Haul</h4>
+										</div>
+										<div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+											<a href="javascript:;" id="btnAddNewHaul" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+										</div>
+										@*<div class="col-1 text-sm-right text-right mt-1 mt-sm-0">
                                     <a href="javascript:;" id="btnAddHaul" class="btn btn-primary btn-dark">Add New</a>
                                     </div>*@
-                                    </div>
-                                    <div class="table-responsive" id="desktophaultbldiv">
-                                        <table id="tblHaul" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
-                                                    <th style="text-align:left" width="15%">Item Class</th>
-                                                    <th style="text-align:left" width="19%">Select Haul</th>
-                                                    <th style="text-align:center" width="5%">Markup</th>
-                                                    <th style="text-align:left" width="18%">UOM</th>
-                                                    <th style="text-align:right" width="9%">Quantity</th>
-                                                    <th style="text-align:right" width="10%">Rate ($)</th>
-                                                    <th style="text-align:right" width="6%">Tax</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="19%">Note</th>
-                                                    <th width="5%" class="text-center">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var item in Model.JobTicketHaulDetailViewModels)
-                                                {
-                                                    { await Html.RenderPartialAsync("_AddHaul", item); }
-                                                }
-                                                @*@if (Model.JTHaulDetailViewModels != null)
+									</div>
+									<div class="table-responsive" id="desktophaultbldiv">
+										<table id="tblHaul" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													@*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+													<th style="text-align:left" width="15%">Item Class</th>
+													<th style="text-align:left" width="19%">Select Haul</th>
+													<th style="text-align:center" width="5%">Markup</th>
+													<th style="text-align:left" width="18%">UOM</th>
+													<th style="text-align:right" width="9%">Quantity</th>
+													<th style="text-align:right" width="10%">Rate ($)</th>
+													<th style="text-align:right" width="6%">Tax</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="19%">Note</th>
+													<th width="5%" class="text-center">Action</th>
+												</tr>
+											</thead>
+											<tbody>
+												@foreach (var item in Model.JobTicketHaulDetailViewModels)
+												{
+													{ await Html.RenderPartialAsync("_AddHaul", item); }
+												}
+												@*@if (Model.JTHaulDetailViewModels != null)
                                             {
                                             { await Html.RenderPartialAsync("_AddHaul", Model.JTHaulDetailViewModels); }
                                             }*@
-                                            </tbody>
-                                        </table>
-                                    </div>
+											</tbody>
+										</table>
+									</div>
 
                                     <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnAddNewHaulMV" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
@@ -817,42 +844,42 @@
                                     </div>
 
 
-                                </div>
+								</div>
 
-                                <div class="p-3" style="padding:2px !important">
-                                    <div class="row align-items-center mb-2" id="desktopservicehead">
-                                        <div class="col-10">
-                                            <h4 class="font-w400 font-size16">Services</h4>
-                                        </div>
-                                        <div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
-                                            <a href="javascript:;" id="btnAddNewService" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="desktopservicetbldiv">
-                                        <table id="tblServices" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    @*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
-                                                    <th style="text-align:left" width="15%">Item Class</th>
-                                                    <th style="text-align:left" width="19%">Select Service</th>
-                                                    <th style="text-align:center" width="5%">Markup</th>
-                                                    <th style="text-align:left" width="18%">UOM</th>
-                                                    <th style="text-align:right" width="9%">Quantity</th>
-                                                    <th style="text-align:right" width="10%">Rate ($)</th>
-                                                    <th style="text-align:right" width="6%">Tax</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="19%">Note</th>
-                                                    <th width="5%" class="text-center">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @foreach (var item in Model.JobTicketServiceDetailViewModels)
-                                                {
-                                                    { await Html.RenderPartialAsync("_AddService", item); }
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
+								<div class="p-3" style="padding:2px !important">
+									<div class="row align-items-center mb-2" id="desktopservicehead">
+										<div class="col-10">
+											<h4 class="font-w400 font-size16">Services</h4>
+										</div>
+										<div class="col-2 text-sm-right text-right mt-1 mt-sm-0">
+											<a href="javascript:;" id="btnAddNewService" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+										</div>
+									</div>
+									<div class="table-responsive" id="desktopservicetbldiv">
+										<table id="tblServices" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													@*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
+													<th style="text-align:left" width="15%">Item Class</th>
+													<th style="text-align:left" width="19%">Select Service</th>
+													<th style="text-align:center" width="5%">Markup</th>
+													<th style="text-align:left" width="18%">UOM</th>
+													<th style="text-align:right" width="9%">Quantity</th>
+													<th style="text-align:right" width="10%">Rate ($)</th>
+													<th style="text-align:right" width="6%">Tax</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="19%">Note</th>
+													<th width="5%" class="text-center">Action</th>
+												</tr>
+											</thead>
+											<tbody>
+												@foreach (var item in Model.JobTicketServiceDetailViewModels)
+												{
+													{ await Html.RenderPartialAsync("_AddService", item); }
+												}
+											</tbody>
+										</table>
+									</div>
 
                                     <div class="col-auto text-sm-right text-right mt-sm-0 d-md-none">
                                         <a href="javascript:;" id="btnAddNewServiceMV" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
@@ -909,47 +936,47 @@
                                         }
                                     </div>
 
-                                </div>
-                                <div class="p-3">
-                                    <div class="row align-items-center mb-2" id="divtblEmployeesSumaryhead">
-                                        <div class="col-8">
-                                            <h4 class="font-w400 font-size16"><b>Employees Details</b></h4>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="divtblEmployeesSumary">
-                                        <table id="tblEmployeesSumary" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    <th style="text-align:left" width="10%">Item Class</th>
-                                                    <th style="text-align:left" width="13%">Employee Name</th>
-                                                    <th style="text-align:left" width="12%">Title Name</th>
-                                                    <th style="text-align:left" width="12%">UOM</th>
-                                                    <th style="text-align:left" width="8%">Start Time</th>
-                                                    <th style="text-align:left" width="8%">End Time</th>
-                                                    <th style="text-align:right" width="7%">Quantity</th>
-                                                    <th style="text-align:right" width="8%">Rate ($)</th>
-                                                    <th style="text-align:right" width="5%">Tax ($)</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="13%">Note</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                            </tbody>
-                                        </table>
-                                    </div>
+								</div>
+								<div class="p-3">
+									<div class="row align-items-center mb-2" id="divtblEmployeesSumaryhead">
+										<div class="col-8">
+											<h4 class="font-w400 font-size16"><b>Employees Details</b></h4>
+										</div>
+									</div>
+									<div class="table-responsive" id="divtblEmployeesSumary">
+										<table id="tblEmployeesSumary" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													<th style="text-align:left" width="10%">Item Class</th>
+													<th style="text-align:left" width="13%">Employee Name</th>
+													<th style="text-align:left" width="12%">Title Name</th>
+													<th style="text-align:left" width="12%">UOM</th>
+													<th style="text-align:left" width="8%">Start Time</th>
+													<th style="text-align:left" width="8%">End Time</th>
+													<th style="text-align:right" width="7%">Quantity</th>
+													<th style="text-align:right" width="8%">Rate ($)</th>
+													<th style="text-align:right" width="5%">Tax ($)</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="13%">Note</th>
+												</tr>
+											</thead>
+											<tbody>
+											</tbody>
+										</table>
+									</div>
 
-                                    <div class="container-fluid py-2" id="mobileviewjtempsummary">
-                                        <div class="table-column d-lg-none">
-                                            <div class="row align-items-center mb-2" id="mobileviewjtempsummaryhead">
-                                                <div class="col">
-                                                    <h4 class="font-w400 font-size16">Employees Details</h4>
-                                                </div>
-                                            </div>
+									<div class="container-fluid py-2" id="mobileviewjtempsummary">
+										<div class="table-column d-lg-none">
+											<div class="row align-items-center mb-2" id="mobileviewjtempsummaryhead">
+												<div class="col">
+													<h4 class="font-w400 font-size16">Employees Details</h4>
+												</div>
+											</div>
 
-                                        </div>
-                                    </div>
+										</div>
+									</div>
 
-                                    @*<div class="row align-items-center mb-2 mt-3">
+									@*<div class="row align-items-center mb-2 mt-3">
                                 <div class="col-8">
                                 <h4 class="font-w400 font-size16"><b>Contract Employee Details</b></h4>
                                 </div>
@@ -993,326 +1020,326 @@
                                 </tbody>
                                 </table>
                                 </div>*@
-                                    <div class="row align-items-center mb-2 mt-3" id="divtblfleetsumaryhead">
-                                        <div class="col-8">
-                                            <h4 class="font-w400 font-size16"><b>Fleet Details</b></h4>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="divtblfleetsumary">
-                                        <table id="tblFleetSumary" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    <th style="text-align:left" width="15%">Item Class</th>
-                                                    <th style="text-align:left" width="22%">Fleet</th>
-                                                    <th style="text-align:center" width="5%">Markup</th>
-                                                    <th style="text-align:left" width="12%">UOM</th>
-                                                    <th style="text-align:right" width="7%">Quantity</th>
-                                                    <th style="text-align:right" width="12%">Rate ($)</th>
-                                                    <th style="text-align:right" width="7%">Tax ($)</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="22%">Note</th>
-                                                    @*<th width="10%" class="text-center">Action</th>*@
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @*@foreach (var item in Model.JobTicketFleetDetailViewModels)
+									<div class="row align-items-center mb-2 mt-3" id="divtblfleetsumaryhead">
+										<div class="col-8">
+											<h4 class="font-w400 font-size16"><b>Fleet Details</b></h4>
+										</div>
+									</div>
+									<div class="table-responsive" id="divtblfleetsumary">
+										<table id="tblFleetSumary" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													<th style="text-align:left" width="15%">Item Class</th>
+													<th style="text-align:left" width="22%">Fleet</th>
+													<th style="text-align:center" width="5%">Markup</th>
+													<th style="text-align:left" width="12%">UOM</th>
+													<th style="text-align:right" width="7%">Quantity</th>
+													<th style="text-align:right" width="12%">Rate ($)</th>
+													<th style="text-align:right" width="7%">Tax ($)</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="22%">Note</th>
+													@*<th width="10%" class="text-center">Action</th>*@
+												</tr>
+											</thead>
+											<tbody>
+												@*@foreach (var item in Model.JobTicketFleetDetailViewModels)
                                             {
                                             { await Html.RenderPartialAsync("_AddFleet", item); }
                                             }*@
-                                            </tbody>
-                                        </table>
-                                    </div>
+											</tbody>
+										</table>
+									</div>
 
-                                    <div class="container-fluid py-2" id="mobileviewjtfleetsummary">
-                                        <div class="table-column d-lg-none">
-                                            <div class="row align-items-center mb-2" id="mobileviewjtfleetsummaryhead">
-                                                <div class="col">
-                                                    <h4 class="font-w400 font-size16">Fleet Details</h4>
-                                                </div>
-                                            </div>
+									<div class="container-fluid py-2" id="mobileviewjtfleetsummary">
+										<div class="table-column d-lg-none">
+											<div class="row align-items-center mb-2" id="mobileviewjtfleetsummaryhead">
+												<div class="col">
+													<h4 class="font-w400 font-size16">Fleet Details</h4>
+												</div>
+											</div>
 
-                                        </div>
-                                    </div>
+										</div>
+									</div>
 
-                                    <div class="row align-items-center mb-2 mt-3" id="divtbleqipsumaryhead">
-                                        <div class="col-8">
-                                            <h4 class="font-w400 font-size16"><b>Equipment Details</b></h4>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="divtbleqipsumary">
-                                        <table id="tblEquipmentsSumary" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    <th style="text-align:left" width="15%">Item Class</th>
-                                                    <th style="text-align:left" width="22%">Equipment</th>
-                                                    <th style="text-align:center" width="5%">Markup</th>
-                                                    <th style="text-align:left" width="12%">UOM</th>
-                                                    <th style="text-align:right" width="7%">Quantity</th>
-                                                    <th style="text-align:right" width="12%">Rate ($)</th>
-                                                    <th style="text-align:right" width="7%">Tax ($)</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="22%">Note</th>
-                                                    @*<th width="10%" class="text-center">Action</th>*@
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @*@if (Model.JobTicketEquipmentsDetailViewModels != null)
+									<div class="row align-items-center mb-2 mt-3" id="divtbleqipsumaryhead">
+										<div class="col-8">
+											<h4 class="font-w400 font-size16"><b>Equipment Details</b></h4>
+										</div>
+									</div>
+									<div class="table-responsive" id="divtbleqipsumary">
+										<table id="tblEquipmentsSumary" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													<th style="text-align:left" width="15%">Item Class</th>
+													<th style="text-align:left" width="22%">Equipment</th>
+													<th style="text-align:center" width="5%">Markup</th>
+													<th style="text-align:left" width="12%">UOM</th>
+													<th style="text-align:right" width="7%">Quantity</th>
+													<th style="text-align:right" width="12%">Rate ($)</th>
+													<th style="text-align:right" width="7%">Tax ($)</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="22%">Note</th>
+													@*<th width="10%" class="text-center">Action</th>*@
+												</tr>
+											</thead>
+											<tbody>
+												@*@if (Model.JobTicketEquipmentsDetailViewModels != null)
                                             {
                                             { await Html.RenderPartialAsync("_AddEquipments", Model.JobTicketEquipmentsDetailViewModels); }
                                             }*@
-                                            </tbody>
-                                        </table>
-                                    </div>
+											</tbody>
+										</table>
+									</div>
 
-                                    <div class="container-fluid py-2" id="mobileviewjtequipsummary">
-                                        <div class="table-column d-lg-none">
-                                            <div class="row align-items-center mb-2" id="mobileviewjtequipsummaryhead">
-                                                <div class="col">
-                                                    <h4 class="font-w400 font-size16">Equipment Details</h4>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+									<div class="container-fluid py-2" id="mobileviewjtequipsummary">
+										<div class="table-column d-lg-none">
+											<div class="row align-items-center mb-2" id="mobileviewjtequipsummaryhead">
+												<div class="col">
+													<h4 class="font-w400 font-size16">Equipment Details</h4>
+												</div>
+											</div>
+										</div>
+									</div>
 
 
 
-                                    <div class="row align-items-center mb-2 mt-3" id="divtblhaulsumaryhead">
-                                        <div class="col-8">
-                                            <h4 class="font-w400 font-size16"><b>Haul Details</b></h4>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="divtblhaulsumary">
-                                        <table id="tblHaulSumary" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    <th style="text-align:left" width="15%">Item Class</th>
-                                                    <th style="text-align:left" width="22%">Haul</th>
-                                                    <th style="text-align:center" width="5%">Markup</th>
-                                                    <th style="text-align:left" width="12%">UOM</th>
-                                                    <th style="text-align:right" width="7%">Quantity</th>
-                                                    <th style="text-align:right" width="12%">Rate ($)</th>
-                                                    <th style="text-align:right" width="7%">Tax ($)</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="22%">Note</th>
-                                                    @*<th width="10%" class="text-center">Action</th>*@
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @*@foreach (var item in Model.JobTicketHaulDetailViewModels)
+									<div class="row align-items-center mb-2 mt-3" id="divtblhaulsumaryhead">
+										<div class="col-8">
+											<h4 class="font-w400 font-size16"><b>Haul Details</b></h4>
+										</div>
+									</div>
+									<div class="table-responsive" id="divtblhaulsumary">
+										<table id="tblHaulSumary" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													<th style="text-align:left" width="15%">Item Class</th>
+													<th style="text-align:left" width="22%">Haul</th>
+													<th style="text-align:center" width="5%">Markup</th>
+													<th style="text-align:left" width="12%">UOM</th>
+													<th style="text-align:right" width="7%">Quantity</th>
+													<th style="text-align:right" width="12%">Rate ($)</th>
+													<th style="text-align:right" width="7%">Tax ($)</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="22%">Note</th>
+													@*<th width="10%" class="text-center">Action</th>*@
+												</tr>
+											</thead>
+											<tbody>
+												@*@foreach (var item in Model.JobTicketHaulDetailViewModels)
                                             {
                                             { await Html.RenderPartialAsync("_AddHaul", item); }
                                             }*@
-                                            </tbody>
-                                        </table>
-                                    </div>
+											</tbody>
+										</table>
+									</div>
 
-                                    <div class="container-fluid py-2" id="mobileviewjthaulsummary">
-                                        <div class="table-column d-lg-none">
-                                            <div class="row align-items-center mb-2" id="mobileviewjthaulsummaryhead">
-                                                <div class="col">
-                                                    <h4 class="font-w400 font-size16">Haul Details</h4>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+									<div class="container-fluid py-2" id="mobileviewjthaulsummary">
+										<div class="table-column d-lg-none">
+											<div class="row align-items-center mb-2" id="mobileviewjthaulsummaryhead">
+												<div class="col">
+													<h4 class="font-w400 font-size16">Haul Details</h4>
+												</div>
+											</div>
+										</div>
+									</div>
 
-                                    <div class="row align-items-center mb-2 mt-3" id="divtblservicesumaryhead">
-                                        <div class="col-8">
-                                            <h4 class="font-w400 font-size16"><b>Service Details</b></h4>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="divtblservicesumary">
-                                        <table id="tblServicesSumary" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    <th style="text-align:left" width="15%">Item Class</th>
-                                                    <th style="text-align:left" width="22%">Service</th>
-                                                    <th style="text-align:center" width="5%">Markup</th>
-                                                    <th style="text-align:left" width="12%">UOM</th>
-                                                    <th style="text-align:right" width="7%">Quantity</th>
-                                                    <th style="text-align:right" width="12%">Rate ($)</th>
-                                                    <th style="text-align:right" width="7%">Tax ($)</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="22%">Note</th>
-                                                    @*<th width="10%" class="text-center">Action</th>*@
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @*@if (Model.JobTicketServiceDetailViewModels != null)
+									<div class="row align-items-center mb-2 mt-3" id="divtblservicesumaryhead">
+										<div class="col-8">
+											<h4 class="font-w400 font-size16"><b>Service Details</b></h4>
+										</div>
+									</div>
+									<div class="table-responsive" id="divtblservicesumary">
+										<table id="tblServicesSumary" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													<th style="text-align:left" width="15%">Item Class</th>
+													<th style="text-align:left" width="22%">Service</th>
+													<th style="text-align:center" width="5%">Markup</th>
+													<th style="text-align:left" width="12%">UOM</th>
+													<th style="text-align:right" width="7%">Quantity</th>
+													<th style="text-align:right" width="12%">Rate ($)</th>
+													<th style="text-align:right" width="7%">Tax ($)</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="22%">Note</th>
+													@*<th width="10%" class="text-center">Action</th>*@
+												</tr>
+											</thead>
+											<tbody>
+												@*@if (Model.JobTicketServiceDetailViewModels != null)
                                             {
                                             { await Html.RenderPartialAsync("_AddService", Model.JobTicketServiceDetailViewModels); }
                                             }*@
-                                            </tbody>
-                                        </table>
-                                    </div>
+											</tbody>
+										</table>
+									</div>
 
-                                    <div class="container-fluid py-2" id="mobileviewjtservicesummary">
-                                        <div class="table-column d-lg-none">
-                                            <div class="row align-items-center mb-2" id="mobileviewjtservicesummaryhead">
-                                                <div class="col">
-                                                    <h4 class="font-w400 font-size16">Service Details</h4>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+									<div class="container-fluid py-2" id="mobileviewjtservicesummary">
+										<div class="table-column d-lg-none">
+											<div class="row align-items-center mb-2" id="mobileviewjtservicesummaryhead">
+												<div class="col">
+													<h4 class="font-w400 font-size16">Service Details</h4>
+												</div>
+											</div>
+										</div>
+									</div>
 
-                                    <div class="row align-items-center mb-2 mt-3" id="divtblmaterialsumaryhead">
-                                        <div class="col-8">
-                                            <h4 class="font-w400 font-size16"><b>Material Details</b></h4>
-                                        </div>
-                                    </div>
-                                    <div class="table-responsive" id="divtblmaterialsumary">
-                                        <table id="tblMaterialsSumary" class="table table-bordered table-style text-nowrap mbp0">
-                                            <thead>
-                                                <tr>
-                                                    <th style="text-align:left" width="15%">Item Class</th>
-                                                    <th style="text-align:left" width="22%">Material</th>
-                                                    <th style="text-align:center" width="5%">Markup</th>
-                                                    <th style="text-align:left" width="12%">UOM</th>
-                                                    <th style="text-align:right" width="7%">Quantity</th>
-                                                    <th style="text-align:right" width="12%">Rate ($)</th>
-                                                    <th style="text-align:right" width="7%">Tax ($)</th>
-                                                    <th style="text-align:right" width="9%">Total ($)</th>
-                                                    <th style="text-align:left" width="22%">Note</th>
-                                                    @*<th width="10%" class="text-center">Action</th>*@
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @*@if (Model.JobTicketMaterialDetailViewModels != null)
+									<div class="row align-items-center mb-2 mt-3" id="divtblmaterialsumaryhead">
+										<div class="col-8">
+											<h4 class="font-w400 font-size16"><b>Material Details</b></h4>
+										</div>
+									</div>
+									<div class="table-responsive" id="divtblmaterialsumary">
+										<table id="tblMaterialsSumary" class="table table-bordered table-style text-nowrap mbp0">
+											<thead>
+												<tr>
+													<th style="text-align:left" width="15%">Item Class</th>
+													<th style="text-align:left" width="22%">Material</th>
+													<th style="text-align:center" width="5%">Markup</th>
+													<th style="text-align:left" width="12%">UOM</th>
+													<th style="text-align:right" width="7%">Quantity</th>
+													<th style="text-align:right" width="12%">Rate ($)</th>
+													<th style="text-align:right" width="7%">Tax ($)</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													<th style="text-align:left" width="22%">Note</th>
+													@*<th width="10%" class="text-center">Action</th>*@
+												</tr>
+											</thead>
+											<tbody>
+												@*@if (Model.JobTicketMaterialDetailViewModels != null)
                                             {
                                             { await Html.RenderPartialAsync("_AddMaterial", Model.JobTicketMaterialDetailViewModels); }
                                             }*@
-                                            </tbody>
-                                        </table>
-                                    </div>
+											</tbody>
+										</table>
+									</div>
 
-                                    <div class="container-fluid py-2" id="mobileviewjtmaterialsummary">
-                                        <div class="table-column d-lg-none">
-                                            <div class="row align-items-center mb-2" id="mobileviewjtmaterialsummaryhead">
-                                                <div class="col">
-                                                    <h4 class="font-w400 font-size16">Material Details</h4>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
+									<div class="container-fluid py-2" id="mobileviewjtmaterialsummary">
+										<div class="table-column d-lg-none">
+											<div class="row align-items-center mb-2" id="mobileviewjtmaterialsummaryhead">
+												<div class="col">
+													<h4 class="font-w400 font-size16">Material Details</h4>
+												</div>
+											</div>
+										</div>
+									</div>
 
-                                    <div class="row align-items-center mb-2 mt-3">
-                                        <div class="col-9 text-right">
-                                            <h4 class="font-w400 font-size16"><b>Sub Total</b></h4>
-                                        </div>
-                                        <div class="col-3 text-center">
-                                            <h4 class="font-w400 font-size16"><label id="lblSubTotal"><b>0</b></label></h4>
-                                        </div>
-                                    </div>
-                                    <div class="row align-items-center mb-2 mt-3">
-                                        <div class="col-9 text-right">
-                                            <h4 class="font-w400 font-size16"><b>Total Tax</b></h4>
-                                        </div>
-                                        <div class="col-3 text-center">
-                                            <h4 class="font-w400 font-size16"><label id="lblTaxTotal"><b>0</b></label></h4>
-                                        </div>
-                                    </div>
-                                    <div class="row align-items-center mb-2 mt-3">
-                                        <div class="col-9 text-right">
-                                            <h4 class="font-w400 font-size16"><b>Grand Total</b></h4>
-                                        </div>
-                                        <div class="col-3 text-center">
-                                            <h4 class="font-w400 font-size16"><label id="lblGrandTotal"><b>0</b></label></h4>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+									<div class="row align-items-center mb-2 mt-3">
+										<div class="col-9 text-right">
+											<h4 class="font-w400 font-size16"><b>Sub Total</b></h4>
+										</div>
+										<div class="col-3 text-center">
+											<h4 class="font-w400 font-size16"><label id="lblSubTotal"><b>0</b></label></h4>
+										</div>
+									</div>
+									<div class="row align-items-center mb-2 mt-3">
+										<div class="col-9 text-right">
+											<h4 class="font-w400 font-size16"><b>Total Tax</b></h4>
+										</div>
+										<div class="col-3 text-center">
+											<h4 class="font-w400 font-size16"><label id="lblTaxTotal"><b>0</b></label></h4>
+										</div>
+									</div>
+									<div class="row align-items-center mb-2 mt-3">
+										<div class="col-9 text-right">
+											<h4 class="font-w400 font-size16"><b>Grand Total</b></h4>
+										</div>
+										<div class="col-3 text-center">
+											<h4 class="font-w400 font-size16"><label id="lblGrandTotal"><b>0</b></label></h4>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
 
-                <div class="col-md-12 mt-3 text-right">
-                    @if (isListLocation.ToString() == "No")
-                    {
-                        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='@Url.Action("Index", "JobTicket",new {isListlocation="Yes",isApprovedTickets="-1"})'">Cancel</button>
-                    }
-                    else
-                    {
-                        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receivables/Index'">Cancel</button>
-                    }
-                    @if (!ViewBag.IsViewOnly)
-                    {
-                    //@if (Model.ApprovedStatus == (int)Rogue.Common.Enums.ApprovedStatusEnum.Draft || IsAdmin == true)
-                    //{
-                        <button type="submit" id="IsSaveAsDraft" class="btn btn-primary btn-dark ml-2" @*onclick="location.href='job-field-tickets.html'"*@>Save as Draft</button>
-                    //}
-                        <button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='job-field-tickets.html'"*@>Review & Submit</button>
-                    }
-                </div>
-            }
-            <div class="col-md-12 mt-4">
-                <div class="bg-white boxshadow h-100">
-                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
-                        <div class="row align-items-center">
-                            <div class="col-12 font-size18 dark-black">Edit History</div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="p-3">
-                                <div class="table-responsive">
-                                    <table class="table table-striped table-bordered table-style text-nowrap mbp0">
-                                        <thead>
-                                            <tr>
-                                                <th width="15%">Date</th>
-                                                <th width="10%">Action</th>
-                                                <th width="15%">User</th>
-                                                <th width="60%">Notes</th>
-                                            </tr>
-                                        </thead>
-                                        @foreach (var item in Model.JobTicketHistoryViewModels)
-                                        {
-                                            <tr>
-                                                <td width="15%">@item.EffectDate</td>
-                                                @if (@item.Action.ToLower() == "edited")
-                                                {
-                                                    <td width="10%"><a href="javascript:void(0)" onclick="showHideRowJT(`@item.JobTicketHistoryId`)">@item.Action</a></td>
-                                                }
-                                                else
-                                                {
-                                                    <td width="10%">@item.Action</td>
-                                                }
-                                                <td width="15%">@item.ChangesMadeBy</td>
-                                                <td style="white-space:normal;" width="60%">@item.Notes</td>
-                                            </tr>
-                                            <tr id="@item.JobTicketHistoryId" style="display:none;background: #f2e5ff;">
-                                                <td colspan="4">
-                                                    <table class="table table-style text-wrap mbp0" id="tbl-@item.JobTicketHistoryId">
-                                                        <thead>
-                                                            <tr>
-                                                                <th width="30%">Field Name</th>
-                                                                <th width="35%">Old Value</th>
-                                                                <th width="35%">New Value</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                        </tbody>
-                                                    </table>
-                                                </td>
-                                            </tr>
-                                        }
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+				<div class="col-md-12 mt-3 text-right">
+					@if (isListLocation.ToString() == "No")
+					{
+						<button type="button" class="btn btn-primary btn-dark" onclick="location.href='@Url.Action("Index", "JobTicket",new {isListlocation="Yes",isApprovedTickets="-1"})'">Cancel</button>
+					}
+					else
+					{
+						<button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receivables/Index'">Cancel</button>
+					}
+					@if (!ViewBag.IsViewOnly)
+					{
+						//@if (Model.ApprovedStatus == (int)Rogue.Common.Enums.ApprovedStatusEnum.Draft || IsAdmin == true)
+						//{
+						<button type="submit" id="IsSaveAsDraft" class="btn btn-primary btn-dark ml-2" @*onclick="location.href='job-field-tickets.html'"*@>Save as Draft</button>
+						//}
+						<button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='job-field-tickets.html'"*@>Review & Submit</button>
+					}
+				</div>
+			}
+			<div class="col-md-12 mt-4">
+				<div class="bg-white boxshadow h-100">
+					<div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+						<div class="row align-items-center">
+							<div class="col-12 font-size18 dark-black">Edit History</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-12">
+							<div class="p-3">
+								<div class="table-responsive">
+									<table class="table table-striped table-bordered table-style text-nowrap mbp0">
+										<thead>
+											<tr>
+												<th width="15%">Date</th>
+												<th width="10%">Action</th>
+												<th width="15%">User</th>
+												<th width="60%">Notes</th>
+											</tr>
+										</thead>
+										@foreach (var item in Model.JobTicketHistoryViewModels)
+										{
+											<tr>
+												<td width="15%">@item.EffectDate</td>
+												@if (@item.Action.ToLower() == "edited")
+												{
+													<td width="10%"><a href="javascript:void(0)" onclick="showHideRowJT(`@item.JobTicketHistoryId`)">@item.Action</a></td>
+												}
+												else
+												{
+													<td width="10%">@item.Action</td>
+												}
+												<td width="15%">@item.ChangesMadeBy</td>
+												<td style="white-space:normal;" width="60%">@item.Notes</td>
+											</tr>
+											<tr id="@item.JobTicketHistoryId" style="display:none;background: #f2e5ff;">
+												<td colspan="4">
+													<table class="table table-style text-wrap mbp0" id="tbl-@item.JobTicketHistoryId">
+														<thead>
+															<tr>
+																<th width="30%">Field Name</th>
+																<th width="35%">Old Value</th>
+																<th width="35%">New Value</th>
+															</tr>
+														</thead>
+														<tbody>
+														</tbody>
+													</table>
+												</td>
+											</tr>
+										}
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
 </section>
 @section Scripts {
 	<link href="~/css/commonforjobticketstabs.css" rel="stylesheet" />
-    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
-    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
-    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
-    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
-    <script src="@Url.Content("~/js/Custome/JobTicket.js")" asp-append-version="true"></script>
+	<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+	<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+	<script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+	<link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+	<script src="@Url.Content("~/js/Custome/JobTicket.js")" asp-append-version="true"></script>
 	<script src="@Url.Content("~/js/Custome/JobTicketMobileUI.js")" asp-append-version="true"></script>
 }
 
