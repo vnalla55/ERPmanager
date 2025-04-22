@@ -317,6 +317,7 @@ namespace Rogue.Common.Models
 
     public class JobTicketInvoiceViewModelData
     {
+        public JobTicketInvoiceViewModel JobTicket { get; set; }
         public List<JobTicketInvoiceViewModel> JobTickets { get; set; }
         public List<JobTicketInvoiceDetailViewModel> EquipmentDetails { get; set; }
     }
