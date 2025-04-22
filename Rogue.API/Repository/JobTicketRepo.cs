@@ -9252,10 +9252,11 @@ namespace Rogue.API.Repository
                                         UOMName = reader["UnitOfMeasureName"]?.ToString(),
                                         JobClassTypeId = jobClassTypeId,
                                         ItemDescription = reader["ItemDescription"],
-                                        Rate = reader["Rate"],
+                                        UnitPrice = reader["Rate"],
+                                        Quantity = reader["Quantity"],
                                         IsTaxApply = reader["IsTaxApply"],
                                         TaxAmount = reader["TaxAmount"],
-                                        Amount = reader["Amount"]
+                                        Total = reader["Amount"]
                                     });
                                 }
                             }
