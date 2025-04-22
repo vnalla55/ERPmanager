@@ -196,6 +196,7 @@ namespace Rogue.Common.Models
         public Guid Id { get; set; }
         public Guid JobTicketInvoiceId { get; set; }
         public Guid ItemId { get; set; }
+        public Guid JobClassTypeId { get; set; }
         public string ItemName { get; set; }
         public string ItemDescription { get; set; }
         public string ItemCategory { get; set; }
@@ -312,5 +313,12 @@ namespace Rogue.Common.Models
         {
             JobTicketInvoiceViewModels = new List<JobTicketInvoiceViewModel>();
         }
+    }
+
+    public class JobTicketInvoiceViewModelData
+    {
+        public JobTicketInvoiceViewModel JobTicket { get; set; }
+        public List<JobTicketInvoiceViewModel> JobTickets { get; set; }
+        public List<JobTicketInvoiceDetailViewModel> EquipmentDetails { get; set; }
     }
 }
