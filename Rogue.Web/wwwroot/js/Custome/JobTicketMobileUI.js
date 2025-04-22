@@ -82,11 +82,11 @@ $("#btnMVAddNewEquipments").click(function () {
 
     var ItemCategories = $("#ItemClassId").val()
 
-    if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-        $('#btnMVAddNewEquipments').css('pointer-events', 'unset');
-        toastr.info("Please select at least one Item Class.", "Validation");
-        return;
-    }
+    //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+    //    $('#btnMVAddNewEquipments').css('pointer-events', 'unset');
+    //    toastr.info("Please select at least one Item Class.", "Validation");
+    //    return;
+    //}
 
     var billTId = $("#BillingTypeId").val();
     if (billTId == undefined || billTId == "") {
@@ -134,12 +134,12 @@ $("#btnAddNewMaterialMV").click(function () {
 
     var ItemCategories = $("#ItemClassId").val()
 
-    if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-        /*$("#divLoading").hide();*/
-        $('#btnAddNewMaterialMV').css('pointer-events', 'unset');
-        toastr.info("Please select at least one Item Class.", "Validation");
-        return;
-    }
+    //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+    //    /*$("#divLoading").hide();*/
+    //    $('#btnAddNewMaterialMV').css('pointer-events', 'unset');
+    //    toastr.info("Please select at least one Item Class.", "Validation");
+    //    return;
+    //}
 
     var billTId = $("#BillingTypeId").val();
     if (billTId == undefined || billTId == "") {
@@ -204,11 +204,11 @@ $("#btnAddNewFleetsmv").click(function () {
 
     var ItemCategories = $("#ItemClassId").val()
 
-    if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-        $('#btnAddNewFleetsmv').css('pointer-events', 'unset');
-        toastr.info("Please select at least one Item Class.", "Validation");
-        return;
-    }
+    //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+    //    $('#btnAddNewFleetsmv').css('pointer-events', 'unset');
+    //    toastr.info("Please select at least one Item Class.", "Validation");
+    //    return;
+    //}
 
     var billTId = $("#BillingTypeId").val();
     if (billTId == undefined || billTId == "") {
@@ -256,12 +256,12 @@ $("#btnAddNewHaulMV").click(function () {
 
     var ItemCategories = $("#ItemClassId").val()
 
-    if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-        /*$("#divLoading").hide();*/
-        $('#btnAddNewHaulMV').css('pointer-events', 'unset');
-        toastr.info("Please select at least one Item Class.", "Validation");
-        return;
-    }
+    //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+    //    /*$("#divLoading").hide();*/
+    //    $('#btnAddNewHaulMV').css('pointer-events', 'unset');
+    //    toastr.info("Please select at least one Item Class.", "Validation");
+    //    return;
+    //}
 
     var billTId = $("#BillingTypeId").val();
     if (billTId == undefined || billTId == "") {
@@ -328,12 +328,12 @@ $("#btnAddNewServiceMV").click(function () {
 
     var ItemCategories = $("#ItemClassId").val()
 
-    if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
-        /*$("#divLoading").hide();*/
-        $('#btnAddNewServiceMV').css('pointer-events', 'unset');
-        toastr.info("Please select at least one Item Class.", "Validation");
-        return;
-    }
+    //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
+    //    /*$("#divLoading").hide();*/
+    //    $('#btnAddNewServiceMV').css('pointer-events', 'unset');
+    //    toastr.info("Please select at least one Item Class.", "Validation");
+    //    return;
+    //}
 
     var billTId = $("#BillingTypeId").val();
     if (billTId == undefined || billTId == "") {

@@ -9,6 +9,10 @@
             </div>
             <div class="row">
                 <div class="col-12 col-sm-6 pt-2 mb-3">
+                    @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
+                             new { @class = "form-control item-class-dropdown", @style = "width:100%" })
+                </div>
+                <div class="col-12 col-sm-6 pt-2 mb-3">
                     <div class="table-column-head">Select Service</div>
                     @if (Model.Id != 0)
                     {
