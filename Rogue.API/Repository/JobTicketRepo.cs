@@ -8531,61 +8531,59 @@ namespace Rogue.API.Repository
                     response.Code = (int)HttpStatusCode.NotFound;
                     response.Message = CommonString.NoRecordFound;
                 }
+                var equipmentData = new List<dynamic>();
                 Guid jobClassTypeId = Guid.Empty;
-                string jobTicketId = string.Empty;
                 if (response.Data != null)
                 {
-                    jobTicketId = response.Data.JobTicketInvoiceDetailViewModels[0].JobTicketId.ToString();
                     jobClassTypeId = Guid.Parse(response.Data.JobClassTypeId.ToString());
                 }
-
-                if (jobClassTypeId != Guid.Empty)
+                foreach (var jobTicketId in request.JobTicketId)
                 {
-                    var equipmentData = new List<dynamic>();
-                    using (var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection")))
+                    if (jobClassTypeId != Guid.Empty)
                     {
-                        connection.Open();
-                        using (var command = new SqlCommand("GetJobTicketDetailsByJobClassType", connection))
+                        using (var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection")))
                         {
-                            command.CommandType = CommandType.StoredProcedure;
-                            command.Parameters.Add("@JobClassTypeId", SqlDbType.UniqueIdentifier).Value = jobClassTypeId;
-                            command.Parameters.AddWithValue("@JobTicketId", jobTicketId);
-                            using (var reader = command.ExecuteReader())
+                            connection.Open();
+                            using (var command = new SqlCommand("GetJobTicketDetailsByJobClassType", connection))
                             {
-                                while (reader.Read())
+                                command.CommandType = CommandType.StoredProcedure;
+                                command.Parameters.Add("@JobClassTypeId", SqlDbType.UniqueIdentifier).Value = jobClassTypeId;
+                                command.Parameters.AddWithValue("@JobTicketId", jobTicketId);
+                                using (var reader = command.ExecuteReader())
                                 {
-                                    equipmentData.Add(new
+                                    while (reader.Read())
                                     {
-                                        ItemId = reader["ItemId"],
-                                        ItemName = reader["ItemName"],
-                                        ItemClassId = reader["ItemClassId"],
-                                        JobTicketId = reader["JobTicketId"],
-                                        JobTicketNo = reader["JobTicketNo"]?.ToString(),
-                                        JobClassTypeName = reader["JobClassTypeName"]?.ToString(),
-                                        UOMName = reader["UnitOfMeasureName"]?.ToString(),
-                                        JobClassTypeId = jobClassTypeId,
-                                        ItemDescription = reader["ItemDescription"],
-                                        UnitPrice = reader["Rate"],
-                                        Quantity = reader["Quantity"],
-                                        IsTaxApply = reader["IsTaxApply"],
-                                        TaxAmount = reader["Tax"],
-                                        Total = reader["Total"],
-                                        ListOfItemClass = listItemsClass,
-                                        SeviceDate = reader["ServiceDate"]
-                                    });
+                                        equipmentData.Add(new
+                                        {
+                                            ItemId = reader["ItemId"],
+                                            ItemName = reader["ItemName"],
+                                            ItemClassId = reader["ItemClassId"],
+                                            JobTicketId = reader["JobTicketId"],
+                                            JobTicketNo = reader["JobTicketNo"]?.ToString(),
+                                            JobClassTypeName = reader["JobClassTypeName"]?.ToString(),
+                                            UOMName = reader["UnitOfMeasureName"]?.ToString(),
+                                            JobClassTypeId = jobClassTypeId,
+                                            ItemDescription = reader["ItemDescription"],
+                                            UnitPrice = reader["Rate"],
+                                            Quantity = reader["Quantity"],
+                                            IsTaxApply = reader["IsTaxApply"],
+                                            TaxAmount = reader["Tax"],
+                                            Total = reader["Total"],
+                                            ListOfItemClass = listItemsClass,
+                                            SeviceDate = reader["ServiceDate"]
+                                        });
+                                    }
                                 }
                             }
                         }
                     }
-
-                    // Merge both results into one object
-                    response.Data = new
-                    {
-                        JobTicket = response.Data,
-                        EquipmentDetails = equipmentData
-                    };
-                    response.Message = "Combined invoice and equipment data fetched successfully.";
                 }
+                response.Data = new
+                {
+                    JobTicket = response.Data,
+                    EquipmentDetails = equipmentData
+                };
+                response.Message = "Combined invoice and equipment data fetched successfully.";
             }
             catch (Exception ex)
             {
