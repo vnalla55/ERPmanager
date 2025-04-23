@@ -2065,6 +2065,37 @@ namespace Rogue.API.Controllers
 
         #endregion
 
+        #region Itemclassids mapping Data
+        [HttpPost]
+        [Route("GetJobClassTypesByItemClass")]
+        public IActionResult GetJobClassTypesByItemClass([FromBody] List<long> itemClassIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _jobTicketRepo.GetJobClassTypesByItemClass(itemClassIds);
+                if (result == null || !result.Any())
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = null;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetJobClassTypesByItemClass - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        #endregion
         #region ViewHistoryDetail
         /// <summary>
         /// Retrieves the details of a specific history entry based on the provided history ID.

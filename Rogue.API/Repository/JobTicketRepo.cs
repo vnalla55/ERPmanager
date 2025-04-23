@@ -6525,16 +6525,16 @@ namespace Rogue.API.Repository
                                             Text = u.FirstName + ' ' + u.LastName,
                                             Value = u.ID.ToString(),
                                         }).ToList(),
-                    ListOfJobClassType = (from jct in db.JobClassType
-                                          join jctbm in db.JobClassTypeBranchMapping on jct.JobClassTypeId equals jctbm.JobClassTypeId
-                                          where jct.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId
-                                          orderby jct.JobClassTypeName ascending
-                                          select new SelectListJTItemOption()
-                                          {
-                                              Text = jct.JobClassTypeName,
-                                              Value = jct.JobClassTypeId.ToString(),
-                                              IsTaxable = jct.TaxApplicable
-                                          }).ToList(),
+                    //ListOfJobClassType = (from jct in db.JobClassType
+                    //                      join jctbm in db.JobClassTypeBranchMapping on jct.JobClassTypeId equals jctbm.JobClassTypeId
+                    //                      where jct.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId
+                    //                      orderby jct.JobClassTypeName ascending
+                    //                      select new SelectListJTItemOption()
+                    //                      {
+                    //                          Text = jct.JobClassTypeName,
+                    //                          Value = jct.JobClassTypeId.ToString(),
+                    //                          IsTaxable = jct.TaxApplicable
+                    //                      }).ToList(),
                     ListOfCustomer = (from c in db.Customer
                                       join jctbm in db.BranchLocationCustomerMapping on c.CustomerId equals jctbm.CustomerId
                                       where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId && (c.ISExceptional == true || c.QuickBookId != null)
@@ -6546,7 +6546,7 @@ namespace Rogue.API.Repository
                                       }).ToList(),
                     ListOfClass = (from c in db.ItemClass
                                    join jctbm in db.ItemClassBranchMapping on c.ItemClassId equals jctbm.ItemClassId
-                                   where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId && c.QuickBookId != null
+                                   where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId /*&& c.QuickBookId != null*/
                                    orderby c.ItemClassName ascending
                                    select new SelectListItem()
                                    {
@@ -6586,6 +6586,31 @@ namespace Rogue.API.Repository
                 return response;
             }
             return response;
+        }
+
+        public List<SelectListJTItemOption> GetJobClassTypesByItemClass(List<long> itemClassIds)
+        {
+            try
+            {
+                var jobClassTypes = (from jct in db.JobClassType
+                                     join map in db.ItemClassJobClassTypeMappings on jct.JobClassTypeId equals map.JobClassTypeId
+                                     where itemClassIds.Contains(map.ItemClassId)
+                                     && jct.Status == (int)StatusEnum.Active
+                                     orderby jct.JobClassTypeName
+                                     select new SelectListJTItemOption
+                                     {
+                                         Text = jct.JobClassTypeName,
+                                         Value = jct.JobClassTypeId.ToString(),
+                                         IsTaxable = jct.TaxApplicable
+                                     }).Distinct().ToList();
+
+                return jobClassTypes;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo GetJobClassTypesByItemClass - {ex}");
+                return new List<SelectListJTItemOption>();
+            }
         }
 
         public ApiResponseModel ViewHistoryDetail(long historyId)
