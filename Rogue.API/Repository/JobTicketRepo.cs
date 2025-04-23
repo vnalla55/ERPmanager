@@ -7870,14 +7870,23 @@ namespace Rogue.API.Repository
                     return response;
                 }
                 List<string> jobTicketNos = new List<string>();
-                var listItemsClass = (from dt in db.ItemClass
-                                      where dt.Status == (int)StatusEnum.Active && dt.QuickBookId != null
-                                      orderby dt.ItemClassName ascending
-                                      select new SelectListItem()
-                                      {
-                                          Text = dt.ItemClassName,
-                                          Value = dt.ItemClassId.ToString(),
-                                      }).ToList();
+                var branchLocationIds = approvedjobTicket.Select(it => it.BranchLocationId).ToList();
+                var listItemsClass = new List<SelectListItem>();
+                foreach (var branchLocationId in branchLocationIds)
+                {
+                    var reslistItemsClass = _CommonRepo.GetItemClassByBranch(branchLocationId);
+                    listItemsClass.AddRange(reslistItemsClass.Data);
+                }
+                listItemsClass = listItemsClass.GroupBy(x => new { x.Value, x.Text }).Select(g => g.First()).ToList();
+
+                //var listItemsClass = (from dt in db.ItemClass
+                //                      where dt.Status == (int)StatusEnum.Active && dt.QuickBookId != null
+                //                      orderby dt.ItemClassName ascending
+                //                      select new SelectListItem()
+                //                      {
+                //                          Text = dt.ItemClassName,
+                //                          Value = dt.ItemClassId.ToString(),
+                //                      }).ToList();
                 JobTicketInvoiceViewModel jobTicketInvoiceViewModel = new JobTicketInvoiceViewModel();
                 decimal TaxTotal = 0;
                 decimal Total = 0;
@@ -8553,14 +8562,23 @@ namespace Rogue.API.Repository
                                 {
                                     while (reader.Read())
                                     {
+                                        var itemId = (Guid)reader["ItemId"];
+                                        var customerId = (long)reader["CustomerId"];
+                                        var customerPriceSheetId = db.CustomerPriceSheet
+                                            .Where(p => p.Status == (int)StatusEnum.Active && p.CustomerId == customerId)
+                                            .Select(p => (Guid?)p.CustomerPriceSheetId)
+                                            .FirstOrDefault();
+
                                         equipmentData.Add(new
                                         {
-                                            ItemId = reader["ItemId"],
+                                            ItemId = itemId,
                                             ItemName = reader["ItemName"],
+                                            CustomerId = customerId,
                                             ItemClassId = reader["ItemClassId"],
                                             JobTicketId = reader["JobTicketId"],
                                             JobTicketNo = reader["JobTicketNo"]?.ToString(),
                                             JobClassTypeName = reader["JobClassTypeName"]?.ToString(),
+                                            UOMId = (Guid?)reader["UOMId"],
                                             UOMName = reader["UnitOfMeasureName"]?.ToString(),
                                             JobClassTypeId = jobClassTypeId,
                                             ItemDescription = reader["ItemDescription"],
@@ -8570,7 +8588,8 @@ namespace Rogue.API.Repository
                                             TaxAmount = reader["Tax"],
                                             Total = reader["Total"],
                                             ListOfItemClass = listItemsClass,
-                                            SeviceDate = reader["ServiceDate"]
+                                            SeviceDate = reader["ServiceDate"],
+                                            ListOfUOM = LoadChargesTypes(itemId, customerPriceSheetId, GetCustomerUnits(customerId)),
                                         });
                                     }
                                 }
@@ -8617,14 +8636,16 @@ namespace Rogue.API.Repository
                 //    response.Message = $"Customer should be same on combine & Generate Invoice.";
                 //    return response;
                 //}
-                var listItemsClass = (from dt in db.ItemClass
-                                      where dt.Status == (int)StatusEnum.Active && dt.QuickBookId != null
-                                      orderby dt.ItemClassName ascending
-                                      select new SelectListItem()
-                                      {
-                                          Text = dt.ItemClassName,
-                                          Value = dt.ItemClassId.ToString(),
-                                      }).ToList();
+                var branchLocationId = approvedjobTicket.Select(it => it.BranchLocationId).FirstOrDefault();
+                var listItemsClass = _CommonRepo.GetItemClassByBranch(branchLocationId).Data;
+                //var listItemsClass = (from dt in db.ItemClass
+                //                      where dt.Status == (int)StatusEnum.Active && dt.QuickBookId != null
+                //                      orderby dt.ItemClassName ascending
+                //                      select new SelectListItem()
+                //                      {
+                //                          Text = dt.ItemClassName,
+                //                          Value = dt.ItemClassId.ToString(),
+                //                      }).ToList();
                 List<JobTicketInvoiceViewModel> jobTicketInvoiceViewModels = new List<JobTicketInvoiceViewModel>();
                 SaveDoc doc = new SaveDoc();
                 foreach (var item in request.JobTicketId)
@@ -9294,14 +9315,23 @@ namespace Rogue.API.Repository
                             {
                                 while (reader.Read())
                                 {
+                                    var itemId = (Guid)reader["ItemId"];
+                                    var customerId = (long)reader["CustomerId"];
+                                    var customerPriceSheetId = db.CustomerPriceSheet
+                                        .Where(p => p.Status == (int)StatusEnum.Active && p.CustomerId == customerId)
+                                        .Select(p => (Guid?)p.CustomerPriceSheetId)
+                                        .FirstOrDefault();
+
                                     equipmentData.Add(new
                                     {
-                                        ItemId = reader["ItemId"],
+                                        ItemId = itemId,
                                         ItemName = reader["ItemName"],
+                                        CustomerId = customerId,
                                         ItemClassId = reader["ItemClassId"],
                                         JobTicketId = reader["JobTicketId"],
                                         JobTicketNo = reader["JobTicketNo"]?.ToString(),
                                         JobClassTypeName = reader["JobClassTypeName"]?.ToString(),
+                                        UOMId = (Guid?)reader["UOMId"],
                                         UOMName = reader["UnitOfMeasureName"]?.ToString(),
                                         JobClassTypeId = jobClassTypeId,
                                         ItemDescription = reader["ItemDescription"],
@@ -9311,7 +9341,8 @@ namespace Rogue.API.Repository
                                         TaxAmount = reader["Tax"],
                                         Total = reader["Total"],
                                         ListOfItemClass = listItemsClass,
-                                        SeviceDate = reader["ServiceDate"]
+                                        SeviceDate = reader["ServiceDate"],
+                                        ListOfUOM = LoadChargesTypes(itemId, customerPriceSheetId, GetCustomerUnits(customerId)),
                                     });
                                 }
                             }
