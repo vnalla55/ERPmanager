@@ -98,7 +98,8 @@
                 }
                 else
                 {
-                    <label class="taxamount">@Model.Tax.ToString("0.00")</label>
+                    //<label class="taxamount">@Model.Tax.ToString("0.00")</label>
+                    @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" })
                 }
             </td>
         }
