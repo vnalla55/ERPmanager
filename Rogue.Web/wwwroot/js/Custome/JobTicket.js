@@ -596,6 +596,41 @@ $(document).ready(function () {
         $('[data-toggle="tooltip"]').tooltip()
     })
 
+    var fdata = new FormData();
+    var fileCollection = new Array;
+
+    $('#fUpload').change(function () {
+        debugger;
+        $("#documents").prepend("");
+        //var fileInput = document.querySelector('input[type="file"]');
+        var fileInput = document.querySelector('.fUpload');
+        //fileCollection = Array.from(fileInput.files);
+        /* fileCollection.push(fileInput.files[0]);*/
+        var html = "";
+        var files = $('#fUpload').prop("files");
+        for (var i = 0; i < files.length; i++) {
+            fileCollection.push(files[i]);
+            fdata.append("files", files[i]);
+            html += '<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id=' + files[i].name + ' class="closeimg"><i class="fas fa-times"></i></a ><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><i class="far fa-file-pdf"></i></div></div><div class="img-name" id=' + files[i].name + '>' + files[i].name + '</div></div>'
+        }
+        $("#documents").prepend(html);
+    });
+
+    $('#singleDoc').change(function () {
+        $("#documents").prepend("");
+        //var fileInput = document.querySelector('input[type="file"]');
+        var fileInput = document.querySelector('.singleDoc');
+        //fileCollection = Array.from(fileInput.files);
+        fileCollection.push(fileInput.files[0]);
+        var html = "";
+        var files = $('#singleDoc').prop("files");
+        for (var i = 0; i < files.length; i++) {
+            fdata.append("files", files[i]);
+            html += '<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id=' + files[i].name + ' class="closeimg"><i class="fas fa-times"></i></a ><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><i class="far fa-file-pdf"></i></div></div><div class="img-name" id=' + files[i].name + '>' + files[i].name + '</div></div>'
+        }
+        $("#documents").prepend(html);
+    });
+
     $(document).on("submit", "#formRecievePayment", function (e) {
         ReceivePaymentValidation();
         e.preventDefault();
@@ -604,8 +639,26 @@ $(document).ready(function () {
             beforeSubmit: function (arr, $form, options) {
                 if (!form.valid()) {
                     return false;
-                }
-                else {
+                } else {
+                    var saveArrayIndex = 0;
+
+                    // Append existing documents that are being edited
+                    $("#documents .img-box").each(function () {
+                        if ($(this).find(".IsEdit").length > 0) {
+                            var docid = $(this).find(".DocumentId").val();
+                            var filename = $(this).find(".FileName").val();
+                            arr.push({ name: "PaymentDocumentsViewModels[" + saveArrayIndex + "].DocumentId", value: docid });
+                            arr.push({ name: "PaymentDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
+                            saveArrayIndex++;
+                        }
+                    });
+
+                    // Append new uploaded files from fileCollection
+                    for (var i = 0; i < fileCollection.length; i++) {
+                        arr.push({ name: "PaymentDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
+                        saveArrayIndex++;
+                    }
+
                     return true;
                 }
             },
@@ -614,7 +667,6 @@ $(document).ready(function () {
                     window.location.href = "InvoiceTracker?location=JobTicket";
                     toastr.success(res.Message, "Success");
                 } else {
-                    /*alert(res.Message);*/
                     toastr.error(res.Message, "Error");
                 }
             },

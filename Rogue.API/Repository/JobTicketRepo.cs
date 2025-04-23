@@ -9,6 +9,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using PdfSharp.Drawing;
@@ -44,6 +45,7 @@ namespace Rogue.API.Repository
 {
     public class JobTicketRepo : IJobTicketRepo
     {
+        public IHostEnvironment _hostingEnvironment;
         private readonly ILogger<JobTicketRepo> _logger;
         public RogueDbContext db;
         private readonly IEmailHelper _emailHelper;
@@ -54,8 +56,9 @@ namespace Rogue.API.Repository
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IQuickbookRepository _quickbookRepository;
 
-        public JobTicketRepo(ILogger<JobTicketRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository)
+        public JobTicketRepo(IHostEnvironment hostingEnvironment, ILogger<JobTicketRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository)
         {
+            _hostingEnvironment = hostingEnvironment;
             _emailNoticeRecipientsRepo = emailNoticeRecipientsRepo;
             _hostEnvironment = environment;
             _logger = logger;
@@ -1722,25 +1725,59 @@ namespace Rogue.API.Repository
                         db.Entry(leaseLocationsAFEHistory).State = EntityState.Modified;
                     }
 
-                    #endregion
+                    foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
+                    {
+                        JobTicketDocuments JobTicketDocumentsDetail = db.JobTicketDocuments.Where(p => p.DocumentId == item.DocumentId).FirstOrDefault();
+                        if (JobTicketDocumentsDetail != null)
+                        {
+                            JobTicketDocumentsDetail.UpdatedDate = request.UpdatedDate;
+                        }
+                        else
+                        {
+                            if (item.file != null && item.file.Length > 0)
+                            {
+                                MemoryStream ms = new MemoryStream();
+                                item.file.CopyTo(ms);
+                                byte[] fileBytes = ms.ToArray();
+                                string base64 = Convert.ToBase64String(fileBytes);
+                                item.ImageBase64 = base64;
+                                ms.Dispose();
 
-                    db.SaveChanges();
+                                #region Save New Image
+                                string name = Guid.NewGuid().ToString();
+                                string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
 
-                    var jtDetails = JobTicketDetailForPrint(jobTicket.JobTicketId);
-                    StringBuilder FTHtml = new StringBuilder();
-                    //FTHtml = TicketDetailHTMLForPrint(jtDetails);
-                    //if (!string.IsNullOrWhiteSpace(Convert.ToString(FTHtml)))
-                    //{
-                    //    InvoicePDFwithJT(FTHtml.ToString(), PrintFileName, "JobTicketFile");
-                    //}
-                    List<Guid> purchaseOrderIds = db.JobTicketsPOMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).Select(p => p.PurchaseOrderId).Distinct().ToList();
-                    transaction.Commit();
-                    response.Message = $"Job Ticket {CommonString.SaveMsg}";
-                    response.Data = purchaseOrderIds;
-                    #endregion
+                                #endregion
+                                JobTicketDocumentsDetail = new JobTicketDocuments
+                                {
+                                    JobTicketId = jobTicket.JobTicketId,
+                                    FileName = savedImageName,
+                                    CreatedDate = request.UpdatedDate
+                                };
+                                db.JobTicketDocuments.Add(JobTicketDocumentsDetail);
+                            }
+                        }
 
-                    _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.JobTicketApproval, jobTicket.JobTicketId.ToString(), request.JobTicketId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.JobTicketId != Guid.Empty ? true : false);
+                        #endregion
 
+                        db.SaveChanges();
+
+                        var jtDetails = JobTicketDetailForPrint(jobTicket.JobTicketId);
+                        StringBuilder FTHtml = new StringBuilder();
+                        //FTHtml = TicketDetailHTMLForPrint(jtDetails);
+                        //if (!string.IsNullOrWhiteSpace(Convert.ToString(FTHtml)))
+                        //{
+                        //    InvoicePDFwithJT(FTHtml.ToString(), PrintFileName, "JobTicketFile");
+                        //}
+                        List<Guid> purchaseOrderIds = db.JobTicketsPOMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).Select(p => p.PurchaseOrderId).Distinct().ToList();
+                        transaction.Commit();
+                        response.Message = $"Job Ticket {CommonString.SaveMsg}";
+                        response.Data = purchaseOrderIds;
+                        #endregion
+
+                        _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.JobTicketApproval, jobTicket.JobTicketId.ToString(), request.JobTicketId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.JobTicketId != Guid.Empty ? true : false);
+
+                    }
                 }
                 catch (Exception ex)
                 {

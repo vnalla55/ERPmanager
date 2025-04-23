@@ -448,6 +448,7 @@ namespace Rogue.API.Helpers
         POInvoiceAttachement = 19,
         JobTicketFile = 20,
         CustomerAttachment = 21,
+        JobTicketDocuments = 22,
 
     }
 
