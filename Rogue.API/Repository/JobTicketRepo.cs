@@ -184,6 +184,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                SaveDoc doc = new SaveDoc();
                 db.Database.SetCommandTimeout(6000);
                 var jobTicket = db.JobTicket
                     .Where(jt => jt.JobTicketId.ToString() == jobTicketId)
@@ -214,7 +215,7 @@ namespace Rogue.API.Repository
                         ProjectBidItemId = jt.BidItemId,
                         CustomerSalesTaxTypeId = jt.CustomerSalesTaxTypeId,
                         CustomTaxRatesId = jt.CustomTaxRatesId,
-                        ChangeOrderId = jt.ChangeOrderRequestId
+                        ChangeOrderId = jt.ChangeOrderRequestId,
                     })
                     .FirstOrDefault();
 
@@ -224,7 +225,18 @@ namespace Rogue.API.Repository
                     response.Message = CommonString.NoRecordFound;
                     return response;
                 }
-
+                if (db.JobTicketDocuments.Any(c => c.JobTicketId.ToString() == jobTicketId))
+                {
+                    jobTicket.JobTicketDocumentsViewModels = (from pod in db.JobTicketDocuments
+                                                              where pod.JobTicketId.ToString() == jobTicketId
+                                                              select new JobTicketDocumentsViewModel()
+                                                              {
+                                                                  DocumentId = pod.DocumentId,
+                                                                  JobTicketId = pod.JobTicketId,
+                                                                  FileName = pod.FileName,
+                                                                  ImageFullPath = doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments)
+                                                              }).ToList();
+                }
                 var customerPriceSheetId = db.CustomerPriceSheet
                     .Where(p => p.Status == (int)StatusEnum.Active && p.CustomerId == jobTicket.CustomerId)
                     .Select(p => (Guid?)p.CustomerPriceSheetId).FirstOrDefault();
@@ -382,7 +394,30 @@ namespace Rogue.API.Repository
                         }
                         jobTicket.UpdatedBy = request.UpdatedBy;
                         jobTicket.UpdatedDate = request.UpdatedDate;
+                        #region Delete JobTicketDocuments
+
+                        var oldJobTicketDocumentList = db.JobTicketDocuments.Where(p => p.JobTicketId == jobTicket.JobTicketId);
+                        var newDetailsDocIds = request.JobTicketDocumentsViewModels.Select(p => p.DocumentId).ToList();
+                        var deleteJobTicketDocumentList = oldJobTicketDocumentList.Where(p => !newDetailsDocIds.Any(u => u == p.DocumentId)).ToList();
+                        if (deleteJobTicketDocumentList != null && deleteJobTicketDocumentList.Count > 0)
+                        {
+                            #region Remove Images Deleted By User
+
+                            List<string> deletedlist = new List<string>();
+                            foreach (var item in deleteJobTicketDocumentList)
+                            {
+                                deletedlist.Add(item.FileName);
+                            }
+                            doc.DeleteImages(deletedlist, ImageTypeEnum.JobTicketDocuments, _hostingEnvironment);
+
+                            #endregion
+
+                            db.JobTicketDocuments.RemoveRange(deleteJobTicketDocumentList);
+                            db.SaveChanges();
+                        }
+
                         db.Entry(jobTicket).State = EntityState.Modified;
+                        #endregion
                         actionForHistory = CommonString.Edited;
                     }
                     else //Insert
@@ -411,6 +446,32 @@ namespace Rogue.API.Repository
                         db.Entry(seriesNo).State = EntityState.Modified;
 
                         #endregion
+
+                        #region  Save JobTicketDocuments
+
+                        foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
+                        {
+                            MemoryStream ms = new MemoryStream();
+                            item.file.CopyTo(ms);
+                            byte[] fileBytes = ms.ToArray();
+                            string base64 = Convert.ToBase64String(fileBytes);
+                            item.ImageBase64 = base64;
+                            ms.Dispose();
+
+                            string name = Guid.NewGuid().ToString();
+                            string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+
+                            JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
+                            {
+                                JobTicketId = jobTicket.JobTicketId,
+                                FileName = savedImageName,
+                                CreatedDate = request.CreatedDate
+                            };
+                            db.JobTicketDocuments.Add(jobTicketDocuments);
+                        }
+
+                        #endregion
+
 
                         actionForHistory = CommonString.Added;
                     }
@@ -1775,6 +1836,7 @@ namespace Rogue.API.Repository
                         response.Data = purchaseOrderIds;
                         #endregion
 
+
                         _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.JobTicketApproval, jobTicket.JobTicketId.ToString(), request.JobTicketId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.JobTicketId != Guid.Empty ? true : false);
 
                     }
@@ -1875,6 +1937,25 @@ namespace Rogue.API.Repository
                         db.SaveChanges();
                         db.JobTicket.Remove(jobTicket);
                         db.SaveChanges();
+
+                        SaveDoc doc = new SaveDoc();
+                        List<JobTicketDocuments> jobTicketDocuments = db.JobTicketDocuments.Where(p => p.JobTicketId.ToString() == jobTicketId).ToList();
+                        if (jobTicketDocuments != null)
+                        {
+                            #region Remove That Records Images  
+
+                            List<string> deletedlist = new List<string>();
+                            foreach (JobTicketDocuments item in jobTicketDocuments)
+                            {
+                                deletedlist.Add(item.FileName);
+                            }
+                            doc.DeleteImages(deletedlist, ImageTypeEnum.JobTicketDocuments, _hostingEnvironment);
+
+                            #endregion
+
+                            db.JobTicketDocuments.RemoveRange(jobTicketDocuments);
+                        }
+
                         transaction.Commit();
                         response.Message = $"Job Ticket {CommonString.DeleteMsg}";
                         response.Code = (int)HttpStatusCode.InternalServerError;

@@ -611,7 +611,7 @@ $(document).ready(function () {
         for (var i = 0; i < files.length; i++) {
             fileCollection.push(files[i]);
             fdata.append("files", files[i]);
-            html += '<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id=' + files[i].name + ' class="closeimg"><i class="fas fa-times"></i></a ><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><i class="far fa-file-pdf"></i></div></div><div class="img-name" id=' + files[i].name + '>' + files[i].name + '</div></div>'
+            html += '<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id=' + files[i].name + ' class="closeimg"><i class="fas fa-times"></i></a ><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><i class="far fa-file-image"></i></div></div><div class="img-name" id=' + files[i].name + '>' + files[i].name + '</div></div>'
         }
         $("#documents").prepend(html);
     });
@@ -626,7 +626,7 @@ $(document).ready(function () {
         var files = $('#singleDoc').prop("files");
         for (var i = 0; i < files.length; i++) {
             fdata.append("files", files[i]);
-            html += '<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id=' + files[i].name + ' class="closeimg"><i class="fas fa-times"></i></a ><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><i class="far fa-file-pdf"></i></div></div><div class="img-name" id=' + files[i].name + '>' + files[i].name + '</div></div>'
+            html += '<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id=' + files[i].name + ' class="closeimg"><i class="fas fa-times"></i></a ><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><i class="far fa-file-image"></i></div></div><div class="img-name" id=' + files[i].name + '>' + files[i].name + '</div></div>'
         }
         $("#documents").prepend(html);
     });
