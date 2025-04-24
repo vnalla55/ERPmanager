@@ -526,16 +526,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            @*<div class="col-sm-6 col-md-4 col-lg-3">
-                                        <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">PO List <samp class="text-danger">*</samp></label>
-                                        <div class="form-group">
-                                        <input type="hidden" class="POid" value="@Model.PurchaseOrderId">
-                                        @Html.DropDownListFor(m => m.PurchaseOrderId, new SelectList(Model.ListOfPONumbers, "Value", "Text"), "- Select PO List -", new { @class = "form-control POListing" })
-                                        @Html.ValidationMessageFor(a => a.PurchaseOrderId, "", new { @style = "color:red" })
-                                        </div>
-                                        </div>
-                                        </div>*@
+
 											<div class="col-sm-12">
 												<div class="form-group position-relative">
 													<label for="exampleInputEmail1">Description</label>
@@ -1240,12 +1231,12 @@
                                 <div class="row gutter-20">
                                     <div class="col-sm-6">
                                         <div class="form-group position-relative">
-                                            <label for="exampleInputEmail1">Upload file <small> (Receipts, Quotes or Invoices)</small></label>
+                                            <label for="exampleInputEmail1">Upload file <small> (Receipts, Quotes or Invoices)<br />Only images allowed</small></label>
                                             <div class="input-group">
                                                 <input type="text" class="form-control">
                                                 <label class="input-group-prepend">
                                                     <span class="btn darkgraybg">
-                                                        Browse<input type="file" accept="image/*" id="fUpload" name="files" multiple class="form-control fUpload" style="display: none;" />
+                                                        Browse<input type="file" accept="image/png,image/jpeg, image/heic" id="fUpload" name="files" multiple class="form-control fUpload" style="display: none;" />
                                                     </span>
                                                 </label>
                                             </div>
@@ -1267,7 +1258,7 @@
                                         <label class="btn btn-primary browsebtn mtp5">
                                             <div class="d-table text-center w-100">
                                                 <span class="d-table-cell align-middle">
-                                                    <i class="fas fa-plus"></i> <input type="file" accept="image/*" class="singleDoc" name="files" id="singleDoc" style="display: none;">
+													<i class="fas fa-plus"></i> <input type="file" accept="image/png,image/jpeg, image/heic" class="singleDoc" name="files" id="singleDoc" style="display: none;">
                                                 </span>
                                             </div>
                                         </label>
@@ -1283,7 +1274,7 @@
                     }
                     else
                     {
-                        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receivables/Index'">Cancel</button>
+						<button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receipts, Quotes or Invoiceseivables/Index'">Cancel</button>
                     }
                     @if (!ViewBag.IsViewOnly)
                     {
@@ -1364,6 +1355,14 @@
 	<link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
 	<script src="@Url.Content("~/js/Custome/JobTicket.js")" asp-append-version="true"></script>
 	<script src="@Url.Content("~/js/Custome/JobTicketMobileUI.js")" asp-append-version="true"></script>
+	<script src="https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js"></script>
+	<script>
+		if (typeof heic2any === 'undefined') {
+		  console.error('heic2any is not loaded');
+		}
+	</script>
+
+
 
     <script>
     function removeDiv(that, Id) {

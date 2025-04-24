@@ -600,35 +600,82 @@ $(document).ready(function () {
     var fileCollection = new Array;
 
     $('#fUpload').change(function () {
-        debugger;
-        $("#documents").prepend("");
-        //var fileInput = document.querySelector('input[type="file"]');
-        var fileInput = document.querySelector('.fUpload');
-        //fileCollection = Array.from(fileInput.files);
-        /* fileCollection.push(fileInput.files[0]);*/
-        var html = "";
-        var files = $('#fUpload').prop("files");
-        for (var i = 0; i < files.length; i++) {
-            fileCollection.push(files[i]);
-            fdata.append("files", files[i]);
-            html += '<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id=' + files[i].name + ' class="closeimg"><i class="fas fa-times"></i></a ><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><i class="far fa-file-image"></i></div></div><div class="img-name" id=' + files[i].name + '>' + files[i].name + '</div></div>'
-        }
-        $("#documents").prepend(html);
+        (async function () {
+            $("#documents").prepend("");
+            var fileInput = document.querySelector('.fUpload');
+            var html = "";
+            var files = $('#fUpload').prop("files");
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+                var fileType = file.type.toLowerCase();
+                if (!fileType && file.name.toLowerCase().endsWith('.heic')) {
+                    fileType = 'image/heic';
+                }
+                if (!fileType && file.name.toLowerCase().endsWith('.heif')) {
+                    fileType = 'image/heif';
+                }
+                if (fileType !== "image/heic" && fileType !== "image/heif" && fileType !== "image/png" && fileType !== "image/jpeg") {
+                    alert("Only image files are allowed.");
+                    continue;
+                }
+                if (fileType === "image/heic" || fileType === "image/heif") {
+                    try {
+                        const convertedBlob = await heic2any({
+                            blob: file,
+                            toType: "image/jpeg",
+                            quality: 0.9
+                        });
+                        file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: "image/jpeg" });
+                    } catch (err) {
+                        alert("Failed to convert HEIC/HEIF: " + err.message);
+                        continue;
+                    }
+                }
+                fileCollection.push(file);
+                fdata.append("files", file);
+                const previewURL = URL.createObjectURL(file);
+                html += `<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id='${file.name}' class="closeimg"><i class="fas fa-times"></i></a><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" /></div></div><div class="img-name" id='${file.name}'>${file.name}</div></div>`;
+            }
+            $("#documents").prepend(html);
+        })();
     });
 
     $('#singleDoc').change(function () {
-        $("#documents").prepend("");
-        //var fileInput = document.querySelector('input[type="file"]');
-        var fileInput = document.querySelector('.singleDoc');
-        //fileCollection = Array.from(fileInput.files);
-        fileCollection.push(fileInput.files[0]);
-        var html = "";
-        var files = $('#singleDoc').prop("files");
-        for (var i = 0; i < files.length; i++) {
-            fdata.append("files", files[i]);
-            html += '<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id=' + files[i].name + ' class="closeimg"><i class="fas fa-times"></i></a ><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><i class="far fa-file-image"></i></div></div><div class="img-name" id=' + files[i].name + '>' + files[i].name + '</div></div>'
-        }
-        $("#documents").prepend(html);
+        (async function () {
+            $("#documents").prepend("");
+            var fileInput = document.querySelector('.singleDoc');
+            var file = fileInput.files[0];
+            var fileType = file.type.toLowerCase();
+            if (!fileType && file.name.toLowerCase().endsWith('.heic')) {
+                fileType = 'image/heic';
+            }
+            if (!fileType && file.name.toLowerCase().endsWith('.heif')) {
+                fileType = 'image/heif';
+            }
+            if (fileType !== "image/heic" && fileType !== "image/heif" && fileType !== "image/png" && fileType !== "image/jpeg") {
+                alert("Only image files are allowed.");
+                return;
+            }
+            if (fileType === 'image/heic' || fileType === 'image/heif') {
+                try {
+                    const convertedBlob = await heic2any({
+                        blob: file,
+                        toType: 'image/jpeg',
+                        quality: 0.9
+                    });
+                    file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' });
+                } catch (err) {
+                    alert("Failed to convert HEIC/HEIF: " + err.message);
+                    return;
+                }
+            }
+            fileCollection.push(file);
+            fdata.append("files", file);
+
+            const previewURL = URL.createObjectURL(file);
+            let html = `<div class="img-box mtp5"><a href="#" onClick="removeDiv(this)" id="${file.name}" class="closeimg"><i class="fas fa-times"></i></a><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" /></div></div><div class="img-name" id="${file.name}">${file.name}</div></div>`;
+            $("#documents").prepend(html);
+        })();
     });
 
     $(document).on("submit", "#formRecievePayment", function (e) {
