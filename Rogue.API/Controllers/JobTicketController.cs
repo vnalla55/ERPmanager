@@ -153,12 +153,7 @@ namespace Rogue.API.Controllers
         /// If the job ticket is saved successfully, a background job is enqueued to check and update the purchase order criteria status.
         /// </remarks>
         /// 
-        private byte[] GetFileBytes(IFormFile file)
-        {
-            Stream sr = file.OpenReadStream();
-            BinaryReader br = new BinaryReader(sr);
-            return br.ReadBytes((Int32) sr.Length);
-        }
+
         [HttpPost]
         [Route("Save")]
         [Consumes("multipart/form-data")]

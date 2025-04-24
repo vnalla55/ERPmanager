@@ -39,7 +39,7 @@ function ClearSearchApprovedTicket() {
 
 function fetchJobTicketPrintFilePdf(jobTicketId) {
     console.log("Triggered fetchJobTicketPrintFilePdf for:", jobTicketId); // Debug log
-    debugger; // So you can verify it hits
+     // So you can verify it hits
     $.ajax({
         url: '/JobTicket/GenerateJobTicketPdf',
         type: 'POST',
@@ -687,7 +687,6 @@ $(document).ready(function () {
     });
 
     $(document).on("submit", "#formJobTicket", function (e) {
-        debugger;
         JobTicketValidation();
         e.preventDefault();
         var form = $(this);
@@ -911,7 +910,7 @@ $(document).ready(function () {
         });
 
         $("#mobileviewjtemp .container-fluid").each(function () {
-            debugger;
+            
             var row = $(this);
             var Employee = {};
             var skillsSelect = row.find(".listEmployee");
@@ -3659,7 +3658,7 @@ $(document).ready(function () {
 });
 
 function generateInvoice(e) {
-    debugger;
+    
     if ($('#ddlInvType').val() != "0") {
         var _url = '/JobTicket/GenertaeInvoice';
         var IsMulti = $('#IsMultiple').val();
@@ -5000,7 +4999,7 @@ function SetEmployeeRate(that) {
 
 
 function GetEmployeesByTitleId(employeeTitleId, row) {
-    debugger;
+    
     if (employeeTitleId) {
         $.ajax({
             url: "/JobTicket/GetEmployeesByTitleId",
