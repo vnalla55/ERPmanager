@@ -115,6 +115,31 @@
                                             @Html.ValidationMessageFor(a => a.BranchsIds, "", new { @style = "color:red" })
                                         </div>
                                     </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label>Job Types</label>
+                                            <select id="JobClassTypeIds" multiple="multiple" class="chosen-select-no-results form-control JobClassTypeIds" name="JobClassTypeIds">
+                                                @if (Model.ListOfJobClassTypes != null)
+                                                {
+                                                    foreach (var item in Model.ListOfJobClassTypes)
+                                                    {
+                                                        if (!string.IsNullOrEmpty(item.Text))
+                                                        {
+                                                            if (item.Selected)
+                                                            {
+                                                                <option value="@item.Value" selected="selected">@item.Text</option>
+                                                            }
+                                                            else
+                                                            {
+                                                                <option value="@item.Value">@item.Text</option>
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            </select>
+                                            @Html.ValidationMessageFor(a => a.JobClassTypeIds, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

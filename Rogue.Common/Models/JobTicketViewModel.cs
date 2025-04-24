@@ -129,9 +129,6 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfProjectBidClass { get; set; }
         public List<SelectListItem> ListOfProjectBidItems { get; set; }
         public List<CustomTaxRatesListViewModel> ListOfCustomTaxRates { get; set; }
-
-        public List<JobTicketDocumentsViewModel> JobTicketDocumentsViewModels { get; set; }
-
         public Nullable<Guid> PreviousRecordId { get; set; }
 
         public Nullable<Guid> NextRecordId { get; set; }
@@ -170,7 +167,6 @@ namespace Rogue.Common.Models
             ListOfCustomTaxRates = new List<CustomTaxRatesListViewModel>();
             ListChangeOrderRequest = new List<SelectListItem>();
             ListOfClass = new List<SelectListItem>();
-            JobTicketDocumentsViewModels = new List<JobTicketDocumentsViewModel>();
 
         }
     }
