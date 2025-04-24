@@ -15,15 +15,10 @@ using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
-using System.IO;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using System.Net.Http.Headers;
-
 
 namespace Rogue.API.Controllers
 {
@@ -152,12 +147,9 @@ namespace Rogue.API.Controllers
         /// and assigns them to the request model. It also verifies the presence of user ID and date information for tracking changes.
         /// If the job ticket is saved successfully, a background job is enqueued to check and update the purchase order criteria status.
         /// </remarks>
-        /// 
-
         [HttpPost]
         [Route("Save")]
-        [Consumes("multipart/form-data")]
-        public IActionResult Save([FromForm] JobTicketViewModel request)
+        public IActionResult Save([FromBody] JobTicketViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2073,6 +2065,37 @@ namespace Rogue.API.Controllers
 
         #endregion
 
+        #region Itemclassids mapping Data
+        [HttpPost]
+        [Route("GetJobClassTypesByItemClass")]
+        public IActionResult GetJobClassTypesByItemClass([FromBody] List<long> itemClassIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _jobTicketRepo.GetJobClassTypesByItemClass(itemClassIds);
+                if (result == null || !result.Any())
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = null;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetJobClassTypesByItemClass - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        #endregion
         #region ViewHistoryDetail
         /// <summary>
         /// Retrieves the details of a specific history entry based on the provided history ID.
