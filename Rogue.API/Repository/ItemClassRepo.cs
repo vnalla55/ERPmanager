@@ -109,81 +109,50 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAllItemClass(SearchRequestModel searchRequest)
         {
-            ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var itemClassEntities = db.ItemClass
-                                          .Where(e => e.Status != (int)StatusEnum.Deleted)
-                                          .OrderBy(e => e.ItemClassName)
-                                          .ToList(); // Materialize here
-
-                var branchMappings = db.ItemClassBranchMapping
-                                       .Join(db.BranchLocation,
-                                             map => map.BranchId,
-                                             branch => branch.BranchId,
-                                             (map, branch) => new { map.ItemClassId, branch.BranchLocationName })
-                                       .ToList();
-
-                var jobTypeMappings = db.ItemClassJobClassTypeMappings
-                                        .Join(db.JobClassType,
-                                              map => map.JobClassTypeId,
-                                              job => job.JobClassTypeId,
-                                              (map, job) => new { map.ItemClassId, job.JobClassTypeName })
-                                        .ToList();
-
-                List<ItemClassViewModel> itemClassViewModelList = itemClassEntities
-                    .Select(e => new ItemClassViewModel
-                    {
-                        ItemClassId = e.ItemClassId,
-                        ItemClassName = e.ItemClassName,
-                        SystemUseNo = e.SystemUseNo,
-                        CreatedBy = e.CreatedBy,
-                        CreatedDate = e.CreatedDate,
-                        UpdatedBy = e.UpdatedBy,
-                        UpdatedDate = e.UpdatedDate,
-                        Status = e.Status,
-                        ApprovedStatus = e.ApprovedStatus,
-                        ApprovedBy = e.ApprovedBy,
-                        RejectReason = e.RejectReason ?? "",
-                        BranchesName = string.Join(", ", branchMappings
-                            .Where(b => b.ItemClassId == e.ItemClassId)
-                            .Select(b => b.BranchLocationName)),
-                        JobTypesName = string.Join(", ", jobTypeMappings
-                            .Where(j => j.ItemClassId == e.ItemClassId)
-                            .Select(j => j.JobClassTypeName))
-                    }).ToList();
-
-                // Apply search and filtering
+                ApiResponseModel response = new ApiResponseModel();
+                ItemClassViewModelData itemClassViewModelData = new ItemClassViewModelData();
+                IQueryable<ItemClassViewModel> itemClassViewModel = (from e in db.ItemClass
+                                                                     where e.Status != (int)StatusEnum.Deleted
+                                                                     orderby e.ItemClassName
+                                                                     select new ItemClassViewModel()
+                                                                     {
+                                                                         ItemClassId = e.ItemClassId,
+                                                                         ItemClassName = e.ItemClassName,
+                                                                         SystemUseNo = e.SystemUseNo,
+                                                                         CreatedBy = e.CreatedBy,
+                                                                         CreatedDate = e.CreatedDate,
+                                                                         UpdatedBy = e.UpdatedBy,
+                                                                         UpdatedDate = e.UpdatedDate,
+                                                                         Status = e.Status,
+                                                                         ApprovedStatus = e.ApprovedStatus,
+                                                                         ApprovedBy = e.ApprovedBy,
+                                                                         RejectReason = e.RejectReason ?? "",
+                                                                         BranchesName = string.Join("@,@ ", (from b in db.BranchLocation
+                                                                                                             join blm in db.ItemClassBranchMapping on b.BranchId equals blm.BranchId
+                                                                                                             where blm.ItemClassId == e.ItemClassId
+                                                                                                             select b.BranchLocationName)),
+                                                                     }).OrderBy(s => s.ItemClassName);
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
-                    itemClassViewModelList = itemClassViewModelList
-                        .Where(e => e.ItemClassName.ToLower().Contains(searchRequest.searchText.ToLower()))
-                        .ToList();
+                    itemClassViewModel = itemClassViewModel.Where(e => e.ItemClassName.ToLower().Contains(searchRequest.searchText.ToLower()));
                 }
-
-                var total = itemClassViewModelList.Count;
-                itemClassViewModelList = itemClassViewModelList
-                    .AsQueryable()
-                    .ApplySorting(searchRequest.request.Sorts)
-                    .ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize)
-                    .ToList();
-
-                response.Data = new ItemClassViewModelData
-                {
-                    Total = total,
-                    Data = itemClassViewModelList
-                };
-
+                itemClassViewModel = itemClassViewModel.ApplyFiltering(searchRequest.request.Filters);
+                itemClassViewModelData.Total = itemClassViewModel.Count();
+                itemClassViewModel = itemClassViewModel.ApplySorting(searchRequest.request.Sorts);
+                itemClassViewModel = itemClassViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                itemClassViewModelData.Data = itemClassViewModel.ToList();
+                response.Data = itemClassViewModelData;
                 return response;
             }
             catch (Exception ex)
             {
                 _logger.LogError($"ItemClassRepo GetAllItemClass - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = ex.Message;
-                return response;
+                return null;
             }
         }
+
         public ApiResponseModel GetItemClass(long itemClassId)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -227,19 +196,6 @@ namespace Rogue.API.Repository
                                                             Text = b.BranchLocationName,
                                                             Value = lm.BranchId.ToString(),
                                                         }).ToList();
-
-                    itemClassViewModel.JobClassTypeIds = db.ItemClassJobClassTypeMappings
-                    .Where(x => x.ItemClassId == itemClassViewModel.ItemClassId)
-                    .Select(x => x.JobClassTypeId).ToList();
-                    itemClassViewModel.ListOfJobClassTypes = (from jct in db.JobClassType
-                                                              where jct.Status == (int)StatusEnum.Active
-                                                              orderby jct.JobClassTypeName
-                                                              select new SelectListItem
-                                                              {
-                                                                  Text = jct.JobClassTypeName,
-                                                                  Value = jct.JobClassTypeId.ToString(),
-                                                                  Selected = itemClassViewModel.JobClassTypeIds.Contains(jct.JobClassTypeId)
-                                                              }).ToList();
                     foreach (long selectedValue in itemClassViewModel.BranchsIds)
                     {
                         foreach (SelectListItem item in itemClassViewModel.ListOfBranchs)
@@ -266,57 +222,43 @@ namespace Rogue.API.Repository
             }
             return response;
         }
+
         public async Task<ApiResponseModel> SaveItemClass(ItemClassViewModel request, string changesMadeBy)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 ItemClass itemclass;
-                if (request.ItemClassId > 0) // Update
+                if (request.ItemClassId > 0)//Update
                 {
                     itemclass = db.ItemClass.FirstOrDefault(p => p.ItemClassId == request.ItemClassId);
                     itemclass.UpdatedBy = request.UpdatedBy;
                     itemclass.UpdatedDate = request.UpdatedDate;
                     db.Entry(itemclass).State = EntityState.Modified;
 
-                    #region Delete & Insert BranchMapping
-                    var oldBranchMappingList = db.ItemClassBranchMapping.Where(p => p.ItemClassId == itemclass.ItemClassId).ToList();
-                    if (oldBranchMappingList.Any())
-                        db.ItemClassBranchMapping.RemoveRange(oldBranchMappingList);
+                    #region Delete & Insert  BranchMapping
 
-                    if (request.BranchsIds != null && request.BranchsIds.Any())
+                    List<ItemClassBranchMapping> oldBranchMappingList = db.ItemClassBranchMapping.Where(p => p.ItemClassId == itemclass.ItemClassId).ToList();
+                    if (oldBranchMappingList != null && oldBranchMappingList.Count > 0)
                     {
-                        var newBranchMappings = request.BranchsIds.Select(p => new ItemClassBranchMapping
+                        db.ItemClassBranchMapping.RemoveRange(oldBranchMappingList);
+                    }
+                    if (request.BranchsIds != null)
+                    {
+                        List<ItemClassBranchMapping> itemcBranchMappings = request.BranchsIds.Select(p => new ItemClassBranchMapping
                         {
                             ItemClassId = itemclass.ItemClassId,
                             BranchId = p,
                         }).ToList();
-
-                        db.ItemClassBranchMapping.AddRange(newBranchMappings);
-                    }
-                    #endregion
-
-                    #region Delete & Insert JobClassType Mapping
-                    var oldJobTypeMappings = db.ItemClassJobClassTypeMappings
-                        .Where(p => p.ItemClassId == itemclass.ItemClassId)
-                        .ToList();
-
-                    if (oldJobTypeMappings.Any())
-                        db.ItemClassJobClassTypeMappings.RemoveRange(oldJobTypeMappings);
-
-                    if (request.JobClassTypeIds != null && request.JobClassTypeIds.Any())
-                    {
-                        var newJobTypeMappings = request.JobClassTypeIds.Select(jct => new ItemClassJobClassTypeMapping
+                        if (itemcBranchMappings != null && itemcBranchMappings.Count > 0)
                         {
-                            ItemClassId = itemclass.ItemClassId,
-                            JobClassTypeId = jct
-                        }).ToList();
-
-                        db.ItemClassJobClassTypeMappings.AddRange(newJobTypeMappings);
+                            db.ItemClassBranchMapping.AddRange(itemcBranchMappings);
+                        }
                     }
                     #endregion
+
                 }
-                else // Insert
+                else //Insert
                 {
                     itemclass = new ItemClass
                     {
@@ -326,7 +268,6 @@ namespace Rogue.API.Repository
                     };
                     db.ItemClass.Add(itemclass);
                 }
-
                 itemclass.ItemClassName = request.ItemClassName;
                 itemclass.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
 
@@ -334,45 +275,52 @@ namespace Rogue.API.Repository
 
                 if (request.ItemClassId == 0)
                 {
-                    #region Insert BranchMapping after getting new ItemClassId
-                    if (request.BranchsIds != null && request.BranchsIds.Any())
+                    #region Insert In  BranchLocationCustomerMapping
+                    if (request.BranchsIds != null)
                     {
-                        var newBranchMappings = request.BranchsIds.Select(p => new ItemClassBranchMapping
+                        List<ItemClassBranchMapping> custrepBranchMappings = request.BranchsIds.Select(p => new ItemClassBranchMapping
                         {
                             ItemClassId = itemclass.ItemClassId,
                             BranchId = p,
                         }).ToList();
-
-                        db.ItemClassBranchMapping.AddRange(newBranchMappings);
-                    }
-                    #endregion
-
-                    #region Insert JobClassType Mapping after insert
-                    if (request.JobClassTypeIds != null && request.JobClassTypeIds.Any())
-                    {
-                        var newJobTypeMappings = request.JobClassTypeIds.Select(jct => new ItemClassJobClassTypeMapping
+                        if (custrepBranchMappings != null && custrepBranchMappings.Count > 0)
                         {
-                            ItemClassId = itemclass.ItemClassId,
-                            JobClassTypeId = jct
-                        }).ToList();
-
-                        db.ItemClassJobClassTypeMappings.AddRange(newJobTypeMappings);
+                            db.ItemClassBranchMapping.AddRange(custrepBranchMappings);
+                        }
+                        db.SaveChanges();
                     }
                     #endregion
 
-                    db.SaveChanges();
                 }
 
                 response.Message = $"Item Class {CommonString.SaveMsg}";
                 response.Data = itemclass.ItemClassId;
 
-                _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(
-                    CommonString.AddItemClassApproval,
-                    itemclass.ItemClassId.ToString(),
-                    request.ItemClassId != 0 ? request.UpdatedBy.Value : request.CreatedBy,
-                    changesMadeBy,
-                    request.ItemClassId != 0
-                );
+                _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.AddItemClassApproval, itemclass.ItemClassId.ToString(), request.ItemClassId != 0 ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.ItemClassId == 0 ? false : true);
+
+                ////bool IsSyncWithQuickbook = false;
+                ////string SyncItemClass = db.Setting.FirstOrDefault(x => x.SettingOption == "SyncSoloToQbItemClass")?.Value;
+                ////IsSyncWithQuickbook = !string.IsNullOrEmpty(SyncItemClass) ?
+                ////                        bool.Parse(SyncItemClass) : false;
+                ////if (IsSyncWithQuickbook)
+                ////{
+                ////    _quickbookRepository.SyncItemClassWithQuickBooks(itemclass);
+                ////}
+
+                ////bool IsSyncWithitemclass = false;
+                ////string Syncglitemclass = db.Setting.FirstOrDefault(x => x.SettingOption == "SyncSoloToBDCItemClass")?.Value;
+                ////IsSyncWithitemclass = !string.IsNullOrEmpty(Syncglitemclass) ?
+                ////                        bool.Parse(Syncglitemclass) : false;
+                ////if (IsSyncWithitemclass)
+                ////{
+
+                ////    var itemClassBillCode = await _BillDotComRepository.ItemClassesSaveBillCom(request, itemclass.BillComId);
+                ////    if (!string.IsNullOrEmpty(itemClassBillCode?.response_data?.id))
+                ////    {
+                ////        itemclass.BillComId = itemClassBillCode?.response_data?.id;
+                ////        db.SaveChanges();
+                ////    }
+                ////}
             }
             catch (Exception ex)
             {
@@ -382,6 +330,7 @@ namespace Rogue.API.Repository
             }
             return response;
         }
+
         public bool IsDuplicateItemClass(string itemClassName, long itemClassId)
         {
             try
@@ -542,15 +491,7 @@ namespace Rogue.API.Repository
                                      {
                                          Text = sm.BranchLocationName,
                                          Value = sm.BranchId.ToString(),
-                                     }).ToList(),
-                    ListOfJobClassTypes = (from jct in db.JobClassType
-                                           where jct.Status == (int)StatusEnum.Active
-                                           orderby jct.JobClassTypeName
-                                           select new SelectListItem
-                                           {
-                                               Text = jct.JobClassTypeName,
-                                               Value = jct.JobClassTypeId.ToString()
-                                           }).ToList()
+                                     }).ToList()
                 };
                 if (itemClassViewModel != null)
                 {

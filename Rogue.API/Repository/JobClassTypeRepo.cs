@@ -109,110 +109,80 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAllJobClassType(SearchRequestModel searchRequest)
         {
-            ApiResponseModel response = new ApiResponseModel();
             try
             {
+                ApiResponseModel response = new ApiResponseModel();
                 JobClassTypeViewModelData jobClassTypeViewModelData = new JobClassTypeViewModelData();
+                IQueryable<JobClassTypeViewModel> jobClassTypeViewModels = (from j in db.JobClassType
+                                                                            where j.Status != (int)StatusEnum.Deleted
+                                                                            select new JobClassTypeViewModel()
+                                                                            {
+                                                                                JobClassTypeId = j.JobClassTypeId,
+                                                                                JobClassTypeName = j.JobClassTypeName.Trim(),
+                                                                                TaxApplicable = j.TaxApplicable,
+                                                                                Note = j.Note,
+                                                                                CreatedBy = j.CreatedBy,
+                                                                                CreatedDate = j.CreatedDate,
+                                                                                UpdatedBy = j.UpdatedBy,
+                                                                                UpdatedDate = j.UpdatedDate,
+                                                                                Status = j.Status,
+                                                                                BranchesName = string.Join(" @,@ ", (from b in db.BranchLocation
+                                                                                                                     join blm in db.JobClassTypeBranchMapping on b.BranchId equals blm.BranchId
+                                                                                                                     where blm.JobClassTypeId == j.JobClassTypeId
+                                                                                                                     select b.BranchLocationName)),
+                                                                                BilligTypeName = string.Join(" @,@ ", (from b in db.FieldTicketBilingType
+                                                                                                                       join blm in db.JobClassTypeBillingTypesMapping on b.BilingTypeId equals blm.BillingTypeId
+                                                                                                                       where blm.JobClassTypeId == j.JobClassTypeId
+                                                                                                                       select b.BilingTypeName)),
+                                                                                ItemCategoryName = string.Join(" @,@ ", (from b in db.ItemCategory
+                                                                                                                         join blm in db.JobClassTypeItemCategoryMapping on b.ItemCategoryId equals blm.ItemCategoryId
+                                                                                                                         where blm.JobClassTypeId == j.JobClassTypeId
+                                                                                                                         select b.ItemCategoryName)),
+                                                                                ApprovedStatus = j.ApprovedStatus,
+                                                                                ApprovedBy = j.ApprovedBy,
+                                                                                RejectReason = j.RejectReason ?? "",
+                                                                                 // Fetch associated GL Codes (Income)
+                                                                        ListOfGLCodeIncome = (from mapping in db.JobClassTypeGLCodeMapping
+                                                                                              join glCode in db.EquipmentGLCode on mapping.EquipmentGLCodeId equals glCode.EquipmentGLCodeId
+                                                                                              where mapping.JobClassTypeId == j.JobClassTypeId
+                                                                                              select new GlCodeSelectListItem()
+                                                                                              {
+                                                                                                  GLCode = glCode.GLCode + " - " + glCode.GLName
+                                                                                              }).ToList()
+                                                                            });
 
-                // Step 1: Base query with only essential fields
-                var baseQuery = (from j in db.JobClassType
-                                 where j.Status != (int)StatusEnum.Deleted
-                                 select new
-                                 {
-                                     j.JobClassTypeId,
-                                     j.JobClassTypeName,
-                                     j.TaxApplicable,
-                                     j.Note,
-                                     j.CreatedBy,
-                                     j.CreatedDate,
-                                     j.UpdatedBy,
-                                     j.UpdatedDate,
-                                     j.Status,
-                                     j.ApprovedStatus,
-                                     j.ApprovedBy,
-                                     j.RejectReason
-                                 });
-
-                // Step 2: Apply search filtering (lightweight only)
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
-                    string keyword = searchRequest.searchText.ToLower();
-                    baseQuery = baseQuery.Where(j =>
-                        j.JobClassTypeName.ToLower().Contains(keyword) ||
-                        (j.TaxApplicable != null && j.TaxApplicable.ToLower().Contains(keyword))
-                    );
+                    jobClassTypeViewModels = jobClassTypeViewModels.Where(l => l.JobClassTypeName.ToLower().Contains(searchRequest.searchText.ToLower()) ||
+                                            (l.TaxApplicable != null && l.TaxApplicable.ToLower().Contains(searchRequest.searchText.ToLower()))
+                                            // || (l.BranchesName.ToLower().Contains(searchRequest.searchText.ToLower()))
+                                            );
                 }
-
-                // Step 3: Total count before pagination
-                int totalCount = baseQuery.Count();
-
-                // Step 4: Apply sorting and paging
-                var pagedData = baseQuery
-                    .OrderBy(j => j.JobClassTypeName) // Replace with dynamic sort if needed
-                    .Skip((searchRequest.request.Page - 1) * searchRequest.request.PageSize)
-                    .Take(searchRequest.request.PageSize)
-                    .ToList();
-
-                // Step 5: Post-process & enrich records
-                var viewModelList = pagedData.Select(j => new JobClassTypeViewModel
-                {
-                    JobClassTypeId = j.JobClassTypeId,
-                    JobClassTypeName = j.JobClassTypeName,
-                    TaxApplicable = j.TaxApplicable,
-                    Note = j.Note,
-                    CreatedBy = j.CreatedBy,
-                    CreatedDate = j.CreatedDate,
-                    UpdatedBy = j.UpdatedBy,
-                    UpdatedDate = j.UpdatedDate,
-                    Status = j.Status,
-                    ApprovedStatus = j.ApprovedStatus,
-                    ApprovedBy = j.ApprovedBy,
-                    RejectReason = j.RejectReason ?? "",
-
-                    BranchesName = string.Join(" @,@ ",
-                        (from b in db.BranchLocation
-                         join blm in db.JobClassTypeBranchMapping on b.BranchId equals blm.BranchId
-                         where blm.JobClassTypeId == j.JobClassTypeId
-                         select b.BranchLocationName).Distinct()),
-
-                    BilligTypeName = string.Join(" @,@ ",
-                        (from b in db.FieldTicketBilingType
-                         join blm in db.JobClassTypeBillingTypesMapping on b.BilingTypeId equals blm.BillingTypeId
-                         where blm.JobClassTypeId == j.JobClassTypeId
-                         select b.BilingTypeName).Distinct()),
-
-                    ItemCategoryName = string.Join(" @,@ ",
-                        (from b in db.ItemCategory
-                         join blm in db.JobClassTypeItemCategoryMapping on b.ItemCategoryId equals blm.ItemCategoryId
-                         where blm.JobClassTypeId == j.JobClassTypeId
-                         select b.ItemCategoryName).Distinct()),
-
-                    ListOfGLCodeIncome = (from mapping in db.JobClassTypeGLCodeMapping
-                                          join gl in db.EquipmentGLCode on mapping.EquipmentGLCodeId equals gl.EquipmentGLCodeId
-                                          where mapping.JobClassTypeId == j.JobClassTypeId
-                                          select new GlCodeSelectListItem
-                                          {
-                                              GLCode = gl.GLCode + " - " + gl.GLName
-                                          }).ToList()
-                }).ToList();
-
-                // Step 6: Return response
-                jobClassTypeViewModelData.Data = viewModelList;
-                jobClassTypeViewModelData.Total = totalCount;
+                jobClassTypeViewModels = jobClassTypeViewModels.ApplyFiltering(searchRequest.request.Filters);
+                jobClassTypeViewModelData.Total = jobClassTypeViewModels.Count();
+                jobClassTypeViewModels = jobClassTypeViewModels.ApplySorting(searchRequest.request.Sorts);
+                jobClassTypeViewModels = jobClassTypeViewModels.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                //var stopwatch = Stopwatch.StartNew();
+                //try
+                //{
+                //    jobClassTypeViewModelData.Data = jobClassTypeViewModels.ToList();
+                //    stopwatch.Stop();
+                //    _logger.LogInformation($"Query Execution Time: {stopwatch.ElapsedMilliseconds} ms");
+                //}
+                //catch (Exception ex)
+                //{
+                //    stopwatch.Stop();
+                //    _logger.LogError($"Query Failed after {stopwatch.ElapsedMilliseconds} ms - {ex}");
+                //    return new ApiResponseModel { Code = 500, Message = "Internal Server Error", Data = null };
+                //}
+                jobClassTypeViewModelData.Data = jobClassTypeViewModels.ToList();
                 response.Data = jobClassTypeViewModelData;
-                response.Code = 200;
-                response.Message = "Success";
                 return response;
             }
             catch (Exception ex)
             {
                 _logger.LogError($"JobClassTypeRepo GetAllJobClassType - {ex}");
-                return new ApiResponseModel
-                {
-                    Code = (int)HttpStatusCode.InternalServerError,
-                    Message = "Internal Server Error",
-                    Data = null
-                };
+                return null;
             }
         }
 

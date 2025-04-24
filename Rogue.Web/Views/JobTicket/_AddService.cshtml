@@ -52,7 +52,7 @@
             <input type="hidden" id="hdnPOId" />
             }
             </td>*@
-	@* 	<td width="5%">
+		<td width="5%">
 			@if (Model.Id > 0)
 			{
 				if (Model.IsMarkUpDisable == true)
@@ -71,7 +71,7 @@
 				@Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp", @onclick = "EquipIsMarkUp(this,'Service')" })
 				<input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
 			}
-		</td> *@
+		</td>
 		<td width="20%">
 			<div class="form-group">
 				@if (Model.Id > 0)

@@ -481,8 +481,6 @@ namespace Rogue.API.IRepository
         /// </returns>
         JobTicketViewModel FillBranchMappingData(long branchLocationId);
 
-        List<SelectListJTItemOption> GetJobClassTypesByItemClass(List<long> itemClassIds);
-
         ApiResponseModel FillBillingTypeBasedOnJobType(Guid jobClassTypeId);
 
         /// <summary>

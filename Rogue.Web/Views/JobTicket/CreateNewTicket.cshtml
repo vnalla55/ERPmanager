@@ -196,9 +196,6 @@
 		white-space: nowrap;
 	}
 
-	.position-inherit {
-		position: inherit !important;
-	}
 	/* mobile view css */
 
 </style>
@@ -358,31 +355,6 @@
 														@Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
 														@Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
 													</div>
-												</div>
-											</div>
-											<div class="col-sm-6 col-md-3">
-												<div class="form-group position-relative">
-													<label for="ItemClassIds">Item Class</label>
-													<select id="ItemClassIds" multiple="multiple" class="chosen-select-no-results form-control ItemClassIds" name="ItemClassIds">
-														@if (Model.ListOfClass != null)
-														{
-															foreach (var item in Model.ListOfClass)
-															{
-																if (!string.IsNullOrEmpty(item.Text))
-																{
-																	if (Model.ItemClassIds != null && Model.ItemClassIds.Contains(Convert.ToInt64(item.Value)))
-																	{
-																		<option value="@item.Value" selected="selected">@item.Text</option>
-																	}
-																	else
-																	{
-																		<option value="@item.Value">@item.Text</option>
-																	}
-																}
-															}
-														}
-													</select>
-													@Html.ValidationMessageFor(a => a.ItemClassIds, "", new { @style = "color:red" })
 												</div>
 											</div>
 											<div class="col-sm-6 col-md-3">
@@ -554,16 +526,7 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            @*<div class="col-sm-6 col-md-4 col-lg-3">
-                                        <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">PO List <samp class="text-danger">*</samp></label>
-                                        <div class="form-group">
-                                        <input type="hidden" class="POid" value="@Model.PurchaseOrderId">
-                                        @Html.DropDownListFor(m => m.PurchaseOrderId, new SelectList(Model.ListOfPONumbers, "Value", "Text"), "- Select PO List -", new { @class = "form-control POListing" })
-                                        @Html.ValidationMessageFor(a => a.PurchaseOrderId, "", new { @style = "color:red" })
-                                        </div>
-                                        </div>
-                                        </div>*@
+
 											<div class="col-sm-12">
 												<div class="form-group position-relative">
 													<label for="exampleInputEmail1">Description</label>
@@ -865,7 +828,7 @@
 													@*<th style="text-align:center" width="16%">Select PO/Asset</th>*@
 													<th style="text-align:left" width="15%">Item Class</th>
 													<th style="text-align:left" width="19%">Select Service</th>
-													@*<th style="text-align:center" width="5%">Markup</th>*@
+													<th style="text-align:center" width="5%">Markup</th>
 													<th style="text-align:left" width="18%">UOM</th>
 													<th style="text-align:right" width="9%">Quantity</th>
 													<th style="text-align:right" width="10%">Rate ($)</th>
@@ -1256,85 +1219,136 @@
 					</div>
 				</div>
 
-				<div class="col-md-12 mt-3 text-right">
-					@if (isListLocation.ToString() == "No")
-					{
-						<button type="button" class="btn btn-primary btn-dark" onclick="location.href='@Url.Action("Index", "JobTicket",new {isListlocation="Yes",isApprovedTickets="-1"})'">Cancel</button>
-					}
-					else
-					{
-						<button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receivables/Index'">Cancel</button>
-					}
-					@if (!ViewBag.IsViewOnly)
-					{
-						//@if (Model.ApprovedStatus == (int)Rogue.Common.Enums.ApprovedStatusEnum.Draft || IsAdmin == true)
-						//{
-						<button type="submit" id="IsSaveAsDraft" class="btn btn-primary btn-dark ml-2" @*onclick="location.href='job-field-tickets.html'"*@>Save as Draft</button>
-						//}
-						<button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='job-field-tickets.html'"*@>Review & Submit</button>
-					}
-				</div>
-			}
-			<div class="col-md-12 mt-4">
-				<div class="bg-white boxshadow h-100">
-					<div class="border-bottom ptp10 pl-3 pr-3 pbp10">
-						<div class="row align-items-center">
-							<div class="col-12 font-size18 dark-black">Edit History</div>
-						</div>
-					</div>
-					<div class="row">
-						<div class="col-12">
-							<div class="p-3">
-								<div class="table-responsive">
-									<table class="table table-striped table-bordered table-style text-nowrap mbp0">
-										<thead>
-											<tr>
-												<th width="15%">Date</th>
-												<th width="10%">Action</th>
-												<th width="15%">User</th>
-												<th width="60%">Notes</th>
-											</tr>
-										</thead>
-										@foreach (var item in Model.JobTicketHistoryViewModels)
-										{
-											<tr>
-												<td width="15%">@item.EffectDate</td>
-												@if (@item.Action.ToLower() == "edited")
-												{
-													<td width="10%"><a href="javascript:void(0)" onclick="showHideRowJT(`@item.JobTicketHistoryId`)">@item.Action</a></td>
-												}
-												else
-												{
-													<td width="10%">@item.Action</td>
-												}
-												<td width="15%">@item.ChangesMadeBy</td>
-												<td style="white-space:normal;" width="60%">@item.Notes</td>
-											</tr>
-											<tr id="@item.JobTicketHistoryId" style="display:none;background: #f2e5ff;">
-												<td colspan="4">
-													<table class="table table-style text-wrap mbp0" id="tbl-@item.JobTicketHistoryId">
-														<thead>
-															<tr>
-																<th width="30%">Field Name</th>
-																<th width="35%">Old Value</th>
-																<th width="35%">New Value</th>
-															</tr>
-														</thead>
-														<tbody>
-														</tbody>
-													</table>
-												</td>
-											</tr>
-										}
-									</table>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
+                <div class="col-md-12 mt-3 text-right">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center text-left">
+                            <div class="col-12 font-size18 dark-black">Upload Pictures</div>
+                        </div>
+                    </div>
+                    <div class="row text-left">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Upload file <small> (Receipts, Quotes or Invoices)<br />Only images allowed</small></label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control">
+                                                <label class="input-group-prepend">
+                                                    <span class="btn darkgraybg">
+														@*name="JobTicketDocumentsViewModels"*@
+
+														Browse<input type="file" accept="image/png,image/jpeg, image/heic" id="fUpload" name="files" multiple class="form-control fUpload" style="display: none;" />
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div id="documents" class="col-sm-12">
+                                        @for (int i = 0; i < Model.JobTicketDocumentsViewModels.Count; i++)
+                                        {
+                                            <div class="img-box mtp5">
+                                                <a href="#" onClick="removeDiv(this,@Model.JobTicketDocumentsViewModels[i].DocumentId)" id="@Model.JobTicketDocumentsViewModels[i].DocumentId" class="closeimg"><i class="fas fa-times"></i></a>
+                                                <div onclick="DownloadPoFile(`@Model.JobTicketDocumentsViewModels[i].DocumentId`)" class="file-img align-items-center d-table text-center w-100">
+                                                    <div class="d-table-cell align-middle"> <i class="far fa-file-image"></i> </div>
+                                                </div>
+                                                <div class="img-name IsEdit" id=@Model.JobTicketDocumentsViewModels[i].FileName>@Model.JobTicketDocumentsViewModels[i].FileName</div>
+                                                @Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].DocumentId, new { @class = "DocumentId" })
+                                                @Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].FileName, new { @class = "FileName" })
+                                            </div>
+                                        }
+                                        <label class="btn btn-primary browsebtn mtp5">
+                                            <div class="d-table text-center w-100">
+                                                <span class="d-table-cell align-middle">
+												@*name="JobTicketDocumentsViewModels"*@
+													<i class="fas fa-plus"></i> <input type="file" accept="image/png,image/jpeg, image/heic" class="singleDoc" name="files" id="singleDoc" style="display: none;">
+                                                </span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (isListLocation.ToString() == "No")
+                    {
+                        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='@Url.Action("Index", "JobTicket",new {isListlocation="Yes",isApprovedTickets="-1"})'">Cancel</button>
+                    }
+                    else
+                    {
+						<button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receipts, Quotes or Invoiceseivables/Index'">Cancel</button>
+                    }
+                    @if (!ViewBag.IsViewOnly)
+                    {
+                    //@if (Model.ApprovedStatus == (int)Rogue.Common.Enums.ApprovedStatusEnum.Draft || IsAdmin == true)
+                    //{
+                        <button type="submit" id="IsSaveAsDraft" class="btn btn-primary btn-dark ml-2" @*onclick="location.href='job-field-tickets.html'"*@>Save as Draft</button>
+                    //}
+                        <button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='job-field-tickets.html'"*@>Review & Submit</button>
+                    }
+                </div>
+            }
+            <div class="col-md-12 mt-4">
+                <div class="bg-white boxshadow h-100">
+                    <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+                        <div class="row align-items-center">
+                            <div class="col-12 font-size18 dark-black">Edit History</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-bordered table-style text-nowrap mbp0">
+                                        <thead>
+                                            <tr>
+                                                <th width="15%">Date</th>
+                                                <th width="10%">Action</th>
+                                                <th width="15%">User</th>
+                                                <th width="60%">Notes</th>
+                                            </tr>
+                                        </thead>
+                                        @foreach (var item in Model.JobTicketHistoryViewModels)
+                                        {
+                                            <tr>
+                                                <td width="15%">@item.EffectDate</td>
+                                                @if (@item.Action.ToLower() == "edited")
+                                                {
+                                                    <td width="10%"><a href="javascript:void(0)" onclick="showHideRowJT(`@item.JobTicketHistoryId`)">@item.Action</a></td>
+                                                }
+                                                else
+                                                {
+                                                    <td width="10%">@item.Action</td>
+                                                }
+                                                <td width="15%">@item.ChangesMadeBy</td>
+                                                <td style="white-space:normal;" width="60%">@item.Notes</td>
+                                            </tr>
+                                            <tr id="@item.JobTicketHistoryId" style="display:none;background: #f2e5ff;">
+                                                <td colspan="4">
+                                                    <table class="table table-style text-wrap mbp0" id="tbl-@item.JobTicketHistoryId">
+                                                        <thead>
+                                                            <tr>
+                                                                <th width="30%">Field Name</th>
+                                                                <th width="35%">Old Value</th>
+                                                                <th width="35%">New Value</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        </tbody>
+                                                    </table>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 @section Scripts {
 	<link href="~/css/commonforjobticketstabs.css" rel="stylesheet" />
@@ -1344,6 +1358,31 @@
 	<link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
 	<script src="@Url.Content("~/js/Custome/JobTicket.js")" asp-append-version="true"></script>
 	<script src="@Url.Content("~/js/Custome/JobTicketMobileUI.js")" asp-append-version="true"></script>
+	<script src="https://cdn.jsdelivr.net/npm/heic2any/dist/heic2any.min.js"></script>
+	<script>
+		if (typeof heic2any === 'undefined') {
+		  console.error('heic2any is not loaded');
+		}
+	</script>
+
+
+
+    <script>
+    function removeDiv(that, Id) {
+        debugger;
+        if (Id != undefined || Id != 0) {
+
+            var fileInput = document.querySelector('input[type="file"]');
+            fileCollection = Array.from(fileInput.files);
+            var demo = fileCollection.filter(function (obj) {
+                return obj.name !== that.id;;
+            })
+            fileCollection = demo;
+            $(that).parent('div').remove();
+            return;
+        }
+    }
+    </script>
 }
 
 
