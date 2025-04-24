@@ -2142,8 +2142,9 @@ p => p.SortDirection);
                 var itemClasses = (from c in db.ItemClass
                                    join jctbm in db.ItemClassBranchMapping on c.ItemClassId equals jctbm.ItemClassId
                                    where c.Status == (int)StatusEnum.Active &&
-                                         jctbm.BranchId == branchId &&
-                                         c.QuickBookId != null
+                                         jctbm.BranchId == branchId 
+                                         //&&
+                                         //c.QuickBookId != null
                                    orderby c.ItemClassName
                                    select new SelectListItem
                                    {

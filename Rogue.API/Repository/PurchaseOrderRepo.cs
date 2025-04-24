@@ -13819,7 +13819,7 @@ namespace Rogue.API.Repository
                     .Where(ic => ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                               && ic.Status == (int)StatusEnum.Active
                               && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
-                              && ic.QuickBookId != null
+                              //&& ic.QuickBookId != null
                               && ic.ParentItemCodeId == null)
                     .Select(ic => new
                     {
