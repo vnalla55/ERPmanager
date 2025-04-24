@@ -99,6 +99,10 @@ namespace Rogue.API.Helpers
                     {
                         imgSubFolder = "JobticketInvoice";
                     }
+                    else if (imageType == ImageTypeEnum.JobTicketDocuments)
+                    {
+                        imgSubFolder = "JobticketDocuments";
+                    }
 
                     var folderPath = System.IO.Path.Combine(_hostingEnvironment.ContentRootPath, string.Format("{0}/{1}", "Resources", imgSubFolder));
                     if (!System.IO.Directory.Exists(folderPath))
