@@ -50,10 +50,10 @@
 				@Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
 			</div>
 		</td>
-		<td style="text-align:left" width="8%">
+		<td style="text-align:left" width="8%" class="position-inherit">
 			@Html.TextBoxFor(p => p.Starttime, "", new { @class = "form-control startTime", @style = "display:none;", @type = "text" })
 		</td>
-		<td style="text-align:left" width="8%">
+		<td style="text-align:left" width="8%" class="position-inherit">
 			@*@Html.TextBoxFor(p => p.Endtime, "", new { @class = "form-control endTime", @style = "display:none;", @type = "time", onfocus = "this.showPicker()" })*@
 			@Html.TextBoxFor(p => p.Endtime, "", new { @class = "form-control endTime", @style = "display:none;", @type = "text" })
 		</td>
