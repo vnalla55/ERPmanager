@@ -161,7 +161,8 @@ namespace Rogue.API.Controllers
         }
         [HttpPost]
         [Route("Save")]
-        public IActionResult Save(JobTicketViewModel request)
+        [Consumes("multipart/form-data")]
+        public IActionResult Save([FromForm] JobTicketViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -173,34 +174,6 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-
-                MultipartFormDataContent multiContent = new MultipartFormDataContent();
-
-                if (request.JobTicketDocumentsViewModels != null && request.JobTicketDocumentsViewModels.Count > 0)
-                {
-                    for (int m = 0; m < request.JobTicketDocumentsViewModels.Count; m++)
-                    {
-                        var document = request.JobTicketDocumentsViewModels[m];
-                        if (document.file != null)
-                        {
-                            if (document.file.ContentType.StartsWith("image"))
-                            {
-                                var fileBytes = GetFileBytes(document.file);
-                                var fileContent = new ByteArrayContent(fileBytes);
-                                string mimeType = document.file.ContentType;
-                                fileContent.Headers.ContentType = new MediaTypeHeaderValue(mimeType);
-                                multiContent.Add(fileContent, $"JobTicketDocumentsViewModels[{m}].file", document.file.FileName);
-                                multiContent.Add(new StringContent(document.FileName ?? string.Empty), $"JobTicketDocumentsViewModels[{m}].FileName");
-                            }
-                        }
-                        else
-                        {
-                            multiContent.Add(new StringContent(document.DocumentId.ToString()), $"JobTicketDocumentsViewModels[{m}].DocumentId");
-                            multiContent.Add(new StringContent(document.FileName ?? string.Empty), $"JobTicketDocumentsViewModels[{m}].FileName");
-                        }
-                    }
-                }
-
 
                 request.FleetPOListIds = request.JobTicketFleetDetailViewModels.Where(x => x.PurchaseOrderId != Guid.Empty && x.IsAsset == false).Select(r => r.PurchaseOrderId.ToString()).Distinct().ToList();
                 request.EquipmentsPOListIds = request.JobTicketEquipmentsDetailViewModels.Where(x => x.PurchaseOrderId != Guid.Empty && x.IsAsset == false).Select(r => r.PurchaseOrderId.ToString()).Distinct().ToList();

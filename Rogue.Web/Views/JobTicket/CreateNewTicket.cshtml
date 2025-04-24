@@ -1222,7 +1222,7 @@
                 <div class="col-md-12 mt-3 text-right">
                     <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
                         <div class="row align-items-center text-left">
-                            <div class="col-12 font-size18 dark-black">Upload Pics</div>
+                            <div class="col-12 font-size18 dark-black">Upload Pictures</div>
                         </div>
                     </div>
                     <div class="row text-left">
@@ -1236,7 +1236,9 @@
                                                 <input type="text" class="form-control">
                                                 <label class="input-group-prepend">
                                                     <span class="btn darkgraybg">
-                                                        Browse<input type="file" accept="image/png,image/jpeg, image/heic" id="fUpload" name="files" multiple class="form-control fUpload" style="display: none;" />
+														@*name="JobTicketDocumentsViewModels"*@
+
+														Browse<input type="file" accept="image/png,image/jpeg, image/heic" id="fUpload" name="files" multiple class="form-control fUpload" style="display: none;" />
                                                     </span>
                                                 </label>
                                             </div>
@@ -1248,7 +1250,7 @@
                                             <div class="img-box mtp5">
                                                 <a href="#" onClick="removeDiv(this,@Model.JobTicketDocumentsViewModels[i].DocumentId)" id="@Model.JobTicketDocumentsViewModels[i].DocumentId" class="closeimg"><i class="fas fa-times"></i></a>
                                                 <div onclick="DownloadPoFile(`@Model.JobTicketDocumentsViewModels[i].DocumentId`)" class="file-img align-items-center d-table text-center w-100">
-                                                    <div class="d-table-cell align-middle"> <i class="far fa-file-pdf"></i> </div>
+                                                    <div class="d-table-cell align-middle"> <i class="far fa-file-image"></i> </div>
                                                 </div>
                                                 <div class="img-name IsEdit" id=@Model.JobTicketDocumentsViewModels[i].FileName>@Model.JobTicketDocumentsViewModels[i].FileName</div>
                                                 @Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].DocumentId, new { @class = "DocumentId" })
@@ -1258,6 +1260,7 @@
                                         <label class="btn btn-primary browsebtn mtp5">
                                             <div class="d-table text-center w-100">
                                                 <span class="d-table-cell align-middle">
+												@*name="JobTicketDocumentsViewModels"*@
 													<i class="fas fa-plus"></i> <input type="file" accept="image/png,image/jpeg, image/heic" class="singleDoc" name="files" id="singleDoc" style="display: none;">
                                                 </span>
                                             </div>

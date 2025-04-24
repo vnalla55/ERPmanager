@@ -1822,7 +1822,7 @@ namespace Rogue.API.Repository
                         #endregion
 
                         db.SaveChanges();
-
+                    }
                         var jtDetails = JobTicketDetailForPrint(jobTicket.JobTicketId);
                         StringBuilder FTHtml = new StringBuilder();
                         //FTHtml = TicketDetailHTMLForPrint(jtDetails);
@@ -1839,7 +1839,6 @@ namespace Rogue.API.Repository
 
                         _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.JobTicketApproval, jobTicket.JobTicketId.ToString(), request.JobTicketId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.JobTicketId != Guid.Empty ? true : false);
 
-                    }
                 }
                 catch (Exception ex)
                 {
@@ -1858,7 +1857,7 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        public ApiResponseModel DeleteJobTicket(string jobTicketId, string currentUserId)
+       public ApiResponseModel DeleteJobTicket(string jobTicketId, string currentUserId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try

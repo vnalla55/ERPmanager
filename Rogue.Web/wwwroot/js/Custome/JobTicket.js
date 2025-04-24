@@ -596,6 +596,7 @@ $(document).ready(function () {
         $('[data-toggle="tooltip"]').tooltip()
     })
 
+    // file upload
     var fdata = new FormData();
     var fileCollection = new Array;
 
@@ -632,7 +633,7 @@ $(document).ready(function () {
                     }
                 }
                 fileCollection.push(file);
-                fdata.append("files", file);
+                fdata.append(`JobTicketDocumentsViewModels[${i}].file`, file);
                 const previewURL = URL.createObjectURL(file);
                 html += `<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id='${file.name}' class="closeimg"><i class="fas fa-times"></i></a><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" /></div></div><div class="img-name" id='${file.name}'>${file.name}</div></div>`;
             }
@@ -670,60 +671,66 @@ $(document).ready(function () {
                 }
             }
             fileCollection.push(file);
-            fdata.append("files", file);
+            fdata.append(`JobTicketDocumentsViewModels[${i}].file`, file);
 
             const previewURL = URL.createObjectURL(file);
             let html = `<div class="img-box mtp5"><a href="#" onClick="removeDiv(this)" id="${file.name}" class="closeimg"><i class="fas fa-times"></i></a><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" /></div></div><div class="img-name" id="${file.name}">${file.name}</div></div>`;
             $("#documents").prepend(html);
         })();
     });
+    var issaveAsDraft = false;
+    var fdata = new FormData();
+    var fileCollection = new Array;
 
-    $(document).on("submit", "#formRecievePayment", function (e) {
-        ReceivePaymentValidation();
+    $(document).on("click", "#IsSaveAsDraft", function () {
+        issaveAsDraft = true;
+    });
+
+    $(document).on("submit", "#formJobTicket", function (e) {
+        debugger;
+        JobTicketValidation();
         e.preventDefault();
         var form = $(this);
         form.ajaxSubmit({
             beforeSubmit: function (arr, $form, options) {
                 if (!form.valid()) {
                     return false;
-                } else {
-                    var saveArrayIndex = 0;
-
-                    // Append existing documents that are being edited
-                    $("#documents .img-box").each(function () {
-                        if ($(this).find(".IsEdit").length > 0) {
-                            var docid = $(this).find(".DocumentId").val();
-                            var filename = $(this).find(".FileName").val();
-                            arr.push({ name: "PaymentDocumentsViewModels[" + saveArrayIndex + "].DocumentId", value: docid });
-                            arr.push({ name: "PaymentDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
-                            saveArrayIndex++;
-                        }
-                    });
-
-                    // Append new uploaded files from fileCollection
-                    for (var i = 0; i < fileCollection.length; i++) {
-                        arr.push({ name: "PaymentDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
+                }
+                arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
+                var saveArrayIndex = 0;
+                $("#documents .img-box").each(function () {
+                    if ($(this).find(".IsEdit").length > 0) {
+                        var docid = $(this).find(".DocumentId").val();
+                        var filename = $(this).find(".FileName").val();
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DocumentId", value: docid });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
                         saveArrayIndex++;
                     }
-
-                    return true;
+                });
+                for (var i = 0; i < fileCollection.length; i++) {
+                    arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
+                    saveArrayIndex++;
                 }
+                return true;
             },
             success: function (res) {
                 if (res.Code == 200) {
-                    window.location.href = "InvoiceTracker?location=JobTicket";
+                    if (issaveAsDraft) {
+                        window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
+                    } else {
+                        window.location.href = "InvoiceTracker?location=JobTicket";
+                    }
                     toastr.success(res.Message, "Success");
                 } else {
                     toastr.error(res.Message, "Error");
                 }
             },
-            Errors: function () {
+            error: function () {
                 toastr.error("Server get error response.", "Error");
             }
         });
         return false;
     });
-
     $(".projectDetail").hide();
 
     $(document).on("click", "#tabSummary", function (e) {
@@ -4604,41 +4611,6 @@ $(document).ready(function () {
     //$(document).on("change", "#MaterialPOListIds", function (e) {
     //    SetMaterialPoItemToGrid();
     //});
-
-    $(document).on("submit", "#formJobTicket", function (e) {
-        JobTicketValidation();
-        e.preventDefault();
-        var form = $(this);
-        form.ajaxSubmit({
-            beforeSubmit: function (arr, $form, options) {
-                if (!form.valid()) {
-                    return false;
-                }
-                else {
-                    arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
-                    return true;
-                }
-            },
-            success: function (res) {
-                if (res.Code == 200) {
-                    window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
-                    toastr.success(res.Message, "Success");
-                } else {
-                    toastr.error(res.Message, "Error");
-                }
-            },
-            Errors: function () {
-                toastr.error("Server get error response.", "Error");
-            }
-        });
-        return false;
-    });
-
-    var issaveAsDraft = false;
-
-    $(document).on("click", "#IsSaveAsDraft", function () {
-        issaveAsDraft = true;
-    });
 
 });
 
