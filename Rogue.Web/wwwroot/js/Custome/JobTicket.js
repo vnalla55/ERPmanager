@@ -829,11 +829,13 @@ $(document).ready(function () {
                 $('#tblEmployeesSumary').append(html);
 
                 var mvhtml = `<div class="row mvempsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
-                <div class="table-column-head">Item Class</div>
-                     ${Employee.ItemClass}
-                         </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                     <div class="table-column-head">Item Class</div>
+                                     <div class="table-column-content">
+                                     ${Employee.ItemClass}</div>
+                                     </div>
+                                    <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Employee</div>
                                     ${Employee.Employee}</div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                                 <div class="table-column-head">Title Name</div>
@@ -973,12 +975,17 @@ $(document).ready(function () {
             if (Employee.Employee != '' && Employee.Employee != undefined) {
 
                 var mvhtml = `<div class="row mvempsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
-                    <div class="table-column-head">Item Class</div>
-                     ${Employee.ItemClass}
-                         </div>
+                                         <div class="col-12 col-sm-6 pt-2 mb-3">
+                                     <div class="table-column-head">Item Class</div>
+                                     <div class="table-column-content">
+                                      ${Employee.ItemClass}
+                                     </div>
+                                    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Employee</div>
+                                      <div class="table-column-content">
                                     ${Employee.Employee}</div>
+                                    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                                 <div class="table-column-head">Title Name</div>
                                                         ${Employee.TitleName}
@@ -2104,9 +2111,9 @@ $(document).ready(function () {
             // Get Item Class name for display
             var itemClassCell = row.find("td").eq(0);
             if (itemClassCell.find("select").length > 0) {
-                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+                Material.ItemClass = itemClassCell.find("select option:selected").text();
             } else {
-                Equipments.ItemClass = itemClassCell.text().trim();
+                Material.ItemClass = itemClassCell.text().trim();
             }
             var skillsSelect = row.find("td #MaterialPOListIds");
             Material.POName = skillsSelect.find(':selected').text();
