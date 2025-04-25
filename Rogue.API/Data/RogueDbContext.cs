@@ -61,6 +61,7 @@ namespace Rogue.API.Data
         public DbSet<PurchaseOrderDocuments> PurchaseOrderDocuments { get; set; }
         public DbSet<PurchaseOrderEditHistory> PurchaseOrderEditHistory { get; set; }
         public DbSet<JobTicket> JobTicket { get; set; }
+        public DbSet<JobTicketDocuments> JobTicketDocuments { get; set; }
         public DbSet<JobTicketContractEmployee> JobTicketContractEmployee { get; set; }
         public DbSet<JobTicketEmployeeDetail> JobTicketEmployeeDetail { get; set; }
         public DbSet<JobTicketEquipmentsDetail> JobTicketEquipmentsDetail { get; set; }

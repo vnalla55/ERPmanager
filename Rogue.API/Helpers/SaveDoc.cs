@@ -99,7 +99,10 @@ namespace Rogue.API.Helpers
                     {
                         imgSubFolder = "JobticketInvoice";
                     }
-
+                    else if (imageType == ImageTypeEnum.JobTicketDocuments)
+                    {
+                        imgSubFolder = "JobticketDocuments";
+                    }
                     var folderPath = System.IO.Path.Combine(_hostingEnvironment.ContentRootPath, string.Format("{0}/{1}", "Resources", imgSubFolder));
                     if (!System.IO.Directory.Exists(folderPath))
                     {
@@ -448,7 +451,7 @@ namespace Rogue.API.Helpers
         POInvoiceAttachement = 19,
         JobTicketFile = 20,
         CustomerAttachment = 21,
-
+        JobTicketDocuments = 22,
     }
 
     public enum ImageSendType : int
