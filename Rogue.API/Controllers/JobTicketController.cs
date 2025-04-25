@@ -15,11 +15,14 @@ using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
+using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
-
+using Microsoft.AspNetCore.Http;
+using System.Net.Http.Headers;
 namespace Rogue.API.Controllers
 {
     [Route("[controller]")]
@@ -149,7 +152,8 @@ namespace Rogue.API.Controllers
         /// </remarks>
         [HttpPost]
         [Route("Save")]
-        public IActionResult Save([FromBody] JobTicketViewModel request)
+        [Consumes("multipart/form-data")]
+        public IActionResult Save([FromForm] JobTicketViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
