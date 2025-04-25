@@ -911,8 +911,13 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtemp .container-fluid").each(function () {
+        $("#mobileviewjtemp .container-fluid").each(function (index, element) {
             var row = $(this);
+
+            var totalRows = $("#mobileviewjtemp .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Employee = {};
             var skillsSelect = row.find(".listEmployee");
             var skillsETSelect = row.find(".employeeTitle");
@@ -924,6 +929,12 @@ $(document).ready(function () {
                 }
                 else
                     Employee.Employee = row.find(".EmployeeName").val();
+            }
+            var itemClassCell = row.find("td").eq(0);
+            if (itemClassCell.find("select").length > 0) {
+                Employee.ItemClass = itemClassCell.find("select option:selected").text();
+            } else {
+                Employee.ItemClass = itemClassCell.text().trim();
             }
             Employee.TitleName = skillsETSelect.find(':selected').text() == '-- Select --' ? "" : skillsETSelect.find(':selected').text();
             if (Employee.TitleName == "" || Employee.TitleName == undefined) {
@@ -1222,6 +1233,7 @@ $(document).ready(function () {
                     ${Equipments.ItemClass}
                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Equipment</div>
                                             ${Equipments.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1286,8 +1298,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtequip .container-fluid").each(function () {
+        $("#mobileviewjtequip .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtequip .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Equipments = {};
             var skillsSelect = row.find("#EquipmentsPOListIdsMV");
             Equipments.POName = skillsSelect.find(':selected').text();
@@ -1322,6 +1338,7 @@ $(document).ready(function () {
                  ${Equipments.ItemClass}
                  </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Equipment</div>
                                             ${Equipments.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1471,6 +1488,7 @@ $(document).ready(function () {
         ${Fleet.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Fleet</div>
                                             ${Fleet.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1534,8 +1552,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtfleet .container-fluid").each(function () {
+        $("#mobileviewjtfleet .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtfleet .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Fleet = {};
             var skillsSelect = row.find("#FleetPOListIds");
             Fleet.POName = skillsSelect.find(':selected').text();
@@ -1595,6 +1617,7 @@ $(document).ready(function () {
         ${Fleet.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Fleet</div>
                                             ${Fleet.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1718,6 +1741,7 @@ $(document).ready(function () {
         ${Haul.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Haul</div>
                                             ${Haul.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1781,8 +1805,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjthaul .container-fluid").each(function () {
+        $("#mobileviewjthaul .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjthaul .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Haul = {};
             var skillsSelect = row.find("#HaulPOListIds");
             Haul.POName = skillsSelect.find(':selected').text();
@@ -1817,6 +1845,7 @@ $(document).ready(function () {
         ${Haul.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Haul</div>
                                             ${Haul.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1940,6 +1969,7 @@ $(document).ready(function () {
         ${Service.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Service</div>
                                             ${Service.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -2003,8 +2033,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtservice .container-fluid").each(function () {
+        $("#mobileviewjtservice .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtservice .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Service = {};
             var skillsSelect = row.find("#ServicesPOListIds");
             Service.POName = skillsSelect.find(':selected').text();
@@ -2039,6 +2073,7 @@ $(document).ready(function () {
                  ${Service.ItemClass}
                  </div>
                                      <div class="col-12 col-sm-6 pt-2 mb-3">
+                                     <div class="table-column-head">Service</div>
                                             ${Service.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -2224,8 +2259,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtmaterial .container-fluid").each(function () {
+        $("#mobileviewjtmaterial .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtmaterial .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Material = {};
             var skillsSelect = row.find("#MaterialPOListIds");
             Material.POName = skillsSelect.find(':selected').text();
@@ -2260,6 +2299,7 @@ $(document).ready(function () {
         ${Material.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Material</div>
                                             ${Material.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
