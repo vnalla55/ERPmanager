@@ -1045,7 +1045,15 @@ namespace Rogue.Web.Controllers
                 //        return PartialView("_AddFleets", new JobTicketFleetDetailViewModel());
                 //    }
                 //}
-                return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
+                if (isMobileUI)
+                {
+                    return PartialView("_AddFleetMobileUI", new JobTicketFleetDetailViewModel());
+                }
+                else
+                {
+                    return PartialView("_AddFleets", new JobTicketFleetDetailViewModel());
+                }
+                //return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
             }
             catch (Exception ex)
             {
