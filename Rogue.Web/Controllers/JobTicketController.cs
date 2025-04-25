@@ -508,6 +508,7 @@ namespace Rogue.Web.Controllers
                 multiContent.Add(new StringContent(request.IsSaveAsDraft.ToString()), "IsSaveAsDraft");
                 multiContent.Add(new StringContent(request.IsViewOnly ?? ""), "IsViewOnly");
                 multiContent.Add(new StringContent(request.ItemClassId.ToString()), "ItemClassId");
+                multiContent.Add(new StringContent(string.Join(",", request.ItemClassIds)), "ItemClassIdsHeader");
                 multiContent.Add(new StringContent(request.JobClassTypeId?.ToString() ?? ""), "JobClassTypeId");
                 multiContent.Add(new StringContent(request.JobDate.ToString("yyyy-MM-dd")), "JobDate");
                 multiContent.Add(new StringContent(request.JobTicketId.ToString()), "JobTicketId");
@@ -544,6 +545,7 @@ namespace Rogue.Web.Controllers
                         }
                     }
                 }
+               // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
 
                 multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
                 multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEquipmentsDetailViewModels ?? new List<JobTicketEquipmentsDetailViewModel>())), "JobTicketEquipmentsDetailViewModels");

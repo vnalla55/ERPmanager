@@ -3702,7 +3702,6 @@ $(document).ready(function () {
 });
 
 function generateInvoice(e) {
-    debugger;
     if ($('#ddlInvType').val() != "0") {
         var _url = '/JobTicket/GenertaeInvoice';
         var IsMulti = $('#IsMultiple').val();
@@ -6187,6 +6186,7 @@ $(document).on("change", "#ItemClassIds", function () {
         }
     });
 });
+
 
 $(document).on("change", "#JobClassTypeId", function (e) {
 
@@ -9535,13 +9535,26 @@ $(document).on('change', '.item-class-dropdown', function () {
                 case 'Fleet':
                     poList = res.Data?.ListOfFleetPurchaseOrder ?? [];
                     break;
-                default:
+                case 'Haul':
+                    poList = res.Data?.ListOfHaulPurchaseOrder ?? [];
+                    break;
+                case 'Material':
+                    poList = res.Data?.ListOfMaterialPurchaseOrder ?? [];
+                    break;
+                case 'Service':
+                    poList = res.Data?.ListOfServicePurchaseOrder ?? [];
+                    break;
+                case 'Equipment':
                     poList = res.Data?.ListOfEquipmentTypePurchaseOrder ?? [];
+                    break;
             }
 
             $.each(poList, function (i, item) {
+                const itemDescription = item.ItemDescription || '';
+                const isAsset = item.IsAsset || false;
+
                 $poDropdown.append(
-                    `<option value="${item.Value}" data-isasset="${item.IsAsset}">${item.Text}</option>`
+                    `<option value="${item.Value}" data-isasset="${isAsset}" data-description="${itemDescription}">${item.Text}</option>`
                 );
             });
         },
@@ -9550,5 +9563,39 @@ $(document).on('change', '.item-class-dropdown', function () {
         }
     });
 });
+
+$(document).on('focus', '.select2-services', function () {
+    const $this = $(this);
+    if (!$this.data('select2')) {
+        $this.select2({
+            width: '100%',
+            placeholder: "-- Select --",
+            allowClear: true,
+            dropdownParent: $('body'),
+            templateResult: formatServiceDropdown,
+            templateSelection: formatServiceSelection,
+            escapeMarkup: function (markup) {
+                return markup;
+            }
+        });
+    }
+});
+
+function formatServiceDropdown(option) {
+    console.log(option);
+    if (!option.id || !option.element) return option.text;
+
+    const description = $(option.element).attr('data-description') || '';
+
+    return `
+        <div style="display: flex; justify-content: space-between;">
+            <span>${option.text}</span>
+            <span style="color: #888; font-size: 0.85em; max-width: 60%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${description}</span>
+        </div>`;
+}
+
+function formatServiceSelection(option) {
+    return option.text;
+}
 
 

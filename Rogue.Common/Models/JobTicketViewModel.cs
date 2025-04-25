@@ -113,6 +113,8 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfSupervisor { get; set; }
         public long? SelectedItemClassId { get; set; }
         public List<long> ItemClassIds { get; set; }
+        public string ItemClassIdsHeader { get; set; }
+
         public List<SelectListItem> ListOfClass { get; set; }
 
         public List<SelectListItem> ListOfBilingType { get; set; }
@@ -170,6 +172,29 @@ namespace Rogue.Common.Models
             ListOfClass = new List<SelectListItem>();
             JobTicketDocumentsViewModels = new List<JobTicketDocumentsViewModel>();
         }
+
+        public List<long> GetItemclassIdsByItemClassIdsHeader()
+        {
+            List<long> itemClassIds = new List<long>();
+            if (!string.IsNullOrEmpty(ItemClassIdsHeader))
+            {
+                string[] itemClassIdArray = ItemClassIdsHeader.Split(',');
+                foreach (var item in itemClassIdArray)
+                {
+                    if (long.TryParse(item, out long itemClassId))
+                    {
+                        itemClassIds.Add(itemClassId);
+                    }
+                }
+            }
+            return itemClassIds;
+        }
+
+        public string GetItemClassIdsHeaderByItemclassIds(List<long> itemClassIds)
+        {
+            string itemClassIdsHeader = string.Join(",", itemClassIds);
+            return itemClassIdsHeader;
+        }
     }
     public class SelectListJTItemOption
     {
@@ -185,4 +210,5 @@ namespace Rogue.Common.Models
         public Guid LeaseLocationId { get; set; }
         public string LeaseLocationName { get; set; }
     }
+
 }
