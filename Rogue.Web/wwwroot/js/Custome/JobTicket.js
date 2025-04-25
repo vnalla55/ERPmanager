@@ -124,7 +124,7 @@ function formatTime(timeString) {
 
 
 $(document).ready(function () {
-
+    $(".po-dropdown").select2();
     $("#CustomerId").select2();
     $("#CustomerForemanId").select2();
     $("#LeaseLocationId").select2();
@@ -911,8 +911,13 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtemp .container-fluid").each(function () {
+        $("#mobileviewjtemp .container-fluid").each(function (index, element) {
             var row = $(this);
+
+            var totalRows = $("#mobileviewjtemp .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Employee = {};
             var skillsSelect = row.find(".listEmployee");
             var skillsETSelect = row.find(".employeeTitle");
@@ -924,6 +929,12 @@ $(document).ready(function () {
                 }
                 else
                     Employee.Employee = row.find(".EmployeeName").val();
+            }
+            var itemClassCell = row.find("td").eq(0);
+            if (itemClassCell.find("select").length > 0) {
+                Employee.ItemClass = itemClassCell.find("select option:selected").text();
+            } else {
+                Employee.ItemClass = itemClassCell.text().trim();
             }
             Employee.TitleName = skillsETSelect.find(':selected').text() == '-- Select --' ? "" : skillsETSelect.find(':selected').text();
             if (Employee.TitleName == "" || Employee.TitleName == undefined) {
@@ -1173,7 +1184,7 @@ $(document).ready(function () {
             } else {
                 Equipments.ItemClass = itemClassCell.text().trim();
             }
-            var skillsSelect = row.find("td #EquipmentsPOListIds");
+            var skillsSelect = row.find("td .EquipmentsPOListIds");
             Equipments.POName = skillsSelect.find(':selected').text();
             if (Equipments.POName == "" || Equipments.POName == undefined || Equipments.POName == "-- Select --") {
                 if (Equipments.POName == "-- Select --" || Equipments.POName.length > 1000) {
@@ -1222,6 +1233,7 @@ $(document).ready(function () {
                     ${Equipments.ItemClass}
                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Equipment</div>
                                             ${Equipments.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1286,8 +1298,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtequip .container-fluid").each(function () {
+        $("#mobileviewjtequip .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtequip .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Equipments = {};
             var skillsSelect = row.find("#EquipmentsPOListIdsMV");
             Equipments.POName = skillsSelect.find(':selected').text();
@@ -1322,6 +1338,7 @@ $(document).ready(function () {
                  ${Equipments.ItemClass}
                  </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Equipment</div>
                                             ${Equipments.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1471,6 +1488,7 @@ $(document).ready(function () {
         ${Fleet.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Fleet</div>
                                             ${Fleet.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1534,8 +1552,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtfleet .container-fluid").each(function () {
+        $("#mobileviewjtfleet .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtfleet .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Fleet = {};
             var skillsSelect = row.find("#FleetPOListIds");
             Fleet.POName = skillsSelect.find(':selected').text();
@@ -1595,6 +1617,7 @@ $(document).ready(function () {
         ${Fleet.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Fleet</div>
                                             ${Fleet.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1718,6 +1741,7 @@ $(document).ready(function () {
         ${Haul.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Haul</div>
                                             ${Haul.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1781,8 +1805,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjthaul .container-fluid").each(function () {
+        $("#mobileviewjthaul .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjthaul .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Haul = {};
             var skillsSelect = row.find("#HaulPOListIds");
             Haul.POName = skillsSelect.find(':selected').text();
@@ -1817,6 +1845,7 @@ $(document).ready(function () {
         ${Haul.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Haul</div>
                                             ${Haul.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -1940,6 +1969,7 @@ $(document).ready(function () {
         ${Service.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Service</div>
                                             ${Service.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -2003,8 +2033,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtservice .container-fluid").each(function () {
+        $("#mobileviewjtservice .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtservice .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Service = {};
             var skillsSelect = row.find("#ServicesPOListIds");
             Service.POName = skillsSelect.find(':selected').text();
@@ -2039,6 +2073,7 @@ $(document).ready(function () {
                  ${Service.ItemClass}
                  </div>
                                      <div class="col-12 col-sm-6 pt-2 mb-3">
+                                     <div class="table-column-head">Service</div>
                                             ${Service.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -2224,8 +2259,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtmaterial .container-fluid").each(function () {
+        $("#mobileviewjtmaterial .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtmaterial .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Material = {};
             var skillsSelect = row.find("#MaterialPOListIds");
             Material.POName = skillsSelect.find(':selected').text();
@@ -2260,6 +2299,7 @@ $(document).ready(function () {
         ${Material.ItemClass}
     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
+                                    <div class="table-column-head">Material</div>
                                             ${Material.POName}
                                     </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
@@ -3654,8 +3694,6 @@ $(document).ready(function () {
         $(".inner").sortable();
     });
     $(".item-class-dropdown").select2();
-
-
     $('.itemClassDropdown').each(function () {
         if ($(this).val()) {
             $(this).trigger('change');
@@ -4203,7 +4241,7 @@ function ClearAllFilters(gridName) {
 }
 
 $(document).ready(function () {
-
+   
     GetAfeNumber();
     GetTaxes();
 
@@ -4530,7 +4568,7 @@ $(document).ready(function () {
     //});
 
     // OLD Code 26-5-2023
-    //$(document).on("change", "#EquipmentsPOListIds", function (e) {
+    //$(document).on("change", ".EquipmentsPOListIds", function (e) {
     //    SetEqupmentPoItemToGrid();
     //});
     //$("#btnAddEquipments").click(function () {
@@ -6633,19 +6671,19 @@ $(document).ready(function () {
             return;
         }
 
-        if ($("#tblEquipments tr:last #EquipmentsPOListIds").val() == '') {
+        if ($("#tblEquipments tr:last .EquipmentsPOListIds").val() == '') {
             $('#btnAddNewEquipments').css('pointer-events', 'unset');
             /*$("#divLoading").hide();*/
             toastr.info("Please select purchase order and equipment.", "Validation");
             return;
         }
 
-        $("#tblEquipments tr:last #EquipmentsPOListIds").css("pointer-events", "none");
-        $("#tblEquipments tr:last #EquipmentsPOListIds").attr('readonly', true);
+        $("#tblEquipments tr:last .EquipmentsPOListIds").css("pointer-events", "none");
+        $("#tblEquipments tr:last .EquipmentsPOListIds").attr('readonly', true);
         //$('#tblEquipments tr:last .ddllistEquipment').select2('enable', false);
         //$('#tblEquipments tr:last .ddllistEquipment').css('pointer-events', 'none');
 
-        //if (equipmentPoList.length <= 0 && $("#tblEquipments tr:last #EquipmentsPOListIds").val() == undefined) {
+        //if (equipmentPoList.length <= 0 && $("#tblEquipments tr:last .EquipmentsPOListIds").val() == undefined) {
         //    GetPOListEquipment();
         //}
 
@@ -6707,7 +6745,7 @@ $(document).ready(function () {
             return;
         }
 
-        //$("#tblEquipments tr:last #EquipmentsPOListIds").empty();
+        //$("#tblEquipments tr:last .EquipmentsPOListIds").empty();
         if ($("#tblHaul tr:last #HaulPOListIds").val() == '' || $("#tblHaul tr:last .ddllistHaul ").val() == '') {
             $('#btnAddNewHaul').css('pointer-events', 'unset');
             /*$("#divLoading").hide();*/
@@ -6781,7 +6819,7 @@ $(document).ready(function () {
             return;
         }
 
-        //$("#tblEquipments tr:last #EquipmentsPOListIds").empty();
+        //$("#tblEquipments tr:last .EquipmentsPOListIds").empty();
         if ($("#tblServices tr:last #ServicesPOListIds").val() == '' || $("#tblServices tr:last .ddllistService ").val() == '') {
             $('#btnAddNewService').css('pointer-events', 'unset');
             /*$("#divLoading").hide();*/
@@ -6855,7 +6893,7 @@ $(document).ready(function () {
             return;
         }
 
-        //$("#tblEquipments tr:last #EquipmentsPOListIds").empty();
+        //$("#tblEquipments tr:last .EquipmentsPOListIds").empty();
         if ($("#tblMaterial tr:last #MaterialPOListIds").val() == '' || $("#tblMaterial tr:last .ddllistMaterial ").val() == '') {
             $('#btnAddNewMaterial').css('pointer-events', 'unset');
             /*$("#divLoading").hide();*/
@@ -7102,7 +7140,7 @@ function SetFleetRate(that) {
 
     var itemId;
     var purchaseOrderId;
-    if ($(that).closest('tr').find("#FleetPOListIds") != undefined && $(that).closest('tr').find("#EquipmentsPOListIds") == '') {
+    if ($(that).closest('tr').find("#FleetPOListIds") != undefined && $(that).closest('tr').find(".EquipmentsPOListIds") == '') {
         itemId = $(that).closest('tr').find("#FleetPOListIds").val().split(',')[1];
         purchaseOrderId = $(that).closest('tr').find("#FleetPOListIds").val().split(',')[0];
     }
@@ -7234,19 +7272,19 @@ function SetEqupmentPoBlankItemToGrid() {
             $('#btnAddNewEquipments').css('pointer-events', 'unset');
             $('#tblEquipments tbody').append(result);
 
-            //$("#tblEquipments tr:last #EquipmentsPOListIds").empty();
-            //$("#tblEquipments tr:last #EquipmentsPOListIds").append("<option value='' selected>-- Select --</option>");
+            //$("#tblEquipments tr:last .EquipmentsPOListIds").empty();
+            //$("#tblEquipments tr:last .EquipmentsPOListIds").append("<option value='' selected>-- Select --</option>");
             //$.each(equipmentPoList, function (key, value) {
-            //    $("#tblEquipments tr:last #EquipmentsPOListIds").append("<option data-isasset=" + value.IsAsset + " value=" + value.value + " selected>" + value.Text + "</option>");
+            //    $("#tblEquipments tr:last .EquipmentsPOListIds").append("<option data-isasset=" + value.IsAsset + " value=" + value.value + " selected>" + value.Text + "</option>");
             //});
             $('#tblEquipments tbody tr').each(function () {
-                var value = $(this).find('#EquipmentsPOListIds').val();
+                var value = $(this).find('.EquipmentsPOListIds').val();
                 var isLastRow = $(this).is(':last-child');
                 if (!isLastRow)
                     if (value != undefined && value != '')
-                        $("#tblEquipments tr:last #EquipmentsPOListIds").find('option[value="' + value + '"]').remove();
+                        $("#tblEquipments tr:last .EquipmentsPOListIds").find('option[value="' + value + '"]').remove();
             });
-            $("#tblEquipments tr:last #EquipmentsPOListIds").val('');
+            $("#tblEquipments tr:last .EquipmentsPOListIds").val('');
 
             //$("#tblEquipments tr:last .listEquipCharges").empty();
             //$("#tblEquipments tr:last .listEquipCharges").append("<option value='' selected>-- Select --</option>");
@@ -7257,6 +7295,7 @@ function SetEqupmentPoBlankItemToGrid() {
 
             $(".listEquipCharges").select2();
             $("#tblEquipments tr:last .item-class-dropdown").select2();
+           // $("#tblEquipments tr:last .po-dropdown").select2();
         },
         error: function (jqXHR) {
         },
@@ -7269,7 +7308,7 @@ function SetEqupmentPoBlankItemToGrid() {
 var POEquipmentUOMId;
 var POEquipmentUOMName;
 function GetEquipmentPOItemData(that) {
-
+    //$("#tblEquipments tr:last .po-dropdown").select2();
     $(that).closest('tr').find('.listEquipCharges').empty();
     $(that).closest('tr').find('.listEquipCharges').append("<option value>-- Select --</option>");
     var BillType = $('#BillingTypeId').find(":selected").text();
@@ -7401,9 +7440,9 @@ function SetEquipmentRate(that) {
     var supId = $("#CustomerId").val();
     var itemId;
     var purchaseOrderId;
-    if ($(that).closest('tr').find("#EquipmentsPOListIds") != undefined && $(that).closest('tr').find("#EquipmentsPOListIds") == '') {
-        itemId = $(that).closest('tr').find("#EquipmentsPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).closest('tr').find("#EquipmentsPOListIds").val().split(',')[0];
+    if ($(that).closest('tr').find(".EquipmentsPOListIds") != undefined && $(that).closest('tr').find(".EquipmentsPOListIds") == '') {
+        itemId = $(that).closest('tr').find(".EquipmentsPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('tr').find(".EquipmentsPOListIds").val().split(',')[0];
     }
     else {
         itemId = $(that).closest('tr').find(".itemId").val();
@@ -8302,8 +8341,8 @@ function RemovePoItemRow(that, id) {
             var purchaseId = $(that).closest('tr').find("#hdnPOId").val();
             var quantity = $(that).closest('tr').find(".usedQty").val();
 
-            var ponID = $(that).closest('tr').find('#EquipmentsPOListIds').val();
-            var poName = $(that).closest('tr').find('#EquipmentsPOListIds option:selected').text();
+            var ponID = $(that).closest('tr').find('.EquipmentsPOListIds').val();
+            var poName = $(that).closest('tr').find('.EquipmentsPOListIds option:selected').text();
             var isasset = $(that).closest('tr').find('option:selected').attr("data-isasset");
             if (ponID == undefined && poName == "" && isasset == undefined) {
                 ponID = $(that).closest('tr').find('#hdnPOId').val() + ',' + $(that).closest('tr').find('#hdnEquipmentId').val();

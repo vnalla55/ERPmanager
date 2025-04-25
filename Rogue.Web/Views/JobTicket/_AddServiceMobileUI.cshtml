@@ -9,30 +9,28 @@
             </div>
             <div class="row">
                 <div class="col-12 col-sm-6 pt-2 mb-3">
+                    <div class="table-column-head">Item Class</div>
                     @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
                              new { @class = "form-control item-class-dropdown", @style = "width:100%" })
                 </div>
                 <div class="col-12 col-sm-6 pt-2 mb-3">
                     <div class="table-column-head">Select Service</div>
-                    @if (Model.Id != 0)
-                    {
-                        @Model.POName
-                        <input type="hidden" id="hdnServicesId" value="@Model.ServiceId" />
-                        <input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
-                    }
-                    else
-                    {
-                        @*<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control" name="ServicesPOListIds" tabindex="11"></select>*@
-                        <select id="ServicesPOListIds" onchange="GetServicePOItemDataMV(this);" class="form-control select2 mvselect2" name="ServicesPOListIds" tabindex="11">
-                            <option value='' selected>-- Select --</option>
-                            @foreach (var item in Model.ListOfServicePurchaseOrder)
+                    <td width="22%">
+                        <select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds" name="ServicesPOListIds" tabindex="11">
+                            <option value=''>-- Select --</option>
+                            @if (Model.ListOfServicePurchaseOrder != null)
                             {
-                                <option data-isasset="@item.IsAsset" value="@item.Value" selected>@item.Text</option>
+                                var selectedValue = $"{Model.PurchaseOrderId},{Model.ServiceId}";
+                                foreach (var item in Model.ListOfServicePurchaseOrder)
+                                {
+                                    var isSelected = item.Value.ToLower() == selectedValue.ToLower() ? "selected" : "";
+                                    @Html.Raw($"<option data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
+                                }
                             }
                         </select>
-                        <input type="hidden" id="hdnServicesId" />
-                        <input type="hidden" id="hdnPOId" />
-                    }
+                        <input type="hidden" id="hdnServicesId" value="@Model.ServiceId" />
+                        <input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
+                    </td>
                 </div>
             @*     <div class="col-12 col-sm-6 d-flex align-items-center">
                     <div class="table-single-line pt-0 pt-sm-3">

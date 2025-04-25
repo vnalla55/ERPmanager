@@ -7,29 +7,26 @@
         <div class="table-column d-lg-none">
             <div class="row">
                 <div class="col-12 col-sm-6 pt-2 mb-3">
+                    <div class="table-column-head">Item Class</div>
                     @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
                              new { @class = "form-control item-class-dropdown", @style = "width:100%" })
                 </div>
                 <div class="col-12 col-sm-6 pt-2 mb-3">
-                    @if (Model.Id != 0)
-                    {
-                        @Model.POName
-                        <input type="hidden" id="hdnFleetId" value="@Model.FleetId" />
-                        <input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
-                    }
-                    else
-                    {
-                        <div class="table-column-head">Select Fleet</div>
-                        <select id="FleetPOListIds" onchange="GetFleetPOItemDataMV(this);" name="FleetPOListIds" class="form-control select2 mvselect2" tabindex="11">
-                            <option value="">-- Select --</option>
-                            @foreach (var item in Model.ListOfFleetPurchaseOrder)
+                    <div class="table-column-head">Select Fleet</div>
+                    <select id="FleetPOListIds" onchange="GetFleetPOItemData(this);" class="form-control po-dropdown FleetPOListIds" name="FleetPOListIds" tabindex="11">
+                            <option value=''>-- Select --</option>
+                            @if (Model.ListOfFleetPurchaseOrder != null)
                             {
-                                <option data-isasset="@item.IsAsset" value="@item.Value" selected>@item.Text</option>
+                                var selectedValue = $"{Model.PurchaseOrderId},{Model.FleetId}";
+                                foreach (var item in Model.ListOfFleetPurchaseOrder)
+                                {
+                                    var isSelected = item.Value.ToLower() == selectedValue.ToLower() ? "selected" : "";
+                                    @Html.Raw($"<option data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
+                                }
                             }
                         </select>
-                        <input type="hidden" id="hdnFleetId" />
-                        <input type="hidden" id="hdnPOId" />
-                    }
+                        <input type="hidden" id="hdnFleetId" value="@Model.FleetId" />
+                        <input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
                 </div>
                 <div class="col-12 col-sm-6 d-flex align-items-center">
                     <div class="table-single-line pt-0 pt-sm-3">
