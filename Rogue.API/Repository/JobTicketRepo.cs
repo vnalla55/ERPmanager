@@ -186,45 +186,53 @@ namespace Rogue.API.Repository
             {
                 SaveDoc doc = new SaveDoc();
                 db.Database.SetCommandTimeout(6000);
-                var jobTicket = db.JobTicket
-                    .Where(jt => jt.JobTicketId.ToString() == jobTicketId)
-                    .Select(jt => new JobTicketViewModel
-                    {
-                        JobTicketId = jt.JobTicketId,
-                        JobTicketNo = jt.JobTicketNo,
-                        JobDate = jt.JobDate,
-                        CustomerId = jt.CustomerId,
-                        BillingTypeId = jt.BillingTypeId,
-                        AFENumber = jt.AFENumber,
-                        SupervisorId = jt.SupervisorId,
-                        CustomerForemanId = jt.CustomerForemanId,
-                        JobClassTypeId = jt.JobClassTypeId,
-                        LeaseLocationId = jt.LeaseLocationId,
-                        BranchLocationId = jt.BranchLocationId,
-                        Description = jt.Description,
-                        ApprovedBy = jt.ApprovedBy,
-                        ApprovedStatus = jt.ApprovedStatus,
-                        RejectReason = jt.RejectReason,
-                        TaxPercentage = jt.TaxPercentage,
-                        CreatedBy = jt.CreatedBy,
-                        CreatedDate = jt.CreatedDate,
-                        UpdatedBy = jt.UpdatedBy,
-                        UpdatedDate = jt.UpdatedDate,
-                        ProjectId = jt.ProjectId,
-                        ProjectBidClassId = jt.BidClassId,
-                        ProjectBidItemId = jt.BidItemId,
-                        CustomerSalesTaxTypeId = jt.CustomerSalesTaxTypeId,
-                        CustomTaxRatesId = jt.CustomTaxRatesId,
-                        ChangeOrderId = jt.ChangeOrderRequestId
-                    })
-                    .FirstOrDefault();
 
-                if (jobTicket == null)
+                var jt = db.JobTicket.FirstOrDefault(j => j.JobTicketId.ToString() == jobTicketId);
+
+                if (jt == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
                     response.Message = CommonString.NoRecordFound;
                     return response;
                 }
+
+                var itemClassIdList = string.IsNullOrEmpty(jt.ItemClassIds)
+                    ? new List<long>()
+                    : jt.ItemClassIds.Split(',').Select(long.Parse).ToList();
+
+                var jobTicket = new JobTicketViewModel
+                {
+                    JobTicketId = jt.JobTicketId,
+                    JobTicketNo = jt.JobTicketNo,
+                    JobDate = jt.JobDate,
+                    CustomerId = jt.CustomerId,
+                    BillingTypeId = jt.BillingTypeId,
+                    AFENumber = jt.AFENumber,
+                    SupervisorId = jt.SupervisorId,
+                    CustomerForemanId = jt.CustomerForemanId,
+                    JobClassTypeId = jt.JobClassTypeId,
+                    LeaseLocationId = jt.LeaseLocationId,
+                    BranchLocationId = jt.BranchLocationId,
+                    Description = jt.Description,
+                    ApprovedBy = jt.ApprovedBy,
+                    ApprovedStatus = jt.ApprovedStatus,
+                    RejectReason = jt.RejectReason,
+                    TaxPercentage = jt.TaxPercentage,
+                    CreatedBy = jt.CreatedBy,
+                    CreatedDate = jt.CreatedDate,
+                    UpdatedBy = jt.UpdatedBy,
+                    UpdatedDate = jt.UpdatedDate,
+                    ProjectId = jt.ProjectId,
+                    ProjectBidClassId = jt.BidClassId,
+                    ProjectBidItemId = jt.BidItemId,
+                    CustomerSalesTaxTypeId = jt.CustomerSalesTaxTypeId,
+                    CustomTaxRatesId = jt.CustomTaxRatesId,
+                    ChangeOrderId = jt.ChangeOrderRequestId,
+
+                    ItemClassIds = itemClassIdList,
+                    ItemClassId = itemClassIdList.FirstOrDefault(), // Optional: use in single-select if needed
+                    SelectedItemClassId = null // set if needed
+                };
 
                 if (db.JobTicketDocuments.Any(c => c.JobTicketId.ToString() == jobTicketId))
                 {
@@ -557,7 +565,9 @@ namespace Rogue.API.Repository
                     }
 
                     // Keep only distinct ItemClassIds
-                    request.ItemClassIds = request.ItemClassIds.Distinct().ToList();
+                    jobTicket.ItemClassIds = request.ItemClassIdsHeader;
+                    
+
 
                     if (request.JobTicketId != Guid.Empty) //Update
                     {
@@ -2816,7 +2826,19 @@ namespace Rogue.API.Repository
 
                     fillPurchaseOrderNo.ListOfEquipmentTypePurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Equipment").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
                     fillPurchaseOrderNo.ListOfHaulPurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Hauler").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
-                    fillPurchaseOrderNo.ListOfServicePurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Service").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
+                    fillPurchaseOrderNo.ListOfServicePurchaseOrder = allUnUsedPurchaseOrderNos
+                        .Where(p => p.Name == "Service")
+                        .Select(p =>
+                        {
+                            var itemCode = db.ItemCode.FirstOrDefault(x => x.ItemCodeId.ToString() == p.ItemCodeId);
+                            return new SelectListItemCustome
+                            {
+                                Text = p.POName + " [" + p.Text + "]",
+                                Value = p.Value,
+                                IsAsset = false,
+                                ItemDescription = itemCode?.ItemDescription ?? ""
+                            };
+                        }).ToList();
                     fillPurchaseOrderNo.ListOfMaterialPurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Material").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
                     fillPurchaseOrderNo.ListOfFleetPurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Fleet").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
                 }
@@ -2913,7 +2935,19 @@ namespace Rogue.API.Repository
 
                     fillPurchaseOrderNo.ListOfEquipmentTypePurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Equipment").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
                     fillPurchaseOrderNo.ListOfHaulPurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Hauler").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
-                    fillPurchaseOrderNo.ListOfServicePurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Service").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
+                    fillPurchaseOrderNo.ListOfServicePurchaseOrder = allUnUsedPurchaseOrderNos
+                        .Where(p => p.Name == "Service")
+                        .Select(p =>
+                        {
+                            var itemCode = db.ItemCode.FirstOrDefault(x => x.ItemCodeId.ToString() == p.ItemCodeId);
+                            return new SelectListItemCustome
+                            {
+                                Text = p.POName + " [" + p.Text + "]",
+                                Value = p.Value,
+                                IsAsset = false,
+                                ItemDescription = itemCode?.ItemDescription ?? ""
+                            };
+                        }).ToList();
                     fillPurchaseOrderNo.ListOfMaterialPurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Material").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
                     fillPurchaseOrderNo.ListOfFleetPurchaseOrder = allUnUsedPurchaseOrderNos.Where(p => p.Name == "Fleet").Select(p => new SelectListItemCustome { Text = p.POName + " [" + p.Text + "]", Value = p.Value }).ToList();
                 }
@@ -3467,12 +3501,16 @@ namespace Rogue.API.Repository
                 if (userRequiredInfo.userRoles.Contains("Super Admin"))
                 {
                     fillPurchaseOrderNo.ListOfServicePurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
-               new SelectListItemCustome
-               {
-                   Text = "PO" + p.Text + " - " + p.ItemName,   //p.POName + " [" + p.Text + "] - " + p.ItemName,
-                   Value = p.POId + "," + p.ItemCodeId,
-                   IsAsset = false
-               }).ToList();
+                    {
+                        var itemCode = db.ItemCode.FirstOrDefault(x => x.ItemCodeId.ToString() == p.ItemCodeId);
+                        return new SelectListItemCustome
+                        {
+                            Text = "PO" + p.Text + " - " + p.ItemName,
+                            Value = p.POId + "," + p.ItemCodeId,
+                            IsAsset = false,
+                            ItemDescription = itemCode?.ItemDescription ?? ""
+                        };
+                    }).ToList();
                 }
                 else
                 {
@@ -3483,13 +3521,18 @@ namespace Rogue.API.Repository
                     .ToList();
 
                     fillPurchaseOrderNo.ListOfServicePurchaseOrder = allUnUsedPurchaseOrderNos
-                        .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
-                        .Select(p => new SelectListItemCustome
-                        {
-                            Text = "PO" + p.Text + " - " + p.ItemName,
-                            Value = p.POId + "," + p.ItemCodeId,
-                            IsAsset = false
-                        }).ToList();
+    .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
+    .Select(p =>
+    {
+        var itemCode = db.ItemCode.FirstOrDefault(x => x.ItemCodeId.ToString() == p.ItemCodeId);
+        return new SelectListItemCustome
+        {
+            Text = "PO" + p.Text + " - " + p.ItemName,
+            Value = p.POId + "," + p.ItemCodeId,
+            IsAsset = false,
+            ItemDescription = itemCode?.ItemDescription ?? ""
+        };
+    }).ToList();
                 }
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange((from ast in db.AssignAsset
                                                                          join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
@@ -3507,7 +3550,7 @@ namespace Rogue.API.Repository
                                                                          {
                                                                              Text = ast.AssignAssetNo + " - " + ic.ItemName,
                                                                              Value = ast.Id.ToString() + "," + ic.ItemCodeId.ToString(),
-                                                                             IsAsset = true
+                                                                             IsAsset = true,
                                                                          }).Distinct().ToList());
                 return fillPurchaseOrderNo;
             }
@@ -16174,7 +16217,7 @@ namespace Rogue.API.Repository
         {
             return (from c in db.ItemClass
                     join map in db.ItemClassBranchMapping on c.ItemClassId equals map.ItemClassId
-                    where c.Status == (int)StatusEnum.Active && map.BranchId == branchId && c.QuickBookId != null
+                    where c.Status == (int)StatusEnum.Active && map.BranchId == branchId /*&& c.QuickBookId != null*/
                     orderby c.ItemClassName
                     select new SelectListItem { Text = c.ItemClassName, Value = c.ItemClassId.ToString() }).ToList();
         }

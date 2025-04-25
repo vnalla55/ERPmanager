@@ -22,7 +22,7 @@
             }
         </td> *@
 		<td width="22%">
-			<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds" name="ServicesPOListIds" tabindex="11">
+			<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds select2-services" name="ServicesPOListIds" tabindex="11">
 				<option value=''>-- Select --</option>
 				@if (Model.ListOfServicePurchaseOrder != null)
 				{
@@ -30,7 +30,9 @@
 					foreach (var item in Model.ListOfServicePurchaseOrder)
 					{
 						var isSelected = item.Value.ToLower() == selectedValue.ToLower() ? "selected" : "";
-						@Html.Raw($"<option data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
+						var itemDescription = item.ItemDescription ?? "";
+
+						@Html.Raw($"<option data-description=\"{itemDescription}\" data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
 					}
 				}
 			</select>
