@@ -601,9 +601,6 @@ $(document).ready(function () {
 
     $('#fUpload').change(function () {
         (async function () {
-            $("#documents").prepend("");
-            var fileInput = document.querySelector('.fUpload');
-            var html = "";
             var files = $('#fUpload').prop("files");
             for (var i = 0; i < files.length; i++) {
                 var file = files[i];
@@ -633,18 +630,28 @@ $(document).ready(function () {
                 }
                 fileCollection.push(file);
                 fdata.append(`JobTicketDocumentsViewModels[${i}].file`, file);
+
                 const previewURL = URL.createObjectURL(file);
-                html += `<div class="img-box mtp5"><a href ="#" onClick="removeDiv(this)" id='${file.name}' class="closeimg"><i class="fas fa-times"></i></a><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" /></div></div><div class="img-name" id='${file.name}'>${file.name}</div></div>`;
+                const thumbHtml = `
+                <div class="img-box mtp5">
+                    <a href="#" onClick="removeDiv(this)" id="${file.name}" class="closeimg">
+                        <i class="fas fa-times"></i>
+                    </a>
+                    <div class="file-img align-items-center d-table text-center w-100">
+                        <div class="d-table-cell align-middle">
+                            <img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" />
+                        </div>
+                    </div>
+                    <div class="img-name" id="${file.name}">${file.name}</div>
+                </div>`;
+                $('#documents .browsebtn').before(thumbHtml); // ADD without clearing
             }
-            $("#documents").prepend(html);
         })();
     });
 
     $('#singleDoc').change(function () {
         (async function () {
-            $("#documents").prepend("");
-            var fileInput = document.querySelector('.singleDoc');
-            var file = fileInput.files[0];
+            var file = this.files[0];
             var fileType = file.type.toLowerCase();
             if (!fileType && file.name.toLowerCase().endsWith('.heic')) {
                 fileType = 'image/heic';
@@ -670,11 +677,22 @@ $(document).ready(function () {
                 }
             }
             fileCollection.push(file);
-            fdata.append(`JobTicketDocumentsViewModels[${i}].file`, file);
+            fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
 
             const previewURL = URL.createObjectURL(file);
-            let html = `<div class="img-box mtp5"><a href="#" onClick="removeDiv(this)" id="${file.name}" class="closeimg"><i class="fas fa-times"></i></a><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" /></div></div><div class="img-name" id="${file.name}">${file.name}</div></div>`;
-            $("#documents").prepend(html);
+            const thumbHtml = `
+            <div class="img-box mtp5">
+                <a href="#" onClick="removeDiv(this)" id="${file.name}" class="closeimg">
+                    <i class="fas fa-times"></i>
+                </a>
+                <div class="file-img align-items-center d-table text-center w-100">
+                    <div class="d-table-cell align-middle">
+                        <img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" />
+                    </div>
+                </div>
+                <div class="img-name" id="${file.name}">${file.name}</div>
+            </div>`;
+            $('#documents .browsebtn').before(thumbHtml); // ADD without clearing
         })();
     });
     var issaveAsDraft = false;
