@@ -326,7 +326,6 @@ $("#btnAddNewServiceMV").click(function () {
         return;
     }
 
-    var ItemCategories = $("#ItemClassId").val()
 
     //if (ItemCategories == undefined || ItemCategories == null || ItemCategories == '') {
     //    /*$("#divLoading").hide();*/
@@ -457,8 +456,8 @@ function SetMaterialPoBlankItemToGridMV() {
 }
 
 function SetServicePoBlankItemToGridMV() {
-    var ItemCategories = $("#ItemClassId").val();
-    var JobClassTypeId = $("#JobClassTypeId").val()
+    var ItemCategories = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
@@ -468,41 +467,29 @@ function SetServicePoBlankItemToGridMV() {
         data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, isMobileUI: true },
         type: 'POST',
         beforeSend: function () {
-            showLoader();  // Show loader before the request starts
+            showLoader();
         },
         success: function (result) {
             $('#btnAddNewServiceMV').css('pointer-events', 'unset');
             $('#mobileviewjtservice').append(result);
 
-            //$("#tblServices tr:last #ServicesPOListIds").empty();
-            //$("#tblServices tr:last #ServicesPOListIds").append("<option value='' selected>-- Select --</option>");
-            //$.each(servicePoList, function (key, value) {
-            //    $("#tblServices tr:last #ServicesPOListIds").append("<option data-isasset=" + value.IsAsset + " value=" + value.value + " selected>" + value.Text + "</option>");
-            //});
-            $('#mobileviewjtservice tr').each(function () {
-                var value = $(this).find('#ServicesPOListIds').val();
-                var isLastRow = $(this).is(':last-child');
-                if (!isLastRow)
-                    if (value != undefined && value != '')
-                        $("#tblEquipments tr:last #ServicesPOListIds").find('option[value="' + value + '"]').remove();
+            // Always rebind all services select2 in mobile view
+            $('#mobileviewjtservice .select2-services').select2({
+                width: '100%',
+                placeholder: "-- Select --",
+                allowClear: true,
+                dropdownParent: $('body'),
+                templateResult: formatServiceDropdown,
+                templateSelection: formatServiceSelection,
+                escapeMarkup: function (markup) { return markup; }
             });
-            $("#tblEquipments tr:last #ServicesPOListIds").val('');
-            $("#mobileviewjtservice .container-fluid:last #ServicesPOListIds").val('');
 
-            //$("#tblServices tr:last .listEquipCharges").empty();
-            //$("#tblServices tr:last .listEquipCharges").append("<option value='' selected>-- Select --</option>");
-            //$.each(customerserviceUOMList, function (key, value) {
-            //    $("#tblServices tr:last .listEquipCharges").append("<option value=" + value.value + " selected>" + value.Text + "</option>");
-            //});
-            //$("#tblServices tr:last .listEquipCharges").val('');
-
-            //$(".ddllistService").select2();
+            $(".item-class-dropdown").select2();
             $(".listEquipCharges").select2();
         },
-        error: function (jqXHR) {
-        },
+        error: function (jqXHR) { },
         complete: function (jqXHR, status) {
-            hideLoader();  // Hide loader once the request completes
+            hideLoader();
         }
     });
 }

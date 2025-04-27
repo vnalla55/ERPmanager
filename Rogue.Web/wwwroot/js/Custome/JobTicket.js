@@ -604,6 +604,8 @@ $(document).ready(function () {
             var files = $('#fUpload').prop("files");
             for (var i = 0; i < files.length; i++) {
                 var file = files[i];
+                if (!file) continue; // safe check
+
                 var fileType = file.type.toLowerCase();
                 if (!fileType && file.name.toLowerCase().endsWith('.heic')) {
                     fileType = 'image/heic';
@@ -629,7 +631,7 @@ $(document).ready(function () {
                     }
                 }
                 fileCollection.push(file);
-                fdata.append(`JobTicketDocumentsViewModels[${i}].file`, file);
+                fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
 
                 const previewURL = URL.createObjectURL(file);
                 const thumbHtml = `
@@ -642,9 +644,9 @@ $(document).ready(function () {
                             <img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" />
                         </div>
                     </div>
-                    <div class="img-name" id="${file.name}">${file.name}</div>
+                    <div class="img-name">${file.name}</div>
                 </div>`;
-                $('#documents .browsebtn').before(thumbHtml); // ADD without clearing
+                $('#documents .browsebtn').before(thumbHtml);
             }
         })();
     });
@@ -652,6 +654,8 @@ $(document).ready(function () {
     $('#singleDoc').change(function () {
         (async function () {
             var file = this.files[0];
+            if (!file) return; // safe check
+
             var fileType = file.type.toLowerCase();
             if (!fileType && file.name.toLowerCase().endsWith('.heic')) {
                 fileType = 'image/heic';
@@ -690,9 +694,9 @@ $(document).ready(function () {
                         <img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" />
                     </div>
                 </div>
-                <div class="img-name" id="${file.name}">${file.name}</div>
+                <div class="img-name">${file.name}</div>
             </div>`;
-            $('#documents .browsebtn').before(thumbHtml); // ADD without clearing
+            $('#documents .browsebtn').before(thumbHtml);
         })();
     });
     var issaveAsDraft = false;
@@ -9510,10 +9514,18 @@ window.addEventListener("resize", function () {
 });
 
 $(document).on('change', '.item-class-dropdown', function () {
-    const $row = $(this).closest('tr');
-    const itemClassId = $(this).val();
-    const jtCategory = $row.data('category');
+    let $row = $(this).closest('.data-item');
+    let jtCategory = '';
 
+    if ($row.length > 0) {
+        jtCategory = $row.data('category'); // For Web view
+    } else {
+        // Mobile UI case
+        $row = $(this).closest('.container-fluid');
+        jtCategory = $row.find('.table-column').data('category') || 'Service'; // Default fallback
+    }
+
+    const itemClassId = $(this).val();
     const custId = $("#CustomerId").val();
     const projectId = $("#ProjectId").val();
     const branchId = $("#BranchLocationId").val();
@@ -9524,7 +9536,6 @@ $(document).on('change', '.item-class-dropdown', function () {
         return;
     }
 
-    // Map JT category to controller URL
     let url = '/JobTicket/FillEquipmentPurchaseOrderNo';
     if (jtCategory === 'Fleet') url = '/JobTicket/FillFleetPurchaseOrderNo';
     else if (jtCategory === 'Haul') url = '/JobTicket/FillHaulPurchaseOrderNo';
@@ -9575,6 +9586,8 @@ $(document).on('change', '.item-class-dropdown', function () {
                     `<option value="${item.Value}" data-isasset="${isAsset}" data-description="${itemDescription}">${item.Text}</option>`
                 );
             });
+
+            $poDropdown.trigger('change.select2'); // Important to refresh select2!
         },
         complete: function () {
             hideLoader();

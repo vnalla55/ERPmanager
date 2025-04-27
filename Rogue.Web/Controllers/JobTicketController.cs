@@ -1747,17 +1747,8 @@ namespace Rogue.Web.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                PoToItemViewModel poToItemViewModel = new PoToItemViewModel
-                {
-                    ProjectId = projectId,
-                    CustomerId = custId,
-                    BranchLocationId = branchId,
-                    Categories = itemCategories,
-                    JobClassTypeId = jobTypeId
-                };
-
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                string requestBody = JsonConvert.SerializeObject(poToItemViewModel, Newtonsoft.Json.Formatting.Indented);
+
                 var itemClassResponse = _apiHelper.GetAsync("Common/GetItemClassByBranch?branchId=" + branchId, tokenValue);
 
                 List<SelectListItem> itemClassList = new List<SelectListItem>();
@@ -1766,26 +1757,50 @@ namespace Rogue.Web.Controllers
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
                 }
+
                 JobTicketServiceDetailViewModel jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel();
+
                 jobTicketServiceDetailViewModel.ListOfItemClass = itemClassList
-                   .Where(ic => itemCategories.Contains(Convert.ToInt64(ic.Value)))
-                   .ToList();
+                    .Where(ic => itemCategories.Contains(Convert.ToInt64(ic.Value)))
+                    .ToList();
 
+                // 🛠 ADD THIS: Preload Service PO Items ONLY for Mobile
+                if (isMobileUI)
+                {
+                    // Serialize request body manually
+                    var requestBody = JsonConvert.SerializeObject(new
+                    {
+                        custId = custId,
+                        branchId = branchId,
+                        projectId = projectId,
+                        jobClassTypeId = jobTypeId,
+                        itemClassId = itemCategories.FirstOrDefault()
+                    });
 
-                //List<SelectListItem> itemClassList = new List<SelectListItem>();
-                //if (itemClassResponse.Code == (int)HttpStatusCode.OK && itemClassResponse.Data != null)
-                //{
-                //    var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
-                //    itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
-                //}
-                //response = _apiHelper.PostAsync("JobTicket/FillServicePurchaseOrderNo", requestBody, tokenValue);
-                //if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
-                //{
-                //    JobTicketServiceDetailViewModel jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel();
-                //    FillPurchaseOrderNo fillPurchaseOrderNo = JsonConvert.DeserializeObject<FillPurchaseOrderNo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                //    jobTicketServiceDetailViewModel.ListOfServicePurchaseOrder = fillPurchaseOrderNo.ListOfServicePurchaseOrder;
+                    var poResponse = _apiHelper.PostAsync("JobTicket/FillServicePurchaseOrderNo", requestBody, tokenValue);
 
+                    if (poResponse.Code == (int)HttpStatusCode.OK && poResponse.Data != null)
+                    {
+                        // Instead of deserializing to ViewModel, just pick ListOfServicePurchaseOrder
+                        var poDataSerialized = JsonConvert.SerializeObject(poResponse.Data);
+                        dynamic poData = JsonConvert.DeserializeObject<dynamic>(poDataSerialized);
 
+                        var servicePurchaseOrdersJson = Convert.ToString(poData.ListOfServicePurchaseOrder);
+
+                        if (!string.IsNullOrEmpty(servicePurchaseOrdersJson))
+                        {
+                            jobTicketServiceDetailViewModel.ListOfServicePurchaseOrder = JsonConvert.DeserializeObject<List<SelectListItemCustome>>(servicePurchaseOrdersJson);
+                        }
+                        else
+                        {
+                            jobTicketServiceDetailViewModel.ListOfServicePurchaseOrder = new List<SelectListItemCustome>();
+                        }
+                    }
+                    else
+                    {
+                        jobTicketServiceDetailViewModel.ListOfServicePurchaseOrder = new List<SelectListItemCustome>();
+                    }
+                }
 
                 if (isMobileUI)
                 {
@@ -1795,19 +1810,6 @@ namespace Rogue.Web.Controllers
                 {
                     return PartialView("_AddService", jobTicketServiceDetailViewModel);
                 }
-                //}
-                //else
-                //{
-                //    if (isMobileUI)
-                //    {
-                //        return PartialView("_AddServiceMobileUI", new JobTicketServiceDetailViewModel());
-                //    }
-                //    else
-                //    {
-                //        return PartialView("_AddService", new JobTicketServiceDetailViewModel());
-                //    }
-                //}
-                //return PartialView("_AddService", jobTicketServiceDetailViewModel);
             }
             catch (Exception ex)
             {
@@ -1817,9 +1819,7 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"JobTicket - AddBlankServiceList  {ex.Message}");
                 return PartialView("_AddService", new JobTicketServiceDetailViewModel());
             }
-
         }
-
         #endregion
 
         #region Material
