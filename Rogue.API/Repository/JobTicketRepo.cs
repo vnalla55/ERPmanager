@@ -236,6 +236,7 @@ namespace Rogue.API.Repository
 
                 if (db.JobTicketDocuments.Any(c => c.JobTicketId.ToString() == jobTicketId))
                 {
+                    string domainURL = _configuration.GetValue<string>("BaseAPIURL");
                     jobTicket.JobTicketDocumentsViewModels = (from pod in db.JobTicketDocuments
                                                               where pod.JobTicketId.ToString() == jobTicketId
                                                               select new JobTicketDocumentsViewModel()
@@ -243,7 +244,7 @@ namespace Rogue.API.Repository
                                                                   DocumentId = pod.DocumentId,
                                                                   JobTicketId = pod.JobTicketId,
                                                                   FileName = pod.FileName,
-                                                                  ImageFullPath = doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments)
+                                                                  ImageFullPath  = domainURL+ doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments)
                                                               }).ToList();
                 }
 
