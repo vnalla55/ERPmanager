@@ -124,6 +124,11 @@ function formatTime(timeString) {
 
 
 $(document).ready(function () {
+    $('#ItemClassIds').select2({
+        placeholder: "--Select--",
+        allowClear: true,
+        width: '100%'
+    });
     $(".po-dropdown").select2();
     $("#CustomerId").select2();
     $("#CustomerForemanId").select2();

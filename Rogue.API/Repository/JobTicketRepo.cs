@@ -8800,7 +8800,8 @@ namespace Rogue.API.Repository
                 //    return response;
                 //}
                 var listItemsClass = (from dt in db.ItemClass
-                                      where dt.Status == (int)StatusEnum.Active && dt.QuickBookId != null
+                                      where dt.Status == (int)StatusEnum.Active 
+                                      //&& dt.QuickBookId != null
                                       orderby dt.ItemClassName ascending
                                       select new SelectListItem()
                                       {
