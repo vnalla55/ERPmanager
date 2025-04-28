@@ -653,7 +653,8 @@ $(document).ready(function () {
 
     $('#singleDoc').change(function () {
         (async function () {
-            var file = this.files[0];
+            var files = $('#singleDoc').prop("files");
+            var file = files[0];
             if (!file) return; // safe check
 
             var fileType = file.type.toLowerCase();
