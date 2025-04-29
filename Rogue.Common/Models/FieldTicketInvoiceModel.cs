@@ -25,8 +25,9 @@ namespace Rogue.Common.Models
         public List<Equipment> ListOfHaul { get; set; }
         public List<Equipment> ListOfService { get; set; }
         public List<Equipment> ListOfMaterial { get; set; }
+		public List<string> ListOfJobTicketDocumentNames { get; set; }
 
-        public FieldTicketInvoiceModel()
+		public FieldTicketInvoiceModel()
         {
             ListOfLabor = new List<Labor>();
             ListOfEquipment = new List<Equipment>();
@@ -34,8 +35,9 @@ namespace Rogue.Common.Models
             ListOfHaul = new List<Equipment>();
             ListOfService = new List<Equipment>();
             ListOfMaterial = new List<Equipment>();
-        }
-    }
+			ListOfJobTicketDocumentNames = new List<string>();
+		}
+	}
 
     public class Labor
     {
