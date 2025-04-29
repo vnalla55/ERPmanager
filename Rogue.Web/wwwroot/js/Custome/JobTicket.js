@@ -603,23 +603,6 @@ $(document).ready(function () {
 
     var fdata = new FormData();
     var fileCollection = new Array;
-    $(document).on('click', '.previewImage', function () {
-        const fullPreviewImage = document.getElementById('fullPreviewImage');
-        const fullPreview = document.getElementById('fullPreview');
-
-        fullPreviewImage.src = this.src;
-        fullPreview.style.display = 'flex';
-    });
-
-    $('#fullPreview').click(function (e) {
-        if (!$(e.target).is('#fullPreviewImage')) {
-            $(this).hide();
-        }
-    });
-
-    $('#closePreview').click(function () {
-        $('#fullPreview').hide();
-    });
 
     $('#fUpload').change(function () {
         (async function () {
@@ -663,14 +646,10 @@ $(document).ready(function () {
                     </a>
                     <div class="file-img align-items-center d-table text-center w-100">
                         <div class="d-table-cell align-middle">
-                            <img id="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 143px; max-height: 120px;" />
+                            <img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" />
                         </div>
                     </div>
                     <div class="img-name">${file.name}</div>
-                </div>
-                <div id="fullPreview" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 9999;">
-                    <span class="closePreview" style="position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer;">&times;</span>
-                    <img id="fullPreviewImage" src="${previewURL}" style="max-width: 80%; max-height: 80%;">
                 </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
             }
@@ -718,14 +697,10 @@ $(document).ready(function () {
                 </a>
                 <div class="file-img align-items-center d-table text-center w-100">
                     <div class="d-table-cell align-middle">
-                        <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 143px; max-height: 120px;"/>
+                        <img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" />
                     </div>
                 </div>
                 <div class="img-name">${file.name}</div>
-            </div>
-            <div id="fullPreview" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 9999;">
-                <span id="closePreview" style="position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer;">&times;</span>
-                <img id="fullPreviewImage" src="${previewURL}" style="max-width: 80%; max-height: 80%;">
             </div>`;
             $('#documents .browsebtn').before(thumbHtml);
         })();
