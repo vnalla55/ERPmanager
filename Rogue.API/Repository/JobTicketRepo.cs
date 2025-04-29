@@ -40,11 +40,13 @@ using Microsoft.Extensions.Hosting;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 using static Rogue.Common.Enums.PayrollEnums;
+using Microsoft.Extensions.Options;
 
 namespace Rogue.API.Repository
 {
     public class JobTicketRepo : IJobTicketRepo
     {
+        private readonly AppSettingsModel _options;
         public IHostEnvironment _hostingEnvironment;
         private readonly ILogger<JobTicketRepo> _logger;
         public RogueDbContext db;
@@ -56,8 +58,9 @@ namespace Rogue.API.Repository
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IQuickbookRepository _quickbookRepository;
 
-        public JobTicketRepo(IHostEnvironment hostingEnvironment, ILogger<JobTicketRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository)
+        public JobTicketRepo(IOptions<AppSettingsModel> options, IHostEnvironment hostingEnvironment, ILogger<JobTicketRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository)
         {
+            _options = options.Value;
             _hostingEnvironment = hostingEnvironment;
             _emailNoticeRecipientsRepo = emailNoticeRecipientsRepo;
             _hostEnvironment = environment;
@@ -236,6 +239,7 @@ namespace Rogue.API.Repository
 
                 if (db.JobTicketDocuments.Any(c => c.JobTicketId.ToString() == jobTicketId))
                 {
+                    string domainURL = _options.BaseAPIURL;
                     jobTicket.JobTicketDocumentsViewModels = (from pod in db.JobTicketDocuments
                                                               where pod.JobTicketId.ToString() == jobTicketId
                                                               select new JobTicketDocumentsViewModel()
@@ -243,7 +247,7 @@ namespace Rogue.API.Repository
                                                                   DocumentId = pod.DocumentId,
                                                                   JobTicketId = pod.JobTicketId,
                                                                   FileName = pod.FileName,
-                                                                  ImageFullPath = doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments)
+                                                                  ImageFullPath  = domainURL+ doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments)
                                                               }).ToList();
                 }
 
@@ -456,7 +460,7 @@ namespace Rogue.API.Repository
 
                         #endregion
                         #region  Save JobTicketDocuments
-
+                        if (request.JobTicketDocumentsViewModels.Any()) { 
                         foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
                         {
                             MemoryStream ms = new MemoryStream();
@@ -477,10 +481,10 @@ namespace Rogue.API.Repository
                             };
                             db.JobTicketDocuments.Add(jobTicketDocuments);
                         }
+						}
+						#endregion
 
-                        #endregion
-
-                        actionForHistory = CommonString.Added;
+						actionForHistory = CommonString.Added;
                     }
                     jobTicket.JobTicketPdf = PrintFileName.ToString() + ".pdf";
                     jobTicket.CustomerId = request.CustomerId;
@@ -8875,7 +8879,8 @@ namespace Rogue.API.Repository
                 //    return response;
                 //}
                 var listItemsClass = (from dt in db.ItemClass
-                                      where dt.Status == (int)StatusEnum.Active && dt.QuickBookId != null
+                                      where dt.Status == (int)StatusEnum.Active 
+                                      //&& dt.QuickBookId != null
                                       orderby dt.ItemClassName ascending
                                       select new SelectListItem()
                                       {
@@ -13879,9 +13884,9 @@ namespace Rogue.API.Repository
                     ftinv.ListOfMaterial.AddRange(JobTicketMaterialDetailViewModels);
 
                 }
-                #endregion
-            }
-            return ftinv;
+				#endregion
+			}
+			return ftinv;
         }
 
         public StringBuilder TicketDetailHTML(StringBuilder FTHtml, List<FieldTicketInvoiceModel> JobTicketDetail)
@@ -14473,9 +14478,9 @@ namespace Rogue.API.Repository
 
                 FTHtml = FTHtml.Replace("{InvoiceTotal}", InvTotal.ToString());
                 FTHtml = FTHtml.Replace("{Description}", JobTicketDetail.Description);
-            }
+			}
 
-            return FTHtml;
+			return FTHtml;
         }
 
         public async System.Threading.Tasks.Task OnlyInvociePDF(string htmlFileContent, Guid PrintFileName)

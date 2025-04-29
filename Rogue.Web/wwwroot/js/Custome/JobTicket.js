@@ -124,7 +124,12 @@ function formatTime(timeString) {
 
 
 $(document).ready(function () {
-    $(".po-dropdown").not(".select2-services").select2();
+    $('#ItemClassIds').select2({
+        placeholder: "--Select--",
+        allowClear: true,
+        width: '100%'
+    });
+    $(".po-dropdown").select2();
     $("#CustomerId").select2();
     $("#CustomerForemanId").select2();
     $("#LeaseLocationId").select2();
@@ -599,6 +604,23 @@ $(document).ready(function () {
 
     var fdata = new FormData();
     var fileCollection = new Array;
+    $(document).on('click', '.previewImage', function () {
+        const fullPreviewImage = document.getElementById('fullPreviewImage');
+        const fullPreview = document.getElementById('fullPreview');
+
+        fullPreviewImage.src = this.src;
+        fullPreview.style.display = 'flex';
+    });
+
+    $('#fullPreview').click(function (e) {
+        if (!$(e.target).is('#fullPreviewImage')) {
+            $(this).hide();
+        }
+    });
+
+    $('#closePreview').click(function () {
+        $('#fullPreview').hide();
+    });
 
     $('#fUpload').change(function () {
         (async function () {
@@ -642,10 +664,14 @@ $(document).ready(function () {
                     </a>
                     <div class="file-img align-items-center d-table text-center w-100">
                         <div class="d-table-cell align-middle">
-                            <img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" />
+                            <img id="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 143px; max-height: 120px;" />
                         </div>
                     </div>
                     <div class="img-name">${file.name}</div>
+                </div>
+                <div id="fullPreview" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 9999;">
+                    <span class="closePreview" style="position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer;">&times;</span>
+                    <img id="fullPreviewImage" src="${previewURL}" style="max-width: 80%; max-height: 80%;">
                 </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
             }
@@ -654,7 +680,8 @@ $(document).ready(function () {
 
     $('#singleDoc').change(function () {
         (async function () {
-            var file = this.files[0];
+            var files = $('#singleDoc').prop("files");
+            var file = files[0];
             if (!file) return; // safe check
 
             var fileType = file.type.toLowerCase();
@@ -692,10 +719,14 @@ $(document).ready(function () {
                 </a>
                 <div class="file-img align-items-center d-table text-center w-100">
                     <div class="d-table-cell align-middle">
-                        <img src="${previewURL}" alt="${file.name}" style="max-width: 100px; max-height: 100px;" />
+                        <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 143px; max-height: 120px;"/>
                     </div>
                 </div>
                 <div class="img-name">${file.name}</div>
+            </div>
+            <div id="fullPreview" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 9999;">
+                <span id="closePreview" style="position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer;">&times;</span>
+                <img id="fullPreviewImage" src="${previewURL}" style="max-width: 80%; max-height: 80%;">
             </div>`;
             $('#documents .browsebtn').before(thumbHtml);
         })();
@@ -4263,7 +4294,7 @@ function ClearAllFilters(gridName) {
 }
 
 $(document).ready(function () {
-   
+
     GetAfeNumber();
     GetTaxes();
     $("#ItemClassId").change(function () {
@@ -7318,7 +7349,7 @@ function SetEqupmentPoBlankItemToGrid() {
 
             $(".listEquipCharges").select2();
             $("#tblEquipments tr:last .item-class-dropdown").select2();
-           // $("#tblEquipments tr:last .po-dropdown").select2();
+            // $("#tblEquipments tr:last .po-dropdown").select2();
         },
         error: function (jqXHR) {
         },

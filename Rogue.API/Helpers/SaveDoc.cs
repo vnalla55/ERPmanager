@@ -222,6 +222,10 @@ namespace Rogue.API.Helpers
             {
                 imgSubFolder = "CustomerAttachment";
             }
+            else if (imageType == ImageTypeEnum.JobTicketDocuments)
+            {
+                imgSubFolder = "JobticketDocuments";
+            }
 
             string folderPath = string.Format("{0}/{1}/{2}", "", "Resources", imgSubFolder);
             string strURL = string.Format("{0}/{1}", folderPath, !string.IsNullOrEmpty(filename) ? filename : "");
@@ -352,6 +356,10 @@ namespace Rogue.API.Helpers
             else if (imageType == ImageTypeEnum.JobTicketFile)
             {
                 imgSubFolder = "JobTicketFile";
+            }
+            else if (imageType == ImageTypeEnum.JobTicketDocuments)
+            {
+                imgSubFolder = "JobticketDocuments";
             }
 
             imgSubFolder = imgSubFolder + "/" + name;
