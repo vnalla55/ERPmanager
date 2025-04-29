@@ -9626,36 +9626,21 @@ $(document).on('change', '.item-class-dropdown', function () {
     });
 });
 
-$(document).on('focus', '.select2-services', function () {
-    const $this = $(this);
-    if (!$this.data('select2')) {
-        $this.select2({
-            width: '100%',
-            placeholder: "-- Select --",
-            allowClear: true,
-            dropdownParent: $('body'),
-            templateResult: formatServiceDropdown,
-            templateSelection: formatServiceSelection,
-            escapeMarkup: function (markup) {
-                return markup;
-            }
-        });
-    }
-});
+//$(document).on('focus', '.select2-services', function () {
+//    const $this = $(this);
+//    if (!$this.data('select2')) {
+//        $this.select2({
+//            width: '100%',
+//            placeholder: "-- Select --",
+//            allowClear: true,
+//            dropdownParent: $('body'),
+//            templateResult: formatServiceDropdown,
+//            templateSelection: formatServiceSelection,
+//            escapeMarkup: function (markup) {
+//                return markup;
+//            }
+//        });
+//    }
+//});
 
-function formatServiceDropdown(option) {
-    console.log(option);
-    if (!option.id || !option.element) return option.text;
 
-    const description = $(option.element).attr('data-description') || '';
-
-    return `
-        <div style="display: flex; justify-content: space-between;">
-            <span>${option.text}</span>
-            <span style="color: #888; font-size: 0.85em; max-width: 60%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${description}</span>
-        </div>`;
-}
-
-function formatServiceSelection(option) {
-    return option.text;
-}
