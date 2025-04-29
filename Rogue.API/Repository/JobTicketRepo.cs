@@ -13809,15 +13809,8 @@ namespace Rogue.API.Repository
 
                 }
                 #endregion
-
-                #region JobTicketDocuments
-                SaveDoc doc = new SaveDoc();
-				string domainURL = _options.BaseAPIURL;
-				List<string> JobTicketDocumentNames = db.JobTicketDocuments.Where(c => c.JobTicketId == jobTicketId).Select(c => domainURL + doc.GetImageURL(c.FileName, ImageTypeEnum.JobTicketDocuments)).ToList();
-                ftinv.ListOfJobTicketDocumentNames.AddRange(JobTicketDocumentNames);
-                #endregion
-			}
-			return ftinv;
+            }
+            return ftinv;
         }
 
         public StringBuilder TicketDetailHTML(StringBuilder FTHtml, List<FieldTicketInvoiceModel> JobTicketDetail)
@@ -14153,7 +14146,6 @@ namespace Rogue.API.Repository
                 DetailhtmlFileContent = DetailhtmlFileContent.Replace("{BranchLocation}", JobTicketDetail.YardLocation);
                 DetailhtmlFileContent = DetailhtmlFileContent.Replace("{Gen}", JobTicketDetail.Gen);
                 DetailhtmlFileContent = DetailhtmlFileContent.Replace("{BilingType}", JobTicketDetail.BillingType);
-
                 //DetailhtmlFileContent = DetailhtmlFileContent.Replace("{InvoiceNumber}", JobTicketDetail.InvocieNo.ToString());
 
                 FTHtml.Append(DetailhtmlFileContent);
@@ -14410,20 +14402,9 @@ namespace Rogue.API.Repository
 
                 FTHtml = FTHtml.Replace("{InvoiceTotal}", InvTotal.ToString());
                 FTHtml = FTHtml.Replace("{Description}", JobTicketDetail.Description);
-				StringBuilder imageGrid = new StringBuilder();
-				imageGrid.Append("<div style='display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;'>");
+            }
 
-				foreach (var imageName in JobTicketDetail.ListOfJobTicketDocumentNames)
-				{
-					imageGrid.Append($"<div><img src='{imageName}' style='width:100%; height:auto; object-fit:contain; border:1px solid #ccc; padding:4px;' /></div>");
-				}
-
-				imageGrid.Append("</div>");
-				DetailhtmlFileContent = DetailhtmlFileContent.Replace("{Images}", imageGrid.ToString());
-
-			}
-
-			return FTHtml;
+            return FTHtml;
         }
 
         public async System.Threading.Tasks.Task OnlyInvociePDF(string htmlFileContent, Guid PrintFileName)
