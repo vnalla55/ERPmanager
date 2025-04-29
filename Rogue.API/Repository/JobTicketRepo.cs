@@ -460,7 +460,7 @@ namespace Rogue.API.Repository
 
                         #endregion
                         #region  Save JobTicketDocuments
-
+                        if (request.JobTicketDocumentsViewModels.Any()) { 
                         foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
                         {
                             MemoryStream ms = new MemoryStream();
@@ -481,10 +481,10 @@ namespace Rogue.API.Repository
                             };
                             db.JobTicketDocuments.Add(jobTicketDocuments);
                         }
+						}
+						#endregion
 
-                        #endregion
-
-                        actionForHistory = CommonString.Added;
+						actionForHistory = CommonString.Added;
                     }
                     jobTicket.JobTicketPdf = PrintFileName.ToString() + ".pdf";
                     jobTicket.CustomerId = request.CustomerId;
@@ -13809,12 +13809,6 @@ namespace Rogue.API.Repository
 
                 }
 				#endregion
-				#region JobTicketDocuments
-				SaveDoc doc = new SaveDoc();
-				string domainURL = _options.BaseAPIURL;
-				List<string> JobTicketDocumentNames = db.JobTicketDocuments.Where(c => c.JobTicketId == jobTicketId).Select(c => domainURL + doc.GetImageURL(c.FileName, ImageTypeEnum.JobTicketDocuments)).ToList();
-				ftinv.ListOfJobTicketDocumentNames.AddRange(JobTicketDocumentNames);
-				#endregion
 			}
 			return ftinv;
         }
@@ -14408,18 +14402,6 @@ namespace Rogue.API.Repository
 
                 FTHtml = FTHtml.Replace("{InvoiceTotal}", InvTotal.ToString());
                 FTHtml = FTHtml.Replace("{Description}", JobTicketDetail.Description);
-
-				StringBuilder imageGrid = new StringBuilder();
-				imageGrid.Append("<div style='display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;'>");
-
-				foreach (var imageName in JobTicketDetail.ListOfJobTicketDocumentNames)
-				{
-					imageGrid.Append($"<td><div><img src='{imageName}' style='width:100%; height:auto; object-fit:contain; border:1px solid #ccc; padding:4px;' /></div></td>");
-				}
-
-				imageGrid.Append("</div>");
-				FTHtml = FTHtml.Replace("{Images}", imageGrid.ToString());
-
 			}
 
 			return FTHtml;
