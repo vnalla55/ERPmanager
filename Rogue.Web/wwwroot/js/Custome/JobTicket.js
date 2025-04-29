@@ -9621,7 +9621,7 @@ $(document).on('change', '.item-class-dropdown', function () {
             });
             /*initializeServiceSelect2();*/
             //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
-            initializeAllServiceSelect2();
+            //initializeAllServiceSelect2();
             $poDropdown.trigger('change.select2'); // Important to refresh select2!
         },
         complete: function () {
