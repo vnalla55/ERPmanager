@@ -233,7 +233,7 @@ namespace Rogue.API.Repository
                     ChangeOrderId = jt.ChangeOrderRequestId,
 
                     ItemClassIds = itemClassIdList,
-                    ItemClassId = itemClassIdList.FirstOrDefault(), // Optional: use in single-select if needed
+                    ItemClassId = itemClassIdList.FirstOrDefault(),
                     SelectedItemClassId = null // set if needed
                 };
 
@@ -570,7 +570,7 @@ namespace Rogue.API.Repository
 
                     // Keep only distinct ItemClassIds
                     jobTicket.ItemClassIds = request.ItemClassIdsHeader;
-                    
+
 
 
                     if (request.JobTicketId != Guid.Empty) //Update
@@ -1832,9 +1832,9 @@ namespace Rogue.API.Repository
                             }
                         }
                     }
-                        #endregion
+                    #endregion
 
-                        db.SaveChanges();
+                    db.SaveChanges();
 
                     var jtDetails = JobTicketDetailForPrint(jobTicket.JobTicketId);
                     StringBuilder FTHtml = new StringBuilder();
@@ -3538,6 +3538,30 @@ namespace Rogue.API.Repository
         };
     }).ToList();
                 }
+                // ========== New Code: Append Customer Price Sheet Items ==========
+
+                var latestCustomerPriceSheetId = db.CustomerPriceSheet
+                    .Where(x => x.CustomerId == request.CustomerId)
+                    .OrderByDescending(x => x.CreatedDate)
+                    .Select(x => x.CustomerPriceSheetId)
+                    .FirstOrDefault();
+
+                var customerPriceSheetItems = (from cpsd in db.CustomerPriceSheetDetail
+                                               join ic in db.ItemCode on cpsd.ItemCodeId equals ic.ItemCodeId
+                                               where cpsd.CustomerPriceSheetId == latestCustomerPriceSheetId
+                                               && ic.Status == (int)StatusEnum.Active
+                                               && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                               select new SelectListItemCustome
+                                               {
+                                                   Text = "PriceSheet - " + ic.ItemCodeName,
+                                                   Value = Guid.Empty + "," + ic.ItemCodeId.ToString(),
+                                                   IsAsset = false,
+                                                   ItemDescription = ic.ItemDescription ?? ""
+                                               }).ToList();
+
+                fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange(customerPriceSheetItems);
+
+                // ========== Append Assigned Assets for Services ==========
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange((from ast in db.AssignAsset
                                                                          join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
                                                                          join ls in db.LeaseStartAsset on ast.Id equals ls.AssignAssetId
@@ -5090,6 +5114,50 @@ namespace Rogue.API.Repository
 
                 }
 
+                if (purchaseId == Guid.Empty && !isAsset)
+                {
+                    var customerPriceSheetId = db.CustomerPriceSheet
+                        .Where(p => p.CustomerId == custId && p.Status == (int)StatusEnum.Active)
+                        .OrderByDescending(p => p.CreatedDate)
+                        .Select(p => p.CustomerPriceSheetId)
+                        .FirstOrDefault();
+
+                    var cpsDetail = (from cpsd in db.CustomerPriceSheetDetail
+                                     join uomcv in db.UOMforCustomerAndVendor on cpsd.UOMForCustomerAndVendorId equals uomcv.Id
+                                     where cpsd.CustomerPriceSheetId == customerPriceSheetId
+                                           && cpsd.ItemCodeId == serviceId
+                                           && cpsd.IsDeleted == false
+                                           && cpsd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                     select new
+                                     {
+                                         cpsd.Price,
+                                         cpsd.UOMForCustomerAndVendorId,
+                                         UOMName = uomcv.UnitOfMeasureName
+                                     }).FirstOrDefault();
+
+                    if (cpsDetail != null)
+                    {
+                        jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel()
+                        {
+                            Quantity = 1,
+                            Rate = cpsDetail.Price,
+                            UOMforCustomerAndVendorId = cpsDetail.UOMForCustomerAndVendorId,
+                            UOMforCustomerAndVendorName = cpsDetail.UOMName,
+                            IsRateFromMarkup = false,
+                            ListOfEquipmentChargesType = new List<SelectListItem>()
+            {
+                new SelectListItem
+                {
+                    Text = cpsDetail.UOMName,
+                    Value = cpsDetail.UOMForCustomerAndVendorId.ToString()
+                }
+            }
+                        };
+
+                        response.Data = jobTicketServiceDetailViewModel;
+                    }
+                }
+
 
                 if (jobTicketServiceDetailViewModel != null)
                 {
@@ -5141,7 +5209,15 @@ namespace Rogue.API.Repository
                     }
                     else // LOE, Time & Material, Work Order, Yard
                     {
-                        var vendorId = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == purchaseId).VendorId;
+                        var purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == purchaseId);
+                        if (purchaseOrder == null)
+                        {
+                            response.Code = (int)HttpStatusCode.BadRequest;
+                            response.Message = "Invalid Purchase Order ID.";
+                            return response;
+                        }
+                        var vendorId = purchaseOrder.VendorId;
+                        //var vendorId = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == purchaseId).VendorId;
                         var ItemTaxRatesDetail = db.ItemTaxRatesDetail.Where(p => p.ItemCodeId == serviceId && p.VendorId == vendorId && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved).Sum(p => p.TaxRatePercentage);
                         var PoAmountWithTax = jobTicketServiceDetailViewModel.UnitPrice + ((jobTicketServiceDetailViewModel.UnitPrice * ItemTaxRatesDetail) / 100);
                         jobTicketServiceDetailViewModel.IsRateFromMarkup = false;
@@ -15971,62 +16047,74 @@ namespace Rogue.API.Repository
         private List<JobTicketServiceDetailViewModel> LoadServiceDetails(JobTicketViewModel jobTicket, Guid currentUserId, Guid? customerPriceSheetId, bool isMarkupDisable)
         {
             var jobTicketId = jobTicket.JobTicketId;
-            var jobClassTypeId = jobTicket.JobClassTypeId ?? Guid.Empty;
-            var branchId = jobTicket.BranchLocationId;
             var customerId = jobTicket.CustomerId;
+            var branchId = jobTicket.BranchLocationId;
+            var jobClassTypeId = jobTicket.JobClassTypeId ?? Guid.Empty;
             var customerUnitsList = GetCustomerUnits(customerId);
 
-            var serviceDetails = db.JobTicketServiceDetail
-                .Where(x => x.JobTicketId == jobTicketId)
-                .ToList();
+            var serviceDetails = db.JobTicketServiceDetail.Where(x => x.JobTicketId == jobTicketId).ToList();
+            if (!serviceDetails.Any()) return new List<JobTicketServiceDetailViewModel>();
 
             var serviceIds = serviceDetails.Select(x => x.ServiceId).Distinct().ToList();
-            var purchaseOrderIds = serviceDetails.Where(x => x.PurchaseOrderId != Guid.Empty).Select(x => x.PurchaseOrderId).Distinct().ToList();
-            var assignAssetIds = serviceDetails.Where(x => x.AssignAssetId.HasValue).Select(x => x.AssignAssetId.Value).Distinct().ToList();
-            var uomIds = serviceDetails.Select(x => x.UOMforCustomerAndVendorId).Distinct().ToList();
+            var poIds = serviceDetails.Where(x => x.PurchaseOrderId != Guid.Empty).Select(x => x.PurchaseOrderId.Value).Distinct().ToList();
+            var assignIds = serviceDetails.Where(x => x.AssignAssetId.HasValue).Select(x => x.AssignAssetId.Value).Distinct().ToList();
+            var uomIds = serviceDetails.Where(x => x.UOMforCustomerAndVendorId.HasValue).Select(x => x.UOMforCustomerAndVendorId.Value).Distinct().ToList();
 
             var itemCodes = db.ItemCode.Where(x => serviceIds.Contains(x.ItemCodeId)).ToDictionary(x => x.ItemCodeId);
-            var purchaseOrders = db.PurchaseOrder.Where(x => purchaseOrderIds.Contains(x.PurchaseOrderId)).ToDictionary(x => x.PurchaseOrderId);
-            var assignAssets = db.AssignAsset.Where(x => assignAssetIds.Contains(x.Id)).ToDictionary(x => x.Id);
+            var purchaseOrders = db.PurchaseOrder.Where(x => poIds.Contains(x.PurchaseOrderId)).ToDictionary(x => x.PurchaseOrderId);
+            var assignAssets = db.AssignAsset.Where(x => assignIds.Contains(x.Id)).ToDictionary(x => x.Id);
             var uoms = db.UOMforCustomerAndVendor.Where(x => uomIds.Contains(x.Id)).ToDictionary(x => x.Id);
+
             var measureTypeIds = uoms.Values.Select(x => x.MeasureTypeId).Distinct().ToList();
             var uomTypes = db.UnitOfMeasureTypeMaster.Where(x => measureTypeIds.Contains(x.MeasureTypeId)).ToDictionary(x => x.MeasureTypeId);
 
-            var poUOMs = (from pod in db.PurchaseOrderDetail
-                          join uomcv in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcv.Id
-                          where purchaseOrderIds.Contains(pod.PurchaseOrderId)
-                                && serviceIds.Contains(pod.ItemCodeId ?? Guid.Empty)
-                                && uomcv.Status == (int)StatusEnum.Active
-                                && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                          select new
-                          {
-                              pod.PurchaseOrderId,
-                              ItemCodeId = pod.ItemCodeId ?? Guid.Empty,
-                              uomcv.Id,
-                              uomcv.UnitOfMeasureName
-                          }).ToList()
-                          .ToDictionary(
-                              x => (x.PurchaseOrderId, x.ItemCodeId),
-                              x => (x.Id, x.UnitOfMeasureName)
-                          );
+            var poDetails = db.PurchaseOrderDetail
+                .Where(p => poIds.Contains(p.PurchaseOrderId) && p.ItemCodeId.HasValue && serviceIds.Contains(p.ItemCodeId.Value))
+                .ToList()
+                .GroupBy(p => (p.PurchaseOrderId, p.ItemCodeId.Value))
+                .ToDictionary(g => g.Key, g => g.First());
 
-            var result = serviceDetails.Select(jts =>
+            var priceSheetDetails = customerPriceSheetId.HasValue
+                ? db.CustomerPriceSheetDetail.Where(p => p.CustomerPriceSheetId == customerPriceSheetId.Value && serviceIds.Contains((Guid)p.ItemCodeId)).ToList()
+                : new List<CustomerPriceSheetDetail>();
+
+            var result = new List<JobTicketServiceDetailViewModel>();
+            foreach (var jts in serviceDetails)
             {
                 var icn = itemCodes.GetValueOrDefault(jts.ServiceId);
-                PurchaseOrder po = null;
-                if (jts.PurchaseOrderId.HasValue)
-                    purchaseOrders.TryGetValue(jts.PurchaseOrderId.Value, out po);
                 var ass = jts.AssignAssetId.HasValue ? assignAssets.GetValueOrDefault(jts.AssignAssetId.Value) : null;
-                UOMforCustomerAndVendor uomcv = null;
-                if (jts.UOMforCustomerAndVendorId.HasValue)
-                    uoms.TryGetValue(jts.UOMforCustomerAndVendorId.Value, out uomcv);
+                purchaseOrders.TryGetValue(jts.PurchaseOrderId ?? Guid.Empty, out var po);
+                uoms.TryGetValue(jts.UOMforCustomerAndVendorId ?? Guid.Empty, out var uomcv);
                 var uomt = uomcv != null ? uomTypes.GetValueOrDefault(uomcv.MeasureTypeId) : null;
 
-                (Guid Id, string UnitOfMeasureName) poUom = (Guid.Empty, string.Empty);
-                if (jts.PurchaseOrderId.HasValue)
-                    poUOMs.TryGetValue((jts.PurchaseOrderId.Value, jts.ServiceId), out poUom);
+                var key = (jts.PurchaseOrderId ?? Guid.Empty, jts.ServiceId);
+                poDetails.TryGetValue(key, out var pod);
+                var cpsd = priceSheetDetails.FirstOrDefault(p => p.ItemCodeId == jts.ServiceId);
 
-                return new JobTicketServiceDetailViewModel
+                decimal? finalRate = jts.Rate;
+                Guid? finalUomId = jts.UOMforCustomerAndVendorId;
+                string finalUomName = uomcv?.UnitOfMeasureName;
+
+                if (finalRate == 0 && pod != null)
+                {
+                    finalRate = pod.UnitPrice;
+                    finalUomId = pod.UOMforCustomerAndVendorId;
+                    finalUomName = uoms.TryGetValue(finalUomId ?? Guid.Empty, out var u) ? u.UnitOfMeasureName : finalUomName;
+                }
+                else if (finalRate == 0 && cpsd != null)
+                {
+                    finalRate = cpsd.Price;
+                    finalUomId = cpsd.UOMForCustomerAndVendorId;
+                    finalUomName = uoms.TryGetValue(finalUomId ?? Guid.Empty, out var u) ? u.UnitOfMeasureName : finalUomName;
+                }
+
+                var equipmentCharges = LoadChargesTypes(jts.ServiceId, customerPriceSheetId, customerUnitsList);
+                if (finalUomId.HasValue && !equipmentCharges.Any(x => x.Value == finalUomId.Value.ToString()))
+                {
+                    equipmentCharges.Insert(0, new SelectListItem { Value = finalUomId.Value.ToString(), Text = finalUomName, Selected = true });
+                }
+
+                result.Add(new JobTicketServiceDetailViewModel
                 {
                     Id = jts.Id,
                     JobTicketId = jts.JobTicketId,
@@ -16035,10 +16123,10 @@ namespace Rogue.API.Repository
                     ServiceName = icn?.ItemName,
                     Quantity = jts.Quantity,
                     IsMarkUp = jts.IsMarkUp,
-                    UOMforCustomerAndVendorId = jts.UOMforCustomerAndVendorId,
-                    UOMforCustomerAndVendorName = uomcv?.UnitOfMeasureName,
-                    RateTypeName = uomcv?.UnitOfMeasureName,
-                    Rate = jts.Rate,
+                    UOMforCustomerAndVendorId = finalUomId,
+                    UOMforCustomerAndVendorName = finalUomName,
+                    RateTypeName = finalUomName,
+                    Rate = finalRate ?? 0,
                     IsTaxApply = jts.IsTaxApply,
                     TaxAmount = jts.TaxAmount,
                     Note = jts.Note,
@@ -16049,8 +16137,8 @@ namespace Rogue.API.Repository
                     IsMarkUpDisable = isMarkupDisable,
                     MarkUpAmount = jts.MarkUpAmount,
                     UOMType = uomt?.MeasureTypeName,
-                    Amount = jts.Amount,
-                    ListOfEquipmentChargesType = LoadChargesTypes(jts.ServiceId, customerPriceSheetId, customerUnitsList),
+                    Amount = jts.Quantity * (finalRate ?? 0),
+                    ListOfEquipmentChargesType = equipmentCharges,
                     ListOfItemClass = jobTicket.ListOfClass,
                     ListOfServicePurchaseOrder = FillServicePurchaseOrderNo(new PoToItemViewModel
                     {
@@ -16059,13 +16147,15 @@ namespace Rogue.API.Repository
                         JobClassTypeId = jobClassTypeId,
                         Categories = new List<long> { Convert.ToInt64(jts.ItemClassId) }
                     }, currentUserId)?.ListOfServicePurchaseOrder,
-                    POUOMforCustomerAndVendorId = poUom.Id,
-                    POUOMforCustomerAndVendorName = poUom.UnitOfMeasureName
-                };
-            }).ToList();
+                    POUOMforCustomerAndVendorId = pod?.UOMforCustomerAndVendorId ?? Guid.Empty,
+                    POUOMforCustomerAndVendorName = finalUomName
+                });
+            }
 
             return result;
         }
+
+
         private List<JobTicketMaterialDetailViewModel> LoadMaterialDetails(JobTicketViewModel jobTicket, Guid currentUserId, Guid? customerPriceSheetId, bool isMarkupDisable)
         {
             var jobTicketId = jobTicket.JobTicketId;
