@@ -124,12 +124,13 @@ function formatTime(timeString) {
 
 
 $(document).ready(function () {
-    $(".po-dropdown").select2();
+    $(".po-dropdown").not(".select2-services").select2();
     $("#CustomerId").select2();
     $("#CustomerForemanId").select2();
     $("#LeaseLocationId").select2();
     $("#SupervisorId").select2();
-
+    //initializeServiceSelect2();
+    //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
     PrepareSummary();
 
     var locationOfTab = $("#locationTab").val();
@@ -4265,7 +4266,6 @@ $(document).ready(function () {
    
     GetAfeNumber();
     GetTaxes();
-
     $("#ItemClassId").change(function () {
         dvHidetblclearAll();
         dvHidetblclearAllCard();
@@ -4392,6 +4392,7 @@ $(document).ready(function () {
             }
         });
     });
+
 
     //$("#btnAddContractEmployee").click(function () {
     //    var cusId = $("#CustomerId").val();
@@ -8118,7 +8119,9 @@ function SetServicePoBlankItemToGrid() {
         success: function (result) {
             $('#btnAddNewService').css('pointer-events', 'unset');
             $('#tblServices tbody').append(result);
-
+            initializeServiceSelect2('#tblServices');
+            //initializeServiceSelect2();
+            //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
             //$("#tblServices tr:last #ServicesPOListIds").empty();
             //$("#tblServices tr:last #ServicesPOListIds").append("<option value='' selected>-- Select --</option>");
             //$.each(servicePoList, function (key, value) {
@@ -8209,8 +8212,8 @@ function GetServicePOItemData(that) {
                 POServiceUOMId = result.Data.UOMforCustomerAndVendorId;
                 POServiceUOMName = result.Data.UOMforCustomerAndVendorName;
                 // Bill Type = Bid Or ChangeOrder
-                if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
-                    if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
+                //if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
+                //    if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
                         $(that).closest('tr').find('.IsMarkUp').attr("disabled", "disabled");
                         $(that).closest('tr').find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
@@ -8220,8 +8223,8 @@ function GetServicePOItemData(that) {
                             $(that).closest('tr').find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
                             $(that).closest('tr').find('.listEquipCharges').select2('enable', true);
                         }
-                    }
-                }
+                //    }
+                //}
 
                 $(that).closest('tr').find('#hdnMarkup').val(result.Data.Rate);
                 $(that).closest('tr').find('.MarkUpAmount').val(result.Data.Rate);
@@ -8240,7 +8243,6 @@ function GetServicePOItemData(that) {
             }
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
             JobClassTaxable(that, JobClassType);
-
             ItemTotalEqupment(that);
         },
         error: function (jqXHR) {
@@ -9586,7 +9588,9 @@ $(document).on('change', '.item-class-dropdown', function () {
                     `<option value="${item.Value}" data-isasset="${isAsset}" data-description="${itemDescription}">${item.Text}</option>`
                 );
             });
-
+            /*initializeServiceSelect2();*/
+            //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
+            initializeAllServiceSelect2();
             $poDropdown.trigger('change.select2'); // Important to refresh select2!
         },
         complete: function () {
@@ -9595,38 +9599,21 @@ $(document).on('change', '.item-class-dropdown', function () {
     });
 });
 
-$(document).on('focus', '.select2-services', function () {
-    const $this = $(this);
-    if (!$this.data('select2')) {
-        $this.select2({
-            width: '100%',
-            placeholder: "-- Select --",
-            allowClear: true,
-            dropdownParent: $('body'),
-            templateResult: formatServiceDropdown,
-            templateSelection: formatServiceSelection,
-            escapeMarkup: function (markup) {
-                return markup;
-            }
-        });
-    }
-});
-
-function formatServiceDropdown(option) {
-    console.log(option);
-    if (!option.id || !option.element) return option.text;
-
-    const description = $(option.element).attr('data-description') || '';
-
-    return `
-        <div style="display: flex; justify-content: space-between;">
-            <span>${option.text}</span>
-            <span style="color: #888; font-size: 0.85em; max-width: 60%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${description}</span>
-        </div>`;
-}
-
-function formatServiceSelection(option) {
-    return option.text;
-}
+//$(document).on('focus', '.select2-services', function () {
+//    const $this = $(this);
+//    if (!$this.data('select2')) {
+//        $this.select2({
+//            width: '100%',
+//            placeholder: "-- Select --",
+//            allowClear: true,
+//            dropdownParent: $('body'),
+//            templateResult: formatServiceDropdown,
+//            templateSelection: formatServiceSelection,
+//            escapeMarkup: function (markup) {
+//                return markup;
+//            }
+//        });
+//    }
+//});
 
 
