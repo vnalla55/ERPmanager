@@ -14419,13 +14419,8 @@ namespace Rogue.API.Repository
 				}
 
 				imageGrid.Append("</div>");
-                if(String.IsNullOrEmpty(imageGrid.ToString()))
-                {
-					FTHtml = FTHtml.Replace("{Images}", "");
-                }
-                else { 
-				FTHtml = FTHtml.Replace("{Images}", imageGrid.ToString());
-				}
+				DetailhtmlFileContent = DetailhtmlFileContent.Replace("{Images}", imageGrid.ToString());
+
 			}
 
 			return FTHtml;
