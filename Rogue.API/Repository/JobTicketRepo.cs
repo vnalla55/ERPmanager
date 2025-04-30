@@ -427,11 +427,45 @@ namespace Rogue.API.Repository
                             #endregion
 
                             db.JobTicketDocuments.RemoveRange(deleteJobTicketDocumentList);
-                            db.SaveChanges();
                         }
+
+                    #region Add New JobTicketDocuments
+                    if (request.JobTicketDocumentsViewModels.Any())
+                    {
+                        foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
+                        {
+                            if (item.file != null && !String.IsNullOrEmpty(item.DocumentId.ToString()))
+                            {
+                                using (MemoryStream ms = new MemoryStream())
+                                {
+                                    item.file.CopyTo(ms);
+                                    byte[] fileBytes = ms.ToArray();
+                                    string base64 = Convert.ToBase64String(fileBytes);
+                                    item.ImageBase64 = base64;
+                                }
+
+                                string name = Guid.NewGuid().ToString();
+                                string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+
+                                JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
+                                {
+                                    JobTicketId = jobTicket.JobTicketId,
+                                    FileName = savedImageName,
+                                    Latitude = item.Latitude,
+                                    Longitude = item.Longitude,
+                                    CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate
+                                };
+                                db.JobTicketDocuments.Add(jobTicketDocuments);
+                            }
+                        }
+                        #endregion
+
+                        db.SaveChanges();
                         db.Entry(jobTicket).State = EntityState.Modified;
                         #endregion
                         actionForHistory = CommonString.Edited;
+                    
+                        }
                     }
                     else //Insert
                     {
@@ -458,29 +492,36 @@ namespace Rogue.API.Repository
                         seriesNo.JobTicketNo = jobTicket.JobTicketNo;
                         db.Entry(seriesNo).State = EntityState.Modified;
 
-                        #endregion
-                        #region  Save JobTicketDocuments
-                        if (request.JobTicketDocumentsViewModels.Any()) { 
-                        foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
-                        {
-                            MemoryStream ms = new MemoryStream();
-                            item.file.CopyTo(ms);
-                            byte[] fileBytes = ms.ToArray();
-                            string base64 = Convert.ToBase64String(fileBytes);
-                            item.ImageBase64 = base64;
-                            ms.Dispose();
+						#endregion
 
-                            string name = Guid.NewGuid().ToString();
-                            string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+						#region  Save JobTicketDocuments
+						if (request.JobTicketDocumentsViewModels.Any())
+						{
+							foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
+							{
+								if (item.file != null && !String.IsNullOrEmpty(item.DocumentId.ToString()))
+								{
+									MemoryStream ms = new MemoryStream();
+									item.file.CopyTo(ms);
+									byte[] fileBytes = ms.ToArray();
+									string base64 = Convert.ToBase64String(fileBytes);
+									item.ImageBase64 = base64;
+									ms.Dispose();
 
-                            JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                FileName = savedImageName,
-                                CreatedDate = request.CreatedDate
-                            };
-                            db.JobTicketDocuments.Add(jobTicketDocuments);
-                        }
+									string name = Guid.NewGuid().ToString();
+									string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+
+									JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
+									{
+										JobTicketId = jobTicket.JobTicketId,
+										FileName = savedImageName,
+										Latitude = item.Latitude,
+										Longitude = item.Longitude,
+										CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate
+									};
+									db.JobTicketDocuments.Add(jobTicketDocuments);
+								}
+							}
 						}
 						#endregion
 
@@ -1799,39 +1840,6 @@ namespace Rogue.API.Repository
                         db.Entry(leaseLocationsAFEHistory).State = EntityState.Modified;
                     }
 
-                    foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
-                    {
-                        JobTicketDocuments JobTicketDocumentsDetail = db.JobTicketDocuments.Where(p => p.DocumentId == item.DocumentId).FirstOrDefault();
-                        if (JobTicketDocumentsDetail != null)
-                        {
-                            JobTicketDocumentsDetail.UpdatedDate = request.UpdatedDate;
-                        }
-                        else
-                        {
-                            if (item.file != null && item.file.Length > 0)
-                            {
-                                MemoryStream ms = new MemoryStream();
-                                item.file.CopyTo(ms);
-                                byte[] fileBytes = ms.ToArray();
-                                string base64 = Convert.ToBase64String(fileBytes);
-                                item.ImageBase64 = base64;
-                                ms.Dispose();
-
-                                #region Save New Image
-                                string name = Guid.NewGuid().ToString();
-                                string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
-
-                                #endregion
-                                JobTicketDocumentsDetail = new JobTicketDocuments
-                                {
-                                    JobTicketId = jobTicket.JobTicketId,
-                                    FileName = savedImageName,
-                                    CreatedDate = request.UpdatedDate
-                                };
-                                db.JobTicketDocuments.Add(JobTicketDocumentsDetail);
-                            }
-                        }
-                    }
                     #endregion
 
                     db.SaveChanges();
@@ -13885,6 +13893,12 @@ namespace Rogue.API.Repository
 
                 }
 				#endregion
+				#region JobTicketDocuments
+				SaveDoc doc = new SaveDoc();
+				string domainURL = _options.BaseAPIURL;
+				List<string> JobTicketDocumentNames = db.JobTicketDocuments.Where(c => c.JobTicketId == jobTicketId).Select(c => domainURL + doc.GetImageURL(c.FileName, ImageTypeEnum.JobTicketDocuments)).ToList();
+				ftinv.ListOfJobTicketDocumentNames.AddRange(JobTicketDocumentNames);
+				#endregion
 			}
 			return ftinv;
         }
@@ -14478,6 +14492,23 @@ namespace Rogue.API.Repository
 
                 FTHtml = FTHtml.Replace("{InvoiceTotal}", InvTotal.ToString());
                 FTHtml = FTHtml.Replace("{Description}", JobTicketDetail.Description);
+
+				StringBuilder imageGrid = new StringBuilder();
+				foreach (var imageName in JobTicketDetail.ListOfJobTicketDocumentNames)
+				{
+					imageGrid.Append($@"
+        <table width='100%' style='page-break-before: always;border: none;height: 800px;'>
+            <tr>
+                <td style='padding: 0; vertical-align: middle; text-align: center;height: 800px;'>
+                    <img src='{imageName}' style='width:100%; height:auto; border:none;max-height: 600px' />
+                </td>
+            </tr>
+        </table>");
+				}
+
+				FTHtml = FTHtml.Replace("{Images}", imageGrid.ToString());
+
+
 			}
 
 			return FTHtml;
