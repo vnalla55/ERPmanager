@@ -537,11 +537,8 @@ namespace Rogue.Web.Controllers
                                 MediaTypeHeaderValue.Parse("multipart/form-data");
                             multiContent.Add(fileContent, "JobTicketDocumentsViewModels[" + m + "].file", request.JobTicketDocumentsViewModels[m].file.FileName);
                             multiContent.Add(new StringContent(""), "JobTicketDocumentsViewModels[" + m + "].FileName");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
-
-						}
-						else
+                        }
+                        else
                         {
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DocumentId.ToString()), "JobTicketDocumentsViewModels[" + m + "].DocumentId");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FileName.ToString()), "JobTicketDocumentsViewModels[" + m + "].FileName");

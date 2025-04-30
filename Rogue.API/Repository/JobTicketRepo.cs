@@ -40,14 +40,12 @@ using Microsoft.Extensions.Hosting;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 using static Rogue.Common.Enums.PayrollEnums;
-using Microsoft.Extensions.Options;
 
 namespace Rogue.API.Repository
 {
     public class JobTicketRepo : IJobTicketRepo
     {
-		private readonly AppSettingsModel _options;
-		public IHostEnvironment _hostingEnvironment;
+        public IHostEnvironment _hostingEnvironment;
         private readonly ILogger<JobTicketRepo> _logger;
         public RogueDbContext db;
         private readonly IEmailHelper _emailHelper;
@@ -58,10 +56,9 @@ namespace Rogue.API.Repository
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IQuickbookRepository _quickbookRepository;
 
-        public JobTicketRepo(IOptions<AppSettingsModel> options, IHostEnvironment hostingEnvironment, ILogger<JobTicketRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository)
+        public JobTicketRepo(IHostEnvironment hostingEnvironment, ILogger<JobTicketRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository)
         {
-			_options = options.Value;
-			_hostingEnvironment = hostingEnvironment;
+            _hostingEnvironment = hostingEnvironment;
             _emailNoticeRecipientsRepo = emailNoticeRecipientsRepo;
             _hostEnvironment = environment;
             _logger = logger;
@@ -239,8 +236,8 @@ namespace Rogue.API.Repository
 
                 if (db.JobTicketDocuments.Any(c => c.JobTicketId.ToString() == jobTicketId))
                 {
-					string domainURL = _options.BaseAPIURL;
-					jobTicket.JobTicketDocumentsViewModels = (from pod in db.JobTicketDocuments
+                    string domainURL = _configuration.GetValue<string>("BaseAPIURL");
+                    jobTicket.JobTicketDocumentsViewModels = (from pod in db.JobTicketDocuments
                                                               where pod.JobTicketId.ToString() == jobTicketId
                                                               select new JobTicketDocumentsViewModel()
                                                               {
@@ -427,45 +424,11 @@ namespace Rogue.API.Repository
                             #endregion
 
                             db.JobTicketDocuments.RemoveRange(deleteJobTicketDocumentList);
-
-
-
-                            }
-						#region Add New JobTicketDocuments
-						if (request.JobTicketDocumentsViewModels.Any())
-						{
-							foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
-							{
-								if (item.file != null && !String.IsNullOrEmpty(item.DocumentId.ToString()))
-								{
-									using (MemoryStream ms = new MemoryStream())
-									{
-										item.file.CopyTo(ms);
-										byte[] fileBytes = ms.ToArray();
-										string base64 = Convert.ToBase64String(fileBytes);
-										item.ImageBase64 = base64;
-									}
-
-									string name = Guid.NewGuid().ToString();
-									string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
-
-									JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
-									{
-										JobTicketId = jobTicket.JobTicketId,
-										FileName = savedImageName,
-										Latitude = item.Latitude,
-										Longitude = item.Longitude,
-										CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate
-									};
-									db.JobTicketDocuments.Add(jobTicketDocuments);
-								}
-							}
-							#endregion
-							db.SaveChanges();
-                            db.Entry(jobTicket).State = EntityState.Modified;
-                            #endregion
-                            actionForHistory = CommonString.Edited;
-                        } 
+                            db.SaveChanges();
+                        }
+                        db.Entry(jobTicket).State = EntityState.Modified;
+                        #endregion
+                        actionForHistory = CommonString.Edited;
                     }
                     else //Insert
                     {
@@ -493,318 +456,206 @@ namespace Rogue.API.Repository
                         db.Entry(seriesNo).State = EntityState.Modified;
 
                         #endregion
-
                         #region  Save JobTicketDocuments
-                        if (request.JobTicketDocumentsViewModels.Any())
+                        if (request.JobTicketDocumentsViewModels.Any()) { 
+                        foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
                         {
-                            foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
+                            MemoryStream ms = new MemoryStream();
+                            item.file.CopyTo(ms);
+                            byte[] fileBytes = ms.ToArray();
+                            string base64 = Convert.ToBase64String(fileBytes);
+                            item.ImageBase64 = base64;
+                            ms.Dispose();
+
+                            string name = Guid.NewGuid().ToString();
+                            string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+
+                            JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
                             {
-                                if (item.file != null && !String.IsNullOrEmpty(item.DocumentId.ToString()))
-                                {
-                                    MemoryStream ms = new MemoryStream();
-                                    item.file.CopyTo(ms);
-                                    byte[] fileBytes = ms.ToArray();
-                                    string base64 = Convert.ToBase64String(fileBytes);
-                                    item.ImageBase64 = base64;
-                                    ms.Dispose();
+                                JobTicketId = jobTicket.JobTicketId,
+                                FileName = savedImageName,
+                                CreatedDate = request.CreatedDate
+                            };
+                            db.JobTicketDocuments.Add(jobTicketDocuments);
+                        }
+						}
+						#endregion
 
-                                    string name = Guid.NewGuid().ToString();
-                                    string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+						actionForHistory = CommonString.Added;
+                    }
+                    jobTicket.JobTicketPdf = PrintFileName.ToString() + ".pdf";
+                    jobTicket.CustomerId = request.CustomerId;
+                    jobTicket.JobDate = request.JobDate;
+                    jobTicket.BillingTypeId = request.BillingTypeId;
+                    jobTicket.AFENumber = request.AFENumber;
+                    jobTicket.SupervisorId = request.SupervisorId;
+                    jobTicket.CustomerForemanId = request.CustomerForemanId;
+                    jobTicket.JobClassTypeId = request.JobClassTypeId;
+                    jobTicket.LeaseLocationId = request.LeaseLocationId;
+                    jobTicket.BranchLocationId = request.BranchLocationId;
+                    jobTicket.Description = request.Description;
+                    if (request.IsSaveAsDraft)
+                        jobTicket.ApprovedStatus = (int)ApprovedStatusEnum.Draft;
+                    else
+                        jobTicket.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+                    jobTicket.ApprovedBy = request.ApprovedBy;
+                    jobTicket.RejectReason = request.RejectReason;
+                    jobTicket.ProjectId = request.ProjectId;
+                    jobTicket.BidClassId = request.ProjectBidClassId;
+                    jobTicket.BidItemId = request.ProjectBidItemId;
+                    if (request.ProjectId != Guid.Empty && request.ChangeOrderId == null && request.ChangeOrderId == Guid.Empty && request.ProjectBidItemId != null && request.ProjectBidItemId != Guid.Empty)
+                    {
+                        jobTicket.TotalQuoteAmount = db.ProjectBidItemDetail.FirstOrDefault(p => p.ProjectId == request.ProjectId && p.BidClassId == request.ProjectBidClassId && p.BidItemId == request.ProjectBidItemId).TotalPrice;
+                    }
+                    else if (request.ProjectId != Guid.Empty && request.ChangeOrderId != null && request.ChangeOrderId != Guid.Empty && request.ProjectBidItemId != null && request.ProjectBidItemId != Guid.Empty)
+                    {
+                        jobTicket.TotalQuoteAmount = db.ChangeOrderBidItemDetail.FirstOrDefault(p => p.ChangeOrderRequestId == request.ChangeOrderId && p.BidClassId == request.ProjectBidClassId && p.BidItemId == request.ProjectBidItemId).TotalPrice;
+                    }
+                    else
+                    {
+                        jobTicket.TotalQuoteAmount = 0;
+                    }
+                    jobTicket.TaxPercentage = request.TaxPercentage;
+                    jobTicket.CustomerSalesTaxTypeId = request.CustomerSalesTaxTypeId;
+                    jobTicket.CustomTaxRatesId = request.CustomTaxRatesId;
+                    jobTicket.ChangeOrderRequestId = request.ChangeOrderId;
+                    db.SaveChanges();
+                    // Extract ItemClassIds from all tab detail viewmodels
+                    request.ItemClassIds = new List<long>();
+                    if (request.JobTicketEmployeeDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketEmployeeDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketEquipmentsDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketEquipmentsDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketEquipmentsDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketEquipmentsDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketFleetDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketFleetDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketHaulDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketHaulDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketServiceDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketServiceDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
+                    if (request.JobTicketMaterialDetailViewModels != null)
+                    {
+                        request.ItemClassIds.AddRange(request.JobTicketMaterialDetailViewModels
+                            .Where(x => x.ItemClassId.HasValue)
+                            .Select(x => x.ItemClassId.Value));
+                    }
 
-                                    JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
-                                    {
-                                        JobTicketId = jobTicket.JobTicketId,
-                                        FileName = savedImageName,
-										Latitude = item.Latitude,
-										Longitude = item.Longitude,
-										CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate
-                                    };
-                                    db.JobTicketDocuments.Add(jobTicketDocuments);
-                                }
-                            }
+                    // Keep only distinct ItemClassIds
+                    jobTicket.ItemClassIds = request.ItemClassIdsHeader;
+                    
+
+
+                    if (request.JobTicketId != Guid.Empty) //Update
+                    {
+                        List<JobTicketItemCategoryToMapping> oldJobTicketItemCategoryToMapping = db.JobTicketItemCategoryToMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        if (oldJobTicketItemCategoryToMapping != null && oldJobTicketItemCategoryToMapping.Count > 0)
+                        {
+                            db.JobTicketItemCategoryToMapping.RemoveRange(oldJobTicketItemCategoryToMapping);
+                        }
+
+                        List<JobTicketItemCategoryToMapping> jobTicketItemCategoryToMappings = request.ItemClassIds.Select(p => new JobTicketItemCategoryToMapping
+                        {
+                            Id = Guid.NewGuid(),
+                            JobTicketId = jobTicket.JobTicketId,
+                            ItemCategoryId = p,
+                            UpdatedDate = request.UpdatedDate
+                        }).ToList();
+                        if (jobTicketItemCategoryToMappings != null && jobTicketItemCategoryToMappings.Count > 0)
+                        {
+                            db.JobTicketItemCategoryToMapping.AddRange(jobTicketItemCategoryToMappings);
+                        }
+
+                        List<JobTicketsPOMapping> oldJobTIcketsPOMapping = db.JobTicketsPOMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        if (oldJobTIcketsPOMapping != null && oldJobTIcketsPOMapping.Count > 0)
+                        {
+                            db.JobTicketsPOMapping.RemoveRange(oldJobTIcketsPOMapping);
+                        }
+
+                        #region Delete Old deleted records In Employee Tab
+                        List<JobTicketEmployeeDetail> oldEmployeeDetails = db.JobTicketEmployeeDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        List<long> newEmployeeDetailsIds = request.JobTicketEmployeeDetailViewModels.Select(p => p.Id).ToList();
+                        List<JobTicketEmployeeDetail> deleteEmployeeDetailList = oldEmployeeDetails.Where(p => !newEmployeeDetailsIds.Any(u => u == p.Id)).ToList();
+                        if (deleteEmployeeDetailList != null && deleteEmployeeDetailList.Count > 0)
+                        {
+                            db.JobTicketEmployeeDetail.RemoveRange(deleteEmployeeDetailList);
+                        }
+
+                        List<JobTicketEmployeeHoursMapping> oldEmployeeHoursDetails = db.JobTicketEmployeeHoursMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        List<JobTicketEmployeeHoursMapping> deleteEmployeeHoursDetailList = oldEmployeeHoursDetails.Where(p => !newEmployeeDetailsIds.Any(u => u == p.JobTicketEmployeeDetailId)).ToList();
+                        if (deleteEmployeeHoursDetailList != null && deleteEmployeeHoursDetailList.Count > 0)
+                        {
+                            db.JobTicketEmployeeHoursMapping.RemoveRange(deleteEmployeeHoursDetailList);
                         }
                         #endregion
 
-                        actionForHistory = CommonString.Added;
-                    }
-                        jobTicket.JobTicketPdf = PrintFileName.ToString() + ".pdf";
-                        jobTicket.CustomerId = request.CustomerId;
-                        jobTicket.JobDate = request.JobDate;
-                        jobTicket.BillingTypeId = request.BillingTypeId;
-                        jobTicket.AFENumber = request.AFENumber;
-                        jobTicket.SupervisorId = request.SupervisorId;
-                        jobTicket.CustomerForemanId = request.CustomerForemanId;
-                        jobTicket.JobClassTypeId = request.JobClassTypeId;
-                        jobTicket.LeaseLocationId = request.LeaseLocationId;
-                        jobTicket.BranchLocationId = request.BranchLocationId;
-                        jobTicket.Description = request.Description;
-                        if (request.IsSaveAsDraft)
-                            jobTicket.ApprovedStatus = (int)ApprovedStatusEnum.Draft;
-                        else
-                            jobTicket.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
-                        jobTicket.ApprovedBy = request.ApprovedBy;
-                        jobTicket.RejectReason = request.RejectReason;
-                        jobTicket.ProjectId = request.ProjectId;
-                        jobTicket.BidClassId = request.ProjectBidClassId;
-                        jobTicket.BidItemId = request.ProjectBidItemId;
-                        if (request.ProjectId != Guid.Empty && request.ChangeOrderId == null && request.ChangeOrderId == Guid.Empty && request.ProjectBidItemId != null && request.ProjectBidItemId != Guid.Empty)
-                        {
-                            jobTicket.TotalQuoteAmount = db.ProjectBidItemDetail.FirstOrDefault(p => p.ProjectId == request.ProjectId && p.BidClassId == request.ProjectBidClassId && p.BidItemId == request.ProjectBidItemId).TotalPrice;
-                        }
-                        else if (request.ProjectId != Guid.Empty && request.ChangeOrderId != null && request.ChangeOrderId != Guid.Empty && request.ProjectBidItemId != null && request.ProjectBidItemId != Guid.Empty)
-                        {
-                            jobTicket.TotalQuoteAmount = db.ChangeOrderBidItemDetail.FirstOrDefault(p => p.ChangeOrderRequestId == request.ChangeOrderId && p.BidClassId == request.ProjectBidClassId && p.BidItemId == request.ProjectBidItemId).TotalPrice;
-                        }
-                        else
-                        {
-                            jobTicket.TotalQuoteAmount = 0;
-                        }
-                        jobTicket.TaxPercentage = request.TaxPercentage;
-                        jobTicket.CustomerSalesTaxTypeId = request.CustomerSalesTaxTypeId;
-                        jobTicket.CustomTaxRatesId = request.CustomTaxRatesId;
-                        jobTicket.ChangeOrderRequestId = request.ChangeOrderId;
-                        db.SaveChanges();
-                        // Extract ItemClassIds from all tab detail viewmodels
-                        request.ItemClassIds = new List<long>();
-                        if (request.JobTicketEmployeeDetailViewModels != null)
-                        {
-                            request.ItemClassIds.AddRange(request.JobTicketEmployeeDetailViewModels
-                                .Where(x => x.ItemClassId.HasValue)
-                                .Select(x => x.ItemClassId.Value));
-                        }
-                        if (request.JobTicketEquipmentsDetailViewModels != null)
-                        {
-                            request.ItemClassIds.AddRange(request.JobTicketEquipmentsDetailViewModels
-                                .Where(x => x.ItemClassId.HasValue)
-                                .Select(x => x.ItemClassId.Value));
-                        }
-                        if (request.JobTicketEquipmentsDetailViewModels != null)
-                        {
-                            request.ItemClassIds.AddRange(request.JobTicketEquipmentsDetailViewModels
-                                .Where(x => x.ItemClassId.HasValue)
-                                .Select(x => x.ItemClassId.Value));
-                        }
-                        if (request.JobTicketFleetDetailViewModels != null)
-                        {
-                            request.ItemClassIds.AddRange(request.JobTicketFleetDetailViewModels
-                                .Where(x => x.ItemClassId.HasValue)
-                                .Select(x => x.ItemClassId.Value));
-                        }
-                        if (request.JobTicketHaulDetailViewModels != null)
-                        {
-                            request.ItemClassIds.AddRange(request.JobTicketHaulDetailViewModels
-                                .Where(x => x.ItemClassId.HasValue)
-                                .Select(x => x.ItemClassId.Value));
-                        }
-                        if (request.JobTicketServiceDetailViewModels != null)
-                        {
-                            request.ItemClassIds.AddRange(request.JobTicketServiceDetailViewModels
-                                .Where(x => x.ItemClassId.HasValue)
-                                .Select(x => x.ItemClassId.Value));
-                        }
-                        if (request.JobTicketMaterialDetailViewModels != null)
-                        {
-                            request.ItemClassIds.AddRange(request.JobTicketMaterialDetailViewModels
-                                .Where(x => x.ItemClassId.HasValue)
-                                .Select(x => x.ItemClassId.Value));
-                        }
+                        #region Update Record in Employee Tab 
 
-                        // Keep only distinct ItemClassIds
-                        jobTicket.ItemClassIds = request.ItemClassIdsHeader;
-
-
-
-                        if (request.JobTicketId != Guid.Empty) //Update
+                        List<long> oldEmployeeIds = oldEmployeeDetails.Select(p => p.Id).ToList();
+                        List<JobTicketEmployeeDetailViewModel> updatedEmployees = request.JobTicketEmployeeDetailViewModels.Where(p => p.Id != 0 & oldEmployeeIds.Contains(p.Id)).ToList();
+                        foreach (var item in updatedEmployees)
                         {
-                            List<JobTicketItemCategoryToMapping> oldJobTicketItemCategoryToMapping = db.JobTicketItemCategoryToMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
-                            if (oldJobTicketItemCategoryToMapping != null && oldJobTicketItemCategoryToMapping.Count > 0)
+                            var updateEmployee = db.JobTicketEmployeeDetail.FirstOrDefault(p => p.Id == item.Id);
+                            if (updateEmployee != null)
                             {
-                                db.JobTicketItemCategoryToMapping.RemoveRange(oldJobTicketItemCategoryToMapping);
+                                updateEmployee.JobTicketId = jobTicket.JobTicketId;
+                                updateEmployee.EmployeeId = item.EmployeeId;
+                                updateEmployee.EmployeeTitleName = item.EmployeeTitleName;
+                                updateEmployee.Hours = item.Hours;
+                                updateEmployee.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
+                                updateEmployee.Rate = item.Rate;
+                                updateEmployee.IsTaxApply = item.IsTaxApply;
+                                updateEmployee.TaxAmount = item.TaxAmount;
+                                updateEmployee.Amount = item.IsTaxApply == true ? item.Hours * item.Rate + item.TaxAmount : item.Hours * item.Rate;
+                                updateEmployee.EmployeeTitleId = item.IsPrediem == false && (item.MileageRequestId == null || item.MileageRequestId == Guid.Empty) ? item.EmployeeTitleId : Guid.Empty;
+                                updateEmployee.PerDiemRequestId = item.IsPrediem == true && (item.MileageRequestId == null || item.MileageRequestId == Guid.Empty) ? item.EmployeeTitleId : Guid.Empty;
+                                updateEmployee.MileageRequestId = item.MileageRequestId != Guid.Empty ? item.MileageRequestId : Guid.Empty;
+                                updateEmployee.Starttime = item.Starttime != null ? DateTime.Parse(item.Starttime).TimeOfDay : (TimeSpan?)null;
+                                updateEmployee.Endtime = item.Endtime != null ? DateTime.Parse(item.Endtime).TimeOfDay : (TimeSpan?)null;
+                                updateEmployee.Note = item.Note;
+                                updateEmployee.RefId = item.RefId;
+                                updateEmployee.UpdatedDate = request.UpdatedDate;
+                                updateEmployee.IsOverTime = item.IsOverTime;
+                                updateEmployee.ItemClassId = item.ItemClassId;
+
                             }
+                        }
 
-                            List<JobTicketItemCategoryToMapping> jobTicketItemCategoryToMappings = request.ItemClassIds.Select(p => new JobTicketItemCategoryToMapping
-                            {
-                                Id = Guid.NewGuid(),
-                                JobTicketId = jobTicket.JobTicketId,
-                                ItemCategoryId = p,
-                                UpdatedDate = request.UpdatedDate
-                            }).ToList();
-                            if (jobTicketItemCategoryToMappings != null && jobTicketItemCategoryToMappings.Count > 0)
-                            {
-                                db.JobTicketItemCategoryToMapping.AddRange(jobTicketItemCategoryToMappings);
-                            }
-
-                            List<JobTicketsPOMapping> oldJobTIcketsPOMapping = db.JobTicketsPOMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
-                            if (oldJobTIcketsPOMapping != null && oldJobTIcketsPOMapping.Count > 0)
-                            {
-                                db.JobTicketsPOMapping.RemoveRange(oldJobTIcketsPOMapping);
-                            }
-
-                            #region Delete Old deleted records In Employee Tab
-                            List<JobTicketEmployeeDetail> oldEmployeeDetails = db.JobTicketEmployeeDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
-                            List<long> newEmployeeDetailsIds = request.JobTicketEmployeeDetailViewModels.Select(p => p.Id).ToList();
-                            List<JobTicketEmployeeDetail> deleteEmployeeDetailList = oldEmployeeDetails.Where(p => !newEmployeeDetailsIds.Any(u => u == p.Id)).ToList();
-                            if (deleteEmployeeDetailList != null && deleteEmployeeDetailList.Count > 0)
-                            {
-                                db.JobTicketEmployeeDetail.RemoveRange(deleteEmployeeDetailList);
-                            }
-
-                            List<JobTicketEmployeeHoursMapping> oldEmployeeHoursDetails = db.JobTicketEmployeeHoursMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
-                            List<JobTicketEmployeeHoursMapping> deleteEmployeeHoursDetailList = oldEmployeeHoursDetails.Where(p => !newEmployeeDetailsIds.Any(u => u == p.JobTicketEmployeeDetailId)).ToList();
-                            if (deleteEmployeeHoursDetailList != null && deleteEmployeeHoursDetailList.Count > 0)
-                            {
-                                db.JobTicketEmployeeHoursMapping.RemoveRange(deleteEmployeeHoursDetailList);
-                            }
-                            #endregion
-
-                            #region Update Record in Employee Tab 
-
-                            List<long> oldEmployeeIds = oldEmployeeDetails.Select(p => p.Id).ToList();
-                            List<JobTicketEmployeeDetailViewModel> updatedEmployees = request.JobTicketEmployeeDetailViewModels.Where(p => p.Id != 0 & oldEmployeeIds.Contains(p.Id)).ToList();
+                        if (isMarkupProject)
+                        {
                             foreach (var item in updatedEmployees)
                             {
-                                var updateEmployee = db.JobTicketEmployeeDetail.FirstOrDefault(p => p.Id == item.Id);
-                                if (updateEmployee != null)
-                                {
-                                    updateEmployee.JobTicketId = jobTicket.JobTicketId;
-                                    updateEmployee.EmployeeId = item.EmployeeId;
-                                    updateEmployee.EmployeeTitleName = item.EmployeeTitleName;
-                                    updateEmployee.Hours = item.Hours;
-                                    updateEmployee.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
-                                    updateEmployee.Rate = item.Rate;
-                                    updateEmployee.IsTaxApply = item.IsTaxApply;
-                                    updateEmployee.TaxAmount = item.TaxAmount;
-                                    updateEmployee.Amount = item.IsTaxApply == true ? item.Hours * item.Rate + item.TaxAmount : item.Hours * item.Rate;
-                                    updateEmployee.EmployeeTitleId = item.IsPrediem == false && (item.MileageRequestId == null || item.MileageRequestId == Guid.Empty) ? item.EmployeeTitleId : Guid.Empty;
-                                    updateEmployee.PerDiemRequestId = item.IsPrediem == true && (item.MileageRequestId == null || item.MileageRequestId == Guid.Empty) ? item.EmployeeTitleId : Guid.Empty;
-                                    updateEmployee.MileageRequestId = item.MileageRequestId != Guid.Empty ? item.MileageRequestId : Guid.Empty;
-                                    updateEmployee.Starttime = item.Starttime != null ? DateTime.Parse(item.Starttime).TimeOfDay : (TimeSpan?)null;
-                                    updateEmployee.Endtime = item.Endtime != null ? DateTime.Parse(item.Endtime).TimeOfDay : (TimeSpan?)null;
-                                    updateEmployee.Note = item.Note;
-                                    updateEmployee.RefId = item.RefId;
-                                    updateEmployee.UpdatedDate = request.UpdatedDate;
-                                    updateEmployee.IsOverTime = item.IsOverTime;
-                                    updateEmployee.ItemClassId = item.ItemClassId;
-
-                                }
-                            }
-
-                            if (isMarkupProject)
-                            {
-                                foreach (var item in updatedEmployees)
-                                {
-                                    var updateEmployeeHours = db.JobTicketEmployeeHoursMapping.FirstOrDefault(p => p.JobTicketEmployeeDetailId == item.Id && p.EmployeeId == item.EmployeeId && p.JobTicketId == request.JobTicketId);
-                                    if (updateEmployeeHours != null)
-                                    {
-                                        var uomId = (from uomcv in db.UOMforCustomerAndVendor
-                                                         //where (uomcv.UnitOfMeasureName.ToLower() == "hourly" || uomcv.UnitOfMeasureName.ToLower() == "daily")
-                                                     where (uomcv.UnitOfMeasureName.ToLower() == "hourly")
-                                                     && uomcv.Status == (int)StatusEnum.Active
-                                                     && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                     && uomcv.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                     && uomcv.Id == item.UOMforCustomerAndVendorId
-                                                     select new
-                                                     {
-                                                         Id = uomcv.Id,
-                                                         UOM = uomcv.UnitOfMeasureName
-                                                     }).FirstOrDefault();
-                                        if (uomId != null)
-                                        {
-                                            if (uomId.Id != null)
-                                            {
-                                                if (uomId.Id != Guid.Empty)
-                                                {
-                                                    var employeePayScheduleId = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == item.EmployeeId);
-                                                    if (employeePayScheduleId.PayScheduleId != Guid.Empty)
-                                                    {
-                                                        var paySchedule = db.PaySchedule.Where(p => p.PayScheduleId == employeePayScheduleId.PayScheduleId).FirstOrDefault();
-                                                        if (paySchedule != null)
-                                                        {
-                                                            var payScheduleDetailId = (from p in db.PayScheduleDetail
-                                                                                       where p.PayScheduleId == paySchedule.PayScheduleId && (p.PayScheduleStartDate <= jobTicket.JobDate && p.PayScheduleEndDate >= jobTicket.JobDate)
-                                                                                       orderby p.PayScheduleStartDate descending
-                                                                                       select new
-                                                                                       {
-                                                                                           p.Id
-                                                                                       }).FirstOrDefault();
-                                                            if (payScheduleDetailId != null)
-                                                            {
-                                                                if (uomId.UOM.ToLower() == "hourly")
-                                                                {
-                                                                    updateEmployeeHours.Hours = item.Hours;
-                                                                    updateEmployeeHours.ModuleCreateDate = request.JobDate;
-                                                                    updateEmployeeHours.CreatedDate = DateTime.Now;
-                                                                    updateEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                                }
-                                                                else
-                                                                {
-                                                                    updateEmployeeHours.Hours = employeePayScheduleId.NoOfHoursDay.Value;
-                                                                    updateEmployeeHours.ModuleCreateDate = request.JobDate;
-                                                                    updateEmployeeHours.CreatedDate = DateTime.Now;
-                                                                    updateEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                                }
-                                                                db.JobTicketEmployeeHoursMapping.Update(updateEmployeeHours);
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            else
-                            {
-                                foreach (var item in updatedEmployees)
-                                {
-                                    var updateEmployeeHours = db.JobTicketEmployeeHoursMapping.FirstOrDefault(p => p.JobTicketEmployeeDetailId == item.Id && p.EmployeeId == item.EmployeeId && p.JobTicketId == request.JobTicketId);
-                                    if (updateEmployeeHours != null)
-                                    {
-                                        db.JobTicketEmployeeHoursMapping.Remove(updateEmployeeHours);
-                                    }
-                                }
-                            }
-                            #endregion
-
-                            #region New Record Insert Employee Tab
-                            List<JobTicketEmployeeDetail> newEmployeeAdded = request.JobTicketEmployeeDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketEmployeeDetail
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                EmployeeId = p.EmployeeId,
-                                EmployeeTitleName = p.EmployeeTitleName,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Hours = p.Hours,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Hours * p.Rate + p.TaxAmount : p.Hours * p.Rate,
-                                EmployeeTitleId = p.IsPrediem == false && (p.MileageRequestId == null || p.MileageRequestId == Guid.Empty) ? p.EmployeeTitleId : Guid.Empty,
-                                PerDiemRequestId = p.IsPrediem == true && (p.MileageRequestId == null || p.MileageRequestId == Guid.Empty) ? p.EmployeeTitleId : Guid.Empty,
-                                MileageRequestId = p.MileageRequestId != Guid.Empty ? p.MileageRequestId : Guid.Empty,
-                                Starttime = p.Starttime != null ? DateTime.Parse(p.Starttime).TimeOfDay : (TimeSpan?)null,
-                                Endtime = p.Endtime != null ? DateTime.Parse(p.Endtime).TimeOfDay : (TimeSpan?)null,
-                                Note = p.Note,
-                                RefId = p.RefId,
-                                CreatedDate = request.UpdatedDate,
-                                UpdatedDate = request.UpdatedDate,
-                                IsOverTime = p.IsOverTime,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (newEmployeeAdded != null && newEmployeeAdded.Count > 0)
-                            {
-                                db.JobTicketEmployeeDetail.AddRange(newEmployeeAdded);
-                            }
-                            db.SaveChanges();
-
-                            if (isMarkupProject)
-                            {
-                                Guid? mainId = null;
-                                foreach (var item in newEmployeeAdded.Where(p => p.EmployeeTitleId != Guid.Empty))
+                                var updateEmployeeHours = db.JobTicketEmployeeHoursMapping.FirstOrDefault(p => p.JobTicketEmployeeDetailId == item.Id && p.EmployeeId == item.EmployeeId && p.JobTicketId == request.JobTicketId);
+                                if (updateEmployeeHours != null)
                                 {
                                     var uomId = (from uomcv in db.UOMforCustomerAndVendor
                                                      //where (uomcv.UnitOfMeasureName.ToLower() == "hourly" || uomcv.UnitOfMeasureName.ToLower() == "daily")
                                                  where (uomcv.UnitOfMeasureName.ToLower() == "hourly")
-                                                && uomcv.Status == (int)StatusEnum.Active
+                                                 && uomcv.Status == (int)StatusEnum.Active
                                                  && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                  && uomcv.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
                                                  && uomcv.Id == item.UOMforCustomerAndVendorId
@@ -825,7 +676,6 @@ namespace Rogue.API.Repository
                                                     var paySchedule = db.PaySchedule.Where(p => p.PayScheduleId == employeePayScheduleId.PayScheduleId).FirstOrDefault();
                                                     if (paySchedule != null)
                                                     {
-
                                                         var payScheduleDetailId = (from p in db.PayScheduleDetail
                                                                                    where p.PayScheduleId == paySchedule.PayScheduleId && (p.PayScheduleStartDate <= jobTicket.JobDate && p.PayScheduleEndDate >= jobTicket.JobDate)
                                                                                    orderby p.PayScheduleStartDate descending
@@ -835,54 +685,21 @@ namespace Rogue.API.Repository
                                                                                    }).FirstOrDefault();
                                                         if (payScheduleDetailId != null)
                                                         {
-                                                            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
                                                             if (uomId.UOM.ToLower() == "hourly")
                                                             {
-                                                                if (item.IsOverTime == false)
-                                                                {
-                                                                    jobTicketEmployeeHours.Id = new Guid();
-                                                                    jobTicketEmployeeHours.JobTicketEmployeeDetailId = item.Id;
-                                                                    jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                                    jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                                    jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                                    jobTicketEmployeeHours.Hours = item.Hours;
-                                                                    jobTicketEmployeeHours.IsOverTime = false;
-                                                                    jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                                    jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                                    db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-                                                                    db.SaveChanges();
-                                                                    mainId = jobTicketEmployeeHours.Id;
-                                                                }
-                                                                else
-                                                                {
-                                                                    JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
-                                                                    jobTicketEmployeeHoursOver.Id = new Guid();
-                                                                    jobTicketEmployeeHoursOver.JobTicketEmployeeDetailId = item.Id;
-                                                                    jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
-                                                                    jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
-                                                                    jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                                    jobTicketEmployeeHoursOver.Hours = item.Hours;
-                                                                    jobTicketEmployeeHoursOver.IsOverTime = true;
-                                                                    jobTicketEmployeeHoursOver.MainEmployeeHoursMapping = mainId;
-                                                                    jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
-                                                                    jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
-                                                                    db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
-                                                                }
+                                                                updateEmployeeHours.Hours = item.Hours;
+                                                                updateEmployeeHours.ModuleCreateDate = request.JobDate;
+                                                                updateEmployeeHours.CreatedDate = DateTime.Now;
+                                                                updateEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
                                                             }
                                                             else
                                                             {
-                                                                jobTicketEmployeeHours.Id = new Guid();
-                                                                jobTicketEmployeeHours.JobTicketEmployeeDetailId = item.Id;
-                                                                jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                                jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                                jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                                jobTicketEmployeeHours.Hours = employeePayScheduleId.NoOfHoursDay.Value;
-                                                                jobTicketEmployeeHours.IsOverTime = false;
-                                                                jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                                jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                                db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-                                                                db.SaveChanges();
+                                                                updateEmployeeHours.Hours = employeePayScheduleId.NoOfHoursDay.Value;
+                                                                updateEmployeeHours.ModuleCreateDate = request.JobDate;
+                                                                updateEmployeeHours.CreatedDate = DateTime.Now;
+                                                                updateEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
                                                             }
+                                                            db.JobTicketEmployeeHoursMapping.Update(updateEmployeeHours);
                                                         }
                                                     }
                                                 }
@@ -891,973 +708,1145 @@ namespace Rogue.API.Repository
                                     }
                                 }
                             }
-
-                            #endregion
-
-                            #region Delete Old deleted records In FleetTab
-                            List<JobTicketFleetDetail> oldFleetDetails = db.JobTicketFleetDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
-                            List<long> newFleetDetailsIds = request.JobTicketFleetDetailViewModels.Select(p => p.Id).ToList();
-                            List<JobTicketFleetDetail> deleteFleetDetailList = oldFleetDetails.Where(p => !newFleetDetailsIds.Any(u => u == p.Id)).ToList();
-                            if (deleteFleetDetailList != null && deleteFleetDetailList.Count > 0)
-                            {
-                                db.JobTicketFleetDetail.RemoveRange(deleteFleetDetailList);
-                            }
-                            #endregion
-
-                            #region Update Record in FleetTab 
-
-                            List<long> oldFleetIds = oldFleetDetails.Select(p => p.Id).ToList();
-                            List<JobTicketFleetDetailViewModel> updatedFleets = request.JobTicketFleetDetailViewModels.Where(p => p.Id != 0 & oldFleetIds.Contains(p.Id)).ToList();
-                            foreach (var item in updatedFleets)
-                            {
-                                var updateFleet = db.JobTicketFleetDetail.FirstOrDefault(p => p.Id == item.Id);
-                                if (updateFleet != null)
-                                {
-                                    updateFleet.JobTicketId = jobTicket.JobTicketId;
-                                    updateFleet.FleetId = item.FleetId;
-                                    updateFleet.ItemCodeId = item.ItemCodeId;
-                                    updateFleet.IsMarkUp = item.IsMarkUp;
-                                    updateFleet.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
-                                    updateFleet.Hours = item.Hours;
-                                    updateFleet.Rate = item.Rate;
-                                    updateFleet.IsTaxApply = item.IsTaxApply;
-                                    updateFleet.TaxAmount = item.TaxAmount;
-                                    updateFleet.Amount = item.IsTaxApply == true ? item.Hours * item.Rate + item.TaxAmount : item.Hours * item.Rate;
-                                    updateFleet.Note = item.Note;
-                                    updateFleet.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
-                                    updateFleet.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
-                                    updateFleet.RefId = item.RefId;
-                                    updateFleet.MarkUpAmount = item.MarkUpAmount;
-                                    updateFleet.UpdatedDate = request.UpdatedDate;
-                                    updateFleet.ItemClassId = item.ItemClassId;
-                                }
-                            }
-
-                            #endregion
-
-                            #region New Record Insert Fleet Tab
-                            List<JobTicketFleetDetail> newFleetAdded = request.JobTicketFleetDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketFleetDetail
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                FleetId = p.FleetId,
-                                ItemCodeId = p.ItemCodeId,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Hours = p.Hours,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Hours * p.Rate + p.TaxAmount : p.Hours * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                RefId = p.RefId,
-                                MarkUpAmount = p.MarkUpAmount,
-                                CreatedDate = request.UpdatedDate,
-                                UpdatedDate = request.UpdatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (newFleetAdded != null && newFleetAdded.Count > 0)
-                            {
-                                db.JobTicketFleetDetail.AddRange(newFleetAdded);
-                            }
-                            #endregion
-
-                            #region Delete Old deleted records In Equipment Tab
-
-                            List<JobTicketEquipmentsDetail> oldJobTicketEquipmentsDetails = db.JobTicketEquipmentsDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
-                            List<long> newEquipmentDetailsIds = request.JobTicketEquipmentsDetailViewModels.Select(p => p.Id).ToList();
-                            List<JobTicketEquipmentsDetail> deleteEquipmentDetailList = oldJobTicketEquipmentsDetails.Where(p => !newEquipmentDetailsIds.Any(u => u == p.Id)).ToList();
-                            if (deleteEquipmentDetailList != null && deleteEquipmentDetailList.Count > 0)
-                            {
-                                db.JobTicketEquipmentsDetail.RemoveRange(deleteEquipmentDetailList);
-                            }
-
-                            #endregion
-
-                            #region Update Record in Equipment Tab 
-
-                            List<long> oldEquipmentIds = oldJobTicketEquipmentsDetails.Select(p => p.Id).ToList();
-                            List<JobTicketEquipmentsDetailViewModel> updatedEquipments = request.JobTicketEquipmentsDetailViewModels.Where(p => p.Id != 0 & oldEquipmentIds.Contains(p.Id)).ToList();
-                            foreach (var item in updatedEquipments)
-                            {
-                                var updateEquipment = db.JobTicketEquipmentsDetail.FirstOrDefault(p => p.Id == item.Id);
-                                if (updateEquipment != null)
-                                {
-                                    updateEquipment.JobTicketId = jobTicket.JobTicketId;
-                                    updateEquipment.EquipmentId = item.EquipmentId;
-                                    updateEquipment.ItemCodeId = item.ItemCodeId;
-                                    updateEquipment.Quantity = item.Quantity;
-                                    updateEquipment.IsMarkUp = item.IsMarkUp;
-                                    updateEquipment.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
-                                    updateEquipment.Rate = item.Rate;
-                                    updateEquipment.IsTaxApply = item.IsTaxApply;
-                                    updateEquipment.TaxAmount = item.TaxAmount;
-                                    updateEquipment.Amount = item.IsTaxApply == true ? item.Quantity * item.Rate + item.TaxAmount : item.Quantity * item.Rate;
-                                    updateEquipment.Note = item.Note;
-                                    updateEquipment.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
-                                    updateEquipment.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
-                                    updateEquipment.MarkUpAmount = item.MarkUpAmount;
-                                    updateEquipment.UpdatedDate = request.UpdatedDate;
-                                    updateEquipment.ItemClassId = item.ItemClassId;
-                                }
-                            }
-
-                            #endregion
-
-                            #region New Record Insert Equipment Tab
-                            List<JobTicketEquipmentsDetail> newEquipmentAdded = request.JobTicketEquipmentsDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketEquipmentsDetail
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                EquipmentId = p.EquipmentId,
-                                ItemCodeId = p.ItemCodeId,
-                                Quantity = p.Quantity,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                MarkUpAmount = p.MarkUpAmount,
-                                UpdatedDate = request.UpdatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (newEquipmentAdded != null && newEquipmentAdded.Count > 0)
-                            {
-                                db.JobTicketEquipmentsDetail.AddRange(newEquipmentAdded);
-                            }
-                            #endregion
-
-                            #region Delete Old deleted records In Haul Tab
-
-                            List<JobTicketHaulDetail> oldJobTicketHaulDetails = db.JobTicketHaulDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
-                            List<long> newHaulDetailsIds = request.JobTicketHaulDetailViewModels.Select(p => p.Id).ToList();
-                            List<JobTicketHaulDetail> deleteHaulDetailList = oldJobTicketHaulDetails.Where(p => !newHaulDetailsIds.Any(u => u == p.Id)).ToList();
-                            if (deleteHaulDetailList != null && deleteHaulDetailList.Count > 0)
-                            {
-                                db.JobTicketHaulDetail.RemoveRange(deleteHaulDetailList);
-                            }
-
-                            #endregion
-
-                            #region Update Record in Haul Tab 
-
-                            List<long> oldHaulIds = oldJobTicketHaulDetails.Select(p => p.Id).ToList();
-                            List<JobTicketHaulDetailViewModel> updatedHauls = request.JobTicketHaulDetailViewModels.Where(p => p.Id != 0 & oldHaulIds.Contains(p.Id)).ToList();
-                            foreach (var item in updatedHauls)
-                            {
-                                var updatedHaul = db.JobTicketHaulDetail.FirstOrDefault(p => p.Id == item.Id);
-                                if (updatedHaul != null)
-                                {
-                                    updatedHaul.JobTicketId = jobTicket.JobTicketId;
-                                    updatedHaul.HaulId = item.HaulId;
-                                    updatedHaul.ItemCodeId = item.ItemCodeId;
-                                    updatedHaul.Quantity = item.Quantity;
-                                    updatedHaul.IsMarkUp = item.IsMarkUp;
-                                    updatedHaul.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
-                                    updatedHaul.Rate = item.Rate;
-                                    updatedHaul.IsTaxApply = item.IsTaxApply;
-                                    updatedHaul.TaxAmount = item.TaxAmount;
-                                    updatedHaul.Amount = item.IsTaxApply == true ? item.Quantity * item.Rate + item.TaxAmount : item.Quantity * item.Rate;
-                                    updatedHaul.Note = item.Note;
-                                    updatedHaul.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
-                                    updatedHaul.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
-                                    updatedHaul.MarkUpAmount = item.MarkUpAmount;
-                                    updatedHaul.UpdatedDate = request.UpdatedDate;
-                                    updatedHaul.ItemClassId = item.ItemClassId;
-                                }
-                            }
-
-                            #endregion
-
-                            #region New Record Insert Haul Tab
-                            List<JobTicketHaulDetail> newHaulAdded = request.JobTicketHaulDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketHaulDetail
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                HaulId = p.HaulId,
-                                ItemCodeId = p.ItemCodeId,
-                                Quantity = p.Quantity,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                MarkUpAmount = p.MarkUpAmount,
-                                UpdatedDate = request.UpdatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (newHaulAdded != null && newHaulAdded.Count > 0)
-                            {
-                                db.JobTicketHaulDetail.AddRange(newHaulAdded);
-                            }
-                            #endregion
-
-                            #region Delete Old deleted records In Service Tab
-
-                            List<JobTicketServiceDetail> oldJobTicketServiceDetails = db.JobTicketServiceDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
-                            List<long> newServiceDetailsIds = request.JobTicketServiceDetailViewModels.Select(p => p.Id).ToList();
-                            List<JobTicketServiceDetail> deleteServiceDetailList = oldJobTicketServiceDetails.Where(p => !newServiceDetailsIds.Any(u => u == p.Id)).ToList();
-                            if (deleteServiceDetailList != null && deleteServiceDetailList.Count > 0)
-                            {
-                                db.JobTicketServiceDetail.RemoveRange(deleteServiceDetailList);
-                            }
-
-                            #endregion
-
-                            #region Update Record in Service Tab 
-
-                            List<long> oldServiceIds = oldJobTicketServiceDetails.Select(p => p.Id).ToList();
-                            List<JobTicketServiceDetailViewModel> updatedServices = request.JobTicketServiceDetailViewModels.Where(p => p.Id != 0 & oldServiceIds.Contains(p.Id)).ToList();
-                            foreach (var item in updatedServices)
-                            {
-                                var updatedService = db.JobTicketServiceDetail.FirstOrDefault(p => p.Id == item.Id);
-                                if (updatedService != null)
-                                {
-                                    updatedService.JobTicketId = jobTicket.JobTicketId;
-                                    updatedService.ServiceId = item.ServiceId;
-                                    updatedService.ItemCodeId = item.ItemCodeId;
-                                    updatedService.Quantity = item.Quantity;
-                                    updatedService.IsMarkUp = item.IsMarkUp;
-                                    updatedService.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
-                                    updatedService.Rate = item.Rate;
-                                    updatedService.IsTaxApply = item.IsTaxApply;
-                                    updatedService.TaxAmount = item.TaxAmount;
-                                    updatedService.Amount = item.IsTaxApply == true ? item.Quantity * item.Rate + item.TaxAmount : item.Quantity * item.Rate;
-                                    updatedService.Note = item.Note;
-                                    updatedService.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
-                                    updatedService.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
-                                    updatedService.MarkUpAmount = item.MarkUpAmount;
-                                    updatedService.UpdatedDate = request.UpdatedDate;
-                                    updatedService.ItemClassId = item.ItemClassId;
-                                }
-                            }
-
-                            #endregion
-
-                            #region New Record Insert Service Tab
-                            List<JobTicketServiceDetail> newServiceAdd = request.JobTicketServiceDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketServiceDetail
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                ServiceId = p.ServiceId,
-                                ItemCodeId = p.ItemCodeId,
-                                Quantity = p.Quantity,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                MarkUpAmount = p.MarkUpAmount,
-                                UpdatedDate = request.UpdatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (newServiceAdd != null && newServiceAdd.Count > 0)
-                            {
-                                db.JobTicketServiceDetail.AddRange(newServiceAdd);
-                            }
-                            #endregion
-
-                            #region Delete Old deleted records In Material Tab
-
-                            List<JobTicketMaterialDetail> oldJobTicketMaterialDetails = db.JobTicketMaterialDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
-                            List<long> newMaterialDetailsIds = request.JobTicketMaterialDetailViewModels.Select(p => p.Id).ToList();
-                            List<JobTicketMaterialDetail> deleteMaterialDetailList = oldJobTicketMaterialDetails.Where(p => !newMaterialDetailsIds.Any(u => u == p.Id)).ToList();
-                            if (deleteMaterialDetailList != null && deleteMaterialDetailList.Count > 0)
-                            {
-                                db.JobTicketMaterialDetail.RemoveRange(deleteMaterialDetailList);
-                            }
-
-                            #endregion
-
-                            #region Update Record in Material Tab 
-
-                            List<long> oldMaterialIds = oldJobTicketMaterialDetails.Select(p => p.Id).ToList();
-                            List<JobTicketMaterialDetailViewModel> updatedMaterials = request.JobTicketMaterialDetailViewModels.Where(p => p.Id != 0 & oldMaterialIds.Contains(p.Id)).ToList();
-                            foreach (var item in updatedMaterials)
-                            {
-                                var updateMaterial = db.JobTicketMaterialDetail.FirstOrDefault(p => p.Id == item.Id);
-                                if (updateMaterial != null)
-                                {
-                                    updateMaterial.JobTicketId = jobTicket.JobTicketId;
-                                    updateMaterial.MaterialId = item.MaterialId;
-                                    updateMaterial.ItemCodeId = item.ItemCodeId;
-                                    updateMaterial.Quantity = item.Quantity;
-                                    updateMaterial.IsMarkUp = item.IsMarkUp;
-                                    updateMaterial.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
-                                    updateMaterial.Rate = item.Rate;
-                                    updateMaterial.IsTaxApply = item.IsTaxApply;
-                                    updateMaterial.TaxAmount = item.TaxAmount;
-                                    updateMaterial.Amount = item.IsTaxApply == true ? item.Quantity * item.Rate + item.TaxAmount : item.Quantity * item.Rate;
-                                    updateMaterial.Note = item.Note;
-                                    updateMaterial.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
-                                    updateMaterial.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
-                                    updateMaterial.MarkUpAmount = item.MarkUpAmount;
-                                    updateMaterial.UpdatedDate = request.UpdatedDate;
-                                    updateMaterial.ItemClassId = item.ItemClassId;
-                                }
-                            }
-
-                            #endregion
-
-                            #region New Record Insert Material Tab
-                            List<JobTicketMaterialDetail> newMaterialAdd = request.JobTicketMaterialDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketMaterialDetail
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                MaterialId = p.MaterialId,
-                                ItemCodeId = p.ItemCodeId,
-                                Quantity = p.Quantity,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                MarkUpAmount = p.MarkUpAmount,
-                                UpdatedDate = request.UpdatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (newMaterialAdd != null && newMaterialAdd.Count > 0)
-                            {
-                                db.JobTicketMaterialDetail.AddRange(newMaterialAdd);
-                            }
-                            #endregion
-
-                        }
-
-                        #region Insert In Detail Table 
-
-                        JobTicketsPOMapping jobTicketsPOMapping;
-                        foreach (string PurchaseOrderId in request.EquipmentsPOListIds)
-                        {
-                            PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
-                            jobTicketsPOMapping = new JobTicketsPOMapping
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                PurchaseOrderId = Guid.Parse(PurchaseOrderId),
-                            };
-                            db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
-                        }
-                        foreach (string PurchaseOrderId in request.HaulPOListIds)
-                        {
-                            PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
-                            jobTicketsPOMapping = new JobTicketsPOMapping
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                PurchaseOrderId = Guid.Parse(PurchaseOrderId),
-                            };
-                            db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
-                        }
-
-                        foreach (string PurchaseOrderId in request.FleetPOListIds)
-                        {
-                            PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
-                            jobTicketsPOMapping = new JobTicketsPOMapping
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                PurchaseOrderId = Guid.Parse(PurchaseOrderId),
-                            };
-                            db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
-                        }
-
-                        foreach (string PurchaseOrderId in request.ServicesPOListIds)
-                        {
-                            PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
-                            jobTicketsPOMapping = new JobTicketsPOMapping
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                PurchaseOrderId = Guid.Parse(PurchaseOrderId),
-                            };
-                            db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
-                        }
-                        foreach (string PurchaseOrderId in request.MaterialPOListIds)
-                        {
-                            PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
-                            jobTicketsPOMapping = new JobTicketsPOMapping
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                PurchaseOrderId = Guid.Parse(PurchaseOrderId),
-                            };
-                            db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
-                        }
-
-
-                        if (request.JobTicketId == Guid.Empty)
-                        {
-                            #region Insert In  Category To Mapping
-                            List<JobTicketItemCategoryToMapping> jobTicketItemCategoryToMappings = request.ItemClassIds.Select(p => new JobTicketItemCategoryToMapping
-                            {
-                                Id = Guid.NewGuid(),
-                                JobTicketId = jobTicket.JobTicketId,
-                                ItemCategoryId = p,
-                                CreatedDate = request.CreatedDate
-                            }).ToList();
-                            if (jobTicketItemCategoryToMappings != null && jobTicketItemCategoryToMappings.Count > 0)
-                            {
-                                db.JobTicketItemCategoryToMapping.AddRange(jobTicketItemCategoryToMappings);
-                            }
-                            #endregion
-
-                            List<JobTicketEmployeeDetail> jobTicketEmployeeDetails = request.JobTicketEmployeeDetailViewModels.Where(p => p.EmployeeId != Guid.Empty && p.EmployeeItemId != Guid.Empty).Select(p => new JobTicketEmployeeDetail
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                EmployeeId = p.EmployeeId,
-                                EmployeeTitleName = p.EmployeeTitleName,
-                                Hours = p.Hours,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Hours * p.Rate + p.TaxAmount : p.Hours * p.Rate,
-                                EmployeeTitleId = p.IsPrediem == false && (p.MileageRequestId == null || p.MileageRequestId == Guid.Empty) ? p.EmployeeTitleId : Guid.Empty,
-                                PerDiemRequestId = p.IsPrediem == true && (p.MileageRequestId == null || p.MileageRequestId == Guid.Empty) ? p.EmployeeTitleId : Guid.Empty,
-                                MileageRequestId = p.MileageRequestId != Guid.Empty ? p.MileageRequestId : Guid.Empty,
-                                Starttime = p.Starttime != null ? DateTime.Parse(p.Starttime).TimeOfDay : (TimeSpan?)null,
-                                Endtime = p.Endtime != null ? DateTime.Parse(p.Endtime).TimeOfDay : (TimeSpan?)null,
-                                Note = p.Note,
-                                RefId = p.RefId,
-                                CreatedDate = request.CreatedDate,
-                                IsOverTime = p.IsOverTime,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (jobTicketEmployeeDetails != null && jobTicketEmployeeDetails.Count > 0)
-                                db.JobTicketEmployeeDetail.AddRange(jobTicketEmployeeDetails);
-                            db.SaveChanges();
-
-                            List<JobTicketFleetDetail> jobTicketFleetDetails = request.JobTicketFleetDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.FleetId != Guid.Empty).Select(p => new JobTicketFleetDetail()
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                FleetId = p.FleetId,
-                                ItemCodeId = p.ItemCodeId,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Hours = p.Hours,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Hours * p.Rate + p.TaxAmount : p.Hours * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                RefId = p.RefId,
-                                MarkUpAmount = p.MarkUpAmount,
-                                CreatedDate = request.CreatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (jobTicketFleetDetails != null && jobTicketFleetDetails.Count > 0)
-                                db.JobTicketFleetDetail.AddRange(jobTicketFleetDetails);
-
-                            List<JobTicketEquipmentsDetail> jobTicketEquipmentsDetails = request.JobTicketEquipmentsDetailViewModels.Where(p => p.PurchaseOrderId != null && p.EquipmentId != null).Select(p => new JobTicketEquipmentsDetail()
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                EquipmentId = p.EquipmentId,
-                                ItemCodeId = p.ItemCodeId,
-                                Quantity = p.Quantity,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                MarkUpAmount = p.MarkUpAmount,
-                                CreatedDate = request.CreatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (jobTicketEquipmentsDetails != null && jobTicketEquipmentsDetails.Count > 0)
-                                db.JobTicketEquipmentsDetail.AddRange(jobTicketEquipmentsDetails);
-
-                            List<JobTicketHaulDetail> jobTicketHaulDetails = request.JobTicketHaulDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.HaulId != Guid.Empty).Select(p => new JobTicketHaulDetail()
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                HaulId = p.HaulId,
-                                ItemCodeId = p.ItemCodeId,
-                                Quantity = p.Quantity,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                MarkUpAmount = p.MarkUpAmount,
-                                CreatedDate = request.CreatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (jobTicketHaulDetails != null && jobTicketHaulDetails.Count > 0)
-                                db.JobTicketHaulDetail.AddRange(jobTicketHaulDetails);
-
-                            List<JobTicketServiceDetail> jobTicketServiceDetails = request.JobTicketServiceDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.ServiceId != Guid.Empty).Select(p => new JobTicketServiceDetail()
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                ServiceId = p.ServiceId,
-                                ItemCodeId = p.ItemCodeId,
-                                Quantity = p.Quantity,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                MarkUpAmount = p.MarkUpAmount,
-                                CreatedDate = request.CreatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (jobTicketServiceDetails != null && jobTicketServiceDetails.Count > 0)
-                                db.JobTicketServiceDetail.AddRange(jobTicketServiceDetails);
-
-                            List<JobTicketMaterialDetail> jobTicketMaterialDetails = request.JobTicketMaterialDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.MaterialId != Guid.Empty).Select(p => new JobTicketMaterialDetail()
-                            {
-                                JobTicketId = jobTicket.JobTicketId,
-                                MaterialId = p.MaterialId,
-                                ItemCodeId = p.ItemCodeId,
-                                Quantity = p.Quantity,
-                                IsMarkUp = p.IsMarkUp,
-                                UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
-                                Rate = p.Rate,
-                                IsTaxApply = p.IsTaxApply,
-                                TaxAmount = p.TaxAmount,
-                                Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
-                                Note = p.Note,
-                                PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
-                                AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
-                                MarkUpAmount = p.MarkUpAmount,
-                                CreatedDate = request.CreatedDate,
-                                ItemClassId = p.ItemClassId
-                            }).ToList();
-                            if (jobTicketMaterialDetails != null && jobTicketMaterialDetails.Count > 0)
-                                db.JobTicketMaterialDetail.AddRange(jobTicketMaterialDetails);
-
-                            #region Manage Employee Hours
-                            if (isMarkupProject)
-                            {
-                                Guid? mainId = null;
-                                foreach (var item in jobTicketEmployeeDetails.Where(p => p.EmployeeTitleId != Guid.Empty))
-                                {
-                                    var uomId = (from uomcv in db.UOMforCustomerAndVendor
-                                                     //where (uomcv.UnitOfMeasureName.ToLower() == "hourly" || uomcv.UnitOfMeasureName.ToLower() == "daily")
-                                                 where (uomcv.UnitOfMeasureName.ToLower() == "hourly")
-                                                && uomcv.Status == (int)StatusEnum.Active
-                                                 && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                 && uomcv.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                 && uomcv.Id == item.UOMforCustomerAndVendorId
-                                                 select new
-                                                 {
-                                                     Id = uomcv.Id,
-                                                     UOM = uomcv.UnitOfMeasureName
-                                                 }).FirstOrDefault();
-                                    if (uomId != null)
-                                    {
-                                        if (uomId.Id != null)
-                                        {
-                                            if (uomId.Id != Guid.Empty)
-                                            {
-                                                var employeePayScheduleId = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == item.EmployeeId);
-                                                if (employeePayScheduleId.PayScheduleId != Guid.Empty)
-                                                {
-                                                    var paySchedule = db.PaySchedule.Where(p => p.PayScheduleId == employeePayScheduleId.PayScheduleId).FirstOrDefault();
-                                                    if (paySchedule != null)
-                                                    {
-
-                                                        var payScheduleDetailId = (from p in db.PayScheduleDetail
-                                                                                   where p.PayScheduleId == paySchedule.PayScheduleId && (p.PayScheduleStartDate <= jobTicket.JobDate && p.PayScheduleEndDate >= jobTicket.JobDate)
-                                                                                   orderby p.PayScheduleStartDate descending
-                                                                                   select new
-                                                                                   {
-                                                                                       p.Id
-                                                                                   }).FirstOrDefault();
-                                                        if (payScheduleDetailId != null)
-                                                        {
-                                                            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
-                                                            if (uomId.UOM.ToLower() == "hourly")
-                                                            {
-                                                                if (item.IsOverTime == false)
-                                                                {
-                                                                    jobTicketEmployeeHours.Id = new Guid();
-                                                                    jobTicketEmployeeHours.JobTicketEmployeeDetailId = item.Id;
-                                                                    jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                                    jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                                    jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                                    jobTicketEmployeeHours.Hours = item.Hours;
-                                                                    jobTicketEmployeeHours.IsOverTime = false;
-                                                                    jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                                    jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                                    db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-                                                                    db.SaveChanges();
-                                                                    mainId = jobTicketEmployeeHours.Id;
-                                                                }
-                                                                else
-                                                                {
-                                                                    JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
-                                                                    jobTicketEmployeeHoursOver.Id = new Guid();
-                                                                    jobTicketEmployeeHoursOver.JobTicketEmployeeDetailId = item.Id;
-                                                                    jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
-                                                                    jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
-                                                                    jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                                    jobTicketEmployeeHoursOver.Hours = item.Hours;
-                                                                    jobTicketEmployeeHoursOver.IsOverTime = true;
-                                                                    jobTicketEmployeeHoursOver.MainEmployeeHoursMapping = mainId;
-                                                                    jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
-                                                                    jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
-                                                                    db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
-                                                                }
-                                                            }
-                                                            else
-                                                            {
-                                                                jobTicketEmployeeHours.Id = new Guid();
-                                                                jobTicketEmployeeHours.JobTicketEmployeeDetailId = item.Id;
-                                                                jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                                jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                                jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                                jobTicketEmployeeHours.Hours = employeePayScheduleId.NoOfHoursDay.Value;
-                                                                jobTicketEmployeeHours.IsOverTime = false;
-                                                                jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                                jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                                db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-                                                                db.SaveChanges();
-                                                            }
-                                                        }
-                                                        #region old commented code
-                                                        //var jobTicketEmployeeHoursMapping = db.JobTicketEmployeeHoursMapping.FirstOrDefault(p => p.PayScheduleDetailId == payScheduleDetailId.Id && p.IsOverTime == false);
-                                                        //decimal totalHoursOfEmployee = db.JobTicketEmployeeHoursMapping.Where(p => p.PayScheduleDetailId == payScheduleDetailId.Id && p.EmployeeId == item.EmployeeId && p.IsOverTime == false).Sum(p => p.Hours);
-                                                        //if (paySchedule.PayFrequency == (int)PaySchedulePayFrequency.Weekly)
-                                                        //{
-                                                        //    if (totalHoursOfEmployee != 0 && totalHoursOfEmployee < (int)PayFrequencyEnum.Weekly)
-                                                        //    {
-                                                        //        decimal remainingHours = 40 - totalHoursOfEmployee;
-                                                        //        if (remainingHours < item.Hours)
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHours.Id = new Guid();
-                                                        //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHours.Hours = remainingHours;
-                                                        //            jobTicketEmployeeHours.IsOverTime = false;
-                                                        //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOvertime = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHoursOvertime.Id = new Guid();
-                                                        //            jobTicketEmployeeHoursOvertime.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHoursOvertime.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHoursOvertime.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHoursOvertime.Hours = item.Hours - remainingHours;
-                                                        //            jobTicketEmployeeHoursOvertime.IsOverTime = true;
-                                                        //            jobTicketEmployeeHoursOvertime.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHoursOvertime.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOvertime);
-                                                        //        }
-                                                        //        else
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHours.Id = new Guid();
-                                                        //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHours.Hours = item.Hours;
-                                                        //            jobTicketEmployeeHours.IsOverTime = false;
-                                                        //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-                                                        //        }
-                                                        //    }
-                                                        //    else
-                                                        //    {
-                                                        //        if (totalHoursOfEmployee == 40)
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHoursOver.Id = new Guid();
-                                                        //            jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHoursOver.Hours = item.Hours;
-                                                        //            jobTicketEmployeeHoursOver.IsOverTime = true;
-                                                        //            jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
-                                                        //        }
-                                                        //        else if (item.Hours < 40)
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHours.Id = new Guid();
-                                                        //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHours.Hours = item.Hours;
-                                                        //            jobTicketEmployeeHours.IsOverTime = false;
-                                                        //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-                                                        //        }
-                                                        //        else
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHours.Id = new Guid();
-                                                        //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHours.Hours = 40;
-                                                        //            jobTicketEmployeeHours.IsOverTime = false;
-                                                        //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHoursOver.Id = new Guid();
-                                                        //            jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHoursOver.Hours = item.Hours - 40;
-                                                        //            jobTicketEmployeeHoursOver.IsOverTime = true;
-                                                        //            jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
-                                                        //        }
-                                                        //    }
-                                                        //}
-                                                        //else
-                                                        //{
-                                                        //    if (totalHoursOfEmployee != 0 && totalHoursOfEmployee < 80)
-                                                        //    {
-                                                        //        decimal remainingHours = 80 - totalHoursOfEmployee;
-                                                        //        if (remainingHours < item.Hours)
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHours.Id = new Guid();
-                                                        //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHours.Hours = remainingHours;
-                                                        //            jobTicketEmployeeHours.IsOverTime = false;
-                                                        //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOvertime = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHoursOvertime.Id = new Guid();
-                                                        //            jobTicketEmployeeHoursOvertime.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHoursOvertime.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHoursOvertime.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHoursOvertime.Hours = item.Hours - remainingHours;
-                                                        //            jobTicketEmployeeHoursOvertime.IsOverTime = true;
-                                                        //            jobTicketEmployeeHoursOvertime.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHoursOvertime.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOvertime);
-                                                        //        }
-                                                        //        else
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHours.Id = new Guid();
-                                                        //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHours.Hours = item.Hours;
-                                                        //            jobTicketEmployeeHours.IsOverTime = false;
-                                                        //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-                                                        //        }
-                                                        //    }
-                                                        //    else
-                                                        //    {
-                                                        //        if (totalHoursOfEmployee == 80)
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHoursOver.Id = new Guid();
-                                                        //            jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHoursOver.Hours = item.Hours;
-                                                        //            jobTicketEmployeeHoursOver.IsOverTime = true;
-                                                        //            jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
-                                                        //        }
-                                                        //        else if (item.Hours < 80)
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHours.Id = new Guid();
-                                                        //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHours.Hours = item.Hours;
-                                                        //            jobTicketEmployeeHours.IsOverTime = false;
-                                                        //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-                                                        //        }
-                                                        //        else
-                                                        //        {
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHours.Id = new Guid();
-                                                        //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHours.Hours = 40;
-                                                        //            jobTicketEmployeeHours.IsOverTime = false;
-                                                        //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
-
-                                                        //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
-                                                        //            jobTicketEmployeeHoursOver.Id = new Guid();
-                                                        //            jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
-                                                        //            jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
-                                                        //            jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
-                                                        //            jobTicketEmployeeHoursOver.Hours = item.Hours - 80;
-                                                        //            jobTicketEmployeeHoursOver.IsOverTime = true;
-                                                        //            jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
-                                                        //            jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
-                                                        //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
-                                                        //        }
-                                                        //    }
-                                                        //}
-                                                        #endregion
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            #endregion
-
-                        }
-
-                        #endregion
-
-                        #region Calculate TotalJobTicketAmount And Save/Update it's Value 
-
-                        db.SaveChanges();
-
-                        JobTicket updateValue = db.JobTicket.FirstOrDefault(p => p.JobTicketId == jobTicket.JobTicketId);
-
-                        #region Update Tax Related Fields
-                        updateValue.EmployeeTotalTax = db.JobTicketEmployeeDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
-                        updateValue.ContractEmployeeTotalTax = db.JobTicketContractEmployee.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
-                        updateValue.FleetTotalTax = db.JobTicketFleetDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
-                        updateValue.EquipmentTotalTax = db.JobTicketEquipmentsDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
-                        updateValue.HaulTotalTax = db.JobTicketHaulDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
-                        updateValue.ServiceTotalTax = db.JobTicketServiceDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
-                        updateValue.MaterialTotalTax = db.JobTicketMaterialDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
-
-                        totalJobTicketTax = updateValue.EmployeeTotalTax + updateValue.ContractEmployeeTotalTax + updateValue.FleetTotalTax + updateValue.EquipmentTotalTax +
-                                           updateValue.HaulTotalTax + updateValue.ServiceTotalTax + updateValue.MaterialTotalTax;
-                        updateValue.TotalJobTicketTax = totalJobTicketTax;
-
-                        #endregion
-
-                        updateValue.EmployeeDetailTotalAmount = db.JobTicketEmployeeDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
-                        updateValue.ContractEmployeeTotalAmount = db.JobTicketContractEmployee.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
-                        updateValue.FleetDetailTotalAmount = db.JobTicketFleetDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
-                        updateValue.EquipmentsDetailTotalAmount = db.JobTicketEquipmentsDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
-                        updateValue.HaulDetailTotalAmount = db.JobTicketHaulDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
-                        updateValue.ServiceDetailTotalAmount = db.JobTicketServiceDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
-                        updateValue.MaterialDetailTotalAmount = db.JobTicketMaterialDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
-
-                        updateValue.PerDiemRequestTotalAmount = (from jtpdr in db.JobTicketPerDiemRequestDetail
-                                                                 join pdr in db.PerDiemRequest on jtpdr.PerDiemRequestId equals pdr.Id
-                                                                 where pdr.Status == (int)StatusEnum.Active
-                                                                 where jtpdr.JobTicketId == jobTicket.JobTicketId
-                                                                 select pdr.BillableRate).Sum();
-
-                        updateValue.MileageRequestTotalAmount = (from jtpdr in db.JobTicketEmployeeDetail
-                                                                 join mlgr in db.MileageRequest on jtpdr.MileageRequestId equals mlgr.Id
-                                                                 where mlgr.Status == (int)StatusEnum.Active
-                                                                 where jtpdr.JobTicketId == jobTicket.JobTicketId
-                                                                 select jtpdr.Amount).Sum();
-
-                        jobTicketTotalAmount = updateValue.EmployeeDetailTotalAmount + updateValue.ContractEmployeeTotalAmount + +updateValue.FleetDetailTotalAmount + updateValue.EquipmentsDetailTotalAmount +
-                                               updateValue.HaulDetailTotalAmount + updateValue.ServiceDetailTotalAmount + updateValue.MaterialDetailTotalAmount + updateValue.PerDiemRequestTotalAmount;
-                        jobTicket.TotalJobTicketAmount = jobTicketTotalAmount;
-
-                        #endregion
-
-                        #region Manage History Table - Inserting Record
-
-                        JobTicketHistory jobTicketHistory = new JobTicketHistory()
-                        {
-                            JobTicketId = jobTicket.JobTicketId,
-                            EffectDate = request.UpdatedDate.HasValue ? request.UpdatedDate.Value : request.CreatedDate,
-                            Action = actionForHistory,
-                            ChangesMadeBy = changesMadeBy,
-                            Notes = jobTicket.Description,
-                        };
-                        db.JobTicketHistory.Add(jobTicketHistory);
-
-                        #endregion
-
-                        #region Manage LeaseLocation AFE History
-
-                        //TODO: LeaseLocationsAFEHistory - EndDate Value Not known
-                        LeaseLocationsAFEHistory leaseLocationsAFEHistory;
-                        leaseLocationsAFEHistory = db.LeaseLocationsAFEHistory.FirstOrDefault(p => p.JobTicketId == jobTicket.JobTicketId);
-                        if (leaseLocationsAFEHistory == null)
-                        {
-                            leaseLocationsAFEHistory = new LeaseLocationsAFEHistory
-                            {
-                                LeaseLocationId = updateValue.LeaseLocationId,
-                                AFENumber = updateValue.AFENumber,
-                                BillingTypeId = updateValue.BillingTypeId,
-                                StartingDate = updateValue.JobDate,
-                                SubmittedById = updateValue.UpdatedBy != null ? updateValue.UpdatedBy : updateValue.CreatedBy,
-                                UpdatedDate = DateTime.Now,
-                                TotalBilledout = jobTicketTotalAmount,
-                                JobTicketId = jobTicket.JobTicketId
-                            };
-                            db.LeaseLocationsAFEHistory.Add(leaseLocationsAFEHistory);
                         }
                         else
                         {
-                            leaseLocationsAFEHistory.LeaseLocationId = updateValue.LeaseLocationId;
-                            leaseLocationsAFEHistory.AFENumber = updateValue.AFENumber;
-                            leaseLocationsAFEHistory.BillingTypeId = updateValue.BillingTypeId;
-                            leaseLocationsAFEHistory.StartingDate = updateValue.JobDate;
-                            leaseLocationsAFEHistory.SubmittedById = updateValue.UpdatedBy != null ? updateValue.UpdatedBy : updateValue.CreatedBy;
-                            leaseLocationsAFEHistory.UpdatedDate = DateTime.Now;
-                            leaseLocationsAFEHistory.TotalBilledout = jobTicketTotalAmount;
-                            db.Entry(leaseLocationsAFEHistory).State = EntityState.Modified;
+                            foreach (var item in updatedEmployees)
+                            {
+                                var updateEmployeeHours = db.JobTicketEmployeeHoursMapping.FirstOrDefault(p => p.JobTicketEmployeeDetailId == item.Id && p.EmployeeId == item.EmployeeId && p.JobTicketId == request.JobTicketId);
+                                if (updateEmployeeHours != null)
+                                {
+                                    db.JobTicketEmployeeHoursMapping.Remove(updateEmployeeHours);
+                                }
+                            }
+                        }
+                        #endregion
+
+                        #region New Record Insert Employee Tab
+                        List<JobTicketEmployeeDetail> newEmployeeAdded = request.JobTicketEmployeeDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketEmployeeDetail
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            EmployeeId = p.EmployeeId,
+                            EmployeeTitleName = p.EmployeeTitleName,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Hours = p.Hours,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Hours * p.Rate + p.TaxAmount : p.Hours * p.Rate,
+                            EmployeeTitleId = p.IsPrediem == false && (p.MileageRequestId == null || p.MileageRequestId == Guid.Empty) ? p.EmployeeTitleId : Guid.Empty,
+                            PerDiemRequestId = p.IsPrediem == true && (p.MileageRequestId == null || p.MileageRequestId == Guid.Empty) ? p.EmployeeTitleId : Guid.Empty,
+                            MileageRequestId = p.MileageRequestId != Guid.Empty ? p.MileageRequestId : Guid.Empty,
+                            Starttime = p.Starttime != null ? DateTime.Parse(p.Starttime).TimeOfDay : (TimeSpan?)null,
+                            Endtime = p.Endtime != null ? DateTime.Parse(p.Endtime).TimeOfDay : (TimeSpan?)null,
+                            Note = p.Note,
+                            RefId = p.RefId,
+                            CreatedDate = request.UpdatedDate,
+                            UpdatedDate = request.UpdatedDate,
+                            IsOverTime = p.IsOverTime,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (newEmployeeAdded != null && newEmployeeAdded.Count > 0)
+                        {
+                            db.JobTicketEmployeeDetail.AddRange(newEmployeeAdded);
+                        }
+                        db.SaveChanges();
+
+                        if (isMarkupProject)
+                        {
+                            Guid? mainId = null;
+                            foreach (var item in newEmployeeAdded.Where(p => p.EmployeeTitleId != Guid.Empty))
+                            {
+                                var uomId = (from uomcv in db.UOMforCustomerAndVendor
+                                                 //where (uomcv.UnitOfMeasureName.ToLower() == "hourly" || uomcv.UnitOfMeasureName.ToLower() == "daily")
+                                             where (uomcv.UnitOfMeasureName.ToLower() == "hourly")
+                                            && uomcv.Status == (int)StatusEnum.Active
+                                             && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                             && uomcv.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
+                                             && uomcv.Id == item.UOMforCustomerAndVendorId
+                                             select new
+                                             {
+                                                 Id = uomcv.Id,
+                                                 UOM = uomcv.UnitOfMeasureName
+                                             }).FirstOrDefault();
+                                if (uomId != null)
+                                {
+                                    if (uomId.Id != null)
+                                    {
+                                        if (uomId.Id != Guid.Empty)
+                                        {
+                                            var employeePayScheduleId = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == item.EmployeeId);
+                                            if (employeePayScheduleId.PayScheduleId != Guid.Empty)
+                                            {
+                                                var paySchedule = db.PaySchedule.Where(p => p.PayScheduleId == employeePayScheduleId.PayScheduleId).FirstOrDefault();
+                                                if (paySchedule != null)
+                                                {
+
+                                                    var payScheduleDetailId = (from p in db.PayScheduleDetail
+                                                                               where p.PayScheduleId == paySchedule.PayScheduleId && (p.PayScheduleStartDate <= jobTicket.JobDate && p.PayScheduleEndDate >= jobTicket.JobDate)
+                                                                               orderby p.PayScheduleStartDate descending
+                                                                               select new
+                                                                               {
+                                                                                   p.Id
+                                                                               }).FirstOrDefault();
+                                                    if (payScheduleDetailId != null)
+                                                    {
+                                                        JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                        if (uomId.UOM.ToLower() == "hourly")
+                                                        {
+                                                            if (item.IsOverTime == false)
+                                                            {
+                                                                jobTicketEmployeeHours.Id = new Guid();
+                                                                jobTicketEmployeeHours.JobTicketEmployeeDetailId = item.Id;
+                                                                jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                                jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                                jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                                jobTicketEmployeeHours.Hours = item.Hours;
+                                                                jobTicketEmployeeHours.IsOverTime = false;
+                                                                jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                                jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                                db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+                                                                db.SaveChanges();
+                                                                mainId = jobTicketEmployeeHours.Id;
+                                                            }
+                                                            else
+                                                            {
+                                                                JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
+                                                                jobTicketEmployeeHoursOver.Id = new Guid();
+                                                                jobTicketEmployeeHoursOver.JobTicketEmployeeDetailId = item.Id;
+                                                                jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
+                                                                jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
+                                                                jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                                jobTicketEmployeeHoursOver.Hours = item.Hours;
+                                                                jobTicketEmployeeHoursOver.IsOverTime = true;
+                                                                jobTicketEmployeeHoursOver.MainEmployeeHoursMapping = mainId;
+                                                                jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
+                                                                jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
+                                                                db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            jobTicketEmployeeHours.Id = new Guid();
+                                                            jobTicketEmployeeHours.JobTicketEmployeeDetailId = item.Id;
+                                                            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                            jobTicketEmployeeHours.Hours = employeePayScheduleId.NoOfHoursDay.Value;
+                                                            jobTicketEmployeeHours.IsOverTime = false;
+                                                            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+                                                            db.SaveChanges();
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         #endregion
 
-                        db.SaveChanges();
-
-                        var jtDetails = JobTicketDetailForPrint(jobTicket.JobTicketId);
-                        StringBuilder FTHtml = new StringBuilder();
-                        //FTHtml = TicketDetailHTMLForPrint(jtDetails);
-                        //if (!string.IsNullOrWhiteSpace(Convert.ToString(FTHtml)))
-                        //{
-                        //    InvoicePDFwithJT(FTHtml.ToString(), PrintFileName, "JobTicketFile");
-                        //}
-                        List<Guid> purchaseOrderIds = db.JobTicketsPOMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).Select(p => p.PurchaseOrderId).Distinct().ToList();
-                        transaction.Commit();
-                        response.Message = $"Job Ticket {CommonString.SaveMsg}";
-                        response.Data = purchaseOrderIds;
+                        #region Delete Old deleted records In FleetTab
+                        List<JobTicketFleetDetail> oldFleetDetails = db.JobTicketFleetDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        List<long> newFleetDetailsIds = request.JobTicketFleetDetailViewModels.Select(p => p.Id).ToList();
+                        List<JobTicketFleetDetail> deleteFleetDetailList = oldFleetDetails.Where(p => !newFleetDetailsIds.Any(u => u == p.Id)).ToList();
+                        if (deleteFleetDetailList != null && deleteFleetDetailList.Count > 0)
+                        {
+                            db.JobTicketFleetDetail.RemoveRange(deleteFleetDetailList);
+                        }
                         #endregion
 
-                        _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.JobTicketApproval, jobTicket.JobTicketId.ToString(), request.JobTicketId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.JobTicketId != Guid.Empty ? true : false);
+                        #region Update Record in FleetTab 
+
+                        List<long> oldFleetIds = oldFleetDetails.Select(p => p.Id).ToList();
+                        List<JobTicketFleetDetailViewModel> updatedFleets = request.JobTicketFleetDetailViewModels.Where(p => p.Id != 0 & oldFleetIds.Contains(p.Id)).ToList();
+                        foreach (var item in updatedFleets)
+                        {
+                            var updateFleet = db.JobTicketFleetDetail.FirstOrDefault(p => p.Id == item.Id);
+                            if (updateFleet != null)
+                            {
+                                updateFleet.JobTicketId = jobTicket.JobTicketId;
+                                updateFleet.FleetId = item.FleetId;
+                                updateFleet.ItemCodeId = item.ItemCodeId;
+                                updateFleet.IsMarkUp = item.IsMarkUp;
+                                updateFleet.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
+                                updateFleet.Hours = item.Hours;
+                                updateFleet.Rate = item.Rate;
+                                updateFleet.IsTaxApply = item.IsTaxApply;
+                                updateFleet.TaxAmount = item.TaxAmount;
+                                updateFleet.Amount = item.IsTaxApply == true ? item.Hours * item.Rate + item.TaxAmount : item.Hours * item.Rate;
+                                updateFleet.Note = item.Note;
+                                updateFleet.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
+                                updateFleet.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
+                                updateFleet.RefId = item.RefId;
+                                updateFleet.MarkUpAmount = item.MarkUpAmount;
+                                updateFleet.UpdatedDate = request.UpdatedDate;
+                                updateFleet.ItemClassId = item.ItemClassId;
+                            }
+                        }
+
+                        #endregion
+
+                        #region New Record Insert Fleet Tab
+                        List<JobTicketFleetDetail> newFleetAdded = request.JobTicketFleetDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketFleetDetail
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            FleetId = p.FleetId,
+                            ItemCodeId = p.ItemCodeId,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Hours = p.Hours,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Hours * p.Rate + p.TaxAmount : p.Hours * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            RefId = p.RefId,
+                            MarkUpAmount = p.MarkUpAmount,
+                            CreatedDate = request.UpdatedDate,
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (newFleetAdded != null && newFleetAdded.Count > 0)
+                        {
+                            db.JobTicketFleetDetail.AddRange(newFleetAdded);
+                        }
+                        #endregion
+
+                        #region Delete Old deleted records In Equipment Tab
+
+                        List<JobTicketEquipmentsDetail> oldJobTicketEquipmentsDetails = db.JobTicketEquipmentsDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        List<long> newEquipmentDetailsIds = request.JobTicketEquipmentsDetailViewModels.Select(p => p.Id).ToList();
+                        List<JobTicketEquipmentsDetail> deleteEquipmentDetailList = oldJobTicketEquipmentsDetails.Where(p => !newEquipmentDetailsIds.Any(u => u == p.Id)).ToList();
+                        if (deleteEquipmentDetailList != null && deleteEquipmentDetailList.Count > 0)
+                        {
+                            db.JobTicketEquipmentsDetail.RemoveRange(deleteEquipmentDetailList);
+                        }
+
+                        #endregion
+
+                        #region Update Record in Equipment Tab 
+
+                        List<long> oldEquipmentIds = oldJobTicketEquipmentsDetails.Select(p => p.Id).ToList();
+                        List<JobTicketEquipmentsDetailViewModel> updatedEquipments = request.JobTicketEquipmentsDetailViewModels.Where(p => p.Id != 0 & oldEquipmentIds.Contains(p.Id)).ToList();
+                        foreach (var item in updatedEquipments)
+                        {
+                            var updateEquipment = db.JobTicketEquipmentsDetail.FirstOrDefault(p => p.Id == item.Id);
+                            if (updateEquipment != null)
+                            {
+                                updateEquipment.JobTicketId = jobTicket.JobTicketId;
+                                updateEquipment.EquipmentId = item.EquipmentId;
+                                updateEquipment.ItemCodeId = item.ItemCodeId;
+                                updateEquipment.Quantity = item.Quantity;
+                                updateEquipment.IsMarkUp = item.IsMarkUp;
+                                updateEquipment.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
+                                updateEquipment.Rate = item.Rate;
+                                updateEquipment.IsTaxApply = item.IsTaxApply;
+                                updateEquipment.TaxAmount = item.TaxAmount;
+                                updateEquipment.Amount = item.IsTaxApply == true ? item.Quantity * item.Rate + item.TaxAmount : item.Quantity * item.Rate;
+                                updateEquipment.Note = item.Note;
+                                updateEquipment.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
+                                updateEquipment.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
+                                updateEquipment.MarkUpAmount = item.MarkUpAmount;
+                                updateEquipment.UpdatedDate = request.UpdatedDate;
+                                updateEquipment.ItemClassId = item.ItemClassId;
+                            }
+                        }
+
+                        #endregion
+
+                        #region New Record Insert Equipment Tab
+                        List<JobTicketEquipmentsDetail> newEquipmentAdded = request.JobTicketEquipmentsDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketEquipmentsDetail
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            EquipmentId = p.EquipmentId,
+                            ItemCodeId = p.ItemCodeId,
+                            Quantity = p.Quantity,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            MarkUpAmount = p.MarkUpAmount,
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (newEquipmentAdded != null && newEquipmentAdded.Count > 0)
+                        {
+                            db.JobTicketEquipmentsDetail.AddRange(newEquipmentAdded);
+                        }
+                        #endregion
+
+                        #region Delete Old deleted records In Haul Tab
+
+                        List<JobTicketHaulDetail> oldJobTicketHaulDetails = db.JobTicketHaulDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        List<long> newHaulDetailsIds = request.JobTicketHaulDetailViewModels.Select(p => p.Id).ToList();
+                        List<JobTicketHaulDetail> deleteHaulDetailList = oldJobTicketHaulDetails.Where(p => !newHaulDetailsIds.Any(u => u == p.Id)).ToList();
+                        if (deleteHaulDetailList != null && deleteHaulDetailList.Count > 0)
+                        {
+                            db.JobTicketHaulDetail.RemoveRange(deleteHaulDetailList);
+                        }
+
+                        #endregion
+
+                        #region Update Record in Haul Tab 
+
+                        List<long> oldHaulIds = oldJobTicketHaulDetails.Select(p => p.Id).ToList();
+                        List<JobTicketHaulDetailViewModel> updatedHauls = request.JobTicketHaulDetailViewModels.Where(p => p.Id != 0 & oldHaulIds.Contains(p.Id)).ToList();
+                        foreach (var item in updatedHauls)
+                        {
+                            var updatedHaul = db.JobTicketHaulDetail.FirstOrDefault(p => p.Id == item.Id);
+                            if (updatedHaul != null)
+                            {
+                                updatedHaul.JobTicketId = jobTicket.JobTicketId;
+                                updatedHaul.HaulId = item.HaulId;
+                                updatedHaul.ItemCodeId = item.ItemCodeId;
+                                updatedHaul.Quantity = item.Quantity;
+                                updatedHaul.IsMarkUp = item.IsMarkUp;
+                                updatedHaul.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
+                                updatedHaul.Rate = item.Rate;
+                                updatedHaul.IsTaxApply = item.IsTaxApply;
+                                updatedHaul.TaxAmount = item.TaxAmount;
+                                updatedHaul.Amount = item.IsTaxApply == true ? item.Quantity * item.Rate + item.TaxAmount : item.Quantity * item.Rate;
+                                updatedHaul.Note = item.Note;
+                                updatedHaul.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
+                                updatedHaul.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
+                                updatedHaul.MarkUpAmount = item.MarkUpAmount;
+                                updatedHaul.UpdatedDate = request.UpdatedDate;
+                                updatedHaul.ItemClassId = item.ItemClassId;
+                            }
+                        }
+
+                        #endregion
+
+                        #region New Record Insert Haul Tab
+                        List<JobTicketHaulDetail> newHaulAdded = request.JobTicketHaulDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketHaulDetail
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            HaulId = p.HaulId,
+                            ItemCodeId = p.ItemCodeId,
+                            Quantity = p.Quantity,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            MarkUpAmount = p.MarkUpAmount,
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (newHaulAdded != null && newHaulAdded.Count > 0)
+                        {
+                            db.JobTicketHaulDetail.AddRange(newHaulAdded);
+                        }
+                        #endregion
+
+                        #region Delete Old deleted records In Service Tab
+
+                        List<JobTicketServiceDetail> oldJobTicketServiceDetails = db.JobTicketServiceDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        List<long> newServiceDetailsIds = request.JobTicketServiceDetailViewModels.Select(p => p.Id).ToList();
+                        List<JobTicketServiceDetail> deleteServiceDetailList = oldJobTicketServiceDetails.Where(p => !newServiceDetailsIds.Any(u => u == p.Id)).ToList();
+                        if (deleteServiceDetailList != null && deleteServiceDetailList.Count > 0)
+                        {
+                            db.JobTicketServiceDetail.RemoveRange(deleteServiceDetailList);
+                        }
+
+                        #endregion
+
+                        #region Update Record in Service Tab 
+
+                        List<long> oldServiceIds = oldJobTicketServiceDetails.Select(p => p.Id).ToList();
+                        List<JobTicketServiceDetailViewModel> updatedServices = request.JobTicketServiceDetailViewModels.Where(p => p.Id != 0 & oldServiceIds.Contains(p.Id)).ToList();
+                        foreach (var item in updatedServices)
+                        {
+                            var updatedService = db.JobTicketServiceDetail.FirstOrDefault(p => p.Id == item.Id);
+                            if (updatedService != null)
+                            {
+                                updatedService.JobTicketId = jobTicket.JobTicketId;
+                                updatedService.ServiceId = item.ServiceId;
+                                updatedService.ItemCodeId = item.ItemCodeId;
+                                updatedService.Quantity = item.Quantity;
+                                updatedService.IsMarkUp = item.IsMarkUp;
+                                updatedService.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
+                                updatedService.Rate = item.Rate;
+                                updatedService.IsTaxApply = item.IsTaxApply;
+                                updatedService.TaxAmount = item.TaxAmount;
+                                updatedService.Amount = item.IsTaxApply == true ? item.Quantity * item.Rate + item.TaxAmount : item.Quantity * item.Rate;
+                                updatedService.Note = item.Note;
+                                updatedService.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
+                                updatedService.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
+                                updatedService.MarkUpAmount = item.MarkUpAmount;
+                                updatedService.UpdatedDate = request.UpdatedDate;
+                                updatedService.ItemClassId = item.ItemClassId;
+                            }
+                        }
+
+                        #endregion
+
+                        #region New Record Insert Service Tab
+                        List<JobTicketServiceDetail> newServiceAdd = request.JobTicketServiceDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketServiceDetail
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            ServiceId = p.ServiceId,
+                            ItemCodeId = p.ItemCodeId,
+                            Quantity = p.Quantity,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            MarkUpAmount = p.MarkUpAmount,
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (newServiceAdd != null && newServiceAdd.Count > 0)
+                        {
+                            db.JobTicketServiceDetail.AddRange(newServiceAdd);
+                        }
+                        #endregion
+
+                        #region Delete Old deleted records In Material Tab
+
+                        List<JobTicketMaterialDetail> oldJobTicketMaterialDetails = db.JobTicketMaterialDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        List<long> newMaterialDetailsIds = request.JobTicketMaterialDetailViewModels.Select(p => p.Id).ToList();
+                        List<JobTicketMaterialDetail> deleteMaterialDetailList = oldJobTicketMaterialDetails.Where(p => !newMaterialDetailsIds.Any(u => u == p.Id)).ToList();
+                        if (deleteMaterialDetailList != null && deleteMaterialDetailList.Count > 0)
+                        {
+                            db.JobTicketMaterialDetail.RemoveRange(deleteMaterialDetailList);
+                        }
+
+                        #endregion
+
+                        #region Update Record in Material Tab 
+
+                        List<long> oldMaterialIds = oldJobTicketMaterialDetails.Select(p => p.Id).ToList();
+                        List<JobTicketMaterialDetailViewModel> updatedMaterials = request.JobTicketMaterialDetailViewModels.Where(p => p.Id != 0 & oldMaterialIds.Contains(p.Id)).ToList();
+                        foreach (var item in updatedMaterials)
+                        {
+                            var updateMaterial = db.JobTicketMaterialDetail.FirstOrDefault(p => p.Id == item.Id);
+                            if (updateMaterial != null)
+                            {
+                                updateMaterial.JobTicketId = jobTicket.JobTicketId;
+                                updateMaterial.MaterialId = item.MaterialId;
+                                updateMaterial.ItemCodeId = item.ItemCodeId;
+                                updateMaterial.Quantity = item.Quantity;
+                                updateMaterial.IsMarkUp = item.IsMarkUp;
+                                updateMaterial.UOMforCustomerAndVendorId = item.UOMforCustomerAndVendorId;
+                                updateMaterial.Rate = item.Rate;
+                                updateMaterial.IsTaxApply = item.IsTaxApply;
+                                updateMaterial.TaxAmount = item.TaxAmount;
+                                updateMaterial.Amount = item.IsTaxApply == true ? item.Quantity * item.Rate + item.TaxAmount : item.Quantity * item.Rate;
+                                updateMaterial.Note = item.Note;
+                                updateMaterial.PurchaseOrderId = item.IsAsset == false ? item.PurchaseOrderId : Guid.Empty;
+                                updateMaterial.AssignAssetId = item.IsAsset ? item.PurchaseOrderId : Guid.Empty;
+                                updateMaterial.MarkUpAmount = item.MarkUpAmount;
+                                updateMaterial.UpdatedDate = request.UpdatedDate;
+                                updateMaterial.ItemClassId = item.ItemClassId;
+                            }
+                        }
+
+                        #endregion
+
+                        #region New Record Insert Material Tab
+                        List<JobTicketMaterialDetail> newMaterialAdd = request.JobTicketMaterialDetailViewModels.Where(p => p.Id == 0).Select(p => new JobTicketMaterialDetail
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            MaterialId = p.MaterialId,
+                            ItemCodeId = p.ItemCodeId,
+                            Quantity = p.Quantity,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            MarkUpAmount = p.MarkUpAmount,
+                            UpdatedDate = request.UpdatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (newMaterialAdd != null && newMaterialAdd.Count > 0)
+                        {
+                            db.JobTicketMaterialDetail.AddRange(newMaterialAdd);
+                        }
+                        #endregion
+
+                    }
+
+                    #region Insert In Detail Table 
+
+                    JobTicketsPOMapping jobTicketsPOMapping;
+                    foreach (string PurchaseOrderId in request.EquipmentsPOListIds)
+                    {
+                        PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
+                        jobTicketsPOMapping = new JobTicketsPOMapping
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            PurchaseOrderId = Guid.Parse(PurchaseOrderId),
+                        };
+                        db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
+                    }
+                    foreach (string PurchaseOrderId in request.HaulPOListIds)
+                    {
+                        PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
+                        jobTicketsPOMapping = new JobTicketsPOMapping
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            PurchaseOrderId = Guid.Parse(PurchaseOrderId),
+                        };
+                        db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
+                    }
+
+                    foreach (string PurchaseOrderId in request.FleetPOListIds)
+                    {
+                        PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
+                        jobTicketsPOMapping = new JobTicketsPOMapping
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            PurchaseOrderId = Guid.Parse(PurchaseOrderId),
+                        };
+                        db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
+                    }
+
+                    foreach (string PurchaseOrderId in request.ServicesPOListIds)
+                    {
+                        PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
+                        jobTicketsPOMapping = new JobTicketsPOMapping
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            PurchaseOrderId = Guid.Parse(PurchaseOrderId),
+                        };
+                        db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
+                    }
+                    foreach (string PurchaseOrderId in request.MaterialPOListIds)
+                    {
+                        PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.PurchaseOrderId == Guid.Parse(PurchaseOrderId));
+                        jobTicketsPOMapping = new JobTicketsPOMapping
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            PurchaseOrderId = Guid.Parse(PurchaseOrderId),
+                        };
+                        db.JobTicketsPOMapping.Add(jobTicketsPOMapping);
+                    }
+
+
+                    if (request.JobTicketId == Guid.Empty)
+                    {
+                        #region Insert In  Category To Mapping
+                        List<JobTicketItemCategoryToMapping> jobTicketItemCategoryToMappings = request.ItemClassIds.Select(p => new JobTicketItemCategoryToMapping
+                        {
+                            Id = Guid.NewGuid(),
+                            JobTicketId = jobTicket.JobTicketId,
+                            ItemCategoryId = p,
+                            CreatedDate = request.CreatedDate
+                        }).ToList();
+                        if (jobTicketItemCategoryToMappings != null && jobTicketItemCategoryToMappings.Count > 0)
+                        {
+                            db.JobTicketItemCategoryToMapping.AddRange(jobTicketItemCategoryToMappings);
+                        }
+                        #endregion
+
+                        List<JobTicketEmployeeDetail> jobTicketEmployeeDetails = request.JobTicketEmployeeDetailViewModels.Where(p => p.EmployeeId != Guid.Empty && p.EmployeeItemId != Guid.Empty).Select(p => new JobTicketEmployeeDetail
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            EmployeeId = p.EmployeeId,
+                            EmployeeTitleName = p.EmployeeTitleName,
+                            Hours = p.Hours,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Hours * p.Rate + p.TaxAmount : p.Hours * p.Rate,
+                            EmployeeTitleId = p.IsPrediem == false && (p.MileageRequestId == null || p.MileageRequestId == Guid.Empty) ? p.EmployeeTitleId : Guid.Empty,
+                            PerDiemRequestId = p.IsPrediem == true && (p.MileageRequestId == null || p.MileageRequestId == Guid.Empty) ? p.EmployeeTitleId : Guid.Empty,
+                            MileageRequestId = p.MileageRequestId != Guid.Empty ? p.MileageRequestId : Guid.Empty,
+                            Starttime = p.Starttime != null ? DateTime.Parse(p.Starttime).TimeOfDay : (TimeSpan?)null,
+                            Endtime = p.Endtime != null ? DateTime.Parse(p.Endtime).TimeOfDay : (TimeSpan?)null,
+                            Note = p.Note,
+                            RefId = p.RefId,
+                            CreatedDate = request.CreatedDate,
+                            IsOverTime = p.IsOverTime,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (jobTicketEmployeeDetails != null && jobTicketEmployeeDetails.Count > 0)
+                            db.JobTicketEmployeeDetail.AddRange(jobTicketEmployeeDetails);
+                        db.SaveChanges();
+
+                        List<JobTicketFleetDetail> jobTicketFleetDetails = request.JobTicketFleetDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.FleetId != Guid.Empty).Select(p => new JobTicketFleetDetail()
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            FleetId = p.FleetId,
+                            ItemCodeId = p.ItemCodeId,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Hours = p.Hours,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Hours * p.Rate + p.TaxAmount : p.Hours * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            RefId = p.RefId,
+                            MarkUpAmount = p.MarkUpAmount,
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (jobTicketFleetDetails != null && jobTicketFleetDetails.Count > 0)
+                            db.JobTicketFleetDetail.AddRange(jobTicketFleetDetails);
+
+                        List<JobTicketEquipmentsDetail> jobTicketEquipmentsDetails = request.JobTicketEquipmentsDetailViewModels.Where(p => p.PurchaseOrderId != null && p.EquipmentId != null).Select(p => new JobTicketEquipmentsDetail()
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            EquipmentId = p.EquipmentId,
+                            ItemCodeId = p.ItemCodeId,
+                            Quantity = p.Quantity,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            MarkUpAmount = p.MarkUpAmount,
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (jobTicketEquipmentsDetails != null && jobTicketEquipmentsDetails.Count > 0)
+                            db.JobTicketEquipmentsDetail.AddRange(jobTicketEquipmentsDetails);
+
+                        List<JobTicketHaulDetail> jobTicketHaulDetails = request.JobTicketHaulDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.HaulId != Guid.Empty).Select(p => new JobTicketHaulDetail()
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            HaulId = p.HaulId,
+                            ItemCodeId = p.ItemCodeId,
+                            Quantity = p.Quantity,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            MarkUpAmount = p.MarkUpAmount,
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (jobTicketHaulDetails != null && jobTicketHaulDetails.Count > 0)
+                            db.JobTicketHaulDetail.AddRange(jobTicketHaulDetails);
+
+                        List<JobTicketServiceDetail> jobTicketServiceDetails = request.JobTicketServiceDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.ServiceId != Guid.Empty).Select(p => new JobTicketServiceDetail()
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            ServiceId = p.ServiceId,
+                            ItemCodeId = p.ItemCodeId,
+                            Quantity = p.Quantity,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            MarkUpAmount = p.MarkUpAmount,
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (jobTicketServiceDetails != null && jobTicketServiceDetails.Count > 0)
+                            db.JobTicketServiceDetail.AddRange(jobTicketServiceDetails);
+
+                        List<JobTicketMaterialDetail> jobTicketMaterialDetails = request.JobTicketMaterialDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.MaterialId != Guid.Empty).Select(p => new JobTicketMaterialDetail()
+                        {
+                            JobTicketId = jobTicket.JobTicketId,
+                            MaterialId = p.MaterialId,
+                            ItemCodeId = p.ItemCodeId,
+                            Quantity = p.Quantity,
+                            IsMarkUp = p.IsMarkUp,
+                            UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
+                            Rate = p.Rate,
+                            IsTaxApply = p.IsTaxApply,
+                            TaxAmount = p.TaxAmount,
+                            Amount = p.IsTaxApply == true ? p.Quantity * p.Rate + p.TaxAmount : p.Quantity * p.Rate,
+                            Note = p.Note,
+                            PurchaseOrderId = p.IsAsset == false ? p.PurchaseOrderId : Guid.Empty,
+                            AssignAssetId = p.IsAsset ? p.PurchaseOrderId : Guid.Empty,
+                            MarkUpAmount = p.MarkUpAmount,
+                            CreatedDate = request.CreatedDate,
+                            ItemClassId = p.ItemClassId
+                        }).ToList();
+                        if (jobTicketMaterialDetails != null && jobTicketMaterialDetails.Count > 0)
+                            db.JobTicketMaterialDetail.AddRange(jobTicketMaterialDetails);
+
+                        #region Manage Employee Hours
+                        if (isMarkupProject)
+                        {
+                            Guid? mainId = null;
+                            foreach (var item in jobTicketEmployeeDetails.Where(p => p.EmployeeTitleId != Guid.Empty))
+                            {
+                                var uomId = (from uomcv in db.UOMforCustomerAndVendor
+                                                 //where (uomcv.UnitOfMeasureName.ToLower() == "hourly" || uomcv.UnitOfMeasureName.ToLower() == "daily")
+                                             where (uomcv.UnitOfMeasureName.ToLower() == "hourly")
+                                            && uomcv.Status == (int)StatusEnum.Active
+                                             && uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                             && uomcv.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
+                                             && uomcv.Id == item.UOMforCustomerAndVendorId
+                                             select new
+                                             {
+                                                 Id = uomcv.Id,
+                                                 UOM = uomcv.UnitOfMeasureName
+                                             }).FirstOrDefault();
+                                if (uomId != null)
+                                {
+                                    if (uomId.Id != null)
+                                    {
+                                        if (uomId.Id != Guid.Empty)
+                                        {
+                                            var employeePayScheduleId = db.EmployeePayrollSetting.FirstOrDefault(p => p.EmployeeId == item.EmployeeId);
+                                            if (employeePayScheduleId.PayScheduleId != Guid.Empty)
+                                            {
+                                                var paySchedule = db.PaySchedule.Where(p => p.PayScheduleId == employeePayScheduleId.PayScheduleId).FirstOrDefault();
+                                                if (paySchedule != null)
+                                                {
+
+                                                    var payScheduleDetailId = (from p in db.PayScheduleDetail
+                                                                               where p.PayScheduleId == paySchedule.PayScheduleId && (p.PayScheduleStartDate <= jobTicket.JobDate && p.PayScheduleEndDate >= jobTicket.JobDate)
+                                                                               orderby p.PayScheduleStartDate descending
+                                                                               select new
+                                                                               {
+                                                                                   p.Id
+                                                                               }).FirstOrDefault();
+                                                    if (payScheduleDetailId != null)
+                                                    {
+                                                        JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                        if (uomId.UOM.ToLower() == "hourly")
+                                                        {
+                                                            if (item.IsOverTime == false)
+                                                            {
+                                                                jobTicketEmployeeHours.Id = new Guid();
+                                                                jobTicketEmployeeHours.JobTicketEmployeeDetailId = item.Id;
+                                                                jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                                jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                                jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                                jobTicketEmployeeHours.Hours = item.Hours;
+                                                                jobTicketEmployeeHours.IsOverTime = false;
+                                                                jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                                jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                                db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+                                                                db.SaveChanges();
+                                                                mainId = jobTicketEmployeeHours.Id;
+                                                            }
+                                                            else
+                                                            {
+                                                                JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
+                                                                jobTicketEmployeeHoursOver.Id = new Guid();
+                                                                jobTicketEmployeeHoursOver.JobTicketEmployeeDetailId = item.Id;
+                                                                jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
+                                                                jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
+                                                                jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                                jobTicketEmployeeHoursOver.Hours = item.Hours;
+                                                                jobTicketEmployeeHoursOver.IsOverTime = true;
+                                                                jobTicketEmployeeHoursOver.MainEmployeeHoursMapping = mainId;
+                                                                jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
+                                                                jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
+                                                                db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
+                                                            }
+                                                        }
+                                                        else
+                                                        {
+                                                            jobTicketEmployeeHours.Id = new Guid();
+                                                            jobTicketEmployeeHours.JobTicketEmployeeDetailId = item.Id;
+                                                            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                            jobTicketEmployeeHours.Hours = employeePayScheduleId.NoOfHoursDay.Value;
+                                                            jobTicketEmployeeHours.IsOverTime = false;
+                                                            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+                                                            db.SaveChanges();
+                                                        }
+                                                    }
+                                                    #region old commented code
+                                                    //var jobTicketEmployeeHoursMapping = db.JobTicketEmployeeHoursMapping.FirstOrDefault(p => p.PayScheduleDetailId == payScheduleDetailId.Id && p.IsOverTime == false);
+                                                    //decimal totalHoursOfEmployee = db.JobTicketEmployeeHoursMapping.Where(p => p.PayScheduleDetailId == payScheduleDetailId.Id && p.EmployeeId == item.EmployeeId && p.IsOverTime == false).Sum(p => p.Hours);
+                                                    //if (paySchedule.PayFrequency == (int)PaySchedulePayFrequency.Weekly)
+                                                    //{
+                                                    //    if (totalHoursOfEmployee != 0 && totalHoursOfEmployee < (int)PayFrequencyEnum.Weekly)
+                                                    //    {
+                                                    //        decimal remainingHours = 40 - totalHoursOfEmployee;
+                                                    //        if (remainingHours < item.Hours)
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHours.Id = new Guid();
+                                                    //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHours.Hours = remainingHours;
+                                                    //            jobTicketEmployeeHours.IsOverTime = false;
+                                                    //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOvertime = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHoursOvertime.Id = new Guid();
+                                                    //            jobTicketEmployeeHoursOvertime.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHoursOvertime.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHoursOvertime.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHoursOvertime.Hours = item.Hours - remainingHours;
+                                                    //            jobTicketEmployeeHoursOvertime.IsOverTime = true;
+                                                    //            jobTicketEmployeeHoursOvertime.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHoursOvertime.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOvertime);
+                                                    //        }
+                                                    //        else
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHours.Id = new Guid();
+                                                    //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHours.Hours = item.Hours;
+                                                    //            jobTicketEmployeeHours.IsOverTime = false;
+                                                    //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+                                                    //        }
+                                                    //    }
+                                                    //    else
+                                                    //    {
+                                                    //        if (totalHoursOfEmployee == 40)
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHoursOver.Id = new Guid();
+                                                    //            jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHoursOver.Hours = item.Hours;
+                                                    //            jobTicketEmployeeHoursOver.IsOverTime = true;
+                                                    //            jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
+                                                    //        }
+                                                    //        else if (item.Hours < 40)
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHours.Id = new Guid();
+                                                    //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHours.Hours = item.Hours;
+                                                    //            jobTicketEmployeeHours.IsOverTime = false;
+                                                    //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+                                                    //        }
+                                                    //        else
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHours.Id = new Guid();
+                                                    //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHours.Hours = 40;
+                                                    //            jobTicketEmployeeHours.IsOverTime = false;
+                                                    //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHoursOver.Id = new Guid();
+                                                    //            jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHoursOver.Hours = item.Hours - 40;
+                                                    //            jobTicketEmployeeHoursOver.IsOverTime = true;
+                                                    //            jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
+                                                    //        }
+                                                    //    }
+                                                    //}
+                                                    //else
+                                                    //{
+                                                    //    if (totalHoursOfEmployee != 0 && totalHoursOfEmployee < 80)
+                                                    //    {
+                                                    //        decimal remainingHours = 80 - totalHoursOfEmployee;
+                                                    //        if (remainingHours < item.Hours)
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHours.Id = new Guid();
+                                                    //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHours.Hours = remainingHours;
+                                                    //            jobTicketEmployeeHours.IsOverTime = false;
+                                                    //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOvertime = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHoursOvertime.Id = new Guid();
+                                                    //            jobTicketEmployeeHoursOvertime.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHoursOvertime.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHoursOvertime.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHoursOvertime.Hours = item.Hours - remainingHours;
+                                                    //            jobTicketEmployeeHoursOvertime.IsOverTime = true;
+                                                    //            jobTicketEmployeeHoursOvertime.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHoursOvertime.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOvertime);
+                                                    //        }
+                                                    //        else
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHours.Id = new Guid();
+                                                    //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHours.Hours = item.Hours;
+                                                    //            jobTicketEmployeeHours.IsOverTime = false;
+                                                    //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+                                                    //        }
+                                                    //    }
+                                                    //    else
+                                                    //    {
+                                                    //        if (totalHoursOfEmployee == 80)
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHoursOver.Id = new Guid();
+                                                    //            jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHoursOver.Hours = item.Hours;
+                                                    //            jobTicketEmployeeHoursOver.IsOverTime = true;
+                                                    //            jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
+                                                    //        }
+                                                    //        else if (item.Hours < 80)
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHours.Id = new Guid();
+                                                    //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHours.Hours = item.Hours;
+                                                    //            jobTicketEmployeeHours.IsOverTime = false;
+                                                    //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+                                                    //        }
+                                                    //        else
+                                                    //        {
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHours = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHours.Id = new Guid();
+                                                    //            jobTicketEmployeeHours.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHours.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHours.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHours.Hours = 40;
+                                                    //            jobTicketEmployeeHours.IsOverTime = false;
+                                                    //            jobTicketEmployeeHours.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHours.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHours);
+
+                                                    //            JobTicketEmployeeHoursMapping jobTicketEmployeeHoursOver = new JobTicketEmployeeHoursMapping();
+                                                    //            jobTicketEmployeeHoursOver.Id = new Guid();
+                                                    //            jobTicketEmployeeHoursOver.JobTicketId = jobTicket.JobTicketId;
+                                                    //            jobTicketEmployeeHoursOver.EmployeeId = item.EmployeeId;
+                                                    //            jobTicketEmployeeHoursOver.PayScheduleDetailId = payScheduleDetailId.Id;
+                                                    //            jobTicketEmployeeHoursOver.Hours = item.Hours - 80;
+                                                    //            jobTicketEmployeeHoursOver.IsOverTime = true;
+                                                    //            jobTicketEmployeeHoursOver.ModuleCreateDate = jobTicket.JobDate;
+                                                    //            jobTicketEmployeeHoursOver.CreatedDate = DateTime.Now;
+                                                    //            db.JobTicketEmployeeHoursMapping.Add(jobTicketEmployeeHoursOver);
+                                                    //        }
+                                                    //    }
+                                                    //}
+                                                    #endregion
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        #endregion
+
+                    }
+
+                    #endregion
+
+                    #region Calculate TotalJobTicketAmount And Save/Update it's Value 
+
+                    db.SaveChanges();
+
+                    JobTicket updateValue = db.JobTicket.FirstOrDefault(p => p.JobTicketId == jobTicket.JobTicketId);
+
+                    #region Update Tax Related Fields
+                    updateValue.EmployeeTotalTax = db.JobTicketEmployeeDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
+                    updateValue.ContractEmployeeTotalTax = db.JobTicketContractEmployee.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
+                    updateValue.FleetTotalTax = db.JobTicketFleetDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
+                    updateValue.EquipmentTotalTax = db.JobTicketEquipmentsDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
+                    updateValue.HaulTotalTax = db.JobTicketHaulDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
+                    updateValue.ServiceTotalTax = db.JobTicketServiceDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
+                    updateValue.MaterialTotalTax = db.JobTicketMaterialDetail.Where(p => p.IsTaxApply == true && p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.TaxAmount);
+
+                    totalJobTicketTax = updateValue.EmployeeTotalTax + updateValue.ContractEmployeeTotalTax + updateValue.FleetTotalTax + updateValue.EquipmentTotalTax +
+                                       updateValue.HaulTotalTax + updateValue.ServiceTotalTax + updateValue.MaterialTotalTax;
+                    updateValue.TotalJobTicketTax = totalJobTicketTax;
+
+                    #endregion
+
+                    updateValue.EmployeeDetailTotalAmount = db.JobTicketEmployeeDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
+                    updateValue.ContractEmployeeTotalAmount = db.JobTicketContractEmployee.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
+                    updateValue.FleetDetailTotalAmount = db.JobTicketFleetDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
+                    updateValue.EquipmentsDetailTotalAmount = db.JobTicketEquipmentsDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
+                    updateValue.HaulDetailTotalAmount = db.JobTicketHaulDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
+                    updateValue.ServiceDetailTotalAmount = db.JobTicketServiceDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
+                    updateValue.MaterialDetailTotalAmount = db.JobTicketMaterialDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).Sum(p => p.Amount);
+
+                    updateValue.PerDiemRequestTotalAmount = (from jtpdr in db.JobTicketPerDiemRequestDetail
+                                                             join pdr in db.PerDiemRequest on jtpdr.PerDiemRequestId equals pdr.Id
+                                                             where pdr.Status == (int)StatusEnum.Active
+                                                             where jtpdr.JobTicketId == jobTicket.JobTicketId
+                                                             select pdr.BillableRate).Sum();
+
+                    updateValue.MileageRequestTotalAmount = (from jtpdr in db.JobTicketEmployeeDetail
+                                                             join mlgr in db.MileageRequest on jtpdr.MileageRequestId equals mlgr.Id
+                                                             where mlgr.Status == (int)StatusEnum.Active
+                                                             where jtpdr.JobTicketId == jobTicket.JobTicketId
+                                                             select jtpdr.Amount).Sum();
+
+                    jobTicketTotalAmount = updateValue.EmployeeDetailTotalAmount + updateValue.ContractEmployeeTotalAmount + +updateValue.FleetDetailTotalAmount + updateValue.EquipmentsDetailTotalAmount +
+                                           updateValue.HaulDetailTotalAmount + updateValue.ServiceDetailTotalAmount + updateValue.MaterialDetailTotalAmount + updateValue.PerDiemRequestTotalAmount;
+                    jobTicket.TotalJobTicketAmount = jobTicketTotalAmount;
+
+                    #endregion
+
+                    #region Manage History Table - Inserting Record
+
+                    JobTicketHistory jobTicketHistory = new JobTicketHistory()
+                    {
+                        JobTicketId = jobTicket.JobTicketId,
+                        EffectDate = request.UpdatedDate.HasValue ? request.UpdatedDate.Value : request.CreatedDate,
+                        Action = actionForHistory,
+                        ChangesMadeBy = changesMadeBy,
+                        Notes = jobTicket.Description,
+                    };
+                    db.JobTicketHistory.Add(jobTicketHistory);
+
+                    #endregion
+
+                    #region Manage LeaseLocation AFE History
+
+                    //TODO: LeaseLocationsAFEHistory - EndDate Value Not known
+                    LeaseLocationsAFEHistory leaseLocationsAFEHistory;
+                    leaseLocationsAFEHistory = db.LeaseLocationsAFEHistory.FirstOrDefault(p => p.JobTicketId == jobTicket.JobTicketId);
+                    if (leaseLocationsAFEHistory == null)
+                    {
+                        leaseLocationsAFEHistory = new LeaseLocationsAFEHistory
+                        {
+                            LeaseLocationId = updateValue.LeaseLocationId,
+                            AFENumber = updateValue.AFENumber,
+                            BillingTypeId = updateValue.BillingTypeId,
+                            StartingDate = updateValue.JobDate,
+                            SubmittedById = updateValue.UpdatedBy != null ? updateValue.UpdatedBy : updateValue.CreatedBy,
+                            UpdatedDate = DateTime.Now,
+                            TotalBilledout = jobTicketTotalAmount,
+                            JobTicketId = jobTicket.JobTicketId
+                        };
+                        db.LeaseLocationsAFEHistory.Add(leaseLocationsAFEHistory);
+                    }
+                    else
+                    {
+                        leaseLocationsAFEHistory.LeaseLocationId = updateValue.LeaseLocationId;
+                        leaseLocationsAFEHistory.AFENumber = updateValue.AFENumber;
+                        leaseLocationsAFEHistory.BillingTypeId = updateValue.BillingTypeId;
+                        leaseLocationsAFEHistory.StartingDate = updateValue.JobDate;
+                        leaseLocationsAFEHistory.SubmittedById = updateValue.UpdatedBy != null ? updateValue.UpdatedBy : updateValue.CreatedBy;
+                        leaseLocationsAFEHistory.UpdatedDate = DateTime.Now;
+                        leaseLocationsAFEHistory.TotalBilledout = jobTicketTotalAmount;
+                        db.Entry(leaseLocationsAFEHistory).State = EntityState.Modified;
+                    }
+
+                    foreach (JobTicketDocumentsViewModel item in request.JobTicketDocumentsViewModels)
+                    {
+                        JobTicketDocuments JobTicketDocumentsDetail = db.JobTicketDocuments.Where(p => p.DocumentId == item.DocumentId).FirstOrDefault();
+                        if (JobTicketDocumentsDetail != null)
+                        {
+                            JobTicketDocumentsDetail.UpdatedDate = request.UpdatedDate;
+                        }
+                        else
+                        {
+                            if (item.file != null && item.file.Length > 0)
+                            {
+                                MemoryStream ms = new MemoryStream();
+                                item.file.CopyTo(ms);
+                                byte[] fileBytes = ms.ToArray();
+                                string base64 = Convert.ToBase64String(fileBytes);
+                                item.ImageBase64 = base64;
+                                ms.Dispose();
+
+                                #region Save New Image
+                                string name = Guid.NewGuid().ToString();
+                                string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+
+                                #endregion
+                                JobTicketDocumentsDetail = new JobTicketDocuments
+                                {
+                                    JobTicketId = jobTicket.JobTicketId,
+                                    FileName = savedImageName,
+                                    CreatedDate = request.UpdatedDate
+                                };
+                                db.JobTicketDocuments.Add(JobTicketDocumentsDetail);
+                            }
+                        }
+                    }
+                        #endregion
+
+                        db.SaveChanges();
+
+                    var jtDetails = JobTicketDetailForPrint(jobTicket.JobTicketId);
+                    StringBuilder FTHtml = new StringBuilder();
+                    //FTHtml = TicketDetailHTMLForPrint(jtDetails);
+                    //if (!string.IsNullOrWhiteSpace(Convert.ToString(FTHtml)))
+                    //{
+                    //    InvoicePDFwithJT(FTHtml.ToString(), PrintFileName, "JobTicketFile");
+                    //}
+                    List<Guid> purchaseOrderIds = db.JobTicketsPOMapping.Where(p => p.JobTicketId == jobTicket.JobTicketId).Select(p => p.PurchaseOrderId).Distinct().ToList();
+                    transaction.Commit();
+                    response.Message = $"Job Ticket {CommonString.SaveMsg}";
+                    response.Data = purchaseOrderIds;
+                    #endregion
+
+                    _CommonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.JobTicketApproval, jobTicket.JobTicketId.ToString(), request.JobTicketId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, changesMadeBy, request.JobTicketId != Guid.Empty ? true : false);
 
                 }
                 catch (Exception ex)
@@ -13817,12 +13806,6 @@ namespace Rogue.API.Repository
 
                 }
 				#endregion
-				#region JobTicketDocuments
-				SaveDoc doc = new SaveDoc();
-				string domainURL = _options.BaseAPIURL;
-				List<string> JobTicketDocumentNames = db.JobTicketDocuments.Where(c => c.JobTicketId == jobTicketId).Select(c => domainURL + doc.GetImageURL(c.FileName, ImageTypeEnum.JobTicketDocuments)).ToList();
-				ftinv.ListOfJobTicketDocumentNames.AddRange(JobTicketDocumentNames);
-				#endregion
 			}
 			return ftinv;
         }
@@ -14416,22 +14399,6 @@ namespace Rogue.API.Repository
 
                 FTHtml = FTHtml.Replace("{InvoiceTotal}", InvTotal.ToString());
                 FTHtml = FTHtml.Replace("{Description}", JobTicketDetail.Description);
-
-				StringBuilder imageGrid = new StringBuilder();
-				foreach (var imageName in JobTicketDetail.ListOfJobTicketDocumentNames)
-				{
-					imageGrid.Append($@"
-        <table width='100%' style='page-break-before: always;border: none;height: 800px;'>
-            <tr>
-                <td style='padding: 0; vertical-align: middle; text-align: center;height: 800px;'>
-                    <img src='{imageName}' style='width:100%; height:auto; border:none;max-height: 600px' />
-                </td>
-            </tr>
-        </table>");
-				}
-
-				FTHtml = FTHtml.Replace("{Images}", imageGrid.ToString());
-
 			}
 
 			return FTHtml;
