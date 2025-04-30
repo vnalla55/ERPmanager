@@ -1053,11 +1053,11 @@ namespace Rogue.Web.Controllers
                 //}
                 if (isMobileUI)
                 {
-                    return PartialView("_AddFleetMobileUI", new JobTicketFleetDetailViewModel());
+                    return PartialView("_AddFleetMobileUI", jobTicketFleetDetailViewModel);
                 }
                 else
                 {
-                    return PartialView("_AddFleets", new JobTicketFleetDetailViewModel());
+                    return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
                 }
                 //return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
             }

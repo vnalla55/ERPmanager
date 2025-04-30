@@ -245,6 +245,7 @@ namespace Rogue.Common.Models
         public string category { get; set; }
         public bool isbundle { get; set; }
         public Nullable<long> itemclassid { get; set; }
+        public string ItemName { get; set; }
     }
 
     public class ItemCodePaginationModel
