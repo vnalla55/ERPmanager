@@ -8277,7 +8277,7 @@ function GetServicePOItemData(that) {
                             $(that).closest('tr').find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
                             $(that).closest('tr').find('.listEquipCharges').val(POServiceUOMId);
                             $(that).closest('tr').find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
-                            $(that).closest('tr').find('.listEquipCharges').select2('enable', true);
+                            $(that).closest('tr').find('.listEquipCharges').prop('disabled', false).trigger('change');
                         }
                 //    }
                 //}
