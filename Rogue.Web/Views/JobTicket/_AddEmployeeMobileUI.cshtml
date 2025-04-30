@@ -12,41 +12,6 @@
                              new { @class = "form-control item-class-dropdown-employee", @style = "width:100%" })
                 </div>
                 <div class="col-12 col-sm-6">
-                    <div class="table-column-head">Employee Name</div>
-                    @if (Model.Id != 0)
-                    {
-                        <div class="form-group item">
-                            @Html.DropDownListFor(
-                                     m => m.EmployeeId,
-                                     new SelectList(Model.ListOfEmployee, "Value", "Text", Model.EmployeeId),
-                                     "-- Select --",
-                                     new
-                                     {
-                                         @onchange = "GetEmployeePrediemMV(this);",
-                                         @class = "form-control listEmployee select2 mvselect2"
-                                     })
-                            @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="table-column-head">Select Employee</div>
-                        <div class="form-group item">
-                            @Html.DropDownListFor(
-                                     m => m.EmployeeId,
-                                     new SelectList(Model.ListOfEmployee, "Value", "Text"),
-                                     "-- Select --",
-                                     new
-                                     {
-                                         @onchange = "GetEmployeePrediemMV(this);",
-                                         @class = "form-control listEmployee select2 mvselect2"
-                                     })
-                            @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
-                        </div>
-                    }
-
-                </div>
-                <div class="col-12 col-sm-6">
                     <div class="table-column-head">Title Name</div>
                     @if (Model.Id != 0)
                     {
@@ -86,17 +51,51 @@
                         </div>
                     }
                 </div>
+                <div class="col-12 col-sm-6">
+                    <div class="table-column-head">Employee Name</div>
+                    @if (Model.Id != 0)
+                    {
+                        <div class="form-group item">
+                            @Html.DropDownListFor(
+                                     m => m.EmployeeId,
+                                     new SelectList(Model.ListOfEmployee, "Value", "Text", Model.EmployeeId),
+                                     "-- Select --",
+                                     new
+                                     {
+                                         @onchange = "GetEmployeePrediemMV(this);",
+                                         @class = "form-control listEmployee select2 mvselect2"
+                                     })
+                            @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="form-group item">
+                            @Html.DropDownListFor(
+                                     m => m.EmployeeId,
+                                     new SelectList(Model.ListOfEmployee, "Value", "Text"),
+                                     "-- Select --",
+                                     new
+                                     {
+                                         @onchange = "GetEmployeePrediemMV(this);",
+                                         @class = "form-control listEmployee select2 mvselect2"
+                                     })
+                            @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+                        </div>
+                    }
+
+                </div>
                 <div class="col-12 col-sm-6 mt-sm-0">
                     <div class="table-column-head">UOM</div>
                     <div class="table-column-content">
                         @if (Model.IsOverTime)
                         {
-                            @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetEmployeeRateMV(this);", @class = "form-control listEmpCharges select2 mvselect2",@readonly="readonly"})
+                            @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetEmployeeRateMV(this);", @class = "form-control listEmpCharges select2 mvselect2", @readonly = "readonly" })
                             @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
                         }
                         else
                         {
-                            @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetEmployeeRateMV(this);", @class = "form-control listEmpCharges select2 mvselect2"})
+                            @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetEmployeeRateMV(this);", @class = "form-control listEmpCharges select2 mvselect2" })
                             @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
                         }
                     </div>
@@ -119,21 +118,22 @@
                         @if (Model.PerDiemRequestId != Guid.Empty && Model.PerDiemRequestId != null)
                             @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control empHours text-right", @readonly = "readonly", @onchange = "CalculationTaxMV(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
                         else
-                            @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control empHours text-right", @onchange = "CalculationTaxMV(this,true);", @type = "number", @step = "any" , min = "0", oninput = "this.value = Math.abs(this.value)" })
-                        </div>
+                            @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control empHours text-right", @onchange = "CalculationTaxMV(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
+
                     </div>
-                    <div class="col">
-                        <div class="table-column-head">Rate ($)</div>
-                        <div class="table-column-content">
-                            @Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control text-right employeeRate", @onchange = "ItemTotalEmployeeMV(this,true);", @type = "number", @step = "any" })
-                        </div>
+                </div>
+                <div class="col">
+                    <div class="table-column-head">Rate ($)</div>
+                    <div class="table-column-content">
+                        @Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control text-right employeeRate", @onchange = "ItemTotalEmployeeMV(this,true);", @type = "number", @step = "any" })
                     </div>
-                    <div class="col-auto d-flex align-items-center">
-                        <div class="table-single-line">
-                            <div class="row gutter-0">
-                                <div class="col-auto pt-1">Tax</div>
-                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                    @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+                </div>
+                <div class="col-auto d-flex align-items-center">
+                    <div class="table-single-line">
+                        <div class="row gutter-0">
+                            <div class="col-auto pt-1">Tax</div>
+                            <div class="col-auto text-left d-flex align-items-center ml-2">
+                                @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
                                 {
                                     @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @disabled = "disabled" })
                                 }
@@ -191,7 +191,7 @@
             @Html.HiddenFor(p => p.UsedHours, new { @class = "UsedHours" })
             @Html.HiddenFor(p => p.NoOfHoursDay, new { @class = "NoOfHoursDay" })
             @Html.HiddenFor(p => p.IsOverTime, new { @class = "IsOverTime" })
-            @Html.HiddenFor(p=>p.MileageRequestId,new {@class= "MileageRequestId" })
+            @Html.HiddenFor(p => p.MileageRequestId, new { @class = "MileageRequestId" })
         </div>
     }
 </div>
