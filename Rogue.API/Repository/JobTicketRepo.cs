@@ -1336,7 +1336,7 @@ namespace Rogue.API.Repository
                             db.JobTicketEmployeeDetail.AddRange(jobTicketEmployeeDetails);
                         db.SaveChanges();
 
-                        List<JobTicketFleetDetail> jobTicketFleetDetails = request.JobTicketFleetDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.FleetId != Guid.Empty).Select(p => new JobTicketFleetDetail()
+                        List<JobTicketFleetDetail> jobTicketFleetDetails = request.JobTicketFleetDetailViewModels.Where(p => /*p.PurchaseOrderId != Guid.Empty*/p.ItemCodeId != Guid.Empty && p.FleetId != Guid.Empty).Select(p => new JobTicketFleetDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             FleetId = p.FleetId,
@@ -1359,7 +1359,7 @@ namespace Rogue.API.Repository
                         if (jobTicketFleetDetails != null && jobTicketFleetDetails.Count > 0)
                             db.JobTicketFleetDetail.AddRange(jobTicketFleetDetails);
 
-                        List<JobTicketEquipmentsDetail> jobTicketEquipmentsDetails = request.JobTicketEquipmentsDetailViewModels.Where(p => p.PurchaseOrderId != null && p.EquipmentId != null).Select(p => new JobTicketEquipmentsDetail()
+                        List<JobTicketEquipmentsDetail> jobTicketEquipmentsDetails = request.JobTicketEquipmentsDetailViewModels.Where(p => /*p.PurchaseOrderId != null*/p.ItemCodeId != Guid.Empty && p.EquipmentId != null).Select(p => new JobTicketEquipmentsDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             EquipmentId = p.EquipmentId,
@@ -1403,7 +1403,7 @@ namespace Rogue.API.Repository
                         if (jobTicketHaulDetails != null && jobTicketHaulDetails.Count > 0)
                             db.JobTicketHaulDetail.AddRange(jobTicketHaulDetails);
 
-                        List<JobTicketServiceDetail> jobTicketServiceDetails = request.JobTicketServiceDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.ServiceId != Guid.Empty).Select(p => new JobTicketServiceDetail()
+                        List<JobTicketServiceDetail> jobTicketServiceDetails = request.JobTicketServiceDetailViewModels.Where(p => /*p.PurchaseOrderId != Guid.Empty*/p.ItemCodeId != Guid.Empty && p.ServiceId != Guid.Empty).Select(p => new JobTicketServiceDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             ServiceId = p.ServiceId,
@@ -1790,8 +1790,9 @@ namespace Rogue.API.Repository
 
                     jobTicketTotalAmount = updateValue.EmployeeDetailTotalAmount + updateValue.ContractEmployeeTotalAmount + +updateValue.FleetDetailTotalAmount + updateValue.EquipmentsDetailTotalAmount +
                                            updateValue.HaulDetailTotalAmount + updateValue.ServiceDetailTotalAmount + updateValue.MaterialDetailTotalAmount + updateValue.PerDiemRequestTotalAmount;
-                    jobTicket.TotalJobTicketAmount = jobTicketTotalAmount;
-
+                    updateValue.TotalJobTicketAmount = jobTicketTotalAmount;
+                    db.Entry(updateValue).State = EntityState.Modified;
+                    db.SaveChanges();
                     #endregion
 
                     #region Manage History Table - Inserting Record
