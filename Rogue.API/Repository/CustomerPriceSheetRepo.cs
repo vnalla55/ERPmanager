@@ -1627,7 +1627,7 @@ namespace Rogue.API.Repository
                    .Select(dt => new ItemCodeSelectListData
                    {
                        id = dt.ItemCodeId.ToString(),
-                       text = dt.ItemCodeName,
+                       text = dt.ItemName,
                        category = dt.ItemCategoryId.ToString()
                    });
 

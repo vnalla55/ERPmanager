@@ -1470,25 +1470,16 @@ $(document).ready(function () {
                     width: 'resolve',
                     dropdownParent: $('#dropdown-container'),
                     templateResult: function (item) {
-                        // Customize how results appear in the dropdown
-                        if (!item.id) {
-                            return item.text; // For the placeholder
-                        }
-                        const category = item.category ? item.category : ''; // Show blank if category is null
-                        const bundle = item.isbundle;
-                        return $(` 
+                        if (!item.id) return item.text;
+                        const itemName = item.ItemName || '';
+                        return $(`
                         <div style="display: flex; justify-content: space-between;">
-                            <span data-bundle="${bundle}">${item.text}</span>
-                            <small class="text-muted">${category}</small>
-                        </div>
-                    `);
+                        <span>${item.text}</span> <!-- Left: ItemCodeName -->
+                        <span style="color: #888;">${itemName}</span> <!-- Right: ItemName -->
+                        </div>`);
                     },
                     templateSelection: function (item) {
-                        // Customize how selected item appears
-                        if (!item.id) {
-                            return item.text; // For the placeholder
-                        }
-                        return `${item.text}`;
+                        return item.text || '';
                     }
                 });
 
@@ -4724,7 +4715,7 @@ function SavePOClosedListGrid(e) {
         }
 
         var gridName = "POClosedList";
-      
+
 
         $.ajax({
             url: '/Common/SaveGridColumnWidth',
@@ -4738,7 +4729,7 @@ function SavePOClosedListGrid(e) {
             },
             success: function (response) {
                 if (response.Code == 200) {
-                 //   toastr.success("Grid changes saved successfully.", "Success");
+                    //   toastr.success("Grid changes saved successfully.", "Success");
                 } else {
                     toastr.error("Internal Server Error", "Error");
                 }

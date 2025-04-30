@@ -2031,9 +2031,10 @@ $(document).ready(function () {
             if (Service.POName != '' && Service.POName != undefined) {
                 var html = '';
                 html = '<tr>' +
+                    '<td>' + Service.ItemClass + '</td>' +
                     '<td>' + Service.POName + '</td>' +
                     //'<td>' + Service.Services + '</td>' +
-                    '<td>' + Service.IsMarkUp + '</td>' +
+                    //'<td>' + Service.IsMarkUp + '</td>' +
                     '<td>' + Service.RateType + '</td>' +
                     '<td class="text-right">' + Service.Quantity + '</td>' +
                     '<td class="text-right">' + Service.Rate + '</td>' +
@@ -2046,17 +2047,15 @@ $(document).ready(function () {
 
                 var mvhtml = `<div class="row mvservicesummryrow">
                         <div class="col-12 col-sm-6 pt-2 mb-3">
-        <div class="table-column-head">Item Class</div>
-        ${Service.ItemClass}
-    </div>
+                                    <div class="table-column-head">Item Class</div>
+                                    <div class="table-column-content">
+                                            ${Service.ItemClass}
+                                    </div>
                                     <div class="col-12 col-sm-6 pt-2 mb-3">
                                     <div class="table-column-head">Service</div>
                                             ${Service.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Service.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
+                                        </div>
+                                    
                                     <div class="col-12 col-sm-6 mt-3 mt-sm-0">
                                         <div class="table-column-head">UOM</div>
                                             <div class="table-column-content">
@@ -2157,10 +2156,7 @@ $(document).ready(function () {
                                      <div class="table-column-head">Service</div>
                                             ${Service.POName}
                                     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Service.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
+                                  
                                     <div class="col-12 col-sm-6 mt-3 mt-sm-0">
                                         <div class="table-column-head">UOM</div>
                                             <div class="table-column-content">
@@ -4396,7 +4392,7 @@ $(document).ready(function () {
         //    toastr.info("Please select Supervisor", "Validation");
         //    return;
         //}
-
+        var isMobileView = window.innerWidth < 768;
         var cusId = $("#CustomerId").val();
         if (cusId == undefined || cusId == "") {
             toastr.info("Please select Customer", "Validation");
@@ -4433,13 +4429,14 @@ $(document).ready(function () {
         $.ajax({
             url: _url,
             type: 'POST',
-            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, isMobileUI: false },
+            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, isMobileUI: isMobileView },
             success: function (result) {
-                $('#tblEmployee').append(result);
-                var that = $("#tblEmployee tbody tr:last");
-                var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
-                JobClassTaxable(that, JobClassType);
-
+                console.log("Employee Add Result:", result); 
+                if (isMobileView) {
+                    $('#tblEmployeeMobile').append(result);
+                } else {
+                    $('#tblEmployee').append(result);
+                }
                 $(".listEmployee").select2();
                 $(".listEmpCharges").select2();
                 $(".item-class-dropdown-employee").select2();
@@ -7082,6 +7079,7 @@ function SetFleetPoBlankItemToGrid() {
             /*$("#tblFleet tr:last .listFleetCharges").val('');*/
 
             $(".listFleetCharges").select2();
+            $("#tblFleet tr:last .item-class-dropdown").select2();
         },
         error: function (jqXHR) {
         },
