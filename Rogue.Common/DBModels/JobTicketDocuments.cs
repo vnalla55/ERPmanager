@@ -11,9 +11,8 @@ namespace Rogue.Common.DBModels
         public Guid JobTicketId { get; set; }
 
         public string FileName { get; set; }
-		public double Latitude { get; set; }
-		public double Longitude { get; set; }
-		public Nullable<DateTime> CreatedDate { get; set; }
+
+        public Nullable<DateTime> CreatedDate { get; set; }
 
         public Nullable<DateTime> UpdatedDate { get; set; }
     }

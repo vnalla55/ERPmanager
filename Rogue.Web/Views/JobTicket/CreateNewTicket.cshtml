@@ -1,5 +1,4 @@
 ﻿@using Rogue.Common.Models;
-@Html.AntiForgeryToken()
 @model Rogue.Common.Models.JobTicketViewModel
 @{
 	if (Model.JobTicketId != Guid.Empty)
@@ -363,7 +362,7 @@
 											</div>
 											<div class="col-sm-6 col-md-3">
 												<div class="form-group position-relative">
-													<label for="ItemClassIds">Item Class<samp class="text-danger">*</samp></label>
+													<label for="ItemClassIds">Item Class</label>
 													<select id="ItemClassIds" multiple="multiple" class="form-control select2 ItemClassIds" name="ItemClassIds">
 														@if (Model.ListOfClass != null)
 														{
@@ -1417,12 +1416,14 @@
 
 	<script>
 		function removeDiv(that, Id) {
-			if (Id !== undefined || Id === '0') {
-				var fileNameToRemove = that.id;
-				fileCollection = fileCollection.filter(function (file) {
-					return file.name !== fileNameToRemove;
-				});
+			if (Id != undefined || Id != 0) {
 
+				var fileInput = document.querySelector('input[type="file"]');
+				fileCollection = Array.from(fileInput.files);
+				var demo = fileCollection.filter(function (obj) {
+					return obj.name !== that.id;;
+				})
+				fileCollection = demo;
 				$(that).parent('div').remove();
 				return;
 			}
