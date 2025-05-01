@@ -19,13 +19,21 @@
 
                 @* @Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItemDescription, "id", "text"), "-- Select --", new { @class = "form-control ItemDescription", @style = "width:100%", @onchange = "GetItemDetail(this)" }) *@
                 @Html.DropDownListFor(m => m.ItemCodeId,
-                         new SelectList(Model.ListOfItemDescription.Select(x => new
+                         new SelectList(
+                         Model.ListOfItemDescription.Select(x => new
                          {
                              Value = x.id,
-                             Text = x.text + " | " + x.ItemName
-                         }), "Value", "Text"),
-                         "-- Select --",
-                         new { @class = "form-control ItemDescription select2", @style = "width:100%", @onchange = "GetItemDetail(this)" })
+                             Text = !string.IsNullOrWhiteSpace(x.ItemName)
+                         ? x.text + " | " + x.ItemName
+                         : x.text
+                         }),
+                         "Value", "Text", Model.ItemCodeId),
+                         new
+                         {
+                             @class = "form-control ItemDescription select2",
+                             @style = "width:100%",
+                             @onchange = "GetItemDetail(this)"
+                         })
 
 
             </div>
