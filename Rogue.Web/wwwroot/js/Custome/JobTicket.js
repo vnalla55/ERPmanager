@@ -8213,9 +8213,10 @@ function SetServicePoBlankItemToGrid() {
 var POServiceUOMId;
 var POServiceUOMName;
 function GetServicePOItemData(that) {
+    var $row = $(that).closest('tr').length > 0 ? $(that).closest('tr') : $(that).closest('.container-fluid');
 
-    $(that).closest('tr').find('.listEquipCharges').empty();
-    $(that).closest('tr').find('.listEquipCharges').append("<option value>-- Select --</option>");
+    $row.find('.listEquipCharges').empty();
+    $row.find('.listEquipCharges').append("<option value>-- Select --</option>");
 
     var BillType = $('#BillingTypeId').find(":selected").text();
     var ProjectId = $("#ProjectId").val();
@@ -8229,14 +8230,14 @@ function GetServicePOItemData(that) {
     var POId = $(that).val().split(',')[0];
 
     var isAsset = false;
-    if ($(that).closest('tr').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('tr').find('option:selected').attr("data-isasset") == 'True') {
+    if ($(that).find('option:selected').attr("data-isasset") == 'true' || $(that).find('option:selected').attr("data-isasset") == 'True') {
         isAsset = true;
     }
+
     var ServicesId = $(that).val().split(',')[1];
-
     var cusId = $("#CustomerId").val();
-
     var _url = '/JobTicket/GetServicePOItemDetails';
+
     $.ajax({
         url: _url,
         type: 'POST',
@@ -8248,60 +8249,56 @@ function GetServicePOItemData(that) {
                 toastr.info("No data found.", "Info");
                 return;
             }
+
             if (result.Data == undefined) {
                 POServiceUOMId = '';
                 POServiceUOMName = '';
-                $(that).closest('tr').find('.qty').val(0);
-                $(that).closest('tr').find('.employeeRate').val(0.00);
-                $(that).closest('tr').find('#hdnMarkup').val('');
-            }
-            else {
+                $row.find('.qty').val(0);
+                $row.find('.employeeRate').val(0.00);
+                $row.find('#hdnMarkup').val('');
+            } else {
                 clearTRValue(that);
 
                 if (result.Data.ListOfEquipmentChargesType.length > 0) {
                     for (var i = 0; i < result.Data.ListOfEquipmentChargesType.length; i++) {
-                        $(that).closest('tr').find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
+                        $row.find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
                     }
                 }
 
-                $(that).closest('tr').find('.qty').val(result.Data.Quantity);
+                $row.find('.qty').val(result.Data.Quantity);
                 POServiceUOMId = result.Data.UOMforCustomerAndVendorId;
                 POServiceUOMName = result.Data.UOMforCustomerAndVendorName;
-                // Bill Type = Bid Or ChangeOrder
-                //if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
-                //    if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
-                        $(that).closest('tr').find('.IsMarkUp').attr("disabled", "disabled");
-                        $(that).closest('tr').find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
-                        if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
-                            $(that).closest('tr').find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
-                            $(that).closest('tr').find('.listEquipCharges').val(POServiceUOMId);
-                            $(that).closest('tr').find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
-                            $(that).closest('tr').find('.listEquipCharges').prop('disabled', false).trigger('change');
-                        }
-                //    }
-                //}
+                $row.find('.IsMarkUp').attr("disabled", "disabled");
+                $row.find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
-                $(that).closest('tr').find('#hdnMarkup').val(result.Data.Rate);
-                $(that).closest('tr').find('.MarkUpAmount').val(result.Data.Rate);
+                if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
+                    $row.find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
+                    $row.find('.listEquipCharges').val(POServiceUOMId);
+                    $row.find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
+                    $row.find('.listEquipCharges').prop('disabled', false).trigger('change');
+                }
 
-                //remove bind po item in list.
+                $row.find('#hdnMarkup').val(result.Data.Rate);
+                $row.find('.MarkUpAmount').val(result.Data.Rate);
+
                 servicePoList = servicePoList.filter(function (elem) {
                     return elem.value != POId + ',' + ServicesId.toUpperCase();
                 });
 
-                $(that).closest('tr').find('#hdnServicesId').val(ServicesId);
-                $(that).closest('tr').find('#hdnPOId').val(POId);
-
-                $(that).closest('tr').find('.itemId').val(ServicesId);
-                $(that).closest('tr').find('.PoId').val(POId);
-                $(that).closest('tr').find('.IsAsset').val(isAsset);
+                $row.find('#hdnServicesId').val(ServicesId);
+                $row.find('#hdnPOId').val(POId);
+                $row.find('.itemId').val(ServicesId);
+                $row.find('.PoId').val(POId);
+                $row.find('.IsAsset').val(isAsset);
             }
+
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
             JobClassTaxable(that, JobClassType);
             ItemTotalEqupment(that);
         },
         error: function (jqXHR) {
+            console.error("Error in GetServicePOItemData:", jqXHR);
         },
         complete: function (jqXHR, status) {
         }
