@@ -1421,18 +1421,21 @@ $(document).ready(function () {
     $(document).on("focus", "#formPurchaseOrder .ItemDescription", function (e) {
         if (!isAddOnFlyItem) {
             var $this = $(this);
-            $(this).removeAttr('aria-hidden');
             var vendorId = $("#VendorId").val();
-            if (vendorId == '') return;
+            if (!vendorId) return;
 
-            // Check if Select2 is already initialized
             if (!$this.data("select2")) {
-                // Temporarily disable the global ajaxStart and ajaxComplete handlers
-                //$(document).off('ajaxStart');
-                //$(document).off('ajaxComplete');
 
-                // Initialize Select2 with AJAX
-                $(this).select2({
+                // ✅ STEP 1: Pre-inject selected item
+                const selectedId = $this.data("id");
+                const selectedText = $this.data("text");
+                if (selectedId && selectedText) {
+                    const option = new Option(selectedText, selectedId, true, true);
+                    $this.append(option).trigger('change');
+                }
+
+                // ✅ STEP 2: Init Select2
+                $this.select2({
                     placeholder: "-- Select --",
                     ajax: {
                         url: '/PurchaseOrder/GetPODetailItems',
@@ -1445,52 +1448,35 @@ $(document).ready(function () {
                                 vendorId: vendorId
                             };
                         },
-                        // Show the loader before the request is sent
-                        beforeSend: function () {
-                            $('#divLoading').hide();
-                        },
-                        // Hide the loader after the request completes
-                        complete: function (xhr) {
-                            if (xhr.status == 401) {
-                                location.reload(true);
-                            }
-                            hideLoader();  // Hide the loader after the request completes
-                        },
                         processResults: function (data) {
                             return {
                                 results: data.results,
                                 pagination: {
-                                    more: data.pagination ? data.pagination.more : false
+                                    more: data.pagination?.more || false
                                 }
                             };
                         }
                     },
-
                     minimumInputLength: 0,
                     width: 'resolve',
                     dropdownParent: $('#dropdown-container'),
                     templateResult: function (item) {
                         if (!item.id) return item.text;
+                        const itemCodeName = item.text || '';
                         const itemName = item.ItemName || '';
                         return $(`
-                        <div style="display: flex; justify-content: space-between;">
-                        <span>${item.text}</span> <!-- Left: ItemCodeName -->
-                        <span style="color: #888;">${itemName}</span> <!-- Right: ItemName -->
+                        <div style="display: flex; justify-content: space-between; width: 100%;">
+                            <div style="width: 40%; font-weight: bold;">${itemCodeName}</div>
+                            <div style="width: 58%; font-size: 12px; color: #666;">${itemName}</div>
                         </div>`);
                     },
                     templateSelection: function (item) {
                         return item.text || '';
                     }
                 });
-
-                // Open the Select2 dropdown only after the initialization
-                setTimeout(function () {
-                    $this.select2("open");
-                }, 10);
             }
         }
     });
-
 
 
     $('.datetimepickerReceivedDate').datetimepicker({
