@@ -7387,7 +7387,6 @@ function SetEqupmentPoBlankItemToGrid() {
 var POEquipmentUOMId;
 var POEquipmentUOMName;
 function GetEquipmentPOItemData(that) {
-    debugger;
     //$("#tblEquipments tr:last .po-dropdown").select2();
     $(that).closest('tr').find('.listEquipCharges').empty();
     $(that).closest('tr').find('.listEquipCharges').append("<option value>-- Select --</option>");
