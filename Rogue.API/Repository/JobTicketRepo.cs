@@ -411,8 +411,11 @@ namespace Rogue.API.Repository
                         #region Delete JobTicketDocuments
 
                         var oldJobTicketDocumentList = db.JobTicketDocuments.Where(p => p.JobTicketId == jobTicket.JobTicketId);
+                        if(request.JobTicketDocumentsViewModels != null) { 
                         var newDetailsDocIds = request.JobTicketDocumentsViewModels.Select(p => p.DocumentId).ToList();
-                        var deleteJobTicketDocumentList = oldJobTicketDocumentList.Where(p => !newDetailsDocIds.Any(u => u == p.DocumentId)).ToList();
+                        oldJobTicketDocumentList = oldJobTicketDocumentList.Where(p => !newDetailsDocIds.Any(u => u == p.DocumentId));
+                        }
+                        var deleteJobTicketDocumentList = oldJobTicketDocumentList.ToList();
                         if (deleteJobTicketDocumentList != null && deleteJobTicketDocumentList.Count > 0)
                         {
                             #region Remove Images Deleted By User
@@ -453,6 +456,7 @@ namespace Rogue.API.Repository
                                         FileName = savedImageName,
                                         Latitude = item.Latitude,
                                         Longitude = item.Longitude,
+                                        CreatedBy = currentUserId,
                                         CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate
                                     };
                                     db.JobTicketDocuments.Add(jobTicketDocuments);
@@ -517,6 +521,7 @@ namespace Rogue.API.Repository
                                         FileName = savedImageName,
                                         Latitude = item.Latitude,
                                         Longitude = item.Longitude,
+                                        CreatedBy = currentUserId,
                                         CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate
                                     };
                                     db.JobTicketDocuments.Add(jobTicketDocuments);
@@ -1336,7 +1341,7 @@ namespace Rogue.API.Repository
                             db.JobTicketEmployeeDetail.AddRange(jobTicketEmployeeDetails);
                         db.SaveChanges();
 
-                        List<JobTicketFleetDetail> jobTicketFleetDetails = request.JobTicketFleetDetailViewModels.Where(p => /*p.PurchaseOrderId != Guid.Empty*/p.ItemCodeId != Guid.Empty && p.FleetId != Guid.Empty).Select(p => new JobTicketFleetDetail()
+                        List<JobTicketFleetDetail> jobTicketFleetDetails = request.JobTicketFleetDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.FleetId != Guid.Empty).Select(p => new JobTicketFleetDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             FleetId = p.FleetId,
@@ -1359,7 +1364,7 @@ namespace Rogue.API.Repository
                         if (jobTicketFleetDetails != null && jobTicketFleetDetails.Count > 0)
                             db.JobTicketFleetDetail.AddRange(jobTicketFleetDetails);
 
-                        List<JobTicketEquipmentsDetail> jobTicketEquipmentsDetails = request.JobTicketEquipmentsDetailViewModels.Where(p => /*p.PurchaseOrderId != null*/p.ItemCodeId != Guid.Empty && p.EquipmentId != null).Select(p => new JobTicketEquipmentsDetail()
+                        List<JobTicketEquipmentsDetail> jobTicketEquipmentsDetails = request.JobTicketEquipmentsDetailViewModels.Where(p => p.PurchaseOrderId != null && p.EquipmentId != null).Select(p => new JobTicketEquipmentsDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             EquipmentId = p.EquipmentId,
