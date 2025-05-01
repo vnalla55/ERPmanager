@@ -41,7 +41,7 @@ function ClearSearchApprovedTicket() {
 
 function fetchJobTicketPrintFilePdf(jobTicketId) {
     console.log("Triggered fetchJobTicketPrintFilePdf for:", jobTicketId); // Debug log
-    debugger; // So you can verify it hits
+      // So you can verify it hits
     $.ajax({
         url: '/JobTicket/GenerateJobTicketPdf',
         type: 'POST',
@@ -5155,7 +5155,7 @@ function SetEmployeeRate(that) {
 
 
 function GetEmployeesByTitleId(employeeTitleId, row) {
-    debugger;
+     
     if (employeeTitleId) {
         $.ajax({
             url: "/JobTicket/GetEmployeesByTitleId",
@@ -7387,6 +7387,7 @@ function SetEqupmentPoBlankItemToGrid() {
 var POEquipmentUOMId;
 var POEquipmentUOMName;
 function GetEquipmentPOItemData(that) {
+    debugger;
     //$("#tblEquipments tr:last .po-dropdown").select2();
     $(that).closest('tr').find('.listEquipCharges').empty();
     $(that).closest('tr').find('.listEquipCharges').append("<option value>-- Select --</option>");
@@ -9577,7 +9578,7 @@ $(document).on('change', '.item-class-dropdown', function () {
     } else {
         // Mobile UI case
         $row = $(this).closest('.container-fluid');
-        jtCategory = $row.find('.table-column').data('category') || 'Service'; // Default fallback
+        jtCategory = $row.find('.table-column').data('category')
     }
 
     const itemClassId = $(this).val();

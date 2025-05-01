@@ -550,7 +550,7 @@ function SetFleetPoBlankItemToGridMV() {
 }
 
 function GetEquipmentPOItemDataMV(that) {
-
+     
     $(that).parent().parent().parent().parent().find('.listEquipCharges').empty();
     $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value>-- Select --</option>");
     var BillType = $('#BillingTypeId').find(":selected").text();
@@ -1948,7 +1948,6 @@ function convertTime12to24MV(time12h, toRemove = 0) {
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
 }
 function GetEmployeesByTitleId(employeeTitleId, row) {
-    debugger;
     if (employeeTitleId) {
         $.ajax({
             url: "/JobTicket/GetEmployeesByTitleId",
