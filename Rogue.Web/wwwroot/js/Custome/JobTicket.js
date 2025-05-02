@@ -664,7 +664,7 @@ $(document).ready(function () {
                     </a>
                     <div class="file-img align-items-center d-table text-center w-100">
                         <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 143px; max-height: 120px;"/>
+                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
                         </div>
                     </div>
                     <div class="img-name">${file.name}</div>
@@ -727,7 +727,7 @@ $(document).ready(function () {
                 </a>
                 <div class="file-img align-items-center d-table text-center w-100">
                     <div class="d-table-cell align-middle">
-                        <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 143px; max-height: 120px;"/>
+                        <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
                     </div>
                 </div>
                 <div class="img-name">${file.name}</div>
