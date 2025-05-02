@@ -247,6 +247,8 @@ namespace Rogue.API.Repository
                                                                   DocumentId = pod.DocumentId,
                                                                   JobTicketId = pod.JobTicketId,
                                                                   FileName = pod.FileName,
+                                                                  Latitude = pod.Latitude,
+                                                                  Longitude = pod.Longitude,
                                                                   ImageFullPath = domainURL + doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments)
                                                               }).ToList();
                 }
@@ -13885,8 +13887,12 @@ namespace Rogue.API.Repository
                 #region JobTicketDocuments
                 SaveDoc doc = new SaveDoc();
                 string domainURL = _options.BaseAPIURL;
-                List<string> JobTicketDocumentNames = db.JobTicketDocuments.Where(c => c.JobTicketId == jobTicketId).Select(c => domainURL + doc.GetImageURL(c.FileName, ImageTypeEnum.JobTicketDocuments)).ToList();
-                ftinv.ListOfJobTicketDocumentNames.AddRange(JobTicketDocumentNames);
+                List<JobTicketDocuments> jobTicketDocuments = db.JobTicketDocuments.AsNoTracking().Where(c => c.JobTicketId == jobTicketId).ToList();
+                foreach(var item in jobTicketDocuments)
+                {
+                    item.FileName = domainURL + doc.GetImageURL(item.FileName, ImageTypeEnum.JobTicketDocuments);
+				}
+                ftinv.ListOfJobTicketDocument.AddRange(jobTicketDocuments);
                 #endregion
             }
             return ftinv;
@@ -14483,15 +14489,20 @@ namespace Rogue.API.Repository
                 FTHtml = FTHtml.Replace("{Description}", JobTicketDetail.Description);
 
                 StringBuilder imageGrid = new StringBuilder();
-                foreach (var imageName in JobTicketDetail.ListOfJobTicketDocumentNames)
+                foreach (var jobTicketDocument in JobTicketDetail.ListOfJobTicketDocument)
                 {
                     imageGrid.Append($@"
         <table width='100%' style='page-break-before: always;border: none;height: 800px;'>
             <tr>
                 <td style='padding: 0; vertical-align: middle; text-align: center;height: 800px;'>
-                    <img src='{imageName}' style='width:100%; height:auto; border:none;max-height: 600px' />
+                    <img src='{jobTicketDocument.FileName}' style='width:100%; height:auto; border:none;max-height: 600px' />
                 </td>
             </tr>
+            <tr>
+                <td>
+                    Latitude: {jobTicketDocument.Latitude} Longitude: {jobTicketDocument.Longitude}
+                </td>
+</tr>
         </table>");
                 }
 

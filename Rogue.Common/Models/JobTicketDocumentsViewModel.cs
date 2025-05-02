@@ -14,8 +14,8 @@ namespace Rogue.Common.Models
         public string ImageBase64 { get; set; }
 
         public string ImageFullPath { get; set; }
-		public double Latitude { get; set; }
-		public double Longitude { get; set; }
+		public double? Latitude { get; set; }
+		public double? Longitude { get; set; }
 		public IFormFile file { get; set; }
 
     }
