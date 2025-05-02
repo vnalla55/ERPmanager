@@ -834,7 +834,7 @@ $(document).ready(function () {
 
     $(document).on("click", ".resp-tab-active", function (e) {
         if ($(this).text() == 'Summary') {
-            //PrepareSummary();
+            PrepareSummary();
         }
     });
 
@@ -6083,11 +6083,6 @@ function EditService(that) {
 
             $(".listService").select2();
             $(".listEquipCharges").select2();
-
-            // 👇 Add this line to refresh summary after edit
-            setTimeout(function () {
-                PrepareSummary();
-            }, 200);
         },
         error: function (jqXHR) {
         },
