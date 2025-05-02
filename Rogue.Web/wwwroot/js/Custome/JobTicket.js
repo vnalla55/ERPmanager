@@ -814,7 +814,7 @@ $(document).ready(function () {
     $(".projectDetail").hide();
 
     $(document).on("click", "#tabSummary", function (e) {
-        //PrepareSummary();
+        PrepareSummary();
     });
 
     $(document).on("click", ".resp-tab-active", function (e) {
@@ -6065,15 +6065,21 @@ function EditService(that) {
                 $('#tblServices > tbody > tr').eq(index).before(result);
             else
                 $('#tblServices > tbody > tr').eq(index - 1).after(result);
+
             $(".listService").select2();
             $(".listEquipCharges").select2();
+
+            // 👇 Add this line to refresh summary after edit
+            setTimeout(function () {
+                PrepareSummary();
+            }, 200);
         },
         error: function (jqXHR) {
         },
         complete: function (jqXHR, status) {
         }
     });
-};
+}
 
 function EditMaterial(that) {
     var POId = $("#PurchaseOrderId").val();
@@ -8191,7 +8197,7 @@ function SetServicePoBlankItemToGrid() {
                         $("#tblServices tr:last #ServicesPOListIds").find('option[value="' + value + '"]').remove();
             });
             $("#tblServices tr:last #ServicesPOListIds").val('');
-
+            /*PrepareSummary();*/
             //$("#tblServices tr:last .listEquipCharges").empty();
             //$("#tblServices tr:last .listEquipCharges").append("<option value='' selected>-- Select --</option>");
             //$.each(customerserviceUOMList, function (key, value) {
@@ -8273,7 +8279,9 @@ function GetServicePOItemData(that) {
                 $row.find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
                 if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
-                    $row.find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
+                    if ($row.find(".listEquipCharges option[value='" + POServiceUOMId + "']").length === 0) {
+                        $row.find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
+                    }
                     $row.find('.listEquipCharges').val(POServiceUOMId);
                     $row.find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
                     $row.find('.listEquipCharges').prop('disabled', false).trigger('change');
