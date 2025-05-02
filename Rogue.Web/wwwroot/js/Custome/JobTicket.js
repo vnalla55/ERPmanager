@@ -9576,8 +9576,8 @@ $(document).on('change', '.item-class-dropdown', function () {
         jtCategory = $row.data('category'); // For Web view
     } else {
         // Mobile UI case
-        $row = $(this).closest('.container-fluid');
-        jtCategory = $row.find('.table-column').data('category')
+        $row = $(this).closest('.table-column');
+        jtCategory = $row.data('category')
     }
 
     const itemClassId = $(this).val();

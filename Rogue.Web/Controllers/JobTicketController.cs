@@ -31,14 +31,16 @@ namespace Rogue.Web.Controllers
     [ValidateLogin]
     public class JobTicketController : Controller
     {
+        private readonly IFormDataContentHelper _FormDataContentHelper;
         private readonly ILogger<JobTicketController> _logger;
         private readonly IClaimsHelper _claimsHelper;
         private readonly IApiHelper _apiHelper;
         private readonly HttpClient _httpClient;
         private readonly IWebHostEnvironment _webHostEnvironment;
 
-        public JobTicketController(ILogger<JobTicketController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, HttpClient httpClient, IWebHostEnvironment webHostEnvironment)
+        public JobTicketController(IFormDataContentHelper FormDataContentHelper, ILogger<JobTicketController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, HttpClient httpClient, IWebHostEnvironment webHostEnvironment)
         {
+            _FormDataContentHelper = FormDataContentHelper;
             _logger = logger;
             _claimsHelper = claimsHelper;
             _apiHelper = apiHelper;
@@ -439,167 +441,19 @@ namespace Rogue.Web.Controllers
         /// </remarks>
         public IActionResult SaveOrUpdate(JobTicketViewModel request)
         {
-            ApiResponseModel response = new ApiResponseModel();
-            //if (request.JobTicketEmployeeDetailViewModels.Any(p => p.EmployeeId == Guid.Empty))
-            //{
-            //    response.Code = (int)HttpStatusCode.BadRequest;
-            //    response.Message = "Please Select Employee.";
-            //    return Json(response);
-            //}
-
-            //#region Uom not defiend
-            //if ((request.JobTicketEquipmentsDetailViewModels.Count > 0) && (request.JobTicketEquipmentsDetailViewModels.Any(x => x.UOMforCustomerAndVendorId == Guid.Empty)))
-            //{
-            //    response.Code = (int)HttpStatusCode.BadRequest;
-            //    response.Message = "UOM is not defined for this customer in Equipment so you will not create Job Ticket.";
-            //    return Json(response);
-            //}
-            //if ((request.JobTicketHaulDetailViewModels.Count > 0) && (request.JobTicketHaulDetailViewModels.Any(x => x.UOMforCustomerAndVendorId == Guid.Empty)))
-            //{
-            //    response.Code = (int)HttpStatusCode.BadRequest;
-            //    response.Message = "UOM is not defined for this customer in Haul so you will not create Job Ticket.";
-            //    return Json(response);
-            //}
-            //if ((request.JobTicketServiceDetailViewModels.Count > 0) && (request.JobTicketServiceDetailViewModels.Any(x => x.UOMforCustomerAndVendorId == Guid.Empty)))
-            //{
-            //    response.Code = (int)HttpStatusCode.BadRequest;
-            //    response.Message = "UOM is not defined for this customer in Service so you will not create Job Ticket.";
-            //    return Json(response);
-            //}
-            //if ((request.JobTicketMaterialDetailViewModels.Count > 0) && (request.JobTicketMaterialDetailViewModels.Any(x => x.UOMforCustomerAndVendorId == Guid.Empty)))
-            //{
-            //    response.Code = (int)HttpStatusCode.BadRequest;
-            //    response.Message = "UOM is not defined for this customer in Material so you will not create Job Ticket.";
-            //    return Json(response);
-            //}
-            //#endregion
-
+            var response = new ApiResponseModel();
             try
             {
-                //var categoryArray = request.ItemCategoryIds.ToArray();
-                //var jsoncategoryArray = JsonConvert.SerializeObject(categoryArray);
-                //if (request.ItemCategoryIds != null)
-                //{
-                //    //multiContent.Add(new StringContent(jsoncategoryArray), "AsignedToIds");
-                //    multiContent.Add(new StringContent(jsoncategoryArray), "StrAsignedToIds");
-                //}
-
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-
-                MultipartFormDataContent multiContent = new MultipartFormDataContent();
-                multiContent.Add(new StringContent(request.AFENumber ?? ""), "AFENumber");
-                multiContent.Add(new StringContent(request.ApprovedBy ?? ""), "ApprovedBy");
-                multiContent.Add(new StringContent(request.ApprovedStatus.ToString()), "ApprovedStatus");
-                multiContent.Add(new StringContent(request.BillingTypeId?.ToString() ?? ""), "BillingTypeId");
-                multiContent.Add(new StringContent(request.BranchLocationId.ToString()), "BranchLocationId");
-                multiContent.Add(new StringContent(request.ChangeOrderId?.ToString() ?? ""), "ChangeOrderId");
-                multiContent.Add(new StringContent(request.ContractEmployeeTotalAmount.ToString()), "ContractEmployeeTotalAmount");
-                multiContent.Add(new StringContent(request.CreatedBy.ToString()), "CreatedBy");
-                multiContent.Add(new StringContent(request.CreatedDate.ToString("yyyy-MM-dd")), "CreatedDate");
-                multiContent.Add(new StringContent(request.CustomTaxRatesId?.ToString() ?? ""), "CustomTaxRatesId");
-                multiContent.Add(new StringContent(request.CustomerForemanId != null ? request.CustomerForemanId.ToString() : ""), "CustomerForemanId");
-                multiContent.Add(new StringContent(request.CustomerId.ToString()), "CustomerId");
-                multiContent.Add(new StringContent(request.CustomerSalesTaxTypeId?.ToString() ?? ""), "CustomerSalesTaxTypeId");
-                multiContent.Add(new StringContent(request.Description ?? ""), "Description");
-                multiContent.Add(new StringContent(request.EmployeeDetailTotalAmount.ToString()), "EmployeeDetailTotalAmount");
-                multiContent.Add(new StringContent(request.EquipmentsDetailTotalAmount.ToString()), "EquipmentsDetailTotalAmount");
-                multiContent.Add(new StringContent(request.FleetDetailTotalAmount.ToString()), "FleetDetailTotalAmount");
-                multiContent.Add(new StringContent(request.HaulDetailTotalAmount.ToString()), "HaulDetailTotalAmount");
-                multiContent.Add(new StringContent(request.IsSaveAsDraft.ToString()), "IsSaveAsDraft");
-                multiContent.Add(new StringContent(request.IsViewOnly ?? ""), "IsViewOnly");
-                multiContent.Add(new StringContent(request.ItemClassId.ToString()), "ItemClassId");
-                multiContent.Add(new StringContent(string.Join(",", request.ItemClassIds)), "ItemClassIdsHeader");
-                multiContent.Add(new StringContent(request.JobClassTypeId?.ToString() ?? ""), "JobClassTypeId");
-                multiContent.Add(new StringContent(request.JobDate.ToString("yyyy-MM-dd")), "JobDate");
-                multiContent.Add(new StringContent(request.JobTicketId.ToString()), "JobTicketId");
-                multiContent.Add(new StringContent(request.JobTicketNo ?? ""), "JobTicketNo");
-                multiContent.Add(new StringContent(request.LeaseLocationId != null ? request.LeaseLocationId.ToString() : ""), "LeaseLocationId");
-                multiContent.Add(new StringContent(request.MaterialDetailTotalAmount.ToString()), "MaterialDetailTotalAmount");
-                multiContent.Add(new StringContent(request.TaxPercentage.ToString()), "TaxPercentage");
-                multiContent.Add(new StringContent(request.TotalJobTicketAmount.ToString()), "TotalJobTicketAmount");
-
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.EquipmentsPOListIds ?? new List<string>())), "EquipmentsPOListIds");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.FleetPOListIds ?? new List<string>())), "FleetPOListIds");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.HaulPOListIds ?? new List<string>())), "HaulPOListIds");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.MaterialPOListIds ?? new List<string>())), "MaterialPOListIds");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ServicesPOListIds ?? new List<string>())), "ServicesPOListIds");
-
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.FillPurchaseOrderNo ?? new object())), "FillPurchaseOrderNo");
-
-                if (request.JobTicketDocumentsViewModels != null && request.JobTicketDocumentsViewModels.Count > 0)
-                {
-                    for (int m = 0; m < request.JobTicketDocumentsViewModels.Count; m++)
-                    {
-                        if (request.JobTicketDocumentsViewModels[m].file != null)
-                        {
-                            var fileContent = new ByteArrayContent(GetFileBytes(request.JobTicketDocumentsViewModels[m].file));
-                            fileContent.Headers.ContentType =
-                                MediaTypeHeaderValue.Parse("multipart/form-data");
-                            multiContent.Add(fileContent, "JobTicketDocumentsViewModels[" + m + "].file", request.JobTicketDocumentsViewModels[m].file.FileName);
-                            multiContent.Add(new StringContent(""), "JobTicketDocumentsViewModels[" + m + "].FileName");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
-						}
-						else
-                        {
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DocumentId.ToString()), "JobTicketDocumentsViewModels[" + m + "].DocumentId");
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FileName.ToString()), "JobTicketDocumentsViewModels[" + m + "].FileName");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
-						}
-					}
-                }
-               // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
-
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEquipmentsDetailViewModels ?? new List<JobTicketEquipmentsDetailViewModel>())), "JobTicketEquipmentsDetailViewModels");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketFleetDetailViewModels ?? new List<JobTicketFleetDetailViewModel>())), "JobTicketFleetDetailViewModels");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketHaulDetailViewModels ?? new List<JobTicketHaulDetailViewModel>())), "JobTicketHaulDetailViewModels");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketHistoryViewModels ?? new List<JobTicketHistoryViewModel>())), "JobTicketHistoryViewModels");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketMaterialDetailViewModels ?? new List<JobTicketMaterialDetailViewModel>())), "JobTicketMaterialDetailViewModels");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketServiceDetailViewModels ?? new List<JobTicketServiceDetailViewModel>())), "JobTicketServiceDetailViewModels");
-
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListChangeOrderRequest ?? new List<SelectListItem>())), "ListChangeOrderRequest");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfBilingType ?? new List<SelectListItem>())), "ListOfBilingType");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfBranchLocation ?? new List<SelectListItem>())), "ListOfBranchLocation");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfClass ?? new List<SelectListItem>())), "ListOfClass");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfCustomTaxRates ?? new List<CustomTaxRatesListViewModel>())), "ListOfCustomTaxRates");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfCustomer ?? new List<SelectListItem>())), "ListOfCustomer");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfCustomerForeman ?? new List<SelectListItem>())), "ListOfCustomerForeman");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfJobClassType ?? new List<SelectListJTItemOption>())), "ListOfJobClassType");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfLeaselocations ?? new List<SelectListItem>())), "ListOfLeaselocations");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfPONumbers ?? new List<SelectListItem>())), "ListOfPONumbers");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfProjectBidClass ?? new List<SelectListItem>())), "ListOfProjectBidClass");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfProjectBidItems ?? new List<SelectListItem>())), "ListOfProjectBidItems");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfProjects ?? new List<SelectListItem>())), "ListOfProjects");
-                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfSupervisor ?? new List<SelectListItem>())), "ListOfSupervisor");
-
-                multiContent.Add(new StringContent(request.PreviousRecordId?.ToString() ?? ""), "PreviousRecordId");
-                multiContent.Add(new StringContent(request.NextRecordId?.ToString() ?? ""), "NextRecordId");
-                multiContent.Add(new StringContent(request.ProjectBidClassId?.ToString() ?? ""), "ProjectBidClassId");
-                multiContent.Add(new StringContent(request.ProjectBidItemId?.ToString() ?? ""), "ProjectBidItemId");
-                multiContent.Add(new StringContent(request.ProjectId?.ToString() ?? ""), "ProjectId");
-                multiContent.Add(new StringContent(request.SupervisorId?.ToString() ?? ""), "SupervisorId");
-                multiContent.Add(new StringContent(request.UpdatedBy?.ToString() ?? ""), "UpdatedBy");
-                multiContent.Add(new StringContent(request.UpdatedDate?.ToString("yyyy-MM-dd") ?? ""), "UpdatedDate");
-
-
-                //string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
+                MultipartFormDataContent multiContent = _FormDataContentHelper.JobTicketMapper(request);
                 response = _apiHelper.PostFormDataAsync(multiContent, "JobTicket/Save", tokenValue).Result;
-                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
-                {
-                    return Json(response);
-                }
-                else
-                {
-                    return Json(response);
-                }
+                return Json(response);
             }
             catch (Exception ex)
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
-                _logger.LogError($"JobTicket - SaveOrUpdate  {ex.Message}");
+                _logger.LogError($"JobTicket - SaveOrUpdate Error: {ex}");
                 return Json(response);
             }
         }

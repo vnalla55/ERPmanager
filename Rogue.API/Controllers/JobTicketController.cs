@@ -32,6 +32,7 @@ namespace Rogue.API.Controllers
     public class JobTicketController : ControllerBase
     {
         #region Global Variables & Constructor With Depedency Injection
+        private readonly IJobTicketMapper _JobTicketMapper;
         private readonly ILogger<JobTicketController> _logger;
         private readonly IJobTicketRepo _jobTicketRepo;
         private readonly IClaimsHelper _claimsHelper;
@@ -40,8 +41,9 @@ namespace Rogue.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly ICommonRepo _commonrepo;
 
-        public JobTicketController(IConfiguration configuration, ILogger<JobTicketController> logger, IJobTicketRepo jobTicketRepo, IClaimsHelper claimsHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, IHostEnvironment hostEnvironment, ICommonRepo commonRepo)
+        public JobTicketController(IJobTicketMapper JobTicketMapper, IConfiguration configuration, ILogger<JobTicketController> logger, IJobTicketRepo jobTicketRepo, IClaimsHelper claimsHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, IHostEnvironment hostEnvironment, ICommonRepo commonRepo)
         {
+            _JobTicketMapper = JobTicketMapper;
             _configuration = configuration;
             _logger = logger;
             _jobTicketRepo = jobTicketRepo;
@@ -154,6 +156,7 @@ namespace Rogue.API.Controllers
         [HttpPost]
         [Route("Save")]
         [Consumes("multipart/form-data")]
+        [RequestSizeLimit(100_000_000)]
         public IActionResult Save([FromForm] JobTicketViewModelStringContent request)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -166,101 +169,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                var jobTicketViewModelRequest = new JobTicketViewModel();
-
-                jobTicketViewModelRequest.JobTicketId = Guid.Parse(request.JobTicketId);
-                jobTicketViewModelRequest.JobTicketNo = request.JobTicketNo;
-                jobTicketViewModelRequest.JobDate = Convert.ToDateTime(request.JobDate);
-                jobTicketViewModelRequest.CustomerId = Convert.ToInt64(request.CustomerId);
-                jobTicketViewModelRequest.BillingTypeId = string.IsNullOrEmpty(request.BillingTypeId) ? (Guid?)null : Guid.Parse(request.BillingTypeId);
-                jobTicketViewModelRequest.AFENumber = request.AFENumber;
-                jobTicketViewModelRequest.SupervisorId = string.IsNullOrEmpty(request.SupervisorId) ? (Guid?)null : Guid.Parse(request.SupervisorId);
-                jobTicketViewModelRequest.CustomerForemanId = Guid.Parse(request.CustomerForemanId);
-                jobTicketViewModelRequest.JobClassTypeId = string.IsNullOrEmpty(request.JobClassTypeId) ? (Guid?)null : Guid.Parse(request.JobClassTypeId);
-                jobTicketViewModelRequest.LeaseLocationId = Guid.Parse(request.LeaseLocationId);
-                jobTicketViewModelRequest.ItemClassIdsHeader = request.ItemClassIdsHeader;
-                jobTicketViewModelRequest.ItemClassIds = jobTicketViewModelRequest.GetItemclassIdsByItemClassIdsHeader();
-                jobTicketViewModelRequest.BranchLocationId = Convert.ToInt64(request.BranchLocationId);
-                jobTicketViewModelRequest.Description = request.Description;
-                jobTicketViewModelRequest.ApprovedBy = request.ApprovedBy;
-                jobTicketViewModelRequest.ApprovedStatus = Convert.ToInt32(request.ApprovedStatus);
-                jobTicketViewModelRequest.RejectReason = request.RejectReason;
-                jobTicketViewModelRequest.ContractEmployeeTotalAmount = Convert.ToDecimal(request.ContractEmployeeTotalAmount);
-                jobTicketViewModelRequest.EmployeeDetailTotalAmount = Convert.ToDecimal(request.EmployeeDetailTotalAmount);
-                jobTicketViewModelRequest.FleetDetailTotalAmount = Convert.ToDecimal(request.FleetDetailTotalAmount);
-                jobTicketViewModelRequest.EquipmentsDetailTotalAmount = Convert.ToDecimal(request.EquipmentsDetailTotalAmount);
-                jobTicketViewModelRequest.HaulDetailTotalAmount = Convert.ToDecimal(request.HaulDetailTotalAmount);
-                jobTicketViewModelRequest.ServiceDetailTotalAmount = Convert.ToDecimal(request.ServiceDetailTotalAmount);
-                jobTicketViewModelRequest.MaterialDetailTotalAmount = Convert.ToDecimal(request.MaterialDetailTotalAmount);
-
-
-                jobTicketViewModelRequest.JobTicketFleetDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketFleetDetailViewModel>>(request.JobTicketFleetDetailViewModels);
-                jobTicketViewModelRequest.JobTicketEquipmentsDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketEquipmentsDetailViewModel>>(request.JobTicketEquipmentsDetailViewModels);
-                jobTicketViewModelRequest.JobTicketHaulDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketHaulDetailViewModel>>(request.JobTicketHaulDetailViewModels);
-                jobTicketViewModelRequest.JobTicketServiceDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketServiceDetailViewModel>>(request.JobTicketServiceDetailViewModels);
-                jobTicketViewModelRequest.JobTicketMaterialDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketMaterialDetailViewModel>>(request.JobTicketMaterialDetailViewModels);
-                jobTicketViewModelRequest.JobTicketEmployeeDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketEmployeeDetailViewModel>>(request.JobTicketEmployeeDetailViewModels);
-                jobTicketViewModelRequest.JobTicketDocumentsViewModels = request.JobTicketDocumentsViewModels;
-
-                //if (request.JobTicketDocumentsViewModels != null && request.JobTicketDocumentsViewModels.Count > 0)
-                //{
-                //    for (int m = 0; m < request.JobTicketDocumentsViewModels.Count; m++)
-                //    {
-                //        if (request.JobTicketDocumentsViewModels[m].file != null)
-                //        {
-                //            var fileContent = new ByteArrayContent(GetFileBytes(request.JobTicketDocumentsViewModels[m].file));
-                //            fileContent.Headers.ContentType =
-                //                MediaTypeHeaderValue.Parse("multipart/form-data");
-                //            multiContent.Add(fileContent, "JobTicketDocumentsViewModels[" + m + "].file", request.JobTicketDocumentsViewModels[m].file.FileName);
-                //            multiContent.Add(new StringContent(""), "JobTicketDocumentsViewModels[" + m + "].FileName");
-                //        }
-                //        else
-                //        {
-                //            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DocumentId.ToString()), "JobTicketDocumentsViewModels[" + m + "].DocumentId");
-                //            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FileName.ToString()), "JobTicketDocumentsViewModels[" + m + "].FileName");
-                //        }
-                //    }
-                //}
-                jobTicketViewModelRequest.FleetPOListIds = jobTicketViewModelRequest.JobTicketFleetDetailViewModels.Where(x => x.PurchaseOrderId != Guid.Empty && x.IsAsset == false).Select(r => r.PurchaseOrderId.ToString()).Distinct().ToList();
-                jobTicketViewModelRequest.EquipmentsPOListIds = jobTicketViewModelRequest.JobTicketEquipmentsDetailViewModels.Where(x => x.PurchaseOrderId != Guid.Empty && x.IsAsset == false).Select(r => r.PurchaseOrderId.ToString()).Distinct().ToList();
-                jobTicketViewModelRequest.HaulPOListIds = jobTicketViewModelRequest.JobTicketHaulDetailViewModels.Where(x => x.PurchaseOrderId != Guid.Empty && x.IsAsset == false).Select(r => r.PurchaseOrderId.ToString()).Distinct().ToList();
-                jobTicketViewModelRequest.ServicesPOListIds = jobTicketViewModelRequest.JobTicketServiceDetailViewModels.Where(x => x.PurchaseOrderId != Guid.Empty && x.IsAsset == false).Select(r => r.PurchaseOrderId.ToString()).Distinct().ToList();
-                jobTicketViewModelRequest.MaterialPOListIds = jobTicketViewModelRequest.JobTicketMaterialDetailViewModels.Where(x => x.PurchaseOrderId != Guid.Empty && x.IsAsset == false).Select(r => r.PurchaseOrderId.ToString()).Distinct().ToList();
-
-                //if (request.FleetPOListIds.Count <= 0 && request.EquipmentsPOListIds.Count <= 0 && request.HaulPOListIds.Count <= 0 && request.ServicesPOListIds.Count <= 0 && request.MaterialPOListIds.Count <= 0)
-                //{
-                //    response.Code = (int)HttpStatusCode.BadRequest;
-                //    response.Message = CommonString.PleaseEnterAtLeastOne + "Purchase Order.";
-
-                //    return StatusCode(response.Code, response);
-                //}
-
-                //#region Uom not defiend
-                //if ((request.JobTicketEquipmentsDetailViewModels.Count > 0) && (request.JobTicketEquipmentsDetailViewModels.Any(x => x.UOMforCustomerAndVendorId == Guid.Empty)))
-                //{
-                //    response.Code = (int)HttpStatusCode.BadRequest;
-                //    response.Message = "UOM is not defined for this customer in Equipment so you will not create Job Ticket.";
-                //    return StatusCode(response.Code, response);
-                //}
-                //if ((request.JobTicketHaulDetailViewModels.Count > 0) && (request.JobTicketHaulDetailViewModels.Any(x => x.UOMforCustomerAndVendorId == Guid.Empty)))
-                //{
-                //    response.Code = (int)HttpStatusCode.BadRequest;
-                //    response.Message = "UOM is not defined for this customer in Haul so you will not create Job Ticket.";
-                //    return StatusCode(response.Code, response);
-                //}
-                //if ((request.JobTicketServiceDetailViewModels.Count > 0) && (request.JobTicketServiceDetailViewModels.Any(x => x.UOMforCustomerAndVendorId == Guid.Empty)))
-                //{
-                //    response.Code = (int)HttpStatusCode.BadRequest;
-                //    response.Message = "UOM is not defined for this customer in Service so you will not create Job Ticket.";
-                //    return StatusCode(response.Code, response);
-                //}
-                //if ((request.JobTicketMaterialDetailViewModels.Count > 0) && (request.JobTicketMaterialDetailViewModels.Any(x => x.UOMforCustomerAndVendorId == Guid.Empty)))
-                //{
-                //    response.Code = (int)HttpStatusCode.BadRequest;
-                //    response.Message = "UOM is not defined for this customer in Material so you will not create Job Ticket.";
-                //    return StatusCode(response.Code, response);
-                //}
-                //#endregion
+                var jobTicketViewModelRequest = _JobTicketMapper.MapToJobTicketViewModel(request);
                 var isDuplicate = _jobTicketRepo.IsDuplicateJobTicketNo(request.JobTicketNo, jobTicketViewModelRequest.JobTicketId);
                 if (isDuplicate)
                 {
@@ -289,11 +198,6 @@ namespace Rogue.API.Controllers
                 #region Check & Update PO Criteria Status
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    //foreach (var item in response.Data)
-                    //{
-                    //    _purchaseOrderInvoiceRepo.CheckOpenPOCriteriaStatus(item);
-                    //}
-
                     BackgroundJob.Enqueue(() => CheckOpenPoCriteriaStatus(response));
                 }
                 #endregion

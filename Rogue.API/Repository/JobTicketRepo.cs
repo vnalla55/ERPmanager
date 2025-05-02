@@ -484,7 +484,16 @@ namespace Rogue.API.Repository
                             CreatedDate = request.CreatedDate,
                             JobTicketNo = request.JobTicketNo
                         };
-                        db.JobTicket.Add(jobTicket);
+                        decimal serviceTotal = 0.00M;
+                        foreach(var item in request.JobTicketServiceDetailViewModels)
+                        {
+                            serviceTotal += item.Amount;
+                        }
+                        jobTicket.ServiceDetailTotalAmount = serviceTotal;
+                        jobTicket.TotalJobTicketAmount = serviceTotal;
+
+
+						db.JobTicket.Add(jobTicket);
 
                         #region Update Series No
 

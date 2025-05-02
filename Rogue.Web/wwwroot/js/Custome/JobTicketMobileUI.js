@@ -551,8 +551,8 @@ function SetFleetPoBlankItemToGridMV() {
 
 function GetEquipmentPOItemDataMV(that) {
      
-    $(that).parent().parent().parent().parent().find('.listEquipCharges').empty();
-    $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value>-- Select --</option>");
+    $(that).closest('.table-column').find('.listEquipCharges').empty();
+    $(that).closest('.table-column').find('.listEquipCharges').append("<option value>-- Select --</option>");
     var BillType = $('#BillingTypeId').find(":selected").text();
     var ProjectId = $("#ProjectId").val();
 
@@ -564,16 +564,16 @@ function GetEquipmentPOItemDataMV(that) {
 
     var POId = $(that).val().split(',')[0];
     var isAsset = false;
-    if ($(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'true' || $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'True') {
+    if ($(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'True') {
         isAsset = true;
     }
     var EquipmentId = $(that).val().split(',')[1];
     var cusId = $("#CustomerId").val();
 
     if (EquipmentId == '') {
-        $(that).parent().parent().parent().parent().find('.IsMarkUp').attr('checked', false);
-        $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-        $(that).parent().parent().parent().parent().find('.IsTaxApply').attr('checked', false);
+        $(that).closest('.table-column').find('.IsMarkUp').attr('checked', false);
+        $(that).closest('.table-column').find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').find('.IsTaxApply').attr('checked', false);
     }
 
     var _url = '/JobTicket/GetEquipmentPOItemDetails';
@@ -591,50 +591,50 @@ function GetEquipmentPOItemDataMV(that) {
             if (result.Data == undefined) {
                 POEquipmentUOMId = '';
                 POEquipmentUOMName = '';
-                $(that).parent().parent().parent().parent().find('.qty').val(0);
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val('');
+                $(that).closest('.table-column').find('.qty').val(0);
+                $(that).closest('.table-column').find('.employeeRate').val(0.00);
+                $(that).closest('.table-column').find('#hdnMarkup').val('');
             }
             else {
                 clearTRValueMV(that);
 
                 if (result.Data.ListOfEquipmentChargesType.length > 0) {
                     for (var i = 0; i < result.Data.ListOfEquipmentChargesType.length; i++) {
-                        $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
+                        $(that).closest('.table-column').find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
                     }
                 }
-                $(that).parent().parent().parent().parent().find('.qty').val(result.Data.Quantity);
+                $(that).closest('.table-column').find('.qty').val(result.Data.Quantity);
                 POEquipmentUOMId = result.Data.UOMforCustomerAndVendorId;
                 POEquipmentUOMName = result.Data.UOMforCustomerAndVendorName;
                 // Bill Type = Bid Or ChangeOrder
                 if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
                     if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
-                        $(that).parent().parent().parent().parent().find('.IsMarkUp').attr("disabled", "disabled");
-                        $(that).parent().parent().parent().parent().find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
+                        $(that).closest('.table-column').find('.IsMarkUp').attr("disabled", "disabled");
+                        $(that).closest('.table-column').find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
                         if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POEquipmentUOMId + "'>" + POEquipmentUOMName + "</option>");
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').val(POEquipmentUOMId);
-                            $(that).parent().parent().parent().parent().find('.UOMforCustomerAndVendorId').val(POEquipmentUOMId);
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').select2('enable', true);
+                            $(that).closest('.table-column').find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POEquipmentUOMId + "'>" + POEquipmentUOMName + "</option>");
+                            $(that).closest('.table-column').find('.listEquipCharges').val(POEquipmentUOMId);
+                            $(that).closest('.table-column').find('.UOMforCustomerAndVendorId').val(POEquipmentUOMId);
+                            $(that).closest('.table-column').find('.listEquipCharges').select2('enable', true);
                         }
                     }
                 }
 
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val(result.Data.Rate);
-                $(that).parent().parent().parent().parent().find('.MarkUpAmount').val(result.Data.Rate);
+                $(that).closest('.table-column').find('#hdnMarkup').val(result.Data.Rate);
+                $(that).closest('.table-column').find('.MarkUpAmount').val(result.Data.Rate);
 
                 //remove bind po item in list.
                 //equipmentPoList = equipmentPoList.filter(function (elem) {
                 //    return elem.value != POId + ',' + EquipmentId.toUpperCase();
                 //});
 
-                $(that).parent().parent().parent().parent().find('#hdnEquipmentId').val(EquipmentId);
-                $(that).parent().parent().parent().parent().find('#hdnPOId').val(POId);
+                $(that).closest('.table-column').find('#hdnEquipmentId').val(EquipmentId);
+                $(that).closest('.table-column').find('#hdnPOId').val(POId);
 
-                $(that).parent().parent().parent().parent().find('.itemId').val(EquipmentId);
-                $(that).parent().parent().parent().parent().find('.PoId').val(POId);
-                $(that).parent().parent().parent().parent().find('.IsAsset').val(isAsset);
+                $(that).closest('.table-column').find('.itemId').val(EquipmentId);
+                $(that).closest('.table-column').find('.PoId').val(POId);
+                $(that).closest('.table-column').find('.IsAsset').val(isAsset);
             }
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
             JobClassTaxableMV(that, JobClassType);
@@ -651,8 +651,8 @@ function GetEquipmentPOItemDataMV(that) {
 var POMaterialUOMId;
 var POMaterialUOMName;
 function GetMaterialPOItemDataMV(that) {
-    $(that).parent().parent().parent().parent().find('.listEquipCharges').empty();
-    $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value>-- Select --</option>");
+    $(that).closest('.table-column').find('.listEquipCharges').empty();
+    $(that).closest('.table-column').find('.listEquipCharges').append("<option value>-- Select --</option>");
 
     var BillType = $('#BillingTypeId').find(":selected").text();
     var ProjectId = $("#ProjectId").val();
@@ -666,7 +666,7 @@ function GetMaterialPOItemDataMV(that) {
     var POId = $(that).val().split(',')[0];
 
     var isAsset = false;
-    if ($(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'true' || $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'True') {
+    if ($(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'True') {
         isAsset = true;
     }
     var MaterialId = $(that).val().split(',')[1];
@@ -686,9 +686,9 @@ function GetMaterialPOItemDataMV(that) {
                 return;
             }
             if (result.Data == undefined) {
-                $(that).parent().parent().parent().parent().find('.qty').val(0);
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val('');
+                $(that).closest('.table-column').find('.qty').val(0);
+                $(that).closest('.table-column').find('.employeeRate').val(0.00);
+                $(that).closest('.table-column').find('#hdnMarkup').val('');
 
             }
             else {
@@ -696,42 +696,42 @@ function GetMaterialPOItemDataMV(that) {
 
                 if (result.Data.ListOfEquipmentChargesType.length > 0) {
                     for (var i = 0; i < result.Data.ListOfEquipmentChargesType.length; i++) {
-                        $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
+                        $(that).closest('.table-column').find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
                     }
                 }
 
-                $(that).parent().parent().parent().parent().find('.qty').val(result.Data.Quantity);
+                $(that).closest('.table-column').find('.qty').val(result.Data.Quantity);
                 POMaterialUOMId = result.Data.UOMforCustomerAndVendorId;
                 POMaterialUOMName = result.Data.UOMforCustomerAndVendorName;
                 // Bill Type = Bid Or ChangeOrder
                 if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
                     if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
-                        $(that).parent().parent().parent().parent().find('.IsMarkUp').attr("disabled", "disabled");
-                        $(that).parent().parent().parent().parent().find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
+                        $(that).closest('.table-column').find('.IsMarkUp').attr("disabled", "disabled");
+                        $(that).closest('.table-column').find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
                         if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POMaterialUOMId + "'>" + POMaterialUOMName + "</option>");
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').val(POMaterialUOMId);
-                            $(that).parent().parent().parent().parent().find('.UOMforCustomerAndVendorId').val(POMaterialUOMId);
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').select2('enable', true);
+                            $(that).closest('.table-column').find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POMaterialUOMId + "'>" + POMaterialUOMName + "</option>");
+                            $(that).closest('.table-column').find('.listEquipCharges').val(POMaterialUOMId);
+                            $(that).closest('.table-column').find('.UOMforCustomerAndVendorId').val(POMaterialUOMId);
+                            $(that).closest('.table-column').find('.listEquipCharges').select2('enable', true);
                         }
                     }
                 }
 
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val(result.Data.Rate);
-                $(that).parent().parent().parent().parent().find('.MarkUpAmount').val(result.Data.Rate);
+                $(that).closest('.table-column').find('#hdnMarkup').val(result.Data.Rate);
+                $(that).closest('.table-column').find('.MarkUpAmount').val(result.Data.Rate);
 
                 //remove bind po item in list.
                 materialPoList = materialPoList.filter(function (elem) {
                     return elem.value != POId + ',' + MaterialId.toUpperCase();
                 });
 
-                $(that).parent().parent().parent().parent().find('#hdnMaterialId').val(MaterialId);
-                $(that).parent().parent().parent().parent().find('#hdnPOId').val(POId);
+                $(that).closest('.table-column').find('#hdnMaterialId').val(MaterialId);
+                $(that).closest('.table-column').find('#hdnPOId').val(POId);
 
-                $(that).parent().parent().parent().parent().find('.itemId').val(MaterialId);
-                $(that).parent().parent().parent().parent().find('.PoId').val(POId);
-                $(that).parent().parent().parent().parent().find('.IsAsset').val(isAsset);
+                $(that).closest('.table-column').find('.itemId').val(MaterialId);
+                $(that).closest('.table-column').find('.PoId').val(POId);
+                $(that).closest('.table-column').find('.IsAsset').val(isAsset);
             }
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
             JobClassTaxableMV(that, JobClassType);
@@ -748,8 +748,8 @@ function GetMaterialPOItemDataMV(that) {
 var POFleetUOMId;
 var POFleetUOMName;
 function GetFleetPOItemDataMV(that) {
-    $(that).parent().parent().parent().parent().find('.listFleetCharges').empty();
-    $(that).parent().parent().parent().parent().find('.listFleetCharges').append("<option value>-- Select --</option>");
+    $(that).closest('.table-column').find('.listFleetCharges').empty();
+    $(that).closest('.table-column').find('.listFleetCharges').append("<option value>-- Select --</option>");
 
     var BillType = $('#BillingTypeId').find(":selected").text();
     var ProjectId = $("#ProjectId").val();
@@ -762,7 +762,7 @@ function GetFleetPOItemDataMV(that) {
 
     var POId = $(that).val().split(',')[0];
     var isAsset = false;
-    if ($(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'true' || $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'True') {
+    if ($(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'True') {
         isAsset = true;
     }
 
@@ -785,47 +785,47 @@ function GetFleetPOItemDataMV(that) {
             if (result.Data == undefined) {
                 POFleetUOMId = '';
                 POFleetUOMName = '';
-                $(that).parent().parent().parent().parent().find('.fleetHours').val(0);
-                $(that).parent().parent().parent().parent().find('.fleetRate').val(0.00);
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val('');
+                $(that).closest('.table-column').find('.fleetHours').val(0);
+                $(that).closest('.table-column').find('.fleetRate').val(0.00);
+                $(that).closest('.table-column').find('#hdnMarkup').val('');
             }
             else {
                 if (result.Data.ListOfRateType.length > 0) {
                     for (var i = 0; i < result.Data.ListOfRateType.length; i++) {
-                        $(that).parent().parent().parent().parent().find('.listFleetCharges').append("<option value='" + result.Data.ListOfRateType[i].Value + "'>" + result.Data.ListOfRateType[i].Text + "</option>");
+                        $(that).closest('.table-column').find('.listFleetCharges').append("<option value='" + result.Data.ListOfRateType[i].Value + "'>" + result.Data.ListOfRateType[i].Text + "</option>");
                     }
                 }
 
-                $(that).parent().parent().parent().parent().find('.fleetHours').val(result.Data.Hours);
+                $(that).closest('.table-column').find('.fleetHours').val(result.Data.Hours);
                 POFleetUOMId = result.Data.UOMforCustomerAndVendorId;
                 POFleetUOMName = result.Data.UOMforCustomerAndVendorName;
                 // Bill Type = Bid Or ChangeOrder
                 if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
                     if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
-                        $(that).parent().parent().parent().parent().find('.IsMarkUp').attr("disabled", "disabled");
-                        $(that).parent().parent().parent().parent().find('.fleetRate').val(parseFloat(result.Data.Rate).toFixed(2));
+                        $(that).closest('.table-column').find('.IsMarkUp').attr("disabled", "disabled");
+                        $(that).closest('.table-column').find('.fleetRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
                         if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
-                            $(that).parent().parent().parent().parent().find('.listFleetCharges').append("<option data-IsPoUOM='true' value='" + POFleetUOMId + "'>" + POFleetUOMName + "</option>");
-                            $(that).parent().parent().parent().parent().find('.listFleetCharges').val(POFleetUOMId);
-                            $(that).parent().parent().parent().parent().find('.UOMforCustomerAndVendorId').val(POFleetUOMId);
-                            $(that).parent().parent().parent().parent().find('.listFleetCharges').select2('enable', true);
+                            $(that).closest('.table-column').find('.listFleetCharges').append("<option data-IsPoUOM='true' value='" + POFleetUOMId + "'>" + POFleetUOMName + "</option>");
+                            $(that).closest('.table-column').find('.listFleetCharges').val(POFleetUOMId);
+                            $(that).closest('.table-column').find('.UOMforCustomerAndVendorId').val(POFleetUOMId);
+                            $(that).closest('.table-column').find('.listFleetCharges').select2('enable', true);
                         }
                     }
                 }
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val(result.Data.Rate);
-                $(that).parent().parent().parent().parent().find('.MarkUpAmount').val(result.Data.Rate);
+                $(that).closest('.table-column').find('#hdnMarkup').val(result.Data.Rate);
+                $(that).closest('.table-column').find('.MarkUpAmount').val(result.Data.Rate);
 
                 //remove bind po item in list.
                 fleetPoList = fleetPoList.filter(function (elem) {
                     return elem.value != POId + ',' + FleetId.toUpperCase();
                 });
 
-                $(that).parent().parent().parent().parent().find('#hdnFleetId').val(FleetId);
-                $(that).parent().parent().parent().parent().find('#hdnPOId').val(POId);
-                $(that).parent().parent().parent().parent().find('.itemId').val(FleetId);
-                $(that).parent().parent().parent().parent().find('.PoId').val(POId);
-                $(that).parent().parent().parent().parent().find('.IsAsset').val(isAsset);
+                $(that).closest('.table-column').find('#hdnFleetId').val(FleetId);
+                $(that).closest('.table-column').find('#hdnPOId').val(POId);
+                $(that).closest('.table-column').find('.itemId').val(FleetId);
+                $(that).closest('.table-column').find('.PoId').val(POId);
+                $(that).closest('.table-column').find('.IsAsset').val(isAsset);
             }
 
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
@@ -884,8 +884,8 @@ var POServiceUOMId;
 var POServiceUOMName;
 function GetServicePOItemDataMV(that) {
 
-    $(that).parent().parent().parent().parent().find('.listEquipCharges').empty();
-    $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value>-- Select --</option>");
+    $(that).closest('.table-column').find('.listEquipCharges').empty();
+    $(that).closest('.table-column').find('.listEquipCharges').append("<option value>-- Select --</option>");
 
     var BillType = $('#BillingTypeId').find(":selected").text();
     var ProjectId = $("#ProjectId").val();
@@ -899,7 +899,7 @@ function GetServicePOItemDataMV(that) {
     var POId = $(that).val().split(',')[0];
 
     var isAsset = false;
-    if ($(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'true' || $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'True') {
+    if ($(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'True') {
         isAsset = true;
     }
     var ServicesId = $(that).val().split(',')[1];
@@ -921,51 +921,52 @@ function GetServicePOItemDataMV(that) {
             if (result.Data == undefined) {
                 POServiceUOMId = '';
                 POServiceUOMName = '';
-                $(that).parent().parent().parent().parent().find('.qty').val(0);
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val('');
+                $(that).closest('.table-column').find('.qty').val(0);
+                $(that).closest('.table-column').find('.employeeRate').val(0.00);
+                $(that).closest('.table-column').find('#hdnMarkup').val('');
             }
             else {
                 clearTRValue(that);
 
                 if (result.Data.ListOfEquipmentChargesType.length > 0) {
                     for (var i = 0; i < result.Data.ListOfEquipmentChargesType.length; i++) {
-                        $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
+                        $(that).closest('.table-column').find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
                     }
                 }
 
-                $(that).parent().parent().parent().parent().find('.qty').val(result.Data.Quantity);
+                $(that).closest('.table-column').find('.qty').val(result.Data.Quantity);
                 POServiceUOMId = result.Data.UOMforCustomerAndVendorId;
                 POServiceUOMName = result.Data.UOMforCustomerAndVendorName;
                 // Bill Type = Bid Or ChangeOrder
                 if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
                     if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
-                        $(that).parent().parent().parent().parent().find('.IsMarkUp').attr("disabled", "disabled");
-                        $(that).parent().parent().parent().parent().find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
+                        $(that).closest('.table-column').find('.IsMarkUp').attr("disabled", "disabled");
+                        $(that).closest('.table-column').find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
                         if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').val(POServiceUOMId);
-                            $(that).parent().parent().parent().parent().find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').select2('enable', true);
+                            $(that).closest('.table-column').find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
+                            $(that).closest('.table-column').find('.listEquipCharges').val(POServiceUOMId);
+                            $(that).closest('.table-column').find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
+                            $(that).closest('.table-column').find('.listEquipCharges').select2('enable', true);
                         }
                     }
                 }
 
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val(result.Data.Rate);
-                $(that).parent().parent().parent().parent().find('.MarkUpAmount').val(result.Data.Rate);
+                $(that).closest('.table-column').find('#hdnMarkup').val(result.Data.Rate);
+                $(that).closest('.table-column').find('.MarkUpAmount').val(result.Data.Rate);
+                $(that).closest('.table-column').find('.ttlItem').val(result.Data.Quantity * result.Data.Rate);
 
                 //remove bind po item in list.
                 servicePoList = servicePoList.filter(function (elem) {
                     return elem.value != POId + ',' + ServicesId.toUpperCase();
                 });
 
-                $(that).parent().parent().parent().parent().find('#hdnServicesId').val(ServicesId);
-                $(that).parent().parent().parent().parent().find('#hdnPOId').val(POId);
+                $(that).closest('.table-column').find('#hdnServicesId').val(ServicesId);
+                $(that).closest('.table-column').find('#hdnPOId').val(POId);
 
-                $(that).parent().parent().parent().parent().find('.itemId').val(ServicesId);
-                $(that).parent().parent().parent().parent().find('.PoId').val(POId);
-                $(that).parent().parent().parent().parent().find('.IsAsset').val(isAsset);
+                $(that).closest('.table-column').find('.itemId').val(ServicesId);
+                $(that).closest('.table-column').find('.PoId').val(POId);
+                $(that).closest('.table-column').find('.IsAsset').val(isAsset);
             }
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
             JobClassTaxableMV(that, JobClassType);
@@ -983,8 +984,8 @@ function GetServicePOItemDataMV(that) {
 var POHaulUOMId;
 var POHaulUOMName;
 function GetHaulPOItemDataMV(that) {
-    $(that).parent().parent().parent().parent().find('.listEquipCharges').empty();
-    $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value>-- Select --</option>");
+    $(that).closest('.table-column').find('.listEquipCharges').empty();
+    $(that).closest('.table-column').find('.listEquipCharges').append("<option value>-- Select --</option>");
 
     var BillType = $('#BillingTypeId').find(":selected").text();
     var ProjectId = $("#ProjectId").val();
@@ -997,7 +998,7 @@ function GetHaulPOItemDataMV(that) {
 
     var POId = $(that).val().split(',')[0];
     var isAsset = false;
-    if ($(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'true' || $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'True') {
+    if ($(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('.table-column').find('option:selected').attr("data-isasset") == 'True') {
         isAsset = true;
     }
 
@@ -1020,40 +1021,40 @@ function GetHaulPOItemDataMV(that) {
             if (result.Data == undefined) {
                 POHaulUOMId = '';
                 POHaulUOMName = '';
-                $(that).parent().parent().parent().parent().find('.qty').val(0);
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(0, 00);
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val('');
+                $(that).closest('.table-column').find('.qty').val(0);
+                $(that).closest('.table-column').find('.employeeRate').val(0, 00);
+                $(that).closest('.table-column').find('#hdnMarkup').val('');
             }
             else {
                 clearTRValueMV(that);
 
                 if (result.Data.ListOfEquipmentChargesType.length > 0) {
                     for (var i = 0; i < result.Data.ListOfEquipmentChargesType.length; i++) {
-                        $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
+                        $(that).closest('.table-column').find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
                     }
                 }
 
-                $(that).parent().parent().parent().parent().find('.qty').val(result.Data.Quantity);
+                $(that).closest('.table-column').find('.qty').val(result.Data.Quantity);
                 POHaulUOMId = result.Data.UOMforCustomerAndVendorId;
                 POHaulUOMName = result.Data.UOMforCustomerAndVendorName;
 
                 // Bill Type = Bid Or ChangeOrder
                 if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
                     if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
-                        $(that).parent().parent().parent().parent().find('.IsMarkUp').attr("disabled", "disabled");
-                        $(that).parent().parent().parent().parent().find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
+                        $(that).closest('.table-column').find('.IsMarkUp').attr("disabled", "disabled");
+                        $(that).closest('.table-column').find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
                         if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POHaulUOMId + "'>" + POHaulUOMName + "</option>");
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').val(POHaulUOMId);
-                            $(that).parent().parent().parent().parent().find('.UOMforCustomerAndVendorId').val(POHaulUOMId);
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').select2('enable', true);
+                            $(that).closest('.table-column').find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POHaulUOMId + "'>" + POHaulUOMName + "</option>");
+                            $(that).closest('.table-column').find('.listEquipCharges').val(POHaulUOMId);
+                            $(that).closest('.table-column').find('.UOMforCustomerAndVendorId').val(POHaulUOMId);
+                            $(that).closest('.table-column').find('.listEquipCharges').select2('enable', true);
                         }
                     }
                 }
 
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val(result.Data.Rate);
-                $(that).parent().parent().parent().parent().find('.MarkUpAmount').val(result.Data.Rate);
+                $(that).closest('.table-column').find('#hdnMarkup').val(result.Data.Rate);
+                $(that).closest('.table-column').find('.MarkUpAmount').val(result.Data.Rate);
 
 
                 //remove bind po item in list.
@@ -1061,12 +1062,12 @@ function GetHaulPOItemDataMV(that) {
                     return elem.value != POId + ',' + HaulId.toUpperCase();
                 });
 
-                $(that).parent().parent().parent().parent().find('#hdnHaulId').val(HaulId);
-                $(that).parent().parent().parent().parent().find('#hdnPOId').val(POId);
+                $(that).closest('.table-column').find('#hdnHaulId').val(HaulId);
+                $(that).closest('.table-column').find('#hdnPOId').val(POId);
 
-                $(that).parent().parent().parent().parent().find('.itemId').val(HaulId);
-                $(that).parent().parent().parent().parent().find('.PoId').val(POId);
-                $(that).parent().parent().parent().parent().find('.IsAsset').val(isAsset);
+                $(that).closest('.table-column').find('.itemId').val(HaulId);
+                $(that).closest('.table-column').find('.PoId').val(POId);
+                $(that).closest('.table-column').find('.IsAsset').val(isAsset);
             }
 
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
@@ -1082,27 +1083,27 @@ function GetHaulPOItemDataMV(that) {
 }
 
 function clearTRValueMV(that) {
-    $(that).parent().parent().parent().parent().find('.listEquipCharges').removeAttr("disabled", "disabled");
-    $(that).parent().parent().parent().parent().find('.IsMarkUp').removeAttr("disabled", "disabled");
-    $(that).parent().parent().parent().parent().find('.IsMarkUp').attr('checked', false);
-    $(that).parent().parent().parent().parent().find('#hdnMarkup').val('');
+    $(that).closest('.table-column').find('.listEquipCharges').removeAttr("disabled", "disabled");
+    $(that).closest('.table-column').find('.IsMarkUp').removeAttr("disabled", "disabled");
+    $(that).closest('.table-column').find('.IsMarkUp').attr('checked', false);
+    $(that).closest('.table-column').find('#hdnMarkup').val('');
 }
 
 function JobClassTaxableMV(that, JobClassType) {
     if (JobClassType.toLowerCase() == "no") {
-        $(that).parent().parent().parent().parent().parent().parent().find('.IsTaxApply').attr("disabled", "disabled");
-        $(that).parent().parent().parent().parent().parent().parent().find('.IsTaxApply').attr("checked", false);
-        $(that).parent().parent().parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').parent().parent().find('.IsTaxApply').attr("disabled", "disabled");
+        $(that).closest('.table-column').parent().parent().find('.IsTaxApply').attr("checked", false);
+        $(that).closest('.table-column').parent().parent().find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').parent().parent().find(".txtTaxAmount").val(0);
     }
 }
 
 function ItemTotalEqupmentMV(that) {
     // IsTax Apply Calculation
-    if ($(that).parent().parent().parent().parent().parent().find(".IsTaxApply").is(":checked")) {
+    if ($(that).closest('.table-column').parent().find(".IsTaxApply").is(":checked")) {
 
-        var Hours = $(that).parent().parent().parent().parent().parent().find(".qty").val();
-        var Rate = $(that).parent().parent().parent().parent().parent().find(".employeeRate").val();
+        var Hours = $(that).closest('.table-column').parent().find(".qty").val();
+        var Rate = $(that).closest('.table-column').parent().find(".employeeRate").val();
         var taxApply = 0;
         var totalAmount = parseFloat(Hours) * parseFloat(Rate);
 
@@ -1111,26 +1112,26 @@ function ItemTotalEqupmentMV(that) {
         else
             taxApply = (totalAmount * parseFloat($("#TaxPercentage").val())) / 100;
 
-        $(that).parent().parent().parent().parent().parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(3));
-        $(that).parent().parent().parent().parent().parent().find(".txtTaxAmount").val(taxApply.toFixed(3));
+        $(that).closest('.table-column').parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(3));
+        $(that).closest('.table-column').parent().find(".txtTaxAmount").val(taxApply.toFixed(3));
     } else {
-        $(that).parent().parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0.000);
-        $(that).parent().parent().parent().parent().parent().find(".txtTaxAmount").val(0.000);
+        $(that).closest('.table-column').parent().find(".lblTaxAmount").text("$" + 0.000);
+        $(that).closest('.table-column').parent().find(".txtTaxAmount").val(0.000);
     }
 
     var itemTax = 0;
     var ttl = 0;
-    if ($(that).parent().parent().parent().parent().parent().find(".IsTaxApply").is(":checked")) {
-        itemTax = parseFloat($(that).parent().parent().parent().parent().parent().find(".txtTaxAmount").val());
+    if ($(that).closest('.table-column').parent().find(".IsTaxApply").is(":checked")) {
+        itemTax = parseFloat($(that).closest('.table-column').parent().find(".txtTaxAmount").val());
     }
     if (itemTax > 0) {
-        var ttlRate = parseFloat($(that).parent().parent().parent().parent().parent().find(".employeeRate").val()) * parseFloat($(that).parent().parent().parent().parent().parent().find(".qty").val());
+        var ttlRate = parseFloat($(that).closest('.table-column').parent().find(".employeeRate").val()) * parseFloat($(that).closest('.table-column').parent().find(".qty").val());
         ttl = ttlRate + itemTax;
     }
     else {
-        ttl = parseFloat($(that).parent().parent().parent().parent().parent().find(".employeeRate").val()) * parseFloat($(that).parent().parent().parent().parent().parent().find(".qty").val());
+        ttl = parseFloat($(that).closest('.table-column').parent().find(".employeeRate").val()) * parseFloat($(that).closest('.table-column').parent().find(".qty").val());
     }
-    $(that).parent().parent().parent().parent().parent().find(".ttlItem").val(ttl.toFixed(2))
+    $(that).closest('.table-column').parent().find(".ttlItem").val(ttl.toFixed(2))
 }
 
 function EquipIsMarkUpMV(that, type) {
@@ -1138,8 +1139,8 @@ function EquipIsMarkUpMV(that, type) {
     var name;
     if (type == "Equpment") {
         if (POEquipmentUOMId == undefined || POEquipmentUOMId == '') {
-            POEquipmentUOMId = $(that).parent().parent().parent().parent().parent().find('.POUOMforCustomerAndVendorId').val();
-            POEquipmentUOMName = $(that).parent().parent().parent().parent().parent().find('.POUOMforCustomerAndVendorName').val();
+            POEquipmentUOMId = $(that).closest('.table-column').parent().find('.POUOMforCustomerAndVendorId').val();
+            POEquipmentUOMName = $(that).closest('.table-column').parent().find('.POUOMforCustomerAndVendorName').val();
             id = POEquipmentUOMId;
             name = POEquipmentUOMName;
         }
@@ -1150,8 +1151,8 @@ function EquipIsMarkUpMV(that, type) {
     }
     else if (type == "Haul") {
         if (POHaulUOMId == undefined || POHaulUOMId == '') {
-            POHaulUOMId = $(that).parent().parent().parent().parent().parent().find('.POUOMforCustomerAndVendorId').val();
-            POHaulUOMName = $(that).parent().parent().parent().parent().parent().find('.POUOMforCustomerAndVendorName').val();
+            POHaulUOMId = $(that).closest('.table-column').parent().find('.POUOMforCustomerAndVendorId').val();
+            POHaulUOMName = $(that).closest('.table-column').parent().find('.POUOMforCustomerAndVendorName').val();
             id = POHaulUOMId;
             name = POHaulUOMName;
         }
@@ -1162,8 +1163,8 @@ function EquipIsMarkUpMV(that, type) {
     }
     else if (type == "Service") {
         if (POServiceUOMId == undefined || POServiceUOMId == '') {
-            POServiceUOMId = $(that).parent().parent().parent().parent().parent().find('.POUOMforCustomerAndVendorId').val();
-            POServiceUOMName = $(that).parent().parent().parent().parent().parent().find('.POUOMforCustomerAndVendorName').val();
+            POServiceUOMId = $(that).closest('.table-column').parent().find('.POUOMforCustomerAndVendorId').val();
+            POServiceUOMName = $(that).closest('.table-column').parent().find('.POUOMforCustomerAndVendorName').val();
             id = POServiceUOMId;
             name = POServiceUOMName;
         }
@@ -1174,8 +1175,8 @@ function EquipIsMarkUpMV(that, type) {
     }
     else if (type == "Material") {
         if (POMaterialUOMId == undefined || POMaterialUOMId == '') {
-            POMaterialUOMId = $(that).parent().parent().parent().parent().parent().find('.POUOMforCustomerAndVendorId').val();
-            POMaterialUOMName = $(that).parent().parent().parent().parent().parent().find('.POUOMforCustomerAndVendorName').val();
+            POMaterialUOMId = $(that).closest('.table-column').parent().find('.POUOMforCustomerAndVendorId').val();
+            POMaterialUOMName = $(that).closest('.table-column').parent().find('.POUOMforCustomerAndVendorName').val();
             id = POMaterialUOMId;
             name = POMaterialUOMName;
         }
@@ -1184,27 +1185,27 @@ function EquipIsMarkUpMV(that, type) {
             name = POMaterialUOMName;
         }
     }
-    $(that).parent().parent().parent().parent().parent().find('.listEquipCharges').select2();
-    $(that).parent().parent().parent().parent().parent().find('.listEquipCharges').select2('enable');
-    $(that).parent().parent().parent().parent().parent().find(".listEquipCharges option[data-IsPoUOM='true']").remove();
-    $(that).parent().parent().parent().parent().parent().find('.listEquipCharges').val('');
-    $(that).parent().parent().parent().parent().parent().find(".listEquipCharges").trigger("change");
+    $(that).closest('.table-column').parent().find('.listEquipCharges').select2();
+    $(that).closest('.table-column').parent().find('.listEquipCharges').select2('enable');
+    $(that).closest('.table-column').parent().find(".listEquipCharges option[data-IsPoUOM='true']").remove();
+    $(that).closest('.table-column').parent().find('.listEquipCharges').val('');
+    $(that).closest('.table-column').parent().find(".listEquipCharges").trigger("change");
     if (that.checked) {
-        $(that).parent().parent().parent().parent().parent().find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + id + "'>" + name + "</option>");
-        $(that).parent().parent().parent().parent().parent().find('.listEquipCharges').val(id);
-        $(that).parent().parent().parent().parent().parent().find('.UOMforCustomerAndVendorId').val(id);
-        $(that).parent().parent().parent().parent().parent().find('.listEquipCharges').select2('enable', true);
-        $(that).parent().parent().parent().parent().parent().find('.IsMarkUp').val(true);
-        var rate = $(that).parent().parent().parent().parent().find('#hdnMarkup').val();
+        $(that).closest('.table-column').parent().find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + id + "'>" + name + "</option>");
+        $(that).closest('.table-column').parent().find('.listEquipCharges').val(id);
+        $(that).closest('.table-column').parent().find('.UOMforCustomerAndVendorId').val(id);
+        $(that).closest('.table-column').parent().find('.listEquipCharges').select2('enable', true);
+        $(that).closest('.table-column').parent().find('.IsMarkUp').val(true);
+        var rate = $(that).closest('.table-column').find('#hdnMarkup').val();
         if (rate != null || rate != "" || rate != undefined)
-            $(that).parent().parent().parent().parent().parent().find('.employeeRate').val(parseFloat(rate).toFixed(2));
+            $(that).closest('.table-column').parent().find('.employeeRate').val(parseFloat(rate).toFixed(2));
         else
-            $(that).parent().parent().parent().parent().parent().find('.employeeRate').val(0.00);
+            $(that).closest('.table-column').parent().find('.employeeRate').val(0.00);
 
         CalculationTaxesPOSMV(that, false, 0);
     } else {
-        $(that).parent().parent().parent().parent().parent().find('.IsMarkUp').val(false);
-        $(that).parent().parent().parent().parent().parent().find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').parent().find('.IsMarkUp').val(false);
+        $(that).closest('.table-column').parent().find('.employeeRate').val(0.00);
     }
 
     var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
@@ -1216,30 +1217,30 @@ function EquipIsMarkUpMV(that, type) {
 function FeetIsMarkUpMV(that) {
     if (POFleetUOMId == undefined || POFleetUOMId == '') {
 
-        POFleetUOMId = $(that).parent().parent().parent().parent().find('.POUOMforCustomerAndVendorId').val();
-        POFleetUOMName = $(that).parent().parent().parent().parent().find('.POUOMforCustomerAndVendorName').val();
+        POFleetUOMId = $(that).closest('.table-column').find('.POUOMforCustomerAndVendorId').val();
+        POFleetUOMName = $(that).closest('.table-column').find('.POUOMforCustomerAndVendorName').val();
     }
-    $(that).parent().parent().parent().parent().find('.listFleetCharges').select2();
-    $(that).parent().parent().parent().parent().find('.listFleetCharges').select2('enable');
-    $(that).parent().parent().parent().parent().find(".listFleetCharges option[data-IsPoUOM='true']").remove();
-    $(that).parent().parent().parent().parent().find('.listFleetCharges').val('');
-    $(that).parent().parent().parent().parent().find(".listFleetCharges").trigger("change");
+    $(that).closest('.table-column').find('.listFleetCharges').select2();
+    $(that).closest('.table-column').find('.listFleetCharges').select2('enable');
+    $(that).closest('.table-column').find(".listFleetCharges option[data-IsPoUOM='true']").remove();
+    $(that).closest('.table-column').find('.listFleetCharges').val('');
+    $(that).closest('.table-column').find(".listFleetCharges").trigger("change");
     if (that.checked) {
-        $(that).parent().parent().parent().parent().find('.listFleetCharges').append("<option data-IsPoUOM='true' value='" + POFleetUOMId + "'>" + POFleetUOMName + "</option>");
-        $(that).parent().parent().parent().parent().find('.listFleetCharges').val(POFleetUOMId);
-        $(that).parent().parent().parent().parent().find('.UOMforCustomerAndVendorId').val(POFleetUOMId);
-        $(that).parent().parent().parent().parent().find('.listFleetCharges').select2('enable', true);
-        $(that).parent().parent().parent().parent().find('.IsMarkUp').val(true);
-        var rate = $(that).parent().parent().parent().parent().find('#hdnMarkup').val();
+        $(that).closest('.table-column').find('.listFleetCharges').append("<option data-IsPoUOM='true' value='" + POFleetUOMId + "'>" + POFleetUOMName + "</option>");
+        $(that).closest('.table-column').find('.listFleetCharges').val(POFleetUOMId);
+        $(that).closest('.table-column').find('.UOMforCustomerAndVendorId').val(POFleetUOMId);
+        $(that).closest('.table-column').find('.listFleetCharges').select2('enable', true);
+        $(that).closest('.table-column').find('.IsMarkUp').val(true);
+        var rate = $(that).closest('.table-column').find('#hdnMarkup').val();
         if (rate != null || rate != "" || rate != undefined)
-            $(that).parent().parent().parent().parent().find('.fleetRate').val(parseFloat(rate).toFixed(2));
+            $(that).closest('.table-column').find('.fleetRate').val(parseFloat(rate).toFixed(2));
         else
-            $(that).parent().parent().parent().parent().find('.fleetRate').val(0.00);
+            $(that).closest('.table-column').find('.fleetRate').val(0.00);
 
         CalculationTaxForFleetMV(that);
     } else {
-        $(that).parent().parent().parent().parent().find('.IsMarkUp').val(false);
-        $(that).parent().parent().parent().parent().find('.fleetRate').val(0.00);
+        $(that).closest('.table-column').find('.IsMarkUp').val(false);
+        $(that).closest('.table-column').find('.fleetRate').val(0.00);
     }
 
     var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
@@ -1249,14 +1250,14 @@ function FeetIsMarkUpMV(that) {
 }
 
 function SetMaterialRatesMV(that) {
-    if ($(that).parent().parent().parent().parent().find('.IsMarkUp').is(":checked") || $(that).parent().parent().parent().parent().find('.IsMarkUp').is(":disabled")) {
+    if ($(that).closest('.table-column').find('.IsMarkUp').is(":checked") || $(that).closest('.table-column').find('.IsMarkUp').is(":disabled")) {
         return;
     }
 
     if ($(that).val() == "") {
-        $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     var JobClassTypeId = $("#JobClassTypeId").val();
@@ -1265,36 +1266,36 @@ function SetMaterialRatesMV(that) {
     if (JobClassTypeId == undefined || JobClassTypeId == "") {
         $("#divLoading").hide();
         toastr.error("Please select Job Type", "Error");
-        $(that).parent().parent().parent().parent().find('.listEquipCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listEquipCharges').val(null).select2();
         return;
     }
     var BranchLocationId = $("#BranchLocationId").val();
     if ($("#CustomerSalesTaxName").val() == 'Branch Location (Pull tax from tax master)' && (BranchLocationId == undefined || BranchLocationId == "")) {
         $("#divLoading").hide();
         toastr.error("Please select Branch Locations", "Error");
-        $(that).parent().parent().parent().parent().find('.listEquipCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listEquipCharges').val(null).select2();
         return;
     }
-    var Quantity = $(that).parent().parent().parent().parent().find(".qty").val();
+    var Quantity = $(that).closest('.table-column').find(".qty").val();
     var LeaseLocationId = $("#LeaseLocationId").val();
     var rateTypeId = $(that).val();
     var supId = $("#CustomerId").val();
 
     var itemId;
     var purchaseOrderId;
-    if ($(that).parent().parent().parent().parent().find("#MaterialPOListIds") != undefined && $(that).parent().parent().parent().parent().find(".itemId") == '') {
-        itemId = $(that).parent().parent().parent().parent().find("#MaterialPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).parent().parent().parent().parent().find("#MaterialPOListIds").val().split(',')[0];
+    if ($(that).closest('.table-column').find("#MaterialPOListIds") != undefined && $(that).closest('.table-column').find(".itemId") == '') {
+        itemId = $(that).closest('.table-column').find("#MaterialPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('.table-column').find("#MaterialPOListIds").val().split(',')[0];
     }
     else {
-        itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-        purchaseOrderId = $(that).parent().parent().parent().parent().find(".PoId").val();
+        itemId = $(that).closest('.table-column').find(".itemId").val();
+        purchaseOrderId = $(that).closest('.table-column').find(".PoId").val();
     }
     if (supId == "" || itemId == "" || rateTypeId == "") {
-        $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".IsTaxApply").attr('checked', false);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').find(".IsTaxApply").attr('checked', false);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
 
@@ -1304,23 +1305,23 @@ function SetMaterialRatesMV(that) {
         url: '/JobTicket/GetMaterialItemCodeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
-                $(that).parent().parent().parent().parent().find(".itemId").val(itemId);
+                $(that).closest('.table-column').find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
+                $(that).closest('.table-column').find(".itemId").val(itemId);
                 if (res.data.IsTaxApply == true) {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", true);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", true);
                 } else {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
                 }
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".UOMType").val(res.data.UOMType);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + res.data.TaxAmount);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(res.data.TaxAmount);
+                $(that).closest('.table-column').find(".UOMType").val(res.data.UOMType);
             }
             else {
                 //toastr.info(res.Message, "Validation")
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-                $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+                $(that).closest('.table-column').find('.employeeRate').val(0.00);
+                $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(0);
             }
             JobClassTaxableMV(that, JobClassType);
             ItemTotalEqupmentMV(that);
@@ -1331,14 +1332,14 @@ function SetMaterialRatesMV(that) {
 }
 
 function SetEquipmentRateMV(that) {
-    if ($(that).parent().parent().parent().parent().find('.IsMarkUp').is(":checked") || $(that).parent().parent().parent().parent().find('.IsMarkUp').is(":disabled")) {
+    if ($(that).closest('.table-column').find('.IsMarkUp').is(":checked") || $(that).closest('.table-column').find('.IsMarkUp').is(":disabled")) {
         return;
     }
 
     if ($(that).val() == "") {
-        $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     var JobClassTypeId = $("#JobClassTypeId").val();
@@ -1347,37 +1348,37 @@ function SetEquipmentRateMV(that) {
     if (JobClassTypeId == undefined || JobClassTypeId == "") {
         $("#divLoading").hide();
         toastr.error("Please select Job Type", "Error");
-        $(that).parent().parent().parent().parent().find('.listEquipCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listEquipCharges').val(null).select2();
         return;
     }
     var BranchLocationId = $("#BranchLocationId").val();
     if ($("#CustomerSalesTaxName").val() == 'Branch Location (Pull tax from tax master)' && (BranchLocationId == undefined || BranchLocationId == "")) {
         $("#divLoading").hide();
         toastr.error("Please select Branch Locations", "Error");
-        $(that).parent().parent().parent().parent().find('.listEquipCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listEquipCharges').val(null).select2();
         return;
     }
-    var Quantity = $(that).parent().parent().parent().parent().find(".qty").val();
+    var Quantity = $(that).closest('.table-column').find(".qty").val();
     var LeaseLocationId = $("#LeaseLocationId").val();
     var rateTypeId = $(that).val();
     var supId = $("#CustomerId").val();
 
     var itemId;
     var purchaseOrderId;
-    if ($(that).parent().parent().parent().parent().find("#ServicesPOListIds") != undefined && $(that).parent().parent().parent().parent().find("#ServicesPOListIds") == '') {
-        itemId = $(that).parent().parent().parent().parent().find("#ServicesPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).parent().parent().parent().parent().find("#ServicesPOListIds").val().split(',')[0];
+    if ($(that).closest('.table-column').find("#ServicesPOListIds") != undefined && $(that).closest('.table-column').find("#ServicesPOListIds") == '') {
+        itemId = $(that).closest('.table-column').find("#ServicesPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('.table-column').find("#ServicesPOListIds").val().split(',')[0];
     }
     else {
-        itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-        purchaseOrderId = $(that).parent().parent().parent().parent().find(".PoId").val();
+        itemId = $(that).closest('.table-column').find(".itemId").val();
+        purchaseOrderId = $(that).closest('.table-column').find(".PoId").val();
     }
 
     if (supId == "" || itemId == "" || rateTypeId == "") {
-        $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".IsTaxApply").attr('checked', false);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').find(".IsTaxApply").attr('checked', false);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     $.ajax({
@@ -1386,23 +1387,23 @@ function SetEquipmentRateMV(that) {
         url: '/JobTicket/GetServiceItemCodeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
-                $(that).parent().parent().parent().parent().find(".itemId").val(itemId);
+                $(that).closest('.table-column').find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
+                $(that).closest('.table-column').find(".itemId").val(itemId);
                 if (res.data.IsTaxApply == true) {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", true);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", true);
                 } else {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
                 }
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".UOMType").val(res.data.UOMType);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + res.data.TaxAmount);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(res.data.TaxAmount);
+                $(that).closest('.table-column').find(".UOMType").val(res.data.UOMType);
             }
             else {
                 //toastr.info(res.Message, "Validation")
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-                $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
+                $(that).closest('.table-column').find('.employeeRate').val(0.00);
+                $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(0);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
             }
             JobClassTaxableMV(that, JobClassType);
             ItemTotalEqupmentMV(that);
@@ -1414,14 +1415,14 @@ function SetEquipmentRateMV(that) {
 
 
 function SetHaulRateMV(that) {
-    if ($(that).parent().parent().parent().parent().find('.IsMarkUp').is(":checked") || $(that).parent().parent().parent().parent().find('.IsMarkUp').is(":disabled")) {
+    if ($(that).closest('.table-column').find('.IsMarkUp').is(":checked") || $(that).closest('.table-column').find('.IsMarkUp').is(":disabled")) {
         return;
     }
 
     if ($(that).val() == "") {
-        $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     var JobClassTypeId = $("#JobClassTypeId").val();
@@ -1430,35 +1431,35 @@ function SetHaulRateMV(that) {
     if (JobClassTypeId == undefined || JobClassTypeId == "") {
         $("#divLoading").hide();
         toastr.error("Please select Job Type", "Error");
-        $(that).parent().parent().parent().parent().find('.listEquipCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listEquipCharges').val(null).select2();
         return;
     }
     var BranchLocationId = $("#BranchLocationId").val();
     if ($("#CustomerSalesTaxName").val() == 'Branch Location (Pull tax from tax master)' && (BranchLocationId == undefined || BranchLocationId == "")) {
         $("#divLoading").hide();
         toastr.error("Please select Branch Locations", "Error");
-        $(that).parent().parent().parent().parent().find('.listEquipCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listEquipCharges').val(null).select2();
         return;
     }
-    var Quantity = $(that).parent().parent().parent().parent().find(".qty").val();
+    var Quantity = $(that).closest('.table-column').find(".qty").val();
     var LeaseLocationId = $("#LeaseLocationId").val();
     var rateTypeId = $(that).val();
     var itemId;
     var purchaseOrderId;
-    if ($(that).parent().parent().parent().parent().find("#HaulPOListIds") != undefined && $(that).parent().parent().parent().parent().find("#HaulPOListIds") == '') {
-        itemId = $(that).parent().parent().parent().parent().find("#HaulPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).parent().parent().parent().parent().find("#HaulPOListIds").val().split(',')[0];
+    if ($(that).closest('.table-column').find("#HaulPOListIds") != undefined && $(that).closest('.table-column').find("#HaulPOListIds") == '') {
+        itemId = $(that).closest('.table-column').find("#HaulPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('.table-column').find("#HaulPOListIds").val().split(',')[0];
     }
     else {
-        itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-        purchaseOrderId = $(that).parent().parent().parent().parent().find(".PoId").val();
+        itemId = $(that).closest('.table-column').find(".itemId").val();
+        purchaseOrderId = $(that).closest('.table-column').find(".PoId").val();
     }
     var supId = $("#CustomerId").val();
     if (supId == "" || itemId == "" || rateTypeId == "") {
-        $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".IsTaxApply").attr('checked', false);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').find(".IsTaxApply").attr('checked', false);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     $.ajax({
@@ -1467,23 +1468,23 @@ function SetHaulRateMV(that) {
         url: '/JobTicket/GetHaulItemCodeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
-                $(that).parent().parent().parent().parent().find(".itemId").val(itemId);
+                $(that).closest('.table-column').find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
+                $(that).closest('.table-column').find(".itemId").val(itemId);
                 if (res.data.IsTaxApply == true) {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", true);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", true);
                 } else {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
                 }
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".UOMType").val(res.data.UOMType);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + res.data.TaxAmount);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(res.data.TaxAmount);
+                $(that).closest('.table-column').find(".UOMType").val(res.data.UOMType);
             }
             else {
                 //toastr.info(res.Message, "Validation")
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-                $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
+                $(that).closest('.table-column').find('.employeeRate').val(0.00);
+                $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(0);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
             }
             JobClassTaxableMV(that, JobClassType);
             ItemTotalEqupmentMV(that);
@@ -1494,14 +1495,14 @@ function SetHaulRateMV(that) {
 }
 
 function SetServiceRateMV(that) {
-    if ($(that).parent().parent().parent().parent().find('.IsMarkUp').is(":checked") || $(that).parent().parent().parent().parent().find('.IsMarkUp').is(":disabled")) {
+    if ($(that).closest('.table-column').find('.IsMarkUp').is(":checked") || $(that).closest('.table-column').find('.IsMarkUp').is(":disabled")) {
         return;
     }
 
     if ($(that).val() == "") {
-        $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     var JobClassTypeId = $("#JobClassTypeId").val();
@@ -1510,37 +1511,37 @@ function SetServiceRateMV(that) {
     if (JobClassTypeId == undefined || JobClassTypeId == "") {
         $("#divLoading").hide();
         toastr.error("Please select Job Type", "Error");
-        $(that).parent().parent().parent().parent().find('.listEquipCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listEquipCharges').val(null).select2();
         return;
     }
     var BranchLocationId = $("#BranchLocationId").val();
     if ($("#CustomerSalesTaxName").val() == 'Branch Location (Pull tax from tax master)' && (BranchLocationId == undefined || BranchLocationId == "")) {
         $("#divLoading").hide();
         toastr.error("Please select Branch Locations", "Error");
-        $(that).parent().parent().parent().parent().find('.listEquipCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listEquipCharges').val(null).select2();
         return;
     }
-    var Quantity = $(that).parent().parent().parent().parent().find(".qty").val();
+    var Quantity = $(that).closest('.table-column').find(".qty").val();
     var LeaseLocationId = $("#LeaseLocationId").val();
     var rateTypeId = $(that).val();
     var supId = $("#CustomerId").val();
 
     var itemId;
     var purchaseOrderId;
-    if ($(that).parent().parent().parent().parent().find("#ServicesPOListIds") != undefined && $(that).parent().parent().parent().parent().find("#ServicesPOListIds") == '') {
-        itemId = $(that).parent().parent().parent().parent().find("#ServicesPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).parent().parent().parent().parent().find("#ServicesPOListIds").val().split(',')[0];
+    if ($(that).closest('.table-column').find("#ServicesPOListIds") != undefined && $(that).closest('.table-column').find("#ServicesPOListIds") == '') {
+        itemId = $(that).closest('.table-column').find("#ServicesPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('.table-column').find("#ServicesPOListIds").val().split(',')[0];
     }
     else {
-        itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-        purchaseOrderId = $(that).parent().parent().parent().parent().find(".PoId").val();
+        itemId = $(that).closest('.table-column').find(".itemId").val();
+        purchaseOrderId = $(that).closest('.table-column').find(".PoId").val();
     }
 
     if (supId == "" || itemId == "" || rateTypeId == "") {
-        $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".IsTaxApply").attr('checked', false);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.employeeRate').val(0.00);
+        $(that).closest('.table-column').find(".IsTaxApply").attr('checked', false);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     $.ajax({
@@ -1549,23 +1550,23 @@ function SetServiceRateMV(that) {
         url: '/JobTicket/GetServiceItemCodeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
-                $(that).parent().parent().parent().parent().find(".itemId").val(itemId);
+                $(that).closest('.table-column').find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
+                $(that).closest('.table-column').find(".itemId").val(itemId);
                 if (res.data.IsTaxApply == true) {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", true);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", true);
                 } else {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
                 }
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".UOMType").val(res.data.UOMType);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + res.data.TaxAmount);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(res.data.TaxAmount);
+                $(that).closest('.table-column').find(".UOMType").val(res.data.UOMType);
             }
             else {
                 //toastr.info(res.Message, "Validation")
-                $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
-                $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
+                $(that).closest('.table-column').find('.employeeRate').val(0.00);
+                $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(0);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
             }
             JobClassTaxableMV(that, JobClassType);
             ItemTotalEqupmentMV(that);
@@ -1589,10 +1590,10 @@ function ItemTotalEmployeeMV(that, isPlaces = false) {
         }
     }
     // IsTax Apply Calculation
-    if ($(that).parent().parent().parent().parent().find(".IsTaxApply").is(":checked")) {
-        $(that).parent().parent().parent().parent().find(".IsTaxApply").val(true);
-        var Hours = $(that).parent().parent().parent().parent().find(".empHours").val();
-        var Rate = $(that).parent().parent().parent().parent().find(".employeeRate").val();
+    if ($(that).closest('.table-column').find(".IsTaxApply").is(":checked")) {
+        $(that).closest('.table-column').find(".IsTaxApply").val(true);
+        var Hours = $(that).closest('.table-column').find(".empHours").val();
+        var Rate = $(that).closest('.table-column').find(".employeeRate").val();
         var taxApply = 0;
         var totalAmount = parseFloat(Hours) * parseFloat(Rate);
 
@@ -1601,27 +1602,27 @@ function ItemTotalEmployeeMV(that, isPlaces = false) {
         else
             taxApply = (totalAmount * parseFloat($("#TaxPercentage").val())) / 100;
 
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(3));
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(taxApply.toFixed(3));
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + taxApply.toFixed(3));
+        $(that).closest('.table-column').find(".txtTaxAmount").val(taxApply.toFixed(3));
     } else {
-        $(that).parent().parent().parent().parent().find(".IsTaxApply").val(false);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0.000);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0.000);
+        $(that).closest('.table-column').find(".IsTaxApply").val(false);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0.000);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0.000);
     }
 
     var itemTax = 0;
     var ttl = 0;
-    if ($(that).parent().parent().parent().parent().find(".IsTaxApply").is(":checked")) {
-        itemTax = parseFloat($(that).parent().parent().parent().parent().find(".txtTaxAmount").val());
+    if ($(that).closest('.table-column').find(".IsTaxApply").is(":checked")) {
+        itemTax = parseFloat($(that).closest('.table-column').find(".txtTaxAmount").val());
     }
     if (itemTax > 0) {
-        var ttlRate = parseFloat($(that).parent().parent().parent().parent().find(".employeeRate").val()) * parseFloat($(that).parent().parent().parent().parent().find(".empHours").val());
+        var ttlRate = parseFloat($(that).closest('.table-column').find(".employeeRate").val()) * parseFloat($(that).closest('.table-column').find(".empHours").val());
         ttl = ttlRate + itemTax;
     }
     else {
-        ttl = parseFloat($(that).parent().parent().parent().parent().find(".employeeRate").val()) * parseFloat($(that).parent().parent().parent().parent().find(".empHours").val());
+        ttl = parseFloat($(that).closest('.table-column').find(".employeeRate").val()) * parseFloat($(that).closest('.table-column').find(".empHours").val());
     }
-    $(that).parent().parent().parent().parent().find(".ttlItem").val(ttl.toFixed(2))
+    $(that).closest('.table-column').find(".ttlItem").val(ttl.toFixed(2))
 }
 function CalculationTaxMV(that, isPlaces = false) {
     if (isPlaces == true) {
@@ -1637,14 +1638,14 @@ function CalculationTaxMV(that, isPlaces = false) {
         }
     }
     // Check UOM Type is count then ony INT Value type Otherwise Decimal is allowed.
-    if ($(that).parent().parent().parent().parent().find('.UOMType').val() != undefined) {
-        if ($(that).parent().parent().parent().parent().find('.UOMType').val().toLowerCase() == 'count') {
-            var fqty = Math.trunc($(that).parent().parent().parent().parent().find('.empHours').val());
-            $(that).parent().parent().parent().parent().find('.empHours').val(fqty);
+    if ($(that).closest('.table-column').find('.UOMType').val() != undefined) {
+        if ($(that).closest('.table-column').find('.UOMType').val().toLowerCase() == 'count') {
+            var fqty = Math.trunc($(that).closest('.table-column').find('.empHours').val());
+            $(that).closest('.table-column').find('.empHours').val(fqty);
         }
     }
-    var Hours = $(that).parent().parent().parent().parent().find(".empHours").val();
-    var Rate = $(that).parent().parent().parent().parent().find(".employeeRate").val();
+    var Hours = $(that).closest('.table-column').find(".empHours").val();
+    var Rate = $(that).closest('.table-column').find(".employeeRate").val();
     var taxApply = 0;
     var totalAmount = parseFloat(Hours) * parseFloat(Rate);
 
@@ -1653,8 +1654,8 @@ function CalculationTaxMV(that, isPlaces = false) {
     else
         taxApply = (totalAmount * parseFloat($("#TaxPercentage").val())) / 100;
 
-    $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
-    $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(taxApply.toFixed(2));
+    $(that).closest('.table-column').find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
+    $(that).closest('.table-column').find(".txtTaxAmount").val(taxApply.toFixed(2));
 
     var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
     JobClassTaxableMV(that, JobClassType);
@@ -1671,7 +1672,7 @@ function SetEmployeeRateMV(that) {
         /*$(that).closest('tr').find('.listFleetCharges').val(null).select2();*/
         return;
     }
-    var selectedText = $(that).parent().parent().parent().parent().find(".listEmpCharges option:selected").text();
+    var selectedText = $(that).closest('.table-column').find(".listEmpCharges option:selected").text();
     //if (selectedText.toLowerCase().startsWith("daily")) {
     //    //empHours
     //    $(that).closest('tr').find('.empHours').val(1)
@@ -1692,9 +1693,9 @@ function SetEmployeeRateMV(that) {
     //    }
     //}
     if (selectedText != undefined && selectedText.toLowerCase().startsWith('mileage')) {
-        var mileageRequestId = $(that).parent().parent().parent().parent().find(".employeeTitle").val();
+        var mileageRequestId = $(that).closest('.table-column').find(".employeeTitle").val();
         if (mileageRequestId == undefined) {
-            mileageRequestId = $(that).parent().parent().parent().parent().find(".EmployeeTitleId").val();
+            mileageRequestId = $(that).closest('.table-column').find(".EmployeeTitleId").val();
         }
         $.ajax({
             url: "/JobTicket/GetMileageRequestData",
@@ -1705,14 +1706,14 @@ function SetEmployeeRateMV(that) {
             success: function (response) {
                 if (response.Code == 200) {
                     if ($(that).val().toUpperCase() == response.Data.UOMId.toUpperCase())
-                        $(that).parent().parent().parent().parent().find(".employeeRate").val(parseFloat(response.Data.BillableRate).toFixed(2));
+                        $(that).closest('.table-column').find(".employeeRate").val(parseFloat(response.Data.BillableRate).toFixed(2));
                     else
-                        $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
+                        $(that).closest('.table-column').find(".employeeRate").val(0.00);
 
-                    $(that).parent().parent().parent().parent().find(".UOMType").val(response.Data.UOMType);
+                    $(that).closest('.table-column').find(".UOMType").val(response.Data.UOMType);
                 }
                 else {
-                    $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
+                    $(that).closest('.table-column').find(".employeeRate").val(0.00);
                 }
                 JobClassTaxableMV(that, JobClassType);
                 ItemTotalEmployeeMV(that);
@@ -1740,22 +1741,22 @@ function SetEmployeeRateMV(that) {
             EndTimePicMV(this);
         });
 
-        $(that).parent().parent().parent().parent().find('.startTime').css("display", "block")
-        $(that).parent().parent().parent().parent().find('.endTime').css("display", "block")
+        $(that).closest('.table-column').find('.startTime').css("display", "block")
+        $(that).closest('.table-column').find('.endTime').css("display", "block")
 
     }
     else {
-        $(that).parent().parent().parent().parent().find('.startTime').css("display", "none");
-        $(that).parent().parent().parent().parent().find('.endTime').css("display", "none");
+        $(that).closest('.table-column').find('.startTime').css("display", "none");
+        $(that).closest('.table-column').find('.endTime').css("display", "none");
     }
-    if ($(that).parent().parent().parent().parent().find('.IsPrediem').val() == 'true' || $(that).parent().parent().parent().parent().find('.IsPrediem').val() == 'True') {
-        var perDiemRequestId = $(that).parent().parent().parent().parent().find(".employeeTitle").val();
+    if ($(that).closest('.table-column').find('.IsPrediem').val() == 'true' || $(that).closest('.table-column').find('.IsPrediem').val() == 'True') {
+        var perDiemRequestId = $(that).closest('.table-column').find(".employeeTitle").val();
         if (perDiemRequestId == undefined) {
-            perDiemRequestId = $(that).parent().parent().parent().parent().find(".EmployeeTitleId").val();
+            perDiemRequestId = $(that).closest('.table-column').find(".EmployeeTitleId").val();
         }
-        var employeeId = $(that).parent().parent().parent().parent().find(".listEmployee ").val();
+        var employeeId = $(that).closest('.table-column').find(".listEmployee ").val();
         if (employeeId == undefined) {
-            employeeId = $(that).parent().parent().parent().parent().find(".employeeId").val();
+            employeeId = $(that).closest('.table-column').find(".employeeId").val();
         }
 
         $.ajax({
@@ -1767,14 +1768,14 @@ function SetEmployeeRateMV(that) {
             success: function (response) {
                 if (response.Code == 200) {
                     if ($(that).val().toUpperCase() == response.Data.UOMId.toUpperCase())
-                        $(that).parent().parent().parent().parent().find(".employeeRate").val(parseFloat(response.Data.PerDiemRate).toFixed(2));
+                        $(that).closest('.table-column').find(".employeeRate").val(parseFloat(response.Data.PerDiemRate).toFixed(2));
                     else
-                        $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
+                        $(that).closest('.table-column').find(".employeeRate").val(0.00);
 
-                    $(that).parent().parent().parent().parent().find(".UOMType").val(response.Data.UOMType);
+                    $(that).closest('.table-column').find(".UOMType").val(response.Data.UOMType);
                 }
                 else {
-                    $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
+                    $(that).closest('.table-column').find(".employeeRate").val(0.00);
                 }
                 JobClassTaxableMV(that, JobClassType);
                 ItemTotalEmployeeMV(that);
@@ -1785,27 +1786,27 @@ function SetEmployeeRateMV(that) {
         return;
     }
 
-    var EmpId = $(that).parent().parent().parent().parent().find(".employeeTitle").val();
+    var EmpId = $(that).closest('.table-column').find(".employeeTitle").val();
     if (EmpId == undefined) {
-        EmpId = $(that).parent().parent().parent().parent().find(".EmployeeTitleId").val();
+        EmpId = $(that).closest('.table-column').find(".EmployeeTitleId").val();
     }
-    var rateId = $(that).parent().parent().parent().parent().find(".listEmpCharges").val();
+    var rateId = $(that).closest('.table-column').find(".listEmpCharges").val();
     var supId = $("#CustomerId").val();
-    var Quantity = $(that).parent().parent().parent().parent().find(".empHours").val();
-    var IsProjectMarkup = $(that).parent().parent().parent().parent().find(".IsProjectMarkup").val();
+    var Quantity = $(that).closest('.table-column').find(".empHours").val();
+    var IsProjectMarkup = $(that).closest('.table-column').find(".IsProjectMarkup").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var LeaseLocationId = $("#LeaseLocationId").val();
     var BranchLocationId = $("#BranchLocationId").val();
-    var employeeId = $(that).parent().parent().parent().parent().find(".listEmployee ").val();
+    var employeeId = $(that).closest('.table-column').find(".listEmployee ").val();
     if (employeeId == undefined) {
-        employeeId = $(that).parent().parent().parent().parent().find(".employeeId").val();
+        employeeId = $(that).closest('.table-column').find(".employeeId").val();
     }
     //var EmpId = $(that).val();
     if (supId == "" || EmpId == "") {
-        $(that).parent().parent().parent().parent().find(".IsTaxApply").prop('checked', false);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find(".IsTaxApply").prop('checked', false);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".employeeRate").val(0.00);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     $.ajax({
@@ -1816,30 +1817,30 @@ function SetEmployeeRateMV(that) {
         url: '/JobTicket/GetEmployeeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
-                $(that).parent().parent().parent().parent().find(".employeeRate").val(parseFloat(res.data.Rate).toFixed(2));
+                $(that).closest('.table-column').find(".employeeRate").val(parseFloat(res.data.Rate).toFixed(2));
 
-                $(that).parent().parent().parent().parent().find(".IsTaxApply").prop('checked', res.data.IsTaxApply);
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".UOMType").val(res.data.UOMType);
+                $(that).closest('.table-column').find(".IsTaxApply").prop('checked', res.data.IsTaxApply);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + res.data.TaxAmount);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(res.data.TaxAmount);
+                $(that).closest('.table-column').find(".UOMType").val(res.data.UOMType);
                 //Call Function For Get Tax and calculation.
                 // GetTax(that);
             }
             else {
-                $(that).parent().parent().parent().parent().find(".IsTaxApply").prop('checked', false);
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-                $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+                $(that).closest('.table-column').find(".IsTaxApply").prop('checked', false);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+                $(that).closest('.table-column').find(".employeeRate").val(0.00);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(0);
                 /*toastr.info(res.Message, "Validation")*/
             }
             JobClassTaxableMV(that, JobClassType);
             ItemTotalEmployeeMV(that);
         },
         error: function (e) {
-            $(that).parent().parent().parent().parent().find(".IsTaxApply").prop('checked', false);
-            $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-            $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
-            $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
+            $(that).closest('.table-column').find(".IsTaxApply").prop('checked', false);
+            $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+            $(that).closest('.table-column').find(".txtTaxAmount").val(0);
+            $(that).closest('.table-column').find(".employeeRate").val(0.00);
         }
     });
     //var rateTypeId = $(that).val();
@@ -1869,14 +1870,14 @@ function EndTimePicMV(that) {
 }
 
 function calculateTimeDifferenceMV(that) {
-    var selectedText = $(that).parent().parent().parent().parent().find(".listEmpCharges option:selected").text();
+    var selectedText = $(that).closest('.table-column').find(".listEmpCharges option:selected").text();
     if (selectedText != undefined && selectedText.toLowerCase().startsWith("daily")) {
-        $(that).parent().parent().parent().parent().find('.empHours').val(1);
+        $(that).closest('.table-column').find('.empHours').val(1);
         CalculationTaxMV(that);
         return;
     }
-    var start = $(that).parent().parent().parent().parent().find('.startTime').val();
-    var end = $(that).parent().parent().parent().parent().find('.endTime').val();
+    var start = $(that).closest('.table-column').find('.startTime').val();
+    var end = $(that).closest('.table-column').find('.endTime').val();
 
     if (start && end) {
         // Convert both times to 24-hour format
@@ -1903,7 +1904,7 @@ function calculateTimeDifferenceMV(that) {
 
         // Convert to decimal
         var timeInDecimal = parseFloat(hours + (minutes / 60)).toFixed(2);
-        $(that).parent().parent().parent().parent().find('.empHours').val(timeInDecimal);
+        $(that).closest('.table-column').find('.empHours').val(timeInDecimal);
         CalculationTaxMV(that);
     }
 }
@@ -2003,25 +2004,25 @@ function GetPrediemDataMV(that) {
     if (employeeTitleId && (empId == '' || empId == undefined)) {
         GetEmployeesByTitleId(employeeTitleId, thatt);
     }
-    $(that).parent().parent().parent().parent().find(".empHours").val(0);
-    $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
-    $(that).parent().parent().parent().parent().find(".ttlItem").val(0);
+    $(that).closest('.table-column').find(".empHours").val(0);
+    $(that).closest('.table-column').find(".employeeRate").val(0.00);
+    $(that).closest('.table-column').find(".ttlItem").val(0);
     if ($(that).val() == '') {
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").val('');
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").trigger("change");
+        $(that).closest('.table-column').find(".listEmpCharges").val('');
+        $(that).closest('.table-column').find(".listEmpCharges").trigger("change");
         return;
     }
 
-    if ($(that).parent().parent().parent().parent().find('.employeeTitle option:selected').attr("data-isprediem") == 'true' || $(that).parent().parent().parent().parent().find('.employeeTitle option:selected').attr("data-isprediem") == 'True') {
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").val('');
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").removeProp('disabled');
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").trigger("change");
-        $(that).parent().parent().parent().parent().find('.empHours').val(1);
-        $(that).parent().parent().parent().parent().find('.IsPrediem').val(true);
-        $(that).parent().parent().parent().parent().find('.empHours').css({ "pointer-events": "none" });
-        $(that).parent().parent().parent().parent().find('.empHours').attr("readonly", "readonly")
+    if ($(that).closest('.table-column').find('.employeeTitle option:selected').attr("data-isprediem") == 'true' || $(that).closest('.table-column').find('.employeeTitle option:selected').attr("data-isprediem") == 'True') {
+        $(that).closest('.table-column').find(".listEmpCharges").val('');
+        $(that).closest('.table-column').find(".listEmpCharges").removeProp('disabled');
+        $(that).closest('.table-column').find(".listEmpCharges").trigger("change");
+        $(that).closest('.table-column').find('.empHours').val(1);
+        $(that).closest('.table-column').find('.IsPrediem').val(true);
+        $(that).closest('.table-column').find('.empHours').css({ "pointer-events": "none" });
+        $(that).closest('.table-column').find('.empHours').attr("readonly", "readonly")
 
-        var employeeId = $(that).parent().parent().parent().parent().find('.listEmployee').val();
+        var employeeId = $(that).closest('.table-column').find('.listEmployee').val();
         if (employeeId == undefined || employeeId == '') {
             return;
         }
@@ -2038,14 +2039,14 @@ function GetPrediemDataMV(that) {
             traditional: true,
             success: function (response) {
                 if (response.Code == 200) {
-                    $(that).parent().parent().parent().parent().find('.listEmpCharges').empty();
-                    $(that).parent().parent().parent().parent().find('.listEmpCharges').append("<option value>-- Select --</option>");
-                    $(that).parent().parent().parent().parent().find('.listEmpCharges').append("<option value='" + response.Data.UOMId + "'>" + response.Data.UOMName + "</option>");
-                    $(that).parent().parent().parent().parent().find(".listEmpCharges").val(response.Data.UOMId);
-                    $(that).parent().parent().parent().parent().find(".listEmpCharges").trigger("change");
-                    $(that).parent().parent().parent().parent().find(".employeeRate").val(parseFloat(response.Data.PerDiemRate).toFixed(0));
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop('checked', false);
-                    var Hours = $(that).parent().parent().parent().parent().find(".empHours").val();
+                    $(that).closest('.table-column').find('.listEmpCharges').empty();
+                    $(that).closest('.table-column').find('.listEmpCharges').append("<option value>-- Select --</option>");
+                    $(that).closest('.table-column').find('.listEmpCharges').append("<option value='" + response.Data.UOMId + "'>" + response.Data.UOMName + "</option>");
+                    $(that).closest('.table-column').find(".listEmpCharges").val(response.Data.UOMId);
+                    $(that).closest('.table-column').find(".listEmpCharges").trigger("change");
+                    $(that).closest('.table-column').find(".employeeRate").val(parseFloat(response.Data.PerDiemRate).toFixed(0));
+                    $(that).closest('.table-column').find(".IsTaxApply").prop('checked', false);
+                    var Hours = $(that).closest('.table-column').find(".empHours").val();
                     var Rate = response.Data.PerDiemRate;
                     var taxApply = 0;
                     var totalAmount = parseFloat(Hours) * parseFloat(Rate);
@@ -2054,8 +2055,8 @@ function GetPrediemDataMV(that) {
                         taxApply = (totalAmount * ApplicableTax) / 100;
                     else
                         taxApply = (totalAmount * parseFloat($("#TaxPercentage").val())) / 100;
-                    $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
-                    $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(taxApply.toFixed(2));
+                    $(that).closest('.table-column').find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
+                    $(that).closest('.table-column').find(".txtTaxAmount").val(taxApply.toFixed(2));
                 }
                 else {
                 }
@@ -2064,15 +2065,15 @@ function GetPrediemDataMV(that) {
             }
         });
     }
-    else if ($(that).parent().parent().parent().parent().find('.employeeTitle option:selected').attr("data-ismilagerequest") == 'true' || $(that).parent().parent().parent().parent().find('.employeeTitle option:selected').attr("data-ismilagerequest") == 'True') {
+    else if ($(that).closest('.table-column').find('.employeeTitle option:selected').attr("data-ismilagerequest") == 'true' || $(that).closest('.table-column').find('.employeeTitle option:selected').attr("data-ismilagerequest") == 'True') {
         var mileageRequestId = $(that).val();
-        $(that).parent().parent().parent().parent().find(".MileageRequestId").val(mileageRequestId);
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").val('');
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").removeProp('disabled');
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").trigger("change");
-        $(that).parent().parent().parent().parent().find('.empHours').val(1);
-        $(that).parent().parent().parent().parent().find('.empHours').css({ "pointer-events": "unset" });
-        $(that).parent().parent().parent().parent().find('.empHours').removeAttr("readonly")
+        $(that).closest('.table-column').find(".MileageRequestId").val(mileageRequestId);
+        $(that).closest('.table-column').find(".listEmpCharges").val('');
+        $(that).closest('.table-column').find(".listEmpCharges").removeProp('disabled');
+        $(that).closest('.table-column').find(".listEmpCharges").trigger("change");
+        $(that).closest('.table-column').find('.empHours').val(1);
+        $(that).closest('.table-column').find('.empHours').css({ "pointer-events": "unset" });
+        $(that).closest('.table-column').find('.empHours').removeAttr("readonly")
 
         if (mileageRequestId == undefined || mileageRequestId == '') {
             return;
@@ -2085,14 +2086,14 @@ function GetPrediemDataMV(that) {
             dataType: "json",
             success: function (response) {
                 if (response.Code == 200) {
-                    $(that).parent().parent().parent().parent().find('.listEmpCharges').empty();
-                    $(that).parent().parent().parent().parent().find('.listEmpCharges').append("<option value>-- Select --</option>");
-                    $(that).parent().parent().parent().parent().find('.listEmpCharges').append("<option value='" + response.Data.UOMId + "'>" + response.Data.UOMName + "</option>");
-                    $(that).parent().parent().parent().parent().find(".listEmpCharges").val(response.Data.UOMId);
-                    $(that).parent().parent().parent().parent().find(".listEmpCharges").trigger("change");
-                    $(that).parent().parent().parent().parent().find(".employeeRate").val(parseFloat(response.Data.BillableRate).toFixed(2));
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop('checked', false);
-                    var Hours = $(that).parent().parent().parent().parent().find(".empHours").val();
+                    $(that).closest('.table-column').find('.listEmpCharges').empty();
+                    $(that).closest('.table-column').find('.listEmpCharges').append("<option value>-- Select --</option>");
+                    $(that).closest('.table-column').find('.listEmpCharges').append("<option value='" + response.Data.UOMId + "'>" + response.Data.UOMName + "</option>");
+                    $(that).closest('.table-column').find(".listEmpCharges").val(response.Data.UOMId);
+                    $(that).closest('.table-column').find(".listEmpCharges").trigger("change");
+                    $(that).closest('.table-column').find(".employeeRate").val(parseFloat(response.Data.BillableRate).toFixed(2));
+                    $(that).closest('.table-column').find(".IsTaxApply").prop('checked', false);
+                    var Hours = $(that).closest('.table-column').find(".empHours").val();
                     var Rate = response.Data.BillableRate;
                     var taxApply = 0;
                     var totalAmount = parseFloat(Hours) * parseFloat(Rate);
@@ -2101,8 +2102,8 @@ function GetPrediemDataMV(that) {
                         taxApply = (totalAmount * ApplicableTax) / 100;
                     else
                         taxApply = (totalAmount * parseFloat($("#TaxPercentage").val())) / 100;
-                    $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
-                    $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(taxApply.toFixed(2));
+                    $(that).closest('.table-column').find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
+                    $(that).closest('.table-column').find(".txtTaxAmount").val(taxApply.toFixed(2));
                 }
                 else {
                 }
@@ -2112,11 +2113,11 @@ function GetPrediemDataMV(that) {
         });
     }
     else {
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").removeProp('disabled');
-        $(that).parent().parent().parent().parent().find(".listEmpCharges").trigger("change");
-        $(that).parent().parent().parent().parent().find('.IsPrediem').val(false);
-        $(that).parent().parent().parent().parent().find('.empHours').css({ "pointer-events": "unset" });
-        $(that).parent().parent().parent().parent().find('.empHours').removeAttr("readonly")
+        $(that).closest('.table-column').find(".listEmpCharges").removeProp('disabled');
+        $(that).closest('.table-column').find(".listEmpCharges").trigger("change");
+        $(that).closest('.table-column').find('.IsPrediem').val(false);
+        $(that).closest('.table-column').find('.empHours').css({ "pointer-events": "unset" });
+        $(that).closest('.table-column').find('.empHours').removeAttr("readonly")
 
         var ProjectId = $("#ProjectId").val();
         var cusId = $("#CustomerId").val();
@@ -2129,14 +2130,14 @@ function GetPrediemDataMV(that) {
             data: { employeeTitleId: employeeTitleId, projectId: ProjectId, custId: cusId },
             success: function (result) {
                 if (result.Code == 200) {
-                    $(that).parent().parent().parent().parent().find('.IsProjectMarkup').val(result.Data.IsProjectMarkup)
+                    $(that).closest('.table-column').find('.IsProjectMarkup').val(result.Data.IsProjectMarkup)
 
-                    $(that).parent().parent().parent().parent().find('.listEmpCharges').empty();
-                    $(that).parent().parent().parent().parent().find('.listEmpCharges').append("<option value>-- Select --</option>");
+                    $(that).closest('.table-column').find('.listEmpCharges').empty();
+                    $(that).closest('.table-column').find('.listEmpCharges').append("<option value>-- Select --</option>");
 
                     if (result.Data.ListOfEmployeeChargesType.length > 0) {
                         for (var i = 0; i < result.Data.ListOfEmployeeChargesType.length; i++) {
-                            $(that).parent().parent().parent().parent().find('.listEmpCharges').append("<option value='" + result.Data.ListOfEmployeeChargesType[i].Value + "'>" + result.Data.ListOfEmployeeChargesType[i].Text + "</option>");
+                            $(that).closest('.table-column').find('.listEmpCharges').append("<option value='" + result.Data.ListOfEmployeeChargesType[i].Value + "'>" + result.Data.ListOfEmployeeChargesType[i].Text + "</option>");
                         }
                     }
 
@@ -2153,12 +2154,12 @@ function GetPrediemDataMV(that) {
 
 function GetEmployeePrediemMV(that) {
 
-    $(that).parent().parent().parent().parent().find(".employeeTitle").val('');
-    $(that).parent().parent().parent().parent().find(".listEmpCharges").val('');
-    $(that).parent().parent().parent().parent().find(".listEmpCharges").trigger("change");
-    $(that).parent().parent().parent().parent().find(".empHours").val(0);
-    $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
-    $(that).parent().parent().parent().parent().find(".ttlItem").val(0);
+    $(that).closest('.table-column').find(".employeeTitle").val('');
+    $(that).closest('.table-column').find(".listEmpCharges").val('');
+    $(that).closest('.table-column').find(".listEmpCharges").trigger("change");
+    $(that).closest('.table-column').find(".empHours").val(0);
+    $(that).closest('.table-column').find(".employeeRate").val(0.00);
+    $(that).closest('.table-column').find(".ttlItem").val(0);
 
     var employeeId = $(that).val();
     var jobTicketDate = $("#JobDate").val();
@@ -2185,29 +2186,29 @@ function GetEmployeePrediemMV(that) {
                 toastr.info("Selected employee payoll setting not found.", "Info");
             }
             if (response.Code == 200 && response.Data != undefined) {
-                $(that).parent().parent().parent().parent().find(".TotalHours").val(response.Data.TotalHours)
-                $(that).parent().parent().parent().parent().find(".UsedHours").val(response.Data.UsedHours)
-                $(that).parent().parent().parent().parent().find(".NoOfHoursDay").val(response.Data.NoOfHoursDay)
-                $(that).parent().parent().parent().parent().find(".IsProjectMarkup").val(response.Data.IsProjectMarkup)
+                $(that).closest('.table-column').find(".TotalHours").val(response.Data.TotalHours)
+                $(that).closest('.table-column').find(".UsedHours").val(response.Data.UsedHours)
+                $(that).closest('.table-column').find(".NoOfHoursDay").val(response.Data.NoOfHoursDay)
+                $(that).closest('.table-column').find(".IsProjectMarkup").val(response.Data.IsProjectMarkup)
 
-                $(that).parent().parent().parent().parent().find(".employeeTitle option[data-isprediem='true']").remove();
+                $(that).closest('.table-column').find(".employeeTitle option[data-isprediem='true']").remove();
                 if (response.Data.ListOfEmployeePreDiem.length > 0) {
                     for (var i = 0; i < response.Data.ListOfEmployeePreDiem.length; i++) {
-                        $(that).parent().parent().parent().parent().find(".employeeTitle").append("<option data-isprediem='true' value='" + response.Data.ListOfEmployeePreDiem[i].Value + "'>" + response.Data.ListOfEmployeePreDiem[i].Text + "</option>");
+                        $(that).closest('.table-column').find(".employeeTitle").append("<option data-isprediem='true' value='" + response.Data.ListOfEmployeePreDiem[i].Value + "'>" + response.Data.ListOfEmployeePreDiem[i].Text + "</option>");
                     }
                 }
                 if (response.Data.ListOfMileageRequest.length > 0) {
                     for (var i = 0; i < response.Data.ListOfMileageRequest.length; i++) {
-                        $(that).parent().parent().parent().parent().find(".employeeTitle").append("<option data-isMilageRequest='true' value='" + response.Data.ListOfMileageRequest[i].Value + "'>" + response.Data.ListOfMileageRequest[i].Text + "</option>");
+                        $(that).closest('.table-column').find(".employeeTitle").append("<option data-isMilageRequest='true' value='" + response.Data.ListOfMileageRequest[i].Value + "'>" + response.Data.ListOfMileageRequest[i].Text + "</option>");
                     }
                 }
                 if (response.Data.EmployeeTitleId != '00000000-0000-0000-0000-000000000000') {
-                    $(that).parent().parent().parent().parent().find(".employeeTitle").val(response.Data.EmployeeTitleId.toUpperCase());
-                    $(that).parent().parent().parent().parent().find(".employeeTitle").trigger("change");
+                    $(that).closest('.table-column').find(".employeeTitle").val(response.Data.EmployeeTitleId.toUpperCase());
+                    $(that).closest('.table-column').find(".employeeTitle").trigger("change");
 
                 }
                 else {
-                    $(that).parent().parent().parent().parent().find(".employeeTitle").val('');
+                    $(that).closest('.table-column').find(".employeeTitle").val('');
                 }
 
             }
@@ -2231,20 +2232,20 @@ function CalculationTaxForFleetMV(that, isPlaces = false) {
         }
     }
     // Check UOM Type is count then ony INT Value type Otherwise Decimal is allowed.
-    if ($(that).parent().parent().parent().parent().find('.UOMType').val() != undefined) {
-        if ($(that).parent().parent().parent().parent().find('.UOMType').val().toLowerCase() == 'count') {
-            var fqty = Math.trunc($(that).parent().parent().parent().parent().find('.fleetHours').val());
-            $(that).parent().parent().parent().parent().find('.fleetHours').val(fqty);
+    if ($(that).closest('.table-column').find('.UOMType').val() != undefined) {
+        if ($(that).closest('.table-column').find('.UOMType').val().toLowerCase() == 'count') {
+            var fqty = Math.trunc($(that).closest('.table-column').find('.fleetHours').val());
+            $(that).closest('.table-column').find('.fleetHours').val(fqty);
         }
     }
 
     // Check Enter Value is PO Same or Not
-    var Poid = $(that).parent().parent().parent().parent().find(".PoId").val();
-    var jobticketDetailId = $(that).parent().parent().parent().parent().find(".jobticketDetailId").val();
-    var Hours = $(that).parent().parent().parent().parent().find(".fleetHours").val();
-    var ItemId = $(that).parent().parent().parent().parent().find(".itemId").val();
+    var Poid = $(that).closest('.table-column').find(".PoId").val();
+    var jobticketDetailId = $(that).closest('.table-column').find(".jobticketDetailId").val();
+    var Hours = $(that).closest('.table-column').find(".fleetHours").val();
+    var ItemId = $(that).closest('.table-column').find(".itemId").val();
 
-    var IsAsset = $(that).parent().parent().parent().parent().find(".IsAsset").val();
+    var IsAsset = $(that).closest('.table-column').find(".IsAsset").val();
     if (IsAsset.toLowerCase() == "false") {
         var _url = '/JobTicket/MatchPOReceiveQuantity';
         $.ajax({
@@ -2267,17 +2268,17 @@ function CalculationTaxForFleetMV(that, isPlaces = false) {
                     if (res.Data.RecurringType == 2) {
                         if (parseFloat(Hours) > parseFloat(res.Data.TotalQty)) {
                             toastr.error("Quantity can not be more than the received quantity in PO.", "Error");
-                            $(that).parent().parent().parent().parent().find('.qty').val(parseFloat(res.Data.TotalQty).toFixed(2));
-                            $(that).parent().parent().parent().parent().find('.fleetHours').val(parseFloat(res.Data.TotalQty).toFixed(2));
+                            $(that).closest('.table-column').find('.qty').val(parseFloat(res.Data.TotalQty).toFixed(2));
+                            $(that).closest('.table-column').find('.fleetHours').val(parseFloat(res.Data.TotalQty).toFixed(2));
                         }
                     }
                     else if (parseFloat(Hours) > parseFloat(res.Data.POQty)) {
                         toastr.error("Quantity can not be more than the received quantity in PO.", "Error");
-                        $(that).parent().parent().parent().parent().find('.qty').val(parseFloat(res.Data.POQty).toFixed(2));
-                        $(that).parent().parent().parent().parent().find('.fleetHours').val(parseFloat(res.Data.POQty).toFixed(2));
+                        $(that).closest('.table-column').find('.qty').val(parseFloat(res.Data.POQty).toFixed(2));
+                        $(that).closest('.table-column').find('.fleetHours').val(parseFloat(res.Data.POQty).toFixed(2));
                     }
                 } else {
-                    $(that).parent().parent().parent().parent().find('.fleetHours').val(0);
+                    $(that).closest('.table-column').find('.fleetHours').val(0);
                 }
             },
             error: function () {
@@ -2286,7 +2287,7 @@ function CalculationTaxForFleetMV(that, isPlaces = false) {
         });
     }
 
-    var Rate = $(that).parent().parent().parent().parent().find(".fleetRate").val();
+    var Rate = $(that).closest('.table-column').find(".fleetRate").val();
     var taxApply = 0;
     var totalAmount = parseFloat(Hours) * parseFloat(Rate);
 
@@ -2295,8 +2296,8 @@ function CalculationTaxForFleetMV(that, isPlaces = false) {
     else
         taxApply = (totalAmount * parseFloat($("#TaxPercentage").val())) / 100;
 
-    $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
-    $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(taxApply.toFixed(2));
+    $(that).closest('.table-column').find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
+    $(that).closest('.table-column').find(".txtTaxAmount").val(taxApply.toFixed(2));
 
     var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
     JobClassTaxableMV(that, JobClassType);
@@ -2304,14 +2305,14 @@ function CalculationTaxForFleetMV(that, isPlaces = false) {
     ItemTotalMV(that);
 }
 function SetFleetRateMV(that) {
-    if ($(that).parent().parent().parent().parent().find('.IsMarkUp').is(":checked") || $(that).parent().parent().parent().parent().find('.IsMarkUp').is(":disabled")) {
+    if ($(that).closest('.table-column').find('.IsMarkUp').is(":checked") || $(that).closest('.table-column').find('.IsMarkUp').is(":disabled")) {
         return;
     }
 
     if ($(that).val() == "") {
-        $(that).parent().parent().parent().parent().find('.fleetRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.fleetRate').val(0.00);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     var JobClassTypeId = $("#JobClassTypeId").val();
@@ -2319,37 +2320,37 @@ function SetFleetRateMV(that) {
     if (JobClassTypeId == undefined || JobClassTypeId == "") {
         $("#divLoading").hide();
         toastr.error("Please select Job Type", "Error");
-        $(that).parent().parent().parent().parent().find('.listFleetCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listFleetCharges').val(null).select2();
         return;
     }
     var BranchLocationId = $("#BranchLocationId").val();
     if ($("#CustomerSalesTaxName").val() == 'Branch Location (Pull tax from tax master)' && (BranchLocationId == undefined || BranchLocationId == "")) {
         $("#divLoading").hide();
         toastr.error("Please select Branch Locations", "Error");
-        $(that).parent().parent().parent().parent().find('.listFleetCharges').val(null).select2();
+        $(that).closest('.table-column').find('.listFleetCharges').val(null).select2();
         return;
     }
-    var Quantity = $(that).parent().parent().parent().parent().find(".fleetHours").val();
+    var Quantity = $(that).closest('.table-column').find(".fleetHours").val();
     var LeaseLocationId = $("#LeaseLocationId").val();
     var rateTypeId = $(that).val();
     var supId = $("#CustomerId").val();
 
     var itemId;
     var purchaseOrderId;
-    if ($(that).parent().parent().parent().parent().find("#FleetPOListIds") != undefined && $(that).parent().parent().parent().parent().find("#EquipmentsPOListIds") == '') {
-        itemId = $(that).parent().parent().parent().parent().find("#FleetPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).parent().parent().parent().parent().find("#FleetPOListIds").val().split(',')[0];
+    if ($(that).closest('.table-column').find("#FleetPOListIds") != undefined && $(that).closest('.table-column').find("#EquipmentsPOListIds") == '') {
+        itemId = $(that).closest('.table-column').find("#FleetPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('.table-column').find("#FleetPOListIds").val().split(',')[0];
     }
     else {
-        itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-        purchaseOrderId = $(that).parent().parent().parent().parent().find(".PoId").val();
+        itemId = $(that).closest('.table-column').find(".itemId").val();
+        purchaseOrderId = $(that).closest('.table-column').find(".PoId").val();
     }
 
     if (supId == "" || itemId == "" || rateTypeId == "") {
-        $(that).parent().parent().parent().parent().find('.fleetRate').val(0.00);
-        $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+        $(that).closest('.table-column').find('.fleetRate').val(0.00);
+        $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         return;
     }
     $.ajax({
@@ -2358,32 +2359,32 @@ function SetFleetRateMV(that) {
         url: '/JobTicket/GetEquipmentItemCodeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
-                $(that).parent().parent().parent().parent().find('.fleetRate').val(parseFloat(res.data.Rate).toFixed(2));
-                $(that).parent().parent().parent().parent().find(".itemId").val(itemId);
+                $(that).closest('.table-column').find('.fleetRate').val(parseFloat(res.data.Rate).toFixed(2));
+                $(that).closest('.table-column').find(".itemId").val(itemId);
                 if (res.data.IsTaxApply == true) {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", true);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", true);
                 } else {
-                    $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
+                    $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
                 }
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(res.data.TaxAmount);
-                $(that).parent().parent().parent().parent().find(".UOMType").val(res.data.UOMType);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + res.data.TaxAmount);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(res.data.TaxAmount);
+                $(that).closest('.table-column').find(".UOMType").val(res.data.UOMType);
             }
             else {
                 //toastr.info(res.Message, "Validation")
-                $(that).parent().parent().parent().parent().find('.fleetRate').val(0.00);
-                $(that).parent().parent().parent().parent().find(".IsTaxApply").prop("checked", false);
-                $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-                $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+                $(that).closest('.table-column').find('.fleetRate').val(0.00);
+                $(that).closest('.table-column').find(".IsTaxApply").prop("checked", false);
+                $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+                $(that).closest('.table-column').find(".txtTaxAmount").val(0);
             }
             JobClassTaxableMV(that, JobClassType);
             ItemTotalMV(that);
         },
         error: function (e) {
-            $(that).parent().parent().parent().parent().find('.fleetRate').val(0.00);
-            $(that).parent().parent().parent().parent().find(".IsTaxApply").attr('checked', false);
-            $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0);
-            $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0);
+            $(that).closest('.table-column').find('.fleetRate').val(0.00);
+            $(that).closest('.table-column').find(".IsTaxApply").attr('checked', false);
+            $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0);
+            $(that).closest('.table-column').find(".txtTaxAmount").val(0);
         }
     });
 }
@@ -2402,21 +2403,21 @@ function CalculationTaxesPOSMV(that, isPlaces = false, typE) {
         }
     }
     // Check UOM Type is count then ony INT Value type Otherwise Decimal is allowed.
-    if ($(that).parent().parent().parent().parent().parent().find('.UOMType').val() != undefined) {
-        if ($(that).parent().parent().parent().parent().parent().find('.UOMType').val().toLowerCase() == 'count') {
-            var fqty = Math.trunc($(that).parent().parent().parent().parent().parent().find('.qty').val());
-            $(that).parent().parent().parent().parent().parent().find('.qty').val(fqty);
+    if ($(that).closest('.table-column').parent().find('.UOMType').val() != undefined) {
+        if ($(that).closest('.table-column').parent().find('.UOMType').val().toLowerCase() == 'count') {
+            var fqty = Math.trunc($(that).closest('.table-column').parent().find('.qty').val());
+            $(that).closest('.table-column').parent().find('.qty').val(fqty);
         }
     }
 
     // Check Enter Value is PO Same or Not
-    var Poid = $(that).parent().parent().parent().parent().parent().parent().find(".PoId").val();
-    var jobticketDetailId = $(that).parent().parent().parent().parent().parent().parent().find(".jobticketDetailId").val();
-    var Hours = $(that).parent().parent().parent().parent().parent().find(".qty").val();
-    var ItemId = $(that).parent().parent().parent().parent().parent().parent().find(".itemId").val()
+    var Poid = $(that).closest('.table-column').parent().parent().find(".PoId").val();
+    var jobticketDetailId = $(that).closest('.table-column').parent().parent().find(".jobticketDetailId").val();
+    var Hours = $(that).closest('.table-column').parent().find(".qty").val();
+    var ItemId = $(that).closest('.table-column').parent().parent().find(".itemId").val()
 
-    var IsAsset = $(that).parent().parent().parent().parent().parent().parent().find(".IsAsset").val();
-    var uomTypeId = $(that).parent().parent().parent().parent().parent().find('.listEquipCharges').val()
+    var IsAsset = $(that).closest('.table-column').parent().parent().find(".IsAsset").val();
+    var uomTypeId = $(that).closest('.table-column').parent().find('.listEquipCharges').val()
     if (IsAsset != undefined && IsAsset.toLowerCase() == "false") {
         var _url = '/JobTicket/MatchPOReceiveQuantity';
         $.ajax({
@@ -2440,16 +2441,16 @@ function CalculationTaxesPOSMV(that, isPlaces = false, typE) {
                         if (res.Data.RecurringType == 2) {
                             if (parseFloat(Hours) > parseFloat(res.Data.TotalQty)) {
                                 toastr.error("Quantity can not be more than the received quantity in PO.", "Error");
-                                $(that).parent().parent().parent().parent().parent().parent().find(".qty").val(parseFloat(res.Data.POQty).toFixed(2));
+                                $(that).closest('.table-column').parent().parent().find(".qty").val(parseFloat(res.Data.POQty).toFixed(2));
                             }
                         }
                         else if (parseFloat(Hours) > parseFloat(res.Data.POQty)) {
                             toastr.error("Quantity can not be more than the received quantity in PO.", "Error");
-                            $(that).parent().parent().parent().parent().parent().parent().find(".qty").val(parseFloat(res.Data.POQty).toFixed(2));
+                            $(that).closest('.table-column').parent().parent().find(".qty").val(parseFloat(res.Data.POQty).toFixed(2));
                         }
                     }
                 } else {
-                    $(that).parent().parent().parent().parent().parent().parent().find(".qty").val(0);
+                    $(that).closest('.table-column').parent().parent().find(".qty").val(0);
                 }
             },
             error: function () {
@@ -2458,7 +2459,7 @@ function CalculationTaxesPOSMV(that, isPlaces = false, typE) {
         });
     }
 
-    var Rate = $(that).parent().parent().parent().parent().parent().parent().find(".employeeRate").val();
+    var Rate = $(that).closest('.table-column').parent().parent().find(".employeeRate").val();
     var taxApply = 0;
     var totalAmount = parseFloat(Hours) * parseFloat(Rate);
 
@@ -2466,8 +2467,8 @@ function CalculationTaxesPOSMV(that, isPlaces = false, typE) {
         taxApply = (totalAmount * ApplicableTax) / 100;
     else
         taxApply = (totalAmount * parseFloat($("#TaxPercentage").val())) / 100;
-    $(that).parent().parent().parent().parent().parent().parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
-    $(that).parent().parent().parent().parent().parent().parent().find(".txtTaxAmount").val(taxApply.toFixed(2));
+    $(that).closest('.table-column').parent().parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(2));
+    $(that).closest('.table-column').parent().parent().find(".txtTaxAmount").val(taxApply.toFixed(2));
 
     var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
     JobClassTaxableMV(that, JobClassType);
@@ -2488,7 +2489,7 @@ function getSumOfQty(poId, itemId, type) {
 }
 
 function RemovePoItemRowMV(that, id) {
-    var poId = $(that).parent().parent().parent().parent().find('.PoId').val();
+    var poId = $(that).closest('.table-column').find('.PoId').val();
 
     //if ($(that).closest('tr').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('tr').find('option:selected').attr("data-isasset") == 'True') {
     //    $(that).closest('tr').remove();
@@ -2496,119 +2497,119 @@ function RemovePoItemRowMV(that, id) {
     //}
 
     if (poId == '00000000-0000-0000-0000-000000000000') {
-        $(that).parent().parent().parent().parent().parent().remove();
+        $(that).closest('.table-column').parent().remove();
         return;
     }
 
     if (id != undefined) {
         if (id == 'EquipmentsPOListIds') {
-            var itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-            var purchaseId = $(that).parent().parent().parent().parent().find("#hdnPOId").val();
-            var quantity = $(that).parent().parent().parent().parent().find(".usedQty").val();
+            var itemId = $(that).closest('.table-column').find(".itemId").val();
+            var purchaseId = $(that).closest('.table-column').find("#hdnPOId").val();
+            var quantity = $(that).closest('.table-column').find(".usedQty").val();
 
-            var ponID = $(that).parent().parent().parent().parent().find('#EquipmentsPOListIds').val();
-            var poName = $(that).parent().parent().parent().parent().find('#EquipmentsPOListIds option:selected').text();
-            var isasset = $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset");
+            var ponID = $(that).closest('.table-column').find('#EquipmentsPOListIds').val();
+            var poName = $(that).closest('.table-column').find('#EquipmentsPOListIds option:selected').text();
+            var isasset = $(that).closest('.table-column').find('option:selected').attr("data-isasset");
             if (ponID == undefined && poName == "" && isasset == undefined) {
-                ponID = $(that).parent().parent().parent().parent().find('#hdnPOId').val() + ',' + $(that).parent().parent().parent().parent().find('#hdnEquipmentId').val();
-                poName = $(that).parent().parent().parent().parent().find('td').eq(0).text();
-                isasset = $(that).parent().parent().parent().parent().find('.IsAsset').val().toLowerCase();
+                ponID = $(that).closest('.table-column').find('#hdnPOId').val() + ',' + $(that).closest('.table-column').find('#hdnEquipmentId').val();
+                poName = $(that).closest('.table-column').find('td').eq(0).text();
+                isasset = $(that).closest('.table-column').find('.IsAsset').val().toLowerCase();
             }
             equipmentPoList = equipmentPoList.filter(function (elem) {
                 return elem.value != ponID;
             });
             equipmentPoList.push({ value: ponID, Text: poName, IsAsset: isasset });
 
-            var detailid = $(that).parent().parent().parent().parent().find(".jobticketDetailId").val();
+            var detailid = $(that).closest('.table-column').find(".jobticketDetailId").val();
             if (detailid != undefined && detailid > 0)
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Equipment', qty: quantity });
         }
         else if (id == 'FleetPOListIds') {
-            var itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-            var purchaseId = $(that).parent().parent().parent().parent().find("#hdnPOId").val();
-            var quantity = $(that).parent().parent().parent().parent().find(".usedQty").val();
-            var ponID = $(that).parent().parent().parent().parent().find('#FleetPOListIds').val();
-            var poName = $(that).parent().parent().parent().parent().find('#FleetPOListIds option:selected').text();
-            var isasset = $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset");
+            var itemId = $(that).closest('.table-column').find(".itemId").val();
+            var purchaseId = $(that).closest('.table-column').find("#hdnPOId").val();
+            var quantity = $(that).closest('.table-column').find(".usedQty").val();
+            var ponID = $(that).closest('.table-column').find('#FleetPOListIds').val();
+            var poName = $(that).closest('.table-column').find('#FleetPOListIds option:selected').text();
+            var isasset = $(that).closest('.table-column').find('option:selected').attr("data-isasset");
             if (ponID == undefined && poName == "" && isasset == undefined) {
-                ponID = $(that).parent().parent().parent().parent().find('#hdnPOId').val() + ',' + $(that).parent().parent().parent().parent().find('#hdnFleetId').val();
-                poName = $(that).parent().parent().parent().parent().find('td').eq(0).text();
-                isasset = $(that).parent().parent().parent().parent().find('.IsAsset').val().toLowerCase();
+                ponID = $(that).closest('.table-column').find('#hdnPOId').val() + ',' + $(that).closest('.table-column').find('#hdnFleetId').val();
+                poName = $(that).closest('.table-column').find('td').eq(0).text();
+                isasset = $(that).closest('.table-column').find('.IsAsset').val().toLowerCase();
             }
             fleetPoList = fleetPoList.filter(function (elem) {
                 return elem.value != ponID;
             });
             fleetPoList.push({ value: ponID, Text: poName, IsAsset: isasset });
-            var detailid = $(that).parent().parent().parent().parent().find(".jobticketDetailId").val();
+            var detailid = $(that).closest('.table-column').find(".jobticketDetailId").val();
             if (detailid != undefined && detailid > 0)
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Fleet', qty: quantity });
         }
         else if (id == 'HaulPOListIds') {
-            var itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-            var purchaseId = $(that).parent().parent().parent().parent().find("#hdnPOId").val();
-            var quantity = $(that).parent().parent().parent().parent().find(".usedQty").val();
-            var ponID = $(that).parent().parent().parent().parent().find('#HaulPOListIds').val();
-            var poName = $(that).parent().parent().parent().parent().find('#HaulPOListIds option:selected').text();
-            var isasset = $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset");
+            var itemId = $(that).closest('.table-column').find(".itemId").val();
+            var purchaseId = $(that).closest('.table-column').find("#hdnPOId").val();
+            var quantity = $(that).closest('.table-column').find(".usedQty").val();
+            var ponID = $(that).closest('.table-column').find('#HaulPOListIds').val();
+            var poName = $(that).closest('.table-column').find('#HaulPOListIds option:selected').text();
+            var isasset = $(that).closest('.table-column').find('option:selected').attr("data-isasset");
             if (ponID == undefined && poName == "" && isasset == undefined) {
-                ponID = $(that).parent().parent().parent().parent().find('#hdnPOId').val() + ',' + $(that).parent().parent().parent().parent().find('#hdnHaulId').val();
-                poName = $(that).parent().parent().parent().parent().find('td').eq(0).text();
-                isasset = $(that).parent().parent().parent().parent().find('.IsAsset').val().toLowerCase();
+                ponID = $(that).closest('.table-column').find('#hdnPOId').val() + ',' + $(that).closest('.table-column').find('#hdnHaulId').val();
+                poName = $(that).closest('.table-column').find('td').eq(0).text();
+                isasset = $(that).closest('.table-column').find('.IsAsset').val().toLowerCase();
             }
             haulPoList = haulPoList.filter(function (elem) {
                 return elem.value != ponID;
             });
             haulPoList.push({ value: ponID, Text: poName, IsAsset: isasset });
 
-            var detailid = $(that).parent().parent().parent().parent().find(".jobticketDetailId").val();
+            var detailid = $(that).closest('.table-column').find(".jobticketDetailId").val();
             if (detailid != undefined && detailid > 0)
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Haul', qty: quantity });
         }
         else if (id == 'ServicesPOListIds') {
-            var itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-            var purchaseId = $(that).parent().parent().parent().parent().find("#hdnPOId").val();
-            var quantity = $(that).parent().parent().parent().parent().find(".usedQty").val();
-            var ponID = $(that).parent().parent().parent().parent().find('#ServicesPOListIds').val();
-            var poName = $(that).parent().parent().parent().parent().find('#ServicesPOListIds option:selected').text();
-            var isasset = $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset");
+            var itemId = $(that).closest('.table-column').find(".itemId").val();
+            var purchaseId = $(that).closest('.table-column').find("#hdnPOId").val();
+            var quantity = $(that).closest('.table-column').find(".usedQty").val();
+            var ponID = $(that).closest('.table-column').find('#ServicesPOListIds').val();
+            var poName = $(that).closest('.table-column').find('#ServicesPOListIds option:selected').text();
+            var isasset = $(that).closest('.table-column').find('option:selected').attr("data-isasset");
             if (ponID == undefined && poName == "" && isasset == undefined) {
-                ponID = $(that).parent().parent().parent().parent().find('#hdnPOId').val() + ',' + $(that).parent().parent().parent().parent().find('#hdnServicesId').val();
-                poName = $(that).parent().parent().parent().parent().find('td').eq(0).text();
-                isasset = $(that).parent().parent().parent().parent().find('.IsAsset').val().toLowerCase();
+                ponID = $(that).closest('.table-column').find('#hdnPOId').val() + ',' + $(that).closest('.table-column').find('#hdnServicesId').val();
+                poName = $(that).closest('.table-column').find('td').eq(0).text();
+                isasset = $(that).closest('.table-column').find('.IsAsset').val().toLowerCase();
             }
             servicePoList = servicePoList.filter(function (elem) {
                 return elem.value != ponID;
             });
             servicePoList.push({ value: ponID, Text: poName, IsAsset: isasset });
 
-            var detailid = $(that).parent().parent().parent().parent().find(".jobticketDetailId").val();
+            var detailid = $(that).closest('.table-column').find(".jobticketDetailId").val();
             if (detailid != undefined && detailid > 0)
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Service', qty: quantity });
         }
         else if (id == 'MaterialPOListIds') {
-            var itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
-            var purchaseId = $(that).parent().parent().parent().parent().find("#hdnPOId").val();
-            var quantity = $(that).parent().parent().parent().parent().find(".usedQty").val();
-            var ponID = $(that).parent().parent().parent().parent().find('#MaterialPOListIds').val();
-            var poName = $(that).parent().parent().parent().parent().find('#MaterialPOListIds option:selected').text();
-            var isasset = $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset");
+            var itemId = $(that).closest('.table-column').find(".itemId").val();
+            var purchaseId = $(that).closest('.table-column').find("#hdnPOId").val();
+            var quantity = $(that).closest('.table-column').find(".usedQty").val();
+            var ponID = $(that).closest('.table-column').find('#MaterialPOListIds').val();
+            var poName = $(that).closest('.table-column').find('#MaterialPOListIds option:selected').text();
+            var isasset = $(that).closest('.table-column').find('option:selected').attr("data-isasset");
             if (ponID == undefined && poName == "" && isasset == undefined) {
-                ponID = $(that).parent().parent().parent().parent().find('#hdnPOId').val() + ',' + $(that).parent().parent().parent().parent().find('#hdnMaterialId').val();
-                poName = $(that).parent().parent().parent().parent().find('td').eq(0).text();
-                isasset = $(that).parent().parent().parent().parent().find('.IsAsset').val().toLowerCase();
+                ponID = $(that).closest('.table-column').find('#hdnPOId').val() + ',' + $(that).closest('.table-column').find('#hdnMaterialId').val();
+                poName = $(that).closest('.table-column').find('td').eq(0).text();
+                isasset = $(that).closest('.table-column').find('.IsAsset').val().toLowerCase();
             }
             materialPoList = materialPoList.filter(function (elem) {
                 return elem.value != ponID;
             });
             materialPoList.push({ value: ponID, Text: poName, IsAsset: isasset });
 
-            var detailid = $(that).parent().parent().parent().parent().find(".jobticketDetailId").val();
+            var detailid = $(that).closest('.table-column').find(".jobticketDetailId").val();
             if (detailid != undefined && detailid > 0)
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Material', qty: quantity });
         }
     }
 
-    $(that).parent().parent().parent().parent().parent().remove();
+    $(that).closest('.table-column').parent().remove();
 
     //var _url = '/JobTicket/GetPONameById';
     //$.ajax({
@@ -2626,7 +2627,7 @@ function RemovePoItemRowMV(that, id) {
 }
 
 function RemoveRowMV(that, id) {
-    var poId = $(that).parent().parent().parent().parent().closest('tr').find('.PoId').val();
+    var poId = $(that).closest('.table-column').closest('tr').find('.PoId').val();
     var _url = '/JobTicket/GetPONameById';
     $.ajax({
         url: _url,
@@ -2646,15 +2647,15 @@ function RemoveRowMV(that, id) {
         }
     });
 
-    $(that).parent().parent().parent().parent().parent().remove();
+    $(that).closest('.table-column').parent().remove();
 };
 
 function ItemTotalMV(that) {
     // IsTax Apply Calculation
-    if ($(that).parent().parent().parent().parent().find(".IsTaxApply").is(":checked")) {
+    if ($(that).closest('.table-column').find(".IsTaxApply").is(":checked")) {
 
-        var Hours = $(that).parent().parent().parent().parent().find(".fleetHours").val();
-        var Rate = $(that).parent().parent().parent().parent().find(".fleetRate").val();
+        var Hours = $(that).closest('.table-column').find(".fleetHours").val();
+        var Rate = $(that).closest('.table-column').find(".fleetRate").val();
         var taxApply = 0;
         var totalAmount = parseFloat(Hours) * parseFloat(Rate);
 
@@ -2663,24 +2664,24 @@ function ItemTotalMV(that) {
         else
             taxApply = (totalAmount * parseFloat($("#TaxPercentage").val())) / 100;
 
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + taxApply.toFixed(3));
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(taxApply.toFixed(3));
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + taxApply.toFixed(3));
+        $(that).closest('.table-column').find(".txtTaxAmount").val(taxApply.toFixed(3));
     } else {
-        $(that).parent().parent().parent().parent().find(".lblTaxAmount").text("$" + 0.000);
-        $(that).parent().parent().parent().parent().find(".txtTaxAmount").val(0.000);
+        $(that).closest('.table-column').find(".lblTaxAmount").text("$" + 0.000);
+        $(that).closest('.table-column').find(".txtTaxAmount").val(0.000);
     }
 
     var itemTax = 0;
     var ttl = 0;
-    if ($(that).parent().parent().parent().parent().find(".IsTaxApply").is(":checked")) {
-        itemTax = parseFloat($(that).parent().parent().parent().parent().find(".txtTaxAmount").val());
+    if ($(that).closest('.table-column').find(".IsTaxApply").is(":checked")) {
+        itemTax = parseFloat($(that).closest('.table-column').find(".txtTaxAmount").val());
     }
     if (itemTax > 0) {
-        var ttlRate = parseFloat($(that).parent().parent().parent().parent().find(".fleetHours").val()) * parseFloat($(that).parent().parent().parent().parent().find(".fleetRate").val());
+        var ttlRate = parseFloat($(that).closest('.table-column').find(".fleetHours").val()) * parseFloat($(that).closest('.table-column').find(".fleetRate").val());
         ttl = ttlRate + itemTax;
     }
     else {
-        ttl = parseFloat($(that).parent().parent().parent().parent().find(".fleetHours").val()) * parseFloat($(that).parent().parent().parent().parent().find(".fleetRate").val());
+        ttl = parseFloat($(that).closest('.table-column').find(".fleetHours").val()) * parseFloat($(that).closest('.table-column').find(".fleetRate").val());
     }
-    $(that).parent().parent().parent().parent().find(".ttlItem").val(ttl.toFixed(2))
+    $(that).closest('.table-column').find(".ttlItem").val(ttl.toFixed(2))
 }

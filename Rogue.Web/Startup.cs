@@ -45,6 +45,7 @@ namespace Rogue.Web
             services.AddNotyf(config => { config.DurationInSeconds = 10; config.IsDismissable = true; config.Position = NotyfPosition.TopRight; });
 
             services.AddScoped<IClaimsHelper, ClaimsHelper>();
+            services.AddScoped<IFormDataContentHelper, FormDataContentHelper>();
             services.AddScoped<IApiHelper, ApiHelper>();
             services.AddScoped<HttpClient, HttpClient>();
             services.AddDistributedMemoryCache();
