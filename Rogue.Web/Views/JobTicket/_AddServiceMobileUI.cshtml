@@ -16,7 +16,7 @@
 				<div class="col-12 col-sm-6 pt-2 mb-3">
 					<div class="table-column-head">Select Service</div>
 					<td width="22%">
-						<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds select2-services" name="ServicesPOListIds" tabindex="11">
+						<select id="ServicesPOListIds" onchange="GetServicePOItemDataMV(this);" class="form-control po-dropdown ServicesPOListIds select2-services" name="ServicesPOListIds" tabindex="11">
 							<option value=''>-- Select --</option>
 							@if (Model.ListOfServicePurchaseOrder != null)
 							{

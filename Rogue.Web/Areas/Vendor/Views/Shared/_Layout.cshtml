@@ -60,13 +60,15 @@
             opacity: 0.9;
         }
 
-            #divLoading > p {
-                position: absolute;
-                color: White;
-                top: 40%;
-                left: 40%;
-                text-align: center;
-            }
+        #divLoading > p {
+            position: absolute;
+            color: White;
+            top: 50%;
+            left: 50%;
+            text-align: center;
+            transform: translate(-50%, -50%);
+            min-width: 280px;
+        }
     </style>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -111,9 +113,9 @@
                 <div class="vhin"><img src="~/images/loading.gif"></div>
             </div>
         </div>*@
-    <div id="divLoading" style="display:none;">
+    <div id="divLoading" style="display:none;vertical-align:middle;text-align:center;">
         <p>
-            <img src='@Url.Content("~/images/ajax-loader.gif")' style="margin-bottom:5px;"> <br />
+            <img src='@Url.Content("~/images/ajax-loader.gif")' style="margin-bottom:5px;text-align:center;"> <br />
             <span>Please wait while we process your request...</span>
         </p>
     </div>

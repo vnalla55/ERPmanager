@@ -537,13 +537,17 @@ namespace Rogue.Web.Controllers
                                 MediaTypeHeaderValue.Parse("multipart/form-data");
                             multiContent.Add(fileContent, "JobTicketDocumentsViewModels[" + m + "].file", request.JobTicketDocumentsViewModels[m].file.FileName);
                             multiContent.Add(new StringContent(""), "JobTicketDocumentsViewModels[" + m + "].FileName");
-                        }
-                        else
+							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
+							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
+						}
+						else
                         {
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DocumentId.ToString()), "JobTicketDocumentsViewModels[" + m + "].DocumentId");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FileName.ToString()), "JobTicketDocumentsViewModels[" + m + "].FileName");
-                        }
-                    }
+							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
+							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
+						}
+					}
                 }
                // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
 
@@ -1049,11 +1053,11 @@ namespace Rogue.Web.Controllers
                 //}
                 if (isMobileUI)
                 {
-                    return PartialView("_AddFleetMobileUI", new JobTicketFleetDetailViewModel());
+                    return PartialView("_AddFleetMobileUI", jobTicketFleetDetailViewModel);
                 }
                 else
                 {
-                    return PartialView("_AddFleets", new JobTicketFleetDetailViewModel());
+                    return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
                 }
                 //return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
             }

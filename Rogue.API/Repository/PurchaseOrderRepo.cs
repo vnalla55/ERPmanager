@@ -2089,7 +2089,7 @@ namespace Rogue.API.Repository
                     {
                         //purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription = listOfItemCode);
 
-                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemCodeId.ToString(), text = p.ItemName })
+                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemCodeId.ToString(), text = p.ItemCodeName })
                                                                                              );
 
                         purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(x => x.IsTaxApply = (from itd in db.ItemTaxRatesDetail
@@ -6205,7 +6205,8 @@ namespace Rogue.API.Repository
                                                        .Select(dt => new ItemCodeSelectListData
                                                        {
                                                            id = dt.ItemCodeId.ToString(), // Convert GUID to string
-                                                           text = dt.ItemCodeName
+                                                           text = dt.ItemCodeName,
+                                                           ItemName = dt.ItemName
                                                        }).ToList();
 
                     purchaseOrderInvoiceViewModel.PurchaseOrderInvoiceDetailViewModels.ForEach(p => p.ListOfItemDescription = ListOfItemDescription);
@@ -7272,7 +7273,8 @@ namespace Rogue.API.Repository
                                                    .Select(dt => new ItemCodeSelectListData
                                                    {
                                                        id = dt.ItemCodeId.ToString(), // Convert GUID to string
-                                                       text = dt.ItemCodeName
+                                                       text = dt.ItemCodeName,
+                                                       ItemName = dt.ItemName
                                                    }).ToList();
 
                 var vendorId = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == purchaseId).VendorId;
@@ -11167,7 +11169,8 @@ namespace Rogue.API.Repository
                                                                           .Select(dt => new ItemCodeSelectListData
                                                                           {
                                                                               id = dt.ItemCodeId.ToString(), // Convert GUID to string
-                                                                              text = dt.ItemCodeName
+                                                                              text = dt.ItemCodeName,
+                                                                              ItemName=dt.ItemName
                                                                           }).ToList();
                 purchaseOrderInvoiceDetailViewModel.ListOfUOMVendor = (from uomcv in db.UOMforCustomerAndVendor
                                                                            //join b in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals b.MeasureTypeId into bb
@@ -13824,7 +13827,8 @@ namespace Rogue.API.Repository
                     .Select(ic => new
                     {
                         ic.ItemCodeId,
-                        ic.ItemName
+                        ic.ItemName,
+                        ic.ItemCodeName
                     });
 
                 // Apply search filtering using EF.Functions.Like (optimized for SQL)
@@ -13856,7 +13860,8 @@ namespace Rogue.API.Repository
                 var results = itemCodes.Select(ic => new ItemCodeSelectListData
                 {
                     id = ic.ItemCodeId.ToString(),
-                    text = ic.ItemName,
+                    text = ic.ItemCodeName,
+                    ItemName = ic.ItemName,
                     isbundle = false
                 }).ToList();
 

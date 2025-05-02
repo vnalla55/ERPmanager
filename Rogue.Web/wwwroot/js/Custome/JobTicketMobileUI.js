@@ -44,7 +44,7 @@ $("#btnAddNewEmpMV").click(function () {
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, isMobileUI: true },
+        data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, isMobileUI: true },
         success: function (result) {
 
 
@@ -165,7 +165,7 @@ $("#btnAddNewMaterialMV").click(function () {
     }
 
     //$("#tblEquipments tr:last #EquipmentsPOListIds").empty();
-    if  ($("#mobileviewjtfleet .container-fluid:last #MaterialPOListIds").val() == '' || $("#mobileviewjtfleet .container-fluid:last .itemId").val() == '') {
+    if ($("#mobileviewjtfleet .container-fluid:last #MaterialPOListIds").val() == '' || $("#mobileviewjtfleet .container-fluid:last .itemId").val() == '') {
         $('#btnAddNewMaterialMV').css('pointer-events', 'unset');
         /*$("#divLoading").hide();*/
         toastr.info("Please select purchase order and material.", "Validation");
@@ -550,7 +550,7 @@ function SetFleetPoBlankItemToGridMV() {
 }
 
 function GetEquipmentPOItemDataMV(that) {
-
+     
     $(that).parent().parent().parent().parent().find('.listEquipCharges').empty();
     $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value>-- Select --</option>");
     var BillType = $('#BillingTypeId').find(":selected").text();
@@ -1947,8 +1947,62 @@ function convertTime12to24MV(time12h, toRemove = 0) {
     // Format the hours and minutes to always have two digits
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
 }
+function GetEmployeesByTitleId(employeeTitleId, row) {
+    if (employeeTitleId) {
+        $.ajax({
+            url: "/JobTicket/GetEmployeesByTitleId",
+            type: 'GET',
+            data: { employeeTitleId: employeeTitleId },
+            success: function (data) {
+                // Find the employee dropdown in the given row
+                var dropdown = row.find('.listEmployee');
+
+                // Store the currently selected value before clearing the options
+                var currentSelection = dropdown.val();
+
+                // Get the existing options
+                var existingOptions = dropdown.find('option').map(function () {
+                    return $(this).val();
+                }).get();
+
+                // Check if the new options are different from the existing ones
+                var isSameOptions = data.length === existingOptions.length && data.every(emp => existingOptions.includes(emp.Value));
+
+                if (!isSameOptions) {
+                    // Clear the dropdown and append new options
+                    dropdown.empty();
+                    dropdown.append('<option value="">-- Select --</option>');
+
+                    // Add new employee options
+                    $.each(data, function (index, employee) {
+                        dropdown.append('<option value="' + employee.Value + '">' + employee.Text + '</option>');
+                    });
+
+                    // If the previous selection is still valid, keep it selected
+                    if (currentSelection && dropdown.find('option[value="' + currentSelection + '"]').length > 0) {
+                        dropdown.val(currentSelection);
+                    }
+                }
+            },
+            error: function (xhr, status, error) {
+                alert('Error fetching employees: ' + error);
+            }
+        });
+    } else {
+        alert('Please select a valid employee title.');
+    }
+}
 
 function GetPrediemDataMV(that) {
+    var employeeTitleId = $(that).val();
+    var thatt = $(that).closest('.container-fluid');
+
+
+
+    var empId = $(thatt).closest('.container-fluid').find(".listEmployee").val();
+    if (employeeTitleId && (empId == '' || empId == undefined)) {
+        GetEmployeesByTitleId(employeeTitleId, thatt);
+    }
     $(that).parent().parent().parent().parent().find(".empHours").val(0);
     $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
     $(that).parent().parent().parent().parent().find(".ttlItem").val(0);

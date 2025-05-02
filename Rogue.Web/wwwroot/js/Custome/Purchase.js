@@ -1421,18 +1421,21 @@ $(document).ready(function () {
     $(document).on("focus", "#formPurchaseOrder .ItemDescription", function (e) {
         if (!isAddOnFlyItem) {
             var $this = $(this);
-            $(this).removeAttr('aria-hidden');
             var vendorId = $("#VendorId").val();
-            if (vendorId == '') return;
+            if (!vendorId) return;
 
-            // Check if Select2 is already initialized
             if (!$this.data("select2")) {
-                // Temporarily disable the global ajaxStart and ajaxComplete handlers
-                //$(document).off('ajaxStart');
-                //$(document).off('ajaxComplete');
 
-                // Initialize Select2 with AJAX
-                $(this).select2({
+                // ✅ STEP 1: Pre-inject selected item
+                const selectedId = $this.data("id");
+                const selectedText = $this.data("text");
+                if (selectedId && selectedText) {
+                    const option = new Option(selectedText, selectedId, true, true);
+                    $this.append(option).trigger('change');
+                }
+
+                // ✅ STEP 2: Init Select2
+                $this.select2({
                     placeholder: "-- Select --",
                     ajax: {
                         url: '/PurchaseOrder/GetPODetailItems',
@@ -1445,61 +1448,35 @@ $(document).ready(function () {
                                 vendorId: vendorId
                             };
                         },
-                        // Show the loader before the request is sent
-                        beforeSend: function () {
-                            $('#divLoading').hide();
-                        },
-                        // Hide the loader after the request completes
-                        complete: function (xhr) {
-                            if (xhr.status == 401) {
-                                location.reload(true);
-                            }
-                            hideLoader();  // Hide the loader after the request completes
-                        },
                         processResults: function (data) {
                             return {
                                 results: data.results,
                                 pagination: {
-                                    more: data.pagination ? data.pagination.more : false
+                                    more: data.pagination?.more || false
                                 }
                             };
                         }
                     },
-
                     minimumInputLength: 0,
                     width: 'resolve',
                     dropdownParent: $('#dropdown-container'),
                     templateResult: function (item) {
-                        // Customize how results appear in the dropdown
-                        if (!item.id) {
-                            return item.text; // For the placeholder
-                        }
-                        const category = item.category ? item.category : ''; // Show blank if category is null
-                        const bundle = item.isbundle;
-                        return $(` 
-                        <div style="display: flex; justify-content: space-between;">
-                            <span data-bundle="${bundle}">${item.text}</span>
-                            <small class="text-muted">${category}</small>
-                        </div>
-                    `);
+                        if (!item.id) return item.text;
+                        const itemCodeName = item.text || '';
+                        const itemName = item.ItemName || '';
+                        return $(`
+                        <div style="display: flex; justify-content: space-between; width: 100%;">
+                            <div style="width: 40%; font-weight: bold;">${itemCodeName}</div>
+                            <div style="width: 58%; font-size: 12px; color: #666;">${itemName}</div>
+                        </div>`);
                     },
                     templateSelection: function (item) {
-                        // Customize how selected item appears
-                        if (!item.id) {
-                            return item.text; // For the placeholder
-                        }
-                        return `${item.text}`;
+                        return item.text || '';
                     }
                 });
-
-                // Open the Select2 dropdown only after the initialization
-                setTimeout(function () {
-                    $this.select2("open");
-                }, 10);
             }
         }
     });
-
 
 
     $('.datetimepickerReceivedDate').datetimepicker({
@@ -4724,7 +4701,7 @@ function SavePOClosedListGrid(e) {
         }
 
         var gridName = "POClosedList";
-      
+
 
         $.ajax({
             url: '/Common/SaveGridColumnWidth',
@@ -4738,7 +4715,7 @@ function SavePOClosedListGrid(e) {
             },
             success: function (response) {
                 if (response.Code == 200) {
-                 //   toastr.success("Grid changes saved successfully.", "Success");
+                    //   toastr.success("Grid changes saved successfully.", "Success");
                 } else {
                     toastr.error("Internal Server Error", "Error");
                 }
