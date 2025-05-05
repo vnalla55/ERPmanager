@@ -249,7 +249,9 @@ namespace Rogue.API.Repository
                                                                   FileName = pod.FileName,
                                                                   Latitude = pod.Latitude,
                                                                   Longitude = pod.Longitude,
-                                                                  ImageFullPath = domainURL + doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments)
+                                                                  ImageFullPath = domainURL + doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments),
+                                                                  CreatedBy = db.Users.Where(c=>c.ID.ToString() == pod.CreatedBy).Select(c=>c.FirstName + " " + c.LastName).FirstOrDefault() ?? "",
+                                                                  CreatedOn = pod.CreatedDate
                                                               }).ToList();
                 }
 
@@ -455,7 +457,8 @@ namespace Rogue.API.Repository
                                         FileName = savedImageName,
                                         Latitude = item.Latitude,
                                         Longitude = item.Longitude,
-                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate
+                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate,
+                                        CreatedBy = item.CreatedBy
                                     };
                                     db.JobTicketDocuments.Add(jobTicketDocuments);
                                 }
@@ -519,8 +522,9 @@ namespace Rogue.API.Repository
                                         FileName = savedImageName,
                                         Latitude = item.Latitude,
                                         Longitude = item.Longitude,
-                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate
-                                    };
+                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate,
+										CreatedBy = item.CreatedBy
+									};
                                     db.JobTicketDocuments.Add(jobTicketDocuments);
                                 }
                             }

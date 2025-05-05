@@ -612,9 +612,11 @@ $(document).ready(function () {
 
         const lat = this.getAttribute('data-lat') || 'N/A';
         const lng = this.getAttribute('data-lng') || 'N/A';
+        const crby = this.getAttribute('data-crby') || 'N/A';
+        const cron = this.getAttribute('data-cron') || 'N/A';
 
         fullPreviewImage.src = this.src;
-        coords.innerHTML = `Latitude: ${lat}&nbsp;&nbsp;Longitude: ${lng}`;
+        coords.innerHTML = `Latitude: ${lat}&nbsp;&nbsp;Longitude: ${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
         fullPreview.style.display = 'flex';
     });
 
@@ -672,14 +674,6 @@ $(document).ready(function () {
                         Latitude: <br />
                         Longitude: 
                     </div>
-                </div>
-                <div id="fullPreview" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 9999;">
-                    <span id="closePreview" style="position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer;">&times;</span>
-                    <img id="fullPreviewImage" src="${previewURL}" style="max-width: 80%; max-height: 80%;">
-                        <div style="position: absolute; bottom: 20px; width: 100%; text-align: center; color: #ccc; font-size: 14px;">
-                            Latitude:
-                            Longitude:
-                        </div>
                 </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
             }
@@ -735,14 +729,6 @@ $(document).ready(function () {
                     Latitude: <br />
                     Longitude: 
                 </div>
-            </div>
-            <div id="fullPreview" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 9999;">
-                <span id="closePreview" style="position: absolute; top: 20px; right: 30px; font-size: 40px; color: white; cursor: pointer;">&times;</span>
-                <img id="fullPreviewImage" src="${previewURL}" style="max-width: 80%; max-height: 80%;">
-                    <div style="position: absolute; bottom: 20px; width: 100%; text-align: center; color: #ccc; font-size: 14px;">
-                        Latitude:
-                        Longitude:
-                    </div>
             </div>`;
             $('#documents .browsebtn').before(thumbHtml);
         })();
