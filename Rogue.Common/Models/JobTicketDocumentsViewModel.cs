@@ -16,7 +16,8 @@ namespace Rogue.Common.Models
         public string ImageFullPath { get; set; }
 		public double? Latitude { get; set; }
 		public double? Longitude { get; set; }
+		public string CreatedBy { get; set; }
+        public DateTime? CreatedOn { get; set; }
 		public IFormFile file { get; set; }
-
     }
 }

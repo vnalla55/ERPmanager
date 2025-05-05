@@ -13784,7 +13784,7 @@ namespace Rogue.API.Repository
                                         //where r.Status == (int)StatusEnum.Active
                                         where u.Status == (int)StatusEnum.Active && mi.MenuItemName == "Purchase Orders" && miv.ActionName == "View"
                                         //&& r.RoleName == "Employee"
-                                        && u.BranchLocationId == branchLocationId
+                                        //&& u.BranchLocationId == branchLocationId
                                         orderby u.FirstName + ' ' + u.LastName
                                         select new SelectListItem()
                                         {

@@ -201,7 +201,14 @@
 		position: inherit !important;
 	}
 	/* mobile view css */
-
+	#documents {
+		display: flex;
+		flex-wrap: wrap;
+	}
+	#documents .img-box .file-img {
+		height: 120px;
+		overflow: hidden;
+	}
 </style>
 <section class="content-topspace">
 	<div class="container-fluid">
@@ -1290,29 +1297,33 @@
 													<a href="#" onClick="removeDiv(this,'@Model.JobTicketDocumentsViewModels[i].DocumentId')" id="@Model.JobTicketDocumentsViewModels[i].DocumentId" class="closeimg">
 														<i class="fas fa-times"></i>
 													</a>
-													<div class="file-img align-items-center d-table text-center w-100">
-														<div class="d-table-cell align-middle">
+													<div class="file-img align-items-center d-flex text-center w-100">
+														<div>
 															<img class="previewImage"
 																 src="@Model.JobTicketDocumentsViewModels[i].ImageFullPath"
 																 alt="Uploaded Image"
 																 style="max-width: 100%; max-height: 100%;"
 																 loading="lazy"
 																 data-lat="@Model.JobTicketDocumentsViewModels[i].Latitude"
-																 data-lng="@Model.JobTicketDocumentsViewModels[i].Longitude" />
+																 data-lng="@Model.JobTicketDocumentsViewModels[i].Longitude"
+																 data-crby="@Model.JobTicketDocumentsViewModels[i].CreatedBy"
+																 data-cron="@Model.JobTicketDocumentsViewModels[i].CreatedOn" />
 														</div>
 													</div>
 													<div class="img-name IsEdit" id="@Model.JobTicketDocumentsViewModels[i].FileName">@Model.JobTicketDocumentsViewModels[i].FileName</div>
 													@Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].DocumentId, new { @class = "DocumentId" })
 													@Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].FileName, new { @class = "FileName" })
-													<div class="mt-2 text-muted small">
+													<div class="pb-1 text-muted small px-2">
 														Latitude: @Model.JobTicketDocumentsViewModels[i].Latitude<br />
-														Longitude: @Model.JobTicketDocumentsViewModels[i].Longitude
+														Longitude: @Model.JobTicketDocumentsViewModels[i].Longitude<br />
+														CreatedBy: @Model.JobTicketDocumentsViewModels[i].CreatedBy<br />
+														CreatedOn: @Model.JobTicketDocumentsViewModels[i].CreatedOn
 													</div>
 												</div>
 											}
 										}
 										<label class="btn btn-primary browsebtn mtp5">
-											<div class="d-table text-center w-100">
+											<div class="d-table text-center w-100 h-100">
 												<span class="d-table-cell align-middle">
 													<i class="fas fa-plus"></i>
 													<input type="file" accept="image/png,image/jpeg,image/heic" class="singleDoc" id="singleDoc" name="files" style="display: none;">
