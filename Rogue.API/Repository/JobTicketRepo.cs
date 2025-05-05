@@ -2132,9 +2132,10 @@ namespace Rogue.API.Repository
                     //                      }).ToList(),
                     JobTicketNo = lastNo,
                     ListOfBranchLocation = (from bl in db.BranchLocation
-                                            where bl.Status == (int)StatusEnum.Active && bl.QuickBookId != null
-                                            && (bl.BranchLocationName.ToLower() == CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.SanAngelo).ToLower()
-                                    || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Midland).ToLower()) || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Pecos).ToLower()) || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Carlsbad).ToLower()))
+                                            where bl.Status == (int)StatusEnum.Active 
+                                    //        && bl.QuickBookId != null
+                                    //        && (bl.BranchLocationName.ToLower() == CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.SanAngelo).ToLower()
+                                    //|| bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Midland).ToLower()) || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Pecos).ToLower()) || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Carlsbad).ToLower()))
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {
@@ -16417,11 +16418,12 @@ namespace Rogue.API.Repository
 
         private List<SelectListItem> LoadBranchLocations()
         {
-            return db.BranchLocation
-                     .Where(bl => bl.Status == (int)StatusEnum.Active && bl.QuickBookId != null)
+            var a = db.BranchLocation
+                     .Where(bl => bl.Status == (int)StatusEnum.Active /*&& bl.QuickBookId != null*/)
                      .OrderBy(bl => bl.BranchLocationName)
                      .Select(bl => new SelectListItem { Text = bl.BranchLocationName, Value = bl.BranchId.ToString() })
                      .ToList();
+            return a;
         }
 
         private List<SelectListItem> LoadProjects()
