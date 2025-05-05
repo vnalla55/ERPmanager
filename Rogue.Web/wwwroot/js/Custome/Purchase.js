@@ -1428,6 +1428,7 @@ $(document).ready(function () {
         setTimeout(function () {
             const selectedId = $this.data("id");
             const selectedText = $this.data("text");
+
             if (selectedId && selectedText) {
                 const option = new Option(selectedText, selectedId, true, true);
                 $this.append(option).trigger('change');
@@ -1456,7 +1457,7 @@ $(document).ready(function () {
                     }
                 },
                 minimumInputLength: 0,
-                width: '100%',
+                //width: '100%',
                 dropdownAutoWidth: true,
                 dropdownParent: $this.closest('td'),
                 templateResult: function (item) {
@@ -1464,10 +1465,10 @@ $(document).ready(function () {
                     const itemCodeName = item.text || '';
                     const itemName = item.ItemName || '';
                     return $(`
-                    <div style="display: flex; justify-content: space-between; width: 100%;">
-                        <div style="width: 45%; font-weight: 600;">${itemCodeName}</div>
-                        <div style="width: 50%; font-size: 12px; color: #666;">${itemName}</div>
-                    </div>`);
+                    <div style="display: flex; justify-content: space-between; width: 450px;">
+            <div style="width: 45%; font-weight: 600;">${itemCodeName}</div>
+            <div style="width: 50%; font-size: 12px; color: #666;">${itemName}</div>
+        </div>`);
                 },
                 templateSelection: function (item) {
                     return item.text || '';
