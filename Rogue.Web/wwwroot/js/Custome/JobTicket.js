@@ -1012,8 +1012,9 @@ $(document).ready(function () {
 
             var totalRows = $("#mobileviewjtemp .container-fluid").length;
             if (index < (totalRows / 2) + 1) {
-                return true;
+                //return true;
             }
+
             var Employee = {};
             var skillsSelect = row.find(".listEmployee");
             var skillsETSelect = row.find(".employeeTitle");
@@ -1078,6 +1079,7 @@ $(document).ready(function () {
                     Employee.Note = "";
                 }
             }
+            
             if (Employee.Employee != '' && Employee.Employee != undefined) {
 
                 var mvhtml = `<div class="row mvempsummryrow">
@@ -1166,107 +1168,6 @@ $(document).ready(function () {
             }
         });
 
-        //$('#tblContractEmployeesSumary tbody tr').html("");
-        //$("#tblContractEmployee tbody tr").each(function () {
-        //    var row = $(this);
-        //    var ContractEmployee = {};
-        //    var skillsSelect = row.find("td .listConEmployee");
-        //    var skillsCETSelect = row.find("td .employeeTitle");
-        //    var RateSelectText = row.find("td .listConEmpCharges")
-        //    ContractEmployee.Employee = skillsSelect.find(':selected').text();
-        //    if (ContractEmployee.Employee == "" || ContractEmployee.Employee == undefined || ContractEmployee.Employee == "-- Select --") {
-        //        ContractEmployee.Employee = row.find("td").eq(0).html();
-        //        if (ContractEmployee.Employee.length > 1000) {
-        //            ContractEmployee.Employee = "";
-        //        }
-        //    }
-        //    ContractEmployee.TitleName = skillsCETSelect.find(':selected').text();
-        //    if (ContractEmployee.TitleName == "" || ContractEmployee.TitleName == undefined) {
-        //        ContractEmployee.TitleName = row.find("td").eq(1).html();
-        //        if (ContractEmployee.TitleName.length > 250) {
-        //            ContractEmployee.TitleName = "";
-        //        }
-        //    }
-        //    ContractEmployee.Hours = row.find("td .empHours").val();
-        //    if (ContractEmployee.Hours == "" || ContractEmployee.Hours == undefined) {
-        //        ContractEmployee.Hours = row.find("td").eq(2).html();
-        //    }
-        //    ContractEmployee.RateType = RateSelectText.find(':selected').text(); /*$("td .listConEmpCharges option:selected").text();*/
-        //    if (ContractEmployee.RateType == "" || ContractEmployee.RateType == undefined || ContractEmployee.RateType == "-- Select --") {
-        //        ContractEmployee.RateType = row.find("td").eq(3).html();
-        //        if (ContractEmployee.RateType.length > 1000) {
-        //            ContractEmployee.RateType = "";
-        //        }
-        //    }
-        //    ContractEmployee.Rate = row.find("td .employeeRate").val();
-        //    if (ContractEmployee.Rate == "" || ContractEmployee.Rate == undefined) {
-        //        ContractEmployee.Rate = row.find("td").eq(4).html();
-        //    }
-
-        //    ContractEmployee.Tax = row.find("td .lblTaxAmount").text();
-
-        //    ContractEmployee.Note = row.find("td .note").val();
-        //    if (ContractEmployee.Note == "" || ContractEmployee.Note == undefined) {
-        //        ContractEmployee.Note = row.find("td").eq(6).html();
-        //        if (ContractEmployee.Note.length > 210) {
-        //            ContractEmployee.Note = "";
-        //        }
-        //    }
-        //    var html = '';
-        //    html = '<tr>' +
-        //        '<td>' + ContractEmployee.Employee + '</td>' +
-        //        '<td>' + ContractEmployee.TitleName + '</td>' +
-        //        '<td class="text-right">' + ContractEmployee.Hours + '</td>' +
-        //        '<td>' + ContractEmployee.RateType + '</td>' +
-        //        '<td class="text-right">' + ContractEmployee.Rate + '</td>' +
-        //        '<td class="text-right">' + ContractEmployee.Tax + '</td>' +
-        //        '<td>' + ContractEmployee.Note + '</td>' +
-        //        '</tr>';
-        //    $('#tblContractEmployeesSumary').append(html);
-        //});
-
-        //$('#tblPerDiemRequestsSumary tbody tr').html("");
-        //$("#tblPerDiemRequest tbody tr").each(function () {
-        //    var row = $(this);
-        //    var PerDiemRequest = {};
-        //    var skillsSelect = row.find("td .PerDiemRequestEmployee");
-        //    var skillsCETSelect = row.find("td .Date");
-        //    PerDiemRequest.Employee = skillsSelect.find(':selected').text();
-        //    if (PerDiemRequest.Employee == "" || PerDiemRequest.Employee == undefined || PerDiemRequest.Employee == "-- Select --") {
-        //        PerDiemRequest.Employee = row.find("td").eq(0).html();
-        //        if (PerDiemRequest.Employee.length > 1000) {
-        //            PerDiemRequest.Employee = "";
-        //        }
-        //    }
-        //    PerDiemRequest.TitleName = skillsCETSelect.find(':selected').text();
-        //    if (PerDiemRequest.TitleName == "" || PerDiemRequest.TitleName == undefined) {
-        //        PerDiemRequest.TitleName = row.find("td").eq(1).html();
-        //        if (PerDiemRequest.TitleName.length > 250) {
-        //            PerDiemRequest.TitleName = "";
-        //        }
-        //    }
-        //    PerDiemRequest.PerDiemName = row.find("td .PerDiemName").val();
-        //    if (PerDiemRequest.PerDiemName == "" || PerDiemRequest.PerDiemName == undefined) {
-        //        PerDiemRequest.PerDiemName = row.find("td").eq(2).html();
-        //    }
-
-        //    PerDiemRequest.PayDiemRate = row.find("td .PayDiemRate").text();
-
-        //    PerDiemRequest.BillableRate = row.find("td .BillableRate").text();
-
-        //    PerDiemRequest.UOM = row.find("td .UOM").text();
-
-        //    var html = '';
-        //    html = '<tr>' +
-        //        '<td>' + PerDiemRequest.Employee + '</td>' +
-        //        '<td>' + PerDiemRequest.TitleName + '</td>' +
-        //        '<td>' + PerDiemRequest.PerDiemName + '</td>' +
-        //        '<td class="text-right">' + PerDiemRequest.PayDiemRate + '</td>' +
-        //        '<td class="text-right">' + PerDiemRequest.BillableRate + '</td>' +
-        //        '<td>' + PerDiemRequest.UOM + '</td>' +
-        //        '</tr>';
-        //    $('#tblPerDiemRequestsSumary').append(html);
-        //});
 
         $('#tblEquipmentsSumary tbody tr').html("");
         $(".mvequipsummryrow").remove();
@@ -2017,6 +1918,7 @@ $(document).ready(function () {
             } else {
                 Service.ItemClass = itemClassCell.text().trim();
             }
+            
             var skillsSelect = row.find("td #ServicesPOListIds");
             Service.POName = skillsSelect.find(':selected').text();
             if (Service.POName == "" || Service.POName == undefined || Service.POName == "-- Select --") {
@@ -2132,10 +2034,16 @@ $(document).ready(function () {
             var row = $(this);
             var totalRows = $("#mobileviewjtservice .container-fluid").length;
             if (index < (totalRows / 2) + 1) {
-                return true;
+                //return true;
             }
             var Service = {};
             var skillsSelect = row.find("#ServicesPOListIds");
+            var itemClassSelect = row.find(".item-class-dropdown");
+            if (itemClassSelect.length > 0) {
+                Service.ItemClass = itemClassSelect.find("option:selected").text();
+            } else {
+                Service.ItemClass = "";
+            }
             Service.POName = skillsSelect.find(':selected').text();
             if (Service.POName == "" || Service.POName == undefined || Service.POName == "-- Select --") {
                 if (Service.POName == "-- Select --" || Service.POName.length > 1000) {
@@ -9663,6 +9571,7 @@ $(document).on('change', '.item-class-dropdown', function () {
             //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
             //initializeAllServiceSelect2();
             $poDropdown.trigger('change.select2'); // Important to refresh select2!
+           
         },
         complete: function () {
             hideLoader();
