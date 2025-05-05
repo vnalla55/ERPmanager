@@ -1493,7 +1493,7 @@ namespace Rogue.API.Repository
             try
             {
                 var sortInfo = db.GridViewColumnDynamic.FirstOrDefault(x => x.UserId == currentUserId && x.GridName == GridNamesEnum.POList.ToString() && x.IsSortApplicable == true);
-                if(sortInfo != null && searchRequest.request.Sorts?.Count() == 0)
+                if (sortInfo != null && searchRequest.request.Sorts?.Count() == 0)
                 {
                     searchRequest.request.Sorts.Add(new SortDescriptorModel
                     {
@@ -2088,9 +2088,34 @@ namespace Rogue.API.Repository
                     if (purchaseOrderViewModel.PurchaseOrderDetailViewModels != null && purchaseOrderViewModel.PurchaseOrderDetailViewModels.Count > 0)
                     {
                         //purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription = listOfItemCode);
+                        var fullItemList = (from ic in db.ItemCode
+                                            where ic.Status == (int)StatusEnum.Active
+                                               && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                               && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
+                                               && ic.ParentItemCodeId == null
+                                            orderby ic.ItemName
+                                            select new ItemCodeSelectListData
+                                            {
+                                                id = ic.ItemCodeId.ToString(),
+                                                text = string.IsNullOrWhiteSpace(ic.ItemCodeName) ? ic.ItemName : ic.ItemCodeName,
+                                                ItemName = ic.ItemName
+                                            }).ToList();
 
-                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemCodeId.ToString(), text = p.ItemCodeName })
-                                                                                             );
+                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p =>
+                        {
+                            p.ListOfItemDescription = new List<ItemCodeSelectListData>(fullItemList);
+
+                            
+                            if (!p.ListOfItemDescription.Any(x => x.id == p.ItemCodeId.ToString()))
+                            {
+                                p.ListOfItemDescription.Insert(0, new ItemCodeSelectListData
+                                {
+                                    id = p.ItemCodeId.ToString(),
+                                    text = string.IsNullOrWhiteSpace(p.ItemCodeName) ? p.ItemName : p.ItemCodeName,
+                                    ItemName = p.ItemName
+                                });
+                            }
+                        });
 
                         purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(x => x.IsTaxApply = (from itd in db.ItemTaxRatesDetail
                                                                                                           join itm in db.ItemCode on itd.ItemCodeId equals itm.ItemCodeId
@@ -11170,7 +11195,7 @@ namespace Rogue.API.Repository
                                                                           {
                                                                               id = dt.ItemCodeId.ToString(), // Convert GUID to string
                                                                               text = dt.ItemCodeName,
-                                                                              ItemName=dt.ItemName
+                                                                              ItemName = dt.ItemName
                                                                           }).ToList();
                 purchaseOrderInvoiceDetailViewModel.ListOfUOMVendor = (from uomcv in db.UOMforCustomerAndVendor
                                                                            //join b in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals b.MeasureTypeId into bb
@@ -13860,14 +13885,14 @@ namespace Rogue.API.Repository
                 var results = itemCodes.Select(ic => new ItemCodeSelectListData
                 {
                     id = ic.ItemCodeId.ToString(),
-                    text = ic.ItemCodeName,
+                    text = string.IsNullOrWhiteSpace(ic.ItemCodeName) ? ic.ItemName : ic.ItemCodeName,
                     ItemName = ic.ItemName,
                     isbundle = false
                 }).ToList();
 
                 // Check if more pages exist
                 bool hasMore = baseQuery.Skip(page * pageSize).Any();
-                if(page == 1)
+                if (page == 1)
                 {
                     results.Insert(0, new ItemCodeSelectListData { text = "+ Add New Item", id = "-1" });
 

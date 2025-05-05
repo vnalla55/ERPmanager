@@ -1423,12 +1423,9 @@ $(document).ready(function () {
         var vendorId = $("#VendorId").val();
         if (!vendorId) return;
 
-        // Prevent re-initialization
         if ($this.hasClass("select2-hidden-accessible")) return;
 
-        // Defer to let DOM settle
         setTimeout(function () {
-            // Re-append selected option if available
             const selectedId = $this.data("id");
             const selectedText = $this.data("text");
             if (selectedId && selectedText) {
@@ -1436,7 +1433,6 @@ $(document).ready(function () {
                 $this.append(option).trigger('change');
             }
 
-            // Initialize select2
             $this.select2({
                 placeholder: "-- Select --",
                 ajax: {
@@ -1460,25 +1456,25 @@ $(document).ready(function () {
                     }
                 },
                 minimumInputLength: 0,
-                width: 'resolve',
-                dropdownParent: $('#dropdown-container'),
+                width: '100%',
+                dropdownAutoWidth: true,
+                dropdownParent: $this.closest('td'),
                 templateResult: function (item) {
                     if (!item.id) return item.text;
                     const itemCodeName = item.text || '';
                     const itemName = item.ItemName || '';
                     return $(`
                     <div style="display: flex; justify-content: space-between; width: 100%;">
-                        <div style="width: 40%; font-weight: bold;">${itemCodeName}</div>
-                        <div style="width: 58%; font-size: 12px; color: #666;">${itemName}</div>
+                        <div style="width: 45%; font-weight: 600;">${itemCodeName}</div>
+                        <div style="width: 50%; font-size: 12px; color: #666;">${itemName}</div>
                     </div>`);
                 },
                 templateSelection: function (item) {
                     return item.text || '';
                 }
             });
-        }, 50); // slight delay helps avoid native render
+        }, 50);
     });
-
 
 
     $('.datetimepickerReceivedDate').datetimepicker({
