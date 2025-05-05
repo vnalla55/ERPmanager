@@ -755,60 +755,72 @@ $(document).ready(function () {
         JobTicketValidation();
         e.preventDefault();
         var form = $(this);
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(function (position) {
-                const latitude = position.coords.latitude;
-                const longitude = position.coords.longitude;
-                form.ajaxSubmit({
-                    beforeSubmit: function (arr, $form, options) {
-                        if (!form.valid()) {
-                            return false;
-                        }
-                        arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
-                        var saveArrayIndex = 0;
-                        $("#documents .img-box").each(function () {
-                            if ($(this).find(".IsEdit").length > 0) {
-                                var docid = $(this).find(".DocumentId").val();
-                                var filename = $(this).find(".FileName").val();
-                                arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DocumentId", value: docid });
-                                arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
-                                arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: latitude });
-                                arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: longitude });
-                                saveArrayIndex++;
-                            }
-                        });
-                        for (var i = 0; i < fileCollection.length; i++) {
-                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
-                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: latitude });
-                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: longitude });
+        var latitude = 0;
+        var longitude = 0;
+
+        function submitFormWithLocation(lat, long) {
+            form.ajaxSubmit({
+                beforeSubmit: function (arr, $form, options) {
+                    if (!form.valid()) {
+                        return false;
+                    }
+
+                    arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
+
+                    var saveArrayIndex = 0;
+                    $("#documents .img-box").each(function () {
+                        if ($(this).find(".IsEdit").length > 0) {
+                            var docid = $(this).find(".DocumentId").val();
+                            var filename = $(this).find(".FileName").val();
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DocumentId", value: docid });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
                             saveArrayIndex++;
                         }
-                        return true;
-                    },
-                    success: function (res) {
-                        if (res.Code == 200) {
-                            if (issaveAsDraft) {
-                                window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
-                            } else {
-                                window.location.href = "InvoiceTracker?location=JobTicket";
-                            }
-                            toastr.success(res.Message, "Success");
-                        } else {
-                            toastr.error(res.Message, "Error");
-                        }
-                    },
-                    Errors: function () {
-                        toastr.error("Server get error response.", "Error");
+                    });
+
+                    for (var i = 0; i < fileCollection.length; i++) {
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                        saveArrayIndex++;
                     }
-                });
-            }, function (error) {
-                alert("Failed to get location: " + error.message);
+
+                    return true;
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        if (issaveAsDraft) {
+                            window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
+                        } else {
+                            window.location.href = "InvoiceTracker?location=JobTicket";
+                        }
+                        toastr.success(res.Message, "Success");
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                    Errors: function () {
+                    toastr.error("Server get error response.", "Error");
+                }
             });
-        } else {
-            alert("Geolocation is not supported by this browser.");
         }
 
-        return false;
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    latitude = position.coords.latitude;
+                    longitude = position.coords.longitude;
+                    submitFormWithLocation(latitude, longitude);
+                },
+                function (error) {
+                    submitFormWithLocation(0, 0);
+                }
+            );
+        } else {
+            submitFormWithLocation(0, 0);
+        }
     });
 
 
