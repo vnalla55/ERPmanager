@@ -275,13 +275,11 @@ namespace Rogue.API
 
             app.UseAuthorization();
 
-            if (!env.IsProduction()) // Optional: prevent it in PROD
+            app.UseHangfireDashboard("/hangfire", new DashboardOptions
             {
-                app.UseHangfireDashboard("/hangfire", new DashboardOptions
-                {
-                    Authorization = new[] { new HangfireDashboardAuthFilter() }
-                });
-            }
+                Authorization = new[] { new AllowAllDashboardAuthFilter() }
+            });
+
             if (Configuration.GetSection("Env").Value != "PROD")
             {
                 app.UseSwagger();
