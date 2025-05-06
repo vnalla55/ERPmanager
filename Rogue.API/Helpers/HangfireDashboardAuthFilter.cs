@@ -1,18 +1,9 @@
-﻿using Hangfire.Annotations;
-using Hangfire.Dashboard;
-using Microsoft.AspNetCore.Http;
+﻿using Hangfire.Dashboard;
 
-public class HangfireDashboardAuthFilter : IDashboardAuthorizationFilter
+public class AllowAllDashboardAuthFilter : IDashboardAuthorizationFilter
 {
-    public bool Authorize([NotNull] DashboardContext context)
+    public bool Authorize(DashboardContext context)
     {
-        var httpContext = context.GetHttpContext();
-
-        // TEMP: Allow all users in staging. Change this before going to production.
-        return true;
-
-        // Uncomment this for real auth:
-        // return httpContext.User.Identity.IsAuthenticated &&
-        //        httpContext.User.IsInRole("Admin");
+        return true; // Allow access to everyone (TEMP)
     }
 }
