@@ -1492,62 +1492,90 @@ namespace Rogue.API.Repository
         {
             try
             {
-                var sortInfo = db.GridViewColumnDynamic.FirstOrDefault(x => x.UserId == currentUserId && x.GridName == GridNamesEnum.POList.ToString() && x.IsSortApplicable == true);
-                if (sortInfo != null && searchRequest.request.Sorts?.Count() == 0)
-                {
-                    searchRequest.request.Sorts.Add(new SortDescriptorModel
-                    {
-                        Direction = sortInfo.SortDirection,
-                        Field = sortInfo.ColumnName
-                    });
+                // Load default sort from saved grid state if none provided
+                var sortInfo = db.GridViewColumnDynamic
+                    .FirstOrDefault(x => x.UserId == currentUserId && x.GridName == GridNamesEnum.POList.ToString() && x.IsSortApplicable == true);
 
+                if (sortInfo != null && (searchRequest.request.Sorts?.Count() ?? 0) == 0)
+                {
+                    searchRequest.request.Sorts = new List<SortDescriptorModel>
+            {
+                new SortDescriptorModel
+                {
+                    Field = sortInfo.ColumnName,
+                    Direction = sortInfo.SortDirection
                 }
+            };
+                }
+
                 ApiResponseModel response = new ApiResponseModel();
                 POListViewModelData poListViewModelData = new POListViewModelData();
                 List<POListViewModel> model = new List<POListViewModel>();
-                db.LoadStoredProc("dbo.SP_Datatable_POList")
-                   .WithSqlParam("UserId", currentUserId)
-                   .ExecuteStoredProc((handler) =>
-                   {
-                       model = handler.ReadToList<POListViewModel>().ToList();
-                   });
 
-                IQueryable<POListViewModel> purchaseOrderListViewModel = model.AsQueryable<POListViewModel>();
-                string searchText = searchRequest.searchText;
+                db.LoadStoredProc("dbo.SP_Datatable_POList")
+                  .WithSqlParam("UserId", currentUserId)
+                  .WithSqlParam("SearchText", searchRequest.searchText ?? string.Empty)
+                  .WithSqlParam("PageNumber", searchRequest.request.Page)
+                  .WithSqlParam("PageSize", searchRequest.request.PageSize)
+                  .ExecuteStoredProc(handler =>
+                  {
+                      model = handler.ReadToList<POListViewModel>().ToList();
+
+                      if (handler.NextResult())
+                      {
+                          var totalResult = handler.ReadToList<TotalCountResult>();
+                          poListViewModelData.Total = totalResult.FirstOrDefault()?.TotalCount ?? 0;
+                      }
+                  });
+
+                // Apply Net Profit Margin to each item
+                decimal netProfit = db.POMinNetProfitMarginMaster.FirstOrDefault()?.POProfitMargin ?? 0;
+                model.ForEach(p => p.NetProfitMargine = netProfit);
+
+                // Apply LINQ filters (searchText, filters, sort, pending-first, paging)
+                IQueryable<POListViewModel> filteredList = model.AsQueryable();
+
+                //Global SearchText Filtering
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     string searchTextLower = searchRequest.searchText.ToLower();
-                    purchaseOrderListViewModel = purchaseOrderListViewModel.ToList().AsQueryable<POListViewModel>().Where(e => e.PurchaseOrderNo.ToLower().Contains(searchTextLower) ||
-                    e.RequestorName.ToLower().Contains(searchTextLower) ||
-                    (e.BillableTypeName != null && e.BillableTypeName.ToLower().Contains(searchTextLower)) ||
-                    (e.Billed != null && e.Billed.ToLower().Contains(searchTextLower)) ||
-                    (e.VendorName != null && e.VendorName.ToLower().Contains(searchTextLower)) ||
-                     e.DaysOpened.ToString().Contains(searchTextLower) ||
-                     e.PurchasePrice.ToString().Contains(searchTextLower) ||
-                    (e.SupervisorName != null && e.SupervisorName.ToLower().Contains(searchTextLower)) ||
-                    (e.LeaseLocationName != null && e.LeaseLocationName.ToLower().Contains(searchTextLower)) ||
-                    (e.VendorName != null && e.VendorName.ToLower().Contains(searchTextLower)) ||
-                    (e.InvoiceNo != null && e.InvoiceNo.ToLower().Contains(searchTextLower)) ||
-                    (e.BatchNo != null && e.BatchNo.ToLower().Contains(searchTextLower)) ||
-                    (e.POStatusText != null && e.POStatusText.ToLower().Contains(searchTextLower)) ||
-                     e.InvoiceAmount.ToString().Contains(searchTextLower) ||
-                     (e.AssignToName != null && e.AssignToName.ToLower().Contains(searchTextLower)) ||
-                    (e.POName != null && e.POName.ToLower().Contains(searchTextLower))
+
+                    filteredList = filteredList.Where(e =>
+                        (e.PurchaseOrderNo != null && e.PurchaseOrderNo.ToLower().Contains(searchTextLower)) ||
+                        (e.RequestorName != null && e.RequestorName.ToLower().Contains(searchTextLower)) ||
+                        (e.BillableTypeName != null && e.BillableTypeName.ToLower().Contains(searchTextLower)) ||
+                        (e.Billed != null && e.Billed.ToLower().Contains(searchTextLower)) ||
+                        (e.VendorName != null && e.VendorName.ToLower().Contains(searchTextLower)) ||
+                        e.DaysOpened.ToString().Contains(searchTextLower) ||
+                        e.PurchasePrice.ToString().Contains(searchTextLower) ||
+                        (e.SupervisorName != null && e.SupervisorName.ToLower().Contains(searchTextLower)) ||
+                        (e.LeaseLocationName != null && e.LeaseLocationName.ToLower().Contains(searchTextLower)) ||
+                        (e.InvoiceNo != null && e.InvoiceNo.ToLower().Contains(searchTextLower)) ||
+                        (e.BatchNo != null && e.BatchNo.ToLower().Contains(searchTextLower)) ||
+                        (e.POStatusText != null && e.POStatusText.ToLower().Contains(searchTextLower)) ||
+                        e.InvoiceAmount.ToString().Contains(searchTextLower) ||
+                        (e.AssignToName != null && e.AssignToName.ToLower().Contains(searchTextLower)) ||
+                        (e.POName != null && e.POName.ToLower().Contains(searchTextLower))
                     );
                 }
 
-                purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyFiltering(searchRequest.request.Filters);
-                poListViewModelData.Total = purchaseOrderListViewModel.Count();
-                purchaseOrderListViewModel = purchaseOrderListViewModel.ApplySorting(searchRequest.request.Sorts);
-                //Maintaining the POs with Approved Status as Pending at the top.
-                purchaseOrderListViewModel = purchaseOrderListViewModel
-    .OrderBy(order => order.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
-                purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                //Apply column filters
+                filteredList = filteredList.ApplyFiltering(searchRequest.request.Filters);
 
-                poListViewModelData.Data = purchaseOrderListViewModel.ToList();
+                //Update total count after filtering
+                poListViewModelData.Total = filteredList.Count();
 
-                decimal NetProfit = db.POMinNetProfitMarginMaster.FirstOrDefault().POProfitMargin;
-                poListViewModelData.Data.ForEach(p => p.NetProfitMargine = NetProfit);
+                //Sorting
+                filteredList = filteredList.ApplySorting(searchRequest.request.Sorts);
+
+                //Prioritize Pending status
+                filteredList = filteredList.OrderBy(x => x.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
+
+                //Paging
+                filteredList = filteredList.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+
+                //Final data assignment
+                poListViewModelData.Data = filteredList.ToList();
 
                 response.Data = poListViewModelData;
                 return response;
@@ -1555,7 +1583,11 @@ namespace Rogue.API.Repository
             catch (Exception ex)
             {
                 _logger.LogError($"PurchaseOrderRepo GetPurchaseOrderList - {ex}");
-                return null;
+                return new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = CommonString.InternalServerError
+                };
             }
         }
 
@@ -1763,7 +1795,6 @@ namespace Rogue.API.Repository
                 //Maintaining the POs with Approved Status as Pending at the top.
                 purchaseOrderListViewModel = purchaseOrderListViewModel
     .OrderBy(order => order.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
-                purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
                 poOpenListViewModelData.Data = purchaseOrderListViewModel.ToList();
 
                 decimal NetProfit = db.POMinNetProfitMarginMaster.FirstOrDefault().POProfitMargin;
@@ -2105,7 +2136,7 @@ namespace Rogue.API.Repository
                         {
                             p.ListOfItemDescription = new List<ItemCodeSelectListData>(fullItemList);
 
-                            
+
                             if (!p.ListOfItemDescription.Any(x => x.id == p.ItemCodeId.ToString()))
                             {
                                 p.ListOfItemDescription.Insert(0, new ItemCodeSelectListData
