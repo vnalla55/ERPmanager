@@ -1562,8 +1562,6 @@ namespace Rogue.API.Repository
                 //Apply column filters
                 filteredList = filteredList.ApplyFiltering(searchRequest.request.Filters);
 
-                //Update total count after filtering
-                poListViewModelData.Total = filteredList.Count();
 
                 //Sorting
                 filteredList = filteredList.ApplySorting(searchRequest.request.Sorts);
@@ -1571,8 +1569,6 @@ namespace Rogue.API.Repository
                 //Prioritize Pending status
                 filteredList = filteredList.OrderBy(x => x.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
 
-                //Paging
-                filteredList = filteredList.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
 
                 //Final data assignment
                 poListViewModelData.Data = filteredList.ToList();
