@@ -671,8 +671,8 @@ $(document).ready(function () {
                     </div>
                     <div class="img-name">${file.name}</div>
                     <div class="mt-2 text-muted small">
-                        Latitude: <br />
-                        Longitude: 
+                        Lat: <br />
+                        Long: 
                     </div>
                 </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
@@ -726,8 +726,8 @@ $(document).ready(function () {
                 </div>
                 <div class="img-name">${file.name}</div>
                 <div class="mt-2 text-muted small">
-                    Latitude: <br />
-                    Longitude: 
+                    Lat: <br />
+                    Long: 
                 </div>
             </div>`;
             $('#documents .browsebtn').before(thumbHtml);

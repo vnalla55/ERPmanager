@@ -457,7 +457,7 @@ namespace Rogue.API.Repository
                                         FileName = savedImageName,
                                         Latitude = item.Latitude,
                                         Longitude = item.Longitude,
-                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate,
+                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
                                         CreatedBy = item.CreatedBy
                                     };
                                     db.JobTicketDocuments.Add(jobTicketDocuments);
@@ -522,7 +522,7 @@ namespace Rogue.API.Repository
                                         FileName = savedImageName,
                                         Latitude = item.Latitude,
                                         Longitude = item.Longitude,
-                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate,
+                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
 										CreatedBy = item.CreatedBy
 									};
                                     db.JobTicketDocuments.Add(jobTicketDocuments);
@@ -13890,6 +13890,7 @@ namespace Rogue.API.Repository
                 }
                 #endregion
                 #region JobTicketDocuments
+                if(db.JobTicketDocuments.Any(c=>c.JobTicketId == jobTicketId)) { 
                 SaveDoc doc = new SaveDoc();
                 string domainURL = _options.BaseAPIURL;
                 List<JobTicketDocuments> jobTicketDocuments = db.JobTicketDocuments.AsNoTracking().Where(c => c.JobTicketId == jobTicketId).ToList();
@@ -13898,6 +13899,7 @@ namespace Rogue.API.Repository
                     item.FileName = domainURL + doc.GetImageURL(item.FileName, ImageTypeEnum.JobTicketDocuments);
 				}
                 ftinv.ListOfJobTicketDocument.AddRange(jobTicketDocuments);
+                }
                 #endregion
             }
             return ftinv;
@@ -14505,7 +14507,8 @@ namespace Rogue.API.Repository
             </tr>
             <tr>
                 <td>
-                    Latitude: {jobTicketDocument.Latitude} Longitude: {jobTicketDocument.Longitude}
+                    Latitude: {jobTicketDocument.Latitude} Longitude: {jobTicketDocument.Longitude} <br />
+{jobTicketDocument.CreatedDate}
                 </td>
 </tr>
         </table>");
