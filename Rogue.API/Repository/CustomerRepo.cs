@@ -440,7 +440,7 @@ namespace Rogue.API.Repository
                 customer.PaymentCycleId = request.PaymentCycleId;
                 customer.IsSubCustomer = request.IsSubCustomer;
                 customer.ParentCustomerId = request.ParentCustomerId;
-                customer.ISExceptional = false;
+                customer.ISExceptional = true;
                 db.SaveChanges();
 
                 if (request.CustomerId == 0)
