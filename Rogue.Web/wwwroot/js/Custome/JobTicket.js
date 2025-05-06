@@ -1,4 +1,6 @@
-﻿$('#parentHorizontalTab').easyResponsiveTabs({
+﻿var fileCollection = new Array;
+
+$('#parentHorizontalTab').easyResponsiveTabs({
     type: 'default', //Types: default, vertical, accordion
     width: 'auto', //auto or any width like 600px
     fit: true, // 100% fit in a container
@@ -596,34 +598,225 @@ $(document).ready(function () {
         $('[data-toggle="tooltip"]').tooltip()
     })
 
-    $(document).on("submit", "#formRecievePayment", function (e) {
-        ReceivePaymentValidation();
+    var fdata = new FormData();
+    $(document).on('click', '.previewImage', function () {
+        const fullPreviewImage = document.getElementById('fullPreviewImage');
+        const fullPreview = document.getElementById('fullPreview');
+        const coords = document.getElementById('fullPreviewCoords');
+
+        const lat = this.getAttribute('data-lat') || 'N/A';
+        const lng = this.getAttribute('data-lng') || 'N/A';
+        const crby = this.getAttribute('data-crby') || 'N/A';
+        const cron = this.getAttribute('data-cron') || 'N/A';
+
+        fullPreviewImage.src = this.src;
+        coords.innerHTML = `Latitude: ${lat}&nbsp;&nbsp;Longitude: ${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
+        fullPreview.style.display = 'flex';
+    });
+
+    $(document).on('click', '#closePreview', function () {
+        document.getElementById('fullPreview').style.display = 'none';
+    });
+
+    $('#fUpload').change(function () {
+        (async function () {
+            var files = $('#fUpload').prop("files");
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+                if (!file) continue; // safe check
+
+                var fileType = file.type.toLowerCase();
+                if (!fileType && file.name.toLowerCase().endsWith('.heic')) {
+                    fileType = 'image/heic';
+                }
+                if (!fileType && file.name.toLowerCase().endsWith('.heif')) {
+                    fileType = 'image/heif';
+                }
+                if (fileType !== "image/heic" && fileType !== "image/heif" && fileType !== "image/png" && fileType !== "image/jpeg") {
+                    alert("Only image files are allowed.");
+                    continue;
+                }
+                if (fileType === "image/heic" || fileType === "image/heif") {
+                    try {
+                        const convertedBlob = await heic2any({
+                            blob: file,
+                            toType: "image/jpeg",
+                            quality: 0.9
+                        });
+                        file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: "image/jpeg" });
+                    } catch (err) {
+                        alert("Failed to convert HEIC/HEIF: " + err.message);
+                        continue;
+                    }
+                }
+                fileCollection.push(file);
+                fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
+
+                const previewURL = URL.createObjectURL(file);
+                const thumbHtml = `
+                <div class="img-box mtp5">
+                    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                        <i class="fas fa-times"></i>
+                    </a>
+                    <div class="file-img align-items-center d-table text-center w-100">
+                        <div class="d-table-cell align-middle">
+                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                        </div>
+                    </div>
+                    <div class="img-name">${file.name}</div>
+                    <div class="mt-2 text-muted small">
+                        Lat: <br />
+                        Long: 
+                    </div>
+                </div>`;
+                $('#documents .browsebtn').before(thumbHtml);
+            }
+        })();
+    });
+
+    $('#singleDoc').change(function () {
+        (async function () {
+            var files = $('#singleDoc').prop("files");
+            var file = files[0];
+            if (!file) return; // safe check
+
+            var fileType = file.type.toLowerCase();
+            if (!fileType && file.name.toLowerCase().endsWith('.heic')) {
+                fileType = 'image/heic';
+            }
+            if (!fileType && file.name.toLowerCase().endsWith('.heif')) {
+                fileType = 'image/heif';
+            }
+            if (fileType !== "image/heic" && fileType !== "image/heif" && fileType !== "image/png" && fileType !== "image/jpeg") {
+                alert("Only image files are allowed.");
+                return;
+            }
+            if (fileType === 'image/heic' || fileType === 'image/heif') {
+                try {
+                    const convertedBlob = await heic2any({
+                        blob: file,
+                        toType: 'image/jpeg',
+                        quality: 0.9
+                    });
+                    file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' });
+                } catch (err) {
+                    alert("Failed to convert HEIC/HEIF: " + err.message);
+                    return;
+                }
+            }
+            fileCollection.push(file);
+            fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
+
+            const previewURL = URL.createObjectURL(file);
+            const thumbHtml = `
+            <div class="img-box mtp5">
+                <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                    <i class="fas fa-times"></i>
+                </a>
+                <div class="file-img align-items-center d-table text-center w-100">
+                    <div class="d-table-cell align-middle">
+                        <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                    </div>
+                </div>
+                <div class="img-name">${file.name}</div>
+                <div class="mt-2 text-muted small">
+                    Lat: <br />
+                    Long: 
+                </div>
+            </div>`;
+            $('#documents .browsebtn').before(thumbHtml);
+        })();
+    });
+    var issaveAsDraft = false;
+    var fdata = new FormData();
+    function removeDiv(that, Id) {
+        if (Id !== undefined || Id === '0') {
+            var fileNameToRemove = that.id;
+            fileCollection = fileCollection.filter(function (file) {
+                return file.name !== fileNameToRemove;
+            });
+
+            $(that).parent('div').remove();
+            return;
+        }
+    }
+
+    $(document).on("click", "#IsSaveAsDraft", function () {
+        issaveAsDraft = true;
+    });
+
+    $(document).on("submit", "#formJobTicket", function (e) {
+        JobTicketValidation();
         e.preventDefault();
         var form = $(this);
-        form.ajaxSubmit({
-            beforeSubmit: function (arr, $form, options) {
-                if (!form.valid()) {
-                    return false;
-                }
-                else {
+        var latitude = 0;
+        var longitude = 0;
+
+        function submitFormWithLocation(lat, long) {
+            form.ajaxSubmit({
+                beforeSubmit: function (arr, $form, options) {
+                    if (!form.valid()) {
+                        return false;
+                    }
+
+                    arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
+
+                    var saveArrayIndex = 0;
+                    $("#documents .img-box").each(function () {
+                        if ($(this).find(".IsEdit").length > 0) {
+                            var docid = $(this).find(".DocumentId").val();
+                            var filename = $(this).find(".FileName").val();
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DocumentId", value: docid });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                            saveArrayIndex++;
+                        }
+                    });
+
+                    for (var i = 0; i < fileCollection.length; i++) {
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                        saveArrayIndex++;
+                    }
+
                     return true;
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        if (issaveAsDraft) {
+                            window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
+                        } else {
+                            window.location.href = "InvoiceTracker?location=JobTicket";
+                        }
+                        toastr.success(res.Message, "Success");
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                Errors: function () {
+                    toastr.error("Server get error response.", "Error");
                 }
-            },
-            success: function (res) {
-                if (res.Code == 200) {
-                    window.location.href = "InvoiceTracker?location=JobTicket";
-                    toastr.success(res.Message, "Success");
-                } else {
-                    /*alert(res.Message);*/
-                    toastr.error(res.Message, "Error");
+            });
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    latitude = position.coords.latitude;
+                    longitude = position.coords.longitude;
+                    submitFormWithLocation(latitude, longitude);
+                },
+                function (error) {
+                    submitFormWithLocation(0, 0);
                 }
-            },
-            Errors: function () {
-                toastr.error("Server get error response.", "Error");
-            }
-        });
-        return false;
+            );
+        } else {
+            submitFormWithLocation(0, 0);
+        }
     });
+
 
     $(".projectDetail").hide();
 
@@ -4506,40 +4699,40 @@ $(document).ready(function () {
     //    SetMaterialPoItemToGrid();
     //});
 
-    $(document).on("submit", "#formJobTicket", function (e) {
-        JobTicketValidation();
-        e.preventDefault();
-        var form = $(this);
-        form.ajaxSubmit({
-            beforeSubmit: function (arr, $form, options) {
-                if (!form.valid()) {
-                    return false;
-                }
-                else {
-                    arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
-                    return true;
-                }
-            },
-            success: function (res) {
-                if (res.Code == 200) {
-                    window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
-                    toastr.success(res.Message, "Success");
-                } else {
-                    toastr.error(res.Message, "Error");
-                }
-            },
-            Errors: function () {
-                toastr.error("Server get error response.", "Error");
-            }
-        });
-        return false;
-    });
+    //$(document).on("submit", "#formJobTicket", function (e) {
+    //    JobTicketValidation();
+    //    e.preventDefault();
+    //    var form = $(this);
+    //    form.ajaxSubmit({
+    //        beforeSubmit: function (arr, $form, options) {
+    //            if (!form.valid()) {
+    //                return false;
+    //            }
+    //            else {
+    //                arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
+    //                return true;
+    //            }
+    //        },
+    //        success: function (res) {
+    //            if (res.Code == 200) {
+    //                window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
+    //                toastr.success(res.Message, "Success");
+    //            } else {
+    //                toastr.error(res.Message, "Error");
+    //            }
+    //        },
+    //        Errors: function () {
+    //            toastr.error("Server get error response.", "Error");
+    //        }
+    //    });
+    //    return false;
+    //});
 
-    var issaveAsDraft = false;
+    //var issaveAsDraft = false;
 
-    $(document).on("click", "#IsSaveAsDraft", function () {
-        issaveAsDraft = true;
-    });
+    //$(document).on("click", "#IsSaveAsDraft", function () {
+    //    issaveAsDraft = true;
+    //});
 
 });
 

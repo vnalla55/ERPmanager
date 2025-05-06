@@ -99,6 +99,10 @@ namespace Rogue.API.Helpers
                     {
                         imgSubFolder = "JobticketInvoice";
                     }
+                    else if (imageType == ImageTypeEnum.JobTicketDocuments)
+                    {
+                        imgSubFolder = "JobticketDocuments";
+                    }
 
                     var folderPath = System.IO.Path.Combine(_hostingEnvironment.ContentRootPath, string.Format("{0}/{1}", "Resources", imgSubFolder));
                     if (!System.IO.Directory.Exists(folderPath))
@@ -218,6 +222,10 @@ namespace Rogue.API.Helpers
             else if (imageType == ImageTypeEnum.CustomerAttachment)
             {
                 imgSubFolder = "CustomerAttachment";
+            }
+            else if (imageType == ImageTypeEnum.JobTicketDocuments)
+            {
+                imgSubFolder = "JobticketDocuments";
             }
 
             string folderPath = string.Format("{0}/{1}/{2}", "", "Resources", imgSubFolder);
@@ -350,6 +358,10 @@ namespace Rogue.API.Helpers
             {
                 imgSubFolder = "JobTicketFile";
             }
+            else if (imageType == ImageTypeEnum.JobTicketDocuments)
+            {
+                imgSubFolder = "JobticketDocuments";
+            }
 
             imgSubFolder = imgSubFolder + "/" + name;
             var filePath = System.IO.Path.Combine(hostEnvironment.ContentRootPath, string.Format("{0}/{1}", "Resources", imgSubFolder));
@@ -448,6 +460,7 @@ namespace Rogue.API.Helpers
         POInvoiceAttachement = 19,
         JobTicketFile = 20,
         CustomerAttachment = 21,
+        JobTicketDocuments = 22,
 
     }
 

@@ -486,8 +486,105 @@ namespace Rogue.Web.Controllers
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
-                response = _apiHelper.PostAsync("JobTicket/Save", requestBody, tokenValue);
+                MultipartFormDataContent multiContent = new MultipartFormDataContent();
+                multiContent.Add(new StringContent(request.AFENumber ?? ""), "AFENumber");
+                multiContent.Add(new StringContent(request.ApprovedBy ?? ""), "ApprovedBy");
+                multiContent.Add(new StringContent(request.ApprovedStatus.ToString()), "ApprovedStatus");
+                multiContent.Add(new StringContent(request.BillingTypeId?.ToString() ?? ""), "BillingTypeId");
+                multiContent.Add(new StringContent(request.BranchLocationId.ToString()), "BranchLocationId");
+                multiContent.Add(new StringContent(request.ChangeOrderId?.ToString() ?? ""), "ChangeOrderId");
+                multiContent.Add(new StringContent(request.ContractEmployeeTotalAmount.ToString()), "ContractEmployeeTotalAmount");
+                multiContent.Add(new StringContent(request.CreatedBy.ToString()), "CreatedBy");
+                multiContent.Add(new StringContent(request.CreatedDate.ToString("yyyy-MM-dd")), "CreatedDate");
+                multiContent.Add(new StringContent(request.CustomTaxRatesId?.ToString() ?? ""), "CustomTaxRatesId");
+                multiContent.Add(new StringContent(request.CustomerForemanId != null ? request.CustomerForemanId.ToString() : ""), "CustomerForemanId");
+                multiContent.Add(new StringContent(request.CustomerId.ToString()), "CustomerId");
+                multiContent.Add(new StringContent(request.CustomerSalesTaxTypeId?.ToString() ?? ""), "CustomerSalesTaxTypeId");
+                multiContent.Add(new StringContent(request.Description ?? ""), "Description");
+                multiContent.Add(new StringContent(request.EmployeeDetailTotalAmount.ToString()), "EmployeeDetailTotalAmount");
+                multiContent.Add(new StringContent(request.EquipmentsDetailTotalAmount.ToString()), "EquipmentsDetailTotalAmount");
+                multiContent.Add(new StringContent(request.FleetDetailTotalAmount.ToString()), "FleetDetailTotalAmount");
+                multiContent.Add(new StringContent(request.HaulDetailTotalAmount.ToString()), "HaulDetailTotalAmount");
+                multiContent.Add(new StringContent(request.IsSaveAsDraft.ToString()), "IsSaveAsDraft");
+                multiContent.Add(new StringContent(request.IsViewOnly ?? ""), "IsViewOnly");
+                multiContent.Add(new StringContent(request.ItemClassId.ToString()), "ItemClassId");
+                multiContent.Add(new StringContent(request.JobClassTypeId?.ToString() ?? ""), "JobClassTypeId");
+                multiContent.Add(new StringContent(request.JobDate.ToString("yyyy-MM-dd")), "JobDate");
+                multiContent.Add(new StringContent(request.JobTicketId.ToString()), "JobTicketId");
+                multiContent.Add(new StringContent(request.JobTicketNo ?? ""), "JobTicketNo");
+                multiContent.Add(new StringContent(request.LeaseLocationId != null ? request.LeaseLocationId.ToString() : ""), "LeaseLocationId");
+                multiContent.Add(new StringContent(request.MaterialDetailTotalAmount.ToString()), "MaterialDetailTotalAmount");
+                multiContent.Add(new StringContent(request.TaxPercentage.ToString()), "TaxPercentage");
+                multiContent.Add(new StringContent(request.TotalJobTicketAmount.ToString()), "TotalJobTicketAmount");
+
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.EquipmentsPOListIds ?? new List<string>())), "EquipmentsPOListIds");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.FleetPOListIds ?? new List<string>())), "FleetPOListIds");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.HaulPOListIds ?? new List<string>())), "HaulPOListIds");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.MaterialPOListIds ?? new List<string>())), "MaterialPOListIds");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ServicesPOListIds ?? new List<string>())), "ServicesPOListIds");
+
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.FillPurchaseOrderNo ?? new object())), "FillPurchaseOrderNo");
+
+                if (request.JobTicketDocumentsViewModels != null && request.JobTicketDocumentsViewModels.Count > 0)
+                {
+                    for (int m = 0; m < request.JobTicketDocumentsViewModels.Count; m++)
+                    {
+                        if (request.JobTicketDocumentsViewModels[m].file != null)
+                        {
+                            var fileContent = new ByteArrayContent(GetFileBytes(request.JobTicketDocumentsViewModels[m].file));
+                            fileContent.Headers.ContentType =
+                                MediaTypeHeaderValue.Parse("multipart/form-data");
+                            multiContent.Add(fileContent, "JobTicketDocumentsViewModels[" + m + "].file", request.JobTicketDocumentsViewModels[m].file.FileName);
+                            multiContent.Add(new StringContent(""), "JobTicketDocumentsViewModels[" + m + "].FileName");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
+                        }
+                        else
+                        {
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DocumentId.ToString()), "JobTicketDocumentsViewModels[" + m + "].DocumentId");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FileName.ToString()), "JobTicketDocumentsViewModels[" + m + "].FileName");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
+                        }
+                    }
+                }
+                // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
+
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEquipmentsDetailViewModels ?? new List<JobTicketEquipmentsDetailViewModel>())), "JobTicketEquipmentsDetailViewModels");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketFleetDetailViewModels ?? new List<JobTicketFleetDetailViewModel>())), "JobTicketFleetDetailViewModels");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketHaulDetailViewModels ?? new List<JobTicketHaulDetailViewModel>())), "JobTicketHaulDetailViewModels");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketHistoryViewModels ?? new List<JobTicketHistoryViewModel>())), "JobTicketHistoryViewModels");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketMaterialDetailViewModels ?? new List<JobTicketMaterialDetailViewModel>())), "JobTicketMaterialDetailViewModels");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketServiceDetailViewModels ?? new List<JobTicketServiceDetailViewModel>())), "JobTicketServiceDetailViewModels");
+
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListChangeOrderRequest ?? new List<SelectListItem>())), "ListChangeOrderRequest");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfBilingType ?? new List<SelectListItem>())), "ListOfBilingType");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfBranchLocation ?? new List<SelectListItem>())), "ListOfBranchLocation");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfClass ?? new List<SelectListItem>())), "ListOfClass");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfCustomTaxRates ?? new List<CustomTaxRatesListViewModel>())), "ListOfCustomTaxRates");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfCustomer ?? new List<SelectListItem>())), "ListOfCustomer");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfCustomerForeman ?? new List<SelectListItem>())), "ListOfCustomerForeman");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfJobClassType ?? new List<SelectListJTItemOption>())), "ListOfJobClassType");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfLeaselocations ?? new List<SelectListItem>())), "ListOfLeaselocations");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfPONumbers ?? new List<SelectListItem>())), "ListOfPONumbers");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfProjectBidClass ?? new List<SelectListItem>())), "ListOfProjectBidClass");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfProjectBidItems ?? new List<SelectListItem>())), "ListOfProjectBidItems");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfProjects ?? new List<SelectListItem>())), "ListOfProjects");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.ListOfSupervisor ?? new List<SelectListItem>())), "ListOfSupervisor");
+
+                multiContent.Add(new StringContent(request.PreviousRecordId?.ToString() ?? ""), "PreviousRecordId");
+                multiContent.Add(new StringContent(request.NextRecordId?.ToString() ?? ""), "NextRecordId");
+                multiContent.Add(new StringContent(request.ProjectBidClassId?.ToString() ?? ""), "ProjectBidClassId");
+                multiContent.Add(new StringContent(request.ProjectBidItemId?.ToString() ?? ""), "ProjectBidItemId");
+                multiContent.Add(new StringContent(request.ProjectId?.ToString() ?? ""), "ProjectId");
+                multiContent.Add(new StringContent(request.SupervisorId?.ToString() ?? ""), "SupervisorId");
+                multiContent.Add(new StringContent(request.UpdatedBy?.ToString() ?? ""), "UpdatedBy");
+                multiContent.Add(new StringContent(request.UpdatedDate?.ToString("yyyy-MM-dd") ?? ""), "UpdatedDate");
+
+
+                //string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
+                response = _apiHelper.PostFormDataAsync(multiContent, "JobTicket/Save", tokenValue).Result;
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
