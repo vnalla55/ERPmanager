@@ -415,8 +415,16 @@ namespace Rogue.API.Repository
                         #region Delete JobTicketDocuments
 
                         var oldJobTicketDocumentList = db.JobTicketDocuments.Where(p => p.JobTicketId == jobTicket.JobTicketId);
-                        var newDetailsDocIds = request.JobTicketDocumentsViewModels.Select(p => p.DocumentId).ToList();
-                        var deleteJobTicketDocumentList = oldJobTicketDocumentList.Where(p => !newDetailsDocIds.Any(u => u == p.DocumentId)).ToList();
+                        List<JobTicketDocuments> deleteJobTicketDocumentList = new List<JobTicketDocuments>();
+                        if (request.JobTicketDocumentsViewModels == null)
+                        {
+                            deleteJobTicketDocumentList = oldJobTicketDocumentList.ToList();
+                        }
+                        else 
+                        { 
+                            var newDetailsDocIds = request.JobTicketDocumentsViewModels.Select(p => p.DocumentId).ToList();
+                            deleteJobTicketDocumentList = oldJobTicketDocumentList.Where(p => !newDetailsDocIds.Any(u => u == p.DocumentId)).ToList();
+                        }
                         if (deleteJobTicketDocumentList != null && deleteJobTicketDocumentList.Count > 0)
                         {
                             #region Remove Images Deleted By User
@@ -14496,6 +14504,7 @@ namespace Rogue.API.Repository
                 FTHtml = FTHtml.Replace("{Description}", JobTicketDetail.Description);
 
                 StringBuilder imageGrid = new StringBuilder();
+                if(JobTicketDetail.ListOfJobTicketDocument != null) { 
                 foreach (var jobTicketDocument in JobTicketDetail.ListOfJobTicketDocument)
                 {
                     imageGrid.Append($@"
@@ -14513,7 +14522,7 @@ namespace Rogue.API.Repository
 </tr>
         </table>");
                 }
-
+                }
                 FTHtml = FTHtml.Replace("{Images}", imageGrid.ToString());
 
 
