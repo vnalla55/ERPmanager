@@ -281,12 +281,12 @@ namespace Rogue.API.Controllers
                 if (jobTicketViewModelRequest.JobTicketId != Guid.Empty)
                 {
                     jobTicketViewModelRequest.UpdatedBy = Guid.Parse(userId);
-                    jobTicketViewModelRequest.UpdatedDate = DateTime.Now;
+                    jobTicketViewModelRequest.UpdatedDate = DateTime.UtcNow;
                 }
                 else
                 {
                     jobTicketViewModelRequest.CreatedBy = Guid.Parse(userId);
-                    jobTicketViewModelRequest.CreatedDate = DateTime.Now;
+                    jobTicketViewModelRequest.CreatedDate = DateTime.UtcNow;
                 }
                 var firstName = _claimsHelper.GetFirstNameFromClaims(User.Identity as ClaimsIdentity);
                 var lastName = _claimsHelper.GetLastNameFromClaims(User.Identity as ClaimsIdentity);
