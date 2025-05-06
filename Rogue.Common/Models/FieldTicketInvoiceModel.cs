@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Rogue.Common.DBModels;
+using System;
 using System.Collections.Generic;
 
 namespace Rogue.Common.Models
@@ -25,7 +26,7 @@ namespace Rogue.Common.Models
         public List<Equipment> ListOfHaul { get; set; }
         public List<Equipment> ListOfService { get; set; }
         public List<Equipment> ListOfMaterial { get; set; }
-
+        public List<JobTicketDocuments> ListOfJobTicketDocument { get; set; }
         public FieldTicketInvoiceModel()
         {
             ListOfLabor = new List<Labor>();
@@ -34,6 +35,7 @@ namespace Rogue.Common.Models
             ListOfHaul = new List<Equipment>();
             ListOfService = new List<Equipment>();
             ListOfMaterial = new List<Equipment>();
+            ListOfJobTicketDocument = new List<JobTicketDocuments>();
         }
     }
 
