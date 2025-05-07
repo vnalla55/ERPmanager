@@ -187,7 +187,7 @@
                             <div class="col-sm-6 col-md-3">
                                 <div class="form-group position-relative">
                                     <label for=@Model.ItemName>Item Name <samp class="text-danger">*</samp></label>
-                                    @Html.TextBoxFor(p => p.ItemName, "", new { @class = "form-control", @maxlength = "50" })
+                                    @Html.TextBoxFor(p => p.ItemName, "", new { @class = "form-control", @maxlength = "50"})
                                 </div>
                             </div>
                             @if (Model.ItemCodeId == Guid.Empty)

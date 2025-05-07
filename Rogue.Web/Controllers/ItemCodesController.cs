@@ -59,7 +59,6 @@ namespace Rogue.Web.Controllers
         public IActionResult Index(string isListlocation)
         {
             TempData["IsListLocation"] = isListlocation;
-
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ItemCodes", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -263,7 +262,7 @@ namespace Rogue.Web.Controllers
         /// The view is configured with additional properties for the view model (`IsCustomerRate` is set to `true`). If an exception occurs, an error is logged and an empty view model is returned.
         /// </remarks>
         [ValidateUserPermission("Add")]
-        public IActionResult AddItemCode(string isListlocation)
+        public IActionResult AddItemCode(string isListlocation, string name)
         {
             try
             {
@@ -277,6 +276,10 @@ namespace Rogue.Web.Controllers
                     ViewBag.IsViewOnly = false;
                     ViewBag.IsAddUpdateText = "Save";
                     itemCodeViewModel.IsCustomerRate = true;  //new code Added
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        itemCodeViewModel.ItemName = name;
+                    }
                     //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
                     return View(itemCodeViewModel);
                 }
@@ -287,6 +290,10 @@ namespace Rogue.Web.Controllers
                     ItemCodeViewModel itemCodeViewModel = new ItemCodeViewModel();
                     itemCodeViewModel.IsCustomerRate = true; //new code Added
                     //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        itemCodeViewModel.ItemName = name;
+                    }
                     return View(itemCodeViewModel);
                 }
             }
