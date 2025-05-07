@@ -9,6 +9,7 @@ namespace Rogue.Common.DBModels
         public long DocumentId { get; set; }
         public Guid JobTicketId { get; set; }
         public string FileName { get; set; }
+        public string DisplayName { get; set; }
 		public double? Latitude { get; set; }
         public double? Longitude { get; set; }
         public string CreatedBy { get; set; }

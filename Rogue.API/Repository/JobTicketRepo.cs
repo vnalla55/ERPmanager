@@ -247,6 +247,7 @@ namespace Rogue.API.Repository
                                                                   DocumentId = pod.DocumentId,
                                                                   JobTicketId = pod.JobTicketId,
                                                                   FileName = pod.FileName,
+                                                                  DisplayName = pod.DisplayName,
                                                                   Latitude = pod.Latitude,
                                                                   Longitude = pod.Longitude,
                                                                   ImageFullPath = domainURL + doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments),
@@ -463,12 +464,21 @@ namespace Rogue.API.Repository
                                     {
                                         JobTicketId = jobTicket.JobTicketId,
                                         FileName = savedImageName,
+                                        DisplayName = item.DisplayName,
                                         Latitude = item.Latitude,
                                         Longitude = item.Longitude,
                                         CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
                                         CreatedBy = item.CreatedBy
                                     };
                                     db.JobTicketDocuments.Add(jobTicketDocuments);
+                                }
+                                else if (!string.IsNullOrEmpty(item.DisplayName))
+                                {
+                                    var documentInfo = db.JobTicketDocuments.Where(c => c.DocumentId == item.DocumentId).FirstOrDefault();
+                                    if(item.DisplayName != documentInfo.DisplayName)
+                                    {
+                                        documentInfo.DisplayName = item.DisplayName;
+                                    }
                                 }
                             }
                             #endregion
@@ -528,7 +538,8 @@ namespace Rogue.API.Repository
                                     {
                                         JobTicketId = jobTicket.JobTicketId,
                                         FileName = savedImageName,
-                                        Latitude = item.Latitude,
+										DisplayName = item.DisplayName,
+										Latitude = item.Latitude,
                                         Longitude = item.Longitude,
                                         CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
 										CreatedBy = item.CreatedBy

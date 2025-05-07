@@ -1310,7 +1310,15 @@
 																 data-cron="@Model.JobTicketDocumentsViewModels[i].CreatedOn" />
 														</div>
 													</div>
-													<div class="img-name IsEdit" id="@Model.JobTicketDocumentsViewModels[i].FileName">@Model.JobTicketDocumentsViewModels[i].FileName</div>
+													<div class="img-name IsEdit">
+														@Html.TextBox(
+														$"JobTicketDocumentsViewModels[{i}].DisplayName",
+														string.IsNullOrEmpty(Model.JobTicketDocumentsViewModels[i].DisplayName)
+														? Model.JobTicketDocumentsViewModels[i].FileName
+														: Model.JobTicketDocumentsViewModels[i].DisplayName,
+														new { @class = "form-control DisplayName", placeholder = "Enter display name" }
+														)
+													</div>
 													@Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].DocumentId, new { @class = "DocumentId" })
 													@Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].FileName, new { @class = "FileName" })
 													<div class="pb-1 text-muted small px-2">

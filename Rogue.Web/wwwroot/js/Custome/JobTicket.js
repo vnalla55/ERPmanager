@@ -1,4 +1,6 @@
 ﻿var fileCollection = new Array;
+var latitude = 0;
+var longitude = 0;
 
 $('#parentHorizontalTab').easyResponsiveTabs({
     type: 'default', //Types: default, vertical, accordion
@@ -659,20 +661,28 @@ $(document).ready(function () {
                 fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
 
                 const previewURL = URL.createObjectURL(file);
+                const index = fileCollection.length - 1;
+
                 const thumbHtml = `
                 <div class="img-box mtp5">
                     <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
                         <i class="fas fa-times"></i>
                     </a>
-                    <div class="file-img align-items-center d-table text-center w-100">
+                    <div class="file-img align-items-center d-flex text-center w-100">
                         <div class="d-table-cell align-middle">
                             <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
                         </div>
                     </div>
-                    <div class="img-name">${file.name}</div>
+                    <div class="img-name">
+                        <input type="text"
+                               name="JobTicketDocumentsViewModels[${index}].DisplayName"
+                               class="form-control DisplayName"
+                               value="${file.name}"
+                               placeholder="Enter display name" />
+                    </div>
                     <div class="mt-2 text-muted small">
-                        Lat: <br />
-                        Long: 
+                        Lat: ${latitude} <br />
+                        Long: ${longitude}
                     </div>
                 </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
@@ -714,22 +724,30 @@ $(document).ready(function () {
             fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
 
             const previewURL = URL.createObjectURL(file);
+            const index = fileCollection.length - 1;
+
             const thumbHtml = `
-            <div class="img-box mtp5">
-                <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
-                    <i class="fas fa-times"></i>
-                </a>
-                <div class="file-img align-items-center d-table text-center w-100">
-                    <div class="d-table-cell align-middle">
-                        <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                <div class="img-box mtp5">
+                    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                        <i class="fas fa-times"></i>
+                    </a>
+                    <div class="file-img align-items-center d-flex text-center w-100">
+                        <div class="d-table-cell align-middle">
+                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                        </div>
                     </div>
-                </div>
-                <div class="img-name">${file.name}</div>
-                <div class="mt-2 text-muted small">
-                    Lat: <br />
-                    Long: 
-                </div>
-            </div>`;
+                    <div class="img-name">
+                        <input type="text"
+                               name="JobTicketDocumentsViewModels[${index}].DisplayName"
+                               class="form-control DisplayName"
+                               value="${file.name}"
+                               placeholder="Enter display name" />
+                    </div>
+                    <div class="mt-2 text-muted small">
+                        Lat: ${latitude} <br />
+                        Long: ${longitude}
+                    </div>
+                </div>`;
             $('#documents .browsebtn').before(thumbHtml);
         })();
     });
@@ -755,8 +773,7 @@ $(document).ready(function () {
         JobTicketValidation();
         e.preventDefault();
         var form = $(this);
-        var latitude = 0;
-        var longitude = 0;
+        submitFormWithLocation(latitude, longitude);
 
         function submitFormWithLocation(lat, long) {
             form.ajaxSubmit({
@@ -772,18 +789,24 @@ $(document).ready(function () {
                         if ($(this).find(".IsEdit").length > 0) {
                             var docid = $(this).find(".DocumentId").val();
                             var filename = $(this).find(".FileName").val();
+                            var displayName = $(this).find(".DisplayName").val();
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DocumentId", value: docid });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName});
                             saveArrayIndex++;
                         }
                     });
-
+                    var existingDocsCount = $("#documents .img-box").filter(function () {
+                        return $(this).find(".IsEdit").length > 0;
+                    }).length;
                     for (var i = 0; i < fileCollection.length; i++) {
+                        var displayName = $("#documents .img-box").eq(i + existingDocsCount).find(".DisplayName").val();
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                         saveArrayIndex++;
                     }
 
@@ -805,21 +828,6 @@ $(document).ready(function () {
                     toastr.error("Server get error response.", "Error");
                 }
             });
-        }
-
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                function (position) {
-                    latitude = position.coords.latitude;
-                    longitude = position.coords.longitude;
-                    submitFormWithLocation(latitude, longitude);
-                },
-                function (error) {
-                    submitFormWithLocation(0, 0);
-                }
-            );
-        } else {
-            submitFormWithLocation(0, 0);
         }
     });
 
@@ -3083,6 +3091,7 @@ function ReadParamTransport() {
 
 $(document).ready(function () {
 
+
     $("#tblFleet tbody tr").each(function () {
         var row = $(this);
         var UOMId;
@@ -4238,6 +4247,21 @@ function ClearAllFilters(gridName) {
 }
 
 $(document).ready(function () {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function (position) {
+                latitude = position.coords.latitude;
+                longitude = position.coords.longitude;
+            },
+            function (error) {
+                latitude = 0;
+                longitude = 0;
+            }
+        );
+    } else {
+        latitude = 0;
+        longitude = 0;
+    }
 
     GetAfeNumber();
     GetTaxes();
