@@ -172,6 +172,7 @@ namespace Rogue.API.Controllers
                 jobTicketViewModelRequest.JobTicketNo = request.JobTicketNo;
                 jobTicketViewModelRequest.JobDate = Convert.ToDateTime(request.JobDate);
                 jobTicketViewModelRequest.CustomerId = Convert.ToInt64(request.CustomerId);
+                jobTicketViewModelRequest.SubCustomerId = Convert.ToInt64(request.SubCustomerId);
                 jobTicketViewModelRequest.BillingTypeId = string.IsNullOrEmpty(request.BillingTypeId) ? (Guid?)null : Guid.Parse(request.BillingTypeId);
                 jobTicketViewModelRequest.AFENumber = request.AFENumber;
                 jobTicketViewModelRequest.SupervisorId = string.IsNullOrEmpty(request.SupervisorId) ? (Guid?)null : Guid.Parse(request.SupervisorId);
@@ -2157,6 +2158,38 @@ namespace Rogue.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError($"JobTicketController GetJobClassTypesByItemClass - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        #endregion
+
+        #region Customers mapping Data
+        [HttpPost]
+        [Route("GetSubCustomersByParent")]
+        public IActionResult GetSubCustomersByParent([FromBody] long parentCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _jobTicketRepo.GetSubCustomersByParent(parentCustomerId);
+                if (result == null || !result.Any())
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = null;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetSubCustomersByParent - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }

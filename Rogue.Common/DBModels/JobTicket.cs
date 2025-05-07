@@ -114,6 +114,7 @@ namespace Rogue.Common.DBModels
         public Nullable<Guid> ParentId { get; set; }
         public Nullable<Guid> ChangeOrderRequestId { get; set; }
         public string JobTicketPdf { get; set; }
+        public long? SubCustomerId { get; set; }
         [NotMapped]
         public List<long> ItemClassIdList
         {

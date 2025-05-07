@@ -29,6 +29,7 @@ namespace Rogue.Common.Models
 
         public string LeaseLocationId { get; set; }
         public string ItemClassId { get; set; }
+        public string SubCustomerId { get; set; }
 
         public string BranchLocationId { get; set; }
 

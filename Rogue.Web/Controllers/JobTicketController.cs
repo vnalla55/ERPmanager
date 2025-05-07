@@ -499,6 +499,7 @@ namespace Rogue.Web.Controllers
                 multiContent.Add(new StringContent(request.CustomTaxRatesId?.ToString() ?? ""), "CustomTaxRatesId");
                 multiContent.Add(new StringContent(request.CustomerForemanId != null ? request.CustomerForemanId.ToString() : ""), "CustomerForemanId");
                 multiContent.Add(new StringContent(request.CustomerId.ToString()), "CustomerId");
+                multiContent.Add(new StringContent(request.SubCustomerId.ToString()), "SubCustomerId");
                 multiContent.Add(new StringContent(request.CustomerSalesTaxTypeId?.ToString() ?? ""), "CustomerSalesTaxTypeId");
                 multiContent.Add(new StringContent(request.Description ?? ""), "Description");
                 multiContent.Add(new StringContent(request.EmployeeDetailTotalAmount.ToString()), "EmployeeDetailTotalAmount");
@@ -551,7 +552,7 @@ namespace Rogue.Web.Controllers
 						}
 					}
                 }
-               // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
+                // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
 
                 multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
                 multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEquipmentsDetailViewModels ?? new List<JobTicketEquipmentsDetailViewModel>())), "JobTicketEquipmentsDetailViewModels");
@@ -2841,7 +2842,7 @@ namespace Rogue.Web.Controllers
         /// an exception occurs, it logs the error and returns a JSON response with an internal server error status. The method is designed to handle potential errors by catching exceptions 
         /// and providing appropriate feedback.
         /// </remarks>
-        public IActionResult FillServicePurchaseOrderNo(long custId, long branchId, Guid leaseLocId, Guid projectId, long? itemClassId, Guid jobClassTypeId)
+        public IActionResult FillServicePurchaseOrderNo(long custId, long branchId, Guid leaseLocId, Guid projectId, long? itemClassId, Guid jobClassTypeId, long? subCustomerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2852,6 +2853,7 @@ namespace Rogue.Web.Controllers
                     CustomerId = custId,
                     BranchLocationId = branchId,
                     JobClassTypeId = jobClassTypeId,
+                    SubCustomerId = subCustomerId,
                     Categories = itemClassId.HasValue ? new List<long> { itemClassId.Value } : new List<long>()
                 };
 
@@ -4372,6 +4374,38 @@ namespace Rogue.Web.Controllers
                 var payload = JsonConvert.SerializeObject(itemClassIds); // since it's a list
 
                 response = _apiHelper.PostAsync("JobTicket/GetJobClassTypesByItemClass", payload, tokenValue);
+                return Json(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicket - GetJobClassTypesByItemClass {ex.Message}");
+                return Json(response);
+            }
+        }
+
+        /// <summary>
+        /// Retrieves branch mapping data based on the specified branch location ID.
+        /// </summary>
+        /// <param name="parentCustomerId">The ID of the branch location for which the mapping data is to be retrieved.</param>
+        /// <returns>A JSON response containing the branch mapping data for the specified branch location ID.
+        /// If the request is successful, it returns the raw JSON response from the API endpoint.
+        /// If the response code indicates failure, it returns the JSON response with the failure details.</returns>
+        /// <remarks>
+        /// This method processes a GET request to fetch branch mapping data for a given branch location ID.
+        /// It constructs a request to the "JobTicket/FillBranchMappingData" API endpoint with the branch location ID as a query parameter.
+        /// If the response code indicates success (HTTP 200 OK), it returns the raw JSON response from the API endpoint.
+        /// If an error occurs during the API call, the method logs the exception and returns the JSON response with error details.
+        /// </remarks>
+        [HttpPost]
+        public IActionResult GetSubCustomersByParent(long parentCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var payload = JsonConvert.SerializeObject(parentCustomerId); // since it's a list
+
+                response = _apiHelper.PostAsync("JobTicket/GetSubCustomersByParent", payload, tokenValue);
                 return Json(response);
             }
             catch (Exception ex)

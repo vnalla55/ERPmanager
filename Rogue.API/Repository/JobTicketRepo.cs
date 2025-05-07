@@ -231,7 +231,7 @@ namespace Rogue.API.Repository
                     CustomerSalesTaxTypeId = jt.CustomerSalesTaxTypeId,
                     CustomTaxRatesId = jt.CustomTaxRatesId,
                     ChangeOrderId = jt.ChangeOrderRequestId,
-
+                    SubCustomerId = jt.SubCustomerId,
                     ItemClassIds = itemClassIdList,
                     ItemClassId = itemClassIdList.FirstOrDefault(),
                     SelectedItemClassId = null // set if needed
@@ -251,7 +251,7 @@ namespace Rogue.API.Repository
                                                                   Latitude = pod.Latitude,
                                                                   Longitude = pod.Longitude,
                                                                   ImageFullPath = domainURL + doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments),
-                                                                  CreatedBy = db.Users.Where(c=>c.ID.ToString() == pod.CreatedBy).Select(c=>c.FirstName + " " + c.LastName).FirstOrDefault() ?? "",
+                                                                  CreatedBy = db.Users.Where(c => c.ID.ToString() == pod.CreatedBy).Select(c => c.FirstName + " " + c.LastName).FirstOrDefault() ?? "",
                                                                   CreatedOn = pod.CreatedDate
                                                               }).ToList();
                 }
@@ -280,6 +280,7 @@ namespace Rogue.API.Repository
                 jobTicket.JobTicketHistoryViewModels = LoadHistory(jobTicket.JobTicketId);
                 jobTicket.ListOfCustomTaxRates = LoadCustomTaxRates(jobTicket.CustomerSalesTaxTypeId);
                 jobTicket.ListOfCustomer = LoadCustomers(jobTicket.BranchLocationId);
+                jobTicket.ListOfSubCustomer = GetSubCustomersByParent(jt.CustomerId);
                 jobTicket.ListOfLeaselocations = LoadLeaseLocations(jobTicket.CustomerId);
                 jobTicket.ListOfBilingType = LoadBillingTypes(jobTicket.JobClassTypeId);
                 LoadEmployeeDropDowns(jobTicket);
@@ -421,8 +422,8 @@ namespace Rogue.API.Repository
                         {
                             deleteJobTicketDocumentList = oldJobTicketDocumentList.ToList();
                         }
-                        else 
-                        { 
+                        else
+                        {
                             var newDetailsDocIds = request.JobTicketDocumentsViewModels.Select(p => p.DocumentId).ToList();
                             deleteJobTicketDocumentList = oldJobTicketDocumentList.Where(p => !newDetailsDocIds.Any(u => u == p.DocumentId)).ToList();
                         }
@@ -542,8 +543,8 @@ namespace Rogue.API.Repository
 										Latitude = item.Latitude,
                                         Longitude = item.Longitude,
                                         CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
-										CreatedBy = item.CreatedBy
-									};
+                                        CreatedBy = item.CreatedBy
+                                    };
                                     db.JobTicketDocuments.Add(jobTicketDocuments);
                                 }
                             }
@@ -554,6 +555,7 @@ namespace Rogue.API.Repository
                     }
                     jobTicket.JobTicketPdf = PrintFileName.ToString() + ".pdf";
                     jobTicket.CustomerId = request.CustomerId;
+                    jobTicket.SubCustomerId = request.SubCustomerId;
                     jobTicket.JobDate = request.JobDate;
                     jobTicket.BillingTypeId = request.BillingTypeId;
                     jobTicket.AFENumber = request.AFENumber;
@@ -2151,16 +2153,15 @@ namespace Rogue.API.Repository
                     //                      }).ToList(),
                     JobTicketNo = lastNo,
                     ListOfBranchLocation = (from bl in db.BranchLocation
-                                            where bl.Status == (int)StatusEnum.Active 
-                                    //        && bl.QuickBookId != null
-                                    //        && (bl.BranchLocationName.ToLower() == CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.SanAngelo).ToLower()
-                                    //|| bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Midland).ToLower()) || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Pecos).ToLower()) || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Carlsbad).ToLower()))
+                                            where bl.Status == (int)StatusEnum.Active
+                                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
+                                                      || bl.BranchLocationName.ToLower() == "haltom city, tx")
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {
                                                 Text = bl.BranchLocationName,
                                                 Value = bl.BranchId.ToString(),
-                                            }).ToList(),
+                                            }).ToList()
                     //ListOfClass = (from g in db.ItemClass
                     //               where g.Status == (int)StatusEnum.Active && g.Status != (int)StatusEnum.Deleted
                     //               orderby g.ItemClassName ascending
@@ -3554,6 +3555,24 @@ namespace Rogue.API.Repository
                     .ToList();
 
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder = allowedPOItems;
+                string subCustomerName = null;
+
+                if (request.SubCustomerId.HasValue)
+                {
+                    subCustomerName = db.Customer
+                        .Where(c => c.CustomerId == request.SubCustomerId.Value)
+                        .Select(c => c.CustomerName)
+                        .FirstOrDefault();
+                }
+
+                var itemCategoryId = db.ItemCategory
+                .Where(x => x.IsSubCategory == true
+                && x.ParentCategoryId != null
+                && x.Status == (int)StatusEnum.Active
+                && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                && (x.CategoryDescription.Contains(subCustomerName) || x.ItemCategoryName == subCustomerName))
+                .Select(x => x.ItemCategoryId)
+                .FirstOrDefault();
 
                 // Step 8: Append customer price sheet items (latest only)
                 var latestCustomerPriceSheetId = db.CustomerPriceSheet
@@ -3567,9 +3586,10 @@ namespace Rogue.API.Repository
                                                where cpsd.CustomerPriceSheetId == latestCustomerPriceSheetId
                                                && ic.Status == (int)StatusEnum.Active
                                                && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                               && cpsd.ItemCategoryId == itemCategoryId
                                                select new SelectListItemCustome
                                                {
-                                                   Text = "PriceSheet - " + ic.ItemCodeName,
+                                                   Text = ic.ItemCodeName,
                                                    Value = Guid.Empty + "," + ic.ItemCodeId.ToString(),
                                                    IsAsset = false,
                                                    ItemDescription = ic.ItemDescription ?? ""
@@ -6812,7 +6832,16 @@ namespace Rogue.API.Repository
                                        Text = c.ItemClassName,
                                        Value = c.ItemClassId.ToString(),
                                    }).ToList(),
-
+                    ListOfSubCustomer = (from c in db.Customer
+                                         where c.Status == (int)StatusEnum.Active
+                                               && c.IsSubCustomer == true
+                                               && c.ParentCustomerId != null
+                                         orderby c.CustomerName
+                                         select new SelectListItem
+                                         {
+                                             Text = c.CustomerName,
+                                             Value = c.CustomerId.ToString()
+                                         }).ToList(),
                 };
                 return jobTicketViewModel;
             }
@@ -6871,6 +6900,31 @@ namespace Rogue.API.Repository
                 return new List<SelectListJTItemOption>();
             }
         }
+
+        public List<SelectListItem> GetSubCustomersByParent(long parentCustomerId)
+        {
+            try
+            {
+                var subCustomers = (from c in db.Customer
+                                    where c.Status == (int)StatusEnum.Active
+                                          && c.IsSubCustomer == true
+                                          && c.ParentCustomerId == parentCustomerId
+                                    orderby c.CustomerName
+                                    select new SelectListItem
+                                    {
+                                        Text = c.CustomerName,
+                                        Value = c.CustomerId.ToString()
+                                    }).ToList();
+
+                return subCustomers;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo GetSubCustomersByParent - {ex}");
+                return new List<SelectListItem>();
+            }
+        }
+
 
         public ApiResponseModel ViewHistoryDetail(long historyId)
         {
@@ -13909,15 +13963,16 @@ namespace Rogue.API.Repository
                 }
                 #endregion
                 #region JobTicketDocuments
-                if(db.JobTicketDocuments.Any(c=>c.JobTicketId == jobTicketId)) { 
-                SaveDoc doc = new SaveDoc();
-                string domainURL = _options.BaseAPIURL;
-                List<JobTicketDocuments> jobTicketDocuments = db.JobTicketDocuments.AsNoTracking().Where(c => c.JobTicketId == jobTicketId).ToList();
-                foreach(var item in jobTicketDocuments)
+                if (db.JobTicketDocuments.Any(c => c.JobTicketId == jobTicketId))
                 {
-                    item.FileName = domainURL + doc.GetImageURL(item.FileName, ImageTypeEnum.JobTicketDocuments);
-				}
-                ftinv.ListOfJobTicketDocument.AddRange(jobTicketDocuments);
+                    SaveDoc doc = new SaveDoc();
+                    string domainURL = _options.BaseAPIURL;
+                    List<JobTicketDocuments> jobTicketDocuments = db.JobTicketDocuments.AsNoTracking().Where(c => c.JobTicketId == jobTicketId).ToList();
+                    foreach (var item in jobTicketDocuments)
+                    {
+                        item.FileName = domainURL + doc.GetImageURL(item.FileName, ImageTypeEnum.JobTicketDocuments);
+                    }
+                    ftinv.ListOfJobTicketDocument.AddRange(jobTicketDocuments);
                 }
                 #endregion
             }
@@ -14515,10 +14570,11 @@ namespace Rogue.API.Repository
                 FTHtml = FTHtml.Replace("{Description}", JobTicketDetail.Description);
 
                 StringBuilder imageGrid = new StringBuilder();
-                if(JobTicketDetail.ListOfJobTicketDocument != null) { 
-                foreach (var jobTicketDocument in JobTicketDetail.ListOfJobTicketDocument)
+                if (JobTicketDetail.ListOfJobTicketDocument != null)
                 {
-                    imageGrid.Append($@"
+                    foreach (var jobTicketDocument in JobTicketDetail.ListOfJobTicketDocument)
+                    {
+                        imageGrid.Append($@"
         <table width='100%' style='page-break-before: always;border: none;height: 800px;'>
             <tr>
                 <td style='padding: 0; vertical-align: middle; text-align: center;height: 800px;'>
@@ -14532,7 +14588,7 @@ namespace Rogue.API.Repository
                 </td>
 </tr>
         </table>");
-                }
+                    }
                 }
                 FTHtml = FTHtml.Replace("{Images}", imageGrid.ToString());
 
@@ -16204,6 +16260,7 @@ namespace Rogue.API.Repository
                         CustomerId = customerId,
                         BranchLocationId = branchId,
                         JobClassTypeId = jobClassTypeId,
+                        SubCustomerId = jobTicket.SubCustomerId,
                         Categories = new List<long> { Convert.ToInt64(jts.ItemClassId) }
                     }, currentUserId)?.ListOfServicePurchaseOrder,
                     POUOMforCustomerAndVendorId = pod?.UOMforCustomerAndVendorId ?? Guid.Empty,
@@ -16442,9 +16499,15 @@ namespace Rogue.API.Repository
         private List<SelectListItem> LoadBranchLocations()
         {
             var a = db.BranchLocation
-                     .Where(bl => bl.Status == (int)StatusEnum.Active /*&& bl.QuickBookId != null*/)
+                     .Where(bl => bl.Status == (int)StatusEnum.Active
+                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
+                                      || bl.BranchLocationName.ToLower() == "haltom city, tx"))
                      .OrderBy(bl => bl.BranchLocationName)
-                     .Select(bl => new SelectListItem { Text = bl.BranchLocationName, Value = bl.BranchId.ToString() })
+                     .Select(bl => new SelectListItem
+                     {
+                         Text = bl.BranchLocationName,
+                         Value = bl.BranchId.ToString()
+                     })
                      .ToList();
             return a;
         }

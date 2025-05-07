@@ -27,6 +27,7 @@ namespace Rogue.Common.Models
 
         public Guid LeaseLocationId { get; set; }
         public long ItemClassId { get; set; } = 0;
+        public long? SubCustomerId { get; set; }
 
         public long BranchLocationId { get; set; }
 
@@ -116,6 +117,7 @@ namespace Rogue.Common.Models
         public string ItemClassIdsHeader { get; set; }
 
         public List<SelectListItem> ListOfClass { get; set; }
+        public List<SelectListItem> ListOfSubCustomer { get; set; }
 
         public List<SelectListItem> ListOfBilingType { get; set; }
 
@@ -170,6 +172,7 @@ namespace Rogue.Common.Models
             ListOfCustomTaxRates = new List<CustomTaxRatesListViewModel>();
             ListChangeOrderRequest = new List<SelectListItem>();
             ListOfClass = new List<SelectListItem>();
+            ListOfSubCustomer = new List<SelectListItem>();
             JobTicketDocumentsViewModels = new List<JobTicketDocumentsViewModel>();
         }
 

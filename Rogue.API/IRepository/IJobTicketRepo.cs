@@ -483,6 +483,8 @@ namespace Rogue.API.IRepository
 
         List<SelectListJTItemOption> GetJobClassTypesByItemClass(List<long> itemClassIds);
 
+        List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
+
         ApiResponseModel FillBillingTypeBasedOnJobType(Guid jobClassTypeId);
 
         /// <summary>
