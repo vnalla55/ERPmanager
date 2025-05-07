@@ -539,6 +539,7 @@ namespace Rogue.Web.Controllers
                             multiContent.Add(new StringContent(""), "JobTicketDocumentsViewModels[" + m + "].FileName");
 							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
 							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
+							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DisplayName.ToString()), "JobTicketDocumentsViewModels[" + m + "].DisplayName");
 						}
 						else
                         {
@@ -546,6 +547,7 @@ namespace Rogue.Web.Controllers
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FileName.ToString()), "JobTicketDocumentsViewModels[" + m + "].FileName");
 							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
 							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
+							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DisplayName.ToString()), "JobTicketDocumentsViewModels[" + m + "].DisplayName");
 						}
 					}
                 }
