@@ -2302,6 +2302,8 @@ namespace Rogue.API.Repository
 
                     purchaseOrderViewModel.ListOfBranchLocation = (from bl in db.BranchLocation
                                                                    where bl.Status == (int)StatusEnum.Active
+                                                                         && (bl.BranchLocationName.ToLower() == "midland, tx"
+                                                                             || bl.BranchLocationName.ToLower() == "haltom city, tx")
                                                                    orderby bl.BranchLocationName ascending
                                                                    select new SelectListItem()
                                                                    {
@@ -3544,8 +3546,18 @@ namespace Rogue.API.Repository
                     //                        Text = u.FirstName + ' ' + u.LastName,
                     //                        Value = u.ID.ToString(),
                     //                    }).ToList(),
+                    //ListOfBranchLocation = (from bl in db.BranchLocation
+                    //                        where bl.Status == (int)StatusEnum.Active
+                    //                        orderby bl.BranchLocationName ascending
+                    //                        select new SelectListItem()
+                    //                        {
+                    //                            Text = bl.BranchLocationName,
+                    //                            Value = bl.BranchId.ToString(),
+                    //                        }).ToList(),
                     ListOfBranchLocation = (from bl in db.BranchLocation
                                             where bl.Status == (int)StatusEnum.Active
+                                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
+                                                      || bl.BranchLocationName.ToLower() == "haltom city, tx")
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {

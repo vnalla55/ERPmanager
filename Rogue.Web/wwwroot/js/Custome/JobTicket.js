@@ -6186,6 +6186,30 @@ $(document).on("change", "#BranchLocationId", function () {
     GetTaxes();
 });
 
+$(document).on("change", "#CustomerId", function () {
+    const customerId = $(this).val();
+
+    if (!customerId) {
+        $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
+        return;
+    }
+
+    $.ajax({
+        url: '/JobTicket/GetSubCustomersByParent',
+        type: 'POST',
+        data: { parentCustomerId: customerId },
+        success: function (response) {
+            if (response.Code === 200 && response.Data) {
+                $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
+                $.each(response.Data, function (i, item) {
+                    $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+            }
+        }
+    });
+});
+
+
 $(document).on("change", "#ItemClassIds", function () {
     var selectedItemClassIds = $(this).val();
 
@@ -9533,7 +9557,8 @@ $(document).on('change', '.item-class-dropdown', function () {
     const projectId = $("#ProjectId").val();
     const branchId = $("#BranchLocationId").val();
     const jobTypeId = $("#JobClassTypeId").val();
-
+    const subCustomerId = $("#SubCustomerId").val();
+    console.log('customer', subCustomerId);
     if (!itemClassId) {
         $row.find(".po-dropdown").empty().append('<option value="">-- Select --</option>');
         return;
@@ -9553,7 +9578,8 @@ $(document).on('change', '.item-class-dropdown', function () {
             projectId: projectId,
             branchId: branchId,
             jobClassTypeId: jobTypeId,
-            itemClassId: itemClassId
+            itemClassId: itemClassId,
+            subCustomerId: subCustomerId
         },
         beforeSend: function () {
             showLoader();

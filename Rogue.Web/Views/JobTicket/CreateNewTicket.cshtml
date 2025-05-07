@@ -368,6 +368,14 @@
 													</div>
 												</div>
 											</div>
+											<div class="col-sm-6 col-md-4 col-lg-3">
+												<div class="form-group position-relative">
+													<label for="SubCustomerId">Sub Customers</label>
+													<div class="form-group">
+														@Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomer ?? new List<SelectListItem>(), "Value", "Text"), "-- Select --", new { @class = "form-control", @id = "SubCustomerId" })
+													</div>
+												</div>
+											</div>
 											<div class="col-sm-6 col-md-3">
 												<div class="form-group position-relative">
 													<label for="ItemClassIds">Item Class<samp class="text-danger">*</samp></label>
