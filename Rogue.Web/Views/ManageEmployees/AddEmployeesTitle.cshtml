@@ -99,7 +99,6 @@
                                             </div>
                                         </div>
                                     </div>
-                                    @if (Model.EmployeeTitleId != Guid.Empty){
                                         <div class="col-sm-3 col-md-3 col-lg-2 col-xl-2">
                                             <div class="form-group position-relative">
                                                 <label for="exampleInputEmail1">Item</label>
@@ -117,7 +116,6 @@
                                                 </div>
                                             </div>
                                         </div>
-                                    }
                                     @*<div class="col-sm-5 col-md-4 supervisor" style="@(Model.IsSupervisor? "display:block;" : "display:none;")">
                                 <div class="form-group position-relative">
                                 <label for="">Select Supervisor</label>
@@ -162,27 +160,71 @@
             </div>
         </div>
     }
+    <div id="itemCodePartialContainer"></div>
 </div>
 @section Scripts {
     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/Custome/ManageEmployees.js")" asp-append-version="true"></script>
+
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/ItemCodes.js")"></script>
     <script>
         let initialIsItem = $('input[name="IsItem"]:checked').val();
-        let hasRedirected = false;
+        let hasLoadedPartial = false;
 
         $(document).on('change', 'input[name="IsItem"]', function () {
             const currentIsItem = $('input[name="IsItem"]:checked').val();
 
-            if (initialIsItem === "False" && currentIsItem === "True" && !hasRedirected) {
-                hasRedirected = true;
-
-                const name = $('input[name="EmployeeTitleName"]').val();
-                window.location.href = '/ItemCodes/AddItemCode?isListlocation=No&name=' + encodeURIComponent(name);
+            if (initialIsItem === "False" && currentIsItem === "True" && !hasLoadedPartial) {
+                hasLoadedPartial = true;
+                const name = $('input[name="EmployeeTitleName"]').val() || '';
+                const isListLocation = 'No';
+                $.ajax({
+                    url: '/ItemCodes/AddItemCodePartial',
+                    type: 'GET',
+                    data: {
+                        isListlocation: isListLocation,
+                        name: name
+                    },
+                    beforeSend: function () {
+                        $('#divLoading').css('display', 'block');
+                    },
+                    success: function (html) {
+                        $('#itemCodePartialContainer').html(html).show();
+                        $('#divLoading').css('display', 'none');
+                        $('#parentHorizontalTab').easyResponsiveTabs({
+                            type: 'default', //Types: default, vertical, accordion
+                            width: 'auto', //auto or any width like 600px
+                            fit: true, // 100% fit in a container
+                            tabidentify: 'hor_1', // The tab groups identifier
+                            activate: function (event) { // Callback function if tab is switched
+                                var $tab = $(this);
+                                var $info = $('#nested-tabInfo');
+                                var $name = $('span', $info);
+                                $name.text($tab.text());
+                                $info.show();
+                            }
+                        });
+                    },
+                    error: function () {
+                        alert('Failed to load item code form.');
+                        $('#divLoading').css('display', 'none');
+                    }
+                });
+            } else if (initialIsItem === "False" && currentIsItem === "False" && hasLoadedPartial) {
+                $('#itemCodePartialContainer').empty().hide();
+                hasLoadedPartial = false;
             }
         });
+
+            $(document).on('click', '#sidebarCollapse', function () {
+                $('#sidebar').addClass('active');
+            });
     </script>
 
+
 }
-
-

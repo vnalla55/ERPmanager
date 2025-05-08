@@ -1026,7 +1026,13 @@ $(document).ready(function () {
             success: function (res) {
                 if (res.Code == 200) {
                     localStorage.setItem("CurrentTab", "");
-                    window.location.href = "Index";
+                    if (window.location.pathname.toLowerCase().startsWith("/manageemployees")) {
+                        $("#itemCodePartialWrapper").slideUp("fast", function () {
+                            $(this).remove();
+                        });
+                    } else {
+                        window.location.href = "Index";
+                    }
                     toastr.success(res.Message, "Success");
                 } else {
                     toastr.error(res.Message, "Error");
