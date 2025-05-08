@@ -100,16 +100,23 @@
                                         </div>
                                     </div>
                                     @if (Model.EmployeeTitleId != Guid.Empty){
-                                    <div class="col-sm-3 col-md-3 col-lg-2 col-xl-2">
-                                        <div class="form-group position-relative">
-                                            <label for="exampleInputEmail1">Add To Item.</label>
-                                            <div class="clearfix">
-                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                                                    <button type="button" id="addAsItemBtn" class="btn btn-secondary">Add as Item</button>
+                                        <div class="col-sm-3 col-md-3 col-lg-2 col-xl-2">
+                                            <div class="form-group position-relative">
+                                                <label for="exampleInputEmail1">Item</label>
+                                                <div class="clearfix">
+                                                    <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                        <label class="btn btn-outline-dark active">
+                                                            @*<input type="radio" value="@Model.IsReleaseOption" name="IsReleaseOption" id="IsReleaseOption"> Yes*@
+                                                            @Html.RadioButtonFor(model => model.IsItem, true) Yes
+                                                        </label>
+                                                        <label class="btn  btn-outline-dark">
+                                                            @*<input type="radio" value="@Model.IsReleaseOption" name="IsReleaseOption" id="IsReleaseOption"> No*@
+                                                            @Html.RadioButtonFor(model => model.IsItem, false) No
+                                                        </label>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
                                     }
                                     @*<div class="col-sm-5 col-md-4 supervisor" style="@(Model.IsSupervisor? "display:block;" : "display:none;")">
                                 <div class="form-group position-relative">
@@ -161,9 +168,18 @@
     <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/Custome/ManageEmployees.js")" asp-append-version="true"></script>
     <script>
-        $(document).on("click", "#addAsItemBtn", function () {
-            const name = $('input[name="EmployeeTitleName"]').val();
-            window.location.href = '/ItemCodes/AddItemCode?isListlocation=No&name=' + encodeURIComponent(name);
+        let initialIsItem = $('input[name="IsItem"]:checked').val();
+        let hasRedirected = false;
+
+        $(document).on('change', 'input[name="IsItem"]', function () {
+            const currentIsItem = $('input[name="IsItem"]:checked').val();
+
+            if (initialIsItem === "False" && currentIsItem === "True" && !hasRedirected) {
+                hasRedirected = true;
+
+                const name = $('input[name="EmployeeTitleName"]').val();
+                window.location.href = '/ItemCodes/AddItemCode?isListlocation=No&name=' + encodeURIComponent(name);
+            }
         });
     </script>
 

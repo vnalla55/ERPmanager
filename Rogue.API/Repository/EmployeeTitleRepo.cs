@@ -180,6 +180,16 @@ namespace Rogue.API.Repository
                                                                      ApprovedBy = e.ApprovedBy,
                                                                      RejectReason = e.RejectReason ?? ""
                                                                  }).FirstOrDefault();
+
+                if(db.ItemCode.Any(c=>c.ItemName == employeeTitleViewModel.EmployeeTitleName))
+                {
+                    employeeTitleViewModel.IsItem = true;
+                }
+                else
+                {
+                    employeeTitleViewModel.IsItem = false;
+                }
+
                 if (employeeTitleViewModel != null)
                 {
                     response.Data = employeeTitleViewModel;

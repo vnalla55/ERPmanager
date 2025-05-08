@@ -1520,7 +1520,7 @@ namespace Rogue.API.Repository
                   .ExecuteStoredProc(handler =>
                   {
                       model = handler.ReadToList<POListViewModel>().ToList();
-
+                      
                       if (handler.NextResult())
                       {
                           var totalResult = handler.ReadToList<TotalCountResult>();
@@ -1753,12 +1753,20 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_Datatable_POOpenList")
                     .WithSqlParam("UserId", currentUserId)
                     .WithSqlParam("POStatus", (int)POStatusEnum.Open)
-                   .ExecuteStoredProc((handler) =>
+                    .WithSqlParam("PageNumber", searchRequest.request.Page)
+				    .WithSqlParam("PageSize", searchRequest.request.PageSize)
+				   .ExecuteStoredProc((handler) =>
                    {
                        model = handler.ReadToList<POOpenListViewModel>().ToList();
+                       if (handler.NextResult())
+                       {
+                           var totalResult = handler.ReadToList<TotalCountResult>();
+                           poOpenListViewModelData.Total = totalResult.FirstOrDefault()?.TotalCount ?? 0;
+
+					   }
                    });
-                IQueryable<POOpenListViewModel> purchaseOrderListViewModel = model.AsQueryable<POOpenListViewModel>();
-                string searchText = searchRequest.searchText;
+				IQueryable<POOpenListViewModel> purchaseOrderListViewModel = model.AsQueryable<POOpenListViewModel>();
+				string searchText = searchRequest.searchText;
                 StringComparison letterEqual = StringComparison.CurrentCultureIgnoreCase;
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
@@ -1786,7 +1794,6 @@ namespace Rogue.API.Repository
                    );
                 }
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyFiltering(searchRequest.request.Filters);
-                poOpenListViewModelData.Total = purchaseOrderListViewModel.Count();
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplySorting(searchRequest.request.Sorts);
                 //Maintaining the POs with Approved Status as Pending at the top.
                 purchaseOrderListViewModel = purchaseOrderListViewModel
