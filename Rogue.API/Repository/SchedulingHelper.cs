@@ -185,7 +185,17 @@ namespace Rogue.API.Repository
 
         public void QuickBookWebHookSync()
         {
-            _quickbookRepository.QuickBookWebHookSync();
+            _logger.LogInformation("Running QuickBookWebHookSync at {time}", DateTime.UtcNow);
+
+            try
+            {
+                _quickbookRepository.QuickBookWebHookSync();
+                _logger.LogInformation("QuickBookWebHookSync completed successfully at {time}", DateTime.UtcNow);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"QuickBookWebHookSync failed: {ex}");
+            }
         }
 
         public void RefreshQBApiToken()
