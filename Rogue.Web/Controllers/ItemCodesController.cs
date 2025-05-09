@@ -437,6 +437,43 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        [ValidateUserPermission("Update")]
+        public IActionResult EditPartial(string itemCodeId, string isListlocation)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                TempData["IsListLocation"] = isListlocation;
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("ItemCode/Edit?itemCodeId=" + itemCodeId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    ItemCodeViewModel itemCodeViewModel = JsonConvert.DeserializeObject<ItemCodeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    ViewBag.IsAddUpdateText = "Update";
+
+                    //foreach (var itemUnitOfMeasure in itemCodeViewModel.ItemUnitOfMeasures)
+                    //{
+                    //    foreach (var item in itemCodeViewModel.ListOfItemUnitOfMeasure)
+                    //    {
+                    //        if (itemUnitOfMeasure == item.Value)
+                    //            item.Selected = true;
+                    //    }
+                    //}
+
+                    return View("_AddItemCodePartial", itemCodeViewModel);
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                ViewBag.IsAddUpdateText = "Update";
+                _logger.LogError($"ItemCodes - Edit  {ex.Message}");
+                return Json(response);
+            }
+        }
+
         //public IActionResult PriceCostApproveReject(long id, int status)
         //{
         //    ApiResponseModel response = new ApiResponseModel();

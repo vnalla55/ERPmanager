@@ -197,11 +197,11 @@
                         $('#itemCodePartialContainer').html(html).show();
                         $('#divLoading').css('display', 'none');
                         $('#parentHorizontalTab').easyResponsiveTabs({
-                            type: 'default', //Types: default, vertical, accordion
-                            width: 'auto', //auto or any width like 600px
-                            fit: true, // 100% fit in a container
-                            tabidentify: 'hor_1', // The tab groups identifier
-                            activate: function (event) { // Callback function if tab is switched
+                            type: 'default',
+                            width: 'auto',
+                            fit: true,
+                            tabidentify: 'hor_1',
+                            activate: function (event) {
                                 var $tab = $(this);
                                 var $info = $('#nested-tabInfo');
                                 var $name = $('span', $info);
@@ -211,15 +211,92 @@
                         });
                     },
                     error: function () {
-                        alert('Failed to load item code form.');
+                        toastr.error("Failed to load item code form", "Error");
                         $('#divLoading').css('display', 'none');
                     }
                 });
             } else if (initialIsItem === "False" && currentIsItem === "False" && hasLoadedPartial) {
                 $('#itemCodePartialContainer').empty().hide();
                 hasLoadedPartial = false;
+            } else if (initialIsItem === "True" && currentIsItem === "False") {
+                $.ajax({
+                    url: '/ItemCodes/Delete',
+                    type: 'GET',
+                    data: {
+                        Id: '@Model.ItemCodeId'
+                    },
+                    beforeSend: function () {
+                        $('#divLoading').css('display', 'block');
+                    },
+                    success: function (html) {
+                        $('#divLoading').css('display', 'none');
+                        $('#parentHorizontalTab').easyResponsiveTabs({
+                            type: 'default',
+                            width: 'auto',
+                            fit: true,
+                            tabidentify: 'hor_1',
+                            activate: function (event) {
+                                var $tab = $(this);
+                                var $info = $('#nested-tabInfo');
+                                var $name = $('span', $info);
+                                $name.text($tab.text());
+                                $info.show();
+                            }
+                        });
+                        toastr.success("Item deleted successfully", "Success");
+                    },
+                    error: function () {
+                        $('#divLoading').css('display', 'none');
+                        toastr.error("Failed to delete item", "Error");
+                    }
+                });
             }
         });
+        $(document).ready(function () {
+            let initialIsItem = $('input[name="IsItem"]:checked').val();
+            let hasLoadedPartial = false;
+            if (initialIsItem === "True" && !hasLoadedPartial) {
+                hasLoadedPartial = true;
+                const name = $('input[name="EmployeeTitleName"]').val() || '';
+                const isListLocation = 'No';
+                $.ajax({
+                    url: '/ItemCodes/EditPartial',
+                    type: 'GET',
+                    data: {
+                        isListlocation: isListLocation,
+                        itemCodeId: "@Model.ItemCodeId"
+                    },
+                    beforeSend: function () {
+                        $('#divLoading').css('display', 'block');
+                    },
+                    success: function (html) {
+                    $('#itemCodePartialContainer').html(html).show();
+                    setTimeout(function () {
+                        $('#parentHorizontalTab').easyResponsiveTabs({
+                            type: 'default',
+                            width: 'auto',
+                            fit: true,
+                            tabidentify: 'hor_1',
+                            activate: function (event) {
+                                var $tab = $(this);
+                                var $info = $('#nested-tabInfo');
+                                var $name = $('span', $info);
+                                $name.text($tab.text());
+                                $info.show();
+                            }
+                        });
+
+                        $('#divLoading').css('display', 'none');
+                    }, 500);
+},
+                    error: function () {
+                        toastr.error("Failed to load item code form", "Error");
+                        $('#divLoading').css('display', 'none');
+                    }
+                });
+            }
+        });
+
 
             $(document).on('click', '#sidebarCollapse', function () {
                 $('#sidebar').addClass('active');
