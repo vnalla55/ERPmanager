@@ -43,7 +43,7 @@ function ClearSearchApprovedTicket() {
 
 function fetchJobTicketPrintFilePdf(jobTicketId) {
     console.log("Triggered fetchJobTicketPrintFilePdf for:", jobTicketId); // Debug log
-      // So you can verify it hits
+    // So you can verify it hits
     $.ajax({
         url: '/JobTicket/GenerateJobTicketPdf',
         type: 'POST',
@@ -618,7 +618,7 @@ $(document).ready(function () {
         const cron = this.getAttribute('data-cron') || 'N/A';
 
         fullPreviewImage.src = this.src;
-        coords.innerHTML = `Latitude: ${lat}&nbsp;&nbsp;Longitude: ${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
+        coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
         fullPreview.style.display = 'flex';
     });
 
@@ -681,8 +681,7 @@ $(document).ready(function () {
                                placeholder="Enter display name" />
                     </div>
                     <div class="mt-2 text-muted small">
-                        Lat: ${latitude} <br />
-                        Long: ${longitude}
+                        Lat/Long: ${latitude} / ${longitude}
                     </div>
                 </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
@@ -744,8 +743,7 @@ $(document).ready(function () {
                                placeholder="Enter display name" />
                     </div>
                     <div class="mt-2 text-muted small">
-                        Lat: ${latitude} <br />
-                        Long: ${longitude}
+                        Lat/Long: ${latitude} / ${longitude}
                     </div>
                 </div>`;
             $('#documents .browsebtn').before(thumbHtml);
@@ -794,7 +792,7 @@ $(document).ready(function () {
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
-                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName});
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                             saveArrayIndex++;
                         }
                     });
@@ -824,7 +822,7 @@ $(document).ready(function () {
                         toastr.error(res.Message, "Error");
                     }
                 },
-                    Errors: function () {
+                Errors: function () {
                     toastr.error("Server get error response.", "Error");
                 }
             });
@@ -1085,7 +1083,7 @@ $(document).ready(function () {
                     Employee.Note = "";
                 }
             }
-            
+
             if (Employee.Employee != '' && Employee.Employee != undefined) {
 
                 var mvhtml = `<div class="row mvempsummryrow">
@@ -1924,7 +1922,7 @@ $(document).ready(function () {
             } else {
                 Service.ItemClass = itemClassCell.text().trim();
             }
-            
+
             var skillsSelect = row.find("td #ServicesPOListIds");
             Service.POName = skillsSelect.find(':selected').text();
             if (Service.POName == "" || Service.POName == undefined || Service.POName == "-- Select --") {
@@ -4369,14 +4367,14 @@ $(document).ready(function () {
             toastr.info("Please select Branch", "Validation");
             return;
         }
-
+        var ItemCategories = $("#ItemClassIds").val();
         var _url = '/JobTicket/AddEmployee';
         $.ajax({
             url: _url,
             type: 'POST',
-            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, isMobileUI: isMobileView },
+            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, itemCategories: ItemCategories, isMobileUI: isMobileView },
             success: function (result) {
-                console.log("Employee Add Result:", result); 
+                console.log("Employee Add Result:", result);
                 if (isMobileView) {
                     $('#tblEmployeeMobile').append(result);
                 } else {
@@ -5100,7 +5098,7 @@ function SetEmployeeRate(that) {
 
 
 function GetEmployeesByTitleId(employeeTitleId, row) {
-     
+
     if (employeeTitleId) {
         $.ajax({
             url: "/JobTicket/GetEmployeesByTitleId",
@@ -5135,6 +5133,10 @@ function GetEmployeesByTitleId(employeeTitleId, row) {
                     if (currentSelection && dropdown.find('option[value="' + currentSelection + '"]').length > 0) {
                         dropdown.val(currentSelection);
                     }
+                }
+                else if (data = []) {
+                    dropdown.empty();
+                    dropdown.append('<option value="">-- Select --</option>');
                 }
             },
             error: function (xhr, status, error) {
@@ -6204,6 +6206,9 @@ $(document).on("change", "#CustomerId", function () {
                 $.each(response.Data, function (i, item) {
                     $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
                 });
+            }
+            else if (response.Code === 404) {
+                $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
             }
         }
     });
@@ -9619,7 +9624,7 @@ $(document).on('change', '.item-class-dropdown', function () {
             //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
             //initializeAllServiceSelect2();
             $poDropdown.trigger('change.select2'); // Important to refresh select2!
-           
+
         },
         complete: function () {
             hideLoader();

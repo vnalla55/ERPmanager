@@ -205,10 +205,11 @@
 		display: flex;
 		flex-wrap: wrap;
 	}
-	#documents .img-box .file-img {
-		height: 120px;
-		overflow: hidden;
-	}
+
+		#documents .img-box .file-img {
+			height: 120px;
+			overflow: hidden;
+		}
 </style>
 <section class="content-topspace">
 	<div class="container-fluid">
@@ -355,9 +356,9 @@
 													<label for="exampleInputEmail1">Select Customers<samp class="text-danger">*</samp></label>
 													<div class="form-group">
 														@*<input type="hidden" class="hndEqipmentPOIds" value="@Model.EquipmentsPOListIds" />
-                                                    <input type="hidden" class="hndHaulPOIds" value="@Model.HaulPOListIds" />
-                                                    <input type="hidden" class="hndServicePOIds" value="@Model.ServicesPOListIds" />
-                                                    <input type="hidden" class="hndMaterialPOIds" value="@Model.MaterialPOListIds" />*@
+													<input type="hidden" class="hndHaulPOIds" value="@Model.HaulPOListIds" />
+													<input type="hidden" class="hndServicePOIds" value="@Model.ServicesPOListIds" />
+													<input type="hidden" class="hndMaterialPOIds" value="@Model.MaterialPOListIds" />*@
 														<input type="hidden" class="hdnCustomerForemanId" value="@Model.CustomerForemanId" />
 														@Html.HiddenFor(p => p.JobTicketId)
 														@Html.HiddenFor(p => p.JobTicketNo)
@@ -499,7 +500,7 @@
 											</div>
 											<div class="col-sm-6 col-md-3">
 												<div class="form-group position-relative">
-													@Html.LabelFor(p => p.AFENumber, "AFE/Property #")
+													@Html.LabelFor(p => p.AFENumber, "AFE/Project #")
 													<samp class="text-danger">*</samp>
 													<div class="input-group">
 														@Html.TextBoxFor(p => p.AFENumber, new
@@ -571,15 +572,15 @@
 												</div>
 											</div>
 											@*<div class="col-sm-6 col-md-4 col-lg-3">
-                                        <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">PO List <samp class="text-danger">*</samp></label>
-                                        <div class="form-group">
-                                        <input type="hidden" class="POid" value="@Model.PurchaseOrderId">
-                                        @Html.DropDownListFor(m => m.PurchaseOrderId, new SelectList(Model.ListOfPONumbers, "Value", "Text"), "- Select PO List -", new { @class = "form-control POListing" })
-                                        @Html.ValidationMessageFor(a => a.PurchaseOrderId, "", new { @style = "color:red" })
-                                        </div>
-                                        </div>
-                                        </div>*@
+										<div class="form-group position-relative">
+										<label for="exampleInputEmail1">PO List <samp class="text-danger">*</samp></label>
+										<div class="form-group">
+										<input type="hidden" class="POid" value="@Model.PurchaseOrderId">
+										@Html.DropDownListFor(m => m.PurchaseOrderId, new SelectList(Model.ListOfPONumbers, "Value", "Text"), "- Select PO List -", new { @class = "form-control POListing" })
+										@Html.ValidationMessageFor(a => a.PurchaseOrderId, "", new { @style = "color:red" })
+										</div>
+										</div>
+										</div>*@
 											<div class="col-sm-12">
 												<div class="form-group position-relative">
 													<label for="exampleInputEmail1">Description</label>
@@ -650,66 +651,66 @@
 									</div>
 
 									@* <div class="row align-items-center mt-3 mb-2">
-                                <div class="col-7">
-                                <h4 class="font-w400 font-size16">Contract Employee</h4>
-                                </div>
-                                <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
-                                <a href="javascript:;" id="btnAddContractEmployee" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
-                                </div>
-                                </div>
-                                <div class="table-responsive">
-                                <table id="tblContractEmployee" class="table table-bordered table-style text-nowrap mbp0">
-                                <thead>
-                                <tr>
-                                <th style="text-align:center" width="17%">Select Employee</th>
-                                <th style="text-align:center" width="12%">Title Name</th>
-                                <th style="text-align:center" width="7%">Quantity</th>
-                                <th style="text-align:center" width="15%">UOM</th>
-                                <th style="text-align:center" width="8%">Rate ($)</th>
-                                <th style="text-align:center" width="5%">Tax</th>
-                                <th style="text-align:center" width="20%">Note</th>
-                                <th style="text-align:center" width="10%" class="text-center">Action</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                @foreach (var item in Model.JobTicketContractEmployeeViewModels)
-                                {
-                                { await Html.RenderPartialAsync("_AddContractEmployee", item); }
-                                }
-                                </tbody>
-                                </table>
-                                </div>
+								<div class="col-7">
+								<h4 class="font-w400 font-size16">Contract Employee</h4>
+								</div>
+								<div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+								<a href="javascript:;" id="btnAddContractEmployee" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+								</div>
+								</div>
+								<div class="table-responsive">
+								<table id="tblContractEmployee" class="table table-bordered table-style text-nowrap mbp0">
+								<thead>
+								<tr>
+								<th style="text-align:center" width="17%">Select Employee</th>
+								<th style="text-align:center" width="12%">Title Name</th>
+								<th style="text-align:center" width="7%">Quantity</th>
+								<th style="text-align:center" width="15%">UOM</th>
+								<th style="text-align:center" width="8%">Rate ($)</th>
+								<th style="text-align:center" width="5%">Tax</th>
+								<th style="text-align:center" width="20%">Note</th>
+								<th style="text-align:center" width="10%" class="text-center">Action</th>
+								</tr>
+								</thead>
+								<tbody>
+								@foreach (var item in Model.JobTicketContractEmployeeViewModels)
+								{
+								{ await Html.RenderPartialAsync("_AddContractEmployee", item); }
+								}
+								</tbody>
+								</table>
+								</div>
 
 
-                                <div class="row align-items-center mt-3 mb-2">
-                                <div class="col-7">
-                                <h4 class="font-w400 font-size16">Per Diem Requests</h4>
-                                </div>
-                                <div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
-                                <a href="javascript:;" id="btnAddPerDiemRequest" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
-                                </div>
-                                </div>
-                                <div class="table-responsive">
-                                <table id="tblPerDiemRequest" class="table table-bordered table-style text-nowrap mbp0">
-                                <thead>
-                                <tr>
-                                <th style="text-align:center" width="20%">Select Employee</th>
-                                <th style="text-align:center" width="20%">Select Date</th>
-                                <th style="text-align:center" width="20%">Per Diem Name</th>
-                                <th style="text-align:center" width="8%">Per Diem Rate ($)</th>
-                                <th style="text-align:center" width="8%">Billable Rate</th>
-                                <th style="text-align:center" width="15%">UOM</th>
-                                <th style="text-align:center" width="10%" class="text-center">Action</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                @foreach (var item in Model.JobTicketPerDiemRequestViewModels)
-                                {
-                                { await Html.RenderPartialAsync("_AddPerDiemRequest", item); }
-                                }
-                                </tbody>
-                                </table>
-                                </div>*@
+								<div class="row align-items-center mt-3 mb-2">
+								<div class="col-7">
+								<h4 class="font-w400 font-size16">Per Diem Requests</h4>
+								</div>
+								<div class="col-5 text-sm-right text-right mt-1 mt-sm-0">
+								<a href="javascript:;" id="btnAddPerDiemRequest" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
+								</div>
+								</div>
+								<div class="table-responsive">
+								<table id="tblPerDiemRequest" class="table table-bordered table-style text-nowrap mbp0">
+								<thead>
+								<tr>
+								<th style="text-align:center" width="20%">Select Employee</th>
+								<th style="text-align:center" width="20%">Select Date</th>
+								<th style="text-align:center" width="20%">Per Diem Name</th>
+								<th style="text-align:center" width="8%">Per Diem Rate ($)</th>
+								<th style="text-align:center" width="8%">Billable Rate</th>
+								<th style="text-align:center" width="15%">UOM</th>
+								<th style="text-align:center" width="10%" class="text-center">Action</th>
+								</tr>
+								</thead>
+								<tbody>
+								@foreach (var item in Model.JobTicketPerDiemRequestViewModels)
+								{
+								{ await Html.RenderPartialAsync("_AddPerDiemRequest", item); }
+								}
+								</tbody>
+								</table>
+								</div>*@
 
 								</div>
 								<div class="p-3" style="padding:2px !important">
@@ -791,9 +792,9 @@
 
 												}
 												@*@if (Model.JobTicketEquipmentsDetailViewModels != null)
-                                            {
-                                            { await Html.RenderPartialAsync("_AddEquipments", Model.JobTicketEquipmentsDetailViewModels); }
-                                            }*@
+											{
+											{ await Html.RenderPartialAsync("_AddEquipments", Model.JobTicketEquipmentsDetailViewModels); }
+											}*@
 											</tbody>
 										</table>
 									</div>
@@ -819,8 +820,8 @@
 											<a href="javascript:;" id="btnAddNewHaul" class="btn btn-dark btn-sm ptp3 pbp3 float-right mb-2">Add New</a>
 										</div>
 										@*<div class="col-1 text-sm-right text-right mt-1 mt-sm-0">
-                                    <a href="javascript:;" id="btnAddHaul" class="btn btn-primary btn-dark">Add New</a>
-                                    </div>*@
+									<a href="javascript:;" id="btnAddHaul" class="btn btn-primary btn-dark">Add New</a>
+									</div>*@
 									</div>
 									<div class="table-responsive" id="desktophaultbldiv">
 										<table id="tblHaul" class="table table-bordered table-style text-nowrap mbp0">
@@ -845,9 +846,9 @@
 													{ await Html.RenderPartialAsync("_AddHaul", item); }
 												}
 												@*@if (Model.JTHaulDetailViewModels != null)
-                                            {
-                                            { await Html.RenderPartialAsync("_AddHaul", Model.JTHaulDetailViewModels); }
-                                            }*@
+											{
+											{ await Html.RenderPartialAsync("_AddHaul", Model.JTHaulDetailViewModels); }
+											}*@
 											</tbody>
 										</table>
 									</div>
@@ -996,49 +997,49 @@
 									</div>
 
 									@*<div class="row align-items-center mb-2 mt-3">
-                                <div class="col-8">
-                                <h4 class="font-w400 font-size16"><b>Contract Employee Details</b></h4>
-                                </div>
-                                </div>
-                                <div class="table-responsive">
-                                <table id="tblContractEmployeesSumary" class="table table-bordered table-style text-nowrap mbp0">
-                                <thead>
-                                <tr>
-                                <th style="text-align:center" width="20%">Employee Name</th>
-                                <th style="text-align:center" width="20%">Title Name</th>
-                                <th style="text-align:center" width="10%">Hours</th>
-                                <th style="text-align:center" width="10%">UOM</th>
-                                <th style="text-align:center" width="10%">Rate ($)</th>
-                                <th style="text-align:center" width="10%">Tax</th>
-                                <th style="text-align:center" width="20%">Note</th>
-                                </tr>
-                                </thead>
-                                <tbody>
+								<div class="col-8">
+								<h4 class="font-w400 font-size16"><b>Contract Employee Details</b></h4>
+								</div>
+								</div>
+								<div class="table-responsive">
+								<table id="tblContractEmployeesSumary" class="table table-bordered table-style text-nowrap mbp0">
+								<thead>
+								<tr>
+								<th style="text-align:center" width="20%">Employee Name</th>
+								<th style="text-align:center" width="20%">Title Name</th>
+								<th style="text-align:center" width="10%">Hours</th>
+								<th style="text-align:center" width="10%">UOM</th>
+								<th style="text-align:center" width="10%">Rate ($)</th>
+								<th style="text-align:center" width="10%">Tax</th>
+								<th style="text-align:center" width="20%">Note</th>
+								</tr>
+								</thead>
+								<tbody>
 
-                                </tbody>
-                                </table>
-                                </div>
-                                <div class="row align-items-center mb-2 mt-3">
-                                <div class="col-8">
-                                <h4 class="font-w400 font-size16"><b>Per Diem Requests</b></h4>
-                                </div>
-                                </div>
-                                <div class="table-responsive">
-                                <table id="tblPerDiemRequestsSumary" class="table table-bordered table-style text-nowrap mbp0">
-                                <thead>
-                                <tr>
-                                <th style="text-align:center" width="20%">Select Employee</th>
-                                <th style="text-align:center" width="15%">Select Date</th>
-                                <th style="text-align:center" width="20%">Per Diem Name</th>
-                                <th style="text-align:center" width="15%">Per Diem Rate ($)</th>
-                                <th style="text-align:center" width="10%">Billable Rate</th>
-                                <th style="text-align:center" width="20%">UOM</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                </tbody>
-                                </table>
-                                </div>*@
+								</tbody>
+								</table>
+								</div>
+								<div class="row align-items-center mb-2 mt-3">
+								<div class="col-8">
+								<h4 class="font-w400 font-size16"><b>Per Diem Requests</b></h4>
+								</div>
+								</div>
+								<div class="table-responsive">
+								<table id="tblPerDiemRequestsSumary" class="table table-bordered table-style text-nowrap mbp0">
+								<thead>
+								<tr>
+								<th style="text-align:center" width="20%">Select Employee</th>
+								<th style="text-align:center" width="15%">Select Date</th>
+								<th style="text-align:center" width="20%">Per Diem Name</th>
+								<th style="text-align:center" width="15%">Per Diem Rate ($)</th>
+								<th style="text-align:center" width="10%">Billable Rate</th>
+								<th style="text-align:center" width="20%">UOM</th>
+								</tr>
+								</thead>
+								<tbody>
+								</tbody>
+								</table>
+								</div>*@
 									<div class="row align-items-center mb-2 mt-3" id="divtblfleetsumaryhead">
 										<div class="col-8">
 											<h4 class="font-w400 font-size16"><b>Fleet Details</b></h4>
@@ -1062,9 +1063,9 @@
 											</thead>
 											<tbody>
 												@*@foreach (var item in Model.JobTicketFleetDetailViewModels)
-                                            {
-                                            { await Html.RenderPartialAsync("_AddFleet", item); }
-                                            }*@
+											{
+											{ await Html.RenderPartialAsync("_AddFleet", item); }
+											}*@
 											</tbody>
 										</table>
 									</div>
@@ -1103,9 +1104,9 @@
 											</thead>
 											<tbody>
 												@*@if (Model.JobTicketEquipmentsDetailViewModels != null)
-                                            {
-                                            { await Html.RenderPartialAsync("_AddEquipments", Model.JobTicketEquipmentsDetailViewModels); }
-                                            }*@
+											{
+											{ await Html.RenderPartialAsync("_AddEquipments", Model.JobTicketEquipmentsDetailViewModels); }
+											}*@
 											</tbody>
 										</table>
 									</div>
@@ -1145,9 +1146,9 @@
 											</thead>
 											<tbody>
 												@*@foreach (var item in Model.JobTicketHaulDetailViewModels)
-                                            {
-                                            { await Html.RenderPartialAsync("_AddHaul", item); }
-                                            }*@
+											{
+											{ await Html.RenderPartialAsync("_AddHaul", item); }
+											}*@
 											</tbody>
 										</table>
 									</div>
@@ -1184,9 +1185,9 @@
 											</thead>
 											<tbody>
 												@*@if (Model.JobTicketServiceDetailViewModels != null)
-                                            {
-                                            { await Html.RenderPartialAsync("_AddService", Model.JobTicketServiceDetailViewModels); }
-                                            }*@
+											{
+											{ await Html.RenderPartialAsync("_AddService", Model.JobTicketServiceDetailViewModels); }
+											}*@
 											</tbody>
 										</table>
 									</div>
@@ -1224,9 +1225,9 @@
 											</thead>
 											<tbody>
 												@*@if (Model.JobTicketMaterialDetailViewModels != null)
-                                            {
-                                            { await Html.RenderPartialAsync("_AddMaterial", Model.JobTicketMaterialDetailViewModels); }
-                                            }*@
+											{
+											{ await Html.RenderPartialAsync("_AddMaterial", Model.JobTicketMaterialDetailViewModels); }
+											}*@
 											</tbody>
 										</table>
 									</div>
@@ -1283,7 +1284,7 @@
 								<div class="row gutter-20">
 									<div class="col-sm-6">
 										<div class="form-group position-relative">
-											<label for="exampleInputEmail1">Upload file <small> (Images)<br />Only images allowed</small></label>
+											<label for="exampleInputEmail1">Upload file <small> (Images)<br />Supported Image Formats: .png, .jpg, .jpeg, .heic, .heif</small></label>
 											<div class="input-group">
 												<input type="text" class="form-control">
 												<label class="input-group-prepend">
@@ -1320,18 +1321,17 @@
 													</div>
 													<div class="img-name IsEdit">
 														@Html.TextBox(
-														$"JobTicketDocumentsViewModels[{i}].DisplayName",
-														string.IsNullOrEmpty(Model.JobTicketDocumentsViewModels[i].DisplayName)
-														? Model.JobTicketDocumentsViewModels[i].FileName
-														: Model.JobTicketDocumentsViewModels[i].DisplayName,
-														new { @class = "form-control DisplayName", placeholder = "Enter display name" }
-														)
+																										$"JobTicketDocumentsViewModels[{i}].DisplayName",
+																										string.IsNullOrEmpty(Model.JobTicketDocumentsViewModels[i].DisplayName)
+																										? Model.JobTicketDocumentsViewModels[i].FileName
+																										: Model.JobTicketDocumentsViewModels[i].DisplayName,
+																										new { @class = "form-control DisplayName", placeholder = "Enter display name" }
+																										)
 													</div>
 													@Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].DocumentId, new { @class = "DocumentId" })
 													@Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].FileName, new { @class = "FileName" })
 													<div class="pb-1 text-muted small px-2">
-														Lat: @Model.JobTicketDocumentsViewModels[i].Latitude<br />
-														Long: @Model.JobTicketDocumentsViewModels[i].Longitude<br />
+														Lat/Long: @Model.JobTicketDocumentsViewModels[i].Latitude / @Model.JobTicketDocumentsViewModels[i].Longitude<br />
 														CreatedBy: @Model.JobTicketDocumentsViewModels[i].CreatedBy<br />
 														CreatedOn: @Model.JobTicketDocumentsViewModels[i].CreatedOn
 													</div>
@@ -1367,10 +1367,10 @@
 					}
 					@if (!ViewBag.IsViewOnly)
 					{
-						//@if (Model.ApprovedStatus == (int)Rogue.Common.Enums.ApprovedStatusEnum.Draft || IsAdmin == true)
-						//{
+					//@if (Model.ApprovedStatus == (int)Rogue.Common.Enums.ApprovedStatusEnum.Draft || IsAdmin == true)
+					//{
 						<button type="submit" id="IsSaveAsDraft" class="btn btn-primary btn-dark ml-2" @*onclick="location.href='job-field-tickets.html'"*@>Save as Draft</button>
-						//}
+					//}
 						<button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='job-field-tickets.html'"*@>Review & Submit</button>
 					}
 				</div>
@@ -1466,10 +1466,10 @@
 			if (!option.id || !option.element) return option.text;
 			const description = $(option.element).data('description') || '';
 			return `
-				<div style="display: flex; justify-content: space-between;">
-					<span>${option.text}</span>
-					<span style="color: #888; font-size: 0.85em; max-width: 60%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${description}</span>
-				</div>`;
+						<div style="display: flex; justify-content: space-between;">
+							<span>${option.text}</span>
+							<span style="color: #888; font-size: 0.85em; max-width: 60%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${description}</span>
+						</div>`;
 		}
 
 		function formatServiceSelection(option) {
@@ -1521,8 +1521,8 @@
 		// On every AddNew click
 		$(document).on('click', '#btnAddNewService', function () {
 			setTimeout(() => {
-		initializeServiceSelect2('#tblServices');
-					}, 200); // Give time for AJAX to append
+				initializeServiceSelect2('#tblServices');
+			}, 200); // Give time for AJAX to append
 		});
 	</script>
 }
