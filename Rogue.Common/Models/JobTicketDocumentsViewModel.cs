@@ -13,6 +13,10 @@ namespace Rogue.Common.Models
         public string ImageFullPath { get; set; }
 		public double? Latitude { get; set; }
 		public double? Longitude { get; set; }
+        public string City { get; set; }
+        public string Country { get; set; }
+        public string Region { get; set; }
+        public string Street { get; set; }
 		public string CreatedBy { get; set; }
         public DateTime? CreatedOn { get; set; }
 		public IFormFile file { get; set; }

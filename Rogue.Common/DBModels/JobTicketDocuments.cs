@@ -12,6 +12,10 @@ namespace Rogue.Common.DBModels
         public string DisplayName { get; set; }
 		public double? Latitude { get; set; }
         public double? Longitude { get; set; }
+        public string City { get; set; }
+        public string Country { get; set; }
+        public string Region { get; set; }
+        public string Street { get; set; }
         public string CreatedBy { get; set; }
         public Nullable<DateTime> CreatedDate { get; set; }
         public Nullable<DateTime> UpdatedDate { get; set; }

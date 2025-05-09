@@ -250,6 +250,10 @@ namespace Rogue.API.Repository
 																  DisplayName = pod.DisplayName,
 																  Latitude = pod.Latitude,
 																  Longitude = pod.Longitude,
+																  Street = pod.Street,
+																  City = pod.City,
+																  Region = pod.Region,
+																  Country = pod.Country,
 																  ImageFullPath = domainURL + doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments),
 																  CreatedBy = db.Users.Where(c => c.ID.ToString() == pod.CreatedBy).Select(c => c.FirstName + " " + c.LastName).FirstOrDefault() ?? "",
 																  CreatedOn = pod.CreatedDate
@@ -468,6 +472,10 @@ namespace Rogue.API.Repository
 										DisplayName = item.DisplayName,
 										Latitude = item.Latitude,
 										Longitude = item.Longitude,
+										Street = item.Street,
+										City = item.City,
+										Region = item.Region,
+										Country = item.Country,
 										CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
 										CreatedBy = item.CreatedBy
 									};
@@ -542,7 +550,11 @@ namespace Rogue.API.Repository
 										DisplayName = item.DisplayName,
 										Latitude = item.Latitude,
 										Longitude = item.Longitude,
-										CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
+                                        Street = item.Street,
+                                        City = item.City,
+                                        Region = item.Region,
+                                        Country = item.Country,
+                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
 										CreatedBy = item.CreatedBy
 									};
 									db.JobTicketDocuments.Add(jobTicketDocuments);

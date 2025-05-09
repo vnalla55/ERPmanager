@@ -2,6 +2,46 @@
 var latitude = 0;
 var longitude = 0;
 
+async function reverseGeocode(lat, lng, apiKey) {
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`;
+
+    try {
+        if (lat = 0 && lng = 0) {
+            return { country: "", state: "", city: "", streetAddress: "" }; 
+        }
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.status !== "OK" || !data.results || data.results.length === 0) {
+            throw new Error("No results found");
+        }
+
+        const result = data.results[0];
+        const components = result.address_components;
+
+        let country = "", state = "", city = "", streetAddress = result.formatted_address;
+
+        for (const component of components) {
+            const types = component.types;
+
+            if (types.includes("country")) {
+                country = component.long_name;
+            } else if (types.includes("administrative_area_level_1")) {
+                state = component.long_name;
+            } else if (types.includes("locality")) {
+                city = component.long_name;
+            } else if (!city && types.includes("sublocality")) {
+                city = component.long_name;
+            }
+        }
+
+        return { country, state, city, streetAddress };
+    } catch (error) {
+        console.error("Geocoding failed:", error);
+        return { country: "", state: "", city: "", streetAddress: "" };
+    }
+}
+
 $('#parentHorizontalTab').easyResponsiveTabs({
     type: 'default', //Types: default, vertical, accordion
     width: 'auto', //auto or any width like 600px
@@ -670,7 +710,7 @@ $(document).ready(function () {
                     </a>
                     <div class="file-img align-items-center d-flex text-center w-100">
                         <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" data-lat="${latitude}" data-lng="${longitude}"/>
                         </div>
                     </div>
                     <div class="img-name">
@@ -732,7 +772,7 @@ $(document).ready(function () {
                     </a>
                     <div class="file-img align-items-center d-flex text-center w-100">
                         <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" data-lat="${latitude}" data-lng="${longitude}"/>
                         </div>
                     </div>
                     <div class="img-name">
@@ -783,6 +823,7 @@ $(document).ready(function () {
                     arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
 
                     var saveArrayIndex = 0;
+                    var addre = reverseGeocode(lat, long, { api_key });
                     $("#documents .img-box").each(function () {
                         if ($(this).find(".IsEdit").length > 0) {
                             var docid = $(this).find(".DocumentId").val();
@@ -792,6 +833,10 @@ $(document).ready(function () {
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].City", value: addre.city });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Region", value: addre.state });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                             saveArrayIndex++;
                         }
