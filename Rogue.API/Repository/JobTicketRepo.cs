@@ -16401,7 +16401,7 @@ namespace Rogue.API.Repository
         {
             return (from c in db.Customer
                     join map in db.BranchLocationCustomerMapping on c.CustomerId equals map.CustomerId
-                    where c.Status == (int)StatusEnum.Active && map.BranchId == branchId && (c.ISExceptional == true || c.QuickBookId != null) && c.ParentCustomerId == null
+                    where c.Status == (int)StatusEnum.Active && map.BranchId == branchId && (c.ISExceptional == true || c.QuickBookId != null)
                     orderby c.CustomerName
                     select new SelectListItem { Text = c.CustomerName, Value = c.CustomerId.ToString() }).ToList();
         }
