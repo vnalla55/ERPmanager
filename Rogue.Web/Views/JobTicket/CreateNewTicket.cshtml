@@ -499,7 +499,7 @@
 											</div>
 											<div class="col-sm-6 col-md-3">
 												<div class="form-group position-relative">
-													@Html.LabelFor(p => p.AFENumber, "AFE/Property #")
+													@Html.LabelFor(p => p.AFENumber, "AFE/Project #")
 													<samp class="text-danger">*</samp>
 													<div class="input-group">
 														@Html.TextBoxFor(p => p.AFENumber, new
@@ -1283,7 +1283,7 @@
 								<div class="row gutter-20">
 									<div class="col-sm-6">
 										<div class="form-group position-relative">
-											<label for="exampleInputEmail1">Upload file <small> (Images)<br />Only images allowed</small></label>
+											<label for="exampleInputEmail1">Upload file <small> (Images)<br />Supported Image Formats: .png, .jpg, .jpeg, .heic, .heif</small></label>
 											<div class="input-group">
 												<input type="text" class="form-control">
 												<label class="input-group-prepend">
@@ -1330,8 +1330,7 @@
 													@Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].DocumentId, new { @class = "DocumentId" })
 													@Html.HiddenFor(p => p.JobTicketDocumentsViewModels[i].FileName, new { @class = "FileName" })
 													<div class="pb-1 text-muted small px-2">
-														Lat: @Model.JobTicketDocumentsViewModels[i].Latitude<br />
-														Long: @Model.JobTicketDocumentsViewModels[i].Longitude<br />
+														Lat/Long: @Model.JobTicketDocumentsViewModels[i].Latitude / @Model.JobTicketDocumentsViewModels[i].Longitude<br />
 														CreatedBy: @Model.JobTicketDocumentsViewModels[i].CreatedBy<br />
 														CreatedOn: @Model.JobTicketDocumentsViewModels[i].CreatedOn
 													</div>

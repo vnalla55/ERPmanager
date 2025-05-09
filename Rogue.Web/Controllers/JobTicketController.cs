@@ -619,7 +619,7 @@ namespace Rogue.Web.Controllers
         /// It then deserializes the response into a <see cref="JobTicketEmployeeDetailViewModel"/> and returns a partial view for editing the employee details.
         /// In case of an error or if no data is returned, it logs the error and returns a partial view with an empty view model.
         /// </remarks>
-        public IActionResult AddEmployee(long jobTicketDetailId, long customerId, Guid supervisorId, long branchId, bool isMobileUI = false)
+        public IActionResult AddEmployee(long jobTicketDetailId, long customerId, Guid supervisorId, List<long> itemCategories, long branchId, bool isMobileUI = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -632,7 +632,13 @@ namespace Rogue.Web.Controllers
                 {
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
-                }
+					if (itemCategories != null && itemCategories.Any())
+					{
+						itemClassList = itemClassList
+							.Where(ic => itemCategories.Contains(Convert.ToInt64(ic.Value)))
+							.ToList();
+					}
+				}
                 response = _apiHelper.GetAsync("JobTicket/AddEmployee?customerId=" + customerId + "&id=" + jobTicketDetailId + "&supervisorId=" + supervisorId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
