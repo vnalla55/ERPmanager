@@ -618,7 +618,7 @@ $(document).ready(function () {
         const cron = this.getAttribute('data-cron') || 'N/A';
 
         fullPreviewImage.src = this.src;
-        coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
+        coords.innerHTML = `Latitude: ${lat}&nbsp;&nbsp;Longitude: ${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
         fullPreview.style.display = 'flex';
     });
 
@@ -681,7 +681,8 @@ $(document).ready(function () {
                                placeholder="Enter display name" />
                     </div>
                     <div class="mt-2 text-muted small">
-                        Lat/Long: ${latitude} / ${longitude}
+                        Lat: ${latitude} <br />
+                        Long: ${longitude}
                     </div>
                 </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
@@ -743,7 +744,8 @@ $(document).ready(function () {
                                placeholder="Enter display name" />
                     </div>
                     <div class="mt-2 text-muted small">
-                        Lat/Long: ${latitude} / ${longitude}
+                        Lat: ${latitude} <br />
+                        Long: ${longitude}
                     </div>
                 </div>`;
             $('#documents .browsebtn').before(thumbHtml);
@@ -4367,12 +4369,12 @@ $(document).ready(function () {
             toastr.info("Please select Branch", "Validation");
             return;
         }
-        var ItemCategories = $("#ItemClassIds").val();
+
         var _url = '/JobTicket/AddEmployee';
         $.ajax({
             url: _url,
             type: 'POST',
-            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, itemCategories: ItemCategories, isMobileUI: isMobileView },
+            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, isMobileUI: isMobileView },
             success: function (result) {
                 console.log("Employee Add Result:", result); 
                 if (isMobileView) {
@@ -5133,11 +5135,6 @@ function GetEmployeesByTitleId(employeeTitleId, row) {
                     if (currentSelection && dropdown.find('option[value="' + currentSelection + '"]').length > 0) {
                         dropdown.val(currentSelection);
                     }
-                }
-                else if (data = [])
-                {
-                    dropdown.empty();
-                    dropdown.append('<option value="">-- Select --</option>');
                 }
             },
             error: function (xhr, status, error) {
@@ -6207,9 +6204,6 @@ $(document).on("change", "#CustomerId", function () {
                 $.each(response.Data, function (i, item) {
                     $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
                 });
-            }
-            else if (response.Code === 404) {
-                $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
             }
         }
     });
