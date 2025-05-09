@@ -5185,18 +5185,16 @@ $("#AFENumber").autocomplete({
             + item.LeaseLocationName + "</em></div>")
         .appendTo(ul);
 };
-
 function GetPrediemData(element) {
-
+    var oldEmpTitleId = emptitleId;
     var employeeTitleId = $(element).val();
     var that = $(element).closest('tr');
-
+    emptitleId = employeeTitleId;
 
 
     var empId = $(that).closest('tr').find(".listEmployee").val();
-    if (employeeTitleId && (empId == '' || empId == undefined)) {
         GetEmployeesByTitleId(employeeTitleId, that);
-    }
+
     $(that).closest('tr').find(".empHours").val(0);
     $(that).closest('tr').find(".employeeRate").val(0.00);
     $(that).closest('tr').find(".ttlItem").val(0);
