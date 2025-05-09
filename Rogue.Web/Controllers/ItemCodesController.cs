@@ -304,6 +304,50 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        [ValidateUserPermission("Add")]
+        public IActionResult AddItemCodePartial(string isListlocation, string name)
+        {
+            try
+            {
+                TempData["IsListLocation"] = isListlocation;
+                ApiResponseModel response = new ApiResponseModel();
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("ItemCode/Add", tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    ItemCodeViewModel itemCodeViewModel = JsonConvert.DeserializeObject<ItemCodeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    ViewBag.IsViewOnly = false;
+                    ViewBag.IsAddUpdateText = "Save";
+                    itemCodeViewModel.IsCustomerRate = true;  //new code Added
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        itemCodeViewModel.ItemName = name;
+                    }
+                    //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
+                    return PartialView("_AddItemCodePartial", itemCodeViewModel);
+                }
+                else
+                {
+                    ViewBag.IsViewOnly = false;
+                    ViewBag.IsAddUpdateText = "Save";
+                    ItemCodeViewModel itemCodeViewModel = new ItemCodeViewModel();
+                    itemCodeViewModel.IsCustomerRate = true; //new code Added
+                    //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        itemCodeViewModel.ItemName = name;
+                    }
+                    return PartialView("_AddItemCodePartial", itemCodeViewModel);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCodes - AddItemCode  {ex.Message}");
+                return PartialView("_AddItemCodePartial", new ItemCodeViewModel());
+            }
+        }
+
+
         /// <summary>
         /// Saves or updates an item code based on the provided view model.
         /// </summary>
@@ -380,6 +424,43 @@ namespace Rogue.Web.Controllers
                     //}
 
                     return View("AddItemCode", itemCodeViewModel);
+                }
+                return null;
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                ViewBag.IsAddUpdateText = "Update";
+                _logger.LogError($"ItemCodes - Edit  {ex.Message}");
+                return Json(response);
+            }
+        }
+
+        [ValidateUserPermission("Update")]
+        public IActionResult EditPartial(string itemCodeId, string isListlocation)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                TempData["IsListLocation"] = isListlocation;
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("ItemCode/Edit?itemCodeId=" + itemCodeId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    ItemCodeViewModel itemCodeViewModel = JsonConvert.DeserializeObject<ItemCodeViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    ViewBag.IsAddUpdateText = "Update";
+
+                    //foreach (var itemUnitOfMeasure in itemCodeViewModel.ItemUnitOfMeasures)
+                    //{
+                    //    foreach (var item in itemCodeViewModel.ListOfItemUnitOfMeasure)
+                    //    {
+                    //        if (itemUnitOfMeasure == item.Value)
+                    //            item.Selected = true;
+                    //    }
+                    //}
+
+                    return View("_AddItemCodePartial", itemCodeViewModel);
                 }
                 return null;
             }

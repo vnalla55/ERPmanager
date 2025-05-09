@@ -184,6 +184,7 @@ namespace Rogue.API.Repository
                 if(db.ItemCode.Any(c=>c.ItemName == employeeTitleViewModel.EmployeeTitleName))
                 {
                     employeeTitleViewModel.IsItem = true;
+                    employeeTitleViewModel.ItemCodeId = db.ItemCode.Where(c=>c.ItemName == employeeTitleViewModel.EmployeeTitleName).Select(c=>c.ItemCodeId).FirstOrDefault();
                 }
                 else
                 {
