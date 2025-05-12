@@ -6816,7 +6816,7 @@ namespace Rogue.API.Repository
 					//                      }).ToList(),
 					ListOfCustomer = (from c in db.Customer
 									  join jctbm in db.BranchLocationCustomerMapping on c.CustomerId equals jctbm.CustomerId
-									  where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId && (c.ISExceptional == true || c.QuickBookId != null)
+									  where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId && (c.ISExceptional == true || c.QuickBookId != null) && c.ParentCustomerId == null
 									  orderby c.CustomerName ascending
 									  select new SelectListItem()
 									  {
