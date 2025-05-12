@@ -1,6 +1,7 @@
 ﻿var fileCollection = new Array;
 var latitude = 0;
 var longitude = 0;
+var addre;
 
 async function reverseGeocode(lat, lng, apiKey) {
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`;
@@ -710,7 +711,14 @@ $(document).ready(function () {
                     </a>
                     <div class="file-img align-items-center d-flex text-center w-100">
                         <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" data-lat="${latitude}" data-lng="${longitude}"/>
+                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" 
+                                                                                             data-lat="${latitude}"
+                                                                                             data-lng="${longitude}"
+                            																 data-cron="${new Date().toISOString()}"
+																                             data-street="${addre.streetAddress}"
+                                                                                             data-city="${addre.city}"
+                                                                                             data-region="${addre.state}"
+                                                                                             data-country="${addre.country}"/>
                         </div>
                     </div>
                     <div class="img-name">
@@ -772,7 +780,14 @@ $(document).ready(function () {
                     </a>
                     <div class="file-img align-items-center d-flex text-center w-100">
                         <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" data-lat="${latitude}" data-lng="${longitude}"/>
+                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" 
+                                                                                             data-lat="${latitude}"
+                                                                                             data-lng="${longitude}"
+                            																 data-cron="${new Date().toISOString()}"
+																                             data-street="${addre.streetAddress}"
+                                                                                             data-city="${addre.city}"
+                                                                                             data-region="${addre.state}"
+                                                                                             data-country="${addre.country}"/>
                         </div>
                     </div>
                     <div class="img-name">
@@ -823,7 +838,6 @@ $(document).ready(function () {
                     arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
 
                     var saveArrayIndex = 0;
-                    var addre = reverseGeocode(lat, long, { api_key });
                     $("#documents .img-box").each(function () {
                         if ($(this).find(".IsEdit").length > 0) {
                             var docid = $(this).find(".DocumentId").val();
@@ -4295,15 +4309,19 @@ $(document).ready(function () {
             function (position) {
                 latitude = position.coords.latitude;
                 longitude = position.coords.longitude;
+                addre = reverseGeocode(lat, long, { api_key });
             },
             function (error) {
                 latitude = 0;
                 longitude = 0;
+                addre = reverseGeocode(lat, long, { api_key });
             }
         );
     } else {
         latitude = 0;
         longitude = 0;
+        addre = reverseGeocode(lat, long, { api_key });
+
     }
 
     GetAfeNumber();
