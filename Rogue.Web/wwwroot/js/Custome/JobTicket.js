@@ -5186,11 +5186,8 @@ $("#AFENumber").autocomplete({
         .appendTo(ul);
 };
 function GetPrediemData(element) {
-    var oldEmpTitleId = emptitleId;
     var employeeTitleId = $(element).val();
     var that = $(element).closest('tr');
-    emptitleId = employeeTitleId;
-
 
     var empId = $(that).closest('tr').find(".listEmployee").val();
         GetEmployeesByTitleId(employeeTitleId, that);
