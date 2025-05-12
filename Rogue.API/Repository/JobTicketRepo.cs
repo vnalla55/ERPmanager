@@ -7094,7 +7094,7 @@ namespace Rogue.API.Repository
 					if (oldHistory.AFENumber != newHistory.AFENumber)
 					{
 						historyDetail = new HistoryDetailViewModel();
-						historyDetail.ColumnName = "AFE/Property #";
+						historyDetail.ColumnName = "AFE/Project #";
 						historyDetail.OldValue = oldHistory.AFENumber;
 						historyDetail.NewValue = newHistory.AFENumber;
 						historyDetailListViewModel.HistoryDetails.Add(historyDetail);
