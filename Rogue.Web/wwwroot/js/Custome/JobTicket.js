@@ -4367,12 +4367,11 @@ $(document).ready(function () {
             toastr.info("Please select Branch", "Validation");
             return;
         }
-        var ItemCategories = $("#ItemClassIds").val();
         var _url = '/JobTicket/AddEmployee';
         $.ajax({
             url: _url,
             type: 'POST',
-            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, itemCategories: ItemCategories, isMobileUI: isMobileView },
+            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, isMobileUI: isMobileView },
             success: function (result) {
                 console.log("Employee Add Result:", result);
                 if (isMobileView) {
@@ -5134,10 +5133,6 @@ function GetEmployeesByTitleId(employeeTitleId, row) {
                         dropdown.val(currentSelection);
                     }
                 }
-                else if (data = []) {
-                    dropdown.empty();
-                    dropdown.append('<option value="">-- Select --</option>');
-                }
             },
             error: function (xhr, status, error) {
                 alert('Error fetching employees: ' + error);
@@ -5190,8 +5185,9 @@ function GetPrediemData(element) {
     var that = $(element).closest('tr');
 
     var empId = $(that).closest('tr').find(".listEmployee").val();
+    if (employeeTitleId && (empId == '' || empId == undefined)) {
         GetEmployeesByTitleId(employeeTitleId, that);
-
+}
     $(that).closest('tr').find(".empHours").val(0);
     $(that).closest('tr').find(".employeeRate").val(0.00);
     $(that).closest('tr').find(".ttlItem").val(0);
@@ -6181,6 +6177,10 @@ $(document).on("change", "#BranchLocationId", function () {
     });
 
     GetTaxes();
+});
+$(document).on("change", "#SubCustomerId", function () {
+    $(this).closest('.accordion').find('.ItemClassIds').val(null).trigger('change');
+    $(this).closest('.accordion').find('#BillingTypeId').val(null).trigger('change');
 });
 
 $(document).on("change", "#CustomerId", function () {
