@@ -6057,6 +6057,10 @@ function GetAfeNumber() {
         /*toastr.error("Please select Customer", "error");*/
         return;
     }
+    var subCusId = $("#SubCustomerId").val();
+    if (subCusId != null && subCusId != "" && subCusId != undefined) {
+        cusId = subCusId;
+    }
     var leaseId = $("#LeaseLocationId").val();
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
@@ -6181,6 +6185,7 @@ $(document).on("change", "#BranchLocationId", function () {
 $(document).on("change", "#SubCustomerId", function () {
     $(this).closest('.accordion').find('.ItemClassIds').val(null).trigger('change');
     $(this).closest('.accordion').find('#BillingTypeId').val(null).trigger('change');
+    $(this).closest('.accordion').find('#CustomerId').trigger('change');
 });
 
 $(document).on("change", "#CustomerId", function () {
