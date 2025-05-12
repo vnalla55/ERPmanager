@@ -6185,7 +6185,7 @@ $(document).on("change", "#BranchLocationId", function () {
 $(document).on("change", "#SubCustomerId", function () {
     $(this).closest('.accordion').find('.ItemClassIds').val(null).trigger('change');
     $(this).closest('.accordion').find('#BillingTypeId').val(null).trigger('change');
-    $(this).closest('.accordion').find('#CustomerId').trigger('change');
+    GetAfeNumber();
 });
 
 $(document).on("change", "#CustomerId", function () {
