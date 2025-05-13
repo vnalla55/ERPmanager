@@ -692,21 +692,45 @@ namespace Rogue.Web.Controllers
 			}
 		}
 
-		/// <summary>
-		/// Retrieves and prepares the details for adding employee overtime to a job ticket and returns a partial view for editing the employee overtime details.
-		/// </summary>
-		/// <param name="model">The model containing the employee details to be updated or added, including overtime information.</param>
-		/// <param name="jobTicketDetailId">The ID of the job ticket detail to which the employee overtime will be added.</param>
-		/// <param name="customerId">The ID of the customer associated with the job ticket.</param>
-		/// <param name="isProjectMarkup">A boolean indicating whether the overtime is for project markup.</param>
-		/// <param name="isDaily">A boolean indicating whether the overtime is calculated on a daily basis. Defaults to false.</param>
-		/// <returns>A partial view containing the updated employee overtime details for editing. If the data retrieval fails, returns an empty view model.</returns>
-		/// <remarks>
-		/// This method calls an API endpoint to get the details of the employee overtime based on the provided parameters.
-		/// It then deserializes the response into a <see cref="JobTicketEmployeeDetailViewModel"/> and prepares it for editing by setting various properties.
-		/// If the overtime is daily, it adjusts the employee charge types accordingly. In case of an error or if no data is returned, it logs the error and returns a partial view with an empty view model.
-		/// </remarks>
-		public IActionResult AddEmployeeOverTime(JobTicketEmployeeDetailViewModel model, long jobTicketDetailId, long customerId, bool isProjectMarkup, bool isDaily = false)
+        [HttpGet]
+        public IActionResult GetRequiredImageCountByItemCodeId(Guid itemCodeId)
+        {
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var response = _apiHelper.GetAsync("JobTicket/GetRequiredImageCountByItemCodeId?itemCodeId=" + itemCodeId, tokenValue);
+
+                if (response.Code == (int)HttpStatusCode.OK)
+                {
+                    return Json(response.Data);
+                }
+                else
+                {
+                    return Json(0);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Web JobTicketController GetRequiredImageCountByItem - {ex}");
+                return Json(0);
+            }
+        }
+
+        /// <summary>
+        /// Retrieves and prepares the details for adding employee overtime to a job ticket and returns a partial view for editing the employee overtime details.
+        /// </summary>
+        /// <param name="model">The model containing the employee details to be updated or added, including overtime information.</param>
+        /// <param name="jobTicketDetailId">The ID of the job ticket detail to which the employee overtime will be added.</param>
+        /// <param name="customerId">The ID of the customer associated with the job ticket.</param>
+        /// <param name="isProjectMarkup">A boolean indicating whether the overtime is for project markup.</param>
+        /// <param name="isDaily">A boolean indicating whether the overtime is calculated on a daily basis. Defaults to false.</param>
+        /// <returns>A partial view containing the updated employee overtime details for editing. If the data retrieval fails, returns an empty view model.</returns>
+        /// <remarks>
+        /// This method calls an API endpoint to get the details of the employee overtime based on the provided parameters.
+        /// It then deserializes the response into a <see cref="JobTicketEmployeeDetailViewModel"/> and prepares it for editing by setting various properties.
+        /// If the overtime is daily, it adjusts the employee charge types accordingly. In case of an error or if no data is returned, it logs the error and returns a partial view with an empty view model.
+        /// </remarks>
+        public IActionResult AddEmployeeOverTime(JobTicketEmployeeDetailViewModel model, long jobTicketDetailId, long customerId, bool isProjectMarkup, bool isDaily = false)
 		{
 			ApiResponseModel response = new ApiResponseModel();
 			try

@@ -534,15 +534,28 @@ function ClearAllFilters(gridName) {
 $(document).on("submit", "#formAFENumber", function (e) {
     AFENumberValidation();
     e.preventDefault();
+
     var form = $(this);
+
     form.ajaxSubmit({
-        beforeSubmit: function () {
+        beforeSubmit: function (formData, jqForm, options) {
             if (!form.valid()) {
                 return false;
             }
-            else {
-                return true;
-            }
+
+            console.log("DEBUG: Submitting form with data:");
+            $("input[name^='ImageCounts']").each(function () {
+                formData.push({
+                    name: $(this).attr("name"),
+                    value: $(this).val()
+                });
+            });
+
+            formData.forEach(function (entry) {
+                console.log(`${entry.name} = ${entry.value}`);
+            });
+
+            return true;
         },
         success: function (res) {
             if (res.Code == 200) {
@@ -556,10 +569,11 @@ $(document).on("submit", "#formAFENumber", function (e) {
                 toastr.error(res.Message, "Error");
             }
         },
-        Errors: function () {
+        error: function () {
             toastr.error("Server get error response.", "Error");
         }
     });
+
     return false;
 });
 

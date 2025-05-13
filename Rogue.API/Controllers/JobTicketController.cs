@@ -685,6 +685,22 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+
+        [HttpGet]
+        [Route("GetRequiredImageCountByItemCodeId")]
+        public IActionResult GetRequiredImageCountByItemCodeId(Guid itemCodeId)
+        {
+            try
+            {
+                int count = _jobTicketRepo.GetRequiredImageCountByItemCodeId(itemCodeId);
+                return Ok(count);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetRequiredImageCountByItemCodeId - {ex}");
+                return StatusCode(500, 0);
+            }
+        }
         /// <summary>
         /// Adds overtime details for an employee to a job ticket based on the provided customer ID, employee ID, and other parameters.
         /// </summary>

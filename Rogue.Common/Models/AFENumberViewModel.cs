@@ -60,12 +60,15 @@ namespace Rogue.Common.Models
 
         [IgnoreDataMember]
         public string IsViewOnly { get; set; }
+        public List<JobTicketWithDetailsViewModel> RelatedJobTickets { get; set; } = new List<JobTicketWithDetailsViewModel>();
+        public List<ImageCountUpdateViewModel> ImageCounts { get; set; } = new List<ImageCountUpdateViewModel>();
+
 
         public AFENumberViewModel()
         {
             ListOfCustomer = new List<SelectListItem>();
             ListOfleaselocations = new List<SelectListItem>();
-            ListOfBranch=new List<SelectListItem>();
+            ListOfBranch = new List<SelectListItem>();
             BranchIds = new List<long>();
         }
     }
@@ -80,7 +83,47 @@ namespace Rogue.Common.Models
     public class CustomerBranchsLocationsModel
     {
         public List<SelectListItem> ListOfBranch { get; set; } = new List<SelectListItem>();
-        public List<SelectListItem> ListOfLeaseLocation { get; set; }=new List<SelectListItem>();
+        public List<SelectListItem> ListOfLeaseLocation { get; set; } = new List<SelectListItem>();
 
+    }
+
+    public class JobTicketWithDetailsViewModel
+    {
+        public Guid JobTicketId { get; set; }
+        public string JobTicketNo { get; set; }
+        public List<ServiceItemViewModel> ServiceItems { get; set; } = new List<ServiceItemViewModel>();
+        public List<EquipmentItemViewModel> EquipmentItems { get; set; } = new List<EquipmentItemViewModel>();
+        public List<FleetItemViewModel> FleetItems { get; set; } = new List<FleetItemViewModel>();
+    }
+
+    public class ServiceItemViewModel
+    {
+        public string Description { get; set; }
+        public int? MinRequiredImageCount { get; set; }
+        public Guid ItemCodeId { get; set; }
+
+    }
+
+    public class EquipmentItemViewModel
+    {
+        public string Description { get; set; }
+        public int? MinRequiredImageCount { get; set; }
+        public Guid ItemCodeId { get; set; }
+
+    }
+
+    public class FleetItemViewModel
+    {
+        public string Description { get; set; }
+        public int? MinRequiredImageCount { get; set; }
+        public Guid ItemCodeId { get; set; }
+
+    }
+
+    public class ImageCountUpdateViewModel
+    {
+        public Guid JobTicketId { get; set; }
+        public Guid ItemCodeId { get; set; }
+        public int ImageCount { get; set; }
     }
 }

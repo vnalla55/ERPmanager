@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.Serialization;
 
 namespace Rogue.Common.Models
@@ -140,6 +141,44 @@ namespace Rogue.Common.Models
 
         [IgnoreDataMember]
         public string IsViewOnly { get; set; }
+        public Dictionary<string, int> RequiredImageCountPerItemCode { get; set; } = new Dictionary<string, int>();
+
+        public List<LineItemOption> AllLineItems
+        {
+            get
+            {
+                var all = new List<LineItemOption>();
+
+                all.AddRange(JobTicketServiceDetailViewModels?.Select(x => new LineItemOption
+                {
+                    UniqueId = x.Id,
+                    TabName = "Service",
+                    POName = x.POName ?? "No PO",
+                    PurchaseOrderId = x.PurchaseOrderId.ToString() ?? "",
+                    ItemCodeId = x.ServiceId.ToString()
+                }) ?? new List<LineItemOption>());
+
+                all.AddRange(JobTicketEquipmentsDetailViewModels?.Select(x => new LineItemOption
+                {
+                    UniqueId = x.Id,
+                    TabName = "Equipment",
+                    POName = x.POName ?? "No PO",
+                    PurchaseOrderId = x.PurchaseOrderId.ToString() ?? "",
+                    ItemCodeId = x.EquipmentId.ToString()
+                }) ?? new List<LineItemOption>());
+
+                return all;
+            }
+        }
+        public class LineItemOption
+        {
+            public long UniqueId { get; set; }
+            public string TabName { get; set; }
+            public string POName { get; set; }
+            public string PurchaseOrderId { get; set; }
+            public string ItemCodeId { get; set; }
+        }
+
 
         public JobTicketViewModel()
         {
@@ -174,6 +213,7 @@ namespace Rogue.Common.Models
             ListOfClass = new List<SelectListItem>();
             ListOfSubCustomer = new List<SelectListItem>();
             JobTicketDocumentsViewModels = new List<JobTicketDocumentsViewModel>();
+
         }
 
         public List<long> GetItemclassIdsByItemClassIdsHeader()

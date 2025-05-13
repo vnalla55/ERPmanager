@@ -2134,7 +2134,7 @@ p => p.SortDirection);
                 return response;
             }
         }
-        public ApiResponseModel GetItemClassByBranch(long branchId)
+        public ApiResponseModel GetItemClassByBranch(long branchId) 
         {
             ApiResponseModel response = new ApiResponseModel();
             try

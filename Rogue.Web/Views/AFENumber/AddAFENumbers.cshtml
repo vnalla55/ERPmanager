@@ -1,170 +1,275 @@
 ﻿@model Rogue.Common.Models.AFENumberViewModel
 @{
-    if (Model.AFENumberId != Guid.Empty)
-        ViewData["Title"] = "Solo Manager | Edit AFE Number";
-    else
-        ViewData["Title"] = "Solo Manager | Add AFE Number";
+	if (Model.AFENumberId != Guid.Empty)
+		ViewData["Title"] = "Solo Manager | Edit AFE Number";
+	else
+		ViewData["Title"] = "Solo Manager | Add AFE Number";
 
 
-    Layout = "~/Views/Shared/_Layout.cshtml";
-    var isListLocation = TempData["IsListLocation"];
+	Layout = "~/Views/Shared/_Layout.cshtml";
+	var isListLocation = TempData["IsListLocation"];
 }
 
 <div class="container-fluid">
-    <div class="row align-items-center">
-        <div class="col-sm-12">
-            <div class="border-bottom pbp10">
-                <div class="row align-items-center">
-                    <div class="col-sm-7 headNavigation">
-                        @if (ViewBag.IsViewOnly)
-                        {
-                            <h1 class="font-size20 text-danger d-inline-block">View AFE</h1>
-                            @Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
-                        }
-                        else if (Model.AFENumberId != Guid.Empty)
-                        {
-                            <h1 class="font-size20 text-danger d-inline-block">
-                                <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
-                                <a href="@Url.Action("Index", "Afenumber",new { isListlocation="Yes" })" class="text-danger">AFEs</a>  &gt;
-                                Edit AFE &nbsp;
-                            </h1>
-                            <span>&nbsp;&nbsp; : @Model.AFENumberOrAFEProperty </span>
-                        }
-                        else
-                        {
-                            @if (isListLocation.ToString() == "No")
-                            {
-                                <h1 class="font-size20 text-danger d-inline-block">
-                                    <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
-                                    <a href="@Url.Action("Index", "Afenumber",new { isListlocation="Yes" })" class="text-danger">AFEs</a>  &gt;
-                                    Add AFE
-                                </h1>
-                            }
-                            else
-                            {
-                                <h1 class="font-size20 text-danger d-inline-block">
-                                    <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
-                                    Add AFE 
-                                </h1>
-                            }
-                        }
-                    </div>
-                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
-                        @if (isListLocation.ToString() == "No")
-                        {
-                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "AFENumber")" title="Back"><i class="fas fa-arrow-left"></i></a>
-                        }
-                        else
-                        {
-                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
-                        }
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    @using (Html.BeginForm("SaveOrUpdate", "AFENumber", FormMethod.Post, new { @id = "formAFENumber", enctype = "multipart/form-data" }))
-    {
-        <div class="row mt-3 mb-2">
-            <div class="col-md-12">
-                <div class="bg-white boxshadow h-100">
-                    <div class="row">
-                        <div class="col-12">
-                            <div class="p-3">
-                                <div class="row gutter-20">
-                                    <div class="col-sm-6 col-md-4">
-                                        <div class="form-group position-relative">
-                                            <div class="form-group position-relative">
-                                                @Html.HiddenFor(p => p.AFENumberId)
-                                                @Html.LabelFor(p => p.AFENumberOrAFEProperty, "AFE Number")
-                                                <samp class="text-danger">*</samp>
-                                                @Html.TextBoxFor(p => p.AFENumberOrAFEProperty, "", new { @class = "form-control", @maxlength = "100" })
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-md-4">
-                                        <div class="form-group position-relative">
-                                            <label for="">Select Customers</label>
-                                            <samp class="text-danger">*</samp>
-                                            <div class="form-group">
-                                                @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-md-4">
-                                        <div class="form-group position-relative">
-                                            <label for="">Branch Location</label>
-                                            <div class="form-group">
-                                                <select id="BranchIds" multiple="multiple" class="chosen-select-no-results form-control BranchIds" name="BranchIds">
-                                                    @if (Model.ListOfBranch != null)
-                                                    {
-                                                        foreach (var item in Model.ListOfBranch)
-                                                        {
-                                                            if (item.Text != null)
-                                                            {
-                                                                @if (Model.BranchIds.Contains(long.Parse(item.Value)))
-                                                                {
-                                                                    <option value="@item.Value" selected="selected">
-                                                                        @item.Text
-                                                                    </option>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <option value="@item.Value">
-                                                                        @item.Text
-                                                                    </option>
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                </select>
-                                                @Html.ValidationMessageFor(a => a.BranchIds, "", new { @style = "color:red" })
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-md-4">
-                                        <div class="form-group position-relative">
-                                            <label for="">Select Lease Location</label>
-                                            <samp class="text-danger">*</samp>
-                                            <div class="form-group">
-                                                @Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfleaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                @Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-12 col-md-12">
-                                        <div class="form-group position-relative">
-                                            <label for="exampleInputEmail1">Description / Note</label>
-                                            @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-12 mt-3 text-right">
-                @if (isListLocation.ToString() == "No")
-                {
-                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/AFENumber/Index'">Cancel</button>
-                }
-                else
-                {
-                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receivables/Index'">Cancel</button>
-                }
-                @if (!ViewBag.IsViewOnly)
-                {
-                    <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
-                }
-            </div>
-        </div>
-    }
+	<div class="row align-items-center">
+		<div class="col-sm-12">
+			<div class="border-bottom pbp10">
+				<div class="row align-items-center">
+					<div class="col-sm-7 headNavigation">
+						@if (ViewBag.IsViewOnly)
+						{
+							<h1 class="font-size20 text-danger d-inline-block">View AFE</h1>
+							@Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
+						}
+						else if (Model.AFENumberId != Guid.Empty)
+						{
+							<h1 class="font-size20 text-danger d-inline-block">
+								<a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+								<a href="@Url.Action("Index", "Afenumber",new { isListlocation="Yes" })" class="text-danger">AFEs</a>  &gt;
+								Edit AFE &nbsp;
+							</h1>
+							<span>&nbsp;&nbsp; : @Model.AFENumberOrAFEProperty </span>
+						}
+						else
+						{
+							@if (isListLocation.ToString() == "No")
+							{
+								<h1 class="font-size20 text-danger d-inline-block">
+									<a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+									<a href="@Url.Action("Index", "Afenumber",new { isListlocation="Yes" })" class="text-danger">AFEs</a>  &gt;
+									Add AFE
+								</h1>
+							}
+							else
+							{
+								<h1 class="font-size20 text-danger d-inline-block">
+									<a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+									Add AFE
+								</h1>
+							}
+						}
+					</div>
+					<div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+						@if (isListLocation.ToString() == "No")
+						{
+							<a class="ml-1 roundbtn" href="@Url.Action("Index", "AFENumber")" title="Back"><i class="fas fa-arrow-left"></i></a>
+						}
+						else
+						{
+							<a class="ml-1 roundbtn" href="@Url.Action("Index", "Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	@using (Html.BeginForm("SaveOrUpdate", "AFENumber", FormMethod.Post, new { @id = "formAFENumber", enctype = "multipart/form-data" }))
+	{
+		<div class="row mt-3 mb-2">
+			<div class="col-md-12">
+				<div class="bg-white boxshadow h-100">
+					<div class="row">
+						<div class="col-12">
+							<div class="p-3">
+								<div class="row gutter-20">
+									<div class="col-sm-6 col-md-4">
+										<div class="form-group position-relative">
+											<div class="form-group position-relative">
+												@Html.HiddenFor(p => p.AFENumberId)
+												@Html.LabelFor(p => p.AFENumberOrAFEProperty, "AFE Number")
+												<samp class="text-danger">*</samp>
+												@Html.TextBoxFor(p => p.AFENumberOrAFEProperty, "", new { @class = "form-control", @maxlength = "100" })
+											</div>
+										</div>
+									</div>
+									<div class="col-sm-6 col-md-4">
+										<div class="form-group position-relative">
+											<label for="">Select Customers</label>
+											<samp class="text-danger">*</samp>
+											<div class="form-group">
+												@Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+												@Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+											</div>
+										</div>
+									</div>
+									<div class="col-sm-6 col-md-4">
+										<div class="form-group position-relative">
+											<label for="">Branch Location</label>
+											<div class="form-group">
+												<select id="BranchIds" multiple="multiple" class="chosen-select-no-results form-control BranchIds" name="BranchIds">
+													@if (Model.ListOfBranch != null)
+													{
+														foreach (var item in Model.ListOfBranch)
+														{
+															if (item.Text != null)
+															{
+																@if (Model.BranchIds.Contains(long.Parse(item.Value)))
+																{
+																	<option value="@item.Value" selected="selected">
+																		@item.Text
+																	</option>
+																}
+																else
+																{
+																	<option value="@item.Value">
+																		@item.Text
+																	</option>
+																}
+															}
+														}
+													}
+												</select>
+												@Html.ValidationMessageFor(a => a.BranchIds, "", new { @style = "color:red" })
+											</div>
+										</div>
+									</div>
+									<div class="col-sm-6 col-md-4">
+										<div class="form-group position-relative">
+											<label for="">Select Lease Location</label>
+											<samp class="text-danger">*</samp>
+											<div class="form-group">
+												@Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfleaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+												@Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
+											</div>
+										</div>
+									</div>
+									<div class="col-sm-12 col-md-12">
+										<div class="form-group position-relative">
+											<label for="exampleInputEmail1">Description / Note</label>
+											@Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12 mt-3 text-right">
+				@if (isListLocation.ToString() == "No")
+				{
+					<button type="button" class="btn btn-primary btn-dark" onclick="location.href='/AFENumber/Index'">Cancel</button>
+				}
+				else
+				{
+					<button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receivables/Index'">Cancel</button>
+				}
+				@if (!ViewBag.IsViewOnly)
+				{
+					<button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+				}
+			</div>
+		</div>
+	}
+	@{
+		var index = 0;
+	}
+	@if (Model.RelatedJobTickets != null && Model.RelatedJobTickets.Any())
+	{
+		<!-- SERVICE ITEMS -->
+		var hasServiceItems = Model.RelatedJobTickets.Any(x => x.ServiceItems.Any());
+		if (hasServiceItems)
+		{
+			<h5 class="mt-4 mb-2">Service Items</h5>
+			<table class="table table-bordered table-striped table-sm">
+				<thead class="thead-light">
+					<tr>
+						<th>Job Ticket #</th>
+						<th>Service Item</th>
+						<th>Images Count</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var jt in Model.RelatedJobTickets)
+					{
+						foreach (var item in jt.ServiceItems)
+						{
+							<tr>
+								<td>@jt.JobTicketNo</td>
+								<td>@item.Description</td>
+								<td>
+									<input type="hidden" name="ImageCounts[@index].JobTicketId" value="@jt.JobTicketId" />
+									<input type="hidden" name="ImageCounts[@index].ItemCodeId" value="@item.ItemCodeId" />
+									<input type="number" class="form-control" name="ImageCounts[@index].ImageCount" value="@item.MinRequiredImageCount" />
+								</td>
+							</tr>
+							index++;
+						}
+					}
+				</tbody>
+			</table>
+		}
 
-</div>
-@section Scripts {
-    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
-    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
-    <script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
-}
+		<!-- EQUIPMENT ITEMS -->
+		var hasEquipment = Model.RelatedJobTickets.Any(x => x.EquipmentItems.Any());
+		if (hasEquipment)
+		{
+			<h5 class="mt-4 mb-2">Equipment Items</h5>
+			<table class="table table-bordered table-striped table-sm">
+				<thead class="thead-light">
+					<tr>
+						<th>Job Ticket #</th>
+						<th>Equipment Item</th>
+						<th>Images Count</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var jt in Model.RelatedJobTickets)
+					{
+						foreach (var item in jt.EquipmentItems)
+						{
+							<tr>
+								<td>@jt.JobTicketNo</td>
+								<td>@item.Description</td>
+								<td>
+									<input type="hidden" name="ImageCounts[@index].JobTicketId" value="@jt.JobTicketId" />
+									<input type="hidden" name="ImageCounts[@index].ItemCodeId" value="@item.ItemCodeId" />
+									<input type="number" class="form-control" name="ImageCounts[@index].ImageCount" value="@item.MinRequiredImageCount" />
+								</td>
+							</tr>
+							index++;
+						}
+					}
+				</tbody>
+			</table>
+		}
+
+		<!-- FLEET ITEMS -->
+		var hasFleet = Model.RelatedJobTickets.Any(x => x.FleetItems.Any());
+		if (hasFleet)
+		{
+			<h5 class="mt-4 mb-2">Fleet Items</h5>
+			<table class="table table-bordered table-striped table-sm">
+				<thead class="thead-light">
+					<tr>
+						<th>Job Ticket #</th>
+						<th>Fleet Item</th>
+						<th>Images Count</th>
+					</tr>
+				</thead>
+				<tbody>
+					@foreach (var jt in Model.RelatedJobTickets)
+					{
+						foreach (var item in jt.FleetItems)
+						{
+							<tr>
+								<td>@jt.JobTicketNo</td>
+								<td>@item.Description</td>
+								<td>
+									<input type="hidden" name="ImageCounts[@index].JobTicketId" value="@jt.JobTicketId" />
+									<input type="hidden" name="ImageCounts[@index].ItemCodeId" value="@item.ItemCodeId" />
+									<input type="number" class="form-control" name="ImageCounts[@index].ImageCount" value="@item.MinRequiredImageCount" />
+								</td>
+							</tr>
+							index++;
+						}
+					}
+				</tbody>
+			</table>
+		}
+	}
+	@section Scripts {
+		<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+		<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+		<script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
+	}

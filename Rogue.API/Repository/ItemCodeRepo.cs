@@ -464,7 +464,8 @@ namespace Rogue.API.Repository
                                                            ItemDescriptionTitle = a.ItemDescription,
                                                            ItemName = a.ItemName,
                                                            GLCodeIdExpenseNonBillable = a.GLCodeIdExpenseNonBillable,
-                                                           ParentItemCodeId = a.ParentItemCodeId
+                                                           ParentItemCodeId = a.ParentItemCodeId,
+                                                           RequiredImageCount = a.RequiredImageCount
                                                        }).FirstOrDefault();
                 if (itemCodeViewModel != null)
                 {
@@ -845,6 +846,7 @@ namespace Rogue.API.Repository
                         itemCode.ItemDescription = request.ItemDescription;
                         itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
                         itemCode.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+                        itemCode.RequiredImageCount = request.RequiredImageCount;
 
                         db.Entry(itemCode).State = EntityState.Modified;
 
