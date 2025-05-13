@@ -287,7 +287,9 @@
                             }
                     });
                         $('#divLoading').css('display', 'none');
-
+},
+complete: function(){
+    skipGlobalLoader = false;;
 },
                     error: function () {
                         toastr.error("Failed to load item code form", "Error");
