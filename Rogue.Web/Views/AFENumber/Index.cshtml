@@ -60,7 +60,7 @@
                     }
                     else
                     {
-                        <option data-icon="fas fa-ellipsis-v" selected="">AFE # / Property #</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">AFE # / Project #</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Customer Name</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Branch Locations</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Lease</option>
@@ -141,14 +141,14 @@
                         //columns.Bound(c => c.AFENumberOrAFEProperty).Title("AFE # / Property #");
                         if (isUpdatePerm)
                         {
-                            columns.Bound(c => c.AFENumberOrAFEProperty).Width("12%").Title("AFE # / Property #").HeaderHtmlAttributes((new { @class = "text-left" }))
+                            columns.Bound(c => c.AFENumberOrAFEProperty).Width("12%").Title("AFE # / Project #").HeaderHtmlAttributes((new { @class = "text-left" }))
                             .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "AFENumber", new { afeid = "#= AFENumberId #", IsViewOnly = false, isListLocation = "No" }) + "' " + "" +
                             "" +
                             "> #= AFENumberOrAFEProperty #</a>" + "#} #");//.Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
                         else
                         {
-                            columns.Bound(c => c.AFENumberOrAFEProperty).Width("12%").Title("AFE # / Property #");//.Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                            columns.Bound(c => c.AFENumberOrAFEProperty).Width("12%").Title("AFE # / Project #");//.Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
                         columns.Bound(c => c.CustomerName).Width("15%").Title("Customer Name");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.BranchNames).Width("12%").Title("Branch Locations").ClientTemplate("#=showBranchNameList(data)#").Filterable(false);
