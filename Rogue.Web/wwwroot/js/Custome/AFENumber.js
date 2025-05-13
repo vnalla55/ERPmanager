@@ -544,6 +544,13 @@ $(document).on("submit", "#formAFENumber", function (e) {
             }
 
             console.log("DEBUG: Submitting form with data:");
+            $("input[name^='ImageCounts']").each(function () {
+                formData.push({
+                    name: $(this).attr("name"),
+                    value: $(this).val()
+                });
+            });
+
             formData.forEach(function (entry) {
                 console.log(`${entry.name} = ${entry.value}`);
             });
