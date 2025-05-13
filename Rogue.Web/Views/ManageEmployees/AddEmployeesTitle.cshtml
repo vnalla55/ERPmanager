@@ -175,6 +175,7 @@
     <script>
         let initialIsItem = $('input[name="IsItem"]:checked').val();
         let hasLoadedPartial = false;
+        var skipGlobalLoader = true;
 
         $(document).on('change', 'input[name="IsItem"]', function () {
             const currentIsItem = $('input[name="IsItem"]:checked').val();
