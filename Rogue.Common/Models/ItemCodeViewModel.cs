@@ -122,6 +122,8 @@ namespace Rogue.Common.Models
 
         public List<CategorySelectListItem> ListOfCategories { get; set; }
         public string MItemCodeDeleteIds { get; set; }
+        public int RequiredImageCount { get; set; } = 3;
+
 
         public ItemCodeViewModel()
         {

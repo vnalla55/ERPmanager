@@ -1,7 +1,7 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketServiceDetailViewModel
 
-<tr class="data-item" data-category="Service">
+<tr class="data-item" data-category="Service" data-rowid="@Model.Id" data-poid="@Model.PurchaseOrderId" data-itemcodeid="@Model.ServiceId">
 	@using (Html.BeginCollectionItem("JobTicketServiceDetailViewModels"))
 	{
 		<td width="15%">
