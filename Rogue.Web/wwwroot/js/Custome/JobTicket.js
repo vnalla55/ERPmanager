@@ -3,41 +3,97 @@ var latitude = 0;
 var longitude = 0;
 var addre;
 
-async function reverseGeocode(lat, lng, apiKey) {
-    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${apiKey}`;
-
+async function reverseGeocode(lat, lng) {
+    //const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${googleMapsApiKey}`;
     try {
-        if (lat = 0 && lng = 0) {
+        if (lat == 0 && lng == 0) {
             return { country: "", state: "", city: "", streetAddress: "" }; 
         }
-        const response = await fetch(url);
-        const data = await response.json();
+        //const response = await fetch(url);
+        //const data = await response.json();
 
-        if (data.status !== "OK" || !data.results || data.results.length === 0) {
-            throw new Error("No results found");
-        }
+        //if (data.status !== "OK" || !data.results || data.results.length === 0) {
+        //    throw new Error("No results found");
+        //}
 
-        const result = data.results[0];
+        //const result = data.results[0];
+        const result = {
+            address_components: [
+                {
+                    long_name: "1600",
+                    short_name: "1600",
+                    types: ["street_number"]
+                },
+                {
+                    long_name: "Amphitheatre Parkway",
+                    short_name: "Amphitheatre Pkwy",
+                    types: ["route"]
+                },
+                {
+                    long_name: "Mountain View",
+                    short_name: "Mountain View",
+                    types: ["locality", "political"]
+                },
+                {
+                    long_name: "Santa Clara County",
+                    short_name: "Santa Clara County",
+                    types: ["administrative_area_level_2", "political"]
+                },
+                {
+                    long_name: "California",
+                    short_name: "CA",
+                    types: ["administrative_area_level_1", "political"]
+                },
+                {
+                    long_name: "United States",
+                    short_name: "US",
+                    types: ["country", "political"]
+                },
+                {
+                    long_name: "94043",
+                    short_name: "94043",
+                    types: ["postal_code"]
+                }
+            ],
+            formatted_address: "1600 Amphitheatre Parkway, Mountain View, CA 94043, USA",
+            geometry: {
+                location: {
+                    lat: 37.4224764,
+                    lng: -122.0842499
+                },
+                location_type: "ROOFTOP",
+                viewport: {
+                    northeast: {
+                        lat: 37.4238253802915,
+                        lng: -122.0829009197085
+                    },
+                    southwest: {
+                        lat: 37.4211274197085,
+                        lng: -122.0855988802915
+                    }
+                }
+            },
+            place_id: "ChIJ2eUgeAK6j4ARbn5u_wAGqWA",
+            types: ["street_address"]
+        };
+
         const components = result.address_components;
 
-        let country = "", state = "", city = "", streetAddress = result.formatted_address;
+        let country = "", state = "", city = "", streetAddress = "";
 
-        for (const component of components) {
-            const types = component.types;
+        components.forEach(component => {
+            const { types, long_name } = component;
+            if (types.includes("country")) country = long_name;
+            else if (types.includes("administrative_area_level_1")) state = long_name;
+            else if (types.includes("locality") || (!city && types.includes("sublocality"))) city = long_name;
+            else if (types.includes("route") || types.includes("street_number")) streetAddress += long_name + " ";
+        });
 
-            if (types.includes("country")) {
-                country = component.long_name;
-            } else if (types.includes("administrative_area_level_1")) {
-                state = component.long_name;
-            } else if (types.includes("locality")) {
-                city = component.long_name;
-            } else if (!city && types.includes("sublocality")) {
-                city = component.long_name;
-            }
-        }
-
+        streetAddress = streetAddress.trim();
+        debugger;
         return { country, state, city, streetAddress };
     } catch (error) {
+        debugger;
         console.error("Geocoding failed:", error);
         return { country: "", state: "", city: "", streetAddress: "" };
     }
@@ -657,9 +713,13 @@ $(document).ready(function () {
         const lng = this.getAttribute('data-lng') || 'N/A';
         const crby = this.getAttribute('data-crby') || 'N/A';
         const cron = this.getAttribute('data-cron') || 'N/A';
-
+        const country = this.getAttribute('data-country') || 'N/A';
+        const state = this.getAttribute('data-region') || 'N/A';
+        const city = this.getAttribute('data-city') || 'N/A';
+        const streetAddress = this.getAttribute('data-street') || 'N/A';
         fullPreviewImage.src = this.src;
         coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
+        addressPreview.innerHTML = `${streetAddress} <br /> ${city} <br /> ${state} <br /> ${country}`
         fullPreview.style.display = 'flex';
     });
 
@@ -714,7 +774,7 @@ $(document).ready(function () {
                             <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" 
                                                                                              data-lat="${latitude}"
                                                                                              data-lng="${longitude}"
-                            																 data-cron="${new Date().toISOString()}"
+                                                                                             data-cron="${new Date().toLocaleString()}"
 																                             data-street="${addre.streetAddress}"
                                                                                              data-city="${addre.city}"
                                                                                              data-region="${addre.state}"
@@ -783,7 +843,7 @@ $(document).ready(function () {
                             <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" 
                                                                                              data-lat="${latitude}"
                                                                                              data-lng="${longitude}"
-                            																 data-cron="${new Date().toISOString()}"
+                                                                                             data-cron="${new Date().toLocaleString()}"
 																                             data-street="${addre.streetAddress}"
                                                                                              data-city="${addre.city}"
                                                                                              data-region="${addre.state}"
@@ -863,6 +923,10 @@ $(document).ready(function () {
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].City", value: addre.city });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Region", value: addre.state });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                         saveArrayIndex++;
                     }
@@ -4302,28 +4366,29 @@ function ClearAllFilters(gridName) {
         }
     }
 }
-
-$(document).ready(function () {
+async function getLocationAndGeocode() {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-            function (position) {
+            async function (position) {
                 latitude = position.coords.latitude;
                 longitude = position.coords.longitude;
-                addre = reverseGeocode(lat, long, { api_key });
+                addre = await reverseGeocode(latitude, longitude);
             },
-            function (error) {
+            async function (error) {
                 latitude = 0;
                 longitude = 0;
-                addre = reverseGeocode(lat, long, { api_key });
+                addre = await reverseGeocode(latitude, longitude);
             }
         );
     } else {
         latitude = 0;
         longitude = 0;
-        addre = reverseGeocode(lat, long, { api_key });
-
+        addre = await reverseGeocode(latitude, longitude);
     }
+}
 
+$(document).ready(function () {
+    getLocationAndGeocode();
     GetAfeNumber();
     GetTaxes();
     $("#ItemClassId").change(function () {
