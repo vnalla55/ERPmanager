@@ -270,8 +270,8 @@
                         $('#divLoading').css('display', 'block');
                     },
                     success: function (html) {
+                        $('#divLoading').css('display', 'block');
                     $('#itemCodePartialContainer').html(html).show();
-                    setTimeout(function () {
                         $('#parentHorizontalTab').easyResponsiveTabs({
                             type: 'default',
                             width: 'auto',
@@ -284,10 +284,9 @@
                                 $name.text($tab.text());
                                 $info.show();
                             }
-                        });
-
+                    });
                         $('#divLoading').css('display', 'none');
-                    }, 500);
+
 },
                     error: function () {
                         toastr.error("Failed to load item code form", "Error");
