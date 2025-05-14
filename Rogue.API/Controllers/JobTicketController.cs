@@ -202,6 +202,23 @@ namespace Rogue.API.Controllers
                 jobTicketViewModelRequest.JobTicketMaterialDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketMaterialDetailViewModel>>(request.JobTicketMaterialDetailViewModels);
                 jobTicketViewModelRequest.JobTicketEmployeeDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketEmployeeDetailViewModel>>(request.JobTicketEmployeeDetailViewModels);
                 jobTicketViewModelRequest.JobTicketDocumentsViewModels = request.JobTicketDocumentsViewModels;
+                if (jobTicketViewModelRequest.JobTicketServiceDetailViewModels != null)
+                {
+                    foreach (var service in jobTicketViewModelRequest.JobTicketServiceDetailViewModels)
+                    {
+                        if (service.UploadedImages != null && service.UploadedImages.Count > 0)
+                        {
+                            foreach (var doc in service.UploadedImages)
+                            {
+                                if (doc.file != null)
+                                {
+                                    doc.CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
+                                    doc.CreatedOn = DateTime.UtcNow;
+                                }
+                            }
+                        }
+                    }
+                }
                 if (jobTicketViewModelRequest.JobTicketDocumentsViewModels != null) { 
                 foreach(var item in jobTicketViewModelRequest.JobTicketDocumentsViewModels)
                 {

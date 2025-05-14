@@ -53,6 +53,8 @@ namespace Rogue.Common.Models
         public int MaxImageCount { get; set; }    // from the AFE or Purchase Order setting  
         public List<IFormFile> ImageFiles { get; set; }
         public List<ImageDto> ExistingImages { get; set; } = new List<ImageDto>();
+        public List<string> DisplayNames { get; set; }
+        public List<JobTicketDocumentsViewModel> UploadedImages { get; set; } = new List<JobTicketDocumentsViewModel>();
 
         public List<SelectListItem> ListOfService { get; set; }
         public List<SelectListItem> ListOfItemClass { get; set; }

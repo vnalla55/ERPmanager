@@ -5236,7 +5236,7 @@ function GetPrediemData(element) {
     var empId = $(that).closest('tr').find(".listEmployee").val();
     if (employeeTitleId && (empId == '' || empId == undefined)) {
         GetEmployeesByTitleId(employeeTitleId, that);
-}
+    }
     $(that).closest('tr').find(".empHours").val(0);
     $(that).closest('tr').find(".employeeRate").val(0.00);
     $(that).closest('tr').find(".ttlItem").val(0);
@@ -8188,10 +8188,13 @@ function SetServicePoBlankItemToGrid() {
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+
+    var index = $('#tblServices tbody tr').length;
+
     var _url = '/JobTicket/AddBlankServiceList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, index: index },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -8509,25 +8512,33 @@ function RemovePoItemRow(that, id) {
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Haul', qty: quantity });
         }
         else if (id == 'ServicesPOListIds') {
-            var itemId = $(that).closest('tr').find(".itemId").val();
-            var purchaseId = $(that).closest('tr').find("#hdnPOId").val();
-            var quantity = $(that).closest('tr').find(".usedQty").val();
-            var ponID = $(that).closest('tr').find('#ServicesPOListIds').val();
-            var poName = $(that).closest('tr').find('#ServicesPOListIds option:selected').text();
-            var isasset = $(that).closest('tr').find('option:selected').attr("data-isasset");
+            var $row = $(that).closest('tr');
+            var itemId = $row.find(".itemId").val();
+            var purchaseId = $row.find("#hdnPOId").val();
+            var quantity = $row.find(".usedQty").val();
+            var ponID = $row.find('#ServicesPOListIds').val();
+            var poName = $row.find('#ServicesPOListIds option:selected').text();
+            var isasset = $row.find('option:selected').attr("data-isasset");
             if (ponID == undefined && poName == "" && isasset == undefined) {
-                ponID = $(that).closest('tr').find('#hdnPOId').val() + ',' + $(that).closest('tr').find('#hdnServicesId').val();
-                poName = $(that).closest('tr').find('td').eq(0).text();
-                isasset = $(that).closest('tr').find('.IsAsset').val().toLowerCase();
+                ponID = $row.find('#hdnPOId').val() + ',' + $row.find('#hdnServicesId').val();
+                poName = $row.find('td').eq(0).text();
+                isasset = $row.find('.IsAsset').val().toLowerCase();
             }
+
             servicePoList = servicePoList.filter(function (elem) {
                 return elem.value != ponID;
             });
             servicePoList.push({ value: ponID, Text: poName, IsAsset: isasset });
 
-            var detailid = $(that).closest('tr').find(".jobticketDetailId").val();
+            var detailid = $row.find(".jobticketDetailId").val();
             if (detailid != undefined && detailid > 0)
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Service', qty: quantity });
+
+            var index = $row.next('.image-row').attr('data-for-row');
+            $(`#images-container-${index}`).remove();
+            $row.next('.image-row').remove();
+            $row.remove();
+            return;
         }
         else if (id == 'MaterialPOListIds') {
             var itemId = $(that).closest('tr').find(".itemId").val();
@@ -9723,9 +9734,14 @@ async function handleFileUpload(file, rowId, poId, itemCodeId) {
     fileCollection.push(file);
     const fileIndex = fileCollection.length - 1;
 
-    fdata.append(`JobTicketDocumentsViewModels[${fileIndex}].file`, file);
-
-    JobTicketDocumentsViewModels.push({ RowId: rowId, ItemCodeId: itemCodeId, FileName: file.name });
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].file`, file);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].DisplayName`, file.name);
+    // optionally:
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].Latitude`, latitude);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].Longitude`, longitude);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].ItemCodeId`, itemCodeId);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].PurchaseOrderId`, poId);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].RowId`, rowId);
 
     const previewURL = URL.createObjectURL(file);
     const thumbHtml = `
