@@ -844,7 +844,14 @@ namespace Rogue.API.Repository
                         itemCode.UpdatedDate = request.UpdatedDate;
                         itemCode.ItemName = request.ItemName;
                         itemCode.ItemDescription = request.ItemDescription;
-                        itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
+                        if (request.GLCodeIdExpenseNonBillable != Guid.Empty && request.GLCodeIdExpenseNonBillable != null)
+                            itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
+                        if (request.GLCodeIdExpense != Guid.Empty && request.GLCodeIdExpense != null)
+                            itemCode.GLCodeIdExpense = request.GLCodeIdExpense;
+                        if (request.GLCodeIdIncome != Guid.Empty && request.GLCodeIdIncome != null)
+                            itemCode.GLCodeIdIncome = request.GLCodeIdIncome;
+                        if (request.ItemCategoryId != 0)
+                            itemCode.ItemCategoryId = request.ItemCategoryId;
                         itemCode.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
                         itemCode.RequiredImageCount = request.RequiredImageCount;
 
