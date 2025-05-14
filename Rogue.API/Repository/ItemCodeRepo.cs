@@ -558,14 +558,14 @@ namespace Rogue.API.Repository
                                                           Text = s.Description,
                                                           Value = s.StatusID.ToString(),
                                                       }).ToList();
-                    //itemCodeViewModel.ListOfCategory = (from cat in db.ItemCategory
-                    //                                    where cat.Status == (int)StatusEnum.Active
-                    //                                    orderby cat.ItemCategoryName ascending
-                    //                                    select new SelectListItem()
-                    //                                    {
-                    //                                        Text = cat.ItemCategoryName,
-                    //                                        Value = cat.ItemCategoryId.ToString(),
-                    //                                    }).ToList();
+                    itemCodeViewModel.ListOfCategory = (from cat in db.ItemCategory
+                                                        where cat.Status == (int)StatusEnum.Active
+                                                        orderby cat.ItemCategoryName ascending
+                                                        select new SelectListItem()
+                                                        {
+                                                            Text = cat.ItemCategoryName,
+                                                            Value = cat.ItemCategoryId.ToString(),
+                                                        }).ToList();
                     //itemCodeViewModel.ListOfItemClass = (from ic in db.ItemClass
                     //                                     where ic.Status == (int)StatusEnum.Active
                     //                                     && ic.ItemCategoryId == itemCodeViewModel.ItemCategoryId
@@ -844,7 +844,14 @@ namespace Rogue.API.Repository
                         itemCode.UpdatedDate = request.UpdatedDate;
                         itemCode.ItemName = request.ItemName;
                         itemCode.ItemDescription = request.ItemDescription;
-                        itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
+                        if (request.GLCodeIdExpenseNonBillable != Guid.Empty && request.GLCodeIdExpenseNonBillable != null)
+                            itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
+                        if (request.GLCodeIdExpense != Guid.Empty && request.GLCodeIdExpense != null)
+                            itemCode.GLCodeIdExpense = request.GLCodeIdExpense;
+                        if (request.GLCodeIdIncome != Guid.Empty && request.GLCodeIdIncome != null)
+                            itemCode.GLCodeIdIncome = request.GLCodeIdIncome;
+                        if (request.ItemCategoryId != 0)
+                            itemCode.ItemCategoryId = request.ItemCategoryId;
                         itemCode.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
                         itemCode.RequiredImageCount = request.RequiredImageCount;
 
