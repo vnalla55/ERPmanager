@@ -652,132 +652,128 @@ $(document).ready(function () {
 
         return valid;
     }
-    // --- Global Async Call to DB ---
-    async function getRequiredImageCount(itemCodeId) {
-        try {
-            const response = await $.ajax({
-                url: `/JobTicket/GetRequiredImageCountByItemCodeId?itemCodeId=${itemCodeId.toLowerCase()}`,
-                method: 'GET'
-            });
-            return parseInt(response) || 0;
-        } catch (err) {
-            console.error("Error fetching RequiredImageCount:", err);
-            return 0;
-        }
-    }
 
-    // --- File Upload Handler ---
-    async function handleFileUpload(file, rowId, poId, itemCodeId) {
-        let fileType = file.type.toLowerCase();
-
-        if (!fileType && file.name.toLowerCase().endsWith('.heic')) fileType = 'image/heic';
-        if (!fileType && file.name.toLowerCase().endsWith('.heif')) fileType = 'image/heif';
-        if (!['image/png', 'image/jpeg', 'image/heic', 'image/heif'].includes(fileType)) {
-            alert("Only image files are allowed.");
-            return;
-        }
-
-        if (fileType === 'image/heic' || fileType === 'image/heif') {
-            try {
-                const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
-                file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: "image/jpeg" });
-            } catch (err) {
-                alert("Failed to convert HEIC/HEIF: " + err.message);
-                return;
-            }
-        }
-
-        fileCollection.push(file);
-        const fileIndex = fileCollection.length - 1;
-
-        fdata.append(`JobTicketDocumentsViewModels[${fileIndex}].file`, file);
-        fdata.append(`JobTicketDocumentsViewModels[${fileIndex}].RowId`, rowId);
-        fdata.append(`JobTicketDocumentsViewModels[${fileIndex}].PurchaseOrderId`, poId);
-        fdata.append(`JobTicketDocumentsViewModels[${fileIndex}].ItemCodeId`, itemCodeId);
-
-        JobTicketDocumentsViewModels.push({ RowId: rowId, ItemCodeId: itemCodeId, FileName: file.name });
-
-        const previewURL = URL.createObjectURL(file);
-        const thumbHtml = `
-        <div class="img-box mtp5">
-            <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
-                <i class="fas fa-times"></i>
-            </a>
-            <div class="file-img align-items-center d-flex text-center w-100">
-                <div class="d-table-cell align-middle">
-                    <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
-                </div>
-            </div>
-            <div class="img-name">
-                <input type="text" name="JobTicketDocumentsViewModels[${fileIndex}].DisplayName" class="form-control DisplayName" value="${file.name}" placeholder="Enter display name" />
-            </div>
-            <div class="mt-2 text-muted small">Lat/Long: ${latitude} / ${longitude}</div>
-        </div>`;
-
-        $('#documents .browsebtn').before(thumbHtml);
-    }
-
-    // --- Upload Button Handler ---
     $('#fUpload').change(function () {
-        debugger;
         (async function () {
-            const files = $('#fUpload').prop("files");
-            const $activeRow = $('.data-item').last();
-            const selectedRowId = $activeRow.data('rowid');
-            const selectedPOId = $activeRow.data('poid');
-            const selectedItemCodeId = $activeRow.data('itemcodeid');
+            var files = $('#fUpload').prop("files");
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+                if (!file) continue; // safe check
 
-            if (!selectedItemCodeId || selectedItemCodeId === "00000000-0000-0000-0000-000000000000") {
-                alert("Please select a Service before uploading images.");
-                $(this).val('');
-                return;
-            }
-
-            
-
-            for (let i = 0; i < files.length; i++) {
-                const file = files[i];
-                if (!file) continue;
-                const currentCount = JobTicketDocumentsViewModels.filter(doc => doc.ItemCodeId === selectedItemCodeId).length;
-                const requiredCount = await getRequiredImageCount(selectedItemCodeId);
-                if (requiredCount > 0 && currentCount >= requiredCount) {
-                    toastr.warning(`Only ${requiredCount} image(s) allowed for this Service.`);
+                var fileType = file.type.toLowerCase();
+                if (!fileType && file.name.toLowerCase().endsWith('.heic')) {
+                    fileType = 'image/heic';
+                }
+                if (!fileType && file.name.toLowerCase().endsWith('.heif')) {
+                    fileType = 'image/heif';
+                }
+                if (fileType !== "image/heic" && fileType !== "image/heif" && fileType !== "image/png" && fileType !== "image/jpeg") {
+                    alert("Only image files are allowed.");
                     continue;
                 }
+                if (fileType === "image/heic" || fileType === "image/heif") {
+                    try {
+                        const convertedBlob = await heic2any({
+                            blob: file,
+                            toType: "image/jpeg",
+                            quality: 0.9
+                        });
+                        file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: "image/jpeg" });
+                    } catch (err) {
+                        alert("Failed to convert HEIC/HEIF: " + err.message);
+                        continue;
+                    }
+                }
+                fileCollection.push(file);
+                fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
 
-                await handleFileUpload(file, selectedRowId, selectedPOId, selectedItemCodeId);
+                const previewURL = URL.createObjectURL(file);
+                const index = fileCollection.length - 1;
+
+                const thumbHtml = `
+                <div class="img-box mtp5">
+                    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                        <i class="fas fa-times"></i>
+                    </a>
+                    <div class="file-img align-items-center d-flex text-center w-100">
+                        <div class="d-table-cell align-middle">
+                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                        </div>
+                    </div>
+                    <div class="img-name">
+                        <input type="text"
+                               name="JobTicketDocumentsViewModels[${index}].DisplayName"
+                               class="form-control DisplayName"
+                               value="${file.name}"
+                               placeholder="Enter display name" />
+                    </div>
+                    <div class="mt-2 text-muted small">
+                        Lat/Long: ${latitude} / ${longitude}
+                    </div>
+                </div>`;
+                $('#documents .browsebtn').before(thumbHtml);
             }
         })();
     });
 
-    // --- Single Upload Handler ---
     $('#singleDoc').change(function () {
-        debugger;
         (async function () {
-            const files = $('#singleDoc').prop("files");
-            const $activeRow = $('.data-item').last();
-            const selectedRowId = $activeRow.data('rowid');
-            const selectedPOId = $activeRow.data('poid');
-            const selectedItemCodeId = $activeRow.data('itemcodeid');
+            var files = $('#singleDoc').prop("files");
+            var file = files[0];
+            if (!file) return; // safe check
 
-            if (!selectedItemCodeId || selectedItemCodeId === "00000000-0000-0000-0000-000000000000") {
-                alert("Please select a Service before uploading images.");
-                $(this).val('');
+            var fileType = file.type.toLowerCase();
+            if (!fileType && file.name.toLowerCase().endsWith('.heic')) {
+                fileType = 'image/heic';
+            }
+            if (!fileType && file.name.toLowerCase().endsWith('.heif')) {
+                fileType = 'image/heif';
+            }
+            if (fileType !== "image/heic" && fileType !== "image/heif" && fileType !== "image/png" && fileType !== "image/jpeg") {
+                alert("Only image files are allowed.");
                 return;
             }
-
-            const file = files[0];
-            if (!file) return;
-
-            const requiredCount = await getRequiredImageCount(selectedItemCodeId);
-            const currentCount = JobTicketDocumentsViewModels.filter(doc => doc.ItemCodeId === selectedItemCodeId).length;
-
-            if (requiredCount > 0 && currentCount >= requiredCount) {
-                toastr.warning(`Only ${requiredCount} image(s) allowed for this Service.`);
-                return;
+            if (fileType === 'image/heic' || fileType === 'image/heif') {
+                try {
+                    const convertedBlob = await heic2any({
+                        blob: file,
+                        toType: 'image/jpeg',
+                        quality: 0.9
+                    });
+                    file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: 'image/jpeg' });
+                } catch (err) {
+                    alert("Failed to convert HEIC/HEIF: " + err.message);
+                    return;
+                }
             }
+            fileCollection.push(file);
+            fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
 
-            await handleFileUpload(file, selectedRowId, selectedPOId, selectedItemCodeId);
+            const previewURL = URL.createObjectURL(file);
+            const index = fileCollection.length - 1;
+
+            const thumbHtml = `
+                <div class="img-box mtp5">
+                    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                        <i class="fas fa-times"></i>
+                    </a>
+                    <div class="file-img align-items-center d-flex text-center w-100">
+                        <div class="d-table-cell align-middle">
+                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                        </div>
+                    </div>
+                    <div class="img-name">
+                        <input type="text"
+                               name="JobTicketDocumentsViewModels[${index}].DisplayName"
+                               class="form-control DisplayName"
+                               value="${file.name}"
+                               placeholder="Enter display name" />
+                    </div>
+                    <div class="mt-2 text-muted small">
+                        Lat/Long: ${latitude} / ${longitude}
+                    </div>
+                </div>`;
+            $('#documents .browsebtn').before(thumbHtml);
         })();
     });
     var issaveAsDraft = false;
