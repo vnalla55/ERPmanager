@@ -998,6 +998,7 @@ $(document).ready(function () {
     //ItemDescriptionTitle
 
     $(document).on("submit", "#formItemCodes", function (e) {
+        e.preventDefault();
         if ($("#ListOfGLCodeBillable").val() != undefined && $("#ListOfGLCodeNonBillable").val() != undefined) {
             toastr.error("Please select any one GL Code!", "Error");
             return false;
@@ -1011,7 +1012,6 @@ $(document).ready(function () {
             $('.ItemDescription').val($('.ItemDescription').val());
         }
         ItemCodesalidation();
-        e.preventDefault();
 
 
         var form = $(this);
