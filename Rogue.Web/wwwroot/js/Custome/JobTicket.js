@@ -8435,17 +8435,17 @@ function JobClassTaxable(that, JobClassType) {
 ////////////////////   Remove PO //////////////////////////
 deletedItems = [];
 function RemovePoItemRow(that, id) {
-    var poId = $(that).closest('tr').find('.PoId').val();
+    //var poId = $(that).closest('tr').find('.PoId').val();
 
     //if ($(that).closest('tr').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('tr').find('option:selected').attr("data-isasset") == 'True') {
     //    $(that).closest('tr').remove();
     //    return;
     //}
 
-    if (poId == '00000000-0000-0000-0000-000000000000') {
-        $(that).closest('tr').remove();
-        return;
-    }
+    //if (poId == '00000000-0000-0000-0000-000000000000') {
+    //    $(that).closest('tr').remove();
+    //    return;
+    //}
 
     if (id != undefined) {
         if (id == 'EquipmentsPOListIds') {
@@ -8536,8 +8536,10 @@ function RemovePoItemRow(that, id) {
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Service', qty: quantity });
 
             var index = $row.attr('data-index');
-            $(`.image-row[data-index="${index}"]`).remove();
             $row.remove();
+            $(`#tblServices`)
+                .find(`.image-row[data-index="${index}"]`)
+                .remove();  
             return;
         }
         else if (id == 'MaterialPOListIds') {
