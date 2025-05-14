@@ -861,6 +861,21 @@ $(document).ready(function () {
                 }
             });
         }
+        let isValid = true;
+
+        $('.image-upload-section').each(function () {
+            const min = parseInt($(this).find('input[type="file"]').data("min")) || 0;
+            const uploaded = $(this).find('img.thumbnail').length;
+
+            if (uploaded < min) {
+                isValid = false;
+                toastr.error(`Each line item must have at least ${min} image(s) uploaded.`);
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+        }
     });
 
 
@@ -9671,6 +9686,168 @@ $(document).on('change', '.item-class-dropdown', function () {
         }
     });
 });
+// --- Global Async Call to get effective image count (ItemCode + AFE override) ---
+async function getRequiredImageCount(itemCodeId, jobTicketId) {
+    try {
+        const response = await $.ajax({
+            url: `/JobTicket/GetEffectiveImageCount?itemCodeId=${itemCodeId}&jobTicketId=${jobTicketId}`,
+            method: 'GET'
+        });
+        return parseInt(response) || 0;
+    } catch (err) {
+        console.error("Error fetching RequiredImageCount (Effective):", err);
+        return 0;
+    }
+}
+// --- File Upload Handler ---
+async function handleFileUpload(file, rowId, poId, itemCodeId) {
+    let fileType = file.type.toLowerCase();
+
+    if (!fileType && file.name.toLowerCase().endsWith('.heic')) fileType = 'image/heic';
+    if (!fileType && file.name.toLowerCase().endsWith('.heif')) fileType = 'image/heif';
+    if (!['image/png', 'image/jpeg', 'image/heic', 'image/heif'].includes(fileType)) {
+        alert("Only image files are allowed.");
+        return;
+    }
+
+    if (fileType === 'image/heic' || fileType === 'image/heif') {
+        try {
+            const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+            file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: "image/jpeg" });
+        } catch (err) {
+            alert("Failed to convert HEIC/HEIF: " + err.message);
+            return;
+        }
+    }
+
+    fileCollection.push(file);
+    const fileIndex = fileCollection.length - 1;
+
+    fdata.append(`JobTicketDocumentsViewModels[${fileIndex}].file`, file);
+
+    JobTicketDocumentsViewModels.push({ RowId: rowId, ItemCodeId: itemCodeId, FileName: file.name });
+
+    const previewURL = URL.createObjectURL(file);
+    const thumbHtml = `
+        <div class="img-box mtp5">
+            <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                <i class="fas fa-times"></i>
+            </a>
+            <div class="file-img align-items-center d-flex text-center w-100">
+                <div class="d-table-cell align-middle">
+                    <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                </div>
+            </div>
+            <div class="img-name">
+                <input type="text" name="JobTicketDocumentsViewModels[${fileIndex}].DisplayName" class="form-control DisplayName" value="${file.name}" placeholder="Enter display name" />
+            </div>
+            <div class="mt-2 text-muted small">Lat/Long: ${latitude} / ${longitude}</div>
+        </div>`;
+
+    $('#documents .browsebtn').before(thumbHtml);
+}
+let fdata = new FormData(); // Declare globally
+let JobTicketDocumentsViewModels = [];
+async function onImagesSelected(fileInput, index) {
+    const $input = $(fileInput);
+    const files = fileInput.files;
+
+    const min = parseInt($input.data('min')) || 0;
+    const rowId = $input.data('rowid');
+    const poId = $input.data('poid');
+    const itemCodeId = $input.data('itemcodeid');
+    let jobTicketId = $input.data('jobticketid') || $('#JobTicketId').val();
+
+    const max = await getRequiredImageCount(itemCodeId, jobTicketId);
+    $input.data('max', max);
+
+    const container = $(`#images-container-${index}`);
+    const countSpan = $(`#image-count-${index}`);
+    let currentCount = container.find("img.thumbnail").length;
+
+    for (let i = 0; i < files.length; i++) {
+        let file = files[i];
+        if (!file) continue;
+
+        const fileType = file.type.toLowerCase() || (file.name.toLowerCase().endsWith('.heic') ? 'image/heic' : '');
+        if (!['image/png', 'image/jpeg', 'image/heic', 'image/heif'].includes(fileType)) {
+            toastr.error("Only image files (.png, .jpg, .jpeg, .heic) are allowed.");
+            continue;
+        }
+
+        if (fileType === 'image/heic' || fileType === 'image/heif') {
+            try {
+                const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+                file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: "image/jpeg" });
+            } catch (err) {
+                toastr.error("Failed to convert HEIC/HEIF: " + err.message);
+                continue;
+            }
+        }
+
+        if (max > 0 && currentCount >= max) {
+            toastr.warning(`Only ${max} images allowed for this service.`);
+            break;
+        }
+
+        const previewURL = URL.createObjectURL(file);
+        container.append(`<img src="${previewURL}" class="thumbnail" width="60" height="60" />`);
+        currentCount++;
+
+        const fileIndex = fileCollection.length;
+        fileCollection.push(file);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].ImageFiles`, file);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].RowId`, rowId);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].PurchaseOrderId`, poId);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].ItemCodeId`, itemCodeId);
+    }
+
+    countSpan.text(`${currentCount} / ${max} images`);
+
+    if (currentCount >= max) {
+        $(`#add-img-btn-${index}`).prop("disabled", true);
+    } else {
+        $(`#add-img-btn-${index}`).prop("disabled", false);
+    }
+
+    if (currentCount < min) {
+        toastr.warning(`Minimum ${min} images required.`);
+    }
+}
+function removeDiv(that, Id) {
+    const $imgBox = $(that).closest('.img-box');
+    const container = $imgBox.closest('.uploaded-images-list');
+    const index = container.attr('id').replace('images-container-', '');
+    const countSpan = $(`#image-count-${index}`);
+    const input = $(`#file-input-${index}`);
+    const max = parseInt(input.data('max')) || 0;
+
+    const fileNameToRemove = that.id;
+    fileCollection = fileCollection.filter(file => file.name !== fileNameToRemove);
+    $imgBox.remove();
+
+    const currentCount = container.find("img.thumbnail").length;
+    countSpan.text(`${currentCount} / ${max} images`);
+
+    if (currentCount < max) {
+        $(`#add-img-btn-${index}`).prop("disabled", false);
+    }
+}
+
+function validateMinImageCountsBeforeSubmit() {
+    let isValid = true;
+    $('.image-upload-section').each(function () {
+        const index = $(this).find('input[type="file"]').attr('id').split('-')[2];
+        const min = parseInt($(this).find('input[type="file"]').data('min')) || 0;
+        const currentCount = $(this).find("img.thumbnail").length;
+
+        if (currentCount < min) {
+            toastr.error(`Line item #${parseInt(index) + 1} requires at least ${min} image(s).`);
+            isValid = false;
+        }
+    });
+    return isValid;
+}
 
 //$(document).on('focus', '.select2-services', function () {
 //    const $this = $(this);

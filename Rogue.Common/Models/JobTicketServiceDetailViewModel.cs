@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
 
@@ -48,6 +49,11 @@ namespace Rogue.Common.Models
 
         public decimal MarkUpAmount { get; set; }
         public bool IsMarkUpDisable { get; set; }
+        public int MinImageCount { get; set; }    // from the Item’s Min Required Image Count  
+        public int MaxImageCount { get; set; }    // from the AFE or Purchase Order setting  
+        public List<IFormFile> ImageFiles { get; set; }
+        public List<ImageDto> ExistingImages { get; set; } = new List<ImageDto>();
+
         public List<SelectListItem> ListOfService { get; set; }
         public List<SelectListItem> ListOfItemClass { get; set; }
 

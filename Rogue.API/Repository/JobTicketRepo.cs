@@ -15714,19 +15714,27 @@ namespace Rogue.API.Repository
         /// Fetches RequiredImageCount for a given ItemCodeId from the ItemCode table.
         /// </summary>
         /// <param name="itemCodeId">The GUID of the item code</param>
+        /// <param name="jobTicketId">The GUID of the item code</param>
         /// <returns>Required number of images (int)</returns>
-        public int GetRequiredImageCountByItemCodeId(Guid itemCodeId)
+        public int GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
         {
             try
             {
-                return db.ItemCode
-                         .Where(x => x.ItemCodeId.ToString().ToLower() == itemCodeId.ToString().ToLower())
-                         .Select(x => x.RequiredImageCount)
-                         .FirstOrDefault();
+                var defaultCount = db.ItemCode
+                    .Where(x => x.ItemCodeId == itemCodeId)
+                    .Select(x => x.RequiredImageCount)
+                    .FirstOrDefault();
+
+                var overrideCount = db.AFEJobTicketItemImageCounts
+                    .Where(x => x.ItemCodeId == itemCodeId && x.JobTicketId == jobTicketId)
+                    .Select(x => (int?)x.ImageCount)
+                    .FirstOrDefault();
+
+                return overrideCount ?? defaultCount;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"JobTicketRepo GetRequiredImageCountByItemCodeId - {ex}");
+                _logger.LogError($"JobTicketRepo GetEffectiveImageCount - {ex}");
                 return 0;
             }
         }

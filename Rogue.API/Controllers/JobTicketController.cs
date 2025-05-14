@@ -687,17 +687,17 @@ namespace Rogue.API.Controllers
         }
 
         [HttpGet]
-        [Route("GetRequiredImageCountByItemCodeId")]
-        public IActionResult GetRequiredImageCountByItemCodeId(Guid itemCodeId)
+        [Route("GetEffectiveImageCount")]
+        public IActionResult GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
         {
             try
             {
-                int count = _jobTicketRepo.GetRequiredImageCountByItemCodeId(itemCodeId);
+                int count = _jobTicketRepo.GetEffectiveImageCount(itemCodeId, jobTicketId);
                 return Ok(count);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"JobTicketController GetRequiredImageCountByItemCodeId - {ex}");
+                _logger.LogError($"JobTicketController GetEffectiveImageCount - {ex}");
                 return StatusCode(500, 0);
             }
         }

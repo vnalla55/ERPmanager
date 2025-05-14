@@ -693,25 +693,21 @@ namespace Rogue.Web.Controllers
 		}
 
         [HttpGet]
-        public IActionResult GetRequiredImageCountByItemCodeId(Guid itemCodeId)
+        public IActionResult GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("JobTicket/GetRequiredImageCountByItemCodeId?itemCodeId=" + itemCodeId, tokenValue);
+                var response = _apiHelper.GetAsync($"JobTicket/GetEffectiveImageCount?itemCodeId={itemCodeId}&jobTicketId={jobTicketId}", tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
-                {
                     return Json(response.Data);
-                }
                 else
-                {
                     return Json(0);
-                }
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Web JobTicketController GetRequiredImageCountByItem - {ex}");
+                _logger.LogError($"Web JobTicketController GetEffectiveImageCount - {ex}");
                 return Json(0);
             }
         }
