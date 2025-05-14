@@ -15722,15 +15722,22 @@ namespace Rogue.API.Repository
             {
                 var defaultCount = db.ItemCode
                     .Where(x => x.ItemCodeId == itemCodeId)
-                    .Select(x => x.RequiredImageCount)
+                    .Select(x => (int)x.RequiredImageCount)
                     .FirstOrDefault();
 
                 var overrideCount = db.AFEJobTicketItemImageCounts
                     .Where(x => x.ItemCodeId == itemCodeId && x.JobTicketId == jobTicketId)
-                    .Select(x => (int?)x.ImageCount)
+                    .Select(x => (int)x.ImageCount)
                     .FirstOrDefault();
 
-                return overrideCount ?? defaultCount;
+                if(overrideCount == 0)
+                {
+                    return defaultCount;
+                }
+                else
+                {
+                    return overrideCount;
+                }
             }
             catch (Exception ex)
             {

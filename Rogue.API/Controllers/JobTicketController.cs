@@ -690,10 +690,13 @@ namespace Rogue.API.Controllers
         [Route("GetEffectiveImageCount")]
         public IActionResult GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
         {
+            ApiResponseModel response = new ApiResponseModel();
             try
             {
                 int count = _jobTicketRepo.GetEffectiveImageCount(itemCodeId, jobTicketId);
-                return Ok(count);
+                response.Data = count;
+                response.Code = (int)HttpStatusCode.OK;
+                return StatusCode(response.Code, response);
             }
             catch (Exception ex)
             {
