@@ -558,14 +558,14 @@ namespace Rogue.API.Repository
                                                           Text = s.Description,
                                                           Value = s.StatusID.ToString(),
                                                       }).ToList();
-                    //itemCodeViewModel.ListOfCategory = (from cat in db.ItemCategory
-                    //                                    where cat.Status == (int)StatusEnum.Active
-                    //                                    orderby cat.ItemCategoryName ascending
-                    //                                    select new SelectListItem()
-                    //                                    {
-                    //                                        Text = cat.ItemCategoryName,
-                    //                                        Value = cat.ItemCategoryId.ToString(),
-                    //                                    }).ToList();
+                    itemCodeViewModel.ListOfCategory = (from cat in db.ItemCategory
+                                                        where cat.Status == (int)StatusEnum.Active
+                                                        orderby cat.ItemCategoryName ascending
+                                                        select new SelectListItem()
+                                                        {
+                                                            Text = cat.ItemCategoryName,
+                                                            Value = cat.ItemCategoryId.ToString(),
+                                                        }).ToList();
                     //itemCodeViewModel.ListOfItemClass = (from ic in db.ItemClass
                     //                                     where ic.Status == (int)StatusEnum.Active
                     //                                     && ic.ItemCategoryId == itemCodeViewModel.ItemCategoryId
