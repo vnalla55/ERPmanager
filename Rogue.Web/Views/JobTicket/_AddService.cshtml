@@ -1,14 +1,17 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketServiceDetailViewModel
+@{
+	var index = (int)ViewData["Index"];
+}
+<tr class="data-item" data-category="Service" data-index="@index" data-rowid="@Model.Id" data-poid="@Model.PurchaseOrderId" data-itemcodeid="@Model.ServiceId">
 
-<tr class="data-item" data-category="Service" data-rowid="@Model.Id" data-poid="@Model.PurchaseOrderId" data-itemcodeid="@Model.ServiceId">
-	@using (Html.BeginCollectionItem("JobTicketServiceDetailViewModels"))
-	{
+		@using (Html.BeginCollectionItem("JobTicketServiceDetailViewModels"))
+		{
 		<td width="15%">
-			@Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
-						new { @class = "form-control item-class-dropdown", @style = "width:100%" })
+				@Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
+							new { @class = "form-control item-class-dropdown", @style = "width:100%" })
 		</td>
-		@*    <td width="15%">
+			@*    <td width="15%">
             @if (Model.Id != 0)
             {
                 var selectedItem = Model.ListOfItemClass?.FirstOrDefault(x => x.Value == Model.ItemClassId.ToString());
@@ -24,22 +27,22 @@
 		<td width="30%">
 			<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds select2-services" name="ServicesPOListIds" tabindex="11">
 				<option value=''>-- Select --</option>
-				@if (Model.ListOfServicePurchaseOrder != null)
-				{
-					var selectedValue = $"{Model.PurchaseOrderId},{Model.ServiceId}";
-					foreach (var item in Model.ListOfServicePurchaseOrder)
+					@if (Model.ListOfServicePurchaseOrder != null)
 					{
-						var isSelected = item.Value.ToLower() == selectedValue.ToLower() ? "selected" : "";
-						var itemDescription = item.ItemDescription ?? "";
+						var selectedValue = $"{Model.PurchaseOrderId},{Model.ServiceId}";
+						foreach (var item in Model.ListOfServicePurchaseOrder)
+						{
+							var isSelected = item.Value.ToLower() == selectedValue.ToLower() ? "selected" : "";
+							var itemDescription = item.ItemDescription ?? "";
 
-						@Html.Raw($"<option data-description=\"{itemDescription}\" data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
+							@Html.Raw($"<option data-description=\"{itemDescription}\" data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
+						}
 					}
-				}
 			</select>
 			<input type="hidden" id="hdnServicesId" value="@Model.ServiceId" />
 			<input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
 		</td>
-		@*<td width="16%">
+			@*<td width="16%">
             @if (Model.Id != 0)
             {
             @Model.ServiceName
@@ -54,7 +57,7 @@
             <input type="hidden" id="hdnPOId" />
             }
             </td>*@
-	@* 	<td width="5%">
+			@* 	<td width="5%">
 			@if (Model.Id > 0)
 			{
 				if (Model.IsMarkUpDisable == true)
@@ -76,75 +79,73 @@
 		</td> *@
 		<td width="20%">
 			<div class="form-group">
-				@if (Model.Id > 0)
-				{
-					@Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetServiceRate(this);", @class = "form-control listEquipCharges", @style = "width:100%" })
-				}
-				else
-				{
-					@Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetServiceRate(this);", @class = "form-control listEquipCharges", @style = "width:100%" })
-				}
+					@if (Model.Id > 0)
+					{
+						@Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetServiceRate(this);", @class = "form-control listEquipCharges", @style = "width:100%" })
+					}
+					else
+					{
+						@Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetServiceRate(this);", @class = "form-control listEquipCharges", @style = "width:100%" })
+					}
 			</div>
 		</td>
 		<td style="width:9%"> @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control qty text-right", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })</td>
 		<td width="10%">
-			@if (Model.Id > 0)
-			{
-				@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number", @disabled = "disabled" })
-			}
-			else
-			{
-				@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @disabled = "disabled" })
-			}
+				@if (Model.Id > 0)
+				{
+					@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number", @disabled = "disabled" })
+				}
+				else
+				{
+					@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @disabled = "disabled" })
+				}
 		</td>
 		<td width="6%">
-			@if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
-			{
-				@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @disabled = "disabled" })
-			}
-			else
-			{
-				@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @onchange = "ItemTotalEqupment(this);" })
-			}
+				@if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+				{
+					@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @disabled = "disabled" })
+				}
+				else
+				{
+					@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @onchange = "ItemTotalEqupment(this);" })
+				}
 			&nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
 		</td>
 		<td width="9%"> @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })</td>
 		<td width="23%">
-			@Html.TextBoxFor(p => p.Note, new { @class = "form-control note" })
+				@Html.TextBoxFor(p => p.Note, new { @class = "form-control note" })
 		</td>
 		<td class="text-center" width="5%">
-			@*<a href="#" onclick="EditService(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
+				@*<a href="#" onclick="EditService(this)" class="grid-icon"><i class="far fa-edit"></i></a>*@
 			<a href="javascript:void(0)" onclick="RemovePoItemRow(this,'ServicesPOListIds')" class="grid-icon"><i class="far fa-trash-alt"></i></a>
 		</td>
-		@Html.HiddenFor(p => p.IsPoRemove, new { @class = "IsSPoRemove" })
-		@Html.HiddenFor(p => p.RemovePurchaseOrderId, new { @class = "RemoveSPurchaseOrderId" })
-		@Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
-		@Html.HiddenFor(p => p.PurchaseOrderDetailId, new { @class = "purchaseOrderDetailId" })
-		@Html.HiddenFor(p => p.JobTicketId)
-		@Html.HiddenFor(p => p.PurchaseOrderId, new { @class = "PoId" })
-		@Html.HiddenFor(p => p.ServiceId, new { @class = "itemId" })
-		@Html.HiddenFor(p => p.ServiceName)
-		@Html.HiddenFor(p => p.UOMforCustomerAndVendorId, new { @class = "UOMforCustomerAndVendorId" })
-		@Html.HiddenFor(p => p.UOMforCustomerAndVendorName, new { @class = "UOMforCustomerAndVendorName" })
-		@Html.HiddenFor(p => p.POUOMforCustomerAndVendorId, new { @class = "POUOMforCustomerAndVendorId" })
-		@Html.HiddenFor(p => p.POUOMforCustomerAndVendorName, new { @class = "POUOMforCustomerAndVendorName" })
-		@Html.HiddenFor(p => p.Quantity, new { @class = "usedQty" })
-		@Html.HiddenFor(p => p.RateTypeName)
-		@Html.HiddenFor(p => p.Rate)
-		@Html.HiddenFor(p => p.IsTaxApply)
-		@Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
-		@Html.HiddenFor(p => p.Amount)
-		@Html.HiddenFor(p => p.Note)
-		@Html.HiddenFor(p => p.IsMarkUp, new { @class = "IsMarkUp" })
-		@Html.HiddenFor(p => p.MarkUpAmount, new { @class = "MarkUpAmount" })
-		@Html.HiddenFor(p => p.IsAsset, new { @class = "IsAsset" })
-		@Html.HiddenFor(p => p.UOMType, new { @class = "UOMType" })
-	}
+			@Html.HiddenFor(p => p.IsPoRemove, new { @class = "IsSPoRemove" })
+			@Html.HiddenFor(p => p.RemovePurchaseOrderId, new { @class = "RemoveSPurchaseOrderId" })
+			@Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
+			@Html.HiddenFor(p => p.PurchaseOrderDetailId, new { @class = "purchaseOrderDetailId" })
+			@Html.HiddenFor(p => p.JobTicketId)
+			@Html.HiddenFor(p => p.PurchaseOrderId, new { @class = "PoId" })
+			@Html.HiddenFor(p => p.ServiceId, new { @class = "itemId" })
+			@Html.HiddenFor(p => p.ServiceName)
+			@Html.HiddenFor(p => p.UOMforCustomerAndVendorId, new { @class = "UOMforCustomerAndVendorId" })
+			@Html.HiddenFor(p => p.UOMforCustomerAndVendorName, new { @class = "UOMforCustomerAndVendorName" })
+			@Html.HiddenFor(p => p.POUOMforCustomerAndVendorId, new { @class = "POUOMforCustomerAndVendorId" })
+			@Html.HiddenFor(p => p.POUOMforCustomerAndVendorName, new { @class = "POUOMforCustomerAndVendorName" })
+			@Html.HiddenFor(p => p.Quantity, new { @class = "usedQty" })
+			@Html.HiddenFor(p => p.RateTypeName)
+			@Html.HiddenFor(p => p.Rate)
+			@Html.HiddenFor(p => p.IsTaxApply)
+			@Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
+			@Html.HiddenFor(p => p.Amount)
+			@Html.HiddenFor(p => p.Note)
+			@Html.HiddenFor(p => p.IsMarkUp, new { @class = "IsMarkUp" })
+			@Html.HiddenFor(p => p.MarkUpAmount, new { @class = "MarkUpAmount" })
+			@Html.HiddenFor(p => p.IsAsset, new { @class = "IsAsset" })
+			@Html.HiddenFor(p => p.UOMType, new { @class = "UOMType" })
+		}
 </tr>
-@{
-	var index = (int)ViewData["Index"];
-}
-<tr class="image-row" data-for-row="@index">
+
+<tr class="image-row" data-index="@index">
 	<td colspan="9" style="padding: 10px 20px;">
 		<div class="image-upload-section">
 			<input type="file"
@@ -169,18 +170,18 @@
 			</button>
 
 			<div id="images-container-@index" class="uploaded-images-list">
-				@if (Model.ExistingImages != null)
-				{
-					foreach (var img in Model.ExistingImages)
+					@if (Model.ExistingImages != null)
 					{
+						foreach (var img in Model.ExistingImages)
+						{
 						<img src="@img.Url" alt="Image" class="thumbnail" width="60" height="60" />
+						}
 					}
-				}
 			</div>
 
 			<small class="text-muted">
 				<span id="image-count-@index">
-					@(Model.ExistingImages?.Count ?? 0) / @Model.MaxImageCount images
+						@(Model.ExistingImages?.Count ?? 0) / @Model.MaxImageCount images
 				</span> uploaded (min required: @Model.MinImageCount).
 			</small>
 		</div>

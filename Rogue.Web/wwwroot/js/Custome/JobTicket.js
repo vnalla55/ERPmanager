@@ -8519,6 +8519,7 @@ function RemovePoItemRow(that, id) {
             var ponID = $row.find('#ServicesPOListIds').val();
             var poName = $row.find('#ServicesPOListIds option:selected').text();
             var isasset = $row.find('option:selected').attr("data-isasset");
+
             if (ponID == undefined && poName == "" && isasset == undefined) {
                 ponID = $row.find('#hdnPOId').val() + ',' + $row.find('#hdnServicesId').val();
                 poName = $row.find('td').eq(0).text();
@@ -8534,9 +8535,8 @@ function RemovePoItemRow(that, id) {
             if (detailid != undefined && detailid > 0)
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Service', qty: quantity });
 
-            var index = $row.next('.image-row').attr('data-for-row');
-            $(`#images-container-${index}`).remove();
-            $row.next('.image-row').remove();
+            var index = $row.attr('data-index');
+            $(`.image-row[data-index="${index}"]`).remove();
             $row.remove();
             return;
         }
