@@ -778,17 +778,17 @@ $(document).ready(function () {
     });
     var issaveAsDraft = false;
     var fdata = new FormData();
-    function removeDiv(that, Id) {
-        if (Id !== undefined || Id === '0') {
-            var fileNameToRemove = that.id;
-            fileCollection = fileCollection.filter(function (file) {
-                return file.name !== fileNameToRemove;
-            });
+    //function removeDiv(that, Id) {
+    //    if (Id !== undefined || Id === '0') {
+    //        var fileNameToRemove = that.id;
+    //        fileCollection = fileCollection.filter(function (file) {
+    //            return file.name !== fileNameToRemove;
+    //        });
 
-            $(that).parent('div').remove();
-            return;
-        }
-    }
+    //        $(that).parent('div').remove();
+    //        return;
+    //    }
+    //}
 
     $(document).on("click", "#IsSaveAsDraft", function () {
         issaveAsDraft = true;
@@ -9791,7 +9791,18 @@ async function onImagesSelected(fileInput, index) {
         }
 
         const previewURL = URL.createObjectURL(file);
-        container.append(`<img src="${previewURL}" class="thumbnail" width="60" height="60" />`);
+        container.append(`
+<div class="img-box mtp10" style="width: 70px; height: 70px;">
+    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+        <i class="fas fa-times"></i>
+    </a>
+    <div class="file-img" style="min-height: 70px;">
+        <div class="d-table-cell align-middle">
+            <img class="thumbnail" src="${previewURL}" alt="${file.name}" style="width: 70px; height: 70px;"/>
+        </div>
+    </div>
+</div>
+        `);
         currentCount++;
 
         const fileIndex = fileCollection.length;
