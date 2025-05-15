@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Newtonsoft.Json;
 using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using System;
@@ -62,6 +63,8 @@ namespace Rogue.Common.Models
         public string IsViewOnly { get; set; }
         public List<JobTicketWithDetailsViewModel> RelatedJobTickets { get; set; } = new List<JobTicketWithDetailsViewModel>();
         public List<ImageCountUpdateViewModel> ImageCounts { get; set; } = new List<ImageCountUpdateViewModel>();
+        public bool MinimumRequiredImages { get; set; }
+        public bool UseDefaultRequiredImageCount { get; set; }
 
 
         public AFENumberViewModel()
@@ -122,8 +125,22 @@ namespace Rogue.Common.Models
 
     public class ImageCountUpdateViewModel
     {
-        public Guid JobTicketId { get; set; }
         public Guid ItemCodeId { get; set; }
         public int ImageCount { get; set; }
+    }
+
+    public class ItemCodeDropdownModel
+    {
+        public Guid ItemCodeId { get; set; }
+        public string ItemCodeName { get; set; }
+        public int RequiredImageCount { get; set; }
+    }
+
+    public class SaveManualImageRequest
+    {
+        [JsonProperty("afeNumberId")]
+        public Guid AfeNumberId { get; set; }
+        [JsonProperty("items")]
+        public List<ImageCountUpdateViewModel> Items { get; set; }
     }
 }

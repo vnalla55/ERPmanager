@@ -534,7 +534,7 @@ function ClearAllFilters(gridName) {
 $(document).on("submit", "#formAFENumber", function (e) {
     AFENumberValidation();
     e.preventDefault();
-
+    debugger;
     var form = $(this);
 
     form.ajaxSubmit({

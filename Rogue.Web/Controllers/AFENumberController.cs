@@ -1021,5 +1021,64 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
+        [HttpGet]
+        public IActionResult GetItemCodeList()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("AFENumber/GetItemCodeList", tokenValue);
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(new ApiResponseModel
+                    {
+                        Code = (int)HttpStatusCode.NoContent,
+                        Message = "No item codes found."
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController - GetItemCodeList  {ex.Message}");
+                return Json(new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = "An error occurred while fetching item codes."
+                });
+            }
+        }
+
+        [HttpPost]
+        public IActionResult SaveManualServiceItems([FromBody] SaveManualImageRequest model)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var payload = JsonConvert.SerializeObject(model);
+
+                
+                response = _apiHelper.PostAsync("AFENumber/SaveManualServiceItems", payload, token);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController SaveManualServiceItems - {ex.Message}");
+                response = new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = "An error occurred while saving."
+                };
+            }
+
+            return Json(response);
+        }
+
     }
 }

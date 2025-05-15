@@ -509,5 +509,54 @@ namespace Rogue.API.Controllers
         }
 
         #endregion
+
+        #region GetItemCodes
+        [HttpGet]
+        [Route("GetItemCodeList")]
+        public IActionResult GetItemCodeList()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var data = _afeNumberRepo.GetActiveItemCodesWithImageCount();
+                response.Code = (int)HttpStatusCode.OK;
+                response.Data = data;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController GetItemCodeList - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to fetch item codes.";
+            }
+            return Ok(response);
+        }
+        #endregion
+
+        [HttpPost]
+        [Route("SaveManualServiceItems")]
+        public IActionResult SaveManualServiceItems([FromBody] SaveManualImageRequest model)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (model == null || model.AfeNumberId == Guid.Empty || model.Items == null || !model.Items.Any())
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+                    return StatusCode(response.Code, response);
+                }
+
+                response = _afeNumberRepo.SaveManualServiceItems(model.AfeNumberId, model.Items);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController SaveManualServiceItems - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
     }
 }

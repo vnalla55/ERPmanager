@@ -15768,7 +15768,7 @@ namespace Rogue.API.Repository
                     .FirstOrDefault();
 
                 var overrideCount = db.AFEJobTicketItemImageCounts
-                    .Where(x => x.ItemCodeId == itemCodeId && x.JobTicketId == jobTicketId)
+                    .Where(x => x.ItemCodeId == itemCodeId /*&& x.JobTicketId == jobTicketId*/)
                     .Select(x => (int)x.ImageCount)
                     .FirstOrDefault();
 
