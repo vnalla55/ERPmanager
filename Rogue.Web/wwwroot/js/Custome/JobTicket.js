@@ -940,7 +940,7 @@ $(document).ready(function () {
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
-                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress ?? ''});
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].City", value: addre.city });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Region", value: addre.state });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country });

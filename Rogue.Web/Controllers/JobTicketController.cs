@@ -541,10 +541,10 @@ namespace Rogue.Web.Controllers
 							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
 							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DisplayName.ToString()), "JobTicketDocumentsViewModels[" + m + "].DisplayName");
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Country.ToString()), "JobTicketDocumentsViewModels[" + m + "].Country");
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].City.ToString()), "JobTicketDocumentsViewModels[" + m + "].City");
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Region.ToString()), "JobTicketDocumentsViewModels[" + m + "].Region");
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Street.ToString()), "JobTicketDocumentsViewModels[" + m + "].Street");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Country ?? string.Empty), "JobTicketDocumentsViewModels[" + m + "].Country");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].City ?? string.Empty), "JobTicketDocumentsViewModels[" + m + "].City");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Region ?? string.Empty), "JobTicketDocumentsViewModels[" + m + "].Region");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Street ?? string.Empty), "JobTicketDocumentsViewModels[" + m + "].Street");
 						}
 						else
 						{
@@ -552,10 +552,6 @@ namespace Rogue.Web.Controllers
 							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FileName.ToString()), "JobTicketDocumentsViewModels[" + m + "].FileName");
 							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
 							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Country.ToString()), "JobTicketDocumentsViewModels[" + m + "].Country");
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].City.ToString()), "JobTicketDocumentsViewModels[" + m + "].City");
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Region.ToString()), "JobTicketDocumentsViewModels[" + m + "].Region");
-                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Street.ToString()), "JobTicketDocumentsViewModels[" + m + "].Street");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DisplayName.ToString()), "JobTicketDocumentsViewModels[" + m + "].DisplayName");
 						}
 					}
