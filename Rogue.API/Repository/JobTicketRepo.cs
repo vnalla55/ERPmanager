@@ -1205,6 +1205,48 @@ namespace Rogue.API.Repository
                         {
                             db.JobTicketServiceDetail.AddRange(newServiceAdd);
                         }
+                        // --- Save per-line uploaded images for each Service row ---
+                        if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
+                        {
+                            foreach (var service in request.JobTicketServiceDetailViewModels)
+                            {
+                                if (service.UploadedImages != null && service.UploadedImages.Count > 0)
+                                {
+                                    foreach (var image in service.UploadedImages)
+                                    {
+                                        if (image.file != null)
+                                        {
+                                            using (MemoryStream ms = new MemoryStream())
+                                            {
+                                                image.file.CopyTo(ms);
+                                                byte[] fileBytes = ms.ToArray();
+                                                string base64 = Convert.ToBase64String(fileBytes);
+                                                image.ImageBase64 = base64;
+                                            }
+
+                                            string name = Guid.NewGuid().ToString();
+                                            string savedImageName = doc.SaveImage(image.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+
+                                            var document = new JobTicketDocuments
+                                            {
+                                                JobTicketId = jobTicket.JobTicketId,
+                                                FileName = savedImageName,
+                                                DisplayName = image.DisplayName,
+                                                Latitude = image.Latitude,
+                                                Longitude = image.Longitude,
+                                                CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
+                                                CreatedBy = image.CreatedBy,
+                                                PurchaseOrderId = service.PurchaseOrderId,
+                                                ItemCodeId = service.ItemCodeId,
+                                                RowId = service.Id // This connects the image to the specific Service line row
+                                            };
+
+                                            db.JobTicketDocuments.Add(document);
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         #endregion
 
                         #region Delete Old deleted records In Material Tab
@@ -15714,19 +15756,34 @@ namespace Rogue.API.Repository
         /// Fetches RequiredImageCount for a given ItemCodeId from the ItemCode table.
         /// </summary>
         /// <param name="itemCodeId">The GUID of the item code</param>
+        /// <param name="jobTicketId">The GUID of the item code</param>
         /// <returns>Required number of images (int)</returns>
-        public int GetRequiredImageCountByItemCodeId(Guid itemCodeId)
+        public int GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
         {
             try
             {
-                return db.ItemCode
-                         .Where(x => x.ItemCodeId.ToString().ToLower() == itemCodeId.ToString().ToLower())
-                         .Select(x => x.RequiredImageCount)
-                         .FirstOrDefault();
+                var defaultCount = db.ItemCode
+                    .Where(x => x.ItemCodeId == itemCodeId)
+                    .Select(x => (int)x.RequiredImageCount)
+                    .FirstOrDefault();
+
+                var overrideCount = db.AFEJobTicketItemImageCounts
+                    .Where(x => x.ItemCodeId == itemCodeId /*&& x.JobTicketId == jobTicketId*/)
+                    .Select(x => (int)x.ImageCount)
+                    .FirstOrDefault();
+
+                if(overrideCount == 0)
+                {
+                    return defaultCount;
+                }
+                else
+                {
+                    return overrideCount;
+                }
             }
             catch (Exception ex)
             {
-                _logger.LogError($"JobTicketRepo GetRequiredImageCountByItemCodeId - {ex}");
+                _logger.LogError($"JobTicketRepo GetEffectiveImageCount - {ex}");
                 return 0;
             }
         }

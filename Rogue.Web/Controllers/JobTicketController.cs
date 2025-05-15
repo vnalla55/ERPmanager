@@ -552,9 +552,54 @@ namespace Rogue.Web.Controllers
 						}
 					}
 				}
-				// multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
 
-				multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
+                if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
+                {
+                    for (int i = 0; i < request.JobTicketServiceDetailViewModels.Count; i++)
+                    {
+                        var item = request.JobTicketServiceDetailViewModels[i];
+                        if (item.ImageFiles != null && item.ImageFiles.Count > 0)
+                        {
+                            for (int j = 0; j < item.ImageFiles.Count; j++)
+                            {
+                                var file = item.ImageFiles[j];
+                                if (file != null)
+                                {
+                                    var fileContent = new ByteArrayContent(GetFileBytes(file));
+                                    fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data");
+                                    multiContent.Add(fileContent, $"JobTicketServiceDetailViewModels[{i}].ImageFiles", file.FileName);
+                                }
+                            }
+                        }
+                        if (item.UploadedImages != null && item.UploadedImages.Count > 0)
+                        {
+                            for (int j = 0; j < item.UploadedImages.Count; j++)
+                            {
+                                var doc = item.UploadedImages[j];
+                                if (doc.file != null)
+                                {
+                                    var fileContent = new ByteArrayContent(GetFileBytes(doc.file));
+                                    fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data");
+                                    multiContent.Add(fileContent, $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].file", doc.file.FileName);
+
+                                    multiContent.Add(new StringContent(doc.DisplayName ?? ""), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].DisplayName");
+                                    multiContent.Add(new StringContent(doc.Latitude.ToString()), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].Latitude");
+                                    multiContent.Add(new StringContent(doc.Longitude.ToString()), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].Longitude");
+                                    multiContent.Add(new StringContent(doc.ItemCodeId?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].ItemCodeId");
+                                    multiContent.Add(new StringContent(doc.PurchaseOrderId.ToString()), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].PurchaseOrderId");
+                                    multiContent.Add(new StringContent(doc.RowId.ToString()), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].RowId");
+                                }
+                            }
+                        }
+                        multiContent.Add(new StringContent(item.Id.ToString()), $"JobTicketServiceDetailViewModels[{i}].RowId");
+                        multiContent.Add(new StringContent(item.PurchaseOrderId.ToString()), $"JobTicketServiceDetailViewModels[{i}].PurchaseOrderId");
+                        multiContent.Add(new StringContent(item.ServiceId.ToString()), $"JobTicketServiceDetailViewModels[{i}].ServiceId");
+                    }
+                }
+
+                // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
+
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
 				multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEquipmentsDetailViewModels ?? new List<JobTicketEquipmentsDetailViewModel>())), "JobTicketEquipmentsDetailViewModels");
 				multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketFleetDetailViewModels ?? new List<JobTicketFleetDetailViewModel>())), "JobTicketFleetDetailViewModels");
 				multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketHaulDetailViewModels ?? new List<JobTicketHaulDetailViewModel>())), "JobTicketHaulDetailViewModels");
@@ -693,25 +738,21 @@ namespace Rogue.Web.Controllers
 		}
 
         [HttpGet]
-        public IActionResult GetRequiredImageCountByItemCodeId(Guid itemCodeId)
+        public IActionResult GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
         {
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var response = _apiHelper.GetAsync("JobTicket/GetRequiredImageCountByItemCodeId?itemCodeId=" + itemCodeId, tokenValue);
+                var response = _apiHelper.GetAsync($"JobTicket/GetEffectiveImageCount?itemCodeId={itemCodeId}&jobTicketId={jobTicketId}", tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK)
-                {
                     return Json(response.Data);
-                }
                 else
-                {
                     return Json(0);
-                }
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Web JobTicketController GetRequiredImageCountByItem - {ex}");
+                _logger.LogError($"Web JobTicketController GetEffectiveImageCount - {ex}");
                 return Json(0);
             }
         }
@@ -1773,12 +1814,14 @@ namespace Rogue.Web.Controllers
 		/// This method is used to render a blank form for adding new services to a job ticket.
 		/// It initializes the view model with default values and returns it as a partial view.
 		/// </remarks>
-		public IActionResult AddBlankServiceList(long custId, long branchId, Guid projectId, List<long> itemCategories, Guid jobTypeId, bool isMobileUI = false)
+		public IActionResult AddBlankServiceList(long custId, long branchId, Guid projectId, List<long> itemCategories, Guid jobTypeId, int index, bool isMobileUI = false)
 		{
 			ApiResponseModel response = new ApiResponseModel();
 			try
 			{
-				var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+				ViewData["Index"] = index;
+
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
 				var itemClassResponse = _apiHelper.GetAsync("Common/GetItemClassByBranch?branchId=" + branchId, tokenValue);
 

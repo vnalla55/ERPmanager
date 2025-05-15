@@ -202,6 +202,23 @@ namespace Rogue.API.Controllers
                 jobTicketViewModelRequest.JobTicketMaterialDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketMaterialDetailViewModel>>(request.JobTicketMaterialDetailViewModels);
                 jobTicketViewModelRequest.JobTicketEmployeeDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketEmployeeDetailViewModel>>(request.JobTicketEmployeeDetailViewModels);
                 jobTicketViewModelRequest.JobTicketDocumentsViewModels = request.JobTicketDocumentsViewModels;
+                if (jobTicketViewModelRequest.JobTicketServiceDetailViewModels != null)
+                {
+                    foreach (var service in jobTicketViewModelRequest.JobTicketServiceDetailViewModels)
+                    {
+                        if (service.UploadedImages != null && service.UploadedImages.Count > 0)
+                        {
+                            foreach (var doc in service.UploadedImages)
+                            {
+                                if (doc.file != null)
+                                {
+                                    doc.CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
+                                    doc.CreatedOn = DateTime.UtcNow;
+                                }
+                            }
+                        }
+                    }
+                }
                 if (jobTicketViewModelRequest.JobTicketDocumentsViewModels != null) { 
                 foreach(var item in jobTicketViewModelRequest.JobTicketDocumentsViewModels)
                 {
@@ -687,17 +704,20 @@ namespace Rogue.API.Controllers
         }
 
         [HttpGet]
-        [Route("GetRequiredImageCountByItemCodeId")]
-        public IActionResult GetRequiredImageCountByItemCodeId(Guid itemCodeId)
+        [Route("GetEffectiveImageCount")]
+        public IActionResult GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
         {
+            ApiResponseModel response = new ApiResponseModel();
             try
             {
-                int count = _jobTicketRepo.GetRequiredImageCountByItemCodeId(itemCodeId);
-                return Ok(count);
+                int count = _jobTicketRepo.GetEffectiveImageCount(itemCodeId, jobTicketId);
+                response.Data = count;
+                response.Code = (int)HttpStatusCode.OK;
+                return StatusCode(response.Code, response);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"JobTicketController GetRequiredImageCountByItemCodeId - {ex}");
+                _logger.LogError($"JobTicketController GetEffectiveImageCount - {ex}");
                 return StatusCode(500, 0);
             }
         }

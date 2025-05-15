@@ -17,7 +17,16 @@
 }
 
 <style type="text/css">
+	.img-box .file-img .thumbnail {
+		border-radius: 6px;
+	}
 
+	.img-box > a {
+		padding: 3px 5px;
+		font-size: 12px;
+		right: -8px;
+		top: -8px;
+	}
 	.ui-autocomplete {
 		max-height: 300px;
 		overflow-y: auto;
@@ -893,9 +902,14 @@
 												</tr>
 											</thead>
 											<tbody>
-												@foreach (var item in Model.JobTicketServiceDetailViewModels)
+												@for (int i = 0; i < Model.JobTicketServiceDetailViewModels.Count; i++)
 												{
-													{ await Html.RenderPartialAsync("_AddService", item); }
+													var viewData = new ViewDataDictionary(ViewData)
+											{
+											{ "Index", i }
+											};
+
+													await Html.RenderPartialAsync("_AddService", Model.JobTicketServiceDetailViewModels[i], viewData);
 												}
 											</tbody>
 										</table>
@@ -1271,7 +1285,7 @@
 						</div>
 					</div>
 				</div>
-		
+
 				<div class="col-md-12 mt-3 text-right">
 					<div class="border-bottom ptp10 pl-3 pr-3 pbp10">
 						<div class="row align-items-center text-left">
@@ -1450,14 +1464,22 @@
 
 	<script>
 		function removeDiv(that, Id) {
-			if (Id !== undefined || Id === '0') {
-				var fileNameToRemove = that.id;
-				fileCollection = fileCollection.filter(function (file) {
-					return file.name !== fileNameToRemove;
-				});
+			const $imgBox = $(that).closest('.img-box');
+			const container = $imgBox.closest('.uploaded-images-list');
+			const index = container.attr('id').replace('images-container-', '');
+			const countSpan = $(`#image-count-${index}`);
+			const input = $(`#file-input-${index}`);
+			const max = parseInt(input.data('max')) || 0;
 
-				$(that).parent('div').remove();
-				return;
+			const fileNameToRemove = that.id;
+			fileCollection = fileCollection.filter(file => file.name !== fileNameToRemove);
+			$imgBox.remove();
+
+			const currentCount = container.find("img.thumbnail").length;
+			countSpan.text(`${currentCount} / ${max} images`);
+
+			if (currentCount < max) {
+				$(`#add-img-btn-${index}`).prop("disabled", false);
 			}
 		}
 	</script>
