@@ -4,78 +4,80 @@ var longitude = 0;
 var addre;
 
 async function reverseGeocode(lat, lng) {
-    //const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${googleMapsApiKey}`;
+    debugger;
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${googleMapsApiKey}`;
     try {
         if (lat == 0 && lng == 0) {
             return { country: "", state: "", city: "", streetAddress: "" }; 
         }
-        //const response = await fetch(url);
-        //const data = await response.json();
+        const response = await fetch(url);
+        const data = await response.json();
 
-        //if (data.status !== "OK" || !data.results || data.results.length === 0) {
-        //    throw new Error("No results found");
-        //}
+        if (data.status !== "OK" || !data.results || data.results.length === 0) {
+            throw new Error("No results found");
+        }
 
-        //const result = data.results[0];
-        const result = {
-            address_components: [
-                {
-                    long_name: "1600",
-                    short_name: "1600",
-                    types: ["street_number"]
-                },
-                {
-                    long_name: "Amphitheatre Parkway",
-                    short_name: "Amphitheatre Pkwy",
-                    types: ["route"]
-                },
-                {
-                    long_name: "Mountain View",
-                    short_name: "Mountain View",
-                    types: ["locality", "political"]
-                },
-                {
-                    long_name: "Santa Clara County",
-                    short_name: "Santa Clara County",
-                    types: ["administrative_area_level_2", "political"]
-                },
-                {
-                    long_name: "California",
-                    short_name: "CA",
-                    types: ["administrative_area_level_1", "political"]
-                },
-                {
-                    long_name: "United States",
-                    short_name: "US",
-                    types: ["country", "political"]
-                },
-                {
-                    long_name: "94043",
-                    short_name: "94043",
-                    types: ["postal_code"]
-                }
-            ],
-            formatted_address: "1600 Amphitheatre Parkway, Mountain View, CA 94043, USA",
-            geometry: {
-                location: {
-                    lat: 37.4224764,
-                    lng: -122.0842499
-                },
-                location_type: "ROOFTOP",
-                viewport: {
-                    northeast: {
-                        lat: 37.4238253802915,
-                        lng: -122.0829009197085
-                    },
-                    southwest: {
-                        lat: 37.4211274197085,
-                        lng: -122.0855988802915
-                    }
-                }
-            },
-            place_id: "ChIJ2eUgeAK6j4ARbn5u_wAGqWA",
-            types: ["street_address"]
-        };
+        const result = data.results[0];
+
+        //const result = {
+        //    address_components: [
+        //        {
+        //            long_name: "1600",
+        //            short_name: "1600",
+        //            types: ["street_number"]
+        //        },
+        //        {
+        //            long_name: "Amphitheatre Parkway",
+        //            short_name: "Amphitheatre Pkwy",
+        //            types: ["route"]
+        //        },
+        //        {
+        //            long_name: "Mountain View",
+        //            short_name: "Mountain View",
+        //            types: ["locality", "political"]
+        //        },
+        //        {
+        //            long_name: "Santa Clara County",
+        //            short_name: "Santa Clara County",
+        //            types: ["administrative_area_level_2", "political"]
+        //        },
+        //        {
+        //            long_name: "California",
+        //            short_name: "CA",
+        //            types: ["administrative_area_level_1", "political"]
+        //        },
+        //        {
+        //            long_name: "United States",
+        //            short_name: "US",
+        //            types: ["country", "political"]
+        //        },
+        //        {
+        //            long_name: "94043",
+        //            short_name: "94043",
+        //            types: ["postal_code"]
+        //        }
+        //    ],
+        //    formatted_address: "1600 Amphitheatre Parkway, Mountain View, CA 94043, USA",
+        //    geometry: {
+        //        location: {
+        //            lat: 37.4224764,
+        //            lng: -122.0842499
+        //        },
+        //        location_type: "ROOFTOP",
+        //        viewport: {
+        //            northeast: {
+        //                lat: 37.4238253802915,
+        //                lng: -122.0829009197085
+        //            },
+        //            southwest: {
+        //                lat: 37.4211274197085,
+        //                lng: -122.0855988802915
+        //            }
+        //        }
+        //    },
+        //    place_id: "ChIJ2eUgeAK6j4ARbn5u_wAGqWA",
+        //    types: ["street_address"]
+        //};
 
         const components = result.address_components;
 
@@ -705,10 +707,14 @@ $(document).ready(function () {
 
     var fdata = new FormData();
     $(document).on('click', '.previewImage', function () {
-        const fullPreviewImage = document.getElementById('fullPreviewImage');
         const fullPreview = document.getElementById('fullPreview');
         const coords = document.getElementById('fullPreviewCoords');
+        const imgDiv = document.getElementById('forImg');
 
+        // Clear previous image/address
+        imgDiv.innerHTML = "";
+
+        // Get data attributes from clicked image
         const lat = this.getAttribute('data-lat') || 'N/A';
         const lng = this.getAttribute('data-lng') || 'N/A';
         const crby = this.getAttribute('data-crby') || 'N/A';
@@ -716,12 +722,39 @@ $(document).ready(function () {
         const country = this.getAttribute('data-country') || 'N/A';
         const state = this.getAttribute('data-region') || 'N/A';
         const city = this.getAttribute('data-city') || 'N/A';
-        const streetAddress = this.getAttribute('data-street') || 'N/A';
-        fullPreviewImage.src = this.src;
+        const streetAddress = this.getAttribute('data-street') || '';
+
+        // Create the image element with the original ID
+        const img = document.createElement('img');
+        img.id = "fullPreviewImage";
+        img.src = this.src;
+        img.style.width = "100%";
+        img.style.height = "auto";
+        img.style.display = "block";
+        const addressDiv = document.createElement('div');
+        addressDiv.id = "addressPreview";
+        addressDiv.style.position = "absolute";
+        addressDiv.style.top = "10px";
+        addressDiv.style.right = "10px";
+        addressDiv.style.backgroundColor = "rgb(57 51 51 / 53%)";
+        addressDiv.style.padding = "5px 10px";
+        addressDiv.style.fontSize = "14px";
+        addressDiv.style.zIndex = "2";
+        addressDiv.style.borderRadius = "4px";
+        addressDiv.style.color = "white";
+
+        addressDiv.innerHTML = streetAddress === ''
+            ? `${city} <br /> ${state} <br /> ${country}`
+            : `${streetAddress} <br /> ${city} <br /> ${state} <br /> ${country}`;
+
+        imgDiv.appendChild(img);
+        if (country != 'N/A') {
+        imgDiv.appendChild(addressDiv);
+        }
         coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
-        addressPreview.innerHTML = `${streetAddress} <br /> ${city} <br /> ${state} <br /> ${country}`
         fullPreview.style.display = 'flex';
     });
+
 
     $(document).on('click', '#closePreview', function () {
         document.getElementById('fullPreview').style.display = 'none';
