@@ -75,7 +75,7 @@
 									<div class="col-sm-6 col-md-4">
 										<div class="form-group position-relative">
 											<div class="form-group position-relative">
-												@Html.HiddenFor(p => p.AFENumberId)
+												@Html.HiddenFor(m => m.AFENumberId, new { id = "AFENumberId" })
 												@Html.LabelFor(p => p.AFENumberOrAFEProperty, "AFE Number")
 												<samp class="text-danger">*</samp>
 												@Html.TextBoxFor(p => p.AFENumberOrAFEProperty, "", new { @class = "form-control", @maxlength = "100" })
@@ -133,18 +133,49 @@
 											</div>
 										</div>
 									</div>
+									@if (Model.AFENumberId != Guid.Empty)
+									{
 									<div class="col-sm-6 col-md-4">
 										<div class="form-group position-relative">
-											<div class="form-check mt-4">
-												@Html.CheckBoxFor(m => m.MinimumRequiredImages, new { id = "chkMinRequiredImages", @class = "form-check-input" })
-												<label class="form-check-label" for="chkMinRequiredImages">Minimum Required Images</label>
-											</div>
-											<div class="form-check mt-2">
-												@Html.CheckBoxFor(m => m.UseDefaultRequiredImageCount, new { id = "chkUseDefaultCount", @class = "form-check-input" })
-												<label class="form-check-label" for="chkUseDefaultCount">Use Default Required Image Count</label>
+											<div class="form-group mt-2">
+												<label class="d-block">Minimum Required Images</label>
+												<div class="btn-group btn-group-toggle" data-toggle="buttons">
+													<label class="btn btn-outline-dark @(Model.MinimumRequiredImages ? "active" : "")">
+														@Html.RadioButtonFor(m => m.MinimumRequiredImages, true, new
+															{
+																id = "MinimumRequiredImages_Yes",
+																autocomplete = "off",
+																onchange = "onMinimumRequiredImagesChanged(this)"
+															}) Yes
+													</label>
+													<label class="btn btn-outline-dark @(!Model.MinimumRequiredImages ? "active" : "")">
+														@Html.RadioButtonFor(m => m.MinimumRequiredImages, false, new
+															{
+																id = "MinimumRequiredImages_No",
+																autocomplete = "off",
+																onchange = "onMinimumRequiredImagesChanged(this)"
+															}) No
+													</label>
+
+												</div>
 											</div>
 										</div>
 									</div>
+									
+									<div class="col-sm-6 col-md-4">
+										<div class="form-group mt-2">
+											<label class="d-block">Use Default Required Image Count</label>
+											<div class="btn-group btn-group-toggle" data-toggle="buttons">
+												<label class="btn btn-outline-dark @(Model.UseDefaultRequiredImageCount ? "active" : "")">
+													@Html.RadioButtonFor(m => m.UseDefaultRequiredImageCount, true, new { id = "UseDefaultRequiredImageCount_Yes", autocomplete = "off" }) Yes
+												</label>
+												<label class="btn btn-outline-dark @(!Model.UseDefaultRequiredImageCount ? "active" : "")">
+													@Html.RadioButtonFor(m => m.UseDefaultRequiredImageCount, false, new { id = "UseDefaultRequiredImageCount_No", autocomplete = "off" }) No
+												</label>
+											</div>
+										</div>
+									</div>
+									}
 									<div class="col-sm-12 col-md-12">
 										<div class="form-group position-relative">
 											<label for="exampleInputEmail1">Description / Note</label>
@@ -227,30 +258,80 @@
 		<script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
 		<script>
 			var serviceItemIndex = @Model.ImageCounts.Count;
+			function updateMinimumRequiredImagesState() {
+				const hasManualItems = $("#manualServiceItemsContainer .service-item-row").length > 0;
 
-			$(document).ready(function () {
-				toggleManualSection();
+				if (hasManualItems) {
+					$("#MinimumRequiredImages_No").prop("disabled", true);
+					$("label[for='MinimumRequiredImages_No']").addClass("disabled");
+				} else {
+					$("#MinimumRequiredImages_No").prop("disabled", false);
+					$("label[for='MinimumRequiredImages_No']").removeClass("disabled");
+				}
+			}
+			const observer = new MutationObserver(function (mutationsList, observer) {
+				updateMinimumRequiredImagesState();
+			});
 
-				$("#chkMinRequiredImages").change(function () {
-					toggleManualSection();
-				});
-
-				$("#btnAddManualServiceItem").click(function () {
-					addManualServiceItemRow(serviceItemIndex++);
-				});
-
-				$(document).on('click', '.remove-service-item', function () {
-					$(this).closest('.service-item-row').remove();
-				});
-
-							function toggleManualSection() {
+			observer.observe(document.getElementById("manualServiceItemsContainer"), {
+				childList: true,
+				subtree: true
+			});
+			function toggleManualSection() {
 				const hasExistingRows = $("#manualServiceItemsContainer .service-item-row").length > 0;
-				if ($("#chkMinRequiredImages").is(":checked") || hasExistingRows) {
+				const isMinRequiredImagesYes = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
+				if (isMinRequiredImagesYes || hasExistingRows) {
 					$("#manualServiceItemSection").slideDown();
 				} else {
 					$("#manualServiceItemSection").slideUp();
 				}
 			}
+			function onMinimumRequiredImagesChanged(radio) {
+			const selectedValue = $(radio).val() === "True";
+			const afenumberId = $('#AFENumberId').val();
+
+			$('input[name="MinimumRequiredImages"]').prop('disabled', true);
+
+				$.ajax({
+					url: '/AFENumber/UpdateMinimumRequiredImages',
+					type: 'POST',
+					contentType: 'application/json',
+					data: JSON.stringify({
+						MinimumRequiredImages: selectedValue,
+						AfeNumberId: afenumberId
+					}), success: function (res) {
+						console.log("API success:", res);
+						toggleManualSection();
+					},
+					error: function (err) {
+						console.error("API error:", err);
+						alert("Failed to update setting.");
+					},
+					complete: function () {
+						$('input[name="MinimumRequiredImages"]').prop('disabled', false);
+					}
+				});
+			}
+
+			$(document).ready(function () {
+				updateMinimumRequiredImagesState();
+				toggleManualSection();
+
+				$('input[name="MinimumRequiredImages"]').on('change', function () {
+					toggleManualSection();
+				});
+
+				$('#btnAddManualServiceItem').on('click', function () {
+					addManualServiceItemRow(serviceItemIndex++);
+				});
+
+
+				$(document).on('click', '.remove-service-item', function () {
+					$(this).closest('.service-item-row').remove();
+				});
+
+
+
 
 				function addManualServiceItemRow(index) {
 					var row = `

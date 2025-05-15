@@ -143,4 +143,10 @@ namespace Rogue.Common.Models
         [JsonProperty("items")]
         public List<ImageCountUpdateViewModel> Items { get; set; }
     }
+
+	public class MinimumRequiredImagesUpdateModel
+	{
+		public bool MinimumRequiredImages { get; set; }
+		public string AfeNumberId { get; set; }
+	}
 }

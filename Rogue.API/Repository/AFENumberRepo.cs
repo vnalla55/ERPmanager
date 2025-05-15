@@ -132,8 +132,10 @@ namespace Rogue.API.Repository
         ApiResponseModel ImportExcelSave(List<AFENumberViewModel> request, Guid adminUserId);
         List<object> GetActiveItemCodesWithImageCount();
         ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items);
+        ApiResponseModel MinimumRequiredImages(bool isMinimumRequiredimages, string AfeNumberId);
 
-    }
+
+	}
 
     public class AFENumberRepo : IAFENumberRepo
     {
@@ -215,8 +217,9 @@ namespace Rogue.API.Repository
                                                              CreatedDate = a.CreatedDate,
                                                              UpdatedBy = a.UpdatedBy,
                                                              UpdatedDate = a.UpdatedDate,
-                                                             Status = a.Status
-                                                         }).FirstOrDefault();
+                                                             Status = a.Status,
+															 MinimumRequiredImages = (bool)a.MinimumRequiredImages
+														 }).FirstOrDefault();
                 if (aFENumberViewModel != null)
                 {
                     aFENumberViewModel.ListOfCustomer = (from r in db.Customer
@@ -1001,5 +1004,25 @@ namespace Rogue.API.Repository
 
             return response;
         }
-    }
+
+        public ApiResponseModel MinimumRequiredImages(bool isMinimumRequiredimages, string AfeNumberId)
+        {
+			ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var AFE = db.AFENumber.Where(c => c.AFENumberId.ToString() == AfeNumberId).FirstOrDefault();
+                AFE.MinimumRequiredImages = isMinimumRequiredimages;
+                db.SaveChanges();
+				response.Code = (int)HttpStatusCode.OK;
+				response.Message = "MinimumRequiredImages saved successfully.";
+			}
+            catch(Exception ex)
+            {
+				_logger.LogError($"AFENumberRepo MinimumRequiredImages - {ex}");
+				response.Code = (int)HttpStatusCode.InternalServerError;
+				response.Message = "Failed to toggle MinimumRequiredImages.";
+			}
+			return response;
+		}
+	}
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Rogue.API.Helpers;
 using Rogue.API.Repository;
+using Rogue.Common.DBModels;
 using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using Rogue.Common.Models;
@@ -558,5 +559,26 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
 
-    }
+		[HttpPost]
+		[Route("minimumRequiredImages")]
+		public IActionResult minimumRequiredImages([FromBody] MinimumRequiredImagesUpdateModel minimumRequiredImagesUpdateModel)
+		{
+			ApiResponseModel response = new ApiResponseModel();
+			try
+			{
+                bool isMinimumRequiredimages = minimumRequiredImagesUpdateModel.MinimumRequiredImages;
+                string AfeNumberId = minimumRequiredImagesUpdateModel.AfeNumberId;
+				response = _afeNumberRepo.MinimumRequiredImages(isMinimumRequiredimages, AfeNumberId);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"AFENumberController minimumRequiredImages - {ex}");
+				response.Code = (int)HttpStatusCode.InternalServerError;
+				response.Message = CommonString.InternalServerError;
+			}
+
+			return StatusCode(response.Code, response);
+		}
+
+	}
 }

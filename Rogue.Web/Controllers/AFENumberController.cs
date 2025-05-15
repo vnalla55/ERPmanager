@@ -1080,5 +1080,30 @@ namespace Rogue.Web.Controllers
             return Json(response);
         }
 
-    }
+		[HttpPost]
+		public IActionResult UpdateMinimumRequiredImages([FromBody] MinimumRequiredImagesUpdateModel minimumRequiredImagesUpdateModel)
+        {
+			ApiResponseModel response = new ApiResponseModel();
+			try
+			{
+				var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+				var payload = JsonConvert.SerializeObject(minimumRequiredImagesUpdateModel);
+
+
+				response = _apiHelper.PostAsync("AFENumber/minimumRequiredImages", payload, token);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"AFENumberController minimumRequiredImages - {ex.Message}");
+				response = new ApiResponseModel
+				{
+					Code = (int)HttpStatusCode.InternalServerError,
+					Message = "An error occurred while saving."
+				};
+			}
+
+			return Json(response);
+		}
+
+	}
 }
