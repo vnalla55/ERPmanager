@@ -977,21 +977,38 @@ namespace Rogue.API.Repository
                     db.AFEJobTicketItemImageCounts.RemoveRange(toRemove);
                 }
 
-                // Add new manual items
                 foreach (var item in items)
                 {
-                    db.AFEJobTicketItemImageCounts.Add(new AFEJobTicketItemImageCount
+                    //Get ItemCodeName of the current ItemCodeId
+                    var itemCodeName = db.ItemCode
+                        .Where(ic => ic.ItemCodeId == item.ItemCodeId)
+                        .Select(ic => ic.ItemCodeName)
+                        .FirstOrDefault();
+
+                    if (string.IsNullOrEmpty(itemCodeName))
+                        continue;
+
+                    //Get all ItemCodeIds that match this ItemCodeName
+                    var matchingItemCodes = db.ItemCode
+                        .Where(ic => ic.ItemCodeName.ToLower() == itemCodeName.ToLower() && ic.Status == (int)StatusEnum.Active)
+                        .Select(ic => ic.ItemCodeId)
+                        .ToList();
+
+                    //Insert all matching ItemCodeIds
+                    foreach (var itemCodeId in matchingItemCodes)
                     {
-                        Id = Guid.NewGuid(),
-                        AFENumberId = afeNumberId,
-                        ItemCodeId = item.ItemCodeId,
-                        ImageCount = item.ImageCount,
-                        CreatedDate = DateTime.Now
-                    });
+                        db.AFEJobTicketItemImageCounts.Add(new AFEJobTicketItemImageCount
+                        {
+                            Id = Guid.NewGuid(),
+                            AFENumberId = afeNumberId,
+                            ItemCodeId = itemCodeId,
+                            ImageCount = item.ImageCount,
+                            CreatedDate = DateTime.Now
+                        });
+                    }
                 }
 
                 db.SaveChanges();
-
                 response.Code = (int)HttpStatusCode.OK;
                 response.Message = "Manual service items saved successfully.";
             }

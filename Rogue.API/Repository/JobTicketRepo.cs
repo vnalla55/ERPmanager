@@ -15758,28 +15758,29 @@ namespace Rogue.API.Repository
         /// <param name="itemCodeId">The GUID of the item code</param>
         /// <param name="jobTicketId">The GUID of the item code</param>
         /// <returns>Required number of images (int)</returns>
-        public int GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
+        public int GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
         {
             try
             {
-                var defaultCount = db.ItemCode
-                    .Where(x => x.ItemCodeId == itemCodeId)
-                    .Select(x => (int)x.RequiredImageCount)
+                if (string.IsNullOrEmpty(afeNumber))
+                    return 0;
+
+                // Step 1: Get AFE ID from number
+                var afeId = db.AFENumber
+                    .Where(afe => afe.AFENumberOrAFEProperty == afeNumber && afe.Status != (int)StatusEnum.Deleted)
+                    .Select(afe => afe.AFENumberId)
                     .FirstOrDefault();
 
-                var overrideCount = db.AFEJobTicketItemImageCounts
-                    .Where(x => x.ItemCodeId == itemCodeId /*&& x.JobTicketId == jobTicketId*/)
-                    .Select(x => (int)x.ImageCount)
+                if (afeId == Guid.Empty)
+                    return 0;
+
+                // Step 2: Only return the manual override if it exists
+                var manualImageCount = db.AFEJobTicketItemImageCounts
+                    .Where(x => x.AFENumberId == afeId && x.ItemCodeId == itemCodeId)
+                    .Select(x => x.ImageCount)
                     .FirstOrDefault();
 
-                if(overrideCount == 0)
-                {
-                    return defaultCount;
-                }
-                else
-                {
-                    return overrideCount;
-                }
+                return manualImageCount; // Returns 0 if no override found, as required
             }
             catch (Exception ex)
             {

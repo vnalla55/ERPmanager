@@ -626,32 +626,6 @@ $(document).ready(function () {
     $(document).on('click', '#closePreview', function () {
         document.getElementById('fullPreview').style.display = 'none';
     });
-    function validateRequiredImages() {
-        let valid = true;
-        const itemCodeImageCountMap = {};
-
-        // Group uploaded files by ItemCodeId instead of RowId
-        JobTicketDocumentsViewModels.forEach(doc => {
-            if (!itemCodeImageCountMap[doc.ItemCodeId])
-                itemCodeImageCountMap[doc.ItemCodeId] = [];
-            itemCodeImageCountMap[doc.ItemCodeId].push(doc);
-        });
-
-        $(".data-item").each(function () {
-            const $row = $(this);
-            const itemCodeId = $row.data("itemcodeid"); // Get from <tr data-itemcodeid="...">
-            const requiredCount = RequiredImageCountMap[itemCodeId] || 0;
-            const actualCount = (itemCodeImageCountMap[itemCodeId] || []).length;
-
-            if (requiredCount > 0 && actualCount < requiredCount) {
-                toastr.error(`Line item for ${itemCodeId} requires ${requiredCount} images. Only ${actualCount} uploaded.`);
-                valid = false;
-                return false;
-            }
-        });
-
-        return valid;
-    }
 
     $('#fUpload').change(function () {
         (async function () {
@@ -804,11 +778,6 @@ $(document).ready(function () {
             form.ajaxSubmit({
                 beforeSubmit: function (arr, $form, options) {
                     if (!form.valid()) {
-                        return false;
-                    }
-
-                    if (!validateRequiredImages()) {
-                        toastr.error("Please upload required images for all line items.");
                         return false;
                     }
 
@@ -8185,7 +8154,6 @@ function GetPOListService() {
 
 function SetServicePoBlankItemToGrid() {
     var ItemCategories = $("#ItemClassIds").val();
-    console.log($("#ItemClassIds").val());
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -9702,10 +9670,10 @@ $(document).on('change', '.item-class-dropdown', function () {
     });
 });
 // --- Global Async Call to get effective image count (ItemCode + AFE override) ---
-async function getRequiredImageCount(itemCodeId, jobTicketId) {
+async function getRequiredImageCount(itemCodeId, afeNumber) {
     try {
         const response = await $.ajax({
-            url: `/JobTicket/GetEffectiveImageCount?itemCodeId=${itemCodeId}&jobTicketId=${jobTicketId}`,
+            url: `/JobTicket/GetEffectiveImageCount?itemCodeId=${itemCodeId}&afeNumber=${encodeURIComponent(afeNumber)}`,
             method: 'GET'
         });
         return parseInt(response) || 0;
@@ -9776,9 +9744,9 @@ async function onImagesSelected(fileInput, index) {
     const rowId = $input.data('rowid');
     const poId = $input.data('poid');
     const itemCodeId = $input.data('itemcodeid');
-    let jobTicketId = $input.data('jobticketid') || $('#JobTicketId').val();
+    let afeNumber = $('#AFENumber').val();
+    const max = await getRequiredImageCount(itemCodeId, afeNumber);
 
-    const max = await getRequiredImageCount(itemCodeId, jobTicketId);
     $input.data('max', max);
 
     const container = $(`#images-container-${index}`);
@@ -9879,6 +9847,34 @@ function validateMinImageCountsBeforeSubmit() {
     });
     return isValid;
 }
+$(document).on('change', '.ServicesPOListIds', async function () {
+    const $dropdown = $(this);
+    const selectedVal = $dropdown.val(); // format: PurchaseOrderId,ServiceId
+    const index = $dropdown.data("index");
+
+    if (!selectedVal || index === undefined) return;
+
+    const parts = selectedVal.split(',');
+    const itemCodeId = parts[1]; // second part is ServiceId
+
+    // Update hidden field
+    $(`#file-input-${index}`).data('itemcodeid', itemCodeId);
+
+    // Refresh required image count
+    const afeNumber = $('#AFENumber').val();
+    const requiredCount = await getRequiredImageCount(itemCodeId, afeNumber);
+
+    $(`#file-input-${index}`).data('max', requiredCount);
+    const uploadedCount = $(`#images-container-${index} img.thumbnail`).length;
+
+    $(`#image-count-${index}`).text(`${uploadedCount} / ${requiredCount} images`);
+
+    if (uploadedCount >= requiredCount) {
+        $(`#add-img-btn-${index}`).prop("disabled", true);
+    } else {
+        $(`#add-img-btn-${index}`).prop("disabled", false);
+    }
+});
 
 //$(document).on('focus', '.select2-services', function () {
 //    const $this = $(this);

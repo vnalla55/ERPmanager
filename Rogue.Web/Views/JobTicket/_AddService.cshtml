@@ -25,7 +25,7 @@
             }
         </td> *@
 		<td width="30%">
-			<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds select2-services" name="ServicesPOListIds" tabindex="11">
+			<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds select2-services" name="ServicesPOListIds" tabindex="11" data-index="@index">
 				<option value=''>-- Select --</option>
 				@if (Model.ListOfServicePurchaseOrder != null)
 				{

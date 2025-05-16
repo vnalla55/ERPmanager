@@ -256,6 +256,12 @@
 		<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
 		<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
 		<script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
+		<!-- Select2 CSS -->
+		<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+		<!-- Select2 JS -->
+		<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+
 		<script>
 			var serviceItemIndex = @Model.ImageCounts.Count;
 			function updateMinimumRequiredImagesState() {
@@ -331,8 +337,6 @@
 				});
 
 
-
-
 				function addManualServiceItemRow(index) {
 					var row = `
 						<div class="row mb-2 service-item-row" data-index="${index}">
@@ -367,14 +371,20 @@
 							$dropdown.append(`<option value="${item.ItemCodeId}" data-required="${item.RequiredImageCount}"${selectedAttr}>${item.ItemCodeName}</option>`);
 						});
 
-						// Trigger default image count on edit if checkbox is checked
+						// Initialize Select2
+						$dropdown.select2({
+							width: '100%',
+							placeholder: '-- Select Item --',
+							allowClear: true
+						});
+
+						// Default image count handling
 						if ($("#chkUseDefaultCount").is(":checked") && selectedId) {
 							let required = $dropdown.find(":selected").data("required");
 							$(`input[name='ImageCounts[${index}].ImageCount']`).val(required);
 						}
 
-						// When user changes selection
-						$dropdown.change(function () {
+						$dropdown.on("change", function () {
 							if ($("#chkUseDefaultCount").is(":checked")) {
 								var required = $(this).find(":selected").data("required");
 								$(`input[name='ImageCounts[${index}].ImageCount']`).val(required);
@@ -383,7 +393,7 @@
 					}
 				});
 			}
-							// Rebind existing dropdowns on page load (edit case)
+										// Rebind existing dropdowns on page load (edit case)
 				$("#manualServiceItemsContainer select.service-item-dropdown").each(function (i) {
 					bindItemDropdown(i);
 				});

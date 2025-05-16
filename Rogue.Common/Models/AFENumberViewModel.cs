@@ -95,8 +95,6 @@ namespace Rogue.Common.Models
         public Guid JobTicketId { get; set; }
         public string JobTicketNo { get; set; }
         public List<ServiceItemViewModel> ServiceItems { get; set; } = new List<ServiceItemViewModel>();
-        public List<EquipmentItemViewModel> EquipmentItems { get; set; } = new List<EquipmentItemViewModel>();
-        public List<FleetItemViewModel> FleetItems { get; set; } = new List<FleetItemViewModel>();
     }
 
     public class ServiceItemViewModel
@@ -107,21 +105,6 @@ namespace Rogue.Common.Models
 
     }
 
-    public class EquipmentItemViewModel
-    {
-        public string Description { get; set; }
-        public int? MinRequiredImageCount { get; set; }
-        public Guid ItemCodeId { get; set; }
-
-    }
-
-    public class FleetItemViewModel
-    {
-        public string Description { get; set; }
-        public int? MinRequiredImageCount { get; set; }
-        public Guid ItemCodeId { get; set; }
-
-    }
 
     public class ImageCountUpdateViewModel
     {

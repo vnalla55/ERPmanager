@@ -705,12 +705,12 @@ namespace Rogue.API.Controllers
 
         [HttpGet]
         [Route("GetEffectiveImageCount")]
-        public IActionResult GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
+        public IActionResult GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                int count = _jobTicketRepo.GetEffectiveImageCount(itemCodeId, jobTicketId);
+                int count = _jobTicketRepo.GetEffectiveImageCount(itemCodeId, afeNumber);
                 response.Data = count;
                 response.Code = (int)HttpStatusCode.OK;
                 return StatusCode(response.Code, response);
