@@ -504,6 +504,7 @@
 													<div class="form-group">
 														@Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfLeaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
 														@Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
+														@Html.Hidden("hdnLeaseLocationId", Model.LeaseLocationId)
 													</div>
 												</div>
 											</div>
@@ -1486,20 +1487,26 @@
 		function removeDiv(that, Id) {
 			const $imgBox = $(that).closest('.img-box');
 			const container = $imgBox.closest('.uploaded-images-list');
+			if(container.length > 0)
+			{
 			const index = container.attr('id').replace('images-container-', '');
 			const countSpan = $(`#image-count-${index}`);
 			const input = $(`#file-input-${index}`);
 			const max = parseInt(input.data('max')) || 0;
+				const fileNameToRemove = that.id;
+				fileCollection = fileCollection.filter(file => file.name !== fileNameToRemove);
+				$imgBox.remove();
 
+				const currentCount = container.find("img.thumbnail").length;
+				countSpan.text(`${currentCount} / ${max} images`);
+							if (currentCount < max) {
+				$(`#add-img-btn-${index}`).prop("disabled", false);
+			}
+			}
+			else{
 			const fileNameToRemove = that.id;
 			fileCollection = fileCollection.filter(file => file.name !== fileNameToRemove);
 			$imgBox.remove();
-
-			const currentCount = container.find("img.thumbnail").length;
-			countSpan.text(`${currentCount} / ${max} images`);
-
-			if (currentCount < max) {
-				$(`#add-img-btn-${index}`).prop("disabled", false);
 			}
 		}
 	</script>

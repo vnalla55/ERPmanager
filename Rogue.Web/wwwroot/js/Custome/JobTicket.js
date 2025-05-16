@@ -266,6 +266,7 @@ $(document).ready(function () {
     $("#CustomerForemanId").select2();
     $("#LeaseLocationId").select2();
     $("#SupervisorId").select2();
+    GetAfeNumber();
     //initializeServiceSelect2();
     //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
     PrepareSummary();
@@ -830,7 +831,7 @@ $(document).ready(function () {
 
                 const previewURL = URL.createObjectURL(file);
                 const index = fileCollection.length - 1;
-
+                const createdBy = "N/A";
                 const thumbHtml = `
                     <div class="img-box mtp5">
                         <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
@@ -845,7 +846,7 @@ $(document).ready(function () {
                                      loading="lazy"
                                      data-lat="${latitude}"
                                      data-lng="${longitude}"
-                                     data-crby="${createdBy}" 
+                                     data-crby="${createdBy || 'N/A'}" 
                                      data-cron="${new Date().toLocaleString()}"
                                      data-street="${addre.streetAddress}"
                                      data-city-state-zip="${addre.cityStateZip}"
@@ -4490,7 +4491,7 @@ async function getLocationAndGeocode() {
 
 $(document).ready(function () {
     getLocationAndGeocode();
-    GetAfeNumber();
+    //GetAfeNumber();
     GetTaxes();
     $("#ItemClassId").change(function () {
         dvHidetblclearAll();
@@ -6281,6 +6282,7 @@ $(function () {
 });
 
 function GetAfeNumber() {
+    debugger;
     var cusId = $("#CustomerId").val();
     if (cusId == undefined || cusId == "") {
         /*toastr.error("Please select Customer", "error");*/
@@ -6290,7 +6292,7 @@ function GetAfeNumber() {
     if (subCusId != null && subCusId != "" && subCusId != undefined) {
         cusId = subCusId;
     }
-    var leaseId = $("#LeaseLocationId").val();
+    var leaseId = $("#LeaseLocationId").val() == "" ? $("#hdnLeaseLocationId").val() : $("#LeaseLocationId").val();
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
     //    return;
@@ -6327,30 +6329,67 @@ function GetAfeNumber() {
                     $("#CustomTaxName").val('');
                 }
                 if (res.Data.ListOfCustomerForeman != undefined && res.Data.ListOfCustomerForeman != null) {
-                    $("#CustomerForemanId").empty();
-                    $("#CustomerForemanId").append("<option value>-- Select --</option>");
-                    if (res.Data.ListOfCustomerForeman.length > 0) {
-                        for (var i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
-                            $("#CustomerForemanId").append("<option value='" + res.Data.ListOfCustomerForeman[i].Value + "'>" + res.Data.ListOfCustomerForeman[i].Text + "</option>");
+                    const existingValues = new Set();
+                    $("#CustomerForemanId option").each(function () {
+                        const val = $(this).attr("value");
+                        if (val) existingValues.add(val.toUpperCase());
+                    });
+
+                    const newValues = new Set();
+                    const newOptions = ["<option value>-- Select --</option>"];
+
+                    for (let i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
+                        const item = res.Data.ListOfCustomerForeman[i];
+                        newOptions.push(`<option value='${item.Value}'>${item.Text}</option>`);
+                        newValues.add(item.Value.toUpperCase());
+                    }
+
+                    const setsAreDifferent = existingValues.size !== newValues.size ||
+                        [...newValues].some(val => !existingValues.has(val));
+
+                    if (setsAreDifferent) {
+                        $("#CustomerForemanId").empty().html(newOptions.join(''));
+
+                        const custForemanId = $('.hdnCustomerForemanId').val();
+                        if (custForemanId && custForemanId !== "00000000-0000-0000-0000-000000000000") {
+                            $("#CustomerForemanId").val(custForemanId.toUpperCase()).trigger('change');
                         }
-                        var custForemanId = $('.hdnCustomerForemanId').val();
-                        if (custForemanId != undefined && custForemanId != "00000000-0000-0000-0000-000000000000")
-                            $("#CustomerForemanId").val(custForemanId.toUpperCase());
                     }
                 }
+
+
                 if (res.Data.ListOfLeaseLocation != undefined && res.Data.ListOfLeaseLocation != null) {
-                    $("#LeaseLocationId").empty();
-                    $("#LeaseLocationId").append("<option value>-- Select --</option>");
-                    var isLeaseLocationExist = false;
-                    if (res.Data.ListOfLeaseLocation.length > 0) {
-                        for (var i = 0; i < res.Data.ListOfLeaseLocation.length; i++) {
-                            if (res.Data.LeaseLocationId.toUpperCase() == res.Data.ListOfLeaseLocation[i].Value.toUpperCase()) {
-                                var isLeaseLocationExist = true;
-                            }
-                            $("#LeaseLocationId").append("<option value='" + res.Data.ListOfLeaseLocation[i].Value + "'>" + res.Data.ListOfLeaseLocation[i].Text + "</option>");
+                    const existingValues = new Set();
+                    $("#LeaseLocationId option").each(function () {
+                        const val = $(this).attr("value");
+                        if (val) existingValues.add(val.toUpperCase());
+                    });
+
+                    const newValues = new Set();
+                    const newOptions = ["<option value>-- Select --</option>"];
+                    let isLeaseLocationExist = false;
+
+                    for (let i = 0; i < res.Data.ListOfLeaseLocation.length; i++) {
+                        const item = res.Data.ListOfLeaseLocation[i];
+                        newOptions.push(`<option value='${item.Value}'>${item.Text}</option>`);
+                        newValues.add(item.Value.toUpperCase());
+
+                        if (res.Data.LeaseLocationId && res.Data.LeaseLocationId.toUpperCase() === item.Value.toUpperCase()) {
+                            isLeaseLocationExist = true;
                         }
-                        if (isLeaseLocationExist)
-                            $("#LeaseLocationId").val(res.Data.LeaseLocationId.toUpperCase());
+                    }
+
+                    const setsAreDifferent = existingValues.size !== newValues.size ||
+                        [...newValues].some(val => !existingValues.has(val));
+
+                    if (setsAreDifferent) {
+                        $("#LeaseLocationId").empty().html(newOptions.join(''));
+
+                        if (isLeaseLocationExist) {
+                            $("#LeaseLocationId").val(res.Data.LeaseLocationId.toUpperCase()).trigger('change');
+                        } else {
+                            $("#LeaseLocationId").val(null).trigger('change');
+                        }
                     }
                 }
             } else {
@@ -9988,20 +10027,32 @@ async function onImagesSelected(fileInput, index) {
             toastr.warning(`Only ${max} images allowed for this service.`);
             break;
         }
-
+        const createdBy = "N/A";
         const previewURL = URL.createObjectURL(file);
-        container.append(`
+        const thumb = (`
 <div class="img-box mtp10" style="width: 70px; height: 70px;">
     <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
         <i class="fas fa-times"></i>
     </a>
     <div class="file-img" style="min-height: 70px;">
         <div class="d-table-cell align-middle">
-            <img class="thumbnail" src="${previewURL}" alt="${file.name}" style="width: 70px; height: 70px;"/>
+    <img class="thumbnail previewImage"
+     src="${previewURL}" 
+     alt="${file.name}" 
+     style="width: 70px; height: 70px;"
+     data-lat="${latitude}"
+     data-lng="${longitude}"
+     data-crby="${createdBy || 'N/A'}" 
+     data-cron="${new Date().toLocaleString()}"
+     data-street="${addre.streetAddress}"
+     data-city-state-zip="${addre.cityStateZip}"
+     data-country="${addre.country}"
+     data-timestamp="${addre.formattedDate}" />
         </div>
     </div>
 </div>
-        `);
+        `)
+        container.append(thumb);
         currentCount++;
 
         const fileIndex = fileCollection.length;
