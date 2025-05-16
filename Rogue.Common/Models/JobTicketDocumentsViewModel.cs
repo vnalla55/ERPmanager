@@ -6,6 +6,9 @@ namespace Rogue.Common.Models
     public class JobTicketDocumentsViewModel
     {
         public long DocumentId { get; set; }
+        public long? RowId { get; set; }
+        public Guid? PurchaseOrderId { get; set; }
+        public Guid? ItemCodeId { get; set; }
         public Guid JobTicketId { get; set; }
         public string FileName { get; set; }
         public string DisplayName { get; set; }
@@ -19,6 +22,6 @@ namespace Rogue.Common.Models
         public string Street { get; set; }
 		public string CreatedBy { get; set; }
         public DateTime? CreatedOn { get; set; }
-		public IFormFile file { get; set; }
+        public IFormFile file { get; set; }
     }
 }

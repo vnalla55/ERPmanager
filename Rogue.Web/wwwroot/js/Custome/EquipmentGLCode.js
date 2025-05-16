@@ -636,6 +636,7 @@ function AllJTApproveOrReject(status) {
     });
 
     if (idSArr.length > 0) {
+        debugger;
 
         var statusText = "";
         if (status == "2") {

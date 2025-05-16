@@ -130,7 +130,12 @@ namespace Rogue.API.Repository
         ApiResponseModel GetApproveBy();
 
         ApiResponseModel ImportExcelSave(List<AFENumberViewModel> request, Guid adminUserId);
-    }
+        List<object> GetActiveItemCodesWithImageCount();
+        ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items);
+        ApiResponseModel MinimumRequiredImages(bool isMinimumRequiredimages, string AfeNumberId);
+
+
+	}
 
     public class AFENumberRepo : IAFENumberRepo
     {
@@ -141,6 +146,7 @@ namespace Rogue.API.Repository
         private IWebHostEnvironment _hostEnvironment;
         private readonly ICommonRepo _commonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+
 
         public AFENumberRepo(ILogger<AFENumberRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
         {
@@ -211,8 +217,9 @@ namespace Rogue.API.Repository
                                                              CreatedDate = a.CreatedDate,
                                                              UpdatedBy = a.UpdatedBy,
                                                              UpdatedDate = a.UpdatedDate,
-                                                             Status = a.Status
-                                                         }).FirstOrDefault();
+                                                             Status = a.Status,
+															 MinimumRequiredImages = (bool)a.MinimumRequiredImages
+														 }).FirstOrDefault();
                 if (aFENumberViewModel != null)
                 {
                     aFENumberViewModel.ListOfCustomer = (from r in db.Customer
@@ -246,6 +253,23 @@ namespace Rogue.API.Repository
                                                            Text = bl.BranchLocationName,
                                                            Value = blm.BranchId.ToString(),
                                                        }).ToList();
+
+                    //if (!string.IsNullOrWhiteSpace(aFENumberViewModel.AFENumberOrAFEProperty))
+                    //{
+                    //    aFENumberViewModel.RelatedJobTickets = GetJobTicketsWithDetailsByAFE(
+                    //        aFENumberViewModel.AFENumberOrAFEProperty,
+                    //        aFENumberViewModel.AFENumberId
+                    //    );
+                    //}
+                    // Load manual image counts from AFEJobTicketItemImageCount
+                    aFENumberViewModel.ImageCounts = db.AFEJobTicketItemImageCounts
+                        .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
+                        .Select(x => new ImageCountUpdateViewModel
+                        {
+                            ItemCodeId = x.ItemCodeId,
+                            ImageCount = x.ImageCount
+                        }).ToList();
+
                     response.Data = aFENumberViewModel;
                 }
                 else
@@ -349,6 +373,7 @@ namespace Rogue.API.Repository
                 response.Data = aFENumber.AFENumberId;
 
                 _commonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.AFENumerApproval, aFENumber.AFENumberId.ToString(), request.AFENumberId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, currentUserName, request.AFENumberId == Guid.Empty ? false : true);
+
             }
             catch (Exception ex)
             {
@@ -849,5 +874,172 @@ namespace Rogue.API.Repository
             }
             return response;
         }
-    }
+
+        //public List<JobTicketWithDetailsViewModel> GetJobTicketsWithDetailsByAFE(string afeCode, Guid afeId)
+        //{
+        //    var result = new List<JobTicketWithDetailsViewModel>();
+
+        //    var jobTickets = db.JobTicket
+        //        .Where(j => j.AFENumber == afeCode && j.ApprovedStatus == (int)StatusEnum.Active)
+        //        .ToList();
+
+        //    foreach (var jt in jobTickets)
+        //    {
+        //        // Service
+        //        var serviceItems = (from s in db.JobTicketServiceDetail
+        //                            join ic in db.ItemCode on s.ServiceId equals ic.ItemCodeId
+        //                            where s.JobTicketId == jt.JobTicketId
+        //                            select new ServiceItemViewModel
+        //                            {
+        //                                ItemCodeId = ic.ItemCodeId,
+        //                                Description = ic.ItemCodeName,
+        //                                MinRequiredImageCount = (
+        //                                    from overrideCount in db.AFEJobTicketItemImageCounts
+        //                                    where overrideCount.AFENumberId == afeId
+        //                                          && overrideCount.JobTicketId == jt.JobTicketId
+        //                                          && overrideCount.ItemCodeId == ic.ItemCodeId
+        //                                    select (int?)overrideCount.ImageCount
+        //                                ).FirstOrDefault() ?? ic.RequiredImageCount
+        //                            }).ToList();
+
+
+        //        // Equipment
+        //        var equipmentItems = (from e in db.JobTicketEquipmentsDetail
+        //                              join ic in db.ItemCode on e.EquipmentId equals ic.ItemCodeId
+        //                              where e.JobTicketId == jt.JobTicketId
+        //                              select new EquipmentItemViewModel
+        //                              {
+        //                                  ItemCodeId = ic.ItemCodeId,
+        //                                  Description = ic.ItemCodeName,
+        //                                  MinRequiredImageCount = (
+        //                                    from overrideCount in db.AFEJobTicketItemImageCounts
+        //                                    where overrideCount.AFENumberId == afeId
+        //                                          && overrideCount.JobTicketId == jt.JobTicketId
+        //                                          && overrideCount.ItemCodeId == ic.ItemCodeId
+        //                                    select (int?)overrideCount.ImageCount
+        //                                ).FirstOrDefault() ?? ic.RequiredImageCount
+        //                              }).ToList();
+
+        //        // Fleet
+        //        var fleetItems = (from f in db.JobTicketFleetDetail
+        //                          join ic in db.ItemCode on f.FleetId equals ic.ItemCodeId
+        //                          where f.JobTicketId == jt.JobTicketId
+        //                          select new FleetItemViewModel
+        //                          {
+        //                              ItemCodeId = ic.ItemCodeId,
+        //                              Description = ic.ItemCodeName,
+        //                              MinRequiredImageCount = (
+        //                                    from overrideCount in db.AFEJobTicketItemImageCounts
+        //                                    where overrideCount.AFENumberId == afeId
+        //                                          && overrideCount.JobTicketId == jt.JobTicketId
+        //                                          && overrideCount.ItemCodeId == ic.ItemCodeId
+        //                                    select (int?)overrideCount.ImageCount
+        //                                ).FirstOrDefault() ?? ic.RequiredImageCount
+        //                          }).ToList();
+
+        //        result.Add(new JobTicketWithDetailsViewModel
+        //        {
+        //            JobTicketId = jt.JobTicketId,
+        //            JobTicketNo = jt.JobTicketNo,
+        //            ServiceItems = serviceItems,
+        //            EquipmentItems = equipmentItems,
+        //            FleetItems = fleetItems
+        //        });
+        //    }
+
+        //    return result;
+        //}
+        public List<object> GetActiveItemCodesWithImageCount()
+        {
+            var items = db.ItemCode
+                .Where(x => x.Status == (int)StatusEnum.Active)
+                .Select(x => new
+                {
+                    ItemCodeId = x.ItemCodeId,
+                    ItemCodeName = x.ItemCodeName,
+                    RequiredImageCount = x.RequiredImageCount
+                }).ToList<object>();
+
+            return items;
+        }
+        public ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                // Remove existing manual items for the AFE
+                var toRemove = db.AFEJobTicketItemImageCounts
+                    .Where(x => x.AFENumberId == afeNumberId)
+                    .ToList();
+
+                if (toRemove.Any())
+                {
+                    db.AFEJobTicketItemImageCounts.RemoveRange(toRemove);
+                }
+
+                foreach (var item in items)
+                {
+                    //Get ItemCodeName of the current ItemCodeId
+                    var itemCodeName = db.ItemCode
+                        .Where(ic => ic.ItemCodeId == item.ItemCodeId)
+                        .Select(ic => ic.ItemCodeName)
+                        .FirstOrDefault();
+
+                    if (string.IsNullOrEmpty(itemCodeName))
+                        continue;
+
+                    //Get all ItemCodeIds that match this ItemCodeName
+                    var matchingItemCodes = db.ItemCode
+                        .Where(ic => ic.ItemCodeName.ToLower() == itemCodeName.ToLower() && ic.Status == (int)StatusEnum.Active)
+                        .Select(ic => ic.ItemCodeId)
+                        .ToList();
+
+                    //Insert all matching ItemCodeIds
+                    foreach (var itemCodeId in matchingItemCodes)
+                    {
+                        db.AFEJobTicketItemImageCounts.Add(new AFEJobTicketItemImageCount
+                        {
+                            Id = Guid.NewGuid(),
+                            AFENumberId = afeNumberId,
+                            ItemCodeId = itemCodeId,
+                            ImageCount = item.ImageCount,
+                            CreatedDate = DateTime.Now
+                        });
+                    }
+                }
+
+                db.SaveChanges();
+                response.Code = (int)HttpStatusCode.OK;
+                response.Message = "Manual service items saved successfully.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo SaveManualServiceItems - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to save manual service items.";
+            }
+
+            return response;
+        }
+
+        public ApiResponseModel MinimumRequiredImages(bool isMinimumRequiredimages, string AfeNumberId)
+        {
+			ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var AFE = db.AFENumber.Where(c => c.AFENumberId.ToString() == AfeNumberId).FirstOrDefault();
+                AFE.MinimumRequiredImages = isMinimumRequiredimages;
+                db.SaveChanges();
+				response.Code = (int)HttpStatusCode.OK;
+				response.Message = "MinimumRequiredImages saved successfully.";
+			}
+            catch(Exception ex)
+            {
+				_logger.LogError($"AFENumberRepo MinimumRequiredImages - {ex}");
+				response.Code = (int)HttpStatusCode.InternalServerError;
+				response.Message = "Failed to toggle MinimumRequiredImages.";
+			}
+			return response;
+		}
+	}
 }

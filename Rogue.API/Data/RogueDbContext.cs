@@ -339,6 +339,7 @@ namespace Rogue.API.Data
         public DbSet<ItemCodeMapping> ItemCodeMapping { get; set; }
         public DbSet<EmployeeTitleItemCodeMap> EmployeeTitleItemCodeMap { get; set; }
         public DbSet<ItemClassJobClassTypeMapping> ItemClassJobClassTypeMappings { get; set; }
+        public DbSet<AFEJobTicketItemImageCount> AFEJobTicketItemImageCounts { get; set; }
 
         #endregion
 

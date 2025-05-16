@@ -556,9 +556,54 @@ namespace Rogue.Web.Controllers
 						}
 					}
 				}
-				// multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
 
-				multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
+                if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
+                {
+                    for (int i = 0; i < request.JobTicketServiceDetailViewModels.Count; i++)
+                    {
+                        var item = request.JobTicketServiceDetailViewModels[i];
+                        if (item.ImageFiles != null && item.ImageFiles.Count > 0)
+                        {
+                            for (int j = 0; j < item.ImageFiles.Count; j++)
+                            {
+                                var file = item.ImageFiles[j];
+                                if (file != null)
+                                {
+                                    var fileContent = new ByteArrayContent(GetFileBytes(file));
+                                    fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data");
+                                    multiContent.Add(fileContent, $"JobTicketServiceDetailViewModels[{i}].ImageFiles", file.FileName);
+                                }
+                            }
+                        }
+                        if (item.UploadedImages != null && item.UploadedImages.Count > 0)
+                        {
+                            for (int j = 0; j < item.UploadedImages.Count; j++)
+                            {
+                                var doc = item.UploadedImages[j];
+                                if (doc.file != null)
+                                {
+                                    var fileContent = new ByteArrayContent(GetFileBytes(doc.file));
+                                    fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data");
+                                    multiContent.Add(fileContent, $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].file", doc.file.FileName);
+
+                                    multiContent.Add(new StringContent(doc.DisplayName ?? ""), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].DisplayName");
+                                    multiContent.Add(new StringContent(doc.Latitude.ToString()), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].Latitude");
+                                    multiContent.Add(new StringContent(doc.Longitude.ToString()), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].Longitude");
+                                    multiContent.Add(new StringContent(doc.ItemCodeId?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].ItemCodeId");
+                                    multiContent.Add(new StringContent(doc.PurchaseOrderId.ToString()), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].PurchaseOrderId");
+                                    multiContent.Add(new StringContent(doc.RowId.ToString()), $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{j}].RowId");
+                                }
+                            }
+                        }
+                        multiContent.Add(new StringContent(item.Id.ToString()), $"JobTicketServiceDetailViewModels[{i}].RowId");
+                        multiContent.Add(new StringContent(item.PurchaseOrderId.ToString()), $"JobTicketServiceDetailViewModels[{i}].PurchaseOrderId");
+                        multiContent.Add(new StringContent(item.ServiceId.ToString()), $"JobTicketServiceDetailViewModels[{i}].ServiceId");
+                    }
+                }
+
+                // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
+
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
 				multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEquipmentsDetailViewModels ?? new List<JobTicketEquipmentsDetailViewModel>())), "JobTicketEquipmentsDetailViewModels");
 				multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketFleetDetailViewModels ?? new List<JobTicketFleetDetailViewModel>())), "JobTicketFleetDetailViewModels");
 				multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketHaulDetailViewModels ?? new List<JobTicketHaulDetailViewModel>())), "JobTicketHaulDetailViewModels");
@@ -696,21 +741,41 @@ namespace Rogue.Web.Controllers
 			}
 		}
 
-		/// <summary>
-		/// Retrieves and prepares the details for adding employee overtime to a job ticket and returns a partial view for editing the employee overtime details.
-		/// </summary>
-		/// <param name="model">The model containing the employee details to be updated or added, including overtime information.</param>
-		/// <param name="jobTicketDetailId">The ID of the job ticket detail to which the employee overtime will be added.</param>
-		/// <param name="customerId">The ID of the customer associated with the job ticket.</param>
-		/// <param name="isProjectMarkup">A boolean indicating whether the overtime is for project markup.</param>
-		/// <param name="isDaily">A boolean indicating whether the overtime is calculated on a daily basis. Defaults to false.</param>
-		/// <returns>A partial view containing the updated employee overtime details for editing. If the data retrieval fails, returns an empty view model.</returns>
-		/// <remarks>
-		/// This method calls an API endpoint to get the details of the employee overtime based on the provided parameters.
-		/// It then deserializes the response into a <see cref="JobTicketEmployeeDetailViewModel"/> and prepares it for editing by setting various properties.
-		/// If the overtime is daily, it adjusts the employee charge types accordingly. In case of an error or if no data is returned, it logs the error and returns a partial view with an empty view model.
-		/// </remarks>
-		public IActionResult AddEmployeeOverTime(JobTicketEmployeeDetailViewModel model, long jobTicketDetailId, long customerId, bool isProjectMarkup, bool isDaily = false)
+        [HttpGet]
+        public IActionResult GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
+        {
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var response = _apiHelper.GetAsync($"JobTicket/GetEffectiveImageCount?itemCodeId={itemCodeId}&jobTicketId={jobTicketId}", tokenValue);
+
+                if (response.Code == (int)HttpStatusCode.OK)
+                    return Json(response.Data);
+                else
+                    return Json(0);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Web JobTicketController GetEffectiveImageCount - {ex}");
+                return Json(0);
+            }
+        }
+
+        /// <summary>
+        /// Retrieves and prepares the details for adding employee overtime to a job ticket and returns a partial view for editing the employee overtime details.
+        /// </summary>
+        /// <param name="model">The model containing the employee details to be updated or added, including overtime information.</param>
+        /// <param name="jobTicketDetailId">The ID of the job ticket detail to which the employee overtime will be added.</param>
+        /// <param name="customerId">The ID of the customer associated with the job ticket.</param>
+        /// <param name="isProjectMarkup">A boolean indicating whether the overtime is for project markup.</param>
+        /// <param name="isDaily">A boolean indicating whether the overtime is calculated on a daily basis. Defaults to false.</param>
+        /// <returns>A partial view containing the updated employee overtime details for editing. If the data retrieval fails, returns an empty view model.</returns>
+        /// <remarks>
+        /// This method calls an API endpoint to get the details of the employee overtime based on the provided parameters.
+        /// It then deserializes the response into a <see cref="JobTicketEmployeeDetailViewModel"/> and prepares it for editing by setting various properties.
+        /// If the overtime is daily, it adjusts the employee charge types accordingly. In case of an error or if no data is returned, it logs the error and returns a partial view with an empty view model.
+        /// </remarks>
+        public IActionResult AddEmployeeOverTime(JobTicketEmployeeDetailViewModel model, long jobTicketDetailId, long customerId, bool isProjectMarkup, bool isDaily = false)
 		{
 			ApiResponseModel response = new ApiResponseModel();
 			try
@@ -1753,12 +1818,14 @@ namespace Rogue.Web.Controllers
 		/// This method is used to render a blank form for adding new services to a job ticket.
 		/// It initializes the view model with default values and returns it as a partial view.
 		/// </remarks>
-		public IActionResult AddBlankServiceList(long custId, long branchId, Guid projectId, List<long> itemCategories, Guid jobTypeId, bool isMobileUI = false)
+		public IActionResult AddBlankServiceList(long custId, long branchId, Guid projectId, List<long> itemCategories, Guid jobTypeId, int index, bool isMobileUI = false)
 		{
 			ApiResponseModel response = new ApiResponseModel();
 			try
 			{
-				var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+				ViewData["Index"] = index;
+
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
 				var itemClassResponse = _apiHelper.GetAsync("Common/GetItemClassByBranch?branchId=" + branchId, tokenValue);
 

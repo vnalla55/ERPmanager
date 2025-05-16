@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Newtonsoft.Json;
 using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using System;
@@ -60,12 +61,17 @@ namespace Rogue.Common.Models
 
         [IgnoreDataMember]
         public string IsViewOnly { get; set; }
+        public List<JobTicketWithDetailsViewModel> RelatedJobTickets { get; set; } = new List<JobTicketWithDetailsViewModel>();
+        public List<ImageCountUpdateViewModel> ImageCounts { get; set; } = new List<ImageCountUpdateViewModel>();
+        public bool MinimumRequiredImages { get; set; }
+        public bool UseDefaultRequiredImageCount { get; set; }
+
 
         public AFENumberViewModel()
         {
             ListOfCustomer = new List<SelectListItem>();
             ListOfleaselocations = new List<SelectListItem>();
-            ListOfBranch=new List<SelectListItem>();
+            ListOfBranch = new List<SelectListItem>();
             BranchIds = new List<long>();
         }
     }
@@ -80,7 +86,50 @@ namespace Rogue.Common.Models
     public class CustomerBranchsLocationsModel
     {
         public List<SelectListItem> ListOfBranch { get; set; } = new List<SelectListItem>();
-        public List<SelectListItem> ListOfLeaseLocation { get; set; }=new List<SelectListItem>();
+        public List<SelectListItem> ListOfLeaseLocation { get; set; } = new List<SelectListItem>();
 
     }
+
+    public class JobTicketWithDetailsViewModel
+    {
+        public Guid JobTicketId { get; set; }
+        public string JobTicketNo { get; set; }
+        public List<ServiceItemViewModel> ServiceItems { get; set; } = new List<ServiceItemViewModel>();
+    }
+
+    public class ServiceItemViewModel
+    {
+        public string Description { get; set; }
+        public int? MinRequiredImageCount { get; set; }
+        public Guid ItemCodeId { get; set; }
+
+    }
+
+
+    public class ImageCountUpdateViewModel
+    {
+        public Guid ItemCodeId { get; set; }
+        public int ImageCount { get; set; }
+    }
+
+    public class ItemCodeDropdownModel
+    {
+        public Guid ItemCodeId { get; set; }
+        public string ItemCodeName { get; set; }
+        public int RequiredImageCount { get; set; }
+    }
+
+    public class SaveManualImageRequest
+    {
+        [JsonProperty("afeNumberId")]
+        public Guid AfeNumberId { get; set; }
+        [JsonProperty("items")]
+        public List<ImageCountUpdateViewModel> Items { get; set; }
+    }
+
+	public class MinimumRequiredImagesUpdateModel
+	{
+		public bool MinimumRequiredImages { get; set; }
+		public string AfeNumberId { get; set; }
+	}
 }

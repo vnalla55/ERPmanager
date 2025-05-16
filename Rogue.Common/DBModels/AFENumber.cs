@@ -31,6 +31,7 @@ namespace Rogue.Common.DBModels
         public int Status { get; set; }
 
         public string RejectReason { get; set; }
-
-    }
+		public Nullable<bool> MinimumRequiredImages { get; set; }
+		public Nullable<bool> UseDefaultRequiredImageCount { get; set; }
+	}
 }

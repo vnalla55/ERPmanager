@@ -17,7 +17,16 @@
 }
 
 <style type="text/css">
+	.img-box .file-img .thumbnail {
+		border-radius: 6px;
+	}
 
+	.img-box > a {
+		padding: 3px 5px;
+		font-size: 12px;
+		right: -8px;
+		top: -8px;
+	}
 	.ui-autocomplete {
 		max-height: 300px;
 		overflow-y: auto;
@@ -369,7 +378,7 @@
 													</div>
 												</div>
 											</div>
-											<div class="col-sm-6 col-md-4 col-lg-3">
+											<div class="col-sm-6 col-md-4 col-lg-3" id="SubCustomerList">
 												<div class="form-group position-relative">
 													<label for="SubCustomerId">Sub Customers</label>
 													<div class="form-group">
@@ -893,9 +902,14 @@
 												</tr>
 											</thead>
 											<tbody>
-												@foreach (var item in Model.JobTicketServiceDetailViewModels)
+												@for (int i = 0; i < Model.JobTicketServiceDetailViewModels.Count; i++)
 												{
-													{ await Html.RenderPartialAsync("_AddService", item); }
+													var viewData = new ViewDataDictionary(ViewData)
+											{
+											{ "Index", i }
+											};
+
+													await Html.RenderPartialAsync("_AddService", Model.JobTicketServiceDetailViewModels[i], viewData);
 												}
 											</tbody>
 										</table>
@@ -1387,10 +1401,10 @@
 					}
 					@if (!ViewBag.IsViewOnly)
 					{
-					//@if (Model.ApprovedStatus == (int)Rogue.Common.Enums.ApprovedStatusEnum.Draft || IsAdmin == true)
-					//{
+						//@if (Model.ApprovedStatus == (int)Rogue.Common.Enums.ApprovedStatusEnum.Draft || IsAdmin == true)
+						//{
 						<button type="submit" id="IsSaveAsDraft" class="btn btn-primary btn-dark ml-2" @*onclick="location.href='job-field-tickets.html'"*@>Save as Draft</button>
-					//}
+						//}
 						<button type="submit" class="ml-2 btn btn-danger" @*onclick="location.href='job-field-tickets.html'"*@>Review & Submit</button>
 					}
 				</div>
@@ -1470,14 +1484,22 @@
 
 	<script>
 		function removeDiv(that, Id) {
-			if (Id !== undefined || Id === '0') {
-				var fileNameToRemove = that.id;
-				fileCollection = fileCollection.filter(function (file) {
-					return file.name !== fileNameToRemove;
-				});
+			const $imgBox = $(that).closest('.img-box');
+			const container = $imgBox.closest('.uploaded-images-list');
+			const index = container.attr('id').replace('images-container-', '');
+			const countSpan = $(`#image-count-${index}`);
+			const input = $(`#file-input-${index}`);
+			const max = parseInt(input.data('max')) || 0;
 
-				$(that).parent('div').remove();
-				return;
+			const fileNameToRemove = that.id;
+			fileCollection = fileCollection.filter(file => file.name !== fileNameToRemove);
+			$imgBox.remove();
+
+			const currentCount = container.find("img.thumbnail").length;
+			countSpan.text(`${currentCount} / ${max} images`);
+
+			if (currentCount < max) {
+				$(`#add-img-btn-${index}`).prop("disabled", false);
 			}
 		}
 	</script>
@@ -1545,5 +1567,6 @@
 			}, 200); // Give time for AJAX to append
 		});
 	</script>
+
 }
 

@@ -821,5 +821,7 @@ namespace Rogue.API.IRepository
         List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId);
 
         ApiResponseModel GetAFEs(string menuName, long customerId);
+
+        int GetEffectiveImageCount(Guid itemCodeId, string afeNumber);
     }
 }

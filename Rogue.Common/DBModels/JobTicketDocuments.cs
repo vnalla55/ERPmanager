@@ -8,6 +8,9 @@ namespace Rogue.Common.DBModels
         [Key]
         public long DocumentId { get; set; }
         public Guid JobTicketId { get; set; }
+        public long? RowId { get; set; }
+        public Guid? PurchaseOrderId { get; set; }
+        public Guid? ItemCodeId { get; set; }
         public string FileName { get; set; }
         public string DisplayName { get; set; }
 		public double? Latitude { get; set; }
