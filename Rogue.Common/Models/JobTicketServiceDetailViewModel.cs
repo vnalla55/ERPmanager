@@ -75,6 +75,7 @@ namespace Rogue.Common.Models
     {
         public long Id { get; set; }
         public Guid JobTicketId { get; set; }
+        public Guid? ItemCodeId { get; set; }
         public Guid PurchaseOrderId { get; set; }
         public long PurchaseOrderDetailId { get; set; }
         public Guid ServiceId { get; set; }

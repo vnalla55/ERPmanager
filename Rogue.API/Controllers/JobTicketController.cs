@@ -205,6 +205,14 @@ namespace Rogue.API.Controllers
                 for (int i = 0; i < serviceDTOs.Count; i++)
                 {
                     var dto = serviceDTOs[i];
+                    if ((dto.ItemCodeId == null || dto.ItemCodeId == Guid.Empty)
+                        && dto.UploadedImages?.Any() == true
+                        && dto.UploadedImages.First().ItemCodeId != null
+                        && dto.UploadedImages.First().ItemCodeId != Guid.Empty)
+                    {
+                        dto.ItemCodeId = dto.UploadedImages.First().ItemCodeId;
+                    }
+
                     var model = new JobTicketServiceDetailViewModel
                     {
                         Id = dto.Id,
@@ -217,6 +225,7 @@ namespace Rogue.API.Controllers
                         Rate = dto.Rate,
                         Amount = dto.Amount,
                         IsAsset = dto.IsAsset,
+                        ItemCodeId = dto.ItemCodeId,
                         UploadedImages = new List<JobTicketDocumentsViewModel>()
                     };
 
@@ -369,9 +378,14 @@ namespace Rogue.API.Controllers
                             foreach (var img in service.UploadedImages)
                             {
                                 // Ensure RowId and related values are set from the service line
-                                img.RowId = service.Id;
-                                img.ItemCodeId = service.ItemCodeId;
-                                img.PurchaseOrderId = service.PurchaseOrderId;
+                                if (img.RowId == 0)
+                                    img.RowId = service.Id;
+
+                                if (img.ItemCodeId == null || img.ItemCodeId == Guid.Empty)
+                                    img.ItemCodeId = service.ItemCodeId;
+
+                                if (img.PurchaseOrderId == null || img.PurchaseOrderId == Guid.Empty)
+                                    img.PurchaseOrderId = service.PurchaseOrderId;
 
                                 jobTicketViewModelRequest.JobTicketDocumentsViewModels.Add(img);
                             }
