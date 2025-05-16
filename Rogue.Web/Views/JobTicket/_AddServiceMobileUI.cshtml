@@ -154,4 +154,47 @@
 		</div>
 	}
 </div>
+<div class="row mt-3 image-upload-row" data-index="@ViewData["Index"]">
+	<div class="col-12">
+		<div class="image-upload-section" data-index="@ViewData["Index"]">
+			<input type="file"
+				   id="file-input-@ViewData["Index"]"
+				   data-min="@Model.MinImageCount"
+				   data-max="@Model.MaxImageCount"
+				   data-jobticketid="@Model.JobTicketId"
+				   data-poid="@Model.PurchaseOrderId"
+				   data-itemcodeid="@Model.ServiceId"
+				   data-rowid="@Model.Id"
+				   data-index="@ViewData["Index"]"
+				   style="display:none"
+				   multiple
+				   onchange="onImagesSelected(this, @ViewData["Index"])" />
+
+			<button type="button"
+					class="btn btn-secondary btn-sm mb-2"
+					id="add-img-btn-@ViewData["Index"]"
+					onclick="document.getElementById('file-input-@ViewData["Index"]').click();"
+					title="Add Images">
+				<i class="fas fa-camera"></i> Upload Images
+			</button>
+
+			<div id="images-container-@ViewData["Index"]" class="uploaded-images-list mb-2">
+				@if (Model.ExistingImages != null)
+				{
+					foreach (var img in Model.ExistingImages)
+					{
+						<img src="@img.Url" alt="Image" class="thumbnail mr-1" width="60" height="60" />
+					}
+				}
+			</div>
+
+			<small class="text-muted">
+				<span id="image-count-@ViewData["Index"]">
+					@(Model.ExistingImages?.Count ?? 0) / @Model.MaxImageCount images
+				</span> uploaded (min required: @Model.MinImageCount).
+			</small>
+		</div>
+	</div>
+</div>
+
 

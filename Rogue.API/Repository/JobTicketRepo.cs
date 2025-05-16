@@ -283,6 +283,16 @@ namespace Rogue.API.Repository
                 jobTicket.JobTicketEquipmentsDetailViewModels = LoadEquipmentDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
                 jobTicket.JobTicketHaulDetailViewModels = LoadHaulDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
                 jobTicket.JobTicketServiceDetailViewModels = LoadServiceDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
+                // Map service-level images
+                if (jobTicket.JobTicketDocumentsViewModels != null && jobTicket.JobTicketServiceDetailViewModels != null)
+                {
+                    foreach (var service in jobTicket.JobTicketServiceDetailViewModels)
+                    {
+                        service.UploadedImages = jobTicket.JobTicketDocumentsViewModels
+                            .Where(doc => doc.RowId == service.Id && doc.ItemCodeId == service.ItemCodeId)
+                            .ToList();
+                    }
+                }
                 jobTicket.JobTicketMaterialDetailViewModels = LoadMaterialDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
                 jobTicket.JobTicketHistoryViewModels = LoadHistory(jobTicket.JobTicketId);
                 jobTicket.ListOfCustomTaxRates = LoadCustomTaxRates(jobTicket.CustomerSalesTaxTypeId);
