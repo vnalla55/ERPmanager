@@ -4,11 +4,15 @@ var longitude = 0;
 var addre;
 
 async function reverseGeocode(lat, lng) {
-    debugger;
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${googleMapsApiKey}`;
     try {
         if (lat == 0 && lng == 0) {
             return { country: "", state: "", city: "", streetAddress: "" }; 
+        }
+        const addressData = localStorage.getItem('addressData');
+        if (addressData != null) {
+            const { formattedDate, streetAddress, cityStateZip, country } = JSON.parse(addressData);
+            return { formattedDate, streetAddress, cityStateZip, country };
         }
         const response = await fetch(url);
         const data = await response.json();
@@ -81,23 +85,48 @@ async function reverseGeocode(lat, lng) {
 
         const components = result.address_components;
 
-        let country = "", state = "", city = "", streetAddress = "";
+        let country = "", state = "", city = "", postalCode = "", streetNumber = "", route = "";
 
         components.forEach(component => {
             const { types, long_name } = component;
-            if (types.includes("country")) country = long_name;
-            else if (types.includes("administrative_area_level_1")) state = long_name;
-            else if (types.includes("locality") || (!city && types.includes("sublocality"))) city = long_name;
-            else if (types.includes("route") || types.includes("street_number")) streetAddress += long_name + " ";
+
+            if (types.includes("country")) {
+                country = long_name;
+            } else if (types.includes("administrative_area_level_1")) {
+                state = long_name;
+            } else if (types.includes("locality")) {
+                city = long_name;
+            } else if (types.includes("postal_code")) {
+                postalCode = long_name;
+            } else if (types.includes("street_number")) {
+                streetNumber = long_name;
+            } else if (types.includes("route")) {
+                route = long_name;
+            }
         });
 
-        streetAddress = streetAddress.trim();
-        debugger;
-        return { country, state, city, streetAddress };
+        const streetAddress = `${streetNumber} ${route}`.trim();
+        const cityStateZip = `${city} ${state} ${postalCode}`.trim();
+
+        const now = new Date();
+        const formattedDate = now.toLocaleString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+        }).replace(",", "")
+            .replace(" AM", "AM").replace(" PM", "PM").replace(",", " at ");
+        const finalOutput = `${formattedDate}\n${streetAddress}\n${cityStateZip}\n${country}`;
+        console.log(finalOutput);
+        const addre = { formattedDate, streetAddress, cityStateZip, country };
+        localStorage.setItem('addressData', JSON.stringify(addre));
+        return { formattedDate, streetAddress, cityStateZip, country };
     } catch (error) {
-        debugger;
         console.error("Geocoding failed:", error);
-        return { country: "", state: "", city: "", streetAddress: "" };
+        return { formattedDate: "", streetAddress: "", cityStateZip: "", country: "" };
     }
 }
 
@@ -720,37 +749,41 @@ $(document).ready(function () {
         const crby = this.getAttribute('data-crby') || 'N/A';
         const cron = this.getAttribute('data-cron') || 'N/A';
         const country = this.getAttribute('data-country') || 'N/A';
-        const state = this.getAttribute('data-region') || 'N/A';
-        const city = this.getAttribute('data-city') || 'N/A';
+        const cityStateZip = this.getAttribute('data-city-state-zip') || 'N/A';
         const streetAddress = this.getAttribute('data-street') || '';
+        const timestamp = this.getAttribute('data-timestamp') || '';
 
         // Create the image element with the original ID
         const img = document.createElement('img');
         img.id = "fullPreviewImage";
         img.src = this.src;
         img.style.width = "100%";
-        img.style.height = "auto";
+        img.style.height = "620px";
         img.style.display = "block";
+
+        // Create address overlay
         const addressDiv = document.createElement('div');
         addressDiv.id = "addressPreview";
         addressDiv.style.position = "absolute";
         addressDiv.style.top = "10px";
         addressDiv.style.right = "10px";
-        addressDiv.style.backgroundColor = "rgb(57 51 51 / 53%)";
         addressDiv.style.padding = "5px 10px";
         addressDiv.style.fontSize = "14px";
         addressDiv.style.zIndex = "2";
-        addressDiv.style.borderRadius = "4px";
-        addressDiv.style.color = "white";
+        addressDiv.style.color = "#ffffff";
+        addressDiv.style.textShadow = "0 0 4px black";
+        addressDiv.style.lineHeight = "1.5";
+        addressDiv.style.whiteSpace = "pre-line";
+        addressDiv.style.fontFamily = `"SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
 
-        addressDiv.innerHTML = streetAddress === ''
-            ? `${city} <br /> ${state} <br /> ${country}`
-            : `${streetAddress} <br /> ${city} <br /> ${state} <br /> ${country}`;
+        if (country !== 'N/A') {
+            addressDiv.innerHTML = `${timestamp}<br/>` +
+                (streetAddress ? `${streetAddress}<br/>` : '') +
+                `${cityStateZip}<br/>${country}`;
+            imgDiv.appendChild(addressDiv);
+        }
 
         imgDiv.appendChild(img);
-        if (country != 'N/A') {
-        imgDiv.appendChild(addressDiv);
-        }
         coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
         fullPreview.style.display = 'flex';
     });
@@ -798,33 +831,41 @@ $(document).ready(function () {
                 const index = fileCollection.length - 1;
 
                 const thumbHtml = `
-                <div class="img-box mtp5">
-                    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
-                        <i class="fas fa-times"></i>
-                    </a>
-                    <div class="file-img align-items-center d-flex text-center w-100">
-                        <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" 
-                                                                                             data-lat="${latitude}"
-                                                                                             data-lng="${longitude}"
-                                                                                             data-cron="${new Date().toLocaleString()}"
-																                             data-street="${addre.streetAddress}"
-                                                                                             data-city="${addre.city}"
-                                                                                             data-region="${addre.state}"
-                                                                                             data-country="${addre.country}"/>
+                    <div class="img-box mtp5">
+                        <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                            <i class="fas fa-times"></i>
+                        </a>
+                        <div class="file-img align-items-center d-flex text-center w-100">
+                            <div>
+                                <img class="previewImage" 
+                                     src="${previewURL}" 
+                                     alt="${file.name}" 
+                                     style="max-width: 100%; max-height: 100%;" 
+                                     loading="lazy"
+                                     data-lat="${latitude}"
+                                     data-lng="${longitude}"
+                                     data-crby="${createdBy}" 
+                                     data-cron="${new Date().toLocaleString()}"
+                                     data-street="${addre.streetAddress}"
+                                     data-city-state-zip="${addre.cityStateZip}"
+                                     data-country="${addre.country}"
+                                     data-timestamp="${addre.formattedDate}" />
+                            </div>
                         </div>
-                    </div>
-                    <div class="img-name">
-                        <input type="text"
-                               name="JobTicketDocumentsViewModels[${index}].DisplayName"
-                               class="form-control DisplayName"
-                               value="${file.name}"
-                               placeholder="Enter display name" />
-                    </div>
-                    <div class="mt-2 text-muted small">
-                        Lat/Long: ${latitude} / ${longitude}
-                    </div>
-                </div>`;
+                        <div class="img-name">
+                            <input type="text"
+                                   name="JobTicketDocumentsViewModels[${index}].DisplayName"
+                                   class="form-control DisplayName"
+                                   value="${file.name}"
+                                   placeholder="Enter display name" />
+                        </div>
+                        <input type="hidden" name="JobTicketDocumentsViewModels[${index}].FileName" value="${file.name}" class="FileName" />
+                        <div class="pb-1 text-muted small px-2">
+                            Lat/Long: ${latitude} / ${longitude}<br />
+                            CreatedBy: ${createdBy}<br />
+                            CreatedOn: ${new Date().toLocaleString()}
+                        </div>
+                    </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
             }
         })();
@@ -865,35 +906,44 @@ $(document).ready(function () {
 
             const previewURL = URL.createObjectURL(file);
             const index = fileCollection.length - 1;
-
+            const createdBy = "N/A";
             const thumbHtml = `
-                <div class="img-box mtp5">
-                    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
-                        <i class="fas fa-times"></i>
-                    </a>
-                    <div class="file-img align-items-center d-flex text-center w-100">
-                        <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;" loading="lazy" 
-                                                                                             data-lat="${latitude}"
-                                                                                             data-lng="${longitude}"
-                                                                                             data-cron="${new Date().toLocaleString()}"
-																                             data-street="${addre.streetAddress}"
-                                                                                             data-city="${addre.city}"
-                                                                                             data-region="${addre.state}"
-                                                                                             data-country="${addre.country}"/>
-                        </div>
-                    </div>
-                    <div class="img-name">
-                        <input type="text"
-                               name="JobTicketDocumentsViewModels[${index}].DisplayName"
-                               class="form-control DisplayName"
-                               value="${file.name}"
-                               placeholder="Enter display name" />
-                    </div>
-                    <div class="mt-2 text-muted small">
-                        Lat/Long: ${latitude} / ${longitude}
-                    </div>
-                </div>`;
+<div class="img-box mtp5">
+    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+        <i class="fas fa-times"></i>
+    </a>
+    <div class="file-img align-items-center d-flex text-center w-100">
+        <div>
+            <img class="previewImage" 
+                 src="${previewURL}" 
+                 alt="${file.name}" 
+                 style="max-width: 100%; max-height: 100%;" 
+                 loading="lazy"
+                 data-lat="${latitude}"
+                 data-lng="${longitude}"
+                 data-crby="${createdBy}" 
+                 data-cron="${new Date().toLocaleString()}"
+                 data-street="${addre.streetAddress}"
+                 data-city-state-zip="${addre.cityStateZip}"
+                 data-country="${addre.country}"
+                 data-timestamp="${addre.formattedDate}" />
+        </div>
+    </div>
+    <div class="img-name">
+        <input type="text"
+               name="JobTicketDocumentsViewModels[${index}].DisplayName"
+               class="form-control DisplayName"
+               value="${file.name}"
+               placeholder="Enter display name" />
+    </div>
+    <input type="hidden" name="JobTicketDocumentsViewModels[${index}].FileName" value="${file.name}" class="FileName" />
+    <div class="pb-1 text-muted small px-2">
+        Lat/Long: ${latitude} / ${longitude}<br />
+        CreatedBy: ${createdBy}<br />
+        CreatedOn: ${new Date().toLocaleString()}
+    </div>
+</div>`;
+
             $('#documents .browsebtn').before(thumbHtml);
         })();
     });
@@ -940,10 +990,10 @@ $(document).ready(function () {
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
-                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress ?? ''});
-                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].City", value: addre.city });
-                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Region", value: addre.state });
-                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].CityStateZip", value: addre.cityStateZip ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FormattedDate", value: addre.formattedDate ?? '' });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                             saveArrayIndex++;
                         }
@@ -956,10 +1006,10 @@ $(document).ready(function () {
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
-                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress });
-                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].City", value: addre.city });
-                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Region", value: addre.state });
-                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].CityStateZip", value: addre.cityStateZip ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FormattedDate", value: addre.formattedDate ?? '' });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                         saveArrayIndex++;
                     }
