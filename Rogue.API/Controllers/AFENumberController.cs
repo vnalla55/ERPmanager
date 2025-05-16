@@ -580,5 +580,25 @@ namespace Rogue.API.Controllers
 			return StatusCode(response.Code, response);
 		}
 
+		[HttpPost]
+		[Route("DeleteImageCountItem")]
+		public IActionResult DeleteImageCountItem([FromBody] DeleteAfeLineItem deleteAfeLineItem)
+        {
+			ApiResponseModel response = new ApiResponseModel();
+			try
+			{
+                string itemCodeId = deleteAfeLineItem.itemCodeId;
+                string AfeNumberId = deleteAfeLineItem.afeNumber;
+				response = _afeNumberRepo.DeleteImageCountItem(AfeNumberId, itemCodeId);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"AFENumberController minimumRequiredImages - {ex}");
+				response.Code = (int)HttpStatusCode.InternalServerError;
+				response.Message = CommonString.InternalServerError;
+			}
+
+			return StatusCode(response.Code, response);
+		}
 	}
 }

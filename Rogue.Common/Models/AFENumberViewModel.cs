@@ -131,4 +131,10 @@ namespace Rogue.Common.Models
 		public bool MinimumRequiredImages { get; set; }
 		public string AfeNumberId { get; set; }
 	}
+    public class DeleteAfeLineItem
+    {
+        public string afeNumber { get; set; }
+        public string itemCodeId { get; set; }
+
+	}
 }

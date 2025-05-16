@@ -1105,5 +1105,32 @@ namespace Rogue.Web.Controllers
 			return Json(response);
 		}
 
+		[HttpPost]
+		public IActionResult DeleteImageCountItem(string afeNumber, string itemCodeId)
+		{
+			ApiResponseModel response = new ApiResponseModel();
+			try
+			{
+				var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                DeleteAfeLineItem deleteAfeLineItem = new DeleteAfeLineItem();
+                deleteAfeLineItem.afeNumber = afeNumber;
+                deleteAfeLineItem.itemCodeId = itemCodeId;
+                var payload = JsonConvert.SerializeObject(deleteAfeLineItem);
+				response = _apiHelper.PostAsync("AFENumber/DeleteImageCountItem",payload ,token);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"AFENumberController DeleteImageCountItem - {ex.Message}");
+				response = new ApiResponseModel
+				{
+					Code = (int)HttpStatusCode.InternalServerError,
+					Message = "An error occurred while deleting."
+				};
+			}
+
+			return Json(response);
+		}
+
 	}
 }

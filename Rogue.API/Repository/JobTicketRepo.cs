@@ -497,7 +497,7 @@ namespace Rogue.API.Repository
 									};
 									db.JobTicketDocuments.Add(jobTicketDocuments);
 								}
-								else if (!string.IsNullOrEmpty(item.DisplayName))
+								else if (!string.IsNullOrEmpty(item.DisplayName) && item.DocumentId != 0)
 								{
 									var documentInfo = db.JobTicketDocuments.Where(c => c.DocumentId == item.DocumentId).FirstOrDefault();
 									if (item.DisplayName != documentInfo.DisplayName)
@@ -571,7 +571,10 @@ namespace Rogue.API.Repository
 										Country = item.Country,
 										FormattedDate = item.FormattedDate,
 										CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
-										CreatedBy = item.CreatedBy
+										CreatedBy = item.CreatedBy,
+										RowId = item.RowId,
+										PurchaseOrderId = item.PurchaseOrderId,
+										ItemCodeId = item.ItemCodeId,
 									};
 									db.JobTicketDocuments.Add(jobTicketDocuments);
 								}

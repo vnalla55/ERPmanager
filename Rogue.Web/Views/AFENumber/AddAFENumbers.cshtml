@@ -299,14 +299,6 @@
 					addManualServiceItemRow(serviceItemIndex++);
 				});
 
-
-				$(document).on('click', '.remove-service-item', function () {
-					$(this).closest('.service-item-row').remove();
-				});
-
-
-
-
 				function addManualServiceItemRow(index) {
 					var row = `
 						<div class="row mb-2 service-item-row" data-index="${index}">
@@ -395,6 +387,38 @@
 					},
 					error: function () {
 						alert("Server error while saving.");
+					}
+				});
+			});
+
+			$(document).on('click', '.remove-service-item', function () {
+				var $row = $(this).closest('.service-item-row');
+				var itemCodeId = $row.find('select.service-item-dropdown').data('initial');
+				var afeNumber = $('#AFENumberOrAFEProperty').val();
+
+				if (!afeNumber || !itemCodeId) {
+					toastr.error("Missing AFE number or ItemCodeId.");
+					return;
+				}
+
+				if (!confirm("Are you sure you want to delete this item?")) {
+					return;
+				}
+
+				$.ajax({
+					url: '/AFENumber/DeleteImageCountItem',
+					type: 'POST',
+					data: {
+						afeNumber: afeNumber,
+						itemCodeId: itemCodeId
+					},
+					success: function (response) {
+						$row.remove();
+						toastr.success("Deleted Successfully")
+					},
+					error: function (xhr) {
+						console.error(xhr.responseText);
+						toastr.error("An error occurred while deleting the item.");
 					}
 				});
 			});
