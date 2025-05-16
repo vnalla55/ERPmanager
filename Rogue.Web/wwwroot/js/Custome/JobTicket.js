@@ -6251,13 +6251,15 @@ $(document).on("change", "#CustomerId", function () {
         data: { parentCustomerId: customerId },
         success: function (response) {
             if (response.Code === 200 && response.Data) {
+                $("#SubCustomerList").show();
                 $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
                 $.each(response.Data, function (i, item) {
                     $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
                 });
             }
             else if (response.Code === 404) {
-                $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
+                $("#SubCustomerList").hide();
+                //$("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
             }
         }
     });
