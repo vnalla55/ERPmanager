@@ -147,16 +147,16 @@
 
 <tr class="image-row" data-index="@index">
 	<td colspan="9" style="padding: 10px 20px;">
-		<div class="image-upload-section">
+		<div class="image-upload-section" data-index="@index">
 			<input type="file"
 				   id="file-input-@index"
-				   name="JobTicketServiceDetailViewModels[@index].ImageFiles"
 				   data-min="@Model.MinImageCount"
 				   data-max="@Model.MaxImageCount"
 				   data-jobticketid="@Model.JobTicketId"
 				   data-poid="@Model.PurchaseOrderId"
 				   data-itemcodeid="@Model.ServiceId"
 				   data-rowid="@Model.Id"
+				   data-index="@index"
 				   style="display:none"
 				   multiple
 				   onchange="onImagesSelected(this, @index)" />

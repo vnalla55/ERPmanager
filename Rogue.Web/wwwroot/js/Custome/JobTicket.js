@@ -1017,7 +1017,39 @@ $(document).ready(function () {
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                         saveArrayIndex++;
                     }
+                    //Inject UploadedImages for each Service line item
+                    $(".image-upload-section").each(function () {
+                        const section = $(this);
+                        const index = section.data("index"); // assumed to be set on .image-upload-section
+                        const rowId = $(`#file-input-${index}`).data("rowid");
+                        const poId = $(`#file-input-${index}`).data("poid");
+                        const itemCodeId = $(`#file-input-${index}`).data("itemcodeid");
 
+                        section.find("img.thumbnail").each(function (imgIdx) {
+                            const $img = $(this);
+                            const imageBox = $img.closest('.img-box');
+                            const displayName = imageBox.find(".DisplayName").val() || $img.attr("alt");
+                            const fileName = $img.attr("alt");
+                            const file = fileCollection.find(f => f.name === fileName);
+
+
+                            console.log("Service Row Index:", index);
+                            console.log("Looking for file:", fileName);
+                            console.log("Found file in fileCollection:", file !== undefined);
+                            console.log("Full file object:", file);
+
+                            if (file) {
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].file`, value: file, type: "file" });
+                                //arr.push({ name: `JobTicketServiceDetailViewModels[${index}].ImageFiles`, value: file, type: "file" });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].DisplayName`, value: displayName });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Latitude`, value: lat });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Longitude`, value: long });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].ItemCodeId`, value: itemCodeId });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].PurchaseOrderId`, value: poId });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].RowId`, value: rowId });
+                            }
+                        });
+                    });
                     return true;
                 },
                 success: function (res) {
@@ -9954,7 +9986,8 @@ async function handleFileUpload(file, rowId, poId, itemCodeId) {
     fileCollection.push(file);
     const fileIndex = fileCollection.length - 1;
 
-    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].file`, file);
+    fdata.append(`JobTicketServiceDetailViewmodels[${index}].UploadedImages[${imageIndex}].file`, file);
+    //fdata.append(`JobTicketServiceDetailViewModels[${index}].ImageFiles`, file);
     fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].DisplayName`, file.name);
     // optionally:
     fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].Latitude`, latitude);
@@ -9985,6 +10018,7 @@ async function handleFileUpload(file, rowId, poId, itemCodeId) {
 let fdata = new FormData(); // Declare globally
 let JobTicketDocumentsViewModels = [];
 async function onImagesSelected(fileInput, index) {
+    debugger;
     const $input = $(fileInput);
     const files = fileInput.files;
 
@@ -10055,10 +10089,13 @@ async function onImagesSelected(fileInput, index) {
 
         const fileIndex = fileCollection.length;
         fileCollection.push(file);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].ImageFiles`, file);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].RowId`, rowId);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].PurchaseOrderId`, poId);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].ItemCodeId`, itemCodeId);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].file`, file);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].DisplayName`, file.name);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].Latitude`, latitude);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].Longitude`, longitude);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].ItemCodeId`, itemCodeId);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].PurchaseOrderId`, poId);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].RowId`, rowId);
     }
 
     countSpan.text(`${currentCount} / ${max} images`);

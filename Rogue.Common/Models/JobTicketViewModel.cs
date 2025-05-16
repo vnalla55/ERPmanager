@@ -99,6 +99,7 @@ namespace Rogue.Common.Models
         public List<JobTicketHaulDetailViewModel> JobTicketHaulDetailViewModels { get; set; }
 
         public JobTicketServiceDetailViewModel JTServiceDetailViewModels { get; set; }
+
         public List<JobTicketServiceDetailViewModel> JobTicketServiceDetailViewModels { get; set; }
 
         public JobTicketMaterialDetailViewModel JTMaterialDetailViewModels { get; set; }

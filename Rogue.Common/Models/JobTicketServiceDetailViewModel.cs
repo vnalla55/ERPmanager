@@ -70,4 +70,32 @@ namespace Rogue.Common.Models
             ListOfServicePurchaseOrder = new List<SelectListItemCustome>();
         }
     }
+
+    public class JobTicketServiceDetailDTO
+    {
+        public long Id { get; set; }
+        public Guid JobTicketId { get; set; }
+        public Guid PurchaseOrderId { get; set; }
+        public long PurchaseOrderDetailId { get; set; }
+        public Guid ServiceId { get; set; }
+        public string ServiceName { get; set; }
+        public decimal Quantity { get; set; }
+        public decimal Rate { get; set; }
+        public decimal Amount { get; set; }
+        public bool IsAsset { get; set; }
+
+        public List<JobTicketDocumentsMetadata> UploadedImages { get; set; }
+    }
+
+    public class JobTicketDocumentsMetadata
+    {
+        public string DisplayName { get; set; }
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+        public Guid? ItemCodeId { get; set; }
+        public Guid PurchaseOrderId { get; set; }
+        public long RowId { get; set; }
+        // NO file
+    }
+
 }

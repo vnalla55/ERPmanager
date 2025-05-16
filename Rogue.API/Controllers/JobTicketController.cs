@@ -198,7 +198,53 @@ namespace Rogue.API.Controllers
                 jobTicketViewModelRequest.JobTicketFleetDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketFleetDetailViewModel>>(request.JobTicketFleetDetailViewModels);
                 jobTicketViewModelRequest.JobTicketEquipmentsDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketEquipmentsDetailViewModel>>(request.JobTicketEquipmentsDetailViewModels);
                 jobTicketViewModelRequest.JobTicketHaulDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketHaulDetailViewModel>>(request.JobTicketHaulDetailViewModels);
-                jobTicketViewModelRequest.JobTicketServiceDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketServiceDetailViewModel>>(request.JobTicketServiceDetailViewModels);
+                //jobTicketViewModelRequest.JobTicketServiceDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketServiceDetailViewModel>>(request.JobTicketServiceDetailViewModels);
+                var serviceDTOs = JsonConvert.DeserializeObject<List<JobTicketServiceDetailDTO>>(request.JobTicketServiceDetailViewModels);
+                jobTicketViewModelRequest.JobTicketServiceDetailViewModels = new List<JobTicketServiceDetailViewModel>();
+
+                for (int i = 0; i < serviceDTOs.Count; i++)
+                {
+                    var dto = serviceDTOs[i];
+                    var model = new JobTicketServiceDetailViewModel
+                    {
+                        Id = dto.Id,
+                        JobTicketId = dto.JobTicketId,
+                        PurchaseOrderId = dto.PurchaseOrderId,
+                        PurchaseOrderDetailId = dto.PurchaseOrderDetailId,
+                        ServiceId = dto.ServiceId,
+                        ServiceName = dto.ServiceName,
+                        Quantity = dto.Quantity,
+                        Rate = dto.Rate,
+                        Amount = dto.Amount,
+                        IsAsset = dto.IsAsset,
+                        UploadedImages = new List<JobTicketDocumentsViewModel>()
+                    };
+
+                    if (dto.UploadedImages != null)
+                    {
+                        foreach (var img in dto.UploadedImages)
+                        {
+                            var prefix = $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{dto.UploadedImages.IndexOf(img)}]";
+                            var formFile = Request.Form.Files
+                                .FirstOrDefault(f => f.Name == $"{prefix}.file");
+
+                            model.UploadedImages.Add(new JobTicketDocumentsViewModel
+                            {
+                                DisplayName = img.DisplayName,
+                                Latitude = img.Latitude,
+                                Longitude = img.Longitude,
+                                ItemCodeId = img.ItemCodeId,
+                                PurchaseOrderId = img.PurchaseOrderId,
+                                RowId = img.RowId,
+                                file = formFile,
+                                CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity),
+                                CreatedOn = DateTime.UtcNow
+                            });
+                        }
+                    }
+
+                    jobTicketViewModelRequest.JobTicketServiceDetailViewModels.Add(model);
+                }
                 jobTicketViewModelRequest.JobTicketMaterialDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketMaterialDetailViewModel>>(request.JobTicketMaterialDetailViewModels);
                 jobTicketViewModelRequest.JobTicketEmployeeDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketEmployeeDetailViewModel>>(request.JobTicketEmployeeDetailViewModels);
                 jobTicketViewModelRequest.JobTicketDocumentsViewModels = request.JobTicketDocumentsViewModels;
@@ -311,6 +357,27 @@ namespace Rogue.API.Controllers
                 var firstName = _claimsHelper.GetFirstNameFromClaims(User.Identity as ClaimsIdentity);
                 var lastName = _claimsHelper.GetLastNameFromClaims(User.Identity as ClaimsIdentity);
                 string changesMadeby = firstName + ' ' + lastName;
+                // Flatten all UploadedImages from Service lines to JobTicketDocumentsViewModels
+                if (jobTicketViewModelRequest.JobTicketServiceDetailViewModels != null)
+                {
+                    jobTicketViewModelRequest.JobTicketDocumentsViewModels ??= new List<JobTicketDocumentsViewModel>();
+
+                    foreach (var service in jobTicketViewModelRequest.JobTicketServiceDetailViewModels)
+                    {
+                        if (service.UploadedImages != null && service.UploadedImages.Count > 0)
+                        {
+                            foreach (var img in service.UploadedImages)
+                            {
+                                // Ensure RowId and related values are set from the service line
+                                img.RowId = service.Id;
+                                img.ItemCodeId = service.ItemCodeId;
+                                img.PurchaseOrderId = service.PurchaseOrderId;
+
+                                jobTicketViewModelRequest.JobTicketDocumentsViewModels.Add(img);
+                            }
+                        }
+                    }
+                }
                 response = _jobTicketRepo.SaveJobTicket(jobTicketViewModelRequest, changesMadeby, userId);
 
                 #region Check & Update PO Criteria Status
