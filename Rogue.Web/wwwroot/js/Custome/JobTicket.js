@@ -1,6 +1,134 @@
 ﻿var fileCollection = new Array;
 var latitude = 0;
 var longitude = 0;
+var addre;
+
+async function reverseGeocode(lat, lng) {
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${googleMapsApiKey}`;
+    try {
+        if (lat == 0 && lng == 0) {
+            return { country: "", state: "", city: "", streetAddress: "" }; 
+        }
+        const addressData = localStorage.getItem('addressData');
+        if (addressData != null) {
+            const { formattedDate, streetAddress, cityStateZip, country } = JSON.parse(addressData);
+            return { formattedDate, streetAddress, cityStateZip, country };
+        }
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.status !== "OK" || !data.results || data.results.length === 0) {
+            throw new Error("No results found");
+        }
+
+        const result = data.results[0];
+
+        //const result = {
+        //    address_components: [
+        //        {
+        //            long_name: "1600",
+        //            short_name: "1600",
+        //            types: ["street_number"]
+        //        },
+        //        {
+        //            long_name: "Amphitheatre Parkway",
+        //            short_name: "Amphitheatre Pkwy",
+        //            types: ["route"]
+        //        },
+        //        {
+        //            long_name: "Mountain View",
+        //            short_name: "Mountain View",
+        //            types: ["locality", "political"]
+        //        },
+        //        {
+        //            long_name: "Santa Clara County",
+        //            short_name: "Santa Clara County",
+        //            types: ["administrative_area_level_2", "political"]
+        //        },
+        //        {
+        //            long_name: "California",
+        //            short_name: "CA",
+        //            types: ["administrative_area_level_1", "political"]
+        //        },
+        //        {
+        //            long_name: "United States",
+        //            short_name: "US",
+        //            types: ["country", "political"]
+        //        },
+        //        {
+        //            long_name: "94043",
+        //            short_name: "94043",
+        //            types: ["postal_code"]
+        //        }
+        //    ],
+        //    formatted_address: "1600 Amphitheatre Parkway, Mountain View, CA 94043, USA",
+        //    geometry: {
+        //        location: {
+        //            lat: 37.4224764,
+        //            lng: -122.0842499
+        //        },
+        //        location_type: "ROOFTOP",
+        //        viewport: {
+        //            northeast: {
+        //                lat: 37.4238253802915,
+        //                lng: -122.0829009197085
+        //            },
+        //            southwest: {
+        //                lat: 37.4211274197085,
+        //                lng: -122.0855988802915
+        //            }
+        //        }
+        //    },
+        //    place_id: "ChIJ2eUgeAK6j4ARbn5u_wAGqWA",
+        //    types: ["street_address"]
+        //};
+
+        const components = result.address_components;
+
+        let country = "", state = "", city = "", postalCode = "", streetNumber = "", route = "";
+
+        components.forEach(component => {
+            const { types, long_name } = component;
+
+            if (types.includes("country")) {
+                country = long_name;
+            } else if (types.includes("administrative_area_level_1")) {
+                state = long_name;
+            } else if (types.includes("locality")) {
+                city = long_name;
+            } else if (types.includes("postal_code")) {
+                postalCode = long_name;
+            } else if (types.includes("street_number")) {
+                streetNumber = long_name;
+            } else if (types.includes("route")) {
+                route = long_name;
+            }
+        });
+
+        const streetAddress = `${streetNumber} ${route}`.trim();
+        const cityStateZip = `${city} ${state} ${postalCode}`.trim();
+
+        const now = new Date();
+        const formattedDate = now.toLocaleString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+        }).replace(",", "")
+            .replace(" AM", "AM").replace(" PM", "PM").replace(",", " at ");
+        const finalOutput = `${formattedDate}\n${streetAddress}\n${cityStateZip}\n${country}`;
+        console.log(finalOutput);
+        const addre = { formattedDate, streetAddress, cityStateZip, country };
+        localStorage.setItem('addressData', JSON.stringify(addre));
+        return { formattedDate, streetAddress, cityStateZip, country };
+    } catch (error) {
+        console.error("Geocoding failed:", error);
+        return { formattedDate: "", streetAddress: "", cityStateZip: "", country: "" };
+    }
+}
 
 $('#parentHorizontalTab').easyResponsiveTabs({
     type: 'default', //Types: default, vertical, accordion
@@ -138,6 +266,7 @@ $(document).ready(function () {
     $("#CustomerForemanId").select2();
     $("#LeaseLocationId").select2();
     $("#SupervisorId").select2();
+    GetAfeNumber();
     //initializeServiceSelect2();
     //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
     PrepareSummary();
@@ -609,49 +738,62 @@ $(document).ready(function () {
     const JobTicketDocumentsViewModels = []; // Track uploaded images with RowId + ItemCodeId
     var fdata = new FormData();
     $(document).on('click', '.previewImage', function () {
-        const fullPreviewImage = document.getElementById('fullPreviewImage');
         const fullPreview = document.getElementById('fullPreview');
         const coords = document.getElementById('fullPreviewCoords');
+        const imgDiv = document.getElementById('forImg');
 
+        // Clear previous image/address
+        imgDiv.innerHTML = "";
+
+        // Get data attributes from clicked image
         const lat = this.getAttribute('data-lat') || 'N/A';
         const lng = this.getAttribute('data-lng') || 'N/A';
         const crby = this.getAttribute('data-crby') || 'N/A';
         const cron = this.getAttribute('data-cron') || 'N/A';
+        const country = this.getAttribute('data-country') || 'N/A';
+        const cityStateZip = this.getAttribute('data-city-state-zip') || 'N/A';
+        const streetAddress = this.getAttribute('data-street') || '';
+        const timestamp = this.getAttribute('data-timestamp') || '';
 
-        fullPreviewImage.src = this.src;
+        // Create the image element with the original ID
+        const img = document.createElement('img');
+        img.id = "fullPreviewImage";
+        img.src = this.src;
+        img.style.width = "100%";
+        img.style.height = "620px";
+        img.style.display = "block";
+
+        // Create address overlay
+        const addressDiv = document.createElement('div');
+        addressDiv.id = "addressPreview";
+        addressDiv.style.position = "absolute";
+        addressDiv.style.top = "10px";
+        addressDiv.style.right = "10px";
+        addressDiv.style.padding = "5px 10px";
+        addressDiv.style.fontSize = "14px";
+        addressDiv.style.zIndex = "2";
+        addressDiv.style.color = "#ffffff";
+        addressDiv.style.textShadow = "0 0 4px black";
+        addressDiv.style.lineHeight = "1.5";
+        addressDiv.style.whiteSpace = "pre-line";
+        addressDiv.style.fontFamily = `"SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+
+        if (country !== 'N/A') {
+            addressDiv.innerHTML = `${timestamp}<br/>` +
+                (streetAddress ? `${streetAddress}<br/>` : '') +
+                `${cityStateZip}<br/>${country}`;
+            imgDiv.appendChild(addressDiv);
+        }
+
+        imgDiv.appendChild(img);
         coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
         fullPreview.style.display = 'flex';
     });
 
+
     $(document).on('click', '#closePreview', function () {
         document.getElementById('fullPreview').style.display = 'none';
     });
-    function validateRequiredImages() {
-        let valid = true;
-        const itemCodeImageCountMap = {};
-
-        // Group uploaded files by ItemCodeId instead of RowId
-        JobTicketDocumentsViewModels.forEach(doc => {
-            if (!itemCodeImageCountMap[doc.ItemCodeId])
-                itemCodeImageCountMap[doc.ItemCodeId] = [];
-            itemCodeImageCountMap[doc.ItemCodeId].push(doc);
-        });
-
-        $(".data-item").each(function () {
-            const $row = $(this);
-            const itemCodeId = $row.data("itemcodeid"); // Get from <tr data-itemcodeid="...">
-            const requiredCount = RequiredImageCountMap[itemCodeId] || 0;
-            const actualCount = (itemCodeImageCountMap[itemCodeId] || []).length;
-
-            if (requiredCount > 0 && actualCount < requiredCount) {
-                toastr.error(`Line item for ${itemCodeId} requires ${requiredCount} images. Only ${actualCount} uploaded.`);
-                valid = false;
-                return false;
-            }
-        });
-
-        return valid;
-    }
 
     $('#fUpload').change(function () {
         (async function () {
@@ -689,28 +831,43 @@ $(document).ready(function () {
 
                 const previewURL = URL.createObjectURL(file);
                 const index = fileCollection.length - 1;
-
+                const createdBy = "N/A";
                 const thumbHtml = `
-                <div class="img-box mtp5">
-                    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
-                        <i class="fas fa-times"></i>
-                    </a>
-                    <div class="file-img align-items-center d-flex text-center w-100">
-                        <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                    <div class="img-box mtp5">
+                        <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                            <i class="fas fa-times"></i>
+                        </a>
+                        <div class="file-img align-items-center d-flex text-center w-100">
+                            <div>
+                                <img class="previewImage" 
+                                     src="${previewURL}" 
+                                     alt="${file.name}" 
+                                     style="max-width: 100%; max-height: 100%;" 
+                                     loading="lazy"
+                                     data-lat="${latitude}"
+                                     data-lng="${longitude}"
+                                     data-crby="${createdBy || 'N/A'}" 
+                                     data-cron="${new Date().toLocaleString()}"
+                                     data-street="${addre.streetAddress}"
+                                     data-city-state-zip="${addre.cityStateZip}"
+                                     data-country="${addre.country}"
+                                     data-timestamp="${addre.formattedDate}" />
+                            </div>
                         </div>
-                    </div>
-                    <div class="img-name">
-                        <input type="text"
-                               name="JobTicketDocumentsViewModels[${index}].DisplayName"
-                               class="form-control DisplayName"
-                               value="${file.name}"
-                               placeholder="Enter display name" />
-                    </div>
-                    <div class="mt-2 text-muted small">
-                        Lat/Long: ${latitude} / ${longitude}
-                    </div>
-                </div>`;
+                        <div class="img-name">
+                            <input type="text"
+                                   name="JobTicketDocumentsViewModels[${index}].DisplayName"
+                                   class="form-control DisplayName"
+                                   value="${file.name}"
+                                   placeholder="Enter display name" />
+                        </div>
+                        <input type="hidden" name="JobTicketDocumentsViewModels[${index}].FileName" value="${file.name}" class="FileName" />
+                        <div class="pb-1 text-muted small px-2">
+                            Lat/Long: ${latitude} / ${longitude}<br />
+                            CreatedBy: ${createdBy}<br />
+                            CreatedOn: ${new Date().toLocaleString()}
+                        </div>
+                    </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
             }
         })();
@@ -751,28 +908,44 @@ $(document).ready(function () {
 
             const previewURL = URL.createObjectURL(file);
             const index = fileCollection.length - 1;
-
+            const createdBy = "N/A";
             const thumbHtml = `
-                <div class="img-box mtp5">
-                    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
-                        <i class="fas fa-times"></i>
-                    </a>
-                    <div class="file-img align-items-center d-flex text-center w-100">
-                        <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
-                        </div>
-                    </div>
-                    <div class="img-name">
-                        <input type="text"
-                               name="JobTicketDocumentsViewModels[${index}].DisplayName"
-                               class="form-control DisplayName"
-                               value="${file.name}"
-                               placeholder="Enter display name" />
-                    </div>
-                    <div class="mt-2 text-muted small">
-                        Lat/Long: ${latitude} / ${longitude}
-                    </div>
-                </div>`;
+<div class="img-box mtp5">
+    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+        <i class="fas fa-times"></i>
+    </a>
+    <div class="file-img align-items-center d-flex text-center w-100">
+        <div>
+            <img class="previewImage" 
+                 src="${previewURL}" 
+                 alt="${file.name}" 
+                 style="max-width: 100%; max-height: 100%;" 
+                 loading="lazy"
+                 data-lat="${latitude}"
+                 data-lng="${longitude}"
+                 data-crby="${createdBy}" 
+                 data-cron="${new Date().toLocaleString()}"
+                 data-street="${addre.streetAddress}"
+                 data-city-state-zip="${addre.cityStateZip}"
+                 data-country="${addre.country}"
+                 data-timestamp="${addre.formattedDate}" />
+        </div>
+    </div>
+    <div class="img-name">
+        <input type="text"
+               name="JobTicketDocumentsViewModels[${index}].DisplayName"
+               class="form-control DisplayName"
+               value="${file.name}"
+               placeholder="Enter display name" />
+    </div>
+    <input type="hidden" name="JobTicketDocumentsViewModels[${index}].FileName" value="${file.name}" class="FileName" />
+    <div class="pb-1 text-muted small px-2">
+        Lat/Long: ${latitude} / ${longitude}<br />
+        CreatedBy: ${createdBy}<br />
+        CreatedOn: ${new Date().toLocaleString()}
+    </div>
+</div>`;
+
             $('#documents .browsebtn').before(thumbHtml);
         })();
     });
@@ -807,11 +980,6 @@ $(document).ready(function () {
                         return false;
                     }
 
-                    if (!validateRequiredImages()) {
-                        toastr.error("Please upload required images for all line items.");
-                        return false;
-                    }
-
                     arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
 
                     var saveArrayIndex = 0;
@@ -824,6 +992,10 @@ $(document).ready(function () {
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].CityStateZip", value: addre.cityStateZip ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FormattedDate", value: addre.formattedDate ?? '' });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                             saveArrayIndex++;
                         }
@@ -838,10 +1010,46 @@ $(document).ready(function () {
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].CityStateZip", value: addre.cityStateZip ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FormattedDate", value: addre.formattedDate ?? '' });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                         saveArrayIndex++;
                     }
+                    //Inject UploadedImages for each Service line item
+                    $(".image-upload-section").each(function () {
+                        const section = $(this);
+                        const index = section.data("index"); // assumed to be set on .image-upload-section
+                        const rowId = $(`#file-input-${index}`).data("rowid");
+                        const poId = $(`#file-input-${index}`).data("poid");
+                        const itemCodeId = $(`#file-input-${index}`).data("itemcodeid");
 
+                        section.find("img.thumbnail").each(function (imgIdx) {
+                            const $img = $(this);
+                            const imageBox = $img.closest('.img-box');
+                            const displayName = imageBox.find(".DisplayName").val() || $img.attr("alt");
+                            const fileName = $img.attr("alt");
+                            const file = fileCollection.find(f => f.name === fileName);
+
+
+                            console.log("Service Row Index:", index);
+                            console.log("Looking for file:", fileName);
+                            console.log("Found file in fileCollection:", file !== undefined);
+                            console.log("Full file object:", file);
+
+                            if (file) {
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].file`, value: file, type: "file" });
+                                //arr.push({ name: `JobTicketServiceDetailViewModels[${index}].ImageFiles`, value: file, type: "file" });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].DisplayName`, value: displayName });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Latitude`, value: lat });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Longitude`, value: long });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].ItemCodeId`, value: itemCodeId });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].PurchaseOrderId`, value: poId });
+                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].RowId`, value: rowId });
+                            }
+                        });
+                    });
                     return true;
                 },
                 success: function (res) {
@@ -4292,32 +4500,36 @@ function ClearAllFilters(gridName) {
         }
     }
 }
-
-$(document).ready(function () {
+async function getLocationAndGeocode() {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
-            function (position) {
+            async function (position) {
                 latitude = position.coords.latitude;
                 longitude = position.coords.longitude;
+                addre = await reverseGeocode(latitude, longitude);
             },
-            function (error) {
+            async function (error) {
                 latitude = 0;
                 longitude = 0;
+                addre = await reverseGeocode(latitude, longitude);
             }
         );
     } else {
         latitude = 0;
         longitude = 0;
+        addre = await reverseGeocode(latitude, longitude);
     }
+}
 
-    GetAfeNumber();
+$(document).ready(function () {
+    localStorage.clear();
+    getLocationAndGeocode();
+    //GetAfeNumber();
     GetTaxes();
     $("#ItemClassId").change(function () {
         dvHidetblclearAll();
         dvHidetblclearAllCard();
     });
-
-
 
     $("#SupervisorId").change(function () {
         $('#tblEmployee tbody').html("");
@@ -6110,7 +6322,7 @@ function GetAfeNumber() {
     if (subCusId != null && subCusId != "" && subCusId != undefined) {
         cusId = subCusId;
     }
-    var leaseId = $("#LeaseLocationId").val();
+    var leaseId = $("#LeaseLocationId").val() == "" ? $("#hdnLeaseLocationId").val() : $("#LeaseLocationId").val();
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
     //    return;
@@ -6147,30 +6359,67 @@ function GetAfeNumber() {
                     $("#CustomTaxName").val('');
                 }
                 if (res.Data.ListOfCustomerForeman != undefined && res.Data.ListOfCustomerForeman != null) {
-                    $("#CustomerForemanId").empty();
-                    $("#CustomerForemanId").append("<option value>-- Select --</option>");
-                    if (res.Data.ListOfCustomerForeman.length > 0) {
-                        for (var i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
-                            $("#CustomerForemanId").append("<option value='" + res.Data.ListOfCustomerForeman[i].Value + "'>" + res.Data.ListOfCustomerForeman[i].Text + "</option>");
+                    const existingValues = new Set();
+                    $("#CustomerForemanId option").each(function () {
+                        const val = $(this).attr("value");
+                        if (val) existingValues.add(val.toUpperCase());
+                    });
+
+                    const newValues = new Set();
+                    const newOptions = ["<option value>-- Select --</option>"];
+
+                    for (let i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
+                        const item = res.Data.ListOfCustomerForeman[i];
+                        newOptions.push(`<option value='${item.Value}'>${item.Text}</option>`);
+                        newValues.add(item.Value.toUpperCase());
+                    }
+
+                    const setsAreDifferent = existingValues.size !== newValues.size ||
+                        [...newValues].some(val => !existingValues.has(val));
+
+                    if (setsAreDifferent) {
+                        $("#CustomerForemanId").empty().html(newOptions.join(''));
+
+                        const custForemanId = $('.hdnCustomerForemanId').val();
+                        if (custForemanId && custForemanId !== "00000000-0000-0000-0000-000000000000") {
+                            $("#CustomerForemanId").val(custForemanId.toUpperCase()).trigger('change');
                         }
-                        var custForemanId = $('.hdnCustomerForemanId').val();
-                        if (custForemanId != undefined && custForemanId != "00000000-0000-0000-0000-000000000000")
-                            $("#CustomerForemanId").val(custForemanId.toUpperCase());
                     }
                 }
+
+
                 if (res.Data.ListOfLeaseLocation != undefined && res.Data.ListOfLeaseLocation != null) {
-                    $("#LeaseLocationId").empty();
-                    $("#LeaseLocationId").append("<option value>-- Select --</option>");
-                    var isLeaseLocationExist = false;
-                    if (res.Data.ListOfLeaseLocation.length > 0) {
-                        for (var i = 0; i < res.Data.ListOfLeaseLocation.length; i++) {
-                            if (res.Data.LeaseLocationId.toUpperCase() == res.Data.ListOfLeaseLocation[i].Value.toUpperCase()) {
-                                var isLeaseLocationExist = true;
-                            }
-                            $("#LeaseLocationId").append("<option value='" + res.Data.ListOfLeaseLocation[i].Value + "'>" + res.Data.ListOfLeaseLocation[i].Text + "</option>");
+                    const existingValues = new Set();
+                    $("#LeaseLocationId option").each(function () {
+                        const val = $(this).attr("value");
+                        if (val) existingValues.add(val.toUpperCase());
+                    });
+
+                    const newValues = new Set();
+                    const newOptions = ["<option value>-- Select --</option>"];
+                    let isLeaseLocationExist = false;
+
+                    for (let i = 0; i < res.Data.ListOfLeaseLocation.length; i++) {
+                        const item = res.Data.ListOfLeaseLocation[i];
+                        newOptions.push(`<option value='${item.Value}'>${item.Text}</option>`);
+                        newValues.add(item.Value.toUpperCase());
+
+                        if (res.Data.LeaseLocationId && res.Data.LeaseLocationId.toUpperCase() === item.Value.toUpperCase()) {
+                            isLeaseLocationExist = true;
                         }
-                        if (isLeaseLocationExist)
-                            $("#LeaseLocationId").val(res.Data.LeaseLocationId.toUpperCase());
+                    }
+
+                    const setsAreDifferent = existingValues.size !== newValues.size ||
+                        [...newValues].some(val => !existingValues.has(val));
+
+                    if (setsAreDifferent) {
+                        $("#LeaseLocationId").empty().html(newOptions.join(''));
+
+                        if (isLeaseLocationExist) {
+                            $("#LeaseLocationId").val(res.Data.LeaseLocationId.toUpperCase()).trigger('change');
+                        } else {
+                            $("#LeaseLocationId").val(null).trigger('change');
+                        }
                     }
                 }
             } else {
@@ -8185,7 +8434,6 @@ function GetPOListService() {
 
 function SetServicePoBlankItemToGrid() {
     var ItemCategories = $("#ItemClassIds").val();
-    console.log($("#ItemClassIds").val());
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -9702,10 +9950,10 @@ $(document).on('change', '.item-class-dropdown', function () {
     });
 });
 // --- Global Async Call to get effective image count (ItemCode + AFE override) ---
-async function getRequiredImageCount(itemCodeId, jobTicketId) {
+async function getRequiredImageCount(itemCodeId, afeNumber) {
     try {
         const response = await $.ajax({
-            url: `/JobTicket/GetEffectiveImageCount?itemCodeId=${itemCodeId}&jobTicketId=${jobTicketId}`,
+            url: `/JobTicket/GetEffectiveImageCount?itemCodeId=${itemCodeId}&afeNumber=${encodeURIComponent(afeNumber)}`,
             method: 'GET'
         });
         return parseInt(response) || 0;
@@ -9738,7 +9986,8 @@ async function handleFileUpload(file, rowId, poId, itemCodeId) {
     fileCollection.push(file);
     const fileIndex = fileCollection.length - 1;
 
-    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].file`, file);
+    fdata.append(`JobTicketServiceDetailViewmodels[${index}].UploadedImages[${imageIndex}].file`, file);
+    //fdata.append(`JobTicketServiceDetailViewModels[${index}].ImageFiles`, file);
     fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].DisplayName`, file.name);
     // optionally:
     fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].Latitude`, latitude);
@@ -9769,6 +10018,7 @@ async function handleFileUpload(file, rowId, poId, itemCodeId) {
 let fdata = new FormData(); // Declare globally
 let JobTicketDocumentsViewModels = [];
 async function onImagesSelected(fileInput, index) {
+    debugger;
     const $input = $(fileInput);
     const files = fileInput.files;
 
@@ -9776,9 +10026,9 @@ async function onImagesSelected(fileInput, index) {
     const rowId = $input.data('rowid');
     const poId = $input.data('poid');
     const itemCodeId = $input.data('itemcodeid');
-    let jobTicketId = $input.data('jobticketid') || $('#JobTicketId').val();
+    let afeNumber = $('#AFENumber').val();
+    const max = await getRequiredImageCount(itemCodeId, afeNumber);
 
-    const max = await getRequiredImageCount(itemCodeId, jobTicketId);
     $input.data('max', max);
 
     const container = $(`#images-container-${index}`);
@@ -9809,28 +10059,43 @@ async function onImagesSelected(fileInput, index) {
             toastr.warning(`Only ${max} images allowed for this service.`);
             break;
         }
-
+        const createdBy = "N/A";
         const previewURL = URL.createObjectURL(file);
-        container.append(`
+        const thumb = (`
 <div class="img-box mtp10" style="width: 70px; height: 70px;">
     <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
         <i class="fas fa-times"></i>
     </a>
     <div class="file-img" style="min-height: 70px;">
         <div class="d-table-cell align-middle">
-            <img class="thumbnail" src="${previewURL}" alt="${file.name}" style="width: 70px; height: 70px;"/>
+    <img class="thumbnail previewImage"
+     src="${previewURL}" 
+     alt="${file.name}" 
+     style="width: 70px; height: 70px;"
+     data-lat="${latitude}"
+     data-lng="${longitude}"
+     data-crby="${createdBy || 'N/A'}" 
+     data-cron="${new Date().toLocaleString()}"
+     data-street="${addre.streetAddress}"
+     data-city-state-zip="${addre.cityStateZip}"
+     data-country="${addre.country}"
+     data-timestamp="${addre.formattedDate}" />
         </div>
     </div>
 </div>
-        `);
+        `)
+        container.append(thumb);
         currentCount++;
 
         const fileIndex = fileCollection.length;
         fileCollection.push(file);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].ImageFiles`, file);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].RowId`, rowId);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].PurchaseOrderId`, poId);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].ItemCodeId`, itemCodeId);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].file`, file);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].DisplayName`, file.name);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].Latitude`, latitude);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].Longitude`, longitude);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].ItemCodeId`, itemCodeId);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].PurchaseOrderId`, poId);
+        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].RowId`, rowId);
     }
 
     countSpan.text(`${currentCount} / ${max} images`);
@@ -9879,6 +10144,34 @@ function validateMinImageCountsBeforeSubmit() {
     });
     return isValid;
 }
+$(document).on('change', '.ServicesPOListIds', async function () {
+    const $dropdown = $(this);
+    const selectedVal = $dropdown.val(); // format: PurchaseOrderId,ServiceId
+    const index = $dropdown.data("index");
+
+    if (!selectedVal || index === undefined) return;
+
+    const parts = selectedVal.split(',');
+    const itemCodeId = parts[1]; // second part is ServiceId
+
+    // Update hidden field
+    $(`#file-input-${index}`).data('itemcodeid', itemCodeId);
+
+    // Refresh required image count
+    const afeNumber = $('#AFENumber').val();
+    const requiredCount = await getRequiredImageCount(itemCodeId, afeNumber);
+
+    $(`#file-input-${index}`).data('max', requiredCount);
+    const uploadedCount = $(`#images-container-${index} img.thumbnail`).length;
+
+    $(`#image-count-${index}`).text(`${uploadedCount} / ${requiredCount} images`);
+
+    if (uploadedCount >= requiredCount) {
+        $(`#add-img-btn-${index}`).prop("disabled", true);
+    } else {
+        $(`#add-img-btn-${index}`).prop("disabled", false);
+    }
+});
 
 //$(document).on('focus', '.select2-services', function () {
 //    const $this = $(this);

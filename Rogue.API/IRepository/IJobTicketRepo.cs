@@ -822,6 +822,6 @@ namespace Rogue.API.IRepository
 
         ApiResponseModel GetAFEs(string menuName, long customerId);
 
-        int GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId);
+        int GetEffectiveImageCount(Guid itemCodeId, string afeNumber);
     }
 }

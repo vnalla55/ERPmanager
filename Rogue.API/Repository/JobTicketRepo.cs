@@ -237,34 +237,31 @@ namespace Rogue.API.Repository
                     SelectedItemClassId = null // set if needed
                 };
 
-                var requiredImageCountMap = db.ItemCode
-                .Where(x => x.Status == (int)StatusEnum.Active)
-                .Select(x => new { x.ItemCodeId, x.RequiredImageCount })
-                .ToDictionary(x => x.ItemCodeId.ToString(), x => x.RequiredImageCount);
-
-                jobTicket.RequiredImageCountPerItemCode = requiredImageCountMap;
-
-                if (db.JobTicketDocuments.Any(c => c.JobTicketId.ToString() == jobTicketId))
-                {
-                    string domainURL = _options.BaseAPIURL;
-                    jobTicket.JobTicketDocumentsViewModels = (from pod in db.JobTicketDocuments
-                                                              where pod.JobTicketId.ToString() == jobTicketId
-                                                              select new JobTicketDocumentsViewModel()
-                                                              {
-                                                                  DocumentId = pod.DocumentId,
-                                                                  JobTicketId = pod.JobTicketId,
-                                                                  FileName = pod.FileName,
-                                                                  DisplayName = pod.DisplayName,
-                                                                  Latitude = pod.Latitude,
-                                                                  Longitude = pod.Longitude,
-                                                                  ImageFullPath = domainURL + doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments),
-                                                                  CreatedBy = db.Users.Where(c => c.ID.ToString() == pod.CreatedBy).Select(c => c.FirstName + " " + c.LastName).FirstOrDefault() ?? "",
-                                                                  CreatedOn = pod.CreatedDate,
-                                                                  RowId = pod.RowId,
-                                                                  PurchaseOrderId = pod.PurchaseOrderId,
-                                                                  ItemCodeId = pod.ItemCodeId
-                                                              }).ToList();
-                }
+				if (db.JobTicketDocuments.Any(c => c.JobTicketId.ToString() == jobTicketId))
+				{
+					string domainURL = _options.BaseAPIURL;
+					jobTicket.JobTicketDocumentsViewModels = (from pod in db.JobTicketDocuments
+															  where pod.JobTicketId.ToString() == jobTicketId
+															  select new JobTicketDocumentsViewModel()
+															  {
+																  DocumentId = pod.DocumentId,
+																  JobTicketId = pod.JobTicketId,
+																  FileName = pod.FileName,
+																  DisplayName = pod.DisplayName,
+																  Latitude = pod.Latitude,
+																  Longitude = pod.Longitude,
+																  Street = pod.Street,
+																  CityStateZip = pod.CityStateZip,
+																  FormattedDate = pod.FormattedDate,
+																  Country = pod.Country,
+																  RowId = pod.RowId,
+																  PurchaseOrderId = pod.PurchaseOrderId,
+																  ItemCodeId = pod.ItemCodeId,
+																  ImageFullPath = domainURL + doc.GetImageURL(pod.FileName, ImageTypeEnum.JobTicketDocuments),
+																  CreatedBy = db.Users.Where(c => c.ID.ToString() == pod.CreatedBy).Select(c => c.FirstName + " " + c.LastName).FirstOrDefault() ?? "",
+																  CreatedOn = pod.CreatedDate
+															  }).ToList();
+				}
 
                 var customerPriceSheetId = db.CustomerPriceSheet
                     .Where(p => p.Status == (int)StatusEnum.Active && p.CustomerId == jobTicket.CustomerId)
@@ -286,6 +283,16 @@ namespace Rogue.API.Repository
                 jobTicket.JobTicketEquipmentsDetailViewModels = LoadEquipmentDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
                 jobTicket.JobTicketHaulDetailViewModels = LoadHaulDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
                 jobTicket.JobTicketServiceDetailViewModels = LoadServiceDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
+                // Map service-level images
+                if (jobTicket.JobTicketDocumentsViewModels != null && jobTicket.JobTicketServiceDetailViewModels != null)
+                {
+                    foreach (var service in jobTicket.JobTicketServiceDetailViewModels)
+                    {
+                        service.UploadedImages = jobTicket.JobTicketDocumentsViewModels
+                            .Where(doc => doc.RowId == service.Id && doc.ItemCodeId == service.ItemCodeId)
+                            .ToList();
+                    }
+                }
                 jobTicket.JobTicketMaterialDetailViewModels = LoadMaterialDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
                 jobTicket.JobTicketHistoryViewModels = LoadHistory(jobTicket.JobTicketId);
                 jobTicket.ListOfCustomTaxRates = LoadCustomTaxRates(jobTicket.CustomerSalesTaxTypeId);
@@ -471,31 +478,35 @@ namespace Rogue.API.Repository
                                     string name = Guid.NewGuid().ToString();
                                     string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
 
-                                    JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
-                                    {
-                                        JobTicketId = jobTicket.JobTicketId,
-                                        FileName = savedImageName,
-                                        DisplayName = item.DisplayName,
-                                        Latitude = item.Latitude,
-                                        Longitude = item.Longitude,
-                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
-                                        CreatedBy = item.CreatedBy,
-                                        RowId = item.RowId,
-                                        PurchaseOrderId = item.PurchaseOrderId,
-                                        ItemCodeId = item.ItemCodeId
-                                    };
-                                    db.JobTicketDocuments.Add(jobTicketDocuments);
-                                }
-                                else if (!string.IsNullOrEmpty(item.DisplayName))
-                                {
-                                    var documentInfo = db.JobTicketDocuments.Where(c => c.DocumentId == item.DocumentId).FirstOrDefault();
-                                    if (item.DisplayName != documentInfo.DisplayName)
-                                    {
-                                        documentInfo.DisplayName = item.DisplayName;
-                                    }
-                                }
-                            }
-                            #endregion
+									JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
+									{
+										JobTicketId = jobTicket.JobTicketId,
+										FileName = savedImageName,
+										DisplayName = item.DisplayName,
+										Latitude = item.Latitude,
+										Longitude = item.Longitude,
+										Street = item.Street,
+										CityStateZip = item.CityStateZip,
+										FormattedDate = item.FormattedDate,
+										Country = item.Country,
+										RowId = item.RowId,
+										PurchaseOrderId = item.PurchaseOrderId,
+										ItemCodeId = item.ItemCodeId,
+										CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
+										CreatedBy = item.CreatedBy
+									};
+									db.JobTicketDocuments.Add(jobTicketDocuments);
+								}
+								else if (!string.IsNullOrEmpty(item.DisplayName) && item.DocumentId != 0)
+								{
+									var documentInfo = db.JobTicketDocuments.Where(c => c.DocumentId == item.DocumentId).FirstOrDefault();
+									if (item.DisplayName != documentInfo.DisplayName)
+									{
+										documentInfo.DisplayName = item.DisplayName;
+									}
+								}
+							}
+							#endregion
 
                             db.SaveChanges();
                             db.Entry(jobTicket).State = EntityState.Modified;
@@ -548,21 +559,28 @@ namespace Rogue.API.Repository
                                     string name = Guid.NewGuid().ToString();
                                     string savedImageName = doc.SaveImage(item.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
 
-                                    JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
-                                    {
-                                        JobTicketId = jobTicket.JobTicketId,
-                                        FileName = savedImageName,
-                                        DisplayName = item.DisplayName,
-                                        Latitude = item.Latitude,
-                                        Longitude = item.Longitude,
-                                        CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
-                                        CreatedBy = item.CreatedBy
-                                    };
-                                    db.JobTicketDocuments.Add(jobTicketDocuments);
-                                }
-                            }
-                        }
-                        #endregion
+									JobTicketDocuments jobTicketDocuments = new JobTicketDocuments()
+									{
+										JobTicketId = jobTicket.JobTicketId,
+										FileName = savedImageName,
+										DisplayName = item.DisplayName,
+										Latitude = item.Latitude,
+										Longitude = item.Longitude,
+                                        Street = item.Street,
+										CityStateZip = item.CityStateZip,
+										Country = item.Country,
+										FormattedDate = item.FormattedDate,
+										CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
+										CreatedBy = item.CreatedBy,
+										RowId = item.RowId,
+										PurchaseOrderId = item.PurchaseOrderId,
+										ItemCodeId = item.ItemCodeId,
+									};
+									db.JobTicketDocuments.Add(jobTicketDocuments);
+								}
+							}
+						}
+						#endregion
 
                         actionForHistory = CommonString.Added;
                     }
@@ -15758,28 +15776,29 @@ namespace Rogue.API.Repository
         /// <param name="itemCodeId">The GUID of the item code</param>
         /// <param name="jobTicketId">The GUID of the item code</param>
         /// <returns>Required number of images (int)</returns>
-        public int GetEffectiveImageCount(Guid itemCodeId, Guid jobTicketId)
+        public int GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
         {
             try
             {
-                var defaultCount = db.ItemCode
-                    .Where(x => x.ItemCodeId == itemCodeId)
-                    .Select(x => (int)x.RequiredImageCount)
+                if (string.IsNullOrEmpty(afeNumber))
+                    return 0;
+
+                // Step 1: Get AFE ID from number
+                var afeId = db.AFENumber
+                    .Where(afe => afe.AFENumberOrAFEProperty == afeNumber && afe.Status != (int)StatusEnum.Deleted)
+                    .Select(afe => afe.AFENumberId)
                     .FirstOrDefault();
 
-                var overrideCount = db.AFEJobTicketItemImageCounts
-                    .Where(x => x.ItemCodeId == itemCodeId /*&& x.JobTicketId == jobTicketId*/)
-                    .Select(x => (int)x.ImageCount)
+                if (afeId == Guid.Empty)
+                    return 0;
+
+                // Step 2: Only return the manual override if it exists
+                var manualImageCount = db.AFEJobTicketItemImageCounts
+                    .Where(x => x.AFENumberId == afeId && x.ItemCodeId == itemCodeId)
+                    .Select(x => x.ImageCount)
                     .FirstOrDefault();
 
-                if(overrideCount == 0)
-                {
-                    return defaultCount;
-                }
-                else
-                {
-                    return overrideCount;
-                }
+                return manualImageCount; // Returns 0 if no override found, as required
             }
             catch (Exception ex)
             {

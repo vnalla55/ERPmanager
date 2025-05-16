@@ -134,7 +134,7 @@ namespace Rogue.API.Repository
         ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items);
         ApiResponseModel MinimumRequiredImages(bool isMinimumRequiredimages, string AfeNumberId);
 
-
+        ApiResponseModel DeleteImageCountItem(string AfeNumberId, string itemCodeId);
 	}
 
     public class AFENumberRepo : IAFENumberRepo
@@ -267,6 +267,7 @@ namespace Rogue.API.Repository
                         .Select(x => new ImageCountUpdateViewModel
                         {
                             ItemCodeId = x.ItemCodeId,
+                            ItemCodeName = db.ItemCode.Where(c => c.ItemCodeId == x.ItemCodeId).Select(c => c.ItemCodeName).FirstOrDefault(),
                             ImageCount = x.ImageCount
                         }).ToList();
 
@@ -967,31 +968,38 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                // Remove existing manual items for the AFE
-                var toRemove = db.AFEJobTicketItemImageCounts
-                    .Where(x => x.AFENumberId == afeNumberId)
-                    .ToList();
-
-                if (toRemove.Any())
-                {
-                    db.AFEJobTicketItemImageCounts.RemoveRange(toRemove);
-                }
-
-                // Add new manual items
                 foreach (var item in items)
                 {
-                    db.AFEJobTicketItemImageCounts.Add(new AFEJobTicketItemImageCount
+                    //Get ItemCodeName of the current ItemCodeId
+                    var itemCodeName = db.ItemCode
+                        .Where(ic => ic.ItemCodeId == item.ItemCodeId)
+                        .Select(ic => ic.ItemCodeName)
+                        .FirstOrDefault();
+
+                    if (string.IsNullOrEmpty(itemCodeName))
+                        continue;
+
+                    //Get all ItemCodeIds that match this ItemCodeName
+                    var matchingItemCodes = db.ItemCode
+                        .Where(ic => ic.ItemCodeName.ToLower() == itemCodeName.ToLower() && ic.Status == (int)StatusEnum.Active)
+                        .Select(ic => ic.ItemCodeId)
+                        .ToList();
+
+                    //Insert all matching ItemCodeIds
+                    foreach (var itemCodeId in matchingItemCodes)
                     {
-                        Id = Guid.NewGuid(),
-                        AFENumberId = afeNumberId,
-                        ItemCodeId = item.ItemCodeId,
-                        ImageCount = item.ImageCount,
-                        CreatedDate = DateTime.Now
-                    });
+                        db.AFEJobTicketItemImageCounts.Add(new AFEJobTicketItemImageCount
+                        {
+                            Id = Guid.NewGuid(),
+                            AFENumberId = afeNumberId,
+                            ItemCodeId = itemCodeId,
+                            ImageCount = item.ImageCount,
+                            CreatedDate = DateTime.Now
+                        });
+                    }
                 }
 
                 db.SaveChanges();
-
                 response.Code = (int)HttpStatusCode.OK;
                 response.Message = "Manual service items saved successfully.";
             }
@@ -1019,6 +1027,29 @@ namespace Rogue.API.Repository
             catch(Exception ex)
             {
 				_logger.LogError($"AFENumberRepo MinimumRequiredImages - {ex}");
+				response.Code = (int)HttpStatusCode.InternalServerError;
+				response.Message = "Failed to toggle MinimumRequiredImages.";
+			}
+			return response;
+		}
+
+		public ApiResponseModel DeleteImageCountItem(string AfeNumberProperty, string itemCodeId)
+		{
+			ApiResponseModel response = new ApiResponseModel();
+			try
+			{
+                var itemCodeName = db.ItemCode.Where(c => c.ItemCodeId.ToString() == itemCodeId).Select(c=>c.ItemCodeName).FirstOrDefault();
+                var itemCodeIds = db.ItemCode.Where(c => c.ItemCodeName == itemCodeName).Select(c=>c.ItemCodeId).ToList();
+                var AfeNumberId = db.AFENumber.Where(c => c.AFENumberOrAFEProperty == AfeNumberProperty).Select(c => c.AFENumberId).FirstOrDefault();
+                var toRemove = db.AFEJobTicketItemImageCounts.Where(c => itemCodeIds.Contains(c.ItemCodeId) && c.AFENumberId == AfeNumberId).ToList();
+                db.AFEJobTicketItemImageCounts.RemoveRange(toRemove);
+				db.SaveChanges();
+				response.Code = (int)HttpStatusCode.OK;
+				response.Message = "AFEJobTicketItemImageCount deleted successfully.";
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"AFENumberRepo DeleteImageCountItem - {ex}");
 				response.Code = (int)HttpStatusCode.InternalServerError;
 				response.Message = "Failed to toggle MinimumRequiredImages.";
 			}

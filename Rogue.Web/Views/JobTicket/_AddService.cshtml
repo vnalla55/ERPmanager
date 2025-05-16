@@ -25,7 +25,7 @@
             }
         </td> *@
 		<td width="30%">
-			<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds select2-services" name="ServicesPOListIds" tabindex="11">
+			<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds select2-services" name="ServicesPOListIds" tabindex="11" data-index="@index">
 				<option value=''>-- Select --</option>
 				@if (Model.ListOfServicePurchaseOrder != null)
 				{
@@ -147,16 +147,16 @@
 
 <tr class="image-row" data-index="@index">
 	<td colspan="9" style="padding: 10px 20px;">
-		<div class="image-upload-section">
+		<div class="image-upload-section" data-index="@index">
 			<input type="file"
 				   id="file-input-@index"
-				   name="JobTicketServiceDetailViewModels[@index].ImageFiles"
 				   data-min="@Model.MinImageCount"
 				   data-max="@Model.MaxImageCount"
 				   data-jobticketid="@Model.JobTicketId"
 				   data-poid="@Model.PurchaseOrderId"
 				   data-itemcodeid="@Model.ServiceId"
 				   data-rowid="@Model.Id"
+				   data-index="@index"
 				   style="display:none"
 				   multiple
 				   onchange="onImagesSelected(this, @index)" />

@@ -64,8 +64,6 @@ namespace Rogue.Common.Models
         public List<JobTicketWithDetailsViewModel> RelatedJobTickets { get; set; } = new List<JobTicketWithDetailsViewModel>();
         public List<ImageCountUpdateViewModel> ImageCounts { get; set; } = new List<ImageCountUpdateViewModel>();
         public bool MinimumRequiredImages { get; set; }
-        public bool UseDefaultRequiredImageCount { get; set; }
-
 
         public AFENumberViewModel()
         {
@@ -95,8 +93,6 @@ namespace Rogue.Common.Models
         public Guid JobTicketId { get; set; }
         public string JobTicketNo { get; set; }
         public List<ServiceItemViewModel> ServiceItems { get; set; } = new List<ServiceItemViewModel>();
-        public List<EquipmentItemViewModel> EquipmentItems { get; set; } = new List<EquipmentItemViewModel>();
-        public List<FleetItemViewModel> FleetItems { get; set; } = new List<FleetItemViewModel>();
     }
 
     public class ServiceItemViewModel
@@ -107,25 +103,11 @@ namespace Rogue.Common.Models
 
     }
 
-    public class EquipmentItemViewModel
-    {
-        public string Description { get; set; }
-        public int? MinRequiredImageCount { get; set; }
-        public Guid ItemCodeId { get; set; }
-
-    }
-
-    public class FleetItemViewModel
-    {
-        public string Description { get; set; }
-        public int? MinRequiredImageCount { get; set; }
-        public Guid ItemCodeId { get; set; }
-
-    }
 
     public class ImageCountUpdateViewModel
     {
         public Guid ItemCodeId { get; set; }
+        public string ItemCodeName { get; set; }
         public int ImageCount { get; set; }
     }
 
@@ -148,5 +130,11 @@ namespace Rogue.Common.Models
 	{
 		public bool MinimumRequiredImages { get; set; }
 		public string AfeNumberId { get; set; }
+	}
+    public class DeleteAfeLineItem
+    {
+        public string afeNumber { get; set; }
+        public string itemCodeId { get; set; }
+
 	}
 }
