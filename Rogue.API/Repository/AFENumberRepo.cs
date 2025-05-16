@@ -267,6 +267,7 @@ namespace Rogue.API.Repository
                         .Select(x => new ImageCountUpdateViewModel
                         {
                             ItemCodeId = x.ItemCodeId,
+                            ItemCodeName = db.ItemCode.Where(c => c.ItemCodeId == x.ItemCodeId).Select(c => c.ItemCodeName).FirstOrDefault(),
                             ImageCount = x.ImageCount
                         }).ToList();
 

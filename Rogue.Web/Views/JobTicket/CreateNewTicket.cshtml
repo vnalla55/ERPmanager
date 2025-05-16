@@ -1380,6 +1380,7 @@
 											z-index: 2;
 											border-radius: 4px;
 											color: white;
+										    text-align: end;
 											">
 											</div>
 										</div>
@@ -1485,6 +1486,7 @@
 
 	<script>
 		function removeDiv(that, Id) {
+			event?.preventDefault();
 			const $imgBox = $(that).closest('.img-box');
 			const container = $imgBox.closest('.uploaded-images-list');
 			if(container.length > 0)

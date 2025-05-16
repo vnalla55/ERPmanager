@@ -4490,6 +4490,7 @@ async function getLocationAndGeocode() {
 }
 
 $(document).ready(function () {
+    localStorage.clear();
     getLocationAndGeocode();
     //GetAfeNumber();
     GetTaxes();
@@ -4497,8 +4498,6 @@ $(document).ready(function () {
         dvHidetblclearAll();
         dvHidetblclearAllCard();
     });
-
-
 
     $("#SupervisorId").change(function () {
         $('#tblEmployee tbody').html("");
@@ -6282,7 +6281,6 @@ $(function () {
 });
 
 function GetAfeNumber() {
-    debugger;
     var cusId = $("#CustomerId").val();
     if (cusId == undefined || cusId == "") {
         /*toastr.error("Please select Customer", "error");*/

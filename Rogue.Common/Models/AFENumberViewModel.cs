@@ -64,8 +64,6 @@ namespace Rogue.Common.Models
         public List<JobTicketWithDetailsViewModel> RelatedJobTickets { get; set; } = new List<JobTicketWithDetailsViewModel>();
         public List<ImageCountUpdateViewModel> ImageCounts { get; set; } = new List<ImageCountUpdateViewModel>();
         public bool MinimumRequiredImages { get; set; }
-        public bool UseDefaultRequiredImageCount { get; set; }
-
 
         public AFENumberViewModel()
         {
@@ -109,6 +107,7 @@ namespace Rogue.Common.Models
     public class ImageCountUpdateViewModel
     {
         public Guid ItemCodeId { get; set; }
+        public string ItemCodeName { get; set; }
         public int ImageCount { get; set; }
     }
 
