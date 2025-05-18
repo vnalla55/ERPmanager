@@ -974,6 +974,7 @@ $(document).ready(function () {
         submitFormWithLocation(latitude, longitude);
 
         function submitFormWithLocation(lat, long) {
+            debugger;
             form.ajaxSubmit({
                 beforeSubmit: function (arr, $form, options) {
                     if (!form.valid()) {
@@ -983,6 +984,7 @@ $(document).ready(function () {
                     arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
 
                     var saveArrayIndex = 0;
+
                     $("#documents .img-box").each(function () {
                         if ($(this).find(".IsEdit").length > 0) {
                             var docid = $(this).find(".DocumentId").val();
@@ -1018,36 +1020,27 @@ $(document).ready(function () {
                         saveArrayIndex++;
                     }
                     //Inject UploadedImages for each Service line item
-                    $(".image-upload-section").each(function () {
-                        const section = $(this);
-                        const index = section.data("index"); // assumed to be set on .image-upload-section
+                    Object.keys(serviceFiles).forEach((index) => {
+                        const files = serviceFiles[index];
                         const rowId = $(`#file-input-${index}`).data("rowid");
                         const poId = $(`#file-input-${index}`).data("poid");
                         const itemCodeId = $(`#file-input-${index}`).data("itemcodeid");
 
-                        section.find("img.thumbnail").each(function (imgIdx) {
-                            const $img = $(this);
-                            const imageBox = $img.closest('.img-box');
-                            const displayName = imageBox.find(".DisplayName").val() || $img.attr("alt");
-                            const fileName = $img.attr("alt");
-                            const file = fileCollection.find(f => f.name === fileName);
+                        files.forEach((file, imgIdx) => {
+                            const displayName = $(`#images-container-${index} .img-box`).eq(imgIdx).find(".DisplayName").val() || file.name;
 
+                            arr.push({
+                                name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].file`,
+                                value: file,
+                                type: "file"
+                            });
 
-                            console.log("Service Row Index:", index);
-                            console.log("Looking for file:", fileName);
-                            console.log("Found file in fileCollection:", file !== undefined);
-                            console.log("Full file object:", file);
-
-                            if (file) {
-                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].file`, value: file, type: "file" });
-                                //arr.push({ name: `JobTicketServiceDetailViewModels[${index}].ImageFiles`, value: file, type: "file" });
-                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].DisplayName`, value: displayName });
-                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Latitude`, value: lat });
-                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Longitude`, value: long });
-                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].ItemCodeId`, value: itemCodeId });
-                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].PurchaseOrderId`, value: poId });
-                                arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].RowId`, value: rowId });
-                            }
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].DisplayName`, value: displayName });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].ItemCodeId`, value: itemCodeId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].PurchaseOrderId`, value: poId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].RowId`, value: rowId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Latitude`, value: lat });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Longitude`, value: long });
                         });
                     });
                     return true;
@@ -10017,8 +10010,9 @@ async function handleFileUpload(file, rowId, poId, itemCodeId) {
 }
 let fdata = new FormData(); // Declare globally
 let JobTicketDocumentsViewModels = [];
+let serviceFiles = {}; // Track files per service row (index)
+
 async function onImagesSelected(fileInput, index) {
-    debugger;
     const $input = $(fileInput);
     const files = fileInput.files;
 
@@ -10026,22 +10020,22 @@ async function onImagesSelected(fileInput, index) {
     const rowId = $input.data('rowid');
     const poId = $input.data('poid');
     const itemCodeId = $input.data('itemcodeid');
-    let afeNumber = $('#AFENumber').val();
+    const afeNumber = $('#AFENumber').val();
     const max = await getRequiredImageCount(itemCodeId, afeNumber);
-
-    $input.data('max', max);
-
     const container = $(`#images-container-${index}`);
     const countSpan = $(`#image-count-${index}`);
+
+    if (!serviceFiles[index]) serviceFiles[index] = [];
+
     let currentCount = container.find("img.thumbnail").length;
 
     for (let i = 0; i < files.length; i++) {
         let file = files[i];
         if (!file) continue;
 
-        const fileType = file.type.toLowerCase() || (file.name.toLowerCase().endsWith('.heic') ? 'image/heic' : '');
+        let fileType = file.type.toLowerCase() || (file.name.endsWith('.heic') ? 'image/heic' : '');
         if (!['image/png', 'image/jpeg', 'image/heic', 'image/heif'].includes(fileType)) {
-            toastr.error("Only image files (.png, .jpg, .jpeg, .heic) are allowed.");
+            toastr.error("Only PNG, JPG, JPEG, HEIC images are allowed.");
             continue;
         }
 
@@ -10050,65 +10044,49 @@ async function onImagesSelected(fileInput, index) {
                 const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
                 file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: "image/jpeg" });
             } catch (err) {
-                toastr.error("Failed to convert HEIC/HEIF: " + err.message);
+                toastr.error("HEIC/HEIF conversion failed: " + err.message);
                 continue;
             }
         }
 
-        if (max > 0 && currentCount >= max) {
+        if (currentCount >= max) {
             toastr.warning(`Only ${max} images allowed for this service.`);
             break;
         }
-        const createdBy = "N/A";
+
+        serviceFiles[index].push(file);
+
         const previewURL = URL.createObjectURL(file);
-        const thumb = (`
-<div class="img-box mtp10" style="width: 70px; height: 70px;">
-    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
-        <i class="fas fa-times"></i>
-    </a>
-    <div class="file-img" style="min-height: 70px;">
-        <div class="d-table-cell align-middle">
-    <img class="thumbnail previewImage"
-     src="${previewURL}" 
-     alt="${file.name}" 
-     style="width: 70px; height: 70px;"
-     data-lat="${latitude}"
-     data-lng="${longitude}"
-     data-crby="${createdBy || 'N/A'}" 
-     data-cron="${new Date().toLocaleString()}"
-     data-street="${addre.streetAddress}"
-     data-city-state-zip="${addre.cityStateZip}"
-     data-country="${addre.country}"
-     data-timestamp="${addre.formattedDate}" />
-        </div>
-    </div>
-</div>
-        `)
+        const thumb = `
+        <div class="img-box mtp10" style="width: 70px; height: 70px;">
+            <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg"><i class="fas fa-times"></i></a>
+            <div class="file-img" style="min-height: 70px;">
+                <div class="d-table-cell align-middle">
+                    <img class="thumbnail previewImage"
+                        src="${previewURL}"
+                        alt="${file.name}"
+                        style="width: 70px; height: 70px;"
+                        data-lat="${latitude}"
+                        data-lng="${longitude}"
+                        data-crby="N/A"
+                        data-cron="${new Date().toLocaleString()}"
+                        data-street="${addre.streetAddress}"
+                        data-city-state-zip="${addre.cityStateZip}"
+                        data-country="${addre.country}"
+                        data-timestamp="${addre.formattedDate}" />
+                </div>
+            </div>
+            <div class="img-name">
+                <input type="text" class="form-control DisplayName" value="${file.name}" placeholder="Enter display name" />
+            </div>
+        </div>`;
+
         container.append(thumb);
         currentCount++;
-
-        const fileIndex = fileCollection.length;
-        fileCollection.push(file);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].file`, file);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].DisplayName`, file.name);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].Latitude`, latitude);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].Longitude`, longitude);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].ItemCodeId`, itemCodeId);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].PurchaseOrderId`, poId);
-        fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${currentCount}].RowId`, rowId);
     }
 
     countSpan.text(`${currentCount} / ${max} images`);
-
-    if (currentCount >= max) {
-        $(`#add-img-btn-${index}`).prop("disabled", true);
-    } else {
-        $(`#add-img-btn-${index}`).prop("disabled", false);
-    }
-
-    if (currentCount < min) {
-        toastr.warning(`Minimum ${min} images required.`);
-    }
+    $(`#add-img-btn-${index}`).prop("disabled", currentCount >= max);
 }
 function removeDiv(that, Id) {
     const $imgBox = $(that).closest('.img-box');

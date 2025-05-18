@@ -366,32 +366,6 @@ namespace Rogue.API.Controllers
                 var firstName = _claimsHelper.GetFirstNameFromClaims(User.Identity as ClaimsIdentity);
                 var lastName = _claimsHelper.GetLastNameFromClaims(User.Identity as ClaimsIdentity);
                 string changesMadeby = firstName + ' ' + lastName;
-                // Flatten all UploadedImages from Service lines to JobTicketDocumentsViewModels
-                if (jobTicketViewModelRequest.JobTicketServiceDetailViewModels != null)
-                {
-                    jobTicketViewModelRequest.JobTicketDocumentsViewModels ??= new List<JobTicketDocumentsViewModel>();
-
-                    foreach (var service in jobTicketViewModelRequest.JobTicketServiceDetailViewModels)
-                    {
-                        if (service.UploadedImages != null && service.UploadedImages.Count > 0)
-                        {
-                            foreach (var img in service.UploadedImages)
-                            {
-                                // Ensure RowId and related values are set from the service line
-                                if (img.RowId == 0)
-                                    img.RowId = service.Id;
-
-                                if (img.ItemCodeId == null || img.ItemCodeId == Guid.Empty)
-                                    img.ItemCodeId = service.ItemCodeId;
-
-                                if (img.PurchaseOrderId == null || img.PurchaseOrderId == Guid.Empty)
-                                    img.PurchaseOrderId = service.PurchaseOrderId;
-
-                                jobTicketViewModelRequest.JobTicketDocumentsViewModels.Add(img);
-                            }
-                        }
-                    }
-                }
                 response = _jobTicketRepo.SaveJobTicket(jobTicketViewModelRequest, changesMadeby, userId);
 
                 #region Check & Update PO Criteria Status

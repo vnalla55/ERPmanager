@@ -170,11 +170,21 @@
 			</button>
 
 			<div id="images-container-@index" class="uploaded-images-list">
-				@if (Model.ExistingImages != null)
+				@if (Model.UploadedImages != null && Model.UploadedImages.Any())
 				{
-					foreach (var img in Model.ExistingImages)
+					foreach (var img in Model.UploadedImages)
 					{
-						<img src="@img.Url" alt="Image" class="thumbnail" width="60" height="60" />
+						<div class="img-box uploaded-img-box" data-rowid="@Model.Id">
+							<img src="~/JobTicketDocuments/@img.FileName" class="thumbnail" width="60" height="60" />
+							<div class="img-name">@img.DisplayName</div>
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].FileName" value="@img.FileName" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].DisplayName" value="@img.DisplayName" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].Latitude" value="@img.Latitude" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].Longitude" value="@img.Longitude" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].ItemCodeId" value="@Model.ServiceId" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].PurchaseOrderId" value="@Model.PurchaseOrderId" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].RowId" value="@Model.Id" />
+						</div>
 					}
 				}
 			</div>

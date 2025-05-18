@@ -592,6 +592,23 @@ namespace Rogue.Web.Controllers
                     }
 
                     matchingModel.UploadedImages = uploadedImages;
+                    for (int imgIdx = 0; imgIdx < uploadedImages.Count; imgIdx++)
+                    {
+                        var image = uploadedImages[imgIdx];
+                        if (image.file != null)
+                        {
+                            var fileContent = new ByteArrayContent(GetFileBytes(image.file));
+                            fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data");
+
+                            multiContent.Add(fileContent, $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].file", image.file.FileName);
+                            multiContent.Add(new StringContent(image.DisplayName ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].DisplayName");
+                            multiContent.Add(new StringContent(image.Latitude?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Latitude");
+                            multiContent.Add(new StringContent(image.Longitude?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Longitude");
+                            multiContent.Add(new StringContent(image.ItemCodeId?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].ItemCodeId");
+                            multiContent.Add(new StringContent(image.PurchaseOrderId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].PurchaseOrderId");
+                            multiContent.Add(new StringContent(image.RowId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].RowId");
+                        }
+                    }
                 }
 
                 // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
