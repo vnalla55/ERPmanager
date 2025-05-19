@@ -760,8 +760,6 @@ namespace Rogue.API.Controllers
 
         [HttpGet]
         [Route("GetEffectiveImageCount")]
-        [HttpGet]
-        [Route("GetEffectiveImageCount")]
         public IActionResult GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
         {
             ApiResponseModel response = new ApiResponseModel();
