@@ -15861,33 +15861,50 @@ namespace Rogue.API.Repository
         {
             try
             {
+                int uploadedCount = 0;
+                int afeImageCount = 0;
+                int itemMinRequired = 0;
+
                 if (string.IsNullOrEmpty(afeNumber))
                     return new EffectiveImageCountDto();
 
-                // Step 1: Get required image count from ItemCode
-                int requiredImageCount = db.ItemCode
+                // Get AFE record
+                var afe = db.AFENumber.FirstOrDefault(x =>
+                    x.AFENumberOrAFEProperty == afeNumber &&
+                    x.Status != (int)StatusEnum.Deleted);
+
+                if (afe == null)
+                    return new EffectiveImageCountDto();
+
+                // Step 1: Always get Min Required from ItemCode
+                itemMinRequired = db.ItemCode
                     .Where(x => x.ItemCodeId == itemCodeId)
                     .Select(x => x.RequiredImageCount)
                     .FirstOrDefault();
 
-                if (requiredImageCount == 0)
-                    return new EffectiveImageCountDto();
+                // Step 2: Get AFE override value if exists
+                afeImageCount = db.AFEJobTicketItemImageCounts
+                    .Where(x => x.AFENumberId == afe.AFENumberId && x.ItemCodeId == itemCodeId)
+                    .Select(x => x.ImageCount)
+                    .FirstOrDefault();
 
-                // Step 2: Get total uploaded images across all job tickets for that AFE + Item
-                int uploadedCount = (
+                // Step 3: Get global uploaded image count for this AFE + Item
+                uploadedCount = (
                     from doc in db.JobTicketDocuments
                     join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
                     where doc.ItemCodeId == itemCodeId && jt.AFENumber == afeNumber
                     select doc
                 ).Count();
 
-                int remaining = Math.Max(requiredImageCount - uploadedCount, 0);
+                // Step 4: Final computed values
+                int required = (afeImageCount > 0) ? afeImageCount : itemMinRequired;
 
                 return new EffectiveImageCountDto
                 {
-                    Required = requiredImageCount,
-                    Uploaded = uploadedCount,
-                    Remaining = remaining
+                    Required = required,               // Global required max
+                    Uploaded = uploadedCount,          // Total uploaded across all job tickets
+                    Remaining = Math.Max(required - uploadedCount, 0),
+                    MinRequired = itemMinRequired      // Always from ItemCode
                 };
             }
             catch (Exception ex)
@@ -16457,28 +16474,24 @@ namespace Rogue.API.Repository
                     equipmentCharges.Insert(0, new SelectListItem { Value = finalUomId.Value.ToString(), Text = finalUomName, Selected = true });
                 }
 
-                // --- Image Count Logic ---
-                int requiredImageCount = 0;
+                int afeImageCount = 0;
+                int itemMinRequired = 0;
                 int uploadedImageCount = 0;
 
+                // Always get min from ItemCode
+                itemMinRequired = db.ItemCode
+                    .Where(x => x.ItemCodeId == jts.ServiceId)
+                    .Select(x => x.RequiredImageCount)
+                    .FirstOrDefault();
+
+                // If AFE is selected and mapped, override required/max
                 if (afeId != Guid.Empty && jts.ServiceId != Guid.Empty)
                 {
-                    // Check AFE override first
-                    requiredImageCount = db.AFEJobTicketItemImageCounts
+                    afeImageCount = db.AFEJobTicketItemImageCounts
                         .Where(x => x.AFENumberId == afeId && x.ItemCodeId == jts.ServiceId)
                         .Select(x => x.ImageCount)
                         .FirstOrDefault();
 
-                    // Fallback to ItemCode default
-                    if (requiredImageCount == 0)
-                    {
-                        requiredImageCount = db.ItemCode
-                            .Where(x => x.ItemCodeId == jts.ServiceId)
-                            .Select(x => x.RequiredImageCount)
-                            .FirstOrDefault();
-                    }
-
-                    // Uploaded image count for this service+AFE
                     uploadedImageCount = (
                         from doc in db.JobTicketDocuments
                         join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
@@ -16525,11 +16538,11 @@ namespace Rogue.API.Repository
                     POUOMforCustomerAndVendorId = pod?.UOMforCustomerAndVendorId ?? Guid.Empty,
                     POUOMforCustomerAndVendorName = finalUomName,
 
-                    // New Image Count Fields
-                    RequiredImageCount = requiredImageCount,
+                    //Image Count Fields
+                    RequiredImageCount = afeImageCount > 0 ? afeImageCount : itemMinRequired,
                     UploadedImageCount = uploadedImageCount,
-                    MaxImageCount = requiredImageCount,
-                    MinImageCount = requiredImageCount,
+                    MaxImageCount = afeImageCount > 0 ? afeImageCount : itemMinRequired,
+                    MinImageCount = itemMinRequired
                 });
             }
 
