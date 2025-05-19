@@ -308,6 +308,25 @@ namespace Rogue.API.Repository
                     }
                 }
                 jobTicket.JobTicketMaterialDetailViewModels = LoadMaterialDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
+				// Map service-level images
+				if (jobTicket.JobTicketServiceDetailViewModels != null)
+				{
+					foreach (var service in jobTicket.JobTicketServiceDetailViewModels)
+					{
+						service.UploadedImages = serviceDocs
+							.Where(c =>
+								(c.RowId == service.Id && c.ItemCodeId == service.ServiceId) ||
+								(c.RowId == 0 && c.ItemCodeId == service.ServiceId && c.PurchaseOrderId == service.PurchaseOrderId)
+							)
+							.Select(c =>
+							{
+								c.FileName = domainURL + doc.GetImageURL(c.FileName, ImageTypeEnum.JobTicketDocuments);
+								return c;
+							})
+							.ToList();
+					}
+				}
+				jobTicket.JobTicketMaterialDetailViewModels = LoadMaterialDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
                 jobTicket.JobTicketHistoryViewModels = LoadHistory(jobTicket.JobTicketId);
                 jobTicket.ListOfCustomTaxRates = LoadCustomTaxRates(jobTicket.CustomerSalesTaxTypeId);
                 jobTicket.ListOfCustomer = LoadCustomers(jobTicket.BranchLocationId);
@@ -449,16 +468,52 @@ namespace Rogue.API.Repository
 
                         var oldJobTicketDocumentList = db.JobTicketDocuments.Where(p => p.JobTicketId == jobTicket.JobTicketId);
                         List<JobTicketDocuments> deleteJobTicketDocumentList = new List<JobTicketDocuments>();
-                        if (request.JobTicketDocumentsViewModels == null)
-                        {
-                            deleteJobTicketDocumentList = oldJobTicketDocumentList.ToList();
-                        }
-                        else
-                        {
-                            var newDetailsDocIds = request.JobTicketDocumentsViewModels.Select(p => p.DocumentId).ToList();
-                            deleteJobTicketDocumentList = oldJobTicketDocumentList.Where(p => !newDetailsDocIds.Any(u => u == p.DocumentId)).ToList();
-                        }
-                        if (deleteJobTicketDocumentList != null && deleteJobTicketDocumentList.Count > 0)
+						var updatedServiceDocs = request.JobTicketServiceDetailViewModels?
+							.SelectMany(s => s.UploadedImages ?? new List<JobTicketDocumentsViewModel>())
+							.Where(d => d != null)
+							.ToList() ?? new List<JobTicketDocumentsViewModel>();
+
+						var updatedGeneralDocs = request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>();
+
+						var hasServiceDocs = updatedServiceDocs.Any();
+						var hasGeneralDocs = updatedGeneralDocs.Any();
+
+						if (!hasServiceDocs && !hasGeneralDocs)
+						{
+							deleteJobTicketDocumentList = oldJobTicketDocumentList
+								.Where(d => d.JobTicketId == request.JobTicketId)
+								.ToList();
+						}
+						else if (hasServiceDocs && hasGeneralDocs)
+						{
+							var updatedDocIds = updatedServiceDocs
+								.Concat(updatedGeneralDocs)
+								.Select(d => d.DocumentId)
+								.Distinct()
+								.ToList();
+
+							deleteJobTicketDocumentList = oldJobTicketDocumentList
+								.Where(d => !updatedDocIds.Contains(d.DocumentId))
+								.ToList();
+						}
+						else if (hasGeneralDocs && !hasServiceDocs)
+						{
+							var updatedDocIds = updatedGeneralDocs.Select(d => d.DocumentId).ToList();
+
+							deleteJobTicketDocumentList = oldJobTicketDocumentList
+								.Where(d => d.RowId != 0 || !updatedDocIds.Contains(d.DocumentId))
+								.ToList();
+						}
+						else if (hasServiceDocs && !hasGeneralDocs)
+						{
+							var updatedDocIds = updatedServiceDocs.Select(d => d.DocumentId).ToList();
+
+							deleteJobTicketDocumentList = oldJobTicketDocumentList
+								.Where(d => d.RowId != 0 || !updatedDocIds.Contains(d.DocumentId))
+								.ToList();
+						}
+
+						if (deleteJobTicketDocumentList != null && deleteJobTicketDocumentList.Count > 0)
                         {
                             #region Remove Images Deleted By User
 
@@ -1271,7 +1326,11 @@ namespace Rogue.API.Repository
                                                 CreatedBy = image.CreatedBy,
                                                 PurchaseOrderId = image.PurchaseOrderId,
                                                 ItemCodeId = image.ItemCodeId,
-                                                RowId = image.RowId != 0 ? image.RowId : service.Id
+                                                RowId = image.RowId != 0 ? image.RowId : service.Id,
+                                                Country = image.Country,
+                                                Street = image.Street,
+                                                CityStateZip = image.CityStateZip,
+                                                FormattedDate = image.FormattedDate
                                             };
 
                                             db.JobTicketDocuments.Add(document);
