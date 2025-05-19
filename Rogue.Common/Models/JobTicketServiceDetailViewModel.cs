@@ -104,9 +104,11 @@ namespace Rogue.Common.Models
 
     public class EffectiveImageCountDto
     {
-        public int Required { get; set; }
-        public int Uploaded { get; set; }
-        public int Remaining { get; set; }
+        public int Required { get; set; }       // Final required = AFE override or Item default
+        public int Uploaded { get; set; }       // Global uploaded count
+        public int Remaining { get; set; }      // Remaining allowed
+        public int MinRequired { get; set; }    // Always from ItemCode.RequiredImageCount
+
     }
 
 }

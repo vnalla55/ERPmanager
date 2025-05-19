@@ -369,7 +369,7 @@
 													<input type="hidden" class="hndServicePOIds" value="@Model.ServicesPOListIds" />
 													<input type="hidden" class="hndMaterialPOIds" value="@Model.MaterialPOListIds" />*@
 														<input type="hidden" class="hdnCustomerForemanId" value="@Model.CustomerForemanId" />
-														@Html.HiddenFor(p => p.JobTicketId)
+														@Html.HiddenFor(p => p.JobTicketId, new { id = "JobTicketId" })
 														@Html.HiddenFor(p => p.JobTicketNo)
 														<input type="hidden" class="hndCustomerSalesTaxTypeId" value="@Model.CustomerSalesTaxTypeId" />
 														<input type="hidden" class="hndTaxPercentage" value="@Model.TaxPercentage" />
