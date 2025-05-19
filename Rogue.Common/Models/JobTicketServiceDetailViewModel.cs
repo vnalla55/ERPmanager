@@ -49,6 +49,9 @@ namespace Rogue.Common.Models
 
         public decimal MarkUpAmount { get; set; }
         public bool IsMarkUpDisable { get; set; }
+        public int RequiredImageCount { get; set; } = 0;
+        public int UploadedImageCount { get; set; } = 0;
+        public int RemainingImageCount => Math.Max(RequiredImageCount - UploadedImageCount, 0);
         public int MinImageCount { get; set; }    // from the Item’s Min Required Image Count  
         public int MaxImageCount { get; set; }    // from the AFE or Purchase Order setting  
         public List<IFormFile> ImageFiles { get; set; }
@@ -97,6 +100,13 @@ namespace Rogue.Common.Models
         public Guid PurchaseOrderId { get; set; }
         public long RowId { get; set; }
         // NO file
+    }
+
+    public class EffectiveImageCountDto
+    {
+        public int Required { get; set; }
+        public int Uploaded { get; set; }
+        public int Remaining { get; set; }
     }
 
 }

@@ -302,7 +302,7 @@ namespace Rogue.API.Repository
                         service.UploadedImages = serviceDocs
                             .Where(doc =>
                                 (doc.RowId == service.Id && doc.ItemCodeId == service.ServiceId) ||
-                                (doc.RowId == 0 && doc.ItemCodeId == service.ServiceId && doc.PurchaseOrderId == service.PurchaseOrderId) 
+                                (doc.RowId == 0 && doc.ItemCodeId == service.ServiceId && doc.PurchaseOrderId == service.PurchaseOrderId)
                             )
                             .ToList();
                     }
@@ -3641,7 +3641,7 @@ namespace Rogue.API.Repository
                 if (!string.IsNullOrEmpty(request.AFENumber))
                 {
                     var afe = db.AFENumber.FirstOrDefault(x => x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
-                    if (afe != null && (bool)afe.EnableServiceItems)
+                    if (afe != null && afe.EnableServiceItems == true)
                     {
                         afeItemCodeIds = db.AFEJobTicketItemImageCounts
                             .Where(x => x.AFENumberId == afe.AFENumberId)
@@ -15798,34 +15798,43 @@ namespace Rogue.API.Repository
         /// <param name="itemCodeId">The GUID of the item code</param>
         /// <param name="jobTicketId">The GUID of the item code</param>
         /// <returns>Required number of images (int)</returns>
-        public int GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
+        public EffectiveImageCountDto GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
         {
             try
             {
                 if (string.IsNullOrEmpty(afeNumber))
-                    return 0;
+                    return new EffectiveImageCountDto();
 
-                // Step 1: Get AFE ID from number
-                var afeId = db.AFENumber
-                    .Where(afe => afe.AFENumberOrAFEProperty == afeNumber && afe.Status != (int)StatusEnum.Deleted)
-                    .Select(afe => afe.AFENumberId)
+                // Step 1: Get required image count from ItemCode
+                int requiredImageCount = db.ItemCode
+                    .Where(x => x.ItemCodeId == itemCodeId)
+                    .Select(x => x.RequiredImageCount)
                     .FirstOrDefault();
 
-                if (afeId == Guid.Empty)
-                    return 0;
+                if (requiredImageCount == 0)
+                    return new EffectiveImageCountDto();
 
-                // Step 2: Only return the manual override if it exists
-                var manualImageCount = db.AFEJobTicketItemImageCounts
-                    .Where(x => x.AFENumberId == afeId && x.ItemCodeId == itemCodeId)
-                    .Select(x => x.ImageCount)
-                    .FirstOrDefault();
+                // Step 2: Get total uploaded images across all job tickets for that AFE + Item
+                int uploadedCount = (
+                    from doc in db.JobTicketDocuments
+                    join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
+                    where doc.ItemCodeId == itemCodeId && jt.AFENumber == afeNumber
+                    select doc
+                ).Count();
 
-                return manualImageCount; // Returns 0 if no override found, as required
+                int remaining = Math.Max(requiredImageCount - uploadedCount, 0);
+
+                return new EffectiveImageCountDto
+                {
+                    Required = requiredImageCount,
+                    Uploaded = uploadedCount,
+                    Remaining = remaining
+                };
             }
             catch (Exception ex)
             {
                 _logger.LogError($"JobTicketRepo GetEffectiveImageCount - {ex}");
-                return 0;
+                return new EffectiveImageCountDto();
             }
         }
 
@@ -16343,6 +16352,16 @@ namespace Rogue.API.Repository
                 ? db.CustomerPriceSheetDetail.Where(p => p.CustomerPriceSheetId == customerPriceSheetId.Value && serviceIds.Contains((Guid)p.ItemCodeId)).ToList()
                 : new List<CustomerPriceSheetDetail>();
 
+            // Load AFE Id if applicable
+            Guid afeId = Guid.Empty;
+            if (!string.IsNullOrEmpty(jobTicket.AFENumber))
+            {
+                afeId = db.AFENumber
+                    .Where(afe => afe.AFENumberOrAFEProperty == jobTicket.AFENumber && afe.Status != (int)StatusEnum.Deleted)
+                    .Select(afe => afe.AFENumberId)
+                    .FirstOrDefault();
+            }
+
             var result = new List<JobTicketServiceDetailViewModel>();
             foreach (var jts in serviceDetails)
             {
@@ -16379,6 +16398,36 @@ namespace Rogue.API.Repository
                     equipmentCharges.Insert(0, new SelectListItem { Value = finalUomId.Value.ToString(), Text = finalUomName, Selected = true });
                 }
 
+                // --- Image Count Logic ---
+                int requiredImageCount = 0;
+                int uploadedImageCount = 0;
+
+                if (afeId != Guid.Empty && jts.ServiceId != Guid.Empty)
+                {
+                    // Check AFE override first
+                    requiredImageCount = db.AFEJobTicketItemImageCounts
+                        .Where(x => x.AFENumberId == afeId && x.ItemCodeId == jts.ServiceId)
+                        .Select(x => x.ImageCount)
+                        .FirstOrDefault();
+
+                    // Fallback to ItemCode default
+                    if (requiredImageCount == 0)
+                    {
+                        requiredImageCount = db.ItemCode
+                            .Where(x => x.ItemCodeId == jts.ServiceId)
+                            .Select(x => x.RequiredImageCount)
+                            .FirstOrDefault();
+                    }
+
+                    // Uploaded image count for this service+AFE
+                    uploadedImageCount = (
+                        from doc in db.JobTicketDocuments
+                        join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
+                        where doc.ItemCodeId == jts.ServiceId && jt.AFENumber == jobTicket.AFENumber
+                        select doc
+                    ).Count();
+                }
+
                 result.Add(new JobTicketServiceDetailViewModel
                 {
                     Id = jts.Id,
@@ -16411,15 +16460,23 @@ namespace Rogue.API.Repository
                         BranchLocationId = branchId,
                         JobClassTypeId = jobClassTypeId,
                         SubCustomerId = jobTicket.SubCustomerId,
+                        AFENumber = jobTicket.AFENumber,
                         Categories = new List<long> { Convert.ToInt64(jts.ItemClassId) }
                     }, currentUserId)?.ListOfServicePurchaseOrder,
                     POUOMforCustomerAndVendorId = pod?.UOMforCustomerAndVendorId ?? Guid.Empty,
-                    POUOMforCustomerAndVendorName = finalUomName
+                    POUOMforCustomerAndVendorName = finalUomName,
+
+                    // New Image Count Fields
+                    RequiredImageCount = requiredImageCount,
+                    UploadedImageCount = uploadedImageCount,
+                    MaxImageCount = requiredImageCount,
+                    MinImageCount = requiredImageCount,
                 });
             }
 
             return result;
         }
+
 
 
         private List<JobTicketMaterialDetailViewModel> LoadMaterialDetails(JobTicketViewModel jobTicket, Guid currentUserId, Guid? customerPriceSheetId, bool isMarkupDisable)

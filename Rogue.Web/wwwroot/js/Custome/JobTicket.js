@@ -9945,19 +9945,21 @@ $(document).on('change', '.item-class-dropdown', function () {
         }
     });
 });
-// --- Global Async Call to get effective image count (ItemCode + AFE override) ---
-async function getRequiredImageCount(itemCodeId, afeNumber) {
+async function getRemainingImageCount(itemCodeId, afeNumber) {
     try {
         const response = await $.ajax({
             url: `/JobTicket/GetEffectiveImageCount?itemCodeId=${itemCodeId}&afeNumber=${encodeURIComponent(afeNumber)}`,
             method: 'GET'
         });
-        return parseInt(response) || 0;
+
+        return response.Data || { Required: 0, Uploaded: 0, Remaining: 0 };
     } catch (err) {
-        console.error("Error fetching RequiredImageCount (Effective):", err);
-        return 0;
+        console.error("Error fetching RemainingImageCount:", err);
+        return { Required: 0, Uploaded: 0, Remaining: 0 };
     }
 }
+
+
 // --- File Upload Handler ---
 async function handleFileUpload(file, rowId, poId, itemCodeId) {
     let fileType = file.type.toLowerCase();
@@ -10019,18 +10021,23 @@ async function onImagesSelected(fileInput, index) {
     const $input = $(fileInput);
     const files = fileInput.files;
 
-    const min = parseInt($input.data('min')) || 0;
     const rowId = $input.data('rowid');
     const poId = $input.data('poid');
     const itemCodeId = $input.data('itemcodeid');
     const afeNumber = $('#AFENumber').val();
-    const max = await getRequiredImageCount(itemCodeId, afeNumber);
+
+    const imageInfo = await getRemainingImageCount(itemCodeId, afeNumber);
+    console.log(imageInfo.Required, imageInfo.Uploaded, imageInfo.Remaining);
+
     const container = $(`#images-container-${index}`);
     const countSpan = $(`#image-count-${index}`);
 
     if (!serviceFiles[index]) serviceFiles[index] = [];
 
     let currentCount = container.find("img.thumbnail").length;
+    const requiredTotal = imageInfo.Required;
+    const alreadyUploaded = imageInfo.Uploaded;
+    const remainingAllowed = imageInfo.Remaining;
 
     for (let i = 0; i < files.length; i++) {
         let file = files[i];
@@ -10052,9 +10059,9 @@ async function onImagesSelected(fileInput, index) {
             }
         }
 
-        if (currentCount >= max) {
-            toastr.warning(`Only ${max} images allowed for this service.`);
-            break;
+        // No blocking once user uploads more than required — just warn
+        if (currentCount >= remainingAllowed && remainingAllowed > 0) {
+            toastr.warning(`Minimum required ${requiredTotal} images already met. You may continue uploading.`);
         }
 
         serviceFiles[index].push(file);
@@ -10068,15 +10075,7 @@ async function onImagesSelected(fileInput, index) {
                     <img class="thumbnail previewImage"
                         src="${previewURL}"
                         alt="${file.name}"
-                        style="width: 70px; height: 70px;"
-                        data-lat="${latitude}"
-                        data-lng="${longitude}"
-                        data-crby="N/A"
-                        data-cron="${new Date().toLocaleString()}"
-                        data-street="${addre.streetAddress}"
-                        data-city-state-zip="${addre.cityStateZip}"
-                        data-country="${addre.country}"
-                        data-timestamp="${addre.formattedDate}" />
+                        style="width: 70px; height: 70px;" />
                 </div>
             </div>
             <div class="img-name">
@@ -10088,8 +10087,11 @@ async function onImagesSelected(fileInput, index) {
         currentCount++;
     }
 
-    countSpan.text(`${currentCount} / ${max} images`);
-    $(`#add-img-btn-${index}`).prop("disabled", currentCount >= max);
+    const displayTotal = alreadyUploaded + currentCount;
+    countSpan.text(`${alreadyUploaded} / ${requiredTotal} images uploaded (min required: ${requiredTotal})`);
+
+    // No disable even if more uploaded
+    $(`#add-img-btn-${index}`).prop("disabled", false);
 }
 function removeDiv(that, Id) {
     const $imgBox = $(that).closest('.img-box');
@@ -10133,25 +10135,22 @@ $(document).on('change', '.ServicesPOListIds', async function () {
     if (!selectedVal || index === undefined) return;
 
     const parts = selectedVal.split(',');
-    const itemCodeId = parts[1]; // second part is ServiceId
+    const itemCodeId = parts[1];
 
     // Update hidden field
     $(`#file-input-${index}`).data('itemcodeid', itemCodeId);
 
-    // Refresh required image count
     const afeNumber = $('#AFENumber').val();
-    const requiredCount = await getRequiredImageCount(itemCodeId, afeNumber);
+    const imageInfo = await getRemainingImageCount(itemCodeId, afeNumber);
+    const currentCount = $(`#images-container-${index} img.thumbnail`).length;
 
-    $(`#file-input-${index}`).data('max', requiredCount);
-    const uploadedCount = $(`#images-container-${index} img.thumbnail`).length;
+    $(`#file-input-${index}`).data('max', imageInfo.Required);
 
-    $(`#image-count-${index}`).text(`${uploadedCount} / ${requiredCount} images`);
+    const displayTotal = imageInfo.Uploaded + currentCount;
+    $(`#image-count-${index}`).text(`${imageInfo.Uploaded} / ${imageInfo.Required} images uploaded (min required: ${imageInfo.Required})`);
 
-    if (uploadedCount >= requiredCount) {
-        $(`#add-img-btn-${index}`).prop("disabled", true);
-    } else {
-        $(`#add-img-btn-${index}`).prop("disabled", false);
-    }
+    // No limit enforcement
+    $(`#add-img-btn-${index}`).prop("disabled", false);
 });
 
 //$(document).on('focus', '.select2-services', function () {

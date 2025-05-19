@@ -189,10 +189,15 @@
 				}
 			</div>
 
-			<small class="text-muted">
+			@* <small class="text-muted">
 				<span id="image-count-@index">
 					@(Model.ExistingImages?.Count ?? 0) / @Model.MaxImageCount images
 				</span> uploaded (min required: @Model.MinImageCount).
+			</small> *@
+			<small class="text-muted">
+				<span id="image-count-@index">
+					@Model.UploadedImageCount / @Model.RequiredImageCount images uploaded (min required: @Model.MinImageCount)
+				</span>
 			</small>
 		</div>
 	</td>

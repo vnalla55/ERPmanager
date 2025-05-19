@@ -762,12 +762,12 @@ namespace Rogue.Web.Controllers
                 if (response.Code == (int)HttpStatusCode.OK)
                     return Json(response.Data);
                 else
-                    return Json(0);
+                    return Json(new { Required = 0, Uploaded = 0, Remaining = 0 });
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Web JobTicketController GetEffectiveImageCount - {ex}");
-                return Json(0);
+                return Json(new { Required = 0, Uploaded = 0, Remaining = 0 });
             }
         }
 
