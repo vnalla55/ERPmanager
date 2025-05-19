@@ -527,35 +527,35 @@ namespace Rogue.Web.Controllers
 
                 multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.FillPurchaseOrderNo ?? new object())), "FillPurchaseOrderNo");
 
-				if (request.JobTicketDocumentsViewModels != null && request.JobTicketDocumentsViewModels.Count > 0)
-				{
-					for (int m = 0; m < request.JobTicketDocumentsViewModels.Count; m++)
-					{
-						if (request.JobTicketDocumentsViewModels[m].file != null)
-						{
-							var fileContent = new ByteArrayContent(GetFileBytes(request.JobTicketDocumentsViewModels[m].file));
-							fileContent.Headers.ContentType =
-								MediaTypeHeaderValue.Parse("multipart/form-data");
-							multiContent.Add(fileContent, "JobTicketDocumentsViewModels[" + m + "].file", request.JobTicketDocumentsViewModels[m].file.FileName);
-							multiContent.Add(new StringContent(""), "JobTicketDocumentsViewModels[" + m + "].FileName");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
+                if (request.JobTicketDocumentsViewModels != null && request.JobTicketDocumentsViewModels.Count > 0)
+                {
+                    for (int m = 0; m < request.JobTicketDocumentsViewModels.Count; m++)
+                    {
+                        if (request.JobTicketDocumentsViewModels[m].file != null)
+                        {
+                            var fileContent = new ByteArrayContent(GetFileBytes(request.JobTicketDocumentsViewModels[m].file));
+                            fileContent.Headers.ContentType =
+                                MediaTypeHeaderValue.Parse("multipart/form-data");
+                            multiContent.Add(fileContent, "JobTicketDocumentsViewModels[" + m + "].file", request.JobTicketDocumentsViewModels[m].file.FileName);
+                            multiContent.Add(new StringContent(""), "JobTicketDocumentsViewModels[" + m + "].FileName");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DisplayName.ToString()), "JobTicketDocumentsViewModels[" + m + "].DisplayName");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Country ?? string.Empty), "JobTicketDocumentsViewModels[" + m + "].Country");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].CityStateZip ?? string.Empty), "JobTicketDocumentsViewModels[" + m + "].CityStateZip");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FormattedDate ?? string.Empty), "JobTicketDocumentsViewModels[" + m + "].FormattedDate");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Street ?? string.Empty), "JobTicketDocumentsViewModels[" + m + "].Street");
-						}
-						else
-						{
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DocumentId.ToString()), "JobTicketDocumentsViewModels[" + m + "].DocumentId");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FileName.ToString()), "JobTicketDocumentsViewModels[" + m + "].FileName");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
-							multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
+                        }
+                        else
+                        {
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DocumentId.ToString()), "JobTicketDocumentsViewModels[" + m + "].DocumentId");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].FileName.ToString()), "JobTicketDocumentsViewModels[" + m + "].FileName");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Latitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Latitude");
+                            multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].Longitude.ToString()), "JobTicketDocumentsViewModels[" + m + "].Longitude");
                             multiContent.Add(new StringContent(request.JobTicketDocumentsViewModels[m].DisplayName.ToString()), "JobTicketDocumentsViewModels[" + m + "].DisplayName");
-						}
-					}
-				}
+                        }
+                    }
+                }
 
                 // Build a mapping from Form keys like: JobTicketServiceDetailViewModels[guid].UploadedImages[0].file
                 var serviceKeys = request.JobTicketServiceDetailViewModels
@@ -1828,7 +1828,7 @@ namespace Rogue.Web.Controllers
         /// This method is used to render a blank form for adding new services to a job ticket.
         /// It initializes the view model with default values and returns it as a partial view.
         /// </remarks>
-        public IActionResult AddBlankServiceList(long custId, long branchId, Guid projectId, List<long> itemCategories, Guid jobTypeId, int index, bool isMobileUI = false)
+        public IActionResult AddBlankServiceList(long custId, long branchId, Guid projectId, List<long> itemCategories, Guid jobTypeId, string afeNumber, int index, bool isMobileUI = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1852,7 +1852,7 @@ namespace Rogue.Web.Controllers
                     .Where(ic => itemCategories.Contains(Convert.ToInt64(ic.Value)))
                     .ToList();
 
-                // 🛠 ADD THIS: Preload Service PO Items ONLY for Mobile
+                //ADD THIS: Preload Service PO Items ONLY for Mobile
                 if (isMobileUI)
                 {
                     // Serialize request body manually
@@ -1862,7 +1862,8 @@ namespace Rogue.Web.Controllers
                         branchId = branchId,
                         projectId = projectId,
                         jobClassTypeId = jobTypeId,
-                        itemClassId = itemCategories.FirstOrDefault()
+                        itemClassId = itemCategories.FirstOrDefault(),
+                        afeNumber = afeNumber
                     });
 
                     var poResponse = _apiHelper.PostAsync("JobTicket/FillServicePurchaseOrderNo", requestBody, tokenValue);
@@ -2923,7 +2924,7 @@ namespace Rogue.Web.Controllers
         /// an exception occurs, it logs the error and returns a JSON response with an internal server error status. The method is designed to handle potential errors by catching exceptions 
         /// and providing appropriate feedback.
         /// </remarks>
-        public IActionResult FillServicePurchaseOrderNo(long custId, long branchId, Guid leaseLocId, Guid projectId, long? itemClassId, Guid jobClassTypeId, long? subCustomerId)
+        public IActionResult FillServicePurchaseOrderNo(long custId, long branchId, Guid leaseLocId, Guid projectId, long? itemClassId, Guid jobClassTypeId, long? subCustomerId, string afeNumber)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2935,7 +2936,8 @@ namespace Rogue.Web.Controllers
                     BranchLocationId = branchId,
                     JobClassTypeId = jobClassTypeId,
                     SubCustomerId = subCustomerId,
-                    Categories = itemClassId.HasValue ? new List<long> { itemClassId.Value } : new List<long>()
+                    Categories = itemClassId.HasValue ? new List<long> { itemClassId.Value } : new List<long>(),
+                    AFENumber = afeNumber
                 };
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);

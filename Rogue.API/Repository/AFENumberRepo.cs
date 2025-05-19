@@ -218,8 +218,9 @@ namespace Rogue.API.Repository
                                                              UpdatedBy = a.UpdatedBy,
                                                              UpdatedDate = a.UpdatedDate,
                                                              Status = a.Status,
-															 MinimumRequiredImages = (bool)a.MinimumRequiredImages
-														 }).FirstOrDefault();
+															 MinimumRequiredImages = (bool)a.MinimumRequiredImages,
+                                                             EnableServiceItems = (bool)a.EnableServiceItems,
+                                                         }).FirstOrDefault();
                 if (aFENumberViewModel != null)
                 {
                     aFENumberViewModel.ListOfCustomer = (from r in db.Customer
@@ -316,6 +317,7 @@ namespace Rogue.API.Repository
                 aFENumber.CustomerId = request.CustomerId;
                 aFENumber.LeaseLocationId = request.LeaseLocationId;
                 aFENumber.Note = request.Note;
+                aFENumber.EnableServiceItems = request.EnableServiceItems;
                 aFENumber.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
                 db.SaveChanges();
 

@@ -3576,7 +3576,6 @@ namespace Rogue.API.Repository
                         allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
                     });
 
-                // Step 2: Prepare lists for batch processing
                 var poItemPairs = allPurchaseOrderNos
                     .Select(x => new
                     {
@@ -3588,21 +3587,19 @@ namespace Rogue.API.Repository
                 var poIdList = poItemPairs.Select(p => p.POId).Distinct().ToList();
                 var itemCodeIdList = poItemPairs.Select(p => p.ItemCodeId).Distinct().ToList();
 
-                // Step 3: Retrieve job ticket usage in batch
                 var jobTicketUsage = db.JobTicketServiceDetail
-                .Where(x => x.PurchaseOrderId.HasValue
-                && poIdList.Contains(x.PurchaseOrderId.Value)
-                && itemCodeIdList.Contains(x.ServiceId))
-                .GroupBy(x => new { x.PurchaseOrderId.Value, x.ServiceId })
-                .Select(g => new
-                {
-                    PurchaseOrderId = g.Key.Value,
-                    g.Key.ServiceId,
-                    Quantity = g.Sum(x => x.Quantity)
-                })
-                .ToList();
+                    .Where(x => x.PurchaseOrderId.HasValue
+                                && poIdList.Contains(x.PurchaseOrderId.Value)
+                                && itemCodeIdList.Contains(x.ServiceId))
+                    .GroupBy(x => new { x.PurchaseOrderId.Value, x.ServiceId })
+                    .Select(g => new
+                    {
+                        PurchaseOrderId = g.Key.Value,
+                        g.Key.ServiceId,
+                        Quantity = g.Sum(x => x.Quantity)
+                    })
+                    .ToList();
 
-                // Step 4: Identify unused or underused purchase order items
                 var allUnUsedPurchaseOrderNos = allPurchaseOrderNos.Where(item =>
                 {
                     if (item.MeasureTypeName == "Time")
@@ -3621,31 +3618,41 @@ namespace Rogue.API.Repository
                     };
                 }).ToList();
 
-                // Step 5: Retrieve item descriptions in batch
                 var itemCodeIds = allUnUsedPurchaseOrderNos.Select(x => Guid.Parse(x.ItemCodeId)).Distinct().ToList();
                 var itemCodeMap = db.ItemCode
                     .Where(x => itemCodeIds.Contains(x.ItemCodeId))
                     .ToDictionary(x => x.ItemCodeId, x => x.ItemDescription ?? "");
 
-                // Step 6: Determine user roles and permissions
                 var user = db.Users.FirstOrDefault(u => u.ID == userId && u.Status != (int)StatusEnum.Deleted);
                 var userRoles = db.UserRoleMapping
                     .Where(r => r.UserId == userId)
                     .Join(db.Role, ur => ur.RoleId, r => r.RoleId, (ur, r) => r.RoleName)
                     .ToList();
-
                 var isSuperAdmin = userRoles.Contains("Super Admin");
                 var employee = db.Employee.FirstOrDefault(e => e.EmailId.Trim() == user.EmailId.Trim());
                 var employeeId = employee?.ID;
-
                 var assignedPOs = db.PurchaseOrderAssignToMapping
                     .Where(p => p.AssignedToId == employeeId)
                     .Select(p => p.PurchaseOrderId)
                     .ToHashSet();
 
-                // Step 7: Build dropdown list of service purchase orders
+                // AFE-specific filter logic
+                HashSet<Guid> afeItemCodeIds = null;
+                if (!string.IsNullOrEmpty(request.AFENumber))
+                {
+                    var afe = db.AFENumber.FirstOrDefault(x => x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
+                    if (afe != null && (bool)afe.EnableServiceItems)
+                    {
+                        afeItemCodeIds = db.AFEJobTicketItemImageCounts
+                            .Where(x => x.AFENumberId == afe.AFENumberId)
+                            .Select(x => x.ItemCodeId)
+                            .ToHashSet();
+                    }
+                }
+
                 var allowedPOItems = allUnUsedPurchaseOrderNos
-                    .Where(p => isSuperAdmin || assignedPOs.Contains(Guid.Parse(p.POId)))
+                    .Where(p => (isSuperAdmin || assignedPOs.Contains(Guid.Parse(p.POId))) &&
+                                (afeItemCodeIds == null || afeItemCodeIds.Contains(Guid.Parse(p.ItemCodeId))))
                     .Select(p =>
                     {
                         var itemCodeId = Guid.Parse(p.ItemCodeId);
@@ -3661,8 +3668,8 @@ namespace Rogue.API.Repository
                     .ToList();
 
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder = allowedPOItems;
-                string subCustomerName = null;
 
+                string subCustomerName = null;
                 if (request.SubCustomerId.HasValue)
                 {
                     subCustomerName = db.Customer
@@ -3672,15 +3679,14 @@ namespace Rogue.API.Repository
                 }
 
                 var itemCategoryId = db.ItemCategory
-                .Where(x => x.IsSubCategory == true
-                && x.ParentCategoryId != null
-                && x.Status == (int)StatusEnum.Active
-                && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                && (x.CategoryDescription.Contains(subCustomerName) || x.ItemCategoryName == subCustomerName))
-                .Select(x => x.ItemCategoryId)
-                .FirstOrDefault();
+                    .Where(x => x.IsSubCategory == true
+                                && x.ParentCategoryId != null
+                                && x.Status == (int)StatusEnum.Active
+                                && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                && (x.CategoryDescription.Contains(subCustomerName) || x.ItemCategoryName == subCustomerName))
+                    .Select(x => x.ItemCategoryId)
+                    .FirstOrDefault();
 
-                // Step 8: Append customer price sheet items (latest only)
                 var latestCustomerPriceSheetId = db.CustomerPriceSheet
                     .Where(x => x.CustomerId == request.CustomerId)
                     .OrderByDescending(x => x.CreatedDate)
@@ -3690,9 +3696,10 @@ namespace Rogue.API.Repository
                 var customerPriceSheetItems = (from cpsd in db.CustomerPriceSheetDetail
                                                join ic in db.ItemCode on cpsd.ItemCodeId equals ic.ItemCodeId
                                                where cpsd.CustomerPriceSheetId == latestCustomerPriceSheetId
-                                               && ic.Status == (int)StatusEnum.Active
-                                               && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                               && cpsd.ItemCategoryId == itemCategoryId
+                                                     && ic.Status == (int)StatusEnum.Active
+                                                     && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                     && cpsd.ItemCategoryId == itemCategoryId
+                                                     && (afeItemCodeIds == null || afeItemCodeIds.Contains(ic.ItemCodeId))
                                                select new SelectListItemCustome
                                                {
                                                    Text = ic.ItemCodeName,
@@ -3703,17 +3710,17 @@ namespace Rogue.API.Repository
 
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange(customerPriceSheetItems);
 
-                // Step 9: Append assigned assets for services
                 var serviceAssets = (from ast in db.AssignAsset
                                      join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
                                      join ls in db.LeaseStartAsset on ast.Id equals ls.AssignAssetId
                                      join ac in db.AssetCategory on ast.AssetCategoryId equals ac.AssetCategoryId
                                      where ls.CustomerId == request.CustomerId
-                                     && ic.Status == (int)StatusEnum.Active
-                                     && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                     && ac.AssetCategoryName.ToLower() == "service"
-                                     && ast.AssetEventAndStatusId == 11
-                                     && !ast.IsDeleted
+                                           && ic.Status == (int)StatusEnum.Active
+                                           && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                           && ac.AssetCategoryName.ToLower() == "service"
+                                           && ast.AssetEventAndStatusId == 11
+                                           && !ast.IsDeleted
+                                           && (afeItemCodeIds == null || afeItemCodeIds.Contains(ic.ItemCodeId))
                                      select new SelectListItemCustome
                                      {
                                          Text = ast.AssignAssetNo + " - " + ic.ItemName,

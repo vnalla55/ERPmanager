@@ -7,7 +7,7 @@ async function reverseGeocode(lat, lng) {
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${googleMapsApiKey}`;
     try {
         if (lat == 0 && lng == 0) {
-            return { country: "", state: "", city: "", streetAddress: "" }; 
+            return { country: "", state: "", city: "", streetAddress: "" };
         }
         const addressData = localStorage.getItem('addressData');
         if (addressData != null) {
@@ -8431,13 +8431,14 @@ function SetServicePoBlankItemToGrid() {
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var afeNumber = $("#AFENumberString").val();
 
     var index = $('#tblServices tbody tr').length;
 
     var _url = '/JobTicket/AddBlankServiceList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, index: index },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, afeNumber: afeNumber, index: index },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -8782,7 +8783,7 @@ function RemovePoItemRow(that, id) {
             $row.remove();
             $(`#tblServices`)
                 .find(`.image-row[data-index="${index}"]`)
-                .remove();  
+                .remove();
             return;
         }
         else if (id == 'MaterialPOListIds') {
@@ -9874,7 +9875,8 @@ $(document).on('change', '.item-class-dropdown', function () {
     const branchId = $("#BranchLocationId").val();
     const jobTypeId = $("#JobClassTypeId").val();
     const subCustomerId = $("#SubCustomerId").val();
-    console.log('customer', subCustomerId);
+    const afeNumber = $("#AFENumberString").val();
+    console.log('AFENumberId');
     if (!itemClassId) {
         $row.find(".po-dropdown").empty().append('<option value="">-- Select --</option>');
         return;
@@ -9895,7 +9897,8 @@ $(document).on('change', '.item-class-dropdown', function () {
             branchId: branchId,
             jobClassTypeId: jobTypeId,
             itemClassId: itemClassId,
-            subCustomerId: subCustomerId
+            subCustomerId: subCustomerId,
+            afeNumber: afeNumber
         },
         beforeSend: function () {
             showLoader();
