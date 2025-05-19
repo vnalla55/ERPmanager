@@ -7,7 +7,7 @@ async function reverseGeocode(lat, lng) {
     const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${googleMapsApiKey}`;
     try {
         if (lat == 0 && lng == 0) {
-            return { country: "", state: "", city: "", streetAddress: "" }; 
+            return { country: "", state: "", city: "", streetAddress: "" };
         }
         const addressData = localStorage.getItem('addressData');
         if (addressData != null) {
@@ -1003,6 +1003,49 @@ $(document).ready(function () {
                         }
                     });
 
+                    var serviceImageIndexMap = {};
+                    var indexz = 0;
+
+                    $(".uploaded-images-list").each(function () {
+                        var $container = $(this);
+                        var containerId = $container.attr("id");
+                        var match = containerId.match(/^images-container-(\d+)$/);
+                        var svcIndex = match ? parseInt(match[1], 10) : null;
+
+                        if (svcIndex === null) return;
+
+                        if (!serviceImageIndexMap[svcIndex]) {
+                            serviceImageIndexMap[svcIndex] = 0;
+                        }
+                        indexz=$container.find(".uploaded-img-box.IsEdit").length;
+                        $container.find(".uploaded-img-box.IsEdit").each(function () {
+                            var $box = $(this);
+                            var imgIndex = serviceImageIndexMap[svcIndex];
+
+                            var fullPath = $box.find("input[name$='.FileName']").val();
+                            var fileName = fullPath ? fullPath.split('/').pop() : "";
+                            var displayName = $box.find("input[name$='.DisplayName']").val();
+                            var latitude = $box.find("input[name$='.Latitude']").val();
+                            var longitude = $box.find("input[name$='.Longitude']").val();
+                            var itemCodeId = $box.find("input[name$='.ItemCodeId']").val();
+                            var purchaseOrderId = $box.find("input[name$='.PurchaseOrderId']").val();
+                            var rowId = $box.find("input[name$='.RowId']").val();
+                            var documentId = $box.find("input[name$='.DocumentId']").val();
+
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].DocumentId`, value: documentId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].FileName`, value: fileName });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].DisplayName`, value: displayName });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].Latitude`, value: latitude });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].Longitude`, value: longitude });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].ItemCodeId`, value: itemCodeId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].PurchaseOrderId`, value: purchaseOrderId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].RowId`, value: rowId });
+
+                            serviceImageIndexMap[svcIndex]++;
+                        });
+                    });
+
+
                     var existingDocsCount = $("#documents .img-box").filter(function () {
                         return $(this).find(".IsEdit").length > 0;
                     }).length;
@@ -1035,12 +1078,16 @@ $(document).ready(function () {
                                 type: "file"
                             });
 
-                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].DisplayName`, value: displayName });
-                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].ItemCodeId`, value: itemCodeId });
-                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].PurchaseOrderId`, value: poId });
-                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].RowId`, value: rowId });
-                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Latitude`, value: lat });
-                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].Longitude`, value: long });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].DisplayName`, value: displayName });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].ItemCodeId`, value: itemCodeId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].PurchaseOrderId`, value: poId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].RowId`, value: rowId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Latitude`, value: lat });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Longitude`, value: long });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Street`, value: addre.streetAddress });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].CityStreetZip`, value: addre.cityStateZip });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Country`, value: addre.country });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].FormattedDate`, value: addre.formattedDate });
                         });
                     });
                     return true;
@@ -8431,13 +8478,14 @@ function SetServicePoBlankItemToGrid() {
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var afeNumber = $("#AFENumberString").val();
 
     var index = $('#tblServices tbody tr').length;
 
     var _url = '/JobTicket/AddBlankServiceList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, index: index },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, afeNumber: afeNumber, index: index },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -8782,7 +8830,7 @@ function RemovePoItemRow(that, id) {
             $row.remove();
             $(`#tblServices`)
                 .find(`.image-row[data-index="${index}"]`)
-                .remove();  
+                .remove();
             return;
         }
         else if (id == 'MaterialPOListIds') {
@@ -9874,7 +9922,8 @@ $(document).on('change', '.item-class-dropdown', function () {
     const branchId = $("#BranchLocationId").val();
     const jobTypeId = $("#JobClassTypeId").val();
     const subCustomerId = $("#SubCustomerId").val();
-    console.log('customer', subCustomerId);
+    const afeNumber = $("#AFENumberString").val();
+    console.log('AFENumberId');
     if (!itemClassId) {
         $row.find(".po-dropdown").empty().append('<option value="">-- Select --</option>');
         return;
@@ -9895,7 +9944,8 @@ $(document).on('change', '.item-class-dropdown', function () {
             branchId: branchId,
             jobClassTypeId: jobTypeId,
             itemClassId: itemClassId,
-            subCustomerId: subCustomerId
+            subCustomerId: subCustomerId,
+            afeNumber: afeNumber
         },
         beforeSend: function () {
             showLoader();
@@ -9942,19 +9992,21 @@ $(document).on('change', '.item-class-dropdown', function () {
         }
     });
 });
-// --- Global Async Call to get effective image count (ItemCode + AFE override) ---
-async function getRequiredImageCount(itemCodeId, afeNumber) {
+async function getRemainingImageCount(itemCodeId, afeNumber) {
     try {
         const response = await $.ajax({
             url: `/JobTicket/GetEffectiveImageCount?itemCodeId=${itemCodeId}&afeNumber=${encodeURIComponent(afeNumber)}`,
             method: 'GET'
         });
-        return parseInt(response) || 0;
+
+        return response.Data || { Required: 0, Uploaded: 0, Remaining: 0 };
     } catch (err) {
-        console.error("Error fetching RequiredImageCount (Effective):", err);
-        return 0;
+        console.error("Error fetching RemainingImageCount:", err);
+        return { Required: 0, Uploaded: 0, Remaining: 0 };
     }
 }
+
+
 // --- File Upload Handler ---
 async function handleFileUpload(file, rowId, poId, itemCodeId) {
     let fileType = file.type.toLowerCase();
@@ -10016,18 +10068,23 @@ async function onImagesSelected(fileInput, index) {
     const $input = $(fileInput);
     const files = fileInput.files;
 
-    const min = parseInt($input.data('min')) || 0;
     const rowId = $input.data('rowid');
     const poId = $input.data('poid');
     const itemCodeId = $input.data('itemcodeid');
     const afeNumber = $('#AFENumber').val();
-    const max = await getRequiredImageCount(itemCodeId, afeNumber);
+
+    const imageInfo = await getRemainingImageCount(itemCodeId, afeNumber);
+    console.log(imageInfo.Required, imageInfo.Uploaded, imageInfo.Remaining);
+
     const container = $(`#images-container-${index}`);
     const countSpan = $(`#image-count-${index}`);
 
     if (!serviceFiles[index]) serviceFiles[index] = [];
 
     let currentCount = container.find("img.thumbnail").length;
+    const requiredTotal = imageInfo.Required;
+    const alreadyUploaded = imageInfo.Uploaded;
+    const remainingAllowed = imageInfo.Remaining;
 
     for (let i = 0; i < files.length; i++) {
         let file = files[i];
@@ -10049,10 +10106,10 @@ async function onImagesSelected(fileInput, index) {
             }
         }
 
-        if (currentCount >= max) {
-            toastr.warning(`Only ${max} images allowed for this service.`);
-            break;
-        }
+        //if (currentCount >= max) {
+        //    toastr.warning(`Only ${max} images allowed for this service.`);
+        //    break;
+        //}
 
         serviceFiles[index].push(file);
 
@@ -10065,15 +10122,7 @@ async function onImagesSelected(fileInput, index) {
                     <img class="thumbnail previewImage"
                         src="${previewURL}"
                         alt="${file.name}"
-                        style="width: 70px; height: 70px;"
-                        data-lat="${latitude}"
-                        data-lng="${longitude}"
-                        data-crby="N/A"
-                        data-cron="${new Date().toLocaleString()}"
-                        data-street="${addre.streetAddress}"
-                        data-city-state-zip="${addre.cityStateZip}"
-                        data-country="${addre.country}"
-                        data-timestamp="${addre.formattedDate}" />
+                        style="width: 70px; height: 70px;" />
                 </div>
             </div>
             <div class="img-name">
@@ -10086,7 +10135,7 @@ async function onImagesSelected(fileInput, index) {
     }
 
     countSpan.text(`${currentCount} / ${max} images`);
-    $(`#add-img-btn-${index}`).prop("disabled", currentCount >= max);
+    //$(`#add-img-btn-${index}`).prop("disabled", currentCount >= max);
 }
 function removeDiv(that, Id) {
     const $imgBox = $(that).closest('.img-box');
@@ -10130,25 +10179,22 @@ $(document).on('change', '.ServicesPOListIds', async function () {
     if (!selectedVal || index === undefined) return;
 
     const parts = selectedVal.split(',');
-    const itemCodeId = parts[1]; // second part is ServiceId
+    const itemCodeId = parts[1];
 
     // Update hidden field
     $(`#file-input-${index}`).data('itemcodeid', itemCodeId);
 
-    // Refresh required image count
     const afeNumber = $('#AFENumber').val();
-    const requiredCount = await getRequiredImageCount(itemCodeId, afeNumber);
+    const imageInfo = await getRemainingImageCount(itemCodeId, afeNumber);
+    const currentCount = $(`#images-container-${index} img.thumbnail`).length;
 
-    $(`#file-input-${index}`).data('max', requiredCount);
-    const uploadedCount = $(`#images-container-${index} img.thumbnail`).length;
+    $(`#file-input-${index}`).data('max', imageInfo.Required);
 
-    $(`#image-count-${index}`).text(`${uploadedCount} / ${requiredCount} images`);
+    const displayTotal = imageInfo.Uploaded + currentCount;
+    $(`#image-count-${index}`).text(`${imageInfo.Uploaded} / ${imageInfo.Required} images uploaded (min required: ${imageInfo.Required})`);
 
-    if (uploadedCount >= requiredCount) {
-        $(`#add-img-btn-${index}`).prop("disabled", true);
-    } else {
-        $(`#add-img-btn-${index}`).prop("disabled", false);
-    }
+    // No limit enforcement
+    $(`#add-img-btn-${index}`).prop("disabled", false);
 });
 
 //$(document).on('focus', '.select2-services', function () {

@@ -18,6 +18,7 @@ namespace Rogue.Common.Models
         public long? SubCustomerId { get; set; }
         public Guid ProjectId { get; set; }  // New Field
         public List<long> Categories { get; set; }
+        public string AFENumber { get; set; }
     }
 
     public class AssignAssetJobTicketResponseModel

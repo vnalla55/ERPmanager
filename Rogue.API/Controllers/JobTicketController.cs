@@ -765,8 +765,8 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                int count = _jobTicketRepo.GetEffectiveImageCount(itemCodeId, afeNumber);
-                response.Data = count;
+                var countData = _jobTicketRepo.GetEffectiveImageCount(itemCodeId, afeNumber);
+                response.Data = countData;
                 response.Code = (int)HttpStatusCode.OK;
                 return StatusCode(response.Code, response);
             }
@@ -776,6 +776,7 @@ namespace Rogue.API.Controllers
                 return StatusCode(500, 0);
             }
         }
+
         /// <summary>
         /// Adds overtime details for an employee to a job ticket based on the provided customer ID, employee ID, and other parameters.
         /// </summary>

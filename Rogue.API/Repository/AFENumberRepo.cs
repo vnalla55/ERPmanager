@@ -218,8 +218,9 @@ namespace Rogue.API.Repository
                                                              UpdatedBy = a.UpdatedBy,
                                                              UpdatedDate = a.UpdatedDate,
                                                              Status = a.Status,
-															 MinimumRequiredImages = (bool)a.MinimumRequiredImages
-														 }).FirstOrDefault();
+															 MinimumRequiredImages = (bool)a.MinimumRequiredImages,
+                                                             EnableServiceItems = (bool)a.EnableServiceItems,
+                                                         }).FirstOrDefault();
                 if (aFENumberViewModel != null)
                 {
                     aFENumberViewModel.ListOfCustomer = (from r in db.Customer
@@ -316,6 +317,7 @@ namespace Rogue.API.Repository
                 aFENumber.CustomerId = request.CustomerId;
                 aFENumber.LeaseLocationId = request.LeaseLocationId;
                 aFENumber.Note = request.Note;
+                aFENumber.EnableServiceItems = request.EnableServiceItems;
                 aFENumber.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
                 db.SaveChanges();
 
@@ -876,80 +878,6 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        //public List<JobTicketWithDetailsViewModel> GetJobTicketsWithDetailsByAFE(string afeCode, Guid afeId)
-        //{
-        //    var result = new List<JobTicketWithDetailsViewModel>();
-
-        //    var jobTickets = db.JobTicket
-        //        .Where(j => j.AFENumber == afeCode && j.ApprovedStatus == (int)StatusEnum.Active)
-        //        .ToList();
-
-        //    foreach (var jt in jobTickets)
-        //    {
-        //        // Service
-        //        var serviceItems = (from s in db.JobTicketServiceDetail
-        //                            join ic in db.ItemCode on s.ServiceId equals ic.ItemCodeId
-        //                            where s.JobTicketId == jt.JobTicketId
-        //                            select new ServiceItemViewModel
-        //                            {
-        //                                ItemCodeId = ic.ItemCodeId,
-        //                                Description = ic.ItemCodeName,
-        //                                MinRequiredImageCount = (
-        //                                    from overrideCount in db.AFEJobTicketItemImageCounts
-        //                                    where overrideCount.AFENumberId == afeId
-        //                                          && overrideCount.JobTicketId == jt.JobTicketId
-        //                                          && overrideCount.ItemCodeId == ic.ItemCodeId
-        //                                    select (int?)overrideCount.ImageCount
-        //                                ).FirstOrDefault() ?? ic.RequiredImageCount
-        //                            }).ToList();
-
-
-        //        // Equipment
-        //        var equipmentItems = (from e in db.JobTicketEquipmentsDetail
-        //                              join ic in db.ItemCode on e.EquipmentId equals ic.ItemCodeId
-        //                              where e.JobTicketId == jt.JobTicketId
-        //                              select new EquipmentItemViewModel
-        //                              {
-        //                                  ItemCodeId = ic.ItemCodeId,
-        //                                  Description = ic.ItemCodeName,
-        //                                  MinRequiredImageCount = (
-        //                                    from overrideCount in db.AFEJobTicketItemImageCounts
-        //                                    where overrideCount.AFENumberId == afeId
-        //                                          && overrideCount.JobTicketId == jt.JobTicketId
-        //                                          && overrideCount.ItemCodeId == ic.ItemCodeId
-        //                                    select (int?)overrideCount.ImageCount
-        //                                ).FirstOrDefault() ?? ic.RequiredImageCount
-        //                              }).ToList();
-
-        //        // Fleet
-        //        var fleetItems = (from f in db.JobTicketFleetDetail
-        //                          join ic in db.ItemCode on f.FleetId equals ic.ItemCodeId
-        //                          where f.JobTicketId == jt.JobTicketId
-        //                          select new FleetItemViewModel
-        //                          {
-        //                              ItemCodeId = ic.ItemCodeId,
-        //                              Description = ic.ItemCodeName,
-        //                              MinRequiredImageCount = (
-        //                                    from overrideCount in db.AFEJobTicketItemImageCounts
-        //                                    where overrideCount.AFENumberId == afeId
-        //                                          && overrideCount.JobTicketId == jt.JobTicketId
-        //                                          && overrideCount.ItemCodeId == ic.ItemCodeId
-        //                                    select (int?)overrideCount.ImageCount
-        //                                ).FirstOrDefault() ?? ic.RequiredImageCount
-        //                          }).ToList();
-
-        //        result.Add(new JobTicketWithDetailsViewModel
-        //        {
-        //            JobTicketId = jt.JobTicketId,
-        //            JobTicketNo = jt.JobTicketNo,
-        //            ServiceItems = serviceItems,
-        //            EquipmentItems = equipmentItems,
-        //            FleetItems = fleetItems
-        //        });
-        //    }
-
-        //    return result;
-        //}
         public List<object> GetActiveItemCodesWithImageCount()
         {
             var items = db.ItemCode

@@ -302,12 +302,31 @@ namespace Rogue.API.Repository
                         service.UploadedImages = serviceDocs
                             .Where(doc =>
                                 (doc.RowId == service.Id && doc.ItemCodeId == service.ServiceId) ||
-                                (doc.RowId == 0 && doc.ItemCodeId == service.ServiceId && doc.PurchaseOrderId == service.PurchaseOrderId) 
+                                (doc.RowId == 0 && doc.ItemCodeId == service.ServiceId && doc.PurchaseOrderId == service.PurchaseOrderId)
                             )
                             .ToList();
                     }
                 }
                 jobTicket.JobTicketMaterialDetailViewModels = LoadMaterialDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
+				// Map service-level images
+				if (jobTicket.JobTicketServiceDetailViewModels != null)
+				{
+					foreach (var service in jobTicket.JobTicketServiceDetailViewModels)
+					{
+						service.UploadedImages = serviceDocs
+							.Where(c =>
+								(c.RowId == service.Id && c.ItemCodeId == service.ServiceId) ||
+								(c.RowId == 0 && c.ItemCodeId == service.ServiceId && c.PurchaseOrderId == service.PurchaseOrderId)
+							)
+							.Select(c =>
+							{
+								c.FileName = domainURL + doc.GetImageURL(c.FileName, ImageTypeEnum.JobTicketDocuments);
+								return c;
+							})
+							.ToList();
+					}
+				}
+				jobTicket.JobTicketMaterialDetailViewModels = LoadMaterialDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
                 jobTicket.JobTicketHistoryViewModels = LoadHistory(jobTicket.JobTicketId);
                 jobTicket.ListOfCustomTaxRates = LoadCustomTaxRates(jobTicket.CustomerSalesTaxTypeId);
                 jobTicket.ListOfCustomer = LoadCustomers(jobTicket.BranchLocationId);
@@ -449,16 +468,52 @@ namespace Rogue.API.Repository
 
                         var oldJobTicketDocumentList = db.JobTicketDocuments.Where(p => p.JobTicketId == jobTicket.JobTicketId);
                         List<JobTicketDocuments> deleteJobTicketDocumentList = new List<JobTicketDocuments>();
-                        if (request.JobTicketDocumentsViewModels == null)
-                        {
-                            deleteJobTicketDocumentList = oldJobTicketDocumentList.ToList();
-                        }
-                        else
-                        {
-                            var newDetailsDocIds = request.JobTicketDocumentsViewModels.Select(p => p.DocumentId).ToList();
-                            deleteJobTicketDocumentList = oldJobTicketDocumentList.Where(p => !newDetailsDocIds.Any(u => u == p.DocumentId)).ToList();
-                        }
-                        if (deleteJobTicketDocumentList != null && deleteJobTicketDocumentList.Count > 0)
+						var updatedServiceDocs = request.JobTicketServiceDetailViewModels?
+							.SelectMany(s => s.UploadedImages ?? new List<JobTicketDocumentsViewModel>())
+							.Where(d => d != null)
+							.ToList() ?? new List<JobTicketDocumentsViewModel>();
+
+						var updatedGeneralDocs = request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>();
+
+						var hasServiceDocs = updatedServiceDocs.Any();
+						var hasGeneralDocs = updatedGeneralDocs.Any();
+
+						if (!hasServiceDocs && !hasGeneralDocs)
+						{
+							deleteJobTicketDocumentList = oldJobTicketDocumentList
+								.Where(d => d.JobTicketId == request.JobTicketId)
+								.ToList();
+						}
+						else if (hasServiceDocs && hasGeneralDocs)
+						{
+							var updatedDocIds = updatedServiceDocs
+								.Concat(updatedGeneralDocs)
+								.Select(d => d.DocumentId)
+								.Distinct()
+								.ToList();
+
+							deleteJobTicketDocumentList = oldJobTicketDocumentList
+								.Where(d => !updatedDocIds.Contains(d.DocumentId))
+								.ToList();
+						}
+						else if (hasGeneralDocs && !hasServiceDocs)
+						{
+							var updatedDocIds = updatedGeneralDocs.Select(d => d.DocumentId).ToList();
+
+							deleteJobTicketDocumentList = oldJobTicketDocumentList
+								.Where(d => d.RowId != 0 || !updatedDocIds.Contains(d.DocumentId))
+								.ToList();
+						}
+						else if (hasServiceDocs && !hasGeneralDocs)
+						{
+							var updatedDocIds = updatedServiceDocs.Select(d => d.DocumentId).ToList();
+
+							deleteJobTicketDocumentList = oldJobTicketDocumentList
+								.Where(d => d.RowId != 0 || !updatedDocIds.Contains(d.DocumentId))
+								.ToList();
+						}
+
+						if (deleteJobTicketDocumentList != null && deleteJobTicketDocumentList.Count > 0)
                         {
                             #region Remove Images Deleted By User
 
@@ -1271,7 +1326,11 @@ namespace Rogue.API.Repository
                                                 CreatedBy = image.CreatedBy,
                                                 PurchaseOrderId = image.PurchaseOrderId,
                                                 ItemCodeId = image.ItemCodeId,
-                                                RowId = image.RowId != 0 ? image.RowId : service.Id
+                                                RowId = image.RowId != 0 ? image.RowId : service.Id,
+                                                Country = image.Country,
+                                                Street = image.Street,
+                                                CityStateZip = image.CityStateZip,
+                                                FormattedDate = image.FormattedDate
                                             };
 
                                             db.JobTicketDocuments.Add(document);
@@ -3576,7 +3635,6 @@ namespace Rogue.API.Repository
                         allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
                     });
 
-                // Step 2: Prepare lists for batch processing
                 var poItemPairs = allPurchaseOrderNos
                     .Select(x => new
                     {
@@ -3588,21 +3646,19 @@ namespace Rogue.API.Repository
                 var poIdList = poItemPairs.Select(p => p.POId).Distinct().ToList();
                 var itemCodeIdList = poItemPairs.Select(p => p.ItemCodeId).Distinct().ToList();
 
-                // Step 3: Retrieve job ticket usage in batch
                 var jobTicketUsage = db.JobTicketServiceDetail
-                .Where(x => x.PurchaseOrderId.HasValue
-                && poIdList.Contains(x.PurchaseOrderId.Value)
-                && itemCodeIdList.Contains(x.ServiceId))
-                .GroupBy(x => new { x.PurchaseOrderId.Value, x.ServiceId })
-                .Select(g => new
-                {
-                    PurchaseOrderId = g.Key.Value,
-                    g.Key.ServiceId,
-                    Quantity = g.Sum(x => x.Quantity)
-                })
-                .ToList();
+                    .Where(x => x.PurchaseOrderId.HasValue
+                                && poIdList.Contains(x.PurchaseOrderId.Value)
+                                && itemCodeIdList.Contains(x.ServiceId))
+                    .GroupBy(x => new { x.PurchaseOrderId.Value, x.ServiceId })
+                    .Select(g => new
+                    {
+                        PurchaseOrderId = g.Key.Value,
+                        g.Key.ServiceId,
+                        Quantity = g.Sum(x => x.Quantity)
+                    })
+                    .ToList();
 
-                // Step 4: Identify unused or underused purchase order items
                 var allUnUsedPurchaseOrderNos = allPurchaseOrderNos.Where(item =>
                 {
                     if (item.MeasureTypeName == "Time")
@@ -3621,31 +3677,41 @@ namespace Rogue.API.Repository
                     };
                 }).ToList();
 
-                // Step 5: Retrieve item descriptions in batch
                 var itemCodeIds = allUnUsedPurchaseOrderNos.Select(x => Guid.Parse(x.ItemCodeId)).Distinct().ToList();
                 var itemCodeMap = db.ItemCode
                     .Where(x => itemCodeIds.Contains(x.ItemCodeId))
                     .ToDictionary(x => x.ItemCodeId, x => x.ItemDescription ?? "");
 
-                // Step 6: Determine user roles and permissions
                 var user = db.Users.FirstOrDefault(u => u.ID == userId && u.Status != (int)StatusEnum.Deleted);
                 var userRoles = db.UserRoleMapping
                     .Where(r => r.UserId == userId)
                     .Join(db.Role, ur => ur.RoleId, r => r.RoleId, (ur, r) => r.RoleName)
                     .ToList();
-
                 var isSuperAdmin = userRoles.Contains("Super Admin");
                 var employee = db.Employee.FirstOrDefault(e => e.EmailId.Trim() == user.EmailId.Trim());
                 var employeeId = employee?.ID;
-
                 var assignedPOs = db.PurchaseOrderAssignToMapping
                     .Where(p => p.AssignedToId == employeeId)
                     .Select(p => p.PurchaseOrderId)
                     .ToHashSet();
 
-                // Step 7: Build dropdown list of service purchase orders
+                // AFE-specific filter logic
+                HashSet<Guid> afeItemCodeIds = null;
+                if (!string.IsNullOrEmpty(request.AFENumber))
+                {
+                    var afe = db.AFENumber.FirstOrDefault(x => x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
+                    if (afe != null && afe.EnableServiceItems == true)
+                    {
+                        afeItemCodeIds = db.AFEJobTicketItemImageCounts
+                            .Where(x => x.AFENumberId == afe.AFENumberId)
+                            .Select(x => x.ItemCodeId)
+                            .ToHashSet();
+                    }
+                }
+
                 var allowedPOItems = allUnUsedPurchaseOrderNos
-                    .Where(p => isSuperAdmin || assignedPOs.Contains(Guid.Parse(p.POId)))
+                    .Where(p => (isSuperAdmin || assignedPOs.Contains(Guid.Parse(p.POId))) &&
+                                (afeItemCodeIds == null || afeItemCodeIds.Contains(Guid.Parse(p.ItemCodeId))))
                     .Select(p =>
                     {
                         var itemCodeId = Guid.Parse(p.ItemCodeId);
@@ -3661,8 +3727,8 @@ namespace Rogue.API.Repository
                     .ToList();
 
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder = allowedPOItems;
-                string subCustomerName = null;
 
+                string subCustomerName = null;
                 if (request.SubCustomerId.HasValue)
                 {
                     subCustomerName = db.Customer
@@ -3672,15 +3738,14 @@ namespace Rogue.API.Repository
                 }
 
                 var itemCategoryId = db.ItemCategory
-                .Where(x => x.IsSubCategory == true
-                && x.ParentCategoryId != null
-                && x.Status == (int)StatusEnum.Active
-                && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                && (x.CategoryDescription.Contains(subCustomerName) || x.ItemCategoryName == subCustomerName))
-                .Select(x => x.ItemCategoryId)
-                .FirstOrDefault();
+                    .Where(x => x.IsSubCategory == true
+                                && x.ParentCategoryId != null
+                                && x.Status == (int)StatusEnum.Active
+                                && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                && (x.CategoryDescription.Contains(subCustomerName) || x.ItemCategoryName == subCustomerName))
+                    .Select(x => x.ItemCategoryId)
+                    .FirstOrDefault();
 
-                // Step 8: Append customer price sheet items (latest only)
                 var latestCustomerPriceSheetId = db.CustomerPriceSheet
                     .Where(x => x.CustomerId == request.CustomerId)
                     .OrderByDescending(x => x.CreatedDate)
@@ -3690,9 +3755,10 @@ namespace Rogue.API.Repository
                 var customerPriceSheetItems = (from cpsd in db.CustomerPriceSheetDetail
                                                join ic in db.ItemCode on cpsd.ItemCodeId equals ic.ItemCodeId
                                                where cpsd.CustomerPriceSheetId == latestCustomerPriceSheetId
-                                               && ic.Status == (int)StatusEnum.Active
-                                               && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                               && cpsd.ItemCategoryId == itemCategoryId
+                                                     && ic.Status == (int)StatusEnum.Active
+                                                     && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                     && cpsd.ItemCategoryId == itemCategoryId
+                                                     && (afeItemCodeIds == null || afeItemCodeIds.Contains(ic.ItemCodeId))
                                                select new SelectListItemCustome
                                                {
                                                    Text = ic.ItemCodeName,
@@ -3703,17 +3769,17 @@ namespace Rogue.API.Repository
 
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange(customerPriceSheetItems);
 
-                // Step 9: Append assigned assets for services
                 var serviceAssets = (from ast in db.AssignAsset
                                      join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
                                      join ls in db.LeaseStartAsset on ast.Id equals ls.AssignAssetId
                                      join ac in db.AssetCategory on ast.AssetCategoryId equals ac.AssetCategoryId
                                      where ls.CustomerId == request.CustomerId
-                                     && ic.Status == (int)StatusEnum.Active
-                                     && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                     && ac.AssetCategoryName.ToLower() == "service"
-                                     && ast.AssetEventAndStatusId == 11
-                                     && !ast.IsDeleted
+                                           && ic.Status == (int)StatusEnum.Active
+                                           && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                           && ac.AssetCategoryName.ToLower() == "service"
+                                           && ast.AssetEventAndStatusId == 11
+                                           && !ast.IsDeleted
+                                           && (afeItemCodeIds == null || afeItemCodeIds.Contains(ic.ItemCodeId))
                                      select new SelectListItemCustome
                                      {
                                          Text = ast.AssignAssetNo + " - " + ic.ItemName,
@@ -15791,34 +15857,43 @@ namespace Rogue.API.Repository
         /// <param name="itemCodeId">The GUID of the item code</param>
         /// <param name="jobTicketId">The GUID of the item code</param>
         /// <returns>Required number of images (int)</returns>
-        public int GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
+        public EffectiveImageCountDto GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
         {
             try
             {
                 if (string.IsNullOrEmpty(afeNumber))
-                    return 0;
+                    return new EffectiveImageCountDto();
 
-                // Step 1: Get AFE ID from number
-                var afeId = db.AFENumber
-                    .Where(afe => afe.AFENumberOrAFEProperty == afeNumber && afe.Status != (int)StatusEnum.Deleted)
-                    .Select(afe => afe.AFENumberId)
+                // Step 1: Get required image count from ItemCode
+                int requiredImageCount = db.ItemCode
+                    .Where(x => x.ItemCodeId == itemCodeId)
+                    .Select(x => x.RequiredImageCount)
                     .FirstOrDefault();
 
-                if (afeId == Guid.Empty)
-                    return 0;
+                if (requiredImageCount == 0)
+                    return new EffectiveImageCountDto();
 
-                // Step 2: Only return the manual override if it exists
-                var manualImageCount = db.AFEJobTicketItemImageCounts
-                    .Where(x => x.AFENumberId == afeId && x.ItemCodeId == itemCodeId)
-                    .Select(x => x.ImageCount)
-                    .FirstOrDefault();
+                // Step 2: Get total uploaded images across all job tickets for that AFE + Item
+                int uploadedCount = (
+                    from doc in db.JobTicketDocuments
+                    join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
+                    where doc.ItemCodeId == itemCodeId && jt.AFENumber == afeNumber
+                    select doc
+                ).Count();
 
-                return manualImageCount; // Returns 0 if no override found, as required
+                int remaining = Math.Max(requiredImageCount - uploadedCount, 0);
+
+                return new EffectiveImageCountDto
+                {
+                    Required = requiredImageCount,
+                    Uploaded = uploadedCount,
+                    Remaining = remaining
+                };
             }
             catch (Exception ex)
             {
                 _logger.LogError($"JobTicketRepo GetEffectiveImageCount - {ex}");
-                return 0;
+                return new EffectiveImageCountDto();
             }
         }
 
@@ -16336,6 +16411,16 @@ namespace Rogue.API.Repository
                 ? db.CustomerPriceSheetDetail.Where(p => p.CustomerPriceSheetId == customerPriceSheetId.Value && serviceIds.Contains((Guid)p.ItemCodeId)).ToList()
                 : new List<CustomerPriceSheetDetail>();
 
+            // Load AFE Id if applicable
+            Guid afeId = Guid.Empty;
+            if (!string.IsNullOrEmpty(jobTicket.AFENumber))
+            {
+                afeId = db.AFENumber
+                    .Where(afe => afe.AFENumberOrAFEProperty == jobTicket.AFENumber && afe.Status != (int)StatusEnum.Deleted)
+                    .Select(afe => afe.AFENumberId)
+                    .FirstOrDefault();
+            }
+
             var result = new List<JobTicketServiceDetailViewModel>();
             foreach (var jts in serviceDetails)
             {
@@ -16372,6 +16457,36 @@ namespace Rogue.API.Repository
                     equipmentCharges.Insert(0, new SelectListItem { Value = finalUomId.Value.ToString(), Text = finalUomName, Selected = true });
                 }
 
+                // --- Image Count Logic ---
+                int requiredImageCount = 0;
+                int uploadedImageCount = 0;
+
+                if (afeId != Guid.Empty && jts.ServiceId != Guid.Empty)
+                {
+                    // Check AFE override first
+                    requiredImageCount = db.AFEJobTicketItemImageCounts
+                        .Where(x => x.AFENumberId == afeId && x.ItemCodeId == jts.ServiceId)
+                        .Select(x => x.ImageCount)
+                        .FirstOrDefault();
+
+                    // Fallback to ItemCode default
+                    if (requiredImageCount == 0)
+                    {
+                        requiredImageCount = db.ItemCode
+                            .Where(x => x.ItemCodeId == jts.ServiceId)
+                            .Select(x => x.RequiredImageCount)
+                            .FirstOrDefault();
+                    }
+
+                    // Uploaded image count for this service+AFE
+                    uploadedImageCount = (
+                        from doc in db.JobTicketDocuments
+                        join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
+                        where doc.ItemCodeId == jts.ServiceId && jt.AFENumber == jobTicket.AFENumber
+                        select doc
+                    ).Count();
+                }
+
                 result.Add(new JobTicketServiceDetailViewModel
                 {
                     Id = jts.Id,
@@ -16404,15 +16519,23 @@ namespace Rogue.API.Repository
                         BranchLocationId = branchId,
                         JobClassTypeId = jobClassTypeId,
                         SubCustomerId = jobTicket.SubCustomerId,
+                        AFENumber = jobTicket.AFENumber,
                         Categories = new List<long> { Convert.ToInt64(jts.ItemClassId) }
                     }, currentUserId)?.ListOfServicePurchaseOrder,
                     POUOMforCustomerAndVendorId = pod?.UOMforCustomerAndVendorId ?? Guid.Empty,
-                    POUOMforCustomerAndVendorName = finalUomName
+                    POUOMforCustomerAndVendorName = finalUomName,
+
+                    // New Image Count Fields
+                    RequiredImageCount = requiredImageCount,
+                    UploadedImageCount = uploadedImageCount,
+                    MaxImageCount = requiredImageCount,
+                    MinImageCount = requiredImageCount,
                 });
             }
 
             return result;
         }
+
 
 
         private List<JobTicketMaterialDetailViewModel> LoadMaterialDetails(JobTicketViewModel jobTicket, Guid currentUserId, Guid? customerPriceSheetId, bool isMarkupDisable)

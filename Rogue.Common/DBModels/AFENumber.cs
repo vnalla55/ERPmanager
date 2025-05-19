@@ -32,5 +32,6 @@ namespace Rogue.Common.DBModels
 
         public string RejectReason { get; set; }
 		public Nullable<bool> MinimumRequiredImages { get; set; }
+		public Nullable<bool> EnableServiceItems { get; set; }
 	}
 }
