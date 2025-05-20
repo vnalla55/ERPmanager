@@ -10108,12 +10108,21 @@ async function onImagesSelected(fileInput, index) {
         newUploads++;
 
         const previewURL = URL.createObjectURL(file);
+        const createdBy = "N/A";
         const thumb = `
             <div class="img-box mtp10" style="width: 70px; height: 70px;">
                 <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg"><i class="fas fa-times"></i></a>
                 <div class="file-img" style="min-height: 70px;">
                     <div class="d-table-cell align-middle">
-                        <img class="thumbnail previewImage" src="${previewURL}" alt="${file.name}" style="width: 70px; height: 70px;" />
+                        <img class="thumbnail previewImage" src="${previewURL}" alt="${file.name}" style="width: 70px; height: 70px;" 
+                                                             data-lat="${latitude}"
+                                     data-lng="${longitude}"
+                                     data-crby="${createdBy || 'N/A'}" 
+                                     data-cron="${new Date().toLocaleString()}"
+                                     data-street="${addre.streetAddress}"
+                                     data-city-state-zip="${addre.cityStateZip}"
+                                     data-country="${addre.country}"
+                                     data-timestamp="${addre.formattedDate}"/>
                     </div>
                 </div>
                 <div class="img-name">
