@@ -226,24 +226,45 @@ namespace Rogue.Web.Controllers
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 response = _apiHelper.GetAsync("AFENumber/Add", tokenValue);
+
+                AFENumberViewModel AFENumberViewModel;
+
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    AFENumberViewModel AFENumberViewModel = JsonConvert.DeserializeObject<AFENumberViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    ViewBag.IsViewOnly = false;
-                    ViewBag.IsAddUpdateText = "Add";
-                    return View(AFENumberViewModel);
+                    AFENumberViewModel = JsonConvert.DeserializeObject<AFENumberViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+
+                    // Inject defaults for Add Mode
+                    if (AFENumberViewModel.AFENumberId == Guid.Empty)
+                    {
+                        AFENumberViewModel.EnableServiceItems = true;
+                        AFENumberViewModel.MinimumRequiredImages = true;
+                    }
                 }
                 else
                 {
-                    ViewBag.IsViewOnly = false;
-                    return View(new AFENumberViewModel());
+                    AFENumberViewModel = new AFENumberViewModel
+                    {
+                        EnableServiceItems = true,
+                        MinimumRequiredImages = true
+                    };
                 }
+
+                ViewBag.IsViewOnly = false;
+                ViewBag.IsAddUpdateText = "Add";
+                return View(AFENumberViewModel);
             }
             catch (Exception ex)
             {
                 _logger.LogError($"AFENumberController - AddAFENumbers  {ex.Message}");
+
+                var fallbackModel = new AFENumberViewModel
+                {
+                    EnableServiceItems = true,
+                    MinimumRequiredImages = true
+                };
+
                 ViewBag.IsViewOnly = false;
-                return View(new AFENumberViewModel());
+                return View(fallbackModel);
             }
         }
 

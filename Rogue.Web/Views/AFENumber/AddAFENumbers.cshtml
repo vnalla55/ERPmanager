@@ -9,6 +9,9 @@
 	Layout = "~/Views/Shared/_Layout.cshtml";
 	var isListLocation = TempData["IsListLocation"];
 }
+@{
+	var serviceItemCount = Model.ImageCounts?.Count ?? 0;
+}
 
 <div class="container-fluid">
 	<div class="row align-items-center">
@@ -25,7 +28,7 @@
 						{
 							<h1 class="font-size20 text-danger d-inline-block">
 								<a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
-								<a href="@Url.Action("Index", "Afenumber",new { isListlocation="Yes" })" class="text-danger">AFEs</a>  &gt;
+								<a href="@Url.Action("Index", "Afenumber",new { isListlocation="Yes" })" class="text-danger">AFEs / Project #</a>  &gt;
 								Edit AFE &nbsp;
 							</h1>
 							<span>&nbsp;&nbsp; : @Model.AFENumberOrAFEProperty </span>
@@ -133,65 +136,60 @@
 											</div>
 										</div>
 									</div>
-									@if (Model.AFENumberId != Guid.Empty)
-									{
-										<div class="col-sm-6 col-md-4">
-											<div class="form-group position-relative">
-												<div class="form-group mt-2">
-													<label class="d-block">Enable Service Items</label>
-													<div class="btn-group btn-group-toggle" data-toggle="buttons">
-														<label class="btn btn-outline-dark @(Model.EnableServiceItems ? "active" : "")">
-															@Html.RadioButtonFor(m => m.EnableServiceItems, true, new
-																{
-																	id = "EnableServiceItems_Yes",
-																	autocomplete = "off",
-																	onchange = "onEnableServiceItemsChanged(this)"
-																}) Yes
-														</label>
-														<label class="btn btn-outline-dark @(!Model.EnableServiceItems ? "active" : "")">
-															@Html.RadioButtonFor(m => m.EnableServiceItems, false, new
-																{
-																	id = "EnableServiceItems_No",
-																	autocomplete = "off",
-																	onchange = "onEnableServiceItemsChanged(this)"
-																}) No
-														</label>
-													</div>
-												</div>
-											</div>
-										</div>
-									}
-									@if (Model.AFENumberId != Guid.Empty)
-									{
-										<div id="serviceItemsWrapper" class="col-sm-6 col-md-4" style="display:@(Model.EnableServiceItems ? " block" : "none" )">
-											<div>
-												<div class="form-group position-relative">
-													<div class="form-group mt-2">
-														<label class="d-block">Minimum Required Images</label>
-														<div class="btn-group btn-group-toggle" data-toggle="buttons">
-															<label class="btn btn-outline-dark @(Model.MinimumRequiredImages ? "active" : "")">
-																@Html.RadioButtonFor(m => m.MinimumRequiredImages, true, new
-																	{
-																		id = "MinimumRequiredImages_Yes",
-																		autocomplete = "off",
-																		onchange = "onMinimumRequiredImagesChanged(this)"
-																	}) Yes
-															</label>
-															<label class="btn btn-outline-dark @(!Model.MinimumRequiredImages ? "active" : "")">
-																@Html.RadioButtonFor(m => m.MinimumRequiredImages, false, new
-																	{
-																		id = "MinimumRequiredImages_No",
-																		autocomplete = "off",
-																		onchange = "onMinimumRequiredImagesChanged(this)"
-																	}) No
-															</label>
 
-														</div>
-													</div>
+									<div class="col-sm-6 col-md-4">
+										<div class="form-group position-relative">
+											<div class="form-group mt-2">
+												<label class="d-block">Enable Service Items</label>
+												<div class="btn-group btn-group-toggle" data-toggle="buttons">
+													<label class="btn btn-outline-dark @(Model.EnableServiceItems ? "active" : "")">
+														@Html.RadioButtonFor(m => m.EnableServiceItems, true, new
+															{
+																id = "EnableServiceItems_Yes",
+																autocomplete = "off",
+																onchange = "onEnableServiceItemsChanged(this)"
+															}) Yes
+													</label>
+													<label class="btn btn-outline-dark @(!Model.EnableServiceItems ? "active" : "")">
+														@Html.RadioButtonFor(m => m.EnableServiceItems, false, new
+															{
+																id = "EnableServiceItems_No",
+																autocomplete = "off",
+																onchange = "onEnableServiceItemsChanged(this)"
+															}) No
+													</label>
 												</div>
 											</div>
 										</div>
-									}
+									</div>
+
+									<div>
+										<div class="form-group position-relative">
+											<div class="form-group mt-2">
+												<label class="d-block">Minimum Required Images</label>
+												<div class="btn-group btn-group-toggle" data-toggle="buttons">
+													<label class="btn btn-outline-dark @(Model.MinimumRequiredImages ? "active" : "")">
+														@Html.RadioButtonFor(m => m.MinimumRequiredImages, true, new
+															{
+																id = "MinimumRequiredImages_Yes",
+																autocomplete = "off",
+																onchange = "onMinimumRequiredImagesChanged(this)"
+															}) Yes
+													</label>
+													<label class="btn btn-outline-dark @(!Model.MinimumRequiredImages ? "active" : "")">
+														@Html.RadioButtonFor(m => m.MinimumRequiredImages, false, new
+															{
+																id = "MinimumRequiredImages_No",
+																autocomplete = "off",
+																onchange = "onMinimumRequiredImagesChanged(this)"
+															}) No
+													</label>
+
+												</div>
+											</div>
+										</div>
+
+									</div>
 									<div class="col-sm-12 col-md-12">
 										<div class="form-group position-relative">
 											<label for="exampleInputEmail1">Description / Note</label>
@@ -224,9 +222,9 @@
 		bool shouldShowServiceItems = Model.EnableServiceItems && (Model.MinimumRequiredImages || (Model.ImageCounts != null && Model.ImageCounts.Any()));
 	}
 
-	@if (Model.EnableServiceItems)
+	@if (true)
 	{
-		<div id="manualServiceItemSection" style="display:@(shouldShowServiceItems ? "block" : "none")">
+		<div id="manualServiceItemSection" style="display:none">
 			<h5 class="mt-4 mb-2">Service Items</h5>
 			<div class="mb-2">
 				<button type="button" class="btn btn-sm btn-outline-primary" id="btnAddManualServiceItem">
@@ -266,11 +264,11 @@
 					}
 				}
 			</div>
-			<div class="mt-3 text-right">
+@*			<div class="mt-3 text-right">
 				<button type="button" id="btnSaveManualImageCounts" class="btn btn-sm btn-success">
 					Save
 				</button>
-			</div>
+			</div> *@
 		</div>
 	}
 	@section Scripts {
@@ -282,23 +280,28 @@
 		<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
 		<script>
-			var serviceItemIndex = @Model.ImageCounts.Count;
+			var serviceItemIndex = @serviceItemCount;
 
-				function toggleManualSection() {
+			function toggleManualSection() {
 				const isServiceItemsEnabled = $('input[name="EnableServiceItems"]:checked').val() === "True";
-				const isMinRequiredImagesYes = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
+				const isMinRequiredImages = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
 
-				if (isServiceItemsEnabled && isMinRequiredImagesYes) {
+				if (isServiceItemsEnabled && isMinRequiredImages) {
 					$("#manualServiceItemSection").slideDown();
 				} else {
 					$("#manualServiceItemSection").slideUp();
 				}
 			}
 			function onMinimumRequiredImagesChanged(radio) {
-			const selectedValue = $(radio).val() === "True";
-			const afenumberId = $('#AFENumberId').val();
+				const selectedValue = $(radio).val() === "True";
+				const afenumberId = $('#AFENumberId').val() || $('#AFENumberOrAFEProperty').val();
 
-			$('input[name="MinimumRequiredImages"]').prop('disabled', true);
+				if (!afenumberId || afenumberId.trim() === "") {
+					alert("AFE Number is required.");
+					return;
+				}
+
+				$('input[name="MinimumRequiredImages"]').prop('disabled', true);
 
 				$.ajax({
 					url: '/AFENumber/UpdateMinimumRequiredImages',
@@ -307,7 +310,8 @@
 					data: JSON.stringify({
 						MinimumRequiredImages: selectedValue,
 						AfeNumberId: afenumberId
-					}), success: function (res) {
+					}),
+					success: function (res) {
 						console.log("API success:", res);
 						toggleManualSection();
 					},
@@ -322,171 +326,157 @@
 			}
 
 			$(document).ready(function () {
+				$("")
+				// Rebind dropdowns for preloaded rows in Edit mode
+				$("#manualServiceItemsContainer .service-item-row").each(function (i) {
+					bindItemDropdown(i);
+				});
 				toggleManualSection();
 
-				$('input[name="MinimumRequiredImages"]').on('change', function () {
-					toggleManualSection();
-				});
+				$('input[name="MinimumRequiredImages"]').on('change', toggleManualSection);
+				$('input[name="EnableServiceItems"]').on('change', toggleManualSection);
 
 				$('#btnAddManualServiceItem').on('click', function () {
 					addManualServiceItemRow(serviceItemIndex++);
 				});
+			});
 
 				function addManualServiceItemRow(index) {
-					var row = `
-						<div class="row mb-2 service-item-row" data-index="${index}">
-							<div class="col-md-6">
-								<select class="form-control service-item-dropdown" name="ImageCounts[${index}].ItemCodeId" required></select>
-							</div>
-							<div class="col-md-4">
-								<input type="number" class="form-control image-count-input" name="ImageCounts[${index}].ImageCount" min="0" />
-							</div>
-							<div class="col-md-2">
-								<button type="button" class="btn btn-sm btn-danger remove-service-item"><i class="fas fa-trash"></i></button>
-							</div>
-						</div>`;
+					const row = `
+								<div class="row mb-2 service-item-row" data-index="${index}">
+									<div class="col-md-6">
+										<select class="form-control service-item-dropdown" name="ImageCounts[${index}].ItemCodeId" required></select>
+									</div>
+									<div class="col-md-4">
+										<input type="number" class="form-control image-count-input" name="ImageCounts[${index}].ImageCount" min="0" />
+									</div>
+									<div class="col-md-2">
+										<button type="button" class="btn btn-sm btn-danger remove-service-item"><i class="fas fa-trash"></i></button>
+									</div>
+								</div>`;
 					$("#manualServiceItemsContainer").append(row);
 					bindItemDropdown(index);
 				}
 
-			function bindItemDropdown(index) {
-				$.ajax({
-					url: '/AFENumber/GetItemCodeList',
-					type: 'GET',
-					success: function (data) {
-						let $dropdown = $(`select[name='ImageCounts[${index}].ItemCodeId']`);
-						let selectedId = $dropdown.data("initial") || "";
+				function bindItemDropdown(index) {
+					$.ajax({
+						url: '/AFENumber/GetItemCodeList',
+						type: 'GET',
+						success: function (data) {
+							const $dropdown = $(`select[name='ImageCounts[${index}].ItemCodeId']`);
+							const selectedId = $dropdown.data("initial");
 
-						$dropdown.empty().append('<option value="">-- Select --</option>');
+							$dropdown.empty().append('<option value="">-- Select --</option>');
 
-						let list = data.Data;
+							data.Data.forEach(item => {
+								const option = new Option(item.ItemCodeName, item.ItemCodeId, false, false);
+								$(option).attr("data-description", item.ItemDescription || '');
+								$dropdown.append(option);
+							});
 
-						$.each(list, function (i, item) {
-							let selectedAttr = item.ItemCodeId === selectedId ? ' selected' : '';
-							$dropdown.append(`<option value="${item.ItemCodeId}"
-													data-required="${item.RequiredImageCount}"
-													data-description="${item.ItemDescription || ''}"${selectedAttr}>
-													${item.ItemCodeName}</option>`);
-						});
+							$dropdown.select2({
+								width: '100%',
+								placeholder: "-- Select Service Item --",
+								allowClear: true,
+								templateResult: function (data) {
+									if (!data.id) return data.text;
+									const desc = $(data.element).data("description") || '';
+									return `<div class="d-flex justify-content-between">
+														<span>${data.text}</span>
+														<span class="text-muted small">${desc}</span>
+													</div>`;
+								},
+								templateSelection: function (data) {
+									if (!data.id) return data.text;
+									const desc = $(data.element).data("description") || '';
+									return `<div class="d-flex justify-content-between align-items-center">
+														<span>${data.text}</span>
+														<span class="text-muted small ml-2">${desc}</span>
+													</div>`;
+								},
+								escapeMarkup: function (markup) { return markup; }
+							});
 
-				
-						$dropdown.select2({
-							width: '100%',
-							placeholder: "-- Select Service Item --",
-							allowClear: true,
-							templateResult: function (data) {
-								if (!data.id) return data.text;
-
-								const desc = $(data.element).data("description") || '';
-								return $(`<div style="display:flex; justify-content:space-between;">
-											<span>${data.text}</span>
-											<span class="text-muted" style="font-size:12px;">${desc}</span>
-										</div>`);
-							},
-										templateSelection: function (data) {
-				if (!data.id) return data.text;
-
-				const desc = $(data.element).data("description") || '';
-				return $(`<div style="display:flex; justify-content:space-between; align-items: center;">
-							<span>${data.text}</span>
-							<span class="text-muted ml-2" style="font-size: 12px;">${desc}</span>
-						</div>`);
-			}
-						});
-
-						// Set default image count if applicable
-						if ($("#chkUseDefaultCount").is(":checked") && selectedId) {
-							let required = $dropdown.find(":selected").data("required");
-							$(`input[name='ImageCounts[${index}].ImageCount']`).val(required);
-						}
-
-						// On dropdown change
-						$dropdown.change(function () {
-							if ($("#chkUseDefaultCount").is(":checked")) {
-								var required = $(this).find(":selected").data("required");
-								$(`input[name='ImageCounts[${index}].ImageCount']`).val(required);
+							// ✅ FORCE BINDING after select2 initialized
+							if (selectedId && selectedId !== "00000000-0000-0000-0000-000000000000") {
+								setTimeout(() => {
+									$dropdown.val(selectedId).trigger("change");
+								}, 100);
 							}
-						});
-					}
-				});
-			}
-			// Rebind existing dropdowns on page load (edit case)
-				$("#manualServiceItemsContainer select.service-item-dropdown").each(function (i) {
-					bindItemDropdown(i);
-				});
-			});
-
-						$("#btnSaveManualImageCounts").click(function () {
-						var afeId = $("#AFENumberId").val();
-						var items = [];
-
-				$("#manualServiceItemsContainer .service-item-row").each(function () {
-					let $row = $(this);
-					let itemCodeId = $row.find("select").val();
-					let imageCount = $row.find("input.image-count-input").val();
-
-					if (itemCodeId && imageCount) {
-						items.push({
-							ItemCodeId: itemCodeId,
-							ImageCount: parseInt(imageCount)
-						});
-					}
-				});
-
-				$.ajax({
-					url: '/AFENumber/SaveManualServiceItems',
-					method: 'POST',
-					contentType: 'application/json',
-					data: JSON.stringify({ afeNumberId: afeId, items: items }),
-					success: function (res) {
-						console.log("API returned:", res);
-									if (res.Code === 200) {
-				alert("Manual image counts saved.");
-			} else {
-				alert("Failed to save: " + res.Message);
-			}
-					},
-					error: function () {
-						alert("Server error while saving.");
-					}
-				});
-			});
-
-			$(document).on('click', '.remove-service-item', function () {
-				var $row = $(this).closest('.service-item-row');
-				var itemCodeId = $row.find('select.service-item-dropdown').data('initial');
-				var afeNumber = $('#AFENumberOrAFEProperty').val();
-
-				if (!afeNumber || !itemCodeId) {
-					toastr.error("Missing AFE number or ItemCodeId.");
-					return;
+						}
+					});
 				}
+				$("#btnSaveManualImageCounts").click(function () {
+					var afeId = $("#AFENumberId").val();
+					var items = [];
 
-				if (!confirm("Are you sure you want to delete this item?")) {
-					return;
-				}
+					$("#manualServiceItemsContainer .service-item-row").each(function () {
+						let $row = $(this);
+						let itemCodeId = $row.find("select").val();
+						let imageCount = $row.find("input.image-count-input").val();
 
-				$.ajax({
-					url: '/AFENumber/DeleteImageCountItem',
-					type: 'POST',
-					data: {
-						afeNumber: afeNumber,
-						itemCodeId: itemCodeId
-					},
-					success: function (response) {
-						$row.remove();
-						toastr.success("Deleted Successfully")
-					},
-					error: function (xhr) {
-						console.error(xhr.responseText);
-						toastr.error("An error occurred while deleting the item.");
-					}
+						if (itemCodeId && imageCount) {
+							items.push({
+								ItemCodeId: itemCodeId,
+								ImageCount: parseInt(imageCount)
+							});
+						}
+					});
+
+					$.ajax({
+						url: '/AFENumber/SaveManualServiceItems',
+						method: 'POST',
+						contentType: 'application/json',
+						data: JSON.stringify({ afeNumberId: afeId, items: items }),
+						success: function (res) {
+							console.log("API returned:", res);
+							if (res.Code === 200) {
+								alert("Manual image counts saved.");
+							} else {
+								alert("Failed to save: " + res.Message);
+							}
+						},
+						error: function () {
+							alert("Server error while saving.");
+						}
+					});
 				});
-			});
+
+				$(document).on('click', '.remove-service-item', function () {
+					var $row = $(this).closest('.service-item-row');
+					var itemCodeId = $row.find('select.service-item-dropdown').data('initial');
+					var afeNumber = $('#AFENumberOrAFEProperty').val();
+
+					if (!afeNumber || !itemCodeId) {
+						toastr.error("Missing AFE number or ItemCodeId.");
+						return;
+					}
+
+					if (!confirm("Are you sure you want to delete this item?")) {
+						return;
+					}
+
+					$.ajax({
+						url: '/AFENumber/DeleteImageCountItem',
+						type: 'POST',
+						data: {
+							afeNumber: afeNumber,
+							itemCodeId: itemCodeId
+						},
+						success: function (response) {
+							$row.remove();
+							toastr.success("Deleted Successfully")
+						},
+						error: function (xhr) {
+							console.error(xhr.responseText);
+							toastr.error("An error occurred while deleting the item.");
+						}
+					});
+				});
 
 				function onEnableServiceItemsChanged(elem) {
-
-			}
+					toggleManualSection();
+				}
 
 		</script>
 

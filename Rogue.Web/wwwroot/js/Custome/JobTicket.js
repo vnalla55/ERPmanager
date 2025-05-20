@@ -1114,7 +1114,7 @@ $(document).ready(function () {
 
             if (uploaded < min) {
                 isValid = false;
-                toastr.error(`Each line item must have at least ${min} image(s) uploaded.`);
+                //toastr.error(`Each line item must have at least ${min} image(s) uploaded.`);
             }
         });
 

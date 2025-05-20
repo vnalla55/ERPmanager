@@ -10,7 +10,7 @@ namespace Rogue.Common.Models
 {
     public class AFENumberViewModel : BaseViewModel
     {
-        public Guid AFENumberId { get; set; }
+        public Guid AFENumberId { get; set; } = Guid.Empty;
 
         public string AFENumberOrAFEProperty { get; set; }
 

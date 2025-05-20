@@ -551,6 +551,13 @@ $(document).on("submit", "#formAFENumber", function (e) {
                 });
             });
 
+            $("select[name^='ImageCounts']").each(function () {
+                formData.push({
+                    name: $(this).attr("name"),
+                    value: $(this).val()
+                });
+            });
+
             formData.forEach(function (entry) {
                 console.log(`${entry.name} = ${entry.value}`);
             });
