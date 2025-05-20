@@ -1579,6 +1579,7 @@ function removeDiv(that, Id) {
 		function initializeServiceSelect2(contextSelector) {
 			$(contextSelector).find('.select2-services').each(function () {
 				const $this = $(this);
+				const selectedVal = $this.val();
 				if (!$this.hasClass('select2-hidden-accessible')) {
 					$this.select2({
 						width: '100%',

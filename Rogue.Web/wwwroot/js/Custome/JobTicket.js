@@ -1095,11 +1095,7 @@ $(document).ready(function () {
                 },
                 success: function (res) {
                     if (res.Code == 200) {
-                        if (issaveAsDraft) {
-                            window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
-                        } else {
-                            window.location.href = "InvoiceTracker?location=JobTicket";
-                        }
+                        window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
                         toastr.success(res.Message, "Success");
                     } else {
                         toastr.error(res.Message, "Error");
