@@ -1604,20 +1604,23 @@ function removeDiv(that, Id) {
 								return data;
 							}
 
-							const term = params.term.toLowerCase();
+					const term = params.term.toLowerCase();
 
-							const description = data.element?.getAttribute('data-description')?.toLowerCase() || '';
-							const text = data.text?.toLowerCase() || '';
-							const value = data.id?.toString().toLowerCase() || '';
+					const description = data.element?.getAttribute('data-description')?.toLowerCase() || '';
+					const text = data.text?.toLowerCase() || '';
+					const value = data.id?.toString().toLowerCase() || '';
 
-							const fullSearchable = `${description} ${text} ${value}`;
-
-							return fullSearchable.includes(term) ? data : null;
-						}
-					});
+					const fullSearchable = `${description} ${text} ${value}`;
+					return fullSearchable.includes(term) ? data : null;
 				}
 			});
 		}
+
+		if (selectedVal) {
+			$this.val(selectedVal).trigger('change');
+		}
+	});
+}
 
 
 		// On full page load
