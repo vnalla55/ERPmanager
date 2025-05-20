@@ -886,6 +886,7 @@ namespace Rogue.API.Repository
                 {
                     ItemCodeId = x.ItemCodeId,
                     ItemCodeName = x.ItemCodeName,
+                    ItemDescription = x.ItemDescription ?? "",
                     RequiredImageCount = x.RequiredImageCount
                 }).ToList<object>();
 

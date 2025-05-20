@@ -582,7 +582,12 @@ namespace Rogue.Web.Controllers
 
 					// Get all indices from form (both with and without file)
 					var imageIndices = Request.Form.Keys
-						.Where(k => k.StartsWith($"JobTicketServiceDetailViewModels[{key}].UploadedImages["))
+						.Where(k => k.StartsWith($"JobTicketServiceDetailViewModels[{key}].UploadedImages[") &&
+							(k.Contains(".DisplayName") || k.Contains(".Latitude") || k.Contains(".Longitude") ||
+							 k.Contains(".ItemCodeId") || k.Contains(".PurchaseOrderId") ||
+							 k.Contains(".RowId") || k.Contains(".FileName") || k.Contains(".DocumentId") ||
+							 k.Contains(".CityStateZip") || k.Contains(".Country") ||
+							 k.Contains(".FormattedDate") || k.Contains(".Street")))
 						.Select(k =>
 						{
 							var match = Regex.Match(k, @"UploadedImages\[(\d+)\]");
@@ -593,6 +598,8 @@ namespace Rogue.Web.Controllers
 						.Distinct()
 						.OrderBy(i => i)
 						.ToList();
+
+
 
 					foreach (var idx in imageIndices)
 					{
@@ -609,7 +616,11 @@ namespace Rogue.Web.Controllers
 							PurchaseOrderId = Guid.TryParse(Request.Form[$"{prefix}.PurchaseOrderId"], out var poid) ? poid : Guid.Empty,
 							RowId = long.TryParse(Request.Form[$"{prefix}.RowId"], out var rid) ? rid : 0,
 							FileName = Request.Form[$"{prefix}.FileName"],
-							DocumentId = long.TryParse(Request.Form[$"{prefix}.DocumentId"], out var did) ? did : 0
+							DocumentId = long.TryParse(Request.Form[$"{prefix}.DocumentId"], out var did) ? did : 0,
+							CityStateZip = Request.Form[$"{prefix}.CityStreetZip"],
+							Country = Request.Form[$"{prefix}.Country"],
+							FormattedDate = Request.Form[$"{prefix}.FormattedDate"],
+							Street = Request.Form[$"{prefix}.Street"]
 						};
 
 						uploadedImages.Add(model);
@@ -638,6 +649,12 @@ namespace Rogue.Web.Controllers
 						multiContent.Add(new StringContent(image.RowId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].RowId");
 						multiContent.Add(new StringContent(image.FileName ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].FileName");
 						multiContent.Add(new StringContent(image.DocumentId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].DocumentId");
+
+						multiContent.Add(new StringContent(image.CityStateZip ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].CityStateZip");
+						multiContent.Add(new StringContent(image.Country ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Country");
+						multiContent.Add(new StringContent(image.FormattedDate ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].FormattedDate");
+						multiContent.Add(new StringContent(image.Street ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Street");
+
 					}
 				}
 

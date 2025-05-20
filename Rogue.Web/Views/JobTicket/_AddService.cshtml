@@ -1,7 +1,7 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketServiceDetailViewModel
 @{
-	var index = (int)ViewData["Index"];
+	var index = (int)ViewData["Index"];	
 }
 <tr class="data-item" data-category="Service" data-index="@index" data-rowid="@Model.Id" data-poid="@Model.PurchaseOrderId" data-itemcodeid="@Model.ServiceId">
 
@@ -24,7 +24,7 @@
                          new { @class = "form-control item-class-dropdown" })
             }
         </td> *@
-		<td width="30%">
+		<td width="30%" style="width: 40%;">
 			<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control po-dropdown ServicesPOListIds select2-services" name="ServicesPOListIds" tabindex="11" data-index="@index">
 				<option value=''>-- Select --</option>
 				@if (Model.ListOfServicePurchaseOrder != null)
@@ -77,7 +77,7 @@
 				<input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
 			}
 		</td> *@
-		<td width="20%">
+		<td width="20%" style="width: 15%;">
 			<div class="form-group">
 				@if (Model.Id > 0)
 				{
@@ -111,7 +111,7 @@
 			}
 			&nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
 		</td>
-		<td width="9%"> @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })</td>
+		<td width="9%" style="min-width: 100px;"> @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })</td>
 		<td width="23%">
 			@Html.TextBoxFor(p => p.Note, new { @class = "form-control note" })
 		</td>
@@ -172,11 +172,12 @@
 			<div id="images-container-@index" class="uploaded-images-list">
 				@if (Model.UploadedImages != null && Model.UploadedImages.Any())
 				{
-					foreach (var img in Model.UploadedImages)
+					for (int i = 0; i < Model.UploadedImages.Count; i++)
 					{
-						<div class="img-box uploaded-img-box IsEdit" data-rowid="@Model.Id" style="width: 60px; margin-top: 5px;">
+						var img = Model.UploadedImages[i];
+						<div class="img-box uploaded-img-box IsEdit" data-rowid="@Model.Id" style="width: 75px; margin-top: 5px;">
 							<a href="#" onClick="removeDiv(this, '0')" id="@img.FileName" class="closeimg"><i class="fas fa-times"></i></a>
-							<img src="@img.FileName" class="thumbnail previewImage" width="60" height="60"
+							<img src="@img.FileName" class="thumbnail previewImage" width="73" height="60"
 								 loading="lazy"
 								 data-lat="@img.Latitude"
 								 data-lng="@img.Longitude"
@@ -186,15 +187,15 @@
 								 data-city-state-zip="@img.CityStateZip"
 								 data-timestamp="@img.FormattedDate"
 								 data-country="@img.Country" />
-							<div class="img-name">@img.DisplayName</div>
-							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].DocumentId" value="@img.DocumentId" class="DocumentId" />
-							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].FileName" value="@img.FileName" class="FileName" />
-							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].DisplayName" value="@img.DisplayName" class="DisplayName" />
-							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].Latitude" value="@img.Latitude"        class="Latitude"/>
-							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].Longitude" value="@img.Longitude" class="Longitude" />
-							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].ItemCodeId" value="@Model.ServiceId" class="ItemCodeId" />
-							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].PurchaseOrderId" value="@Model.PurchaseOrderId" class="PurchaseOrderId" />
-							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[0].RowId" value="@Model.Id" class="RowId" />
+							@* <div class="img-name">@img.DisplayName</div> *@
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].FileName" value="@img.FileName" class="FileName" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].DocumentId" value="@img.DocumentId" class="DocumentId" />
+							<input type="text" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].DisplayName" value="@img.DisplayName" class="DisplayName" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].Latitude" value="@img.Latitude" class="Latitude" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].Longitude" value="@img.Longitude" class="Longitude" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].ItemCodeId" value="@Model.ServiceId" class="ItemCodeId" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].PurchaseOrderId" value="@Model.PurchaseOrderId" class="PurchaseOrderId" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].RowId" value="@Model.Id" class="RowId" />
 						</div>
 					}
 				}
@@ -207,7 +208,7 @@
 			</small> *@
 			<small class="text-muted">
 				<span id="image-count-@index">
-					@Model.UploadedImageCount / @Model.RequiredImageCount images uploaded (min required: @Model.MinImageCount)
+					<!-- This will be dynamically filled by JS -->
 				</span>
 			</small>
 		</div>

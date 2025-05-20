@@ -47,6 +47,27 @@ function ClearAllFilters(gridName) {
     }
 }
 
+// Convert flat list to hierarchical
+//function convertToTree(items, parentId = null) {
+//    return items
+//        .filter(i => i.ParentId === parentId)
+//        .map(i => ({
+//            id: i.Id,
+//            text: i.GLCode,
+//            items: convertToTree(items, i.Id)
+//        }));
+//}
+function convertToTree(items, parentId = null, parentLabel = null) {
+    return items
+        .filter(i => i.ParentId === parentId)
+        .map(i => ({
+            id: i.Id,
+            text: i.GLCode?.trim() || "(Missing GL Code)",
+            parentLabel: parentLabel ? `Sub of ${parentLabel}` : i.AccountType,
+            items: convertToTree(items, i.Id, i.GLCode)
+        }));
+}
+
 $(document).ready(function () {
     $(".filter").click(function () {
         $(this).toggleClass("active");
@@ -62,25 +83,69 @@ $(document).ready(function () {
             $('.check-box-inner').prop('checked', false).closest('tr').removeClass('k-state-selected');
         }
     });
-    $("#GLCodeIdIncomeIds").select2({
-        templateResult: function (option) {
-            if (!option.id) {
-                return option.text;
+    //$("#GLCodeIdIncomeIds").select2({
+    //    templateResult: function (option) {
+    //        if (!option.id) {
+    //            return option.text;
+    //        }
+    //        // Get the parent label from the data attribute
+    //        var parentLabel = $(option.element).data('parent-label');
+    //        var $option = $(
+    //            '<div style="display: flex; justify-content: space-between;">' +
+    //            '<span>' + option.text + '</span>' +
+    //            '<span style="color: #666;">' + parentLabel + '</span>' +
+    //            '</div>'
+    //        );
+    //        return $option;
+    //    },
+    //    templateSelection: function (option) {
+    //        return option.text;
+    //    }
+    //});
+
+    // glCodeTreeData and preselectedGlCodeIds are defined globally from Razor
+    var treeData = convertToTree(glCodeTreeData);
+    console.log(treeData);
+    $("#glCodeDropdownTree").kendoDropDownTree({
+        dataSource: {
+            data: treeData,
+            schema: {
+                model: {
+                    id: "id",
+                    hasChildren: "items", // this enables expand/collapse
+                    children: "items",    // tells Kendo where the child nodes are
+                    fields: {
+                        id: { type: "string" },
+                        text: { type: "string" },
+                        parentLabel: { type: "string" }
+                    }
+                }
             }
-            // Get the parent label from the data attribute
-            var parentLabel = $(option.element).data('parent-label');
-            var $option = $(
-                '<div style="display: flex; justify-content: space-between;">' +
-                '<span>' + option.text + '</span>' +
-                '<span style="color: #666;">' + parentLabel + '</span>' +
-                '</div>'
-            );
-            return $option;
         },
-        templateSelection: function (option) {
-            return option.text;
+        dataTextField: "text",
+        dataValueField: "id",
+        placeholder: "Select GL Codes",
+        filter: "contains",
+        checkboxes: {
+            checkChildren: true
+        },
+        loadOnDemand: false,
+        autoClose: false,
+        valuePrimitive: true,
+        tagTemplate:
+            "<span class='k-button k-button-md k-rounded-md k-button-solid k-button-solid-base'>" +
+            "#: dataItem.text # <small style='color: #888;'>| #: dataItem.parentLabel #</small>" +
+            "</span>",
+        change: function (e) {
+            const selected = this.value();
+            $("#GLCodeIdIncomeIds").val(selected.join(','));
         }
     });
+
+    // Pre-select if editing
+    var tree = $("#glCodeDropdownTree").data("kendoDropDownTree");
+    tree.value(preselectedGlCodeIds);
+    $("#GLCodeIdIncomeIds").val(preselectedGlCodeIds.join(','));
 
     if ($("#IsSystemRecord").val() == 'True') {
         $('#BilingTypeName').css('pointer-events', 'none');

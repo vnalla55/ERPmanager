@@ -509,7 +509,7 @@ namespace Rogue.API.Repository
 							var updatedDocIds = updatedServiceDocs.Select(d => d.DocumentId).ToList();
 
 							deleteJobTicketDocumentList = oldJobTicketDocumentList
-								.Where(d => d.RowId != 0 || !updatedDocIds.Contains(d.DocumentId))
+								.Where(d => d.RowId == 0 || !updatedDocIds.Contains(d.DocumentId))
 								.ToList();
 						}
 
@@ -15864,11 +15864,11 @@ namespace Rogue.API.Repository
                 int uploadedCount = 0;
                 int afeImageCount = 0;
                 int itemMinRequired = 0;
+                bool isAfeOverrideActive = false;
 
                 if (string.IsNullOrEmpty(afeNumber))
                     return new EffectiveImageCountDto();
 
-                // Get AFE record
                 var afe = db.AFENumber.FirstOrDefault(x =>
                     x.AFENumberOrAFEProperty == afeNumber &&
                     x.Status != (int)StatusEnum.Deleted);
@@ -15876,19 +15876,20 @@ namespace Rogue.API.Repository
                 if (afe == null)
                     return new EffectiveImageCountDto();
 
-                // Step 1: Always get Min Required from ItemCode
                 itemMinRequired = db.ItemCode
                     .Where(x => x.ItemCodeId == itemCodeId)
                     .Select(x => x.RequiredImageCount)
                     .FirstOrDefault();
 
-                // Step 2: Get AFE override value if exists
-                afeImageCount = db.AFEJobTicketItemImageCounts
-                    .Where(x => x.AFENumberId == afe.AFENumberId && x.ItemCodeId == itemCodeId)
-                    .Select(x => x.ImageCount)
-                    .FirstOrDefault();
+                // Get AFE override value if exists and service items enabled
+                var afeOverride = db.AFEJobTicketItemImageCounts
+                    .FirstOrDefault(x => x.AFENumberId == afe.AFENumberId && x.ItemCodeId == itemCodeId);
+                if ((afe.EnableServiceItems ?? false) && afeOverride != null)
+                {
+                    afeImageCount = afeOverride.ImageCount;
+                    isAfeOverrideActive = true;
+                }
 
-                // Step 3: Get global uploaded image count for this AFE + Item
                 uploadedCount = (
                     from doc in db.JobTicketDocuments
                     join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
@@ -15896,15 +15897,18 @@ namespace Rogue.API.Repository
                     select doc
                 ).Count();
 
-                // Step 4: Final computed values
-                int required = (afeImageCount > 0) ? afeImageCount : itemMinRequired;
+                int required = (isAfeOverrideActive) ? afeImageCount : itemMinRequired;
+
+                bool isAfeTargetMet = (isAfeOverrideActive && uploadedCount >= afeImageCount);
 
                 return new EffectiveImageCountDto
                 {
-                    Required = required,               // Global required max
-                    Uploaded = uploadedCount,          // Total uploaded across all job tickets
+                    Required = required,
+                    Uploaded = uploadedCount,
                     Remaining = Math.Max(required - uploadedCount, 0),
-                    MinRequired = itemMinRequired      // Always from ItemCode
+                    MinRequired = itemMinRequired,
+                    IsAfeOverrideActive = isAfeOverrideActive,
+                    IsAfeTargetMet = isAfeTargetMet
                 };
             }
             catch (Exception ex)
