@@ -57,7 +57,7 @@ namespace Rogue.Common.Models
         public List<IFormFile> ImageFiles { get; set; }
         public List<ImageDto> ExistingImages { get; set; } = new List<ImageDto>();
         public List<string> DisplayNames { get; set; }
-        public List<JobTicketDocumentsViewModel> UploadedImages { get; set; } = new List<JobTicketDocumentsViewModel>();
+        public List<JobTicketDocumentsViewModel> UploadedImages { get; set; }
 
         public List<SelectListItem> ListOfService { get; set; }
         public List<SelectListItem> ListOfItemClass { get; set; }
@@ -71,7 +71,8 @@ namespace Rogue.Common.Models
             ListOfItemClass = new List<SelectListItem>();
             ListOfEquipmentChargesType = new List<SelectListItem>();
             ListOfServicePurchaseOrder = new List<SelectListItemCustome>();
-        }
+			UploadedImages = new List<JobTicketDocumentsViewModel>();
+		}
     }
 
     public class JobTicketServiceDetailDTO
@@ -99,10 +100,15 @@ namespace Rogue.Common.Models
         public Guid? ItemCodeId { get; set; }
         public Guid PurchaseOrderId { get; set; }
         public long RowId { get; set; }
-        // NO file
-    }
+		public string CityStateZip { get; set; }
+		public string Country { get; set; }
+		public string FormattedDate { get; set; }
+		public string Street { get; set; }
+		public long DocumentId { get; set; }
+		// NO file
+	}
 
-    public class EffectiveImageCountDto
+	public class EffectiveImageCountDto
     {
         public int Required { get; set; }           // Y: Required (from AFE or ItemCode)
         public int Uploaded { get; set; }           // X: Uploaded (global for AFE+Item)

@@ -21,6 +21,15 @@
 		border-radius: 6px;
 	}
 
+	input.DisplayName {
+		display: block;
+		width: 100%;
+		font-size: 12px;
+		outline: none;
+		border: 1px solid #ccc;
+		box-shadow: none;
+		border-radius: 0 0 4px 4px;
+	}
 	.img-box > a {
 		padding: 3px 5px;
 		font-size: 12px;
@@ -219,6 +228,18 @@
 			height: 120px;
 			overflow: hidden;
 		}
+
+	.img-box .file-img .previewImage, .img-box .previewImage {
+		border-radius: 4px 4px 0 0;
+	}
+	.uploaded-images-list {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+	.uploaded-images-list .img-box {
+		border-radius: 4px;
+	}
 </style>
 <section class="content-topspace">
 	<div class="container-fluid">
@@ -921,10 +942,15 @@
 										<a href="javascript:;" id="btnAddNewServiceMV" class="btn btn-dark btn-sm ptp3 pbp3 mvalladdnewbtn">Add New</a>
 									</div>
 									<div id="mobileviewjtservice">
-										@foreach (var item in Model.JobTicketServiceDetailViewModels)
-										{
-											{ await Html.RenderPartialAsync("_AddServiceMobileUI", item); }
-										}
+												@for (int i = 0; i < Model.JobTicketServiceDetailViewModels.Count; i++)
+												{
+													var viewData = new ViewDataDictionary(ViewData)
+											{
+											{ "Index", i }
+											};
+
+													await Html.RenderPartialAsync("_AddServiceMobileUI", Model.JobTicketServiceDetailViewModels[i], viewData);
+												}
 									</div>
 								</div>
 								<div class="p-3" style="padding:2px !important">
@@ -1486,32 +1512,54 @@
 
 
 	<script>
-		function removeDiv(that, Id) {
-			event?.preventDefault();
-			const $imgBox = $(that).closest('.img-box');
-			const container = $imgBox.closest('.uploaded-images-list');
-			if(container.length > 0)
-			{
-			const index = container.attr('id').replace('images-container-', '');
-			const countSpan = $(`#image-count-${index}`);
-			const input = $(`#file-input-${index}`);
-			const max = parseInt(input.data('max')) || 0;
-				const fileNameToRemove = that.id;
-				fileCollection = fileCollection.filter(file => file.name !== fileNameToRemove);
-				$imgBox.remove();
+function removeDiv(that, Id) {
+	event?.preventDefault();
 
-				const currentCount = container.find("img.thumbnail").length;
-				countSpan.text(`${currentCount} / ${max} images`);
-							if (currentCount < max) {
-				$(`#add-img-btn-${index}`).prop("disabled", false);
-			}
-			}
-			else{
-			const fileNameToRemove = that.id;
-			fileCollection = fileCollection.filter(file => file.name !== fileNameToRemove);
-			$imgBox.remove();
+	const $imgBox = $(that).closest('.img-box');
+	const container = $imgBox.closest('.uploaded-images-list');
+	const fileNameToRemove = that.id?.trim();
+
+	if (container.length > 0 && container.attr('id')?.startsWith('images-container-')) {
+		// Service line image case
+		const index = container.attr('id').replace('images-container-', '');
+		const countSpan = $(`#image-count-${index}`);
+		const input = $(`#file-input-${index}`);
+		const max = parseInt(input.data('max')) || 0;
+
+		const $img = $imgBox.find("img.thumbnail");
+		const previewName = $img.attr("alt")?.trim();
+
+		if (Array.isArray(serviceFiles[index])) {
+			const removeIndex = serviceFiles[index].findIndex(file => file.name === previewName);
+			if (removeIndex !== -1) {
+				serviceFiles[index].splice(removeIndex, 1); // Remove only one file
 			}
 		}
+
+		$imgBox.remove();
+
+		const currentCount = container.find("img.thumbnail").length;
+		countSpan.text(`${currentCount} / ${max} images`);
+		if (currentCount < max) {
+			$(`#add-img-btn-${index}`).prop("disabled", false);
+		}
+		const itemCodeId = $(`#file-input-${index}`).data('itemcodeid');
+		const afeNumber = $('#AFENumber').val();
+		const localPendingUploads = container.find("img.thumbnail").length;
+
+
+		getRemainingImageCount(itemCodeId, afeNumber).then(imageInfo => {
+			countSpan.text(renderImageCountDisplay(imageInfo, localPendingUploads));
+		});
+	} else {
+		// Global image case
+		const fileName = fileNameToRemove;
+		fileCollection = fileCollection.filter(file => file.name !== fileName);
+		$imgBox.remove();
+	}
+
+}
+
 	</script>
 	<script>
 		function formatServiceDropdown(option) {
@@ -1538,7 +1586,16 @@
 						allowClear: true,
 						dropdownParent: $('body'),
 						templateResult: formatServiceDropdown,
-						templateSelection: formatServiceSelection,
+						templateSelection: function (data) {
+							if (!data.id) return data.text;
+
+							const desc = $(data.element).data("description") || '';
+							return $(`<div style="display:flex; justify-content:space-between; align-items: center;">
+		<span>${data.text}</span>
+		<span class="text-muted ml-2" style="font-size: 12px;">${desc}</span>
+		</div>`);
+						}
+						,
 						escapeMarkup: function (markup) {
 							return markup;
 						},

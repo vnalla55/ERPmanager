@@ -509,7 +509,7 @@ namespace Rogue.API.Repository
 							var updatedDocIds = updatedServiceDocs.Select(d => d.DocumentId).ToList();
 
 							deleteJobTicketDocumentList = oldJobTicketDocumentList
-								.Where(d => d.RowId != 0 || !updatedDocIds.Contains(d.DocumentId))
+								.Where(d => d.RowId == 0 || !updatedDocIds.Contains(d.DocumentId))
 								.ToList();
 						}
 

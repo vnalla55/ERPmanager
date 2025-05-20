@@ -1,5 +1,8 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketServiceDetailViewModel
+@{
+	var index = (int)ViewData["Index"];
+}
 
 <div class="container-fluid py-2" style="padding:0px">
 	@using (Html.BeginCollectionItem("JobTicketServiceDetailViewModels"))
@@ -154,44 +157,66 @@
 		</div>
 	}
 </div>
-<div class="row mt-3 image-upload-row" data-index="@ViewData["Index"]">
+<div class="row mt-3 image-upload-row" data-index="@index">
 	<div class="col-12">
-		<div class="image-upload-section" data-index="@ViewData["Index"]">
+		<div class="image-upload-section" data-index="@index">
 			<input type="file"
-				   id="file-input-@ViewData["Index"]"
+				   id="file-input-@index"
 				   data-min="@Model.MinImageCount"
 				   data-max="@Model.MaxImageCount"
 				   data-jobticketid="@Model.JobTicketId"
 				   data-poid="@Model.PurchaseOrderId"
 				   data-itemcodeid="@Model.ServiceId"
 				   data-rowid="@Model.Id"
-				   data-index="@ViewData["Index"]"
+				   data-index="@index"
 				   style="display:none"
 				   multiple
-				   onchange="onImagesSelected(this, @ViewData["Index"])" />
+				   onchange="onImagesSelected(this, @index)" />
 
 			<button type="button"
 					class="btn btn-secondary btn-sm mb-2"
-					id="add-img-btn-@ViewData["Index"]"
-					onclick="document.getElementById('file-input-@ViewData["Index"]').click();"
+					id="add-img-btn-@index"
+					onclick="document.getElementById('file-input-@index').click();"
 					title="Add Images">
 				<i class="fas fa-camera"></i> Upload Images
 			</button>
 
-			<div id="images-container-@ViewData["Index"]" class="uploaded-images-list mb-2">
-				@if (Model.ExistingImages != null)
+			<div id="images-container-@index" class="uploaded-images-list mb-2">
+				@if (Model.UploadedImages != null && Model.UploadedImages.Any())
 				{
-					foreach (var img in Model.ExistingImages)
+					for (int i = 0; i < Model.UploadedImages.Count; i++)
 					{
-						<img src="@img.Url" alt="Image" class="thumbnail mr-1" width="60" height="60" />
+						var img = Model.UploadedImages[i];
+						<div class="img-box uploaded-img-box IsEdit" data-rowid="@Model.Id" style="width: 75px; margin-top: 5px;">
+							<a href="#" onClick="removeDiv(this, '0')" id="@img.FileName" class="closeimg"><i class="fas fa-times"></i></a>
+							<img src="@img.FileName" class="thumbnail previewImage" width="73" height="60"
+								 loading="lazy"
+								 data-lat="@img.Latitude"
+								 data-lng="@img.Longitude"
+								 data-crby="@img.CreatedBy"
+								 data-cron="@img.CreatedOn"
+								 data-street="@img.Street"
+								 data-city-state-zip="@img.CityStateZip"
+								 data-timestamp="@img.FormattedDate"
+								 data-country="@img.Country" />
+							@* <div class="img-name">@img.DisplayName</div> *@
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].FileName" value="@img.FileName" class="FileName" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].DocumentId" value="@img.DocumentId" class="DocumentId" />
+							<input type="text" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].DisplayName" value="@img.DisplayName" class="DisplayName" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].Latitude" value="@img.Latitude" class="Latitude" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].Longitude" value="@img.Longitude" class="Longitude" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].ItemCodeId" value="@Model.ServiceId" class="ItemCodeId" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].PurchaseOrderId" value="@Model.PurchaseOrderId" class="PurchaseOrderId" />
+							<input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].RowId" value="@Model.Id" class="RowId" />
+						</div>
 					}
 				}
 			</div>
 
 			<small class="text-muted">
-				<span id="image-count-@ViewData["Index"]">
-					@(Model.ExistingImages?.Count ?? 0) / @Model.MaxImageCount images
-				</span> uploaded (min required: @Model.MinImageCount).
+				<span id="image-count-@index">
+				
+				</span>
 			</small>
 		</div>
 	</div>

@@ -247,8 +247,13 @@ namespace Rogue.API.Controllers
                                 RowId = img.RowId,
                                 file = formFile,
                                 CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity),
-                                CreatedOn = DateTime.UtcNow
-                            });
+                                CreatedOn = DateTime.UtcNow,
+								DocumentId = img.DocumentId,
+								Country = img.Country,
+								Street = img.Street,
+								CityStateZip = img.CityStateZip,
+								FormattedDate = img.FormattedDate
+							});
                         }
                     }
 
