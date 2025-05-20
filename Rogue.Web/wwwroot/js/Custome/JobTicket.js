@@ -10174,16 +10174,17 @@ $(document).on('change', '.ServicesPOListIds', async function () {
 // The key UI update function for your display label
 function renderImageCountDisplay(imageInfo, pendingUploads) {
     if (!imageInfo) return '0 / 0 images uploaded';
-    if (imageInfo.IsAfeOverrideActive && !imageInfo.IsAfeTargetMet) {
-        // Max you can upload in this ticket:
-        let remainingToUpload = imageInfo.Required - imageInfo.Uploaded;
-        // Clamp for safety
-        if (remainingToUpload < 0) remainingToUpload = 0;
-        // Show: (your session uploads) / (remaining AFE slots)
-        return `${pendingUploads} / ${remainingToUpload} images uploaded (min required: ${imageInfo.Required})`;
-    }
+    //if (imageInfo.IsAfeOverrideActive && !imageInfo.IsAfeTargetMet) {
+    //    // Max you can upload in this ticket:
+    //    let remainingToUpload = imageInfo.Required - imageInfo.Uploaded;
+    //    remainingToUpload = remainingToUpload - pendingUploads;
+    //    // Clamp for safety
+    //    if (remainingToUpload < 0) remainingToUpload = 0;
+    //    // Show: (your session uploads) / (remaining AFE slots)
+    //    return `${pendingUploads} / ${remainingToUpload} images uploaded`;
+    //}
     // Once AFE is fulfilled, or not active, only show local/new uploads
-    return `${pendingUploads || 0} / ${imageInfo.MinRequired} images uploaded (min required: ${imageInfo.MinRequired})`;
+    return `${pendingUploads || 0} / ${imageInfo.Required = 0 ? imageInfo.MinRequired : imageInfo.Required} images uploaded`;
 }
 
 // Removes a preview and updates count
