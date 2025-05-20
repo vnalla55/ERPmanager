@@ -1070,10 +1070,10 @@ $(document).ready(function () {
                         const indexz = $(`#images-container-${index} .uploaded-img-box.IsEdit`).length;
 
                         files.forEach((file, imgIdx) => {
-                            const displayName = $(`#images-container-${index} .img-box`).eq(imgIdx).find(".DisplayName").val() || file.name;
+                            const displayName = $(`#images-container-${imgIdx + indexz} .img-box`).eq(imgIdx).find(".DisplayName").val() || file.name;
 
                             arr.push({
-                                name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx}].file`,
+                                name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].file`,
                                 value: file,
                                 type: "file"
                             });
