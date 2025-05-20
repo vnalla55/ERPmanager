@@ -88,8 +88,9 @@ namespace Rogue.Common.Models
         public decimal Rate { get; set; }
         public decimal Amount { get; set; }
         public bool IsAsset { get; set; }
+		public Nullable<long> ItemClassId { get; set; }
 
-        public List<JobTicketDocumentsMetadata> UploadedImages { get; set; }
+		public List<JobTicketDocumentsMetadata> UploadedImages { get; set; }
     }
 
     public class JobTicketDocumentsMetadata

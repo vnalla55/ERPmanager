@@ -2217,7 +2217,7 @@ $(document).ready(function () {
                 Service.ItemClass = itemClassCell.text().trim();
             }
 
-            var skillsSelect = row.find("td #ServicesPOListIds");
+            var skillsSelect = row.find("td .ServicesPOListIds");
             Service.POName = skillsSelect.find(':selected').text();
             if (Service.POName == "" || Service.POName == undefined || Service.POName == "-- Select --") {
                 if (Service.POName == "-- Select --" || Service.POName.length > 1000) {
@@ -2335,7 +2335,7 @@ $(document).ready(function () {
                 //return true;
             }
             var Service = {};
-            var skillsSelect = row.find("#ServicesPOListIds");
+            var skillsSelect = row.find(".ServicesPOListIds");
             var itemClassSelect = row.find(".item-class-dropdown");
             if (itemClassSelect.length > 0) {
                 Service.ItemClass = itemClassSelect.find("option:selected").text();
@@ -4947,7 +4947,7 @@ $(document).ready(function () {
     //    //    }
     //    //});
     //});
-    //$(document).on("change", "#ServicesPOListIds", function (e) {
+    //$(document).on("change", ".ServicesPOListIds", function (e) {
     //    SetServicesPoItemToGrid();
     //});
     //$("#btnAddMaterial").click(function () {
@@ -7210,19 +7210,19 @@ $(document).ready(function () {
         }
 
         //$("#tblEquipments tr:last .EquipmentsPOListIds").empty();
-        if ($("#tblServices tr:last #ServicesPOListIds").val() == '' || $("#tblServices tr:last .ddllistService ").val() == '') {
+        if ($("#tblServices tr:last .ServicesPOListIds").val() == '' || $("#tblServices tr:last .ddllistService ").val() == '') {
             $('#btnAddNewService').css('pointer-events', 'unset');
             /*$("#divLoading").hide();*/
             toastr.info("Please select purchase order and Service.", "Validation");
             return;
         }
 
-        $("#tblServices tr:last #ServicesPOListIds").css("pointer-events", "none");
-        $("#tblServices tr:last #ServicesPOListIds").attr('readonly', true);
+        $("#tblServices tr:last .ServicesPOListIds").css("pointer-events", "none");
+        $("#tblServices tr:last .ServicesPOListIds").attr('readonly', true);
         //$('#tblServices tr:last .ddllistService').select2('enable', false);
         //$('#tblServices tr:last .ddllistService').css('pointer-events', 'none');
 
-        //if (servicePoList.length <= 0 && $("#tblServices tr:last #ServicesPOListIds").val() == undefined) {
+        //if (servicePoList.length <= 0 && $("#tblServices tr:last .ServicesPOListIds").val() == undefined) {
         //    GetPOListService();
         //}
 
@@ -8493,19 +8493,19 @@ function SetServicePoBlankItemToGrid() {
             initializeServiceSelect2('#tblServices');
             //initializeServiceSelect2();
             //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
-            //$("#tblServices tr:last #ServicesPOListIds").empty();
-            //$("#tblServices tr:last #ServicesPOListIds").append("<option value='' selected>-- Select --</option>");
+            //$("#tblServices tr:last .ServicesPOListIds").empty();
+            //$("#tblServices tr:last .ServicesPOListIds").append("<option value='' selected>-- Select --</option>");
             //$.each(servicePoList, function (key, value) {
-            //    $("#tblServices tr:last #ServicesPOListIds").append("<option data-isasset=" + value.IsAsset + " value=" + value.value + " selected>" + value.Text + "</option>");
+            //    $("#tblServices tr:last .ServicesPOListIds").append("<option data-isasset=" + value.IsAsset + " value=" + value.value + " selected>" + value.Text + "</option>");
             //});
             $('#tblServices tbody tr').each(function () {
-                var value = $(this).find('#ServicesPOListIds').val();
+                var value = $(this).find('.ServicesPOListIds').val();
                 var isLastRow = $(this).is(':last-child');
                 if (!isLastRow)
                     if (value != undefined && value != '')
-                        $("#tblServices tr:last #ServicesPOListIds").find('option[value="' + value + '"]').remove();
+                        $("#tblServices tr:last .ServicesPOListIds").find('option[value="' + value + '"]').remove();
             });
-            $("#tblServices tr:last #ServicesPOListIds").val('');
+            $("#tblServices tr:last .ServicesPOListIds").val('');
             /*PrepareSummary();*/
             //$("#tblServices tr:last .listEquipCharges").empty();
             //$("#tblServices tr:last .listEquipCharges").append("<option value='' selected>-- Select --</option>");
@@ -8663,9 +8663,9 @@ function SetServiceRate(that) {
 
     var itemId;
     var purchaseOrderId;
-    if ($(that).closest('tr').find("#ServicesPOListIds") != undefined && $(that).closest('tr').find("#ServicesPOListIds") == '') {
-        itemId = $(that).closest('tr').find("#ServicesPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).closest('tr').find("#ServicesPOListIds").val().split(',')[0];
+    if ($(that).closest('tr').find(".ServicesPOListIds") != undefined && $(that).closest('tr').find(".ServicesPOListIds") == '') {
+        itemId = $(that).closest('tr').find(".ServicesPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('tr').find(".ServicesPOListIds").val().split(',')[0];
     }
     else {
         itemId = $(that).closest('tr').find(".itemId").val();
@@ -8805,8 +8805,8 @@ function RemovePoItemRow(that, id) {
             var itemId = $row.find(".itemId").val();
             var purchaseId = $row.find("#hdnPOId").val();
             var quantity = $row.find(".usedQty").val();
-            var ponID = $row.find('#ServicesPOListIds').val();
-            var poName = $row.find('#ServicesPOListIds option:selected').text();
+            var ponID = $row.find('.ServicesPOListIds').val();
+            var poName = $row.find('.ServicesPOListIds option:selected').text();
             var isasset = $row.find('option:selected').attr("data-isasset");
 
             if (ponID == undefined && poName == "" && isasset == undefined) {
