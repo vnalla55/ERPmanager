@@ -226,6 +226,7 @@ namespace Rogue.API.Controllers
                         Amount = dto.Amount,
                         IsAsset = dto.IsAsset,
                         ItemCodeId = dto.ItemCodeId,
+                        ItemClassId = dto.ItemClassId,
                         UploadedImages = new List<JobTicketDocumentsViewModel>()
                     };
 
