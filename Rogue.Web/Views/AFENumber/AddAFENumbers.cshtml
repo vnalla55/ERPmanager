@@ -277,6 +277,10 @@
 		<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
 		<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
 		<script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
+		<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+		<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 		<script>
 			var serviceItemIndex = @Model.ImageCounts.Count;
 
@@ -359,16 +363,44 @@
 
 						$.each(list, function (i, item) {
 							let selectedAttr = item.ItemCodeId === selectedId ? ' selected' : '';
-							$dropdown.append(`<option value="${item.ItemCodeId}" data-required="${item.RequiredImageCount}"${selectedAttr}>${item.ItemCodeName}</option>`);
+							$dropdown.append(`<option value="${item.ItemCodeId}"
+													data-required="${item.RequiredImageCount}"
+													data-description="${item.ItemDescription || ''}"${selectedAttr}>
+													${item.ItemCodeName}</option>`);
 						});
 
-						// Trigger default image count on edit if checkbox is checked
+				
+						$dropdown.select2({
+							width: '100%',
+							placeholder: "-- Select Service Item --",
+							allowClear: true,
+							templateResult: function (data) {
+								if (!data.id) return data.text;
+
+								const desc = $(data.element).data("description") || '';
+								return $(`<div style="display:flex; justify-content:space-between;">
+											<span>${data.text}</span>
+											<span class="text-muted" style="font-size:12px;">${desc}</span>
+										</div>`);
+							},
+										templateSelection: function (data) {
+				if (!data.id) return data.text;
+
+				const desc = $(data.element).data("description") || '';
+				return $(`<div style="display:flex; justify-content:space-between; align-items: center;">
+							<span>${data.text}</span>
+							<span class="text-muted ml-2" style="font-size: 12px;">${desc}</span>
+						</div>`);
+			}
+						});
+
+						// Set default image count if applicable
 						if ($("#chkUseDefaultCount").is(":checked") && selectedId) {
 							let required = $dropdown.find(":selected").data("required");
 							$(`input[name='ImageCounts[${index}].ImageCount']`).val(required);
 						}
 
-						// When user changes selection
+						// On dropdown change
 						$dropdown.change(function () {
 							if ($("#chkUseDefaultCount").is(":checked")) {
 								var required = $(this).find(":selected").data("required");
@@ -378,7 +410,7 @@
 					}
 				});
 			}
-							// Rebind existing dropdowns on page load (edit case)
+			// Rebind existing dropdowns on page load (edit case)
 				$("#manualServiceItemsContainer select.service-item-dropdown").each(function (i) {
 					bindItemDropdown(i);
 				});
@@ -452,19 +484,8 @@
 				});
 			});
 
-							function onEnableServiceItemsChanged(elem) {
-				const value = $(elem).val() === "True";
-				if (value) {
-					$("#serviceItemsWrapper").slideDown();
-					toggleManualSection(); // reevaluate
-				} else {
-					$("#serviceItemsWrapper").slideUp();
-					$("#manualServiceItemSection").slideUp();
+				function onEnableServiceItemsChanged(elem) {
 
-					// Reset Minimum Required Images toggle to "No"
-					$("#MinimumRequiredImages_Yes").prop("checked", false).parent().removeClass("active");
-					$("#MinimumRequiredImages_No").prop("checked", true).parent().addClass("active");
-				}
 			}
 
 		</script>

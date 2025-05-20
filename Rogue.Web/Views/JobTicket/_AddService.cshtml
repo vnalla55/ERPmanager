@@ -10,6 +10,9 @@
 		<td width="15%">
 			@Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
 						new { @class = "form-control item-class-dropdown", @style = "width:100%" })
+			<span style="color: red;">ItemClassId = @Model.ItemClassId</span><br />
+			<span style="color: red;">Dropdown Values: @string.Join(", ", Model.ListOfItemClass.Select(x => x.Value))</span>
+
 		</td>
 		@*    <td width="15%">
             @if (Model.Id != 0)
@@ -207,7 +210,7 @@
 			</small> *@
 			<small class="text-muted">
 				<span id="image-count-@index">
-					@Model.UploadedImageCount / @Model.RequiredImageCount images uploaded (min required: @Model.MinImageCount)
+					<!-- This will be dynamically filled by JS -->
 				</span>
 			</small>
 		</div>
