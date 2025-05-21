@@ -9972,7 +9972,7 @@ $(document).on('change', '.item-class-dropdown', function () {
     const branchId = $("#BranchLocationId").val();
     const jobTypeId = $("#JobClassTypeId").val();
     const subCustomerId = $("#SubCustomerId").val();
-    const afeNumber = $("#AFENumberString").val();
+    const afeNumber = $("input[name='AFENumber']").val()?.trim();
 
     if (!itemClassId) {
         $row.find(".po-dropdown").empty().append('<option value="">-- Select --</option>');

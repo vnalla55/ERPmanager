@@ -1581,48 +1581,40 @@ function removeDiv(that, Id) {
 			$(contextSelector).find('.select2-services').each(function () {
 				const $this = $(this);
 				const selectedVal = $this.val();
-				if (!$this.hasClass('select2-hidden-accessible')) {
-					$this.select2({
-						width: '100%',
-						placeholder: "-- Select --",
-						allowClear: true,
-						dropdownParent: $('body'),
-						templateResult: formatServiceDropdown,
-						templateSelection: function (data) {
-							if (!data.id) return data.text;
 
-							const desc = $(data.element).data("description") || '';
-							return $(`<div style="display:flex; justify-content:space-between; align-items: center;">
-		<span>${data.text}</span>
-		<span class="text-muted ml-2" style="font-size: 12px;">${desc}</span>
-		</div>`);
-						}
-						,
-						escapeMarkup: function (markup) {
-							return markup;
-						},
-						matcher: function (params, data) {
-							if ((params.term || '').trim() === '') {
-								return data;
-							}
+				// Destroy if already initialized
+				if ($this.hasClass('select2-hidden-accessible')) {
+					$this.select2('destroy');
+				}
 
-					const term = params.term.toLowerCase();
+				$this.select2({
+					width: '100%',
+					placeholder: "-- Select --",
+					allowClear: true,
+					dropdownParent: $('body'), // use proper container if inside modal or scrollable
+					templateResult: formatServiceDropdown,
+					templateSelection: function (data) {
+						if (!data.id) return data.text;
+						const desc = $(data.element).data("description") || '';
+						return $(`<div style="display:flex; justify-content:space-between; align-items: center;">
+									<span>${data.text}</span>
+									<span class="text-muted ml-2" style="font-size: 12px;">${desc}</span>
+								  </div>`);
+					},
+					escapeMarkup: markup => markup,
+					matcher: function (params, data) {
+						const term = (params.term || '').toLowerCase();
+						const text = data.text?.toLowerCase() || '';
+						const desc = data.element?.getAttribute('data-description')?.toLowerCase() || '';
+						return `${text} ${desc}`.includes(term) ? data : null;
+					}
+				});
 
-					const description = data.element?.getAttribute('data-description')?.toLowerCase() || '';
-					const text = data.text?.toLowerCase() || '';
-					const value = data.id?.toString().toLowerCase() || '';
-
-					const fullSearchable = `${description} ${text} ${value}`;
-					return fullSearchable.includes(term) ? data : null;
+				if (selectedVal) {
+					$this.val(selectedVal).trigger('change');
 				}
 			});
 		}
-
-		if (selectedVal) {
-			$this.val(selectedVal).trigger('change');
-		}
-	});
-}
 
 
 		// On full page load
