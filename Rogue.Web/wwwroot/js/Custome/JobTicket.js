@@ -264,7 +264,24 @@ $(document).ready(function () {
     $(".po-dropdown").select2();
     $("#CustomerId").select2();
     $("#CustomerForemanId").select2();
-    $("#LeaseLocationId").select2();
+    $(function () {
+        var leaseLocationId = $('#hdnLeaseLocationId').val();
+        var leaseLocationName = $('#hdnLeaseLocationName').val();
+        var $dropdown = $('#LeaseLocationId');
+
+        if ($dropdown.find("option[value='" + leaseLocationId + "']").length === 0) {
+            $dropdown.append($('<option>', {
+                value: leaseLocationId,
+                text: leaseLocationName,
+                selected: true
+            }));
+        } else {
+            $dropdown.val(leaseLocationId);
+        }
+
+        $dropdown.select2();
+    });
+
     $("#SupervisorId").select2();
     GetAfeNumber();
     //initializeServiceSelect2();
@@ -5474,7 +5491,22 @@ $("#AFENumber").autocomplete({
         });
     },
     select: function (event, ui) {
-        $("#LeaseLocationId").val(ui.item.LeaseLocationId.toUpperCase()).trigger('change.select2');
+        const leaseLocationId = ui.item.LeaseLocationId.toUpperCase();
+        const leaseLocationName = ui.item.LeaseLocationName;
+
+        // Check if option already exists
+        if ($("#LeaseLocationId option[value='" + leaseLocationId + "']").length === 0) {
+            // Inject the option manually
+            $("#LeaseLocationId").append(
+                $('<option>', {
+                    value: leaseLocationId,
+                    text: leaseLocationName
+                })
+            );
+        }
+
+        // Set the value and trigger change
+        $("#LeaseLocationId").val(leaseLocationId).trigger('change.select2');
     },
     //minLength: 3
 }).autocomplete("instance")._renderItem = function (ul, item) {
@@ -6354,6 +6386,8 @@ $(function () {
     });
 });
 
+let isLeasePreselected = false;
+let isAfePreselected = false;
 function GetAfeNumber() {
     var cusId = $("#CustomerId").val();
     if (cusId == undefined || cusId == "") {
@@ -6365,6 +6399,7 @@ function GetAfeNumber() {
         cusId = subCusId;
     }
     var leaseId = $("#LeaseLocationId").val() == "" ? $("#hdnLeaseLocationId").val() : $("#LeaseLocationId").val();
+    leaseId = leaseId.toUpperCase();
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
     //    return;
@@ -6377,11 +6412,16 @@ function GetAfeNumber() {
         data: { custId: cusId, leaseLocId: leaseId },
         success: function (res) {
             if (res.Code == 200) {
-                if (res.Data.AFENumber != null) {
-                    $("#AFENumber").val(res.Data.AFENumber);
-                }
-                else {
-                    $("#AFENumber").val('')
+                if (!isAfePreselected) {
+                    const savedAFENumber = $("#AFENumberString").val();
+                    const afeToUse = res.Data.AFENumber || savedAFENumber;
+
+                    $("#AFENumber").val(afeToUse || '');
+                    isAfePreselected = true;
+                } else {
+                    if (res.Data.AFENumber) {
+                        $("#AFENumber").val(res.Data.AFENumber);
+                    }
                 }
                 if ($(".hndCustomerSalesTaxTypeId").val() == undefined || $(".hndCustomerSalesTaxTypeId").val() == '') {
                     $("#CustomerSalesTaxTypeId").val(res.Data.CustomerSalesTaxTypeId)
@@ -6457,14 +6497,21 @@ function GetAfeNumber() {
                     if (setsAreDifferent) {
                         $("#LeaseLocationId").empty().html(newOptions.join(''));
 
-                        if (isLeaseLocationExist) {
-                            $("#LeaseLocationId").val(res.Data.LeaseLocationId.toUpperCase()).trigger('change');
-                        } else {
-                            $("#LeaseLocationId").val(null).trigger('change');
+                        const savedLeaseId = $("#hdnLeaseLocationId").val()?.toUpperCase();
+                        const savedLeaseName = $("#hdnLeaseLocationName").val();
+
+                        const leaseIdToUse = res.Data.LeaseLocationId?.toUpperCase() || savedLeaseId;
+                        const leaseNameToUse = res.Data.LeaseLocationName || savedLeaseName;
+                        const exists = newValues.has(leaseIdToUse);
+                        if (!exists && leaseIdToUse && leaseNameToUse) {
+                            const newOption = new Option(leaseNameToUse, leaseIdToUse, true, true);
+                            $('#LeaseLocationId').append(newOption);
                         }
+                            $('#LeaseLocationId').val(leaseIdToUse).trigger('change.select2');
                     }
                 }
-            } else {
+            }
+            else {
                 //toastr.error("Error while get AFE Number data", "error");
             }
         },
