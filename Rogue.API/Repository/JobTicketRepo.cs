@@ -3624,7 +3624,7 @@ namespace Rogue.API.Repository
                     ListOfRateType = GetCustomerUnits(request.CustomerId)
                 };
 
-                // Step 1: Retrieve all purchase order items via stored procedure
+                // Step 1: Get all PO items
                 var categoryIdsCsv = string.Join(",", request.Categories);
                 var allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
 
@@ -3688,6 +3688,7 @@ namespace Rogue.API.Repository
                     .Where(x => itemCodeIds.Contains(x.ItemCodeId))
                     .ToDictionary(x => x.ItemCodeId, x => x.ItemDescription ?? "");
 
+                // User role/assignment setup
                 var user = db.Users.FirstOrDefault(u => u.ID == userId && u.Status != (int)StatusEnum.Deleted);
                 var userRoles = db.UserRoleMapping
                     .Where(r => r.UserId == userId)
@@ -3701,23 +3702,32 @@ namespace Rogue.API.Repository
                     .Select(p => p.PurchaseOrderId)
                     .ToHashSet();
 
-                // AFE-specific filter logic
+                // AFE item restriction check
                 HashSet<Guid> afeItemCodeIds = null;
                 if (!string.IsNullOrEmpty(request.AFENumber))
                 {
-                    var afe = db.AFENumber.FirstOrDefault(x => x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
+                    var afe = db.AFENumber.FirstOrDefault(x =>
+                        x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
+
                     if (afe != null && afe.EnableServiceItems == true)
                     {
                         afeItemCodeIds = db.AFEJobTicketItemImageCounts
                             .Where(x => x.AFENumberId == afe.AFENumberId)
                             .Select(x => x.ItemCodeId)
                             .ToHashSet();
+
+                        // fallback if empty set
+                        if (afeItemCodeIds.Count == 0)
+                            afeItemCodeIds = null;
                     }
                 }
 
+                var isAFEEnabledAndRestricted = afeItemCodeIds != null;
+
+                // Filter PO Items
                 var allowedPOItems = allUnUsedPurchaseOrderNos
                     .Where(p => (isSuperAdmin || assignedPOs.Contains(Guid.Parse(p.POId))) &&
-                                (afeItemCodeIds == null || afeItemCodeIds.Contains(Guid.Parse(p.ItemCodeId))))
+                                (!isAFEEnabledAndRestricted || afeItemCodeIds.Contains(Guid.Parse(p.ItemCodeId))))
                     .Select(p =>
                     {
                         var itemCodeId = Guid.Parse(p.ItemCodeId);
@@ -3734,6 +3744,7 @@ namespace Rogue.API.Repository
 
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder = allowedPOItems;
 
+                // Fetch from Customer Price Sheet
                 string subCustomerName = null;
                 if (request.SubCustomerId.HasValue)
                 {
@@ -3764,7 +3775,7 @@ namespace Rogue.API.Repository
                                                      && ic.Status == (int)StatusEnum.Active
                                                      && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                      && cpsd.ItemCategoryId == itemCategoryId
-                                                     && (afeItemCodeIds == null || afeItemCodeIds.Contains(ic.ItemCodeId))
+                                                     && (!isAFEEnabledAndRestricted || afeItemCodeIds.Contains(ic.ItemCodeId))
                                                select new SelectListItemCustome
                                                {
                                                    Text = ic.ItemCodeName,
@@ -3775,6 +3786,7 @@ namespace Rogue.API.Repository
 
                 fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange(customerPriceSheetItems);
 
+                // Fetch Service Assets
                 var serviceAssets = (from ast in db.AssignAsset
                                      join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
                                      join ls in db.LeaseStartAsset on ast.Id equals ls.AssignAssetId
@@ -3785,7 +3797,7 @@ namespace Rogue.API.Repository
                                            && ac.AssetCategoryName.ToLower() == "service"
                                            && ast.AssetEventAndStatusId == 11
                                            && !ast.IsDeleted
-                                           && (afeItemCodeIds == null || afeItemCodeIds.Contains(ic.ItemCodeId))
+                                           && (!isAFEEnabledAndRestricted || afeItemCodeIds.Contains(ic.ItemCodeId))
                                      select new SelectListItemCustome
                                      {
                                          Text = ast.AssignAssetNo + " - " + ic.ItemName,

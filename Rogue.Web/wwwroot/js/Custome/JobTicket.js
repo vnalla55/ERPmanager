@@ -9963,7 +9963,7 @@ $(document).on('change', '.item-class-dropdown', function () {
     } else {
         // Mobile UI case
         $row = $(this).closest('.container-fluid');
-        jtCategory = $row.find('.table-column').data('category')
+        jtCategory = $row.find('.table-column').data('category');
     }
 
     const itemClassId = $(this).val();
@@ -9973,7 +9973,7 @@ $(document).on('change', '.item-class-dropdown', function () {
     const jobTypeId = $("#JobClassTypeId").val();
     const subCustomerId = $("#SubCustomerId").val();
     const afeNumber = $("#AFENumberString").val();
-    console.log('AFENumberId');
+
     if (!itemClassId) {
         $row.find(".po-dropdown").empty().append('<option value="">-- Select --</option>');
         return;
@@ -10002,6 +10002,7 @@ $(document).on('change', '.item-class-dropdown', function () {
         },
         success: function (res) {
             const $poDropdown = $row.find(".po-dropdown");
+            $poDropdown.removeClass('select2-services'); // Clean old class
             $poDropdown.empty().append('<option value="">-- Select --</option>');
 
             let poList = [];
@@ -10017,6 +10018,7 @@ $(document).on('change', '.item-class-dropdown', function () {
                     break;
                 case 'Service':
                     poList = res.Data?.ListOfServicePurchaseOrder ?? [];
+                    $poDropdown.addClass('select2-services');
                     break;
                 case 'Equipment':
                     poList = res.Data?.ListOfEquipmentTypePurchaseOrder ?? [];
@@ -10031,11 +10033,13 @@ $(document).on('change', '.item-class-dropdown', function () {
                     `<option value="${item.Value}" data-isasset="${isAsset}" data-description="${itemDescription}">${item.Text}</option>`
                 );
             });
-            /*initializeServiceSelect2();*/
-            //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
-            //initializeAllServiceSelect2();
-            $poDropdown.trigger('change.select2'); // Important to refresh select2!
 
+            if (jtCategory === 'Service') {
+                // Re-init only the dropdown we updated
+                initializeServiceSelect2($row);
+            }
+
+            $poDropdown.trigger('change.select2');
         },
         complete: function () {
             hideLoader();
