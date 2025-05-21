@@ -215,6 +215,7 @@ namespace Rogue.API.Repository
                     CustomerForemanId = jt.CustomerForemanId,
                     JobClassTypeId = jt.JobClassTypeId,
                     LeaseLocationId = jt.LeaseLocationId,
+                    LeaseLocationName = db.LeaseLocation.Where(c => c.LeaseLocationId == jt.LeaseLocationId).Select(c => c.LeaseLocationName).FirstOrDefault(),
                     BranchLocationId = jt.BranchLocationId,
                     Description = jt.Description,
                     ApprovedBy = jt.ApprovedBy,
@@ -437,7 +438,7 @@ namespace Rogue.API.Repository
                                 CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate,
                                 Status = (int)StatusEnum.Active,
                                 AFENumberOrAFEProperty = request.AFENumber,
-                                CustomerId = request.CustomerId,
+                                CustomerId = customerId,
                                 LeaseLocationId = request.LeaseLocationId,
                                 Note = request.Description,
                                 ApprovedStatus = (int)ApprovedStatusEnum.Pending
@@ -15983,7 +15984,8 @@ namespace Rogue.API.Repository
                                    join l in db.LeaseLocation on c.LeaseLocationId equals l.LeaseLocationId into aa
                                    from ll in aa.DefaultIfEmpty()
                                    where c.Status == (int)StatusEnum.Active
-                                   && c.AFENumberOrAFEProperty.Contains(menuName) && c.CustomerId == customerId
+                                   && c.AFENumberOrAFEProperty.Contains(menuName)
+                                   //&& c.CustomerId == customerId
                                    orderby c.AFENumberOrAFEProperty ascending
                                    select new SelectListAFENumber()
                                    {
