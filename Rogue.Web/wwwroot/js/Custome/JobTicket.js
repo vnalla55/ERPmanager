@@ -1083,7 +1083,7 @@ $(document).ready(function () {
                         const files = serviceFiles[index];
                         const rowId = $(`#file-input-${index}`).data("rowid");
                         const poId = $(`#file-input-${index}`).data("poid");
-                        const itemCodeId = $(`#file-input-${index}`).data("itemcodeid");
+                        const itemCodeId = getItemCodeIdByIndex(index);
                         const indexz = $(`#images-container-${index} .uploaded-img-box.IsEdit`).length;
 
                         files.forEach((file, imgIdx) => {
@@ -6399,6 +6399,7 @@ function GetAfeNumber() {
         cusId = subCusId;
     }
     var leaseId = $("#LeaseLocationId").val() == "" ? $("#hdnLeaseLocationId").val() : $("#LeaseLocationId").val();
+    if(leaseId != null)
     leaseId = leaseId.toUpperCase();
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
@@ -10129,12 +10130,38 @@ let fdata = new FormData(); // Declare globally
 let JobTicketDocumentsViewModels = [];
 let serviceFiles = {}; // Track files per service row (index)
 
+function getItemCodeIdByIndex(index) {
+    // Step 1: Get row using index
+    const $row = $(`tr.data-item[data-index="${index}"]`);
+    let itemCodeId = $row.data('itemcodeid');
+
+    // Step 2: Check for empty/empty-GUID fallback
+    if (!itemCodeId || itemCodeId === "00000000-0000-0000-0000-000000000000") {
+        const $select = $(`select[name="ServicesPOListIds"][data-index="${index}"]`);
+        const selectedVal = $select.val();
+
+        if (selectedVal && selectedVal.includes(",")) {
+            itemCodeId = selectedVal.split(',')[1]; // Get second part after comma
+        }
+    }
+
+    return itemCodeId;
+}
+
 async function onImagesSelected(fileInput, index) {
     var isMobileView = window.innerWidth < 768;
 
     const $input = $(fileInput);
     const files = fileInput.files;
-    const itemCodeId = $input.data('itemcodeid');
+    const fallbackItemCodeId = $input.closest('tr').find('.ServicesPOListIds').val();
+    const fallbackPOId = $input.closest('tr.data-item').data('poid');
+    const fallbackRowId = $input.closest('tr.data-item').data('rowid');
+
+    const $row = $(`tr.data-item[data-index="${index}"]`);
+    const itemCodeId = getItemCodeIdByIndex(index);
+    const poId = $row.data('poid');
+    const rowId = $row.data('rowid');
+
     const afeNumber = $('#AFENumber').val();
     const container = $(`#images-container-${index}`);
     const countSpan = $(`#image-count-${index}`);

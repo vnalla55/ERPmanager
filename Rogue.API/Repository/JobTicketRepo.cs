@@ -1605,7 +1605,58 @@ namespace Rogue.API.Repository
                         if (jobTicketServiceDetails != null && jobTicketServiceDetails.Count > 0)
                             db.JobTicketServiceDetail.AddRange(jobTicketServiceDetails);
 
-                        List<JobTicketMaterialDetail> jobTicketMaterialDetails = request.JobTicketMaterialDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.MaterialId != Guid.Empty).Select(p => new JobTicketMaterialDetail()
+                        db.SaveChanges();
+
+						if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
+						{
+							foreach (var service in request.JobTicketServiceDetailViewModels)
+							{
+								if (service.UploadedImages != null && service.UploadedImages.Count > 0)
+								{
+									foreach (var image in service.UploadedImages)
+									{
+										if (image.file != null)
+										{
+											using (MemoryStream ms = new MemoryStream())
+											{
+												image.file.CopyTo(ms);
+												byte[] fileBytes = ms.ToArray();
+												string base64 = Convert.ToBase64String(fileBytes);
+												image.ImageBase64 = base64;
+											}
+
+                                            var rowId = db.JobTicketServiceDetail.Where(c => c.ItemCodeId == image.ItemCodeId && c.JobTicketId == jobTicket.JobTicketId).Select(c => c.Id).FirstOrDefault();
+
+											string name = Guid.NewGuid().ToString();
+											string savedImageName = doc.SaveImage(image.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+
+											var document = new JobTicketDocuments
+											{
+												JobTicketId = jobTicket.JobTicketId,
+												FileName = savedImageName,
+												DisplayName = image.DisplayName,
+												Latitude = image.Latitude,
+												Longitude = image.Longitude,
+												CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
+												CreatedBy = image.CreatedBy,
+												PurchaseOrderId = image.PurchaseOrderId,
+												ItemCodeId = image.ItemCodeId,
+												RowId = image.RowId != 0 ? image.RowId : service.Id == 0 ? rowId : service.Id,
+												Country = image.Country,
+												Street = image.Street,
+												CityStateZip = image.CityStateZip,
+												FormattedDate = image.FormattedDate
+											};
+
+											db.JobTicketDocuments.Add(document);
+										}
+									}
+								}
+							}
+						}
+
+
+						List<JobTicketMaterialDetail> jobTicketMaterialDetails = request.JobTicketMaterialDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.MaterialId != Guid.Empty).Select(p => new JobTicketMaterialDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             MaterialId = p.MaterialId,
