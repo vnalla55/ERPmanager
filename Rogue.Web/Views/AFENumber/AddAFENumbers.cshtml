@@ -225,7 +225,7 @@
 	@if (true)
 	{
 		<div id="manualServiceItemSection" style="display:none">
-			<h5 class="mt-4 mb-2">Service Items</h5>
+			<h5 class="mt-4 mb-2">Selected Service Image Count</h5>
 			<div class="mb-2">
 				<button type="button" class="btn btn-sm btn-outline-primary" id="btnAddManualServiceItem">
 					<i class="fas fa-plus"></i> Add Service Item
@@ -284,9 +284,9 @@
 
 			function toggleManualSection() {
 				const isServiceItemsEnabled = $('input[name="EnableServiceItems"]:checked').val() === "True";
-				const isMinRequiredImages = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
+				// const isMinRequiredImages = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
 
-				if (isServiceItemsEnabled && isMinRequiredImages) {
+				if (isServiceItemsEnabled) {
 					$("#manualServiceItemSection").slideDown();
 				} else {
 					$("#manualServiceItemSection").slideUp();
@@ -313,7 +313,6 @@
 					}),
 					success: function (res) {
 						console.log("API success:", res);
-						toggleManualSection();
 					},
 					error: function (err) {
 						console.error("API error:", err);
@@ -382,16 +381,16 @@
 									if (!data.id) return data.text;
 									const desc = $(data.element).data("description") || '';
 									return `<div class="d-flex justify-content-between">
-														<span>${data.text}</span>
-														<span class="text-muted small">${desc}</span>
+																	<span class="text-muted small ml-2">${desc}</span>
+																	<span class="fw-bold small ml-2">${data.text}</span>
 													</div>`;
 								},
 								templateSelection: function (data) {
 									if (!data.id) return data.text;
 									const desc = $(data.element).data("description") || '';
 									return `<div class="d-flex justify-content-between align-items-center">
-														<span>${data.text}</span>
 														<span class="text-muted small ml-2">${desc}</span>
+														<span class="fw-bold small ml-2">${data.text}</span>
 													</div>`;
 								},
 								escapeMarkup: function (markup) { return markup; }

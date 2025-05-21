@@ -1568,8 +1568,10 @@ function removeDiv(that, Id) {
 			const description = $(option.element).data('description') || '';
 			return `
 						<div style="display: flex; justify-content: space-between;">
-							<span>${option.text}</span>
-							<span style="color: #888; font-size: 0.85em; max-width: 60%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${description}</span>
+											<span class="text-muted small ml-2">${description}</span>
+																				<span class="fw-bold small me-2"  style="
+					margin-right: 5px;
+				">${option.text}</span>
 						</div>`;
 		}
 
@@ -1595,11 +1597,14 @@ function removeDiv(that, Id) {
 					templateResult: formatServiceDropdown,
 					templateSelection: function (data) {
 						if (!data.id) return data.text;
+
 						const desc = $(data.element).data("description") || '';
-						return $(`<div style="display:flex; justify-content:space-between; align-items: center;">
-									<span>${data.text}</span>
-									<span class="text-muted ml-2" style="font-size: 12px;">${desc}</span>
-								  </div>`);
+						return $(`<div class="d-flex justify-content-between align-items-center">
+																	<span class="text-muted small ml-2">${desc}</span>
+																	<span class="fw-bold small me-2"  style="
+						margin-right: 5px;
+		">${data.text}</span>
+														</div>`);
 					},
 					escapeMarkup: markup => markup,
 					matcher: function (params, data) {
