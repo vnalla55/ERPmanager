@@ -5444,7 +5444,12 @@ function GetEmployeesByTitleId(employeeTitleId, row) {
 
 $("#AFENumber").autocomplete({
     source: function (request, response) {
-        var _url = "/JobTicket/GetAFEs?afeName=" + $('#AFENumber').val() + "&customerId=" + $("#CustomerId").val();
+        var customer = $("#CustomerId").val();
+        var subcustomer = $("#SubCustomerId").val() ?? 0;
+        if (subcustomer != 0) {
+            customer = subcustomer;
+        }
+        var _url = "/JobTicket/GetAFEs?afeName=" + $('#AFENumber').val() + "&customerId=" + customer;
         $.ajax({
             url: _url,
             global: false,

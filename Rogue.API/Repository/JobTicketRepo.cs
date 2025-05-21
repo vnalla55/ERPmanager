@@ -421,7 +421,12 @@ namespace Rogue.API.Repository
                     AFENumber aFENumber;
                     if (!string.IsNullOrEmpty(request.AFENumber))//Update
                     {
-                        aFENumber = db.AFENumber.FirstOrDefault(p => p.CustomerId == request.CustomerId && p.LeaseLocationId == request.LeaseLocationId);
+                        var customerId = request.CustomerId;
+
+						if (request.SubCustomerId != 0 && request.SubCustomerId != null)
+                        customerId = (long)request.SubCustomerId;
+
+						aFENumber = db.AFENumber.FirstOrDefault(p => p.CustomerId == customerId && p.LeaseLocationId == request.LeaseLocationId);
                         if (aFENumber == null)
                         {
                             aFENumber = new AFENumber
