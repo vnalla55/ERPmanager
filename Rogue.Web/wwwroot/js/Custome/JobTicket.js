@@ -6416,11 +6416,11 @@ function GetAfeNumber() {
                     const savedAFENumber = $("#AFENumberString").val();
                     const afeToUse = res.Data.AFENumber || savedAFENumber;
 
-                    $("#AFENumber").val(afeToUse || '');
+                    $("#AFENumber").val(afeToUse || '').trigger("change");
                     isAfePreselected = true;
                 } else {
                     if (res.Data.AFENumber) {
-                        $("#AFENumber").val(res.Data.AFENumber);
+                        $("#AFENumber").val(res.Data.AFENumber).trigger("change");
                     }
                 }
                 if ($(".hndCustomerSalesTaxTypeId").val() == undefined || $(".hndCustomerSalesTaxTypeId").val() == '') {
