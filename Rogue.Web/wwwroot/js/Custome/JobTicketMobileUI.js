@@ -461,10 +461,14 @@ function SetServicePoBlankItemToGridMV() {
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var afeNumber = $("#AFENumberString").val();
+    var index = $('select.form-control.ServicesPOListIds.po-dropdown.select2-services').last().data('index');
+    index = index+1;
+
     var _url = '/JobTicket/AddBlankServiceList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, isMobileUI: true },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, afeNumber: afeNumber, index: index, isMobileUI: true },
         type: 'POST',
         beforeSend: function () {
             showLoader();
@@ -897,12 +901,12 @@ function GetServicePOItemDataMV(that) {
     }
 
     var POId = $(that).val().split(',')[0];
+    var ServicesId = $(that).val().split(',')[1];
 
     var isAsset = false;
     if ($(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'true' || $(that).parent().parent().parent().parent().find('option:selected').attr("data-isasset") == 'True') {
         isAsset = true;
     }
-    var ServicesId = $(that).val().split(',')[1];
 
     var cusId = $("#CustomerId").val();
 
@@ -913,66 +917,65 @@ function GetServicePOItemDataMV(that) {
         data: { serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
         success: function (result) {
             if (result == "") {
-                POServiceUOMId = '';
-                POServiceUOMName = '';
                 toastr.info("No data found.", "Info");
                 return;
             }
+
             if (result.Data == undefined) {
-                POServiceUOMId = '';
-                POServiceUOMName = '';
                 $(that).parent().parent().parent().parent().find('.qty').val(0);
                 $(that).parent().parent().parent().parent().find('.employeeRate').val(0.00);
                 $(that).parent().parent().parent().parent().find('#hdnMarkup').val('');
-            }
-            else {
+            } else {
                 clearTRValue(that);
 
+                // Populate UOM dropdown
+                $(that).parent().parent().parent().parent().find('.listEquipCharges').empty();
+                $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value>-- Select --</option>");
                 if (result.Data.ListOfEquipmentChargesType.length > 0) {
                     for (var i = 0; i < result.Data.ListOfEquipmentChargesType.length; i++) {
                         $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
                     }
                 }
 
+                // Set selected UOM value
                 $(that).parent().parent().parent().parent().find('.qty').val(result.Data.Quantity);
-                POServiceUOMId = result.Data.UOMforCustomerAndVendorId;
-                POServiceUOMName = result.Data.UOMforCustomerAndVendorName;
-                // Bill Type = Bid Or ChangeOrder
-                if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
-                    if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
-                        $(that).parent().parent().parent().parent().find('.IsMarkUp').attr("disabled", "disabled");
-                        $(that).parent().parent().parent().parent().find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
+                var selectedUOMId = result.Data.UOMforCustomerAndVendorId;
+                var selectedUOMName = result.Data.UOMforCustomerAndVendorName;
 
-                        if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').val(POServiceUOMId);
-                            $(that).parent().parent().parent().parent().find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
-                            $(that).parent().parent().parent().parent().find('.listEquipCharges').select2('enable', true);
-                        }
-                    }
-                }
+                // Set the UOM in the dropdown
+                $(that).parent().parent().parent().parent().find('.listEquipCharges').val(selectedUOMId);
 
-                $(that).parent().parent().parent().parent().find('#hdnMarkup').val(result.Data.Rate);
-                $(that).parent().parent().parent().parent().find('.MarkUpAmount').val(result.Data.Rate);
+                // Update hidden fields for UOM
+                $(that).parent().parent().parent().parent().find('.UOMforCustomerAndVendorId').val(selectedUOMId);
+                $(that).parent().parent().parent().parent().find('.UOMforCustomerAndVendorName').val(selectedUOMName);
 
-                //remove bind po item in list.
-                servicePoList = servicePoList.filter(function (elem) {
-                    return elem.value != POId + ',' + ServicesId.toUpperCase();
-                });
-
-                $(that).parent().parent().parent().parent().find('#hdnServicesId').val(ServicesId);
-                $(that).parent().parent().parent().parent().find('#hdnPOId').val(POId);
-
-                $(that).parent().parent().parent().parent().find('.itemId').val(ServicesId);
-                $(that).parent().parent().parent().parent().find('.PoId').val(POId);
-                $(that).parent().parent().parent().parent().find('.IsAsset').val(isAsset);
+                // Reinitialize select2 and trigger change
+                $(that).parent().parent().parent().parent().find('.listEquipCharges').select2('enable', true).trigger('change');
             }
+
+            $(that).parent().parent().parent().parent().find('#hdnMarkup').val(result.Data.Rate);
+            $(that).parent().parent().parent().parent().find('.MarkUpAmount').val(result.Data.Rate);
+
+            // Remove the PO item from the list
+            servicePoList = servicePoList.filter(function (elem) {
+                return elem.value != POId + ',' + ServicesId.toUpperCase();
+            });
+
+            $(that).parent().parent().parent().parent().find('#hdnServicesId').val(ServicesId);
+            $(that).parent().parent().parent().parent().find('#hdnPOId').val(POId);
+
+            $(that).parent().parent().parent().parent().find('.itemId').val(ServicesId);
+            $(that).parent().parent().parent().parent().find('.PoId').val(POId);
+            $(that).parent().parent().parent().parent().find('.IsAsset').val(isAsset);
+
+            // Calculate Job Class Taxable
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
             JobClassTaxableMV(that, JobClassType);
 
             ItemTotalEqupmentMV(that);
         },
         error: function (jqXHR) {
+            console.error("Error in GetServicePOItemDataMV:", jqXHR);
         },
         complete: function (jqXHR, status) {
         }
@@ -2496,7 +2499,11 @@ function RemovePoItemRowMV(that, id) {
     //}
 
     if (poId == '00000000-0000-0000-0000-000000000000') {
-        $(that).parent().parent().parent().parent().parent().remove();
+        var $row = $(that).closest('.container-fluid');
+        var index = $row.find('select.form-control.ServicesPOListIds.po-dropdown.select2-services').data('index');
+        $row.remove();
+        $(`.image-upload-row[data-index="${index}"]`).remove();
+        //$(that).parent().parent().parent().parent().parent().remove();
         return;
     }
 
@@ -2565,6 +2572,7 @@ function RemovePoItemRowMV(that, id) {
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Haul', qty: quantity });
         }
         else if (id == 'ServicesPOListIds') {
+            var $row = $(that).closest('.container-fluid');
             var itemId = $(that).parent().parent().parent().parent().find(".itemId").val();
             var purchaseId = $(that).parent().parent().parent().parent().find("#hdnPOId").val();
             var quantity = $(that).parent().parent().parent().parent().find(".usedQty").val();
@@ -2584,6 +2592,12 @@ function RemovePoItemRowMV(that, id) {
             var detailid = $(that).parent().parent().parent().parent().find(".jobticketDetailId").val();
             if (detailid != undefined && detailid > 0)
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Service', qty: quantity });
+
+            var index = $row.attr('data-index');
+            $row.remove();
+            $(`.mobileviewjtservice`)
+                .find(`.image-upload-row[data-index="${index}"]`)
+                .remove();
         }
         else if (id == 'MaterialPOListIds') {
             var itemId = $(that).parent().parent().parent().parent().find(".itemId").val();

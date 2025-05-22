@@ -1280,7 +1280,7 @@ namespace Rogue.API.Repository
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             ServiceId = p.ServiceId,
-                            ItemCodeId = p.ItemCodeId,
+                            ItemCodeId = p.ServiceId,
                             Quantity = p.Quantity,
                             IsMarkUp = p.IsMarkUp,
                             UOMforCustomerAndVendorId = p.UOMforCustomerAndVendorId,
@@ -1298,58 +1298,68 @@ namespace Rogue.API.Repository
                         if (newServiceAdd != null && newServiceAdd.Count > 0)
                         {
                             db.JobTicketServiceDetail.AddRange(newServiceAdd);
-                        }
-                        // Match newly inserted service lines with UploadedImages using RowId
-                        if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
-                        {
-                            foreach (var service in request.JobTicketServiceDetailViewModels)
-                            {
-                                if (service.UploadedImages != null && service.UploadedImages.Count > 0)
-                                {
-                                    foreach (var image in service.UploadedImages)
-                                    {
-                                        if (image.file != null)
-                                        {
-                                            using (MemoryStream ms = new MemoryStream())
-                                            {
-                                                image.file.CopyTo(ms);
-                                                byte[] fileBytes = ms.ToArray();
-                                                string base64 = Convert.ToBase64String(fileBytes);
-                                                image.ImageBase64 = base64;
-                                            }
+							db.SaveChanges();
+						}
+						// Match newly inserted service lines with UploadedImages using RowId
+						if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
+						{
+							foreach (var service in request.JobTicketServiceDetailViewModels)
+							{
+								var rowIdFromDb = db.JobTicketServiceDetail
+									.Where(x => x.JobTicketId == jobTicket.JobTicketId &&
+												x.ServiceId == service.ItemCodeId)
+									.Select(x => x.Id)
+									.FirstOrDefault();
 
-                                            string name = Guid.NewGuid().ToString();
-                                            string savedImageName = doc.SaveImage(image.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+								var actualRowId = rowIdFromDb != 0 ? rowIdFromDb : service.Id;
 
-                                            var document = new JobTicketDocuments
-                                            {
-                                                JobTicketId = jobTicket.JobTicketId,
-                                                FileName = savedImageName,
-                                                DisplayName = image.DisplayName,
-                                                Latitude = image.Latitude,
-                                                Longitude = image.Longitude,
-                                                CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
-                                                CreatedBy = image.CreatedBy,
-                                                PurchaseOrderId = image.PurchaseOrderId,
-                                                ItemCodeId = image.ItemCodeId,
-                                                RowId = image.RowId != 0 ? image.RowId : service.Id,
-                                                Country = image.Country,
-                                                Street = image.Street,
-                                                CityStateZip = image.CityStateZip,
-                                                FormattedDate = image.FormattedDate
-                                            };
+								if (service.UploadedImages != null && service.UploadedImages.Count > 0)
+								{
+									foreach (var image in service.UploadedImages)
+									{
+										if (image.file != null)
+										{
+											using (MemoryStream ms = new MemoryStream())
+											{
+												image.file.CopyTo(ms);
+												byte[] fileBytes = ms.ToArray();
+												string base64 = Convert.ToBase64String(fileBytes);
+												image.ImageBase64 = base64;
+											}
 
-                                            db.JobTicketDocuments.Add(document);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        #endregion
+											string name = Guid.NewGuid().ToString();
+											string savedImageName = doc.SaveImage(image.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
 
-                        #region Delete Old deleted records In Material Tab
+											var document = new JobTicketDocuments
+											{
+												JobTicketId = jobTicket.JobTicketId,
+												FileName = savedImageName,
+												DisplayName = image.DisplayName,
+												Latitude = image.Latitude,
+												Longitude = image.Longitude,
+												CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
+												CreatedBy = image.CreatedBy,
+												PurchaseOrderId = image.PurchaseOrderId,
+												ItemCodeId = image.ItemCodeId,
+												RowId = image.RowId != 0 ? image.RowId : actualRowId,
+												Country = image.Country,
+												Street = image.Street,
+												CityStateZip = image.CityStateZip,
+												FormattedDate = image.FormattedDate
+											};
 
-                        List<JobTicketMaterialDetail> oldJobTicketMaterialDetails = db.JobTicketMaterialDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+											db.JobTicketDocuments.Add(document);
+										}
+									}
+								}
+							}
+						}
+
+						#endregion
+
+						#region Delete Old deleted records In Material Tab
+
+						List<JobTicketMaterialDetail> oldJobTicketMaterialDetails = db.JobTicketMaterialDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
                         List<long> newMaterialDetailsIds = request.JobTicketMaterialDetailViewModels.Select(p => p.Id).ToList();
                         List<JobTicketMaterialDetail> deleteMaterialDetailList = oldJobTicketMaterialDetails.Where(p => !newMaterialDetailsIds.Any(u => u == p.Id)).ToList();
                         if (deleteMaterialDetailList != null && deleteMaterialDetailList.Count > 0)
@@ -15953,12 +15963,16 @@ namespace Rogue.API.Repository
                 // Get AFE override value if exists and service items enabled
                 var afeOverride = db.AFEJobTicketItemImageCounts
                     .FirstOrDefault(x => x.AFENumberId == afe.AFENumberId && x.ItemCodeId == itemCodeId);
-                if ((afe.EnableServiceItems ?? false) && afeOverride != null)
-                {
+                
+                //if ((afe.EnableServiceItems ?? false) && afeOverride != null)
+                //{
                     afeImageCount = afeOverride.ImageCount;
                     isAfeOverrideActive = true;
+                //}
+                if(afe.MinimumRequiredImages == false)
+                {
+                    afeImageCount = 0;
                 }
-
                 uploadedCount = (
                     from doc in db.JobTicketDocuments
                     join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
