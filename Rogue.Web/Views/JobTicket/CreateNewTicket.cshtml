@@ -1584,7 +1584,6 @@ function removeDiv(that, Id) {
 				const $this = $(this);
 				const selectedVal = $this.val();
 
-				// Destroy if already initialized
 				if ($this.hasClass('select2-hidden-accessible')) {
 					$this.select2('destroy');
 				}
@@ -1593,20 +1592,18 @@ function removeDiv(that, Id) {
 					width: '100%',
 					placeholder: "-- Select --",
 					allowClear: true,
-					dropdownParent: $('body'), // use proper container if inside modal or scrollable
+					dropdownParent: $('body'),
 					templateResult: formatServiceDropdown,
 					templateSelection: function (data) {
 						if (!data.id) return data.text;
 
 						const desc = $(data.element).data("description") || '';
 						return $(`<div class="d-flex justify-content-between align-items-center">
-																	<span class="text-muted small ml-2">${desc}</span>
-																	<span class="fw-bold small me-2"  style="
-						margin-right: 5px;
-		">${data.text}</span>
-														</div>`);
+							<span class="fw-bold small">${data.text}</span>
+							<span class="text-muted small ml-2">${desc}</span>
+						</div>`);
 					},
-					escapeMarkup: markup => markup,
+					escapeMarkup: m => m,
 					matcher: function (params, data) {
 						const term = (params.term || '').toLowerCase();
 						const text = data.text?.toLowerCase() || '';
@@ -1626,6 +1623,7 @@ function removeDiv(that, Id) {
 		$(window).on('load', function () {
 			setTimeout(() => {
 				initializeServiceSelect2('#tblServices');
+				initializeServiceSelect2('.container-fluid');
 			}, 150);
 		});
 
@@ -1633,6 +1631,7 @@ function removeDiv(that, Id) {
 		$(document).on('click', '#btnAddNewService', function () {
 			setTimeout(() => {
 				initializeServiceSelect2('#tblServices');
+				initializeServiceSelect2('.container-fluid');
 			}, 200); // Give time for AJAX to append
 		});
 	</script>

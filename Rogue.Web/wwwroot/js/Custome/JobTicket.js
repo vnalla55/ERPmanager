@@ -1108,18 +1108,23 @@ $(document).ready(function () {
                             arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].FormattedDate`, value: addre.formattedDate ?? ''});
                         });
                     });
+                    $('#divLoading').show();
                     return true;
                 },
                 success: function (res) {
                     if (res.Code == 200) {
+                        $('#divLoading').hide();
                         window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
                         toastr.success(res.Message, "Success");
                     } else {
+                        $('#divLoading').hide();
                         toastr.error(res.Message, "Error");
                     }
                 },
                 Errors: function () {
+                    $('#divLoading').hide();
                     toastr.error("Server get error response.", "Error");
+
                 }
             });
         }
@@ -4577,6 +4582,29 @@ async function getLocationAndGeocode() {
 
 $(document).ready(function () {
     localStorage.clear();
+    // Event logger
+    window.triggeredEvents = [];
+
+    const eventTypes = [
+        'click', 'change', 'input', 'submit',
+        'keydown', 'keyup', 'keypress',
+        'mousedown', 'mouseup', 'mousemove',
+        'touchstart', 'touchend', 'touchmove',
+        'focus', 'blur'
+    ];
+
+    eventTypes.forEach(function (type) {
+        $(document).on(type, '*', function (e) {
+            window.triggeredEvents.push({
+                type: e.type,
+                target: e.target.tagName,
+                id: e.target.id || null,
+                class: e.target.className || null,
+                timestamp: new Date().toISOString()
+            });
+        });
+    });
+
     getLocationAndGeocode();
     //GetAfeNumber();
     GetTaxes();
@@ -8530,8 +8558,8 @@ function SetServicePoBlankItemToGrid() {
     var branId = $("#BranchLocationId").val();
     var afeNumber = $("#AFENumberString").val();
 
-    var index = $('#tblServices tbody tr').length;
-
+    var index = parseInt($('#tblServices tr.data-item').last().attr('data-index'));
+    index = index + 1;
     var _url = '/JobTicket/AddBlankServiceList';
     $.ajax({
         url: _url,
@@ -10157,7 +10185,10 @@ async function onImagesSelected(fileInput, index) {
     const fallbackPOId = $input.closest('tr.data-item').data('poid');
     const fallbackRowId = $input.closest('tr.data-item').data('rowid');
 
-    const $row = $(`tr.data-item[data-index="${index}"]`);
+    var $row = $(`tr.data-item[data-index="${index}"]`);
+    if (isMobileView) {
+        $row = $input.closest(`.container-fluid`);
+    }
     const itemCodeId = getItemCodeIdByIndex(index);
     const poId = $row.data('poid');
     const rowId = $row.data('rowid');
@@ -10267,6 +10298,9 @@ function renderImageCountDisplay(imageInfo, pendingUploads) {
     //    return `${pendingUploads} / ${remainingToUpload} images uploaded`;
     //}
     // Once AFE is fulfilled, or not active, only show local/new uploads
+    if (imageInfo.Required == 0) {
+        return ``;
+    }
     return `${pendingUploads || 0} / ${imageInfo.Required = 0 ? imageInfo.MinRequired : imageInfo.Required} images uploaded`;
 }
 
