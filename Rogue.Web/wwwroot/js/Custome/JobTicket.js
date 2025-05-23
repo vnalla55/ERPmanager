@@ -8617,6 +8617,7 @@ var POServiceUOMName;
 function GetServicePOItemData(that) {
     var $row = $(that).closest('tr').length > 0 ? $(that).closest('tr') : $(that).closest('.container-fluid');
     var ItemCategories = $("#ItemClassIds").val();
+
     $row.find('.listEquipCharges').empty();
     $row.find('.listEquipCharges').append("<option value>-- Select --</option>");
 
@@ -10273,50 +10274,10 @@ function validateMinImageCountsBeforeSubmit() {
 // PO dropdown or initial load: show correct count
 $(document).on('change', '.ServicesPOListIds', async function () {
     const $dropdown = $(this);
-    var $row = $dropdown.closest('tr.data-item');
-    if (isMobileView)
-    {
-        $row = $dropdown.closest('.container-fluid');
-    }
     const selectedVal = $dropdown.val(); // "POID,ServiceID"
     const index = $dropdown.data("index");
-    let isDuplicate = false;
+
     if (!selectedVal || index === undefined) return;
-
-    $('.ServicesPOListIds').each(function () {
-        const otherVal = $(this).val();
-        const otherIndex = $(this).data("index");
-
-        if (otherIndex !== index && otherVal === selectedVal) {
-            isDuplicate = true;
-            return false; // break loop
-        }
-    });
-    if (isDuplicate)
-    {
-        toastr.error("This value is already selected", "Error");
-        $dropdown.val('').trigger('change'); // reset to blank
-        $(`#image-count-${index}`).text(''); // clear image label
-        const $select = $row.find('.listEquipCharges');
-
-        $select.prop('disabled', false);
-        $select.val('').trigger('change');
-        $select.prop('disabled', true);
-        $row.find('.qty ').val('');  // input
-        $row.find('.employeeRate ').val('');// input
-        $row.find('.ttlItem').val('');  // input
-        return;
-    }
-    else
-    {
-        if (isMobileView) {
-            GetServicePOItemDataMV(this);
-        }
-        else
-        {
-        GetServicePOItemData(this)
-        }
-    }
     const itemCodeId = selectedVal.split(',')[1];
     const afeNumber = $('#AFENumber').val();
 
