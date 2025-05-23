@@ -15,7 +15,7 @@ namespace Rogue.Common.Models
         public string AFENumberOrAFEProperty { get; set; }
 
         public long CustomerId { get; set; }
-
+        public long? SubCustomerId { get; set; }
         public string CustomerName { get; set; }
 
         public Guid LeaseLocationId { get; set; }
@@ -52,6 +52,7 @@ namespace Rogue.Common.Models
         public List<long> BranchIds { get; set; }
 
         public List<SelectListItem> ListOfCustomer { get; set; }
+        public List<SelectListItem> ListOfSubCustomer { get; set; }
 
         public List<SelectListItem> ListOfleaselocations { get; set; }
 

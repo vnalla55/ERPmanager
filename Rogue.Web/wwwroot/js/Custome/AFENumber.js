@@ -749,48 +749,74 @@ function CommonGridRefresh() {
     $('#AFENumberGrid').data('kendoGrid').dataSource.read();
 }
 
-$(document).on("change", "#CustomerId", function (e) {
-    if ($(this).val() == undefined || $(this).val() == '') {
-        $("#LeaseLocationId").empty();
-        $("#LeaseLocationId").append("<option value>-- Select --</option>");
-        $("#BranchIds").empty();
-        $("#BranchIds").trigger("chosen:updated");
-        return;
-    }
 
-    var _url = '/LeaseLocation/FillBranchsLocations?CustomerId=' + $(this).val();
+$(document).on("change", "#CustomerId", function () {
+    const customerId = $(this).val();
+
+    // Reset fields
+    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+    $("#BranchIds").empty().trigger("chosen:updated");
+    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+    if (!customerId) return;
+
+    // 1. Get Sub Customers
     $.ajax({
-        url: _url,
-        type: "Get",
+        url: '/AFENumber/GetSubCustomers?customerId=' + customerId,
+        type: "GET",
         dataType: "json",
-        traditional: true,
-        contentType: "application/json; charset=utf-8",
-        success: function (response, Status, xhr) {
-            $("#BranchIds").empty();
-            if (response.Code == 200 && response.Data != undefined && response.Data != null) {
-                $("#LeaseLocationId").empty();
-                $("#LeaseLocationId").append("<option value>-- Select --</option>");
-                var leases = response.Data.ListOfLeaseLocation;
-                if (leases.length > 0) {
-                    for (var i = 0; i < leases.length; i++) {
-                        $("#LeaseLocationId").append("<option value='" + leases[i].Value + "'>" + leases[i].Text + "</option>");
-                    }
-                }
-
-                var branches = response.Data.ListOfBranch;
-                if (branches.length > 0) {
-                    for (var i = 0; i < branches.length; i++) {
-                        $("#BranchIds").append("<option value='" + branches[i].Value + "'>" + branches[i].Text + "</option>");
-                    }
-                }
-            }
-            $("#BranchIds").trigger("chosen:updated");
+        success: function (response) {
+            const data = response.Data || [];
+            $.each(data, function (i, item) {
+                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+            });
         },
         error: function () {
+            toastr.error("Failed to load sub customers.");
         }
     });
 
+    // 2. Get Branches
+    $.ajax({
+        url: '/LeaseLocation/FillBranchsLocations?CustomerId=' + customerId,
+        type: "GET",
+        dataType: "json",
+        success: function (response) {
+            const branches = response.Data?.ListOfBranch || [];
+            $.each(branches, function (i, item) {
+                $("#BranchIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+            });
+            $("#BranchIds").trigger("chosen:updated");
+        },
+        error: function () {
+            toastr.error("Failed to load branch locations.");
+        }
+    });
 });
+
+
+$(document).on("change", "#SubCustomerId", function () {
+    const subCustomerId = $(this).val();
+    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+    if (!subCustomerId) return;
+
+    $.ajax({
+        url: '/LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=' + subCustomerId, // Updated URL
+        type: "GET",
+        dataType: "json",
+        success: function (response) {
+            const leases = response.Data || [];
+            $.each(leases, function (i, item) {
+                $("#LeaseLocationId").append(`<option value="${item.Value}">${item.Text}</option>`);
+            });
+        },
+        error: function () {
+            toastr.error("Failed to load lease locations.");
+        }
+    });
+});
+
 
 $('#btnImportAFE').click(function () {
     if ($('#FileUpload')[0].files[0] == undefined || $('#FileUpload')[0].files[0].length <= 0) {

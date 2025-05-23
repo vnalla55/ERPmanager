@@ -177,6 +177,14 @@ namespace Rogue.API.Repository
         ApiResponseModel GetAllCustomersList();
 
         /// <summary>
+        /// Get list of sub customer for grid dropdown filter.
+        /// </summary>
+        /// <returns> 
+        ///The <see cref="ApiResponseModel"/> object.
+        /// </returns>
+        List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
+
+        /// <summary>
         /// Import holidays list  from excel.
         /// </summary>
         /// <param name="request"><see cref="CustomerPriceSheetDetailListViewModel"/>The AccountDetailType model.</param>
@@ -194,6 +202,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel FillBranchsLocations(long customerId);
+        ApiResponseModel FillLeaseLocationsBySubCustomer(long subCustomerId);
     }
 
     public class LeaseLocationRepo : ILeaseLocationRepo
@@ -337,6 +346,7 @@ namespace Rogue.API.Repository
                                                                  {
                                                                      LeaseLocationId = l.LeaseLocationId,
                                                                      CustomerId = l.CustomerId,
+                                                                     SubCustomerId = l.SubCustomerId,
                                                                      CustomerName = cust.CustomerName,
                                                                      LeaseLocationName = l.LeaseLocationName,
                                                                      AFENumber = l.AFENumber,
@@ -380,6 +390,16 @@ namespace Rogue.API.Repository
                                                                  Text = r.CustomerName,
                                                                  Value = r.CustomerId.ToString(),
                                                              }).ToList();
+                    leaseLocationViewModel.ListOfSubCustomer = (from c in db.Customer
+                                                            where c.Status == (int)StatusEnum.Active
+                                                                  && c.IsSubCustomer == true
+                                                                  && c.ParentCustomerId != null
+                                                            orderby c.CustomerName
+                                                            select new SelectListItem
+                                                            {
+                                                                Text = c.CustomerName,
+                                                                Value = c.CustomerId.ToString()
+                                                            }).ToList();
                     leaseLocationViewModel.ListOfStatus = (from r in db.Status
                                                            where r.Description != "Deleted"
                                                            orderby r.Description ascending
@@ -500,6 +520,7 @@ namespace Rogue.API.Repository
                 }
                 leaseLocation.LeaseLocationName = request.LeaseLocationName;
                 leaseLocation.CustomerId = request.CustomerId;
+                leaseLocation.SubCustomerId = request.SubCustomerId;
                 leaseLocation.AFENumber = request.AFENumber;
                 leaseLocation.Address = request.Address;
                 leaseLocation.CityId = request.CityId;
@@ -605,6 +626,7 @@ namespace Rogue.API.Repository
                 {
                     ListOfCustomer = (from r in db.Customer
                                       where r.Status == (int)StatusEnum.Active
+                                      && r.ParentCustomerId == null && r.IsSubCustomer ==false
                                       orderby r.CustomerName ascending
                                       select new SelectListItem()
                                       {
@@ -1007,16 +1029,16 @@ namespace Rogue.API.Repository
             try
             {
                 CustomerBranchsLocationsModel customerBranchsLocations = new CustomerBranchsLocationsModel();
-                customerBranchsLocations.ListOfLeaseLocation = (from ll in db.LeaseLocation
-                                                                orderby ll.LeaseLocationName
-                                                                where ll.CustomerId == customerId
-                                                                && ll.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                && ll.Status == (int)StatusEnum.Active
-                                                                select new SelectListItem
-                                                                {
-                                                                    Text = ll.LeaseLocationName,
-                                                                    Value = ll.LeaseLocationId.ToString(),
-                                                                }).ToList();
+                //customerBranchsLocations.ListOfLeaseLocation = (from ll in db.LeaseLocation
+                //                                                orderby ll.LeaseLocationName
+                //                                                where ll.CustomerId == customerId
+                //                                                && ll.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                //                                                && ll.Status == (int)StatusEnum.Active
+                //                                                select new SelectListItem
+                //                                                {
+                //                                                    Text = ll.LeaseLocationName,
+                //                                                    Value = ll.LeaseLocationId.ToString(),
+                //                                                }).ToList();
 
                 customerBranchsLocations.ListOfBranch = (from blm in db.BranchLocationCustomerMapping
                                                          join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
@@ -1040,7 +1062,38 @@ namespace Rogue.API.Repository
             return response;
         }
 
+        public ApiResponseModel FillLeaseLocationsBySubCustomer(long subCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                // Initialize a new model to store the list of lease locations
+                var customerBranchsLocations = new CustomerBranchsLocationsModel();
 
+                // Fetch Lease Locations based on SubCustomerId
+                customerBranchsLocations.ListOfLeaseLocation = (from ll in db.LeaseLocation
+                                                                where ll.SubCustomerId == subCustomerId
+                                                                && ll.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                && ll.Status == (int)StatusEnum.Active
+                                                                select new SelectListItem
+                                                                {
+                                                                    Text = ll.LeaseLocationName,
+                                                                    Value = ll.LeaseLocationId.ToString()
+                                                                }).ToList();
+
+                // Return the list of Lease Locations as part of the API response
+                response.Data = customerBranchsLocations.ListOfLeaseLocation;
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error while fetching Lease Locations for SubCustomer: {ex.Message}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Error fetching Lease Locations.";
+                response.Data = new List<SelectListItem>(); // Return empty list in case of failure
+                return response;
+            }
+        }
 
         public ApiResponseModel ViewHistoryDetail(Guid historyId)
         {
@@ -1287,6 +1340,7 @@ namespace Rogue.API.Repository
                 var ListOfCustomer = (from a in db.LeaseLocation
                                       join c in db.Customer on a.CustomerId equals c.CustomerId
                                       where a.Status != (int)StatusEnum.Deleted
+                                      && c.ParentCustomerId == null && c.IsSubCustomer == false
                                       orderby c.CustomerName ascending
                                       select new SelectListItem()
                                       {
@@ -1315,6 +1369,30 @@ namespace Rogue.API.Repository
                 response.Message = $"CustomersList failed.";
                 response.Data = new List<SelectListItem>();
                 return response;
+            }
+        }
+
+        public List<SelectListItem> GetSubCustomersByParent(long parentCustomerId)
+        {
+            try
+            {
+                var subCustomers = (from c in db.Customer
+                                    where c.Status == (int)StatusEnum.Active
+                                          && c.IsSubCustomer == true
+                                          && c.ParentCustomerId == parentCustomerId
+                                    orderby c.CustomerName
+                                    select new SelectListItem
+                                    {
+                                        Text = c.CustomerName,
+                                        Value = c.CustomerId.ToString()
+                                    }).ToList();
+
+                return subCustomers;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo GetSubCustomersByParent - {ex}");
+                return new List<SelectListItem>();
             }
         }
 

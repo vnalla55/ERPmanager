@@ -12,7 +12,7 @@ namespace Rogue.Common.Models
         public Guid LeaseLocationId { get; set; }
 
         public long CustomerId { get; set; }
-
+        public long? SubCustomerId { get; set; }
         public string CustomerName { get; set; }
 
         public string LeaseLocationName { get; set; }
@@ -24,6 +24,7 @@ namespace Rogue.Common.Models
         public string City { get; set; }
         public Nullable<long> StateId { get; set; }
         public string BranchName { get; set; }
+        public string BranchsIdsJson { get; set; }
         public List<long> BranchsIds { get; set; }
         public Nullable<long> CountyId { get; set; }
         public Nullable<long> CityId { get; set; }
@@ -75,6 +76,7 @@ namespace Rogue.Common.Models
         }
 
         public List<SelectListItem> ListOfCustomer { get; set; }
+        public List<SelectListItem> ListOfSubCustomer { get; set; }
         public List<SelectListItem> ListOfBranchs { get; set; }
 
         public List<SelectListItem> ListOfStatus { get; set; }
