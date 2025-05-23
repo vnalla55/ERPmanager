@@ -10161,11 +10161,11 @@ let JobTicketDocumentsViewModels = [];
 let serviceFiles = {}; // Track files per service row (index)
 
 function getItemCodeIdByIndex(index) {
-    // Step 1: Get row using index
+    // Get row using index
     const $row = $(`tr.data-item[data-index="${index}"]`);
     let itemCodeId = $row.data('itemcodeid');
 
-    // Step 2: Check for empty/empty-GUID fallback
+    // Check for empty/empty-GUID fallback
     if (!itemCodeId || itemCodeId === "00000000-0000-0000-0000-000000000000") {
         const $select = $(`select[name="ServicesPOListIds"][data-index="${index}"]`);
         const selectedVal = $select.val();

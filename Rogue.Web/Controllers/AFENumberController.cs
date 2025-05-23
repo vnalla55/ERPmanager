@@ -682,6 +682,46 @@ namespace Rogue.Web.Controllers
         }
 
         /// <summary>
+        /// Retrieves a list of sub customers.
+        /// </summary>
+        /// <remarks>
+        /// This method sends a GET request to the "AFENumber/GetSubCustomersByCustomerId" endpoint to fetch all available sub customers.
+        /// It deserializes the response data into a list of `SelectListItem` objects and returns it as a JSON response.
+        /// </remarks>
+        /// <returns>
+        /// A JSON response containing a list of sub customers as `SelectListItem` objects.
+        /// If an error occurs, it returns a JSON response with an error code and message.
+        /// </returns>
+        [HttpGet]
+        public IActionResult GetSubCustomers(long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("AFENumber/GetSubCustomersByCustomerId?customerId=" + customerId, token);
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(
+                        response.Data.ToString(),
+                        new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All }
+                    );
+                    response.Data = data;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController - GetSubCustomers  {ex.Message}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to fetch subcustomers.";
+            }
+
+            return Json(response);
+        }
+
+
+        /// <summary>
         /// Retrieves a list of JT Orders for filtering.
         /// </summary>
         /// <remarks>

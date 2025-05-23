@@ -11,7 +11,7 @@ namespace Rogue.Common.DBModels
         public string AFENumberOrAFEProperty { get; set; }
 
         public long CustomerId { get; set; }
-
+        public long? SubCustomerId { get; set; }
         public Guid LeaseLocationId { get; set; }
 
         public string Note { get; set; }
