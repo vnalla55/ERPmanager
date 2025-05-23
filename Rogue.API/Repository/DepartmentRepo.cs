@@ -200,7 +200,8 @@ namespace Rogue.API.Repository
                                                         }).ToList();
                     departmentViewModel.ListOfBranchLocation = (from bl in db.BranchLocation
                                                                 where bl.Status == (int)StatusEnum.Active
-                                                                orderby bl.BranchLocationName ascending
+											                    && bl.BranchId == 4 || bl.BranchId == 32
+																orderby bl.BranchLocationName ascending
                                                                 select new SelectListItem()
                                                                 {
                                                                     Text = bl.BranchLocationName,
@@ -458,6 +459,7 @@ namespace Rogue.API.Repository
                                     }).ToList(),
                     ListOfBranchLocation = (from bl in db.BranchLocation
                                             where bl.Status == (int)StatusEnum.Active
+                                            && bl.BranchId == 4 || bl.BranchId == 32
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {

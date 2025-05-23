@@ -93,7 +93,7 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                if (request == null || string.IsNullOrEmpty(request.DepartmentName) || request.BranchLocationId <= 0 || request.AlternateApproverId == Guid.Empty)
+                if (request == null || string.IsNullOrEmpty(request.DepartmentName) || request.BranchLocationId <= 0) // || request.AlternateApproverId == Guid.Empty // TEMP
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.InvalidInputValues;
