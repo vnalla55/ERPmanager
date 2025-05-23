@@ -1298,68 +1298,68 @@ namespace Rogue.API.Repository
                         if (newServiceAdd != null && newServiceAdd.Count > 0)
                         {
                             db.JobTicketServiceDetail.AddRange(newServiceAdd);
-							db.SaveChanges();
-						}
-						// Match newly inserted service lines with UploadedImages using RowId
-						if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
-						{
-							foreach (var service in request.JobTicketServiceDetailViewModels)
-							{
-								var rowIdFromDb = db.JobTicketServiceDetail
-									.Where(x => x.JobTicketId == jobTicket.JobTicketId &&
-												x.ServiceId == service.ItemCodeId)
-									.Select(x => x.Id)
-									.FirstOrDefault();
+                            db.SaveChanges();
+                        }
+                        // Match newly inserted service lines with UploadedImages using RowId
+                        if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
+                        {
+                            foreach (var service in request.JobTicketServiceDetailViewModels)
+                            {
+                                var rowIdFromDb = db.JobTicketServiceDetail
+                                    .Where(x => x.JobTicketId == jobTicket.JobTicketId &&
+                                                x.ServiceId == service.ItemCodeId)
+                                    .Select(x => x.Id)
+                                    .FirstOrDefault();
 
-								var actualRowId = rowIdFromDb != 0 ? rowIdFromDb : service.Id;
+                                var actualRowId = rowIdFromDb != 0 ? rowIdFromDb : service.Id;
 
-								if (service.UploadedImages != null && service.UploadedImages.Count > 0)
-								{
-									foreach (var image in service.UploadedImages)
-									{
-										if (image.file != null)
-										{
-											using (MemoryStream ms = new MemoryStream())
-											{
-												image.file.CopyTo(ms);
-												byte[] fileBytes = ms.ToArray();
-												string base64 = Convert.ToBase64String(fileBytes);
-												image.ImageBase64 = base64;
-											}
+                                if (service.UploadedImages != null && service.UploadedImages.Count > 0)
+                                {
+                                    foreach (var image in service.UploadedImages)
+                                    {
+                                        if (image.file != null)
+                                        {
+                                            using (MemoryStream ms = new MemoryStream())
+                                            {
+                                                image.file.CopyTo(ms);
+                                                byte[] fileBytes = ms.ToArray();
+                                                string base64 = Convert.ToBase64String(fileBytes);
+                                                image.ImageBase64 = base64;
+                                            }
 
-											string name = Guid.NewGuid().ToString();
-											string savedImageName = doc.SaveImage(image.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+                                            string name = Guid.NewGuid().ToString();
+                                            string savedImageName = doc.SaveImage(image.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
 
-											var document = new JobTicketDocuments
-											{
-												JobTicketId = jobTicket.JobTicketId,
-												FileName = savedImageName,
-												DisplayName = image.DisplayName,
-												Latitude = image.Latitude,
-												Longitude = image.Longitude,
-												CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
-												CreatedBy = image.CreatedBy,
-												PurchaseOrderId = image.PurchaseOrderId,
-												ItemCodeId = image.ItemCodeId,
-												RowId = image.RowId != 0 ? image.RowId : actualRowId,
-												Country = image.Country,
-												Street = image.Street,
-												CityStateZip = image.CityStateZip,
-												FormattedDate = image.FormattedDate
-											};
+                                            var document = new JobTicketDocuments
+                                            {
+                                                JobTicketId = jobTicket.JobTicketId,
+                                                FileName = savedImageName,
+                                                DisplayName = image.DisplayName,
+                                                Latitude = image.Latitude,
+                                                Longitude = image.Longitude,
+                                                CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
+                                                CreatedBy = image.CreatedBy,
+                                                PurchaseOrderId = image.PurchaseOrderId,
+                                                ItemCodeId = image.ItemCodeId,
+                                                RowId = image.RowId != 0 ? image.RowId : actualRowId,
+                                                Country = image.Country,
+                                                Street = image.Street,
+                                                CityStateZip = image.CityStateZip,
+                                                FormattedDate = image.FormattedDate
+                                            };
 
-											db.JobTicketDocuments.Add(document);
-										}
-									}
-								}
-							}
-						}
+                                            db.JobTicketDocuments.Add(document);
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
-						#endregion
+                        #endregion
 
-						#region Delete Old deleted records In Material Tab
+                        #region Delete Old deleted records In Material Tab
 
-						List<JobTicketMaterialDetail> oldJobTicketMaterialDetails = db.JobTicketMaterialDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
+                        List<JobTicketMaterialDetail> oldJobTicketMaterialDetails = db.JobTicketMaterialDetail.Where(p => p.JobTicketId == jobTicket.JobTicketId).ToList();
                         List<long> newMaterialDetailsIds = request.JobTicketMaterialDetailViewModels.Select(p => p.Id).ToList();
                         List<JobTicketMaterialDetail> deleteMaterialDetailList = oldJobTicketMaterialDetails.Where(p => !newMaterialDetailsIds.Any(u => u == p.Id)).ToList();
                         if (deleteMaterialDetailList != null && deleteMaterialDetailList.Count > 0)
@@ -3685,49 +3685,7 @@ namespace Rogue.API.Repository
                     ListOfRateType = GetCustomerUnits(request.CustomerId)
                 };
 
-                // AFE item restriction check
-                HashSet<Guid> afeItemCodeIds = null;
-                var isAFEEnabledAndRestricted = false;
-
-                if (!string.IsNullOrEmpty(request.AFENumber))
-                {
-                    var afe = db.AFENumber.FirstOrDefault(x =>
-                        x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
-
-                    if (afe != null && afe.EnableServiceItems == true)
-                    {
-                        afeItemCodeIds = db.AFEJobTicketItemImageCounts
-                            .Where(x => x.AFENumberId == afe.AFENumberId)
-                            .Select(x => x.ItemCodeId)
-                            .ToHashSet();
-
-                        if (afeItemCodeIds?.Count > 0)
-                            isAFEEnabledAndRestricted = true;
-                    }
-                }
-
-                //If AFE items are restricted, only show them (skip PO, PriceSheet, Assets)
-                if (isAFEEnabledAndRestricted)
-                {
-                    var afeItems = db.ItemCode
-                        .Where(ic => afeItemCodeIds.Contains(ic.ItemCodeId)
-                                     && ic.Status == (int)StatusEnum.Active
-                                     && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
-                        .Select(ic => new SelectListItemCustome
-                        {
-                            Text = ic.ItemCodeName,
-                            Value = ic.ItemCodeId.ToString(),
-                            IsAsset = false,
-                            ItemDescription = ic.ItemDescription ?? ""
-                        }).ToList();
-
-                    fillPurchaseOrderNo.ListOfServicePurchaseOrder = afeItems;
-                    return fillPurchaseOrderNo;
-                }
-
-                //Else, fallback to PO + PriceSheet + Assets if AFE is not enforced
-
-                //  Get all PO items
+                // Step 1: Get all PO items
                 var categoryIdsCsv = string.Join(",", request.Categories);
                 var allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
 
@@ -3791,13 +3749,13 @@ namespace Rogue.API.Repository
                     .Where(x => itemCodeIds.Contains(x.ItemCodeId))
                     .ToDictionary(x => x.ItemCodeId, x => x.ItemDescription ?? "");
 
+                // User role/assignment setup
                 var user = db.Users.FirstOrDefault(u => u.ID == userId && u.Status != (int)StatusEnum.Deleted);
                 var userRoles = db.UserRoleMapping
                     .Where(r => r.UserId == userId)
                     .Join(db.Role, ur => ur.RoleId, r => r.RoleId, (ur, r) => r.RoleName)
                     .ToList();
                 var isSuperAdmin = userRoles.Contains("Super Admin");
-
                 var employee = db.Employee.FirstOrDefault(e => e.EmailId.Trim() == user.EmailId.Trim());
                 var employeeId = employee?.ID;
                 var assignedPOs = db.PurchaseOrderAssignToMapping
@@ -3805,25 +3763,33 @@ namespace Rogue.API.Repository
                     .Select(p => p.PurchaseOrderId)
                     .ToHashSet();
 
-                var allowedPOItems = allUnUsedPurchaseOrderNos
-                    .Where(p => isSuperAdmin || assignedPOs.Contains(Guid.Parse(p.POId)))
-                    .Select(p =>
+                var isAFEItemRestricted = false;
+                HashSet<Guid> afeItemCodeIds = null;
+
+                if (!string.IsNullOrEmpty(request.AFENumber))
+                {
+                    var afe = db.AFENumber.FirstOrDefault(x =>
+                        x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
+
+                    if (afe != null && afe.EnableServiceItems == true)
                     {
-                        var itemCodeId = Guid.Parse(p.ItemCodeId);
-                        itemCodeMap.TryGetValue(itemCodeId, out var description);
-                        return new SelectListItemCustome
+                        afeItemCodeIds = db.AFEJobTicketItemImageCounts
+                            .Where(x => x.AFENumberId == afe.AFENumberId)
+                            .Select(x => x.ItemCodeId)
+                            .ToHashSet();
+
+                        if (afeItemCodeIds != null && afeItemCodeIds.Count > 0)
                         {
-                            Text = "PO" + p.Text + " - " + p.ItemName,
-                            Value = p.POId + "," + p.ItemCodeId,
-                            IsAsset = false,
-                            ItemDescription = description
-                        };
-                    })
-                    .ToList();
+                            isAFEItemRestricted = true;
+                        }
+                        else
+                        {
+                            afeItemCodeIds = null; // fallback
+                        }
+                    }
+                }
 
-                fillPurchaseOrderNo.ListOfServicePurchaseOrder = allowedPOItems;
 
-                // Customer Price Sheet
                 string subCustomerName = null;
                 if (request.SubCustomerId.HasValue)
                 {
@@ -3848,43 +3814,85 @@ namespace Rogue.API.Repository
                     .Select(x => x.CustomerPriceSheetId)
                     .FirstOrDefault();
 
-                var customerPriceSheetItems = (from cpsd in db.CustomerPriceSheetDetail
-                                               join ic in db.ItemCode on cpsd.ItemCodeId equals ic.ItemCodeId
-                                               where cpsd.CustomerPriceSheetId == latestCustomerPriceSheetId
-                                                     && ic.Status == (int)StatusEnum.Active
-                                                     && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                     && cpsd.ItemCategoryId == itemCategoryId
-                                               select new SelectListItemCustome
-                                               {
-                                                   Text = ic.ItemCodeName,
-                                                   Value = Guid.Empty + "," + ic.ItemCodeId.ToString(),
-                                                   IsAsset = false,
-                                                   ItemDescription = ic.ItemDescription ?? ""
-                                               }).ToList();
 
-                fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange(customerPriceSheetItems);
+                if (isAFEItemRestricted)
+                {
+                    // Only fetch item codes that are in the AFE list
+                    var afeItems = db.ItemCode
+                        .Where(x => afeItemCodeIds.Contains(x.ItemCodeId)
+                                    && x.Status == (int)StatusEnum.Active
+                                    && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
+                        .Select(x => new SelectListItemCustome
+                        {
+                            Text = x.ItemCodeName,
+                            Value = Guid.Empty + "," + x.ItemCodeId.ToString(),
+                            IsAsset = false,
+                            ItemDescription = x.ItemDescription ?? ""
+                        })
+                        .ToList();
 
-                // Service Assets
-                var serviceAssets = (from ast in db.AssignAsset
-                                     join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
-                                     join ls in db.LeaseStartAsset on ast.Id equals ls.AssignAssetId
-                                     join ac in db.AssetCategory on ast.AssetCategoryId equals ac.AssetCategoryId
-                                     where ls.CustomerId == request.CustomerId
-                                           && ic.Status == (int)StatusEnum.Active
-                                           && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                           && ac.AssetCategoryName.ToLower() == "service"
-                                           && ast.AssetEventAndStatusId == 11
-                                           && !ast.IsDeleted
-                                     select new SelectListItemCustome
-                                     {
-                                         Text = ast.AssignAssetNo + " - " + ic.ItemName,
-                                         Value = ast.Id.ToString() + "," + ic.ItemCodeId.ToString(),
-                                         IsAsset = true,
-                                         ItemDescription = ic.ItemDescription ?? ""
-                                     }).Distinct().ToList();
+                    fillPurchaseOrderNo.ListOfServicePurchaseOrder = afeItems;
+                }
+                else
+                {
+                    // --- Use existing fallback: PO + PriceSheet + ServiceAssets ---
 
-                fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange(serviceAssets);
+                    var allowedPOItems = allUnUsedPurchaseOrderNos
+                        .Where(p => (isSuperAdmin || assignedPOs.Contains(Guid.Parse(p.POId))))
+                        .Select(p =>
+                        {
+                            var itemCodeId = Guid.Parse(p.ItemCodeId);
+                            itemCodeMap.TryGetValue(itemCodeId, out var description);
+                            return new SelectListItemCustome
+                            {
+                                Text = "PO" + p.Text + " - " + p.ItemName,
+                                Value = p.POId + "," + p.ItemCodeId,
+                                IsAsset = false,
+                                ItemDescription = description
+                            };
+                        })
+                        .ToList();
 
+                    fillPurchaseOrderNo.ListOfServicePurchaseOrder = allowedPOItems;
+
+                    // Add Price Sheet
+                    var customerPriceSheetItems = (from cpsd in db.CustomerPriceSheetDetail
+                                                   join ic in db.ItemCode on cpsd.ItemCodeId equals ic.ItemCodeId
+                                                   where cpsd.CustomerPriceSheetId == latestCustomerPriceSheetId
+                                                         && ic.Status == (int)StatusEnum.Active
+                                                         && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                         && cpsd.ItemCategoryId == itemCategoryId
+                                                   select new SelectListItemCustome
+                                                   {
+                                                       Text = ic.ItemCodeName,
+                                                       Value = Guid.Empty + "," + ic.ItemCodeId.ToString(),
+                                                       IsAsset = false,
+                                                       ItemDescription = ic.ItemDescription ?? ""
+                                                   }).ToList();
+
+                    fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange(customerPriceSheetItems);
+
+                    // Add Service Assets
+                    var serviceAssets = (from ast in db.AssignAsset
+                                         join ic in db.ItemCode on ast.ItemCodeId equals ic.ItemCodeId
+                                         join ls in db.LeaseStartAsset on ast.Id equals ls.AssignAssetId
+                                         join ac in db.AssetCategory on ast.AssetCategoryId equals ac.AssetCategoryId
+                                         where ls.CustomerId == request.CustomerId
+                                               && ic.Status == (int)StatusEnum.Active
+                                               && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                               && ac.AssetCategoryName.ToLower() == "service"
+                                               && ast.AssetEventAndStatusId == 11
+                                               && !ast.IsDeleted
+                                         select new SelectListItemCustome
+                                         {
+                                             Text = ast.AssignAssetNo + " - " + ic.ItemName,
+                                             Value = ast.Id.ToString() + "," + ic.ItemCodeId.ToString(),
+                                             IsAsset = true,
+                                             ItemDescription = ic.ItemDescription ?? ""
+                                         }).Distinct().ToList();
+
+                    fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange(serviceAssets);
+                }
                 return fillPurchaseOrderNo;
             }
             catch (Exception ex)
@@ -16011,13 +16019,20 @@ namespace Rogue.API.Repository
                 // Get AFE override value if exists and service items enabled
                 var afeOverride = db.AFEJobTicketItemImageCounts
                     .FirstOrDefault(x => x.AFENumberId == afe.AFENumberId && x.ItemCodeId == itemCodeId);
-                
+
                 //if ((afe.EnableServiceItems ?? false) && afeOverride != null)
                 //{
+                if (afeOverride != null)
+                {
                     afeImageCount = afeOverride.ImageCount;
-                    isAfeOverrideActive = true;
+                }
+                else
+                {
+                    afeImageCount = 0;
+                }
+                isAfeOverrideActive = true;
                 //}
-                if(afe.MinimumRequiredImages == false)
+                if (afe.MinimumRequiredImages == false)
                 {
                     afeImageCount = 0;
                 }

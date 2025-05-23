@@ -10292,23 +10292,23 @@ $(document).on('change', '.ServicesPOListIds', async function () {
             return false; // break loop
         }
     });
-    if (isDuplicate)
-    {
-        toastr.error("This value is already selected", "Error");
-        $dropdown.val('').trigger('change'); // reset to blank
-        $(`#image-count-${index}`).text(''); // clear image label
-        const $select = $row.find('.listEquipCharges');
+    //if (isDuplicate)
+    //{
+    //    toastr.error("This value is already selected", "Error");
+    //    $dropdown.val('').trigger('change'); // reset to blank
+    //    $(`#image-count-${index}`).text(''); // clear image label
+    //    const $select = $row.find('.listEquipCharges');
 
-        $select.prop('disabled', false);
-        $select.val('').trigger('change');
-        $select.prop('disabled', true);
-        $row.find('.qty ').val('');  // input
-        $row.find('.employeeRate ').val('');// input
-        $row.find('.ttlItem').val('');  // input
-        return;
-    }
-    else
-    {
+    //    $select.prop('disabled', false);
+    //    $select.val('').trigger('change');
+    //    $select.prop('disabled', true);
+    //    $row.find('.qty ').val('');  // input
+    //    $row.find('.employeeRate ').val('');// input
+    //    $row.find('.ttlItem').val('');  // input
+    //    return;
+    //}
+    //else
+    //{
         if (isMobileView) {
             GetServicePOItemDataMV(this);
         }
