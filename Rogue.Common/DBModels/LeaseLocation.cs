@@ -9,7 +9,6 @@ namespace Rogue.Common.DBModels
         public Guid LeaseLocationId { get; set; }
 
         public long CustomerId { get; set; }
-        public long? SubCustomerId { get; set; }
 
         public string LeaseLocationName { get; set; }
 
