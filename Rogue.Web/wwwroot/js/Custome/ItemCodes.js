@@ -1037,9 +1037,11 @@ $(document).ready(function () {
                 } else {
                     toastr.error(res.Message, "Error");
                 }
+                $(".divLoading").hide();
             },
             Errors: function () {
                 toastr.success("Server get error response.", "Success");
+                $(".divLoading").hide();
             }
         });
         return false;

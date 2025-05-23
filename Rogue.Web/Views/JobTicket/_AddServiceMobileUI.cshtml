@@ -19,7 +19,7 @@
 				<div class="col-12 col-sm-6 pt-2 mb-3">
 					<div class="table-column-head">Select Service</div>
 					<td width="22%">
-						<select id="ServicesPOListIds" onchange="GetServicePOItemDataMV(this);" class="form-control ServicesPOListIds po-dropdown select2-services" name="ServicesPOListIds" tabindex="11" data-index="@index">
+						<select onchange="GetServicePOItemDataMV(this);" class="form-control ServicesPOListIds po-dropdown select2-services" name="ServicesPOListIds" tabindex="11" data-index="@index">
 							<option value=''>-- Select --</option>
 							@if (Model.ListOfServicePurchaseOrder != null)
 							{
@@ -80,13 +80,13 @@
 				<div class="col-12 col-sm-6">
 					<div class="table-column-head">Quantity</div>
 					<div class="table-column-content">
-						@Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control qty text-right", @onchange = "CalculationTaxesPOSMV(this,true,6);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
+						@Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control qty text-right", @onchange = "CalculationTaxesServiceMV(this,true,6);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
 					</div>
 				</div>
 				<div class="col">
 					<div class="table-column-head">Rate ($)</div>
 					<div class="table-column-content">
-						@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @onchange = "CalculationTaxesPOSMV(this,true,6);", @type = "number", @step = "any" })
+						@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @onchange = "CalculationTaxesServiceMV(this,true,6);", @type = "number", @step = "any" })
 					</div>
 				</div>
 				<div class="col-auto d-flex align-items-center">

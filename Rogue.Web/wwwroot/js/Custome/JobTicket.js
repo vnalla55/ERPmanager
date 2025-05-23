@@ -264,6 +264,8 @@ $(document).ready(function () {
     $(".po-dropdown").select2();
     $("#CustomerId").select2();
     $("#CustomerForemanId").select2();
+    initializeServiceSelect2('#tblServices');
+    initializeServiceSelect2('.container-fluid');
     $(function () {
         var leaseLocationId = $('#hdnLeaseLocationId').val();
         var leaseLocationName = $('#hdnLeaseLocationName').val();

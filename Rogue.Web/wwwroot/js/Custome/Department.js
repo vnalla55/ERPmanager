@@ -119,32 +119,34 @@ $(document).on("change", "#BranchLocationId", function (e) {
         contentType: "application/json; charset=utf-8",
         success: function (response, Status, xhr) {
             if (response.Code == 200 && response.Data != undefined) {
-                $("#AlternateApproverId").empty();
-                var $select = $('#AlternateApproverId');
+                //$("#AlternateApproverId").empty();
+                //var $select = $('#AlternateApproverId');
 
-                var groupedData = response.Data.ListOfAlternateApprover.reduce((groups, item) => {
-                    groups[item.Group.Name] = groups[item.Group.Name] || [];
-                    groups[item.Group.Name].push(item);
-                    return groups;
-                }, {});
+                //var groupedData = response.Data.ListOfAlternateApprover.reduce((groups, item) => {
+                //    groups[item.Group.Name] = groups[item.Group.Name] || [];
+                //    groups[item.Group.Name].push(item);
+                //    return groups;
+                //}, {});
 
-                for (var group in groupedData) {
-                    if (groupedData.hasOwnProperty(group)) {
-                        var $optgroup = $('<optgroup>').attr('label', group);
-                        groupedData[group].forEach(function (manager) {
-                            var $option = $('<option>')
-                                .attr('value', manager.Value)
-                                .text(manager.Text);
+                //for (var group in groupedData) {
+                //    if (groupedData.hasOwnProperty(group)) {
+                //        var $optgroup = $('<optgroup>').attr('label', group);
+                //        groupedData[group].forEach(function (manager) {
+                //            var $option = $('<option>')
+                //                .attr('value', manager.Value)
+                //                .text(manager.Text);
 
-                            //if (selectedDepartmentManagerId.toUpperCase() === manager.Value.toUpperCase()) {
-                            //    $option.attr('selected', 'selected');
-                            //}
+                //            //if (selectedDepartmentManagerId.toUpperCase() === manager.Value.toUpperCase()) {
+                //            //    $option.attr('selected', 'selected');
+                //            //}
 
-                            $optgroup.append($option);
-                        });
-                        $select.append($optgroup);
-                    }
-                }
+                //            $optgroup.append($option);
+                //        });
+                //        $select.append($optgroup);
+                //    }
+                //}
+
+                // TEMP
 
                 $("#DepartmentManagerId").empty();
                 var $selectDM = $('#DepartmentManagerId');
@@ -430,7 +432,7 @@ function DeptCustomerValidation() {
             BranchLocationId: { required: true },
             Status: { required: true },
             DepartmentManagerId: { required: true },
-            AlternateApproverId: { required: true },
+            //AlternateApproverId: { required: true },              //TEMP
         },
         highlight: function (element) {
             $(element).closest('.form-group').addClass('has-error');
