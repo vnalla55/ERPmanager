@@ -16616,8 +16616,10 @@ namespace Rogue.API.Repository
                         select doc
                     ).Count();
                 }
-
-                result.Add(new JobTicketServiceDetailViewModel
+				var filteredItemClassList = jobTicket.ListOfClass
+	            .Where(x => jobTicket.ItemClassIds.Contains(Convert.ToInt64(x.Value)))
+	            .ToList();
+				result.Add(new JobTicketServiceDetailViewModel
                 {
                     Id = jts.Id,
                     JobTicketId = jts.JobTicketId,
@@ -16642,8 +16644,9 @@ namespace Rogue.API.Repository
                     UOMType = uomt?.MeasureTypeName,
                     Amount = jts.Quantity * (finalRate ?? 0),
                     ListOfEquipmentChargesType = equipmentCharges,
-                    ListOfItemClass = jobTicket.ListOfClass,
-                    ListOfServicePurchaseOrder = FillServicePurchaseOrderNo(new PoToItemViewModel
+                    //ListOfItemClass = jobTicket.ListOfClass,
+                    ListOfItemClass = filteredItemClassList,
+					ListOfServicePurchaseOrder = FillServicePurchaseOrderNo(new PoToItemViewModel
                     {
                         CustomerId = customerId,
                         BranchLocationId = branchId,
