@@ -205,7 +205,7 @@ namespace Rogue.API.Repository
             {
                 AFENumberViewModel aFENumberViewModel = (from a in db.AFENumber
                                                          where a.Status != (int)StatusEnum.Deleted
-                                                         && a.AFENumberId.ToString() == aFENumberId
+                                                               && a.AFENumberId.ToString() == aFENumberId
                                                          select new AFENumberViewModel()
                                                          {
                                                              AFENumberId = a.AFENumberId,
@@ -225,60 +225,66 @@ namespace Rogue.API.Repository
                                                              MinimumRequiredImages = (bool)a.MinimumRequiredImages,
                                                              EnableServiceItems = (bool)a.EnableServiceItems,
                                                          }).FirstOrDefault();
+
                 if (aFENumberViewModel != null)
                 {
-                    aFENumberViewModel.ListOfCustomer = (from r in db.Customer
-                                                         where r.Status == (int)StatusEnum.Active
-                                                                  && r.IsSubCustomer == false
-                                                                  && r.ParentCustomerId == null
-                                                         orderby r.CustomerName ascending
-                                                         select new SelectListItem()
-                                                         {
-                                                             Text = r.CustomerName,
-                                                             Value = r.CustomerId.ToString(),
-                                                         }).ToList();
-                    aFENumberViewModel.ListOfSubCustomer = (from c in db.Customer
-                                                            where c.Status == (int)StatusEnum.Active
-                                                                  && c.IsSubCustomer == true
-                                                                  && c.ParentCustomerId != null
-                                                            orderby c.CustomerName
-                                                            select new SelectListItem
-                                                            {
-                                                                Text = c.CustomerName,
-                                                                Value = c.CustomerId.ToString()
-                                                            }).ToList();
-                    aFENumberViewModel.ListOfleaselocations = (from r in db.LeaseLocation
-                                                               where r.Status == (int)StatusEnum.Active
-                                                               && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                               && r.CustomerId == aFENumberViewModel.CustomerId
-                                                               orderby r.LeaseLocationName ascending
-                                                               select new SelectListItem()
-                                                               {
-                                                                   Text = r.LeaseLocationName,
-                                                                   Value = r.LeaseLocationId.ToString(),
-                                                               }).ToList();
-                    aFENumberViewModel.BranchIds = (from x in db.AFEBranchLocationMapping
-                                                    where x.AFENumberId == aFENumberViewModel.AFENumberId
-                                                    select x.BranchLocationId
-                                                       ).ToList();
+                    //Get ParentCustomerId from the selected Customer
+                    long? parentCustomerId = db.Customer
+                        .Where(c => c.CustomerId == aFENumberViewModel.CustomerId)
+                        .Select(c => c.CustomerId)
+                        .FirstOrDefault();
+
+                    aFENumberViewModel.ListOfCustomer = db.Customer
+                        .Where(r => r.Status == (int)StatusEnum.Active
+                                    && !r.IsSubCustomer
+                                    && r.ParentCustomerId == null)
+                        .OrderBy(r => r.CustomerName)
+                        .Select(r => new SelectListItem
+                        {
+                            Text = r.CustomerName,
+                            Value = r.CustomerId.ToString()
+                        }).ToList();
+
+                    //Filter subcustomers only for that parent
+                    aFENumberViewModel.ListOfSubCustomer = db.Customer
+                        .Where(c => c.Status == (int)StatusEnum.Active
+                                    && c.IsSubCustomer == true
+                                    && c.ParentCustomerId == parentCustomerId)
+                        .OrderBy(c => c.CustomerName)
+                        .Select(c => new SelectListItem
+                        {
+                            Text = c.CustomerName,
+                            Value = c.CustomerId.ToString()
+                        }).ToList();
+
+                    aFENumberViewModel.ListOfleaselocations = db.LeaseLocation
+                        .Where(r => r.Status == (int)StatusEnum.Active
+                                    && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                    && r.SubCustomerId == aFENumberViewModel.SubCustomerId)
+                        .OrderBy(r => r.LeaseLocationName)
+                        .Select(r => new SelectListItem
+                        {
+                            Text = r.LeaseLocationName,
+                            Value = r.LeaseLocationId.ToString()
+                        }).ToList();
+
+                    aFENumberViewModel.BranchIds = db.AFEBranchLocationMapping
+                        .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
+                        .Select(x => x.BranchLocationId)
+                        .ToList();
+
                     aFENumberViewModel.ListOfBranch = (from blm in db.BranchLocationCustomerMapping
                                                        join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
+                                                       where blm.CustomerId == aFENumberViewModel.CustomerId
+                                                             && bl.Status == (int)StatusEnum.Active
                                                        orderby bl.BranchLocationName
-                                                       where blm.CustomerId == aFENumberViewModel.CustomerId && bl.Status == (int)StatusEnum.Active
                                                        select new SelectListItem
                                                        {
                                                            Text = bl.BranchLocationName,
-                                                           Value = blm.BranchId.ToString(),
+                                                           Value = blm.BranchId.ToString()
                                                        }).ToList();
 
-                    //if (!string.IsNullOrWhiteSpace(aFENumberViewModel.AFENumberOrAFEProperty))
-                    //{
-                    //    aFENumberViewModel.RelatedJobTickets = GetJobTicketsWithDetailsByAFE(
-                    //        aFENumberViewModel.AFENumberOrAFEProperty,
-                    //        aFENumberViewModel.AFENumberId
-                    //    );
-                    //}
-                    // Load manual image counts from AFEJobTicketItemImageCount
+                    // Load manual image counts
                     aFENumberViewModel.ImageCounts = db.AFEJobTicketItemImageCounts
                         .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
                         .Select(x => new ImageCountUpdateViewModel
