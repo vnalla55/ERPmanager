@@ -1136,23 +1136,11 @@ namespace Rogue.API.Repository
                     var itemCodeId = req.ItemCodeId;
                     int requiredCount = req.ImageCount;
 
-                    int actualCount = db.JobTicketServiceDetail
-                        .Where(detail => detail.ItemCodeId == itemCodeId &&
-                                         db.JobTicket.Any(jt => jt.JobTicketId == detail.JobTicketId && jt.AFENumber == afeNumber))
-                        .Count();
-
-                    if (actualCount < requiredCount)
-                    {
-                        string itemName = db.ItemCode
-                            .Where(ic => ic.ItemCodeId == itemCodeId)
-                            .Select(ic => ic.ItemCodeName)
-                            .FirstOrDefault() ?? itemCodeId.ToString();
-                        errors.Add($"Item: {itemName} requires {requiredCount} images, found {actualCount}.");
-                    }
-
+                    // Check if item is used in any Job Ticket under this AFE
                     bool serviceUsed = db.JobTicketServiceDetail
                         .Any(detail => detail.ItemCodeId == itemCodeId &&
-                                       db.JobTicket.Any(jt => jt.JobTicketId == detail.JobTicketId && jt.AFENumber == afeNumber));
+                                       db.JobTicket.Any(jt => jt.JobTicketId == detail.JobTicketId &&
+                                                              jt.AFENumber == afeNumber));
 
                     if (!serviceUsed)
                     {
@@ -1161,6 +1149,23 @@ namespace Rogue.API.Repository
                             .Select(ic => ic.ItemCodeName)
                             .FirstOrDefault() ?? itemCodeId.ToString();
                         errors.Add($"Item: {itemName} is not used in any Job Ticket.");
+                        continue; // No need to check images if service isn't used
+                    }
+
+                    // Count actual uploaded images from JobTicketDocuments for this AFE + ItemCodeId
+                    int actualImageCount = (from doc in db.JobTicketDocuments
+                                            join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
+                                            where jt.AFENumber == afeNumber && doc.ItemCodeId == itemCodeId
+                                            select doc).Count();
+
+                    if (actualImageCount < requiredCount)
+                    {
+                        string itemName = db.ItemCode
+                            .Where(ic => ic.ItemCodeId == itemCodeId)
+                            .Select(ic => ic.ItemCodeName)
+                            .FirstOrDefault() ?? itemCodeId.ToString();
+
+                        errors.Add($"Item: {itemName} requires {requiredCount} images, found {actualImageCount}.");
                     }
                 }
 
@@ -1171,6 +1176,7 @@ namespace Rogue.API.Repository
                     return response;
                 }
 
+                // All validations passed — mark AFE as Closed
                 afe.ApprovedStatus = (int)ApprovedStatusEnum.Closed;
                 afe.UpdatedDate = DateTime.UtcNow;
                 db.Entry(afe).State = EntityState.Modified;
@@ -1186,6 +1192,7 @@ namespace Rogue.API.Repository
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = "An error occurred while closing AFE.";
             }
+
             return response;
         }
     }
