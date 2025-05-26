@@ -135,6 +135,7 @@ namespace Rogue.API.Repository
         ApiResponseModel MinimumRequiredImages(bool isMinimumRequiredimages, string AfeNumberId);
 
         ApiResponseModel DeleteImageCountItem(string AfeNumberId, string itemCodeId);
+        List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
     }
 
     public class AFENumberRepo : IAFENumberRepo
@@ -208,6 +209,7 @@ namespace Rogue.API.Repository
                                                              AFENumberId = a.AFENumberId,
                                                              AFENumberOrAFEProperty = a.AFENumberOrAFEProperty,
                                                              CustomerId = a.CustomerId,
+                                                             SubCustomerId = a.SubCustomerId,
                                                              LeaseLocationId = a.LeaseLocationId,
                                                              Note = a.Note,
                                                              ApprovedStatus = a.ApprovedStatus,
@@ -225,12 +227,24 @@ namespace Rogue.API.Repository
                 {
                     aFENumberViewModel.ListOfCustomer = (from r in db.Customer
                                                          where r.Status == (int)StatusEnum.Active
+                                                                  && r.IsSubCustomer == false
+                                                                  && r.ParentCustomerId == null
                                                          orderby r.CustomerName ascending
                                                          select new SelectListItem()
                                                          {
                                                              Text = r.CustomerName,
                                                              Value = r.CustomerId.ToString(),
                                                          }).ToList();
+                    aFENumberViewModel.ListOfSubCustomer = (from c in db.Customer
+                                                            where c.Status == (int)StatusEnum.Active
+                                                                  && c.IsSubCustomer == true
+                                                                  && c.ParentCustomerId != null
+                                                            orderby c.CustomerName
+                                                            select new SelectListItem
+                                                            {
+                                                                Text = c.CustomerName,
+                                                                Value = c.CustomerId.ToString()
+                                                            }).ToList();
                     aFENumberViewModel.ListOfleaselocations = (from r in db.LeaseLocation
                                                                where r.Status == (int)StatusEnum.Active
                                                                && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
@@ -315,6 +329,7 @@ namespace Rogue.API.Repository
                 }
                 aFENumber.AFENumberOrAFEProperty = request.AFENumberOrAFEProperty;
                 aFENumber.CustomerId = request.CustomerId;
+                aFENumber.SubCustomerId = request.SubCustomerId;
                 aFENumber.LeaseLocationId = request.LeaseLocationId;
                 aFENumber.Note = request.Note;
                 aFENumber.EnableServiceItems = request.EnableServiceItems;
@@ -524,6 +539,7 @@ namespace Rogue.API.Repository
                 {
                     ListOfCustomer = (from r in db.Customer
                                       where r.Status == (int)StatusEnum.Active
+                                      && r.ParentCustomerId == null && r.IsSubCustomer ==false
                                       orderby r.CustomerName ascending
                                       select new SelectListItem()
                                       {
@@ -680,6 +696,7 @@ namespace Rogue.API.Repository
                 var ListOfCustomer = (from a in db.AFENumber
                                       join c in db.Customer on a.CustomerId equals c.CustomerId
                                       where a.Status != (int)StatusEnum.Deleted
+                                      && c.ParentCustomerId == null && c.IsSubCustomer == false
                                       orderby c.CustomerName ascending
                                       select new SelectListItem()
                                       {
@@ -708,6 +725,30 @@ namespace Rogue.API.Repository
                 response.Message = $"CustomersList failed.";
                 response.Data = new List<SelectListItem>();
                 return response;
+            }
+        }
+
+        public List<SelectListItem> GetSubCustomersByParent(long parentCustomerId)
+        {
+            try
+            {
+                var subCustomers = (from c in db.Customer
+                                    where c.Status == (int)StatusEnum.Active
+                                          && c.IsSubCustomer == true
+                                          && c.ParentCustomerId == parentCustomerId
+                                    orderby c.CustomerName
+                                    select new SelectListItem
+                                    {
+                                        Text = c.CustomerName,
+                                        Value = c.CustomerId.ToString()
+                                    }).ToList();
+
+                return subCustomers;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo GetSubCustomersByParent - {ex}");
+                return new List<SelectListItem>();
             }
         }
 

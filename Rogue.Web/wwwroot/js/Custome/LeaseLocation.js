@@ -387,30 +387,98 @@ $(document).on("change", "#StateId", function (e) {
 
 });
 
-$(document).on("change", "#CustomerId", function (e) {
-    var _url = '/LeaseLocation/GetBranchLocation?CustomerId=' + $(this).val();
+//$(document).on("change", "#CustomerId", function (e) {
+//    var _url = '/LeaseLocation/GetBranchLocation?CustomerId=' + $(this).val();
+//    $.ajax({
+//        url: _url,
+//        type: "Get",
+//        dataType: "json",
+//        traditional: true,
+//        contentType: "application/json; charset=utf-8",
+//        success: function (response, Status, xhr) {
+//            $("#BranchsIds").empty();
+//            if (response.Code == 200 && response.Data != undefined) {
+//                if (response.Data.length > 0) {
+//                    for (var i = 0; i < response.Data.length; i++) {
+//                        $("#BranchsIds").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
+//                    }
+//                }
+//            }
+//            $("#BranchsIds").trigger("chosen:updated");
+//        },
+//        error: function () {
+//        }
+//    });
+
+//});
+
+
+$(document).on("change", "#CustomerId", function () {
+    const customerId = $(this).val();
+
+    // Reset fields
+    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+    $("#BranchIds").empty().append("<option value=''>-- Select Branch --</option>").trigger("chosen:updated");
+    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+    if (!customerId) return;
+
+    // 1. Get Sub Customers based on CustomerId
     $.ajax({
-        url: _url,
-        type: "Get",
+        url: '/LeaseLocation/GetSubCustomers?customerId=' + customerId,
+        type: "GET",
         dataType: "json",
-        traditional: true,
-        contentType: "application/json; charset=utf-8",
-        success: function (response, Status, xhr) {
-            $("#BranchsIds").empty();
-            if (response.Code == 200 && response.Data != undefined) {
-                if (response.Data.length > 0) {
-                    for (var i = 0; i < response.Data.length; i++) {
-                        $("#BranchsIds").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
-                    }
-                }
-            }
-            $("#BranchsIds").trigger("chosen:updated");
+        success: function (response) {
+            const data = response.Data || [];
+            $.each(data, function (i, item) {
+                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+            });
         },
         error: function () {
+            toastr.error("Failed to load sub customers.");
         }
     });
 
+    // 2. Get Branch Locations for the Customer
+    $.ajax({
+        url: '/LeaseLocation/FillBranchsLocations?CustomerId=' + customerId,
+        type: "GET",
+        dataType: "json",
+        success: function (response) {
+            const branches = response.Data?.ListOfBranch || [];
+            $.each(branches, function (i, item) {
+                $("#BranchIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+            });
+            $("#BranchIds").trigger("chosen:updated");
+        },
+        error: function () {
+            toastr.error("Failed to load branch locations.");
+        }
+    });
 });
+
+//$(document).on("change", "#SubCustomerId", function () {
+//    const subCustomerId = $(this).val();
+//    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+//    if (!subCustomerId) return;
+
+//    // 3. Get Lease Locations based on SubCustomerId
+//    $.ajax({
+//        url: '/LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=' + subCustomerId, // Updated URL
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            const leases = response.Data || [];
+//            $.each(leases, function (i, item) {
+//                $("#LeaseLocationId").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//        },
+//        error: function () {
+//            toastr.error("Failed to load lease locations.");
+//        }
+//    });
+//});
 
 
 $(document).on("change", "#CountyId", function (e) {
@@ -536,6 +604,10 @@ $(document).ready(function () {
     $(document).on("submit", "#formLeaseLocation", function (e) {
         LeaseLocationValidation();
         e.preventDefault();
+        const selectedBranches = $("#BranchIds").val(); // array of string
+        if (selectedBranches && selectedBranches.length > 0) {
+            $('input[name="BranchsIdsJson"]').val(JSON.stringify(selectedBranches.map(Number)));
+        }
         var form = $(this);
         form.ajaxSubmit({
             beforeSubmit: function () {
