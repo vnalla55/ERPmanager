@@ -1193,5 +1193,22 @@ namespace Rogue.Web.Controllers
 			return Json(response);
 		}
 
-	}
+        [HttpPost]
+        public IActionResult CloseAFENumber(Guid id)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("AFENumber/CloseAFENumber?afeNumberId=" + id, null, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("AFENumber - CloseAFENumber " + ex.Message);
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+            }
+            return Json(response);
+        }
+    }
 }

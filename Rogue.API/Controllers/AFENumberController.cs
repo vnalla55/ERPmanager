@@ -122,9 +122,9 @@ namespace Rogue.API.Controllers
                     request.CreatedBy = Guid.Parse(userId);
                     request.CreatedDate = DateTime.UtcNow;
                 }
-                 var firstName = _claimsHelper.GetFirstNameFromClaims(User.Identity as ClaimsIdentity);
-                 var lastName = _claimsHelper.GetLastNameFromClaims(User.Identity as ClaimsIdentity);
-                response = _afeNumberRepo.SaveAFENumber(request, firstName+" "+ lastName);
+                var firstName = _claimsHelper.GetFirstNameFromClaims(User.Identity as ClaimsIdentity);
+                var lastName = _claimsHelper.GetLastNameFromClaims(User.Identity as ClaimsIdentity);
+                response = _afeNumberRepo.SaveAFENumber(request, firstName + " " + lastName);
             }
             catch (Exception ex)
             {
@@ -594,46 +594,64 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
 
-		[HttpPost]
-		[Route("minimumRequiredImages")]
-		public IActionResult minimumRequiredImages([FromBody] MinimumRequiredImagesUpdateModel minimumRequiredImagesUpdateModel)
-		{
-			ApiResponseModel response = new ApiResponseModel();
-			try
-			{
+        [HttpPost]
+        [Route("minimumRequiredImages")]
+        public IActionResult minimumRequiredImages([FromBody] MinimumRequiredImagesUpdateModel minimumRequiredImagesUpdateModel)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
                 bool isMinimumRequiredimages = minimumRequiredImagesUpdateModel.MinimumRequiredImages;
                 string AfeNumberId = minimumRequiredImagesUpdateModel.AfeNumberId;
-				response = _afeNumberRepo.MinimumRequiredImages(isMinimumRequiredimages, AfeNumberId);
-			}
-			catch (Exception ex)
-			{
-				_logger.LogError($"AFENumberController minimumRequiredImages - {ex}");
-				response.Code = (int)HttpStatusCode.InternalServerError;
-				response.Message = CommonString.InternalServerError;
-			}
+                response = _afeNumberRepo.MinimumRequiredImages(isMinimumRequiredimages, AfeNumberId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController minimumRequiredImages - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
 
-			return StatusCode(response.Code, response);
-		}
+            return StatusCode(response.Code, response);
+        }
 
-		[HttpPost]
-		[Route("DeleteImageCountItem")]
-		public IActionResult DeleteImageCountItem([FromBody] DeleteAfeLineItem deleteAfeLineItem)
+        [HttpPost]
+        [Route("DeleteImageCountItem")]
+        public IActionResult DeleteImageCountItem([FromBody] DeleteAfeLineItem deleteAfeLineItem)
         {
-			ApiResponseModel response = new ApiResponseModel();
-			try
-			{
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
                 string itemCodeId = deleteAfeLineItem.itemCodeId;
                 string AfeNumberId = deleteAfeLineItem.afeNumber;
-				response = _afeNumberRepo.DeleteImageCountItem(AfeNumberId, itemCodeId);
-			}
-			catch (Exception ex)
-			{
-				_logger.LogError($"AFENumberController minimumRequiredImages - {ex}");
-				response.Code = (int)HttpStatusCode.InternalServerError;
-				response.Message = CommonString.InternalServerError;
-			}
+                response = _afeNumberRepo.DeleteImageCountItem(AfeNumberId, itemCodeId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController DeleteImageCountItem - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
 
-			return StatusCode(response.Code, response);
-		}
-	}
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpPost]
+        [Route("CloseAFENumber")]
+        public IActionResult CloseAFENumber([FromQuery] Guid afeNumberId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _afeNumberRepo.CloseAFENumber(afeNumberId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController CloseAFENumber - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+    }
 }

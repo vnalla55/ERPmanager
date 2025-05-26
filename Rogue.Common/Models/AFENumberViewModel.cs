@@ -40,7 +40,10 @@ namespace Rogue.Common.Models
                     return "";
             }
         }
-
+        public DateTime? ReceivedDate { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? DueDate { get; set; }
+        public DateTime? EndDate { get; set; }
         public string ApprovedBy { get; set; }
 
         public string CreatedByName { get; set; }
@@ -111,6 +114,10 @@ namespace Rogue.Common.Models
         public Guid ItemCodeId { get; set; }
         public string ItemCodeName { get; set; }
         public int ImageCount { get; set; }
+        public DateTime? ReceivedDate { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? DueDate { get; set; }
+        public DateTime? EndDate { get; set; }
     }
 
     public class ItemCodeDropdownModel

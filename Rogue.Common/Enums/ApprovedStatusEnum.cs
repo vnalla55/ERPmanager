@@ -9,6 +9,7 @@ namespace Rogue.Common.Enums
         Approved = 2,
         Rejected = 3,
         Void = 4,
+        Closed = 5,
         //UnApproved=4
     }
 
