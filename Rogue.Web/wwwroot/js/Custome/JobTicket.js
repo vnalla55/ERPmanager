@@ -262,6 +262,23 @@ $(document).ready(function () {
         width: '100%'
     });
     $(".po-dropdown").select2();
+    var selectedArr = [];
+    $('.ServicesPOListIds').each(function () {
+        var selectedval = $(this).val();
+        if (selectedval) {
+            selectedArr.push(selectedval);
+        }
+    });
+    $('.ServicesPOListIds').each(function () {
+        const $select = $(this);
+        $select.find('option').each(function () {
+            const optionVal = $(this).attr('value');
+            if (optionVal && selectedArr.includes(optionVal) && !$select.val()?.includes(optionVal)) {
+                $(this).remove();
+            }
+        });
+    });
+
     $("#CustomerId").select2();
     $("#CustomerForemanId").select2();
     initializeServiceSelect2('#tblServices');
@@ -8524,6 +8541,7 @@ function GetPOListService() {
 }
 
 function SetServicePoBlankItemToGrid() {
+    debugger;
     var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
@@ -8679,6 +8697,22 @@ function GetServicePOItemData(that) {
             console.error("Error in GetServicePOItemData:", jqXHR);
         },
         complete: function (jqXHR, status) {
+            var selectedArr = [];
+            $('.ServicesPOListIds').each(function () {
+                var selectedval = $(this).val();
+                if (selectedval) {
+                    selectedArr.push(selectedval);
+                }
+            });
+            $('.ServicesPOListIds').each(function () {
+                const $select = $(this);
+                $select.find('option').each(function () {
+                    const optionVal = $(this).attr('value');
+                    if (optionVal && selectedArr.includes(optionVal) && !$select.val()?.includes(optionVal)) {
+                        $(this).remove();
+                    }
+                });
+            });
         }
     });
 }
@@ -8879,6 +8913,8 @@ function RemovePoItemRow(that, id) {
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Service', qty: quantity });
 
             var index = $row.attr('data-index');
+            if(serviceFiles[index]!=null)
+            serviceFiles[index] = [];
             $row.remove();
             $(`#tblServices`)
                 .find(`.image-row[data-index="${index}"]`)

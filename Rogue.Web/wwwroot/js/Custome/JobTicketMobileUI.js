@@ -978,6 +978,22 @@ function GetServicePOItemDataMV(that) {
             console.error("Error in GetServicePOItemDataMV:", jqXHR);
         },
         complete: function (jqXHR, status) {
+            var selectedArr = [];
+            $('.ServicesPOListIds').each(function () {
+                var selectedval = $(this).val();
+                if (selectedval) {
+                    selectedArr.push(selectedval);
+                }
+            });
+            $('.ServicesPOListIds').each(function () {
+                const $select = $(this);
+                $select.find('option').each(function () {
+                    const optionVal = $(this).attr('value');
+                    if (optionVal && selectedArr.includes(optionVal) && !$select.val()?.includes(optionVal)) {
+                        $(this).remove();
+                    }
+                });
+            });
         }
     });
 }
@@ -2594,6 +2610,8 @@ function RemovePoItemRowMV(that, id) {
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Service', qty: quantity });
 
             var index = $row.attr('data-index');
+            if (serviceFiles[index] != null)
+                serviceFiles[index] = [];
             $row.remove();
             $(`.mobileviewjtservice`)
                 .find(`.image-upload-row[data-index="${index}"]`)

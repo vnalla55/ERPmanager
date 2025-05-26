@@ -13,99 +13,49 @@
 	var serviceItemCount = Model.ImageCounts?.Count ?? 0;
 }
 <style>
-	.service-item-row {
-		display: flex;
-		margin: 0 -5px;
+
+	.service_table tr th {
+		border: none;
+		vertical-align: middle;
+		white-space: nowrap;
+		padding: 2px 4px;
 	}
 
-		.service-item-row > div {
-			padding: 0 5px;
-			max-width: none;
-		}
-
-		.service-item-row .col-md-1 {
-			width: auto;
-			max-width: 62px;
-			min-width: 62px;
-		}
-
-		.service-item-row .col-md-3 {
-			width: 50%;
-			flex: 0 0 50%;
-		}
-
-		.service-item-row .col-md-2 {
-			width: 10%;
-			flex: 0 0 10%;
-			max-width: none;
-			flex: auto;
-		}
-
-	@@media (max-width:1199px) {
-		.service-item-row .col-md-3 {
-			width: 40%;
-			flex: 0 0 40%;
-		}
-
-		.service-item-row .col-md-2 {
-			width: 12%;
-			flex: 0 0 12%;
-		}
+	.service_table tr td {
+		border: none;
+		vertical-align: middle;
+		padding: 0 4px 8px;
 	}
 
-	@@media (max-width:991px) {
-		.service-item-row {
-			flex-wrap: wrap;
-			row-gap: 6px;
-		}
-
-			.service-item-row .col-md-3 {
-				width: 50%;
-				flex: 0 0 50%;
-			}
-
-			.service-item-row .col-md-2 {
-				width: 16%;
-				flex: 0 0 16%;
-			}
+	.service_table .date_col {
+		max-width: 200px;
+		width: 200px;
+		min-width: 200px;
+		text-align: center;
 	}
 
-	@@media (max-width:767px) {
-		.service-item-row .col-md-2 {
-			min-width: 140px;
-		}
-
-		.service-item-row .col-md-1 {
-			min-width: 70px;
-		}
-
-		.service-item-row .col-md-3 {
-			min-width: 275px;
-		}
+	.service_table .image_count_col {
+		max-width: 93px;
+		width: 93px;
+		min-width: 93px;
+		text-align: center;
 	}
 
-	@@media (max-width:425px) {
-		.service-item-row .col-md-3, .service-item-row .col-md-2 {
-			width: 100%;
-			flex: 0 0 100%;
-		}
-
-		.service-item-row .col-md-1 {
-			width: 100%;
-			max-width: 100%;
-		}
-
-		.service-item-row > div:nth-last-child(2) {
-			width: calc(100% - 50px);
-			flex: 0 0 calc(100% - 50px);
-		}
-
-		.service-item-row > div:nth-last-child(1) {
-			width: 50px;
-			min-width: 50px;
-		}
+	.service_table .action_col {
+		max-width: 50px;
+		width: 50px;
+		min-width: 50px;
 	}
 
+	.service_table input.form-control {
+		max-width: 192px;
+		padding: 6px 6px 6px 9px;
+	}
+
+	.service_table .select2-selection.select2-selection--single {
+		padding-left: 3px !important;
+		padding-right: 0 !important;
+	}
 </style>
 <div class="container-fluid">
 	<div class="row align-items-center">
@@ -306,51 +256,76 @@
 													<i class="fas fa-plus"></i> Add Service Item
 												</button>
 											</div>
-											<div id="manualServiceItemsContainer">
-												@{
-													var manualIndex = 0;
-													var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-													foreach (var item in Model.ImageCounts)
-													{
-														var name = item.ItemCodeName?.Trim();
-														if (!string.IsNullOrEmpty(name) && !seenNames.Contains(name))
+											<div class="table-responsive">
+												<table class="table service_table mb-0">
+													<thead>
+														<tr>
+														<th class="service_col">Service Item</th>
+														<th class="image_count_col">Image Count</th>
+														<th class="date_col">Received Date</th>
+														<th class="date_col">Start Date</th>
+														<th class="date_col">Due Date</th>
+														<th class="date_col">End Date</th>
+														<th class="action_col"></th>
+														</tr>
+													</thead>
+												<tbody id="manualServiceItemsContainer">
+													@{
+														var manualIndex = 0;
+														var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+														foreach (var item in Model.ImageCounts)
 														{
-															seenNames.Add(name);
-																<div class="mb-2 service-item-row" data-index="@manualIndex" data-selected-id="@item.ItemCodeId">
-																	<div class="col-md-3">
+															var name = item.ItemCodeName?.Trim();
+															if (!string.IsNullOrEmpty(name) && !seenNames.Contains(name))
+															{
+																seenNames.Add(name);
+																<tr class="service-item-row" data-index="@manualIndex" data-selected-id="@item.ItemCodeId">
+																	<td>
 																		<select class="form-control service-item-dropdown"
 																				name="ImageCounts[@manualIndex].ItemCodeId"
 																				required
 																				data-initial="@item.ItemCodeId"></select>
-																	</div>
-																	<div class="col-md-1">
+																	</td>
+																	<td>
 																		<input type="number"
-																		   	class="form-control image-count-input"
-																		   	name="ImageCounts[@manualIndex].ImageCount"
-																		   	value="@item.ImageCount" min="0" />
-																	</div>
-																	@*<div class="col-md-2">
-																	<input type="number" class="form-control image-count-input" min="0" />
-																</div>
-																<div class="col-md-2">
-																	<input type="number" class="form-control image-count-input" min="0" />
-																</div>
-																<div class="col-md-2">
-																	<input type="number" class="form-control image-count-input" min="0" />
-																</div>
-																<div class="col-md-2">
-																	<input type="number" class="form-control image-count-input" min="0" />
-																</div>*@
-																	<div class="col-md-1">
-																		<button type="button" class="btn btn-sm btn-danger remove-service-item"><i class="fas fa-trash"></i></button>
-																	</div>
-																</div>
-															manualIndex++;
+																			   class="form-control image-count-input"
+																			   name="ImageCounts[@manualIndex].ImageCount"
+																			   value="@item.ImageCount" min="0" />
+																	</td>
+																	<td>
+																		<input type="datetime-local" class="form-control"
+																			   name="ImageCounts[@manualIndex].ReceivedDate"
+																			   value="@item.ReceivedDate?.ToString("yyyy-MM-ddTHH:mm")" />
+																	</td>
+																	<td>
+																		<input type="datetime-local" class="form-control"
+																			   name="ImageCounts[@manualIndex].StartDate"
+																			   value="@item.StartDate?.ToString("yyyy-MM-ddTHH:mm")" />
+																	</td>
+																	<td>
+																		<input type="datetime-local" class="form-control"
+																			   name="ImageCounts[@manualIndex].DueDate"
+																			   value="@item.DueDate?.ToString("yyyy-MM-ddTHH:mm")" />
+																	</td>
+																	<td>
+																		<input type="datetime-local" class="form-control"
+																			   name="ImageCounts[@manualIndex].EndDate"
+																			   value="@item.EndDate?.ToString("yyyy-MM-ddTHH:mm")" />
+																	</td>
+																	<td class="text-center">
+																		<button type="button" class="btn btn-sm btn-danger remove-service-item">
+																			<i class="fas fa-trash"></i>
+																		</button>
+																	</td>
+																</tr>
+																manualIndex++;
+															}
 														}
 													}
-												}
+												</tbody>
+												</table>
 											</div>
+
 										</div>
 								</div>
 							</div>
@@ -370,6 +345,11 @@
 				@if (!ViewBag.IsViewOnly)
 				{
 					<button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+
+					@if (Model.AFENumberId != Guid.Empty)
+					{
+						<button type="button" class="ml-2 btn btn-secondary" id="btnCloseThisAFE">Close AFE/ Project #</button>
+					}
 				}
 			</div>
 		</div>
@@ -497,22 +477,66 @@
 				});
 			});
 
-				function addManualServiceItemRow(index) {
-					const row = `
-								<div class="row mb-2 service-item-row" data-index="${index}">
-									<div class="col-md-6">
-										<select class="form-control service-item-dropdown" name="ImageCounts[${index}].ItemCodeId" required></select>
-									</div>
-									<div class="col-md-4">
-										<input type="number" class="form-control image-count-input" name="ImageCounts[${index}].ImageCount" min="0" />
-									</div>
-									<div class="col-md-2">
-										<button type="button" class="btn btn-sm btn-danger remove-service-item"><i class="fas fa-trash"></i></button>
-									</div>
-								</div>`;
-					$("#manualServiceItemsContainer").append(row);
-					bindItemDropdown(index);
-				}
+				// function addManualServiceItemRow(index) {
+				// 	const row = `
+				// 				<div class="row mb-2 service-item-row" data-index="${index}">
+				// 					<div class="col-md-6">
+				// 						<select class="form-control service-item-dropdown" name="ImageCounts[${index}].ItemCodeId" required></select>
+				// 					</div>
+				// 					<div class="col-md-4">
+				// 						<input type="number" class="form-control image-count-input" name="ImageCounts[${index}].ImageCount" min="0" />
+				// 					</div>
+				// 					<div class="col-md-2">
+				// 						<button type="button" class="btn btn-sm btn-danger remove-service-item"><i class="fas fa-trash"></i></button>
+				// 					</div>
+				// 				</div>`;
+				// 	$("#manualServiceItemsContainer").append(row);
+				// 	bindItemDropdown(index);
+				// }
+
+							function addManualServiceItemRow(index) {
+				const row = `
+					<tr class="service-item-row" data-index="${index}">
+						<td>
+							<select class="form-control service-item-dropdown"
+									name="ImageCounts[${index}].ItemCodeId"
+									required></select>
+						</td>
+						<td>
+							<input type="number" class="form-control image-count-input"
+								   name="ImageCounts[${index}].ImageCount"
+								   min="0" />
+						</td>
+						<td>
+							<input type="datetime-local" class="form-control"
+								   name="ImageCounts[${index}].ReceivedDate"
+								   placeholder="Received Date" />
+						</td>
+						<td>
+							<input type="datetime-local" class="form-control"
+								   name="ImageCounts[${index}].StartDate"
+								   placeholder="Start Date" />
+						</td>
+						<td>
+							<input type="datetime-local" class="form-control"
+								   name="ImageCounts[${index}].DueDate"
+								   placeholder="Due Date" />
+						</td>
+						<td>
+							<input type="datetime-local" class="form-control"
+								   name="ImageCounts[${index}].EndDate"
+								   placeholder="End Date" />
+						</td>
+						<td class="text-center">
+							<button type="button" class="btn btn-sm btn-danger remove-service-item">
+								<i class="fas fa-trash"></i>
+							</button>
+						</td>
+					</tr>`;
+				$("#manualServiceItemsContainer").append(row);
+				bindItemDropdown(index);
+			}
+
 
 				function bindItemDropdown(index) {
 					$.ajax({
@@ -538,7 +562,7 @@
 									if (!data.id) return data.text;
 									const desc = $(data.element).data("description") || '';
 									return `<div class="d-flex justify-content-between">
-																	<span class="text-muted small ml-2">${desc}</span>
+																	<span class="text-muted small">${desc}</span>
 																	<span class="fw-bold small ml-2">${data.text}</span>
 													</div>`;
 								},
@@ -546,7 +570,7 @@
 									if (!data.id) return data.text;
 									const desc = $(data.element).data("description") || '';
 									return `<div class="d-flex justify-content-between align-items-center">
-														<span class="text-muted small ml-2">${desc}</span>
+														<span class="text-muted small">${desc}</span>
 														<span class="fw-bold small ml-2">${data.text}</span>
 													</div>`;
 								},
@@ -634,6 +658,35 @@
 					toggleManualSection();
 				}
 
+							$(document).on("click", "#btnCloseThisAFE", function () {
+				const afeId = $("#AFENumberId").val();
+
+				if (!afeId || afeId === "00000000-0000-0000-0000-000000000000") {
+					toastr.error("Invalid AFE ID.");
+					return;
+				}
+
+				if (!confirm("Are you sure you want to close this AFE?")) {
+					return;
+				}
+
+				$.ajax({
+					url: "/AFENumber/CloseAFENumber",
+					type: "POST",
+					data: { id: afeId },
+					success: function (res) {
+						if (res.Code === 200) {
+							toastr.success(res.Message, "Success");
+							window.location.href = "/AFENumber/Index";
+						} else {
+							toastr.error(res.Message.replaceAll("\n", "<br/>"), "Validation");
+						}
+					},
+					error: function () {
+						toastr.error("Server error while closing AFE.", "Error");
+					}
+				});
+			});
 		</script>
 
 	}

@@ -136,6 +136,8 @@ namespace Rogue.API.Repository
 
         ApiResponseModel DeleteImageCountItem(string AfeNumberId, string itemCodeId);
         List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
+        ApiResponseModel CloseAFENumber(Guid afeNumberId);
+
     }
 
     public class AFENumberRepo : IAFENumberRepo
@@ -283,7 +285,11 @@ namespace Rogue.API.Repository
                         {
                             ItemCodeId = x.ItemCodeId,
                             ItemCodeName = db.ItemCode.Where(c => c.ItemCodeId == x.ItemCodeId).Select(c => c.ItemCodeName).FirstOrDefault(),
-                            ImageCount = x.ImageCount
+                            ImageCount = x.ImageCount,
+                            ReceivedDate = x.ReceivedDate,
+                            StartDate = x.StartDate,
+                            DueDate = x.DueDate,
+                            EndDate = x.EndDate
                         }).ToList();
 
                     response.Data = aFENumberViewModel;
@@ -405,13 +411,17 @@ namespace Rogue.API.Repository
                         Id = Guid.NewGuid(),
                         AFENumberId = aFENumber.AFENumberId,
                         ItemCodeId = x.ItemCodeId,
-                        ImageCount = x.ImageCount
+                        ImageCount = x.ImageCount,
+                        ReceivedDate = x.ReceivedDate,
+                        StartDate = x.StartDate,
+                        DueDate = x.DueDate,
+                        EndDate = x.EndDate,
+                        CreatedDate = DateTime.Now
                     }).ToList();
 
                     db.AFEJobTicketItemImageCounts.AddRange(newItems);
                     db.SaveChanges();
                 }
-
             }
             catch (Exception ex)
             {
@@ -1090,6 +1100,85 @@ namespace Rogue.API.Repository
                 _logger.LogError($"AFENumberRepo DeleteImageCountItem - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = "Failed to toggle MinimumRequiredImages.";
+            }
+            return response;
+        }
+
+        public ApiResponseModel CloseAFENumber(Guid afeNumberId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var afe = db.AFENumber.FirstOrDefault(x => x.AFENumberId == afeNumberId && x.Status != (int)StatusEnum.Deleted);
+                if (afe == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "AFE not found.";
+                    return response;
+                }
+
+                var afeNumber = afe.AFENumberOrAFEProperty;
+
+                var requiredItems = db.AFEJobTicketItemImageCounts
+                    .Where(x => x.AFENumberId == afeNumberId)
+                    .ToList();
+
+                List<string> errors = new List<string>();
+
+                foreach (var req in requiredItems)
+                {
+                    var itemCodeId = req.ItemCodeId;
+                    int requiredCount = req.ImageCount;
+
+                    int actualCount = db.JobTicketServiceDetail
+                        .Where(detail => detail.ItemCodeId == itemCodeId &&
+                                         db.JobTicket.Any(jt => jt.JobTicketId == detail.JobTicketId && jt.AFENumber == afeNumber))
+                        .Count();
+
+                    if (actualCount < requiredCount)
+                    {
+                        string itemName = db.ItemCode
+                            .Where(ic => ic.ItemCodeId == itemCodeId)
+                            .Select(ic => ic.ItemCodeName)
+                            .FirstOrDefault() ?? itemCodeId.ToString();
+                        errors.Add($"Item: {itemName} requires {requiredCount} images, found {actualCount}.");
+                    }
+
+                    bool serviceUsed = db.JobTicketServiceDetail
+                        .Any(detail => detail.ItemCodeId == itemCodeId &&
+                                       db.JobTicket.Any(jt => jt.JobTicketId == detail.JobTicketId && jt.AFENumber == afeNumber));
+
+                    if (!serviceUsed)
+                    {
+                        string itemName = db.ItemCode
+                            .Where(ic => ic.ItemCodeId == itemCodeId)
+                            .Select(ic => ic.ItemCodeName)
+                            .FirstOrDefault() ?? itemCodeId.ToString();
+                        errors.Add($"Item: {itemName} is not used in any Job Ticket.");
+                    }
+                }
+
+                if (errors.Any())
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = string.Join("\n", errors);
+                    return response;
+                }
+
+                afe.ApprovedStatus = (int)ApprovedStatusEnum.Closed;
+                afe.UpdatedDate = DateTime.UtcNow;
+                db.Entry(afe).State = EntityState.Modified;
+                db.SaveChanges();
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Message = "AFE closed successfully.";
+                response.Data = afe.AFENumberId;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CloseAFENumber Error: {ex.Message}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "An error occurred while closing AFE.";
             }
             return response;
         }
