@@ -494,6 +494,22 @@ function SetServicePoBlankItemToGridMV() {
         },
         error: function (jqXHR) { },
         complete: function (jqXHR, status) {
+            var selectedArr = [];
+            $('.ServicesPOListIds').each(function () {
+                var selectedval = $(this).val();
+                if (selectedval) {
+                    selectedArr.push(selectedval);
+                }
+            });
+            $('.ServicesPOListIds').each(function () {
+                const $select = $(this);
+                $select.find('option').each(function () {
+                    const optionVal = $(this).attr('value');
+                    if (optionVal && selectedArr.includes(optionVal) && !$select.val()?.includes(optionVal)) {
+                        $(this).remove();
+                    }
+                });
+            });
             hideLoader();
         }
     });
