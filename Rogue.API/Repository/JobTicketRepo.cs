@@ -332,7 +332,7 @@ namespace Rogue.API.Repository
                 jobTicket.ListOfCustomTaxRates = LoadCustomTaxRates(jobTicket.CustomerSalesTaxTypeId);
                 jobTicket.ListOfCustomer = LoadCustomers(jobTicket.BranchLocationId);
                 jobTicket.ListOfSubCustomer = GetSubCustomersByParent(jt.CustomerId);
-                jobTicket.ListOfLeaselocations = LoadLeaseLocations(jobTicket.CustomerId);
+                jobTicket.ListOfLeaselocations = LoadLeaseLocations(jobTicket.CustomerId, jobTicket.SubCustomerId);
                 jobTicket.ListOfBilingType = LoadBillingTypes(jobTicket.JobClassTypeId);
                 LoadEmployeeDropDowns(jobTicket);
                 jobTicket.ListOfSupervisor = LoadSupervisors(jobTicket.BranchLocationId);
@@ -424,10 +424,7 @@ namespace Rogue.API.Repository
                     {
                         var customerId = request.CustomerId;
 
-						if (request.SubCustomerId != 0 && request.SubCustomerId != null)
-                        customerId = (long)request.SubCustomerId;
-
-						aFENumber = db.AFENumber.FirstOrDefault(p => p.CustomerId == customerId && p.LeaseLocationId == request.LeaseLocationId);
+						aFENumber = db.AFENumber.FirstOrDefault(p => p.CustomerId == customerId && p.SubCustomerId == request.SubCustomerId && p.LeaseLocationId == request.LeaseLocationId);
                         if (aFENumber == null)
                         {
                             aFENumber = new AFENumber
@@ -439,6 +436,7 @@ namespace Rogue.API.Repository
                                 Status = (int)StatusEnum.Active,
                                 AFENumberOrAFEProperty = request.AFENumber,
                                 CustomerId = customerId,
+                                SubCustomerId = request.SubCustomerId,
                                 LeaseLocationId = request.LeaseLocationId,
                                 Note = request.Description,
                                 ApprovedStatus = (int)ApprovedStatusEnum.Pending
@@ -6413,7 +6411,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId)
+        public ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -6477,8 +6475,8 @@ namespace Rogue.API.Repository
                 customerData.ListOfLeaseLocation = (from r in db.LeaseLocation
                                                     where r.Status == (int)StatusEnum.Active
                                                     && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                    && r.CustomerId == customerId
-                                                    orderby r.LeaseLocationName ascending
+                                                    && r.CustomerId == customerId && r.SubCustomerId == subcustomerId
+													orderby r.LeaseLocationName ascending
                                                     select new SelectListItem()
                                                     {
                                                         Text = r.LeaseLocationName,
@@ -6486,7 +6484,7 @@ namespace Rogue.API.Repository
                                                     }).ToList();
                 customerData.ListOfCustomerForeman = (from cf in db.CustomerForeman
                                                       where cf.Status == (int)StatusEnum.Active
-                                                      && cf.CustomerId == customerId
+                                                      && cf.CustomerId == subcustomerId
                                                       orderby cf.FirstName + ' ' + cf.LastName ascending
                                                       select new SelectListItem()
                                                       {
@@ -16804,10 +16802,10 @@ namespace Rogue.API.Repository
                     select new SelectListItem { Text = c.CustomerName, Value = c.CustomerId.ToString() }).ToList();
         }
 
-        private List<SelectListItem> LoadLeaseLocations(long customerId)
+        private List<SelectListItem> LoadLeaseLocations(long customerId, long? subcustomerId)
         {
             return db.LeaseLocation
-                     .Where(r => r.Status == (int)StatusEnum.Active && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved && r.CustomerId == customerId)
+                     .Where(r => r.Status == (int)StatusEnum.Active && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved && r.CustomerId == customerId && r.SubCustomerId == subcustomerId)
                      .OrderBy(r => r.LeaseLocationName)
                      .Select(r => new SelectListItem { Text = r.LeaseLocationName, Value = r.LeaseLocationId.ToString() })
                      .ToList();

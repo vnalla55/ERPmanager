@@ -2267,8 +2267,14 @@ $(document).ready(function () {
             Service.Rate = row.find("td .employeeRate").val();
             Service.Note = row.find("td .note").val();
             Service.Total = row.find("td .ttlItem").val();
+            var Serviceindex = row.data('index');
             if (Service.POName != '' && Service.POName != undefined) {
                 var html = '';
+                var imageshtml = '';
+                $(`#images-container-${Serviceindex} img`).each(function () {
+                    imageshtml += `<div>${$(this).prop('outerHTML')}</div>`;
+                });
+
                 html = '<tr>' +
                     '<td>' + Service.ItemClass + '</td>' +
                     '<td>' + Service.POName + '</td>' +
@@ -2280,75 +2286,14 @@ $(document).ready(function () {
                     '<td class="text-right">' + Service.Tax + '</td>' +
                     '<td class="text-right">' + Service.Total + '</td>' +
                     '<td>' + Service.Note + '</td>' +
+                    '</tr>' + '<tr>' +
+                    '<td colspan="8" style="padding:5px;">' +
+                    '<div class="table-column-head mb-2">Images</div>'+
+                    `<div style="display:flex; gap:5px; flex-wrap:wrap;">${imageshtml}</div>` +
+                    '</td>' +
                     '</tr>';
+
                 $('#tblServicesSumary').append(html);
-
-
-                var mvhtml = `<div class="row mvservicesummryrow">
-                        <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Item Class</div>
-                                    <div class="table-column-content">
-                                            ${Service.ItemClass}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Service</div>
-                                            ${Service.POName}
-                                        </div>
-                                    
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Service.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Service.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Service.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Service.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Service.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvservicesummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Service.Note}
-                                    </div>
-                                </div>
-                            </div>`;
-                $(".mvhaulsummryrow").each(function () {
-                    if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
-                        $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
-                    }
-                });
-                $("#mobileviewjtservicesummaryhead").after(mvhtml);
-
-                if (row.find(".IsTaxApply").is(":checked")) {
-                    TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
-                }
-                SubTotal = SubTotal + (parseFloat(Service.Quantity) * parseFloat(Service.Rate));
             }
         });
 
@@ -2361,6 +2306,7 @@ $(document).ready(function () {
             var Service = {};
             var skillsSelect = row.find(".ServicesPOListIds");
             var itemClassSelect = row.find(".item-class-dropdown");
+            var Serviceindex = row.data('index');
             if (itemClassSelect.length > 0) {
                 Service.ItemClass = itemClassSelect.find("option:selected").text();
             } else {
@@ -2392,6 +2338,10 @@ $(document).ready(function () {
             Service.Note = row.find(".note").val();
             Service.Total = row.find(".ttlItem").val();
             if (Service.POName != '' && Service.POName != undefined) {
+                var imageshtml = '';
+                $(`#images-container-${Serviceindex} img`).each(function () {
+                    imageshtml += `<div class="mr-2 mb-2" style="display:inline-block;">${$(this).prop('outerHTML')}</div>`;
+                });
                 var mvhtml = `<div class="row mvservicesummryrow">
                  <div class="col-12 col-sm-6 pt-2 mb-3">
                     <div class="table-column-head">Item Class</div>
@@ -2444,7 +2394,15 @@ $(document).ready(function () {
                                         ${Service.Note}
                                     </div>
                                 </div>
-                            </div><hr>`;
+                            </div>
+  <div class="row mt-3 mvservicesummryrow">
+    <div class="col">
+      <div class="table-column-head mb-2">Images</div>
+      <div class="d-flex flex-wrap align-items-center">
+        ${imageshtml}
+      </div>
+    </div>
+  </div><hr>`;
                 $(".mvhaulsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -6425,9 +6383,7 @@ function GetAfeNumber() {
         return;
     }
     var subCusId = $("#SubCustomerId").val();
-    if (subCusId != null && subCusId != "" && subCusId != undefined) {
-        cusId = subCusId;
-    }
+
     var leaseId = $("#LeaseLocationId").val() == "" ? $("#hdnLeaseLocationId").val() : $("#LeaseLocationId").val();
     if(leaseId != null)
     leaseId = leaseId.toUpperCase();
@@ -6440,7 +6396,7 @@ function GetAfeNumber() {
         url: _url,
         type: 'POST',
         dataType: 'json',
-        data: { custId: cusId, leaseLocId: leaseId },
+        data: { custId: cusId, leaseLocId: leaseId, subcustomer: subCusId },
         success: function (res) {
             if (res.Code == 200) {
                 if (!isAfePreselected) {
@@ -6505,7 +6461,7 @@ function GetAfeNumber() {
                     const existingValues = new Set();
                     $("#LeaseLocationId option").each(function () {
                         const val = $(this).attr("value");
-                        if (val) existingValues.add(val.toUpperCase());
+                        if (val) existingValues.add(val.toLowerCase());
                     });
 
                     const newValues = new Set();
@@ -6515,9 +6471,9 @@ function GetAfeNumber() {
                     for (let i = 0; i < res.Data.ListOfLeaseLocation.length; i++) {
                         const item = res.Data.ListOfLeaseLocation[i];
                         newOptions.push(`<option value='${item.Value}'>${item.Text}</option>`);
-                        newValues.add(item.Value.toUpperCase());
+                        newValues.add(item.Value.toLowerCase());
 
-                        if (res.Data.LeaseLocationId && res.Data.LeaseLocationId.toUpperCase() === item.Value.toUpperCase()) {
+                        if (res.Data.LeaseLocationId && res.Data.LeaseLocationId.toLowerCase() === item.Value.toLowerCase()) {
                             isLeaseLocationExist = true;
                         }
                     }
@@ -6538,8 +6494,9 @@ function GetAfeNumber() {
                             const newOption = new Option(leaseNameToUse, leaseIdToUse, true, true);
                             $('#LeaseLocationId').append(newOption);
                         }
-                            $('#LeaseLocationId').val(leaseIdToUse).trigger('change.select2');
+                        $('#LeaseLocationId').val(leaseIdToUse).trigger('change.select2');
                     }
+
                 }
             }
             else {
@@ -6548,7 +6505,21 @@ function GetAfeNumber() {
         },
         error: function () {
             /*toastr.error("Error while inserting data");*/
-        }
+        },
+        complete: function () {
+            const seenOptionValues = new Set();
+            $("#LeaseLocationId option").each(function () {
+                const val = $(this).attr("value")?.toLowerCase();
+                if (val) {
+                    if (seenOptionValues.has(val)) {
+                        $(this).remove();
+                    } else {
+                        seenOptionValues.add(val);
+                    }
+                }
+            });
+            $("#LeaseLocationId").val(leaseId).trigger("change.select2");
+        },
     });
 }
 

@@ -298,9 +298,8 @@
 											@Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
 										</div>
 									</div>
-									@if (Model.EnableServiceItems)
-									{
-										<div id="manualServiceItemSection" class="col-md-12" style="display:block">
+									@Html.HiddenFor(m => m.EnableServiceItems, new { id = "EnableServiceItemsBool" })
+									<div id="manualServiceItemSection" class="col-md-12" style="display:none">
 											<h5 class="mt-4 mb-2">Service Item List</h5>
 											<div class="mb-2">
 												<button type="button" class="btn btn-sm btn-outline-primary" id="btnAddManualServiceItem">
@@ -318,20 +317,20 @@
 														if (!string.IsNullOrEmpty(name) && !seenNames.Contains(name))
 														{
 															seenNames.Add(name);
-															<div class="mb-2 service-item-row" data-index="@manualIndex" data-selected-id="@item.ItemCodeId">
-																<div class="col-md-3">
-																	<select class="form-control service-item-dropdown"
-																			name="ImageCounts[@manualIndex].ItemCodeId"
-																			required
-																			data-initial="@item.ItemCodeId"></select>
-																</div>
-																<div class="col-md-1">
-																	<input type="number"
-																		   class="form-control image-count-input"
-																		   name="ImageCounts[@manualIndex].ImageCount"
-																		   value="@item.ImageCount" min="0" />
-																</div>
-																@*<div class="col-md-2">
+																<div class="mb-2 service-item-row" data-index="@manualIndex" data-selected-id="@item.ItemCodeId">
+																	<div class="col-md-3">
+																		<select class="form-control service-item-dropdown"
+																				name="ImageCounts[@manualIndex].ItemCodeId"
+																				required
+																				data-initial="@item.ItemCodeId"></select>
+																	</div>
+																	<div class="col-md-1">
+																		<input type="number"
+																		   	class="form-control image-count-input"
+																		   	name="ImageCounts[@manualIndex].ImageCount"
+																		   	value="@item.ImageCount" min="0" />
+																	</div>
+																	@*<div class="col-md-2">
 																	<input type="number" class="form-control image-count-input" min="0" />
 																</div>
 																<div class="col-md-2">
@@ -343,17 +342,16 @@
 																<div class="col-md-2">
 																	<input type="number" class="form-control image-count-input" min="0" />
 																</div>*@
-																<div class="col-md-1">
-																	<button type="button" class="btn btn-sm btn-danger remove-service-item"><i class="fas fa-trash"></i></button>
+																	<div class="col-md-1">
+																		<button type="button" class="btn btn-sm btn-danger remove-service-item"><i class="fas fa-trash"></i></button>
+																	</div>
 																</div>
-															</div>
 															manualIndex++;
 														}
 													}
 												}
 											</div>
 										</div>
-									}
 								</div>
 							</div>
 						</div>
@@ -470,6 +468,10 @@
 			}
 
 			$(document).ready(function () {
+				var EnableServiceItems = $('#EnableServiceItemsBool').val();
+				if (EnableServiceItems) {
+					$('#manualServiceItemSection').show();
+				}
 				// Rebind dropdowns for preloaded rows in Edit mode
 				$("#manualServiceItemsContainer .service-item-row").each(function (i) {
 					bindItemDropdown(i);

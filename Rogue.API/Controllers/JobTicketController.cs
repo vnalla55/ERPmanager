@@ -1691,7 +1691,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetCustomerData")]
-        public IActionResult GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId)
+        public IActionResult GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1703,7 +1703,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                response = _jobTicketRepo.GetCustomerData(customerId, jobClassTypeId, leaseLocationId, branchLocationId);
+                response = _jobTicketRepo.GetCustomerData(customerId, jobClassTypeId, leaseLocationId, branchLocationId, subcustomer);
             }
             catch (Exception ex)
             {
