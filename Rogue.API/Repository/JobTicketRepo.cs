@@ -309,25 +309,25 @@ namespace Rogue.API.Repository
                     }
                 }
                 jobTicket.JobTicketMaterialDetailViewModels = LoadMaterialDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
-				// Map service-level images
-				if (jobTicket.JobTicketServiceDetailViewModels != null)
-				{
-					foreach (var service in jobTicket.JobTicketServiceDetailViewModels)
-					{
-						service.UploadedImages = serviceDocs
-							.Where(c =>
-								(c.RowId == service.Id && c.ItemCodeId == service.ServiceId) ||
-								(c.RowId == 0 && c.ItemCodeId == service.ServiceId && c.PurchaseOrderId == service.PurchaseOrderId)
-							)
-							.Select(c =>
-							{
-								c.FileName = domainURL + doc.GetImageURL(c.FileName, ImageTypeEnum.JobTicketDocuments);
-								return c;
-							})
-							.ToList();
-					}
-				}
-				jobTicket.JobTicketMaterialDetailViewModels = LoadMaterialDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
+                // Map service-level images
+                if (jobTicket.JobTicketServiceDetailViewModels != null)
+                {
+                    foreach (var service in jobTicket.JobTicketServiceDetailViewModels)
+                    {
+                        service.UploadedImages = serviceDocs
+                            .Where(c =>
+                                (c.RowId == service.Id && c.ItemCodeId == service.ServiceId) ||
+                                (c.RowId == 0 && c.ItemCodeId == service.ServiceId && c.PurchaseOrderId == service.PurchaseOrderId)
+                            )
+                            .Select(c =>
+                            {
+                                c.FileName = domainURL + doc.GetImageURL(c.FileName, ImageTypeEnum.JobTicketDocuments);
+                                return c;
+                            })
+                            .ToList();
+                    }
+                }
+                jobTicket.JobTicketMaterialDetailViewModels = LoadMaterialDetails(jobTicket, currentUserId, customerPriceSheetId, isMarkupDisable);
                 jobTicket.JobTicketHistoryViewModels = LoadHistory(jobTicket.JobTicketId);
                 jobTicket.ListOfCustomTaxRates = LoadCustomTaxRates(jobTicket.CustomerSalesTaxTypeId);
                 jobTicket.ListOfCustomer = LoadCustomers(jobTicket.BranchLocationId);
@@ -337,7 +337,7 @@ namespace Rogue.API.Repository
                 LoadEmployeeDropDowns(jobTicket);
                 jobTicket.ListOfSupervisor = LoadSupervisors(jobTicket.BranchLocationId);
                 jobTicket.ListOfJobClassType = LoadJobClassTypes(jobTicket.BranchLocationId);
-                jobTicket.ListOfCustomerForeman = LoadCustomerForemen(jobTicket.CustomerId);
+                jobTicket.ListOfCustomerForeman = LoadCustomerForemen(jobTicket.CustomerId, jobTicket.SubCustomerId);
                 jobTicket.ListOfBranchLocation = LoadBranchLocations();
                 jobTicket.ListOfProjects = LoadProjects();
                 jobTicket.ListChangeOrderRequest = LoadChangeOrderRequests(jobTicket.ProjectId);
@@ -424,7 +424,7 @@ namespace Rogue.API.Repository
                     {
                         var customerId = request.CustomerId;
 
-						aFENumber = db.AFENumber.FirstOrDefault(p => p.CustomerId == customerId && p.SubCustomerId == request.SubCustomerId && p.LeaseLocationId == request.LeaseLocationId);
+                        aFENumber = db.AFENumber.FirstOrDefault(p => p.CustomerId == customerId && p.SubCustomerId == request.SubCustomerId && p.LeaseLocationId == request.LeaseLocationId);
                         if (aFENumber == null)
                         {
                             aFENumber = new AFENumber
@@ -472,52 +472,52 @@ namespace Rogue.API.Repository
 
                         var oldJobTicketDocumentList = db.JobTicketDocuments.Where(p => p.JobTicketId == jobTicket.JobTicketId);
                         List<JobTicketDocuments> deleteJobTicketDocumentList = new List<JobTicketDocuments>();
-						var updatedServiceDocs = request.JobTicketServiceDetailViewModels?
-							.SelectMany(s => s.UploadedImages ?? new List<JobTicketDocumentsViewModel>())
-							.Where(d => d != null)
-							.ToList() ?? new List<JobTicketDocumentsViewModel>();
+                        var updatedServiceDocs = request.JobTicketServiceDetailViewModels?
+                            .SelectMany(s => s.UploadedImages ?? new List<JobTicketDocumentsViewModel>())
+                            .Where(d => d != null)
+                            .ToList() ?? new List<JobTicketDocumentsViewModel>();
 
-						var updatedGeneralDocs = request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>();
+                        var updatedGeneralDocs = request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>();
 
-						var hasServiceDocs = updatedServiceDocs.Any();
-						var hasGeneralDocs = updatedGeneralDocs.Any();
+                        var hasServiceDocs = updatedServiceDocs.Any();
+                        var hasGeneralDocs = updatedGeneralDocs.Any();
 
-						if (!hasServiceDocs && !hasGeneralDocs)
-						{
-							deleteJobTicketDocumentList = oldJobTicketDocumentList
-								.Where(d => d.JobTicketId == request.JobTicketId)
-								.ToList();
-						}
-						else if (hasServiceDocs && hasGeneralDocs)
-						{
-							var updatedDocIds = updatedServiceDocs
-								.Concat(updatedGeneralDocs)
-								.Select(d => d.DocumentId)
-								.Distinct()
-								.ToList();
+                        if (!hasServiceDocs && !hasGeneralDocs)
+                        {
+                            deleteJobTicketDocumentList = oldJobTicketDocumentList
+                                .Where(d => d.JobTicketId == request.JobTicketId)
+                                .ToList();
+                        }
+                        else if (hasServiceDocs && hasGeneralDocs)
+                        {
+                            var updatedDocIds = updatedServiceDocs
+                                .Concat(updatedGeneralDocs)
+                                .Select(d => d.DocumentId)
+                                .Distinct()
+                                .ToList();
 
-							deleteJobTicketDocumentList = oldJobTicketDocumentList
-								.Where(d => !updatedDocIds.Contains(d.DocumentId))
-								.ToList();
-						}
-						else if (hasGeneralDocs && !hasServiceDocs)
-						{
-							var updatedDocIds = updatedGeneralDocs.Select(d => d.DocumentId).ToList();
+                            deleteJobTicketDocumentList = oldJobTicketDocumentList
+                                .Where(d => !updatedDocIds.Contains(d.DocumentId))
+                                .ToList();
+                        }
+                        else if (hasGeneralDocs && !hasServiceDocs)
+                        {
+                            var updatedDocIds = updatedGeneralDocs.Select(d => d.DocumentId).ToList();
 
-							deleteJobTicketDocumentList = oldJobTicketDocumentList
-								.Where(d => d.RowId != 0 || !updatedDocIds.Contains(d.DocumentId))
-								.ToList();
-						}
-						else if (hasServiceDocs && !hasGeneralDocs)
-						{
-							var updatedDocIds = updatedServiceDocs.Select(d => d.DocumentId).ToList();
+                            deleteJobTicketDocumentList = oldJobTicketDocumentList
+                                .Where(d => d.RowId != 0 || !updatedDocIds.Contains(d.DocumentId))
+                                .ToList();
+                        }
+                        else if (hasServiceDocs && !hasGeneralDocs)
+                        {
+                            var updatedDocIds = updatedServiceDocs.Select(d => d.DocumentId).ToList();
 
-							deleteJobTicketDocumentList = oldJobTicketDocumentList
-								.Where(d => d.RowId == 0 || !updatedDocIds.Contains(d.DocumentId))
-								.ToList();
-						}
+                            deleteJobTicketDocumentList = oldJobTicketDocumentList
+                                .Where(d => d.RowId == 0 || !updatedDocIds.Contains(d.DocumentId))
+                                .ToList();
+                        }
 
-						if (deleteJobTicketDocumentList != null && deleteJobTicketDocumentList.Count > 0)
+                        if (deleteJobTicketDocumentList != null && deleteJobTicketDocumentList.Count > 0)
                         {
                             #region Remove Images Deleted By User
 
@@ -1615,56 +1615,56 @@ namespace Rogue.API.Repository
 
                         db.SaveChanges();
 
-						if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
-						{
-							foreach (var service in request.JobTicketServiceDetailViewModels)
-							{
-								if (service.UploadedImages != null && service.UploadedImages.Count > 0)
-								{
-									foreach (var image in service.UploadedImages)
-									{
-										if (image.file != null)
-										{
-											using (MemoryStream ms = new MemoryStream())
-											{
-												image.file.CopyTo(ms);
-												byte[] fileBytes = ms.ToArray();
-												string base64 = Convert.ToBase64String(fileBytes);
-												image.ImageBase64 = base64;
-											}
+                        if (request.JobTicketServiceDetailViewModels != null && request.JobTicketServiceDetailViewModels.Count > 0)
+                        {
+                            foreach (var service in request.JobTicketServiceDetailViewModels)
+                            {
+                                if (service.UploadedImages != null && service.UploadedImages.Count > 0)
+                                {
+                                    foreach (var image in service.UploadedImages)
+                                    {
+                                        if (image.file != null)
+                                        {
+                                            using (MemoryStream ms = new MemoryStream())
+                                            {
+                                                image.file.CopyTo(ms);
+                                                byte[] fileBytes = ms.ToArray();
+                                                string base64 = Convert.ToBase64String(fileBytes);
+                                                image.ImageBase64 = base64;
+                                            }
 
                                             var rowId = db.JobTicketServiceDetail.Where(c => c.ItemCodeId == image.ItemCodeId && c.JobTicketId == jobTicket.JobTicketId).Select(c => c.Id).FirstOrDefault();
 
-											string name = Guid.NewGuid().ToString();
-											string savedImageName = doc.SaveImage(image.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
+                                            string name = Guid.NewGuid().ToString();
+                                            string savedImageName = doc.SaveImage(image.ImageBase64, ImageTypeEnum.JobTicketDocuments, name, _hostingEnvironment, ImageSendType.Base64);
 
-											var document = new JobTicketDocuments
-											{
-												JobTicketId = jobTicket.JobTicketId,
-												FileName = savedImageName,
-												DisplayName = image.DisplayName,
-												Latitude = image.Latitude,
-												Longitude = image.Longitude,
-												CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
-												CreatedBy = image.CreatedBy,
-												PurchaseOrderId = image.PurchaseOrderId,
-												ItemCodeId = image.ItemCodeId,
-												RowId = image.RowId != 0 ? image.RowId : service.Id == 0 ? rowId : service.Id,
-												Country = image.Country,
-												Street = image.Street,
-												CityStateZip = image.CityStateZip,
-												FormattedDate = image.FormattedDate
-											};
+                                            var document = new JobTicketDocuments
+                                            {
+                                                JobTicketId = jobTicket.JobTicketId,
+                                                FileName = savedImageName,
+                                                DisplayName = image.DisplayName,
+                                                Latitude = image.Latitude,
+                                                Longitude = image.Longitude,
+                                                CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.UtcNow : request.CreatedDate,
+                                                CreatedBy = image.CreatedBy,
+                                                PurchaseOrderId = image.PurchaseOrderId,
+                                                ItemCodeId = image.ItemCodeId,
+                                                RowId = image.RowId != 0 ? image.RowId : service.Id == 0 ? rowId : service.Id,
+                                                Country = image.Country,
+                                                Street = image.Street,
+                                                CityStateZip = image.CityStateZip,
+                                                FormattedDate = image.FormattedDate
+                                            };
 
-											db.JobTicketDocuments.Add(document);
-										}
-									}
-								}
-							}
-						}
+                                            db.JobTicketDocuments.Add(document);
+                                        }
+                                    }
+                                }
+                            }
+                        }
 
 
-						List<JobTicketMaterialDetail> jobTicketMaterialDetails = request.JobTicketMaterialDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.MaterialId != Guid.Empty).Select(p => new JobTicketMaterialDetail()
+                        List<JobTicketMaterialDetail> jobTicketMaterialDetails = request.JobTicketMaterialDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.MaterialId != Guid.Empty).Select(p => new JobTicketMaterialDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             MaterialId = p.MaterialId,
@@ -6476,15 +6476,15 @@ namespace Rogue.API.Repository
                                                     where r.Status == (int)StatusEnum.Active
                                                     && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                     && r.CustomerId == customerId && r.SubCustomerId == subcustomerId
-													orderby r.LeaseLocationName ascending
+                                                    orderby r.LeaseLocationName ascending
                                                     select new SelectListItem()
                                                     {
                                                         Text = r.LeaseLocationName,
                                                         Value = r.LeaseLocationId.ToString(),
                                                     }).ToList();
                 customerData.ListOfCustomerForeman = (from cf in db.CustomerForeman
-                                                      where cf.Status == (int)StatusEnum.Active
-                                                      && cf.CustomerId == subcustomerId
+                                                      where cf.Status == (int)StatusEnum.Active && cf.CustomerId == customerId
+                                                      && cf.SubCustomerId == subcustomerId
                                                       orderby cf.FirstName + ' ' + cf.LastName ascending
                                                       select new SelectListItem()
                                                       {
@@ -16616,10 +16616,10 @@ namespace Rogue.API.Repository
                         select doc
                     ).Count();
                 }
-				var filteredItemClassList = jobTicket.ListOfClass
-	            .Where(x => jobTicket.ItemClassIds.Contains(Convert.ToInt64(x.Value)))
-	            .ToList();
-				result.Add(new JobTicketServiceDetailViewModel
+                var filteredItemClassList = jobTicket.ListOfClass
+                .Where(x => jobTicket.ItemClassIds.Contains(Convert.ToInt64(x.Value)))
+                .ToList();
+                result.Add(new JobTicketServiceDetailViewModel
                 {
                     Id = jts.Id,
                     JobTicketId = jts.JobTicketId,
@@ -16646,7 +16646,7 @@ namespace Rogue.API.Repository
                     ListOfEquipmentChargesType = equipmentCharges,
                     //ListOfItemClass = jobTicket.ListOfClass,
                     ListOfItemClass = filteredItemClassList,
-					ListOfServicePurchaseOrder = FillServicePurchaseOrderNo(new PoToItemViewModel
+                    ListOfServicePurchaseOrder = FillServicePurchaseOrderNo(new PoToItemViewModel
                     {
                         CustomerId = customerId,
                         BranchLocationId = branchId,
@@ -16886,13 +16886,23 @@ namespace Rogue.API.Repository
                     }).ToList();
         }
 
-        private List<SelectListItem> LoadCustomerForemen(long customerId)
+        private List<SelectListItem> LoadCustomerForemen(long customerId, long? subCustomerId = null)
         {
-            return db.CustomerForeman
-                     .Where(cf => cf.Status == (int)StatusEnum.Active && cf.CustomerId == customerId)
-                     .OrderBy(cf => cf.FirstName + " " + cf.LastName)
-                     .Select(cf => new SelectListItem { Text = cf.FirstName + " " + cf.LastName, Value = cf.CustomerForemanId.ToString() })
-                     .ToList();
+            var query = db.CustomerForeman
+                          .Where(cf => cf.Status == (int)StatusEnum.Active && cf.CustomerId == customerId);
+
+            if (subCustomerId.HasValue && subCustomerId.Value > 0)
+            {
+                query = query.Where(cf => cf.SubCustomerId == subCustomerId);
+            }
+
+            return query
+                .OrderBy(cf => cf.FirstName + " " + cf.LastName)
+                .Select(cf => new SelectListItem
+                {
+                    Text = cf.FirstName + " " + cf.LastName,
+                    Value = cf.CustomerForemanId.ToString()
+                }).ToList();
         }
 
         private List<SelectListItem> LoadBranchLocations()
