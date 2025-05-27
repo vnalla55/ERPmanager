@@ -14856,8 +14856,8 @@ namespace Rogue.API.Repository
             </tr>
             <tr>
                 <td>
-                    Latitude: {jobTicketDocument.Latitude} Longitude: {jobTicketDocument.Longitude} <br />
-{jobTicketDocument.CreatedDate}
+                    Address: {jobTicketDocument.Street}, {jobTicketDocument.CityStateZip}, {jobTicketDocument.Country} <br />
+{jobTicketDocument.FormattedDate}
                 </td>
 </tr>
         </table>");

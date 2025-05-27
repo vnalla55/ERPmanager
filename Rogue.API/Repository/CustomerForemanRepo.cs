@@ -242,15 +242,27 @@ namespace Rogue.API.Repository
                     customerForemanViewModel.BranchsIds = (from am in db.CustomerForemanBranchMapping
                                                         where am.CustForId == customerForemanViewModel.CustomerForemanId
                                                         select am.BranchId).ToList();
-                    customerForemanViewModel.ListOfBranchs = (from lm in db.BranchLocationCustomerMapping
-                                                              join b in db.BranchLocation on lm.BranchId equals b.BranchId
-                                                              where lm.CustomerId == customerForemanViewModel.CustomerId && b.Status == (int)StatusEnum.Active
-                                                              select new SelectListItem()
-                                                           {
-                                                               Text = b.BranchLocationName,
-                                                               Value = lm.BranchId.ToString(),
-                                                           }).ToList();
-                    foreach (long selectedValue in customerForemanViewModel.BranchsIds)
+                    //customerForemanViewModel.ListOfBranchs = (from lm in db.BranchLocationCustomerMapping
+                    //                                          join b in db.BranchLocation on lm.BranchId equals b.BranchId
+                    //                                          where lm.CustomerId == customerForemanViewModel.CustomerId && b.Status == (int)StatusEnum.Active
+
+                    //                                          select new SelectListItem()
+                    //                                       {
+                    //                                           Text = b.BranchLocationName,
+                    //                                           Value = lm.BranchId.ToString(),
+                    //                                       }).ToList();
+                    customerForemanViewModel.ListOfBranchs = db.BranchLocation
+					 .Where(bl => bl.Status == (int)StatusEnum.Active
+								  && (bl.BranchLocationName.ToLower() == "midland, tx"
+									  || bl.BranchLocationName.ToLower() == "haltom city, tx"))
+					 .OrderBy(bl => bl.BranchLocationName)
+					 .Select(bl => new SelectListItem
+					 {
+						 Text = bl.BranchLocationName,
+						 Value = bl.BranchId.ToString()
+					 })
+					 .ToList();
+					foreach (long selectedValue in customerForemanViewModel.BranchsIds)
                     {
                         foreach (SelectListItem item in customerForemanViewModel.ListOfBranchs)
                         {
@@ -866,16 +878,28 @@ namespace Rogue.API.Repository
             try
             {
                 List<SelectListItem> listOfCustBranch = new List<SelectListItem>();
-                listOfCustBranch = (from lm in db.BranchLocationCustomerMapping
-                                    join b in db.BranchLocation on lm.BranchId equals b.BranchId
-                                    where lm.CustomerId == custId && b.Status ==(int)StatusEnum.Active
-                                    orderby b.BranchLocationName ascending
-                                    select new SelectListItem
-                                    {
-                                        Text = b.BranchLocationName,
-                                        Value = lm.BranchId.ToString(),
-                                    }).ToList();
-                if (listOfCustBranch == null)
+                //listOfCustBranch = (from lm in db.BranchLocationCustomerMapping
+                //                    join b in db.BranchLocation on lm.BranchId equals b.BranchId
+                //                    where lm.CustomerId == custId && b.Status ==(int)StatusEnum.Active
+                //                    orderby b.BranchLocationName ascending
+                //                    select new SelectListItem
+                //                    {
+                //                        Text = b.BranchLocationName,
+                //                        Value = lm.BranchId.ToString(),
+                //                    }).ToList();
+
+                listOfCustBranch = db.BranchLocation
+					 .Where(bl => bl.Status == (int)StatusEnum.Active
+								  && (bl.BranchLocationName.ToLower() == "midland, tx"
+									  || bl.BranchLocationName.ToLower() == "haltom city, tx"))
+					 .OrderBy(bl => bl.BranchLocationName)
+					 .Select(bl => new SelectListItem
+					 {
+						 Text = bl.BranchLocationName,
+						 Value = bl.BranchId.ToString()
+					 })
+					 .ToList();
+				if (listOfCustBranch == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
                     response.Message = CommonString.NoRecordFound;
