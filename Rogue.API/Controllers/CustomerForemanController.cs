@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Logging;
 using Rogue.API.Helpers;
 using Rogue.API.Repository;
@@ -500,5 +501,33 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
         #endregion
+
+        [HttpGet]
+        [Route("GetSubCustomers")]
+        public IActionResult GetSubCustomers(long parentCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (parentCustomerId <= 0)
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "Invalid ParentCustomerId";
+                    response.Data = new List<SelectListItem>();
+                    return StatusCode(response.Code, response);
+                }
+
+                response = _customerForemanRepo.GetSubCustomersByParentId(parentCustomerId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CustomerForemanController GetSubCustomers - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to fetch sub-customers.";
+                response.Data = new List<SelectListItem>();
+            }
+
+            return StatusCode(response.Code, response);
+        }
     }
 }

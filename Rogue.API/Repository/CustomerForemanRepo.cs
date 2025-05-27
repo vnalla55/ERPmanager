@@ -110,6 +110,7 @@ namespace Rogue.API.Repository
         ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId);
         Task<ApiResponseModel> ImportExcelSave(List<CustomerForemanExcelViewModel> request, Guid adminUserId);
         ApiResponseModel FillCustBranch(long custId);
+        ApiResponseModel GetSubCustomersByParentId(long parentCustomerId);
     }
 
     public class CustomerForemanRepo : ICustomerForemanRepo
@@ -172,10 +173,10 @@ namespace Rogue.API.Repository
                                                                                       County = cmt != null ? cmt.CountyName : "",
                                                                                       City = ctmt != null ? ctmt.CityName : "",
                                                                                       BranchesName = string.Join("@,@ ", (from b in db.BranchLocation
-                                                                                                                        join blm in db.CustomerForemanBranchMapping on b.BranchId equals blm.BranchId
-                                                                                                                        where blm.CustForId == cf.CustomerForemanId
-                                                                                                                        select b.BranchLocationName)),
-                                                                                  }).OrderBy(s=>s.CustomerName);
+                                                                                                                          join blm in db.CustomerForemanBranchMapping on b.BranchId equals blm.BranchId
+                                                                                                                          where blm.CustForId == cf.CustomerForemanId
+                                                                                                                          select b.BranchLocationName)),
+                                                                                  }).OrderBy(s => s.CustomerName);
 
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
@@ -218,6 +219,7 @@ namespace Rogue.API.Repository
                                                                          FirstName = cf.FirstName,
                                                                          LastName = cf.LastName,
                                                                          CustomerId = cf.CustomerId,
+                                                                         SubCustomerId = cf.SubCustomerId,
                                                                          CustomerName = cust.CustomerName,
                                                                          Phone = cf.Phone,
                                                                          Email = cf.Email.ToLower(),
@@ -240,8 +242,8 @@ namespace Rogue.API.Repository
                 if (customerForemanViewModel != null)
                 {
                     customerForemanViewModel.BranchsIds = (from am in db.CustomerForemanBranchMapping
-                                                        where am.CustForId == customerForemanViewModel.CustomerForemanId
-                                                        select am.BranchId).ToList();
+                                                           where am.CustForId == customerForemanViewModel.CustomerForemanId
+                                                           select am.BranchId).ToList();
                     //customerForemanViewModel.ListOfBranchs = (from lm in db.BranchLocationCustomerMapping
                     //                                          join b in db.BranchLocation on lm.BranchId equals b.BranchId
                     //                                          where lm.CustomerId == customerForemanViewModel.CustomerId && b.Status == (int)StatusEnum.Active
@@ -252,17 +254,17 @@ namespace Rogue.API.Repository
                     //                                           Value = lm.BranchId.ToString(),
                     //                                       }).ToList();
                     customerForemanViewModel.ListOfBranchs = db.BranchLocation
-					 .Where(bl => bl.Status == (int)StatusEnum.Active
-								  && (bl.BranchLocationName.ToLower() == "midland, tx"
-									  || bl.BranchLocationName.ToLower() == "haltom city, tx"))
-					 .OrderBy(bl => bl.BranchLocationName)
-					 .Select(bl => new SelectListItem
-					 {
-						 Text = bl.BranchLocationName,
-						 Value = bl.BranchId.ToString()
-					 })
-					 .ToList();
-					foreach (long selectedValue in customerForemanViewModel.BranchsIds)
+                     .Where(bl => bl.Status == (int)StatusEnum.Active
+                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
+                                      || bl.BranchLocationName.ToLower() == "haltom city, tx"))
+                     .OrderBy(bl => bl.BranchLocationName)
+                     .Select(bl => new SelectListItem
+                     {
+                         Text = bl.BranchLocationName,
+                         Value = bl.BranchId.ToString()
+                     })
+                     .ToList();
+                    foreach (long selectedValue in customerForemanViewModel.BranchsIds)
                     {
                         foreach (SelectListItem item in customerForemanViewModel.ListOfBranchs)
                         {
@@ -294,9 +296,6 @@ namespace Rogue.API.Repository
                                                                Value = ctm.CityId.ToString(),
                                                            }).ToList();
 
-
-
-
                     customerForemanViewModel.ListOfCustomer = (from r in db.Customer
                                                                where r.Status == (int)StatusEnum.Active
                                                                orderby r.CustomerName ascending
@@ -305,6 +304,16 @@ namespace Rogue.API.Repository
                                                                    Text = r.CustomerName,
                                                                    Value = r.CustomerId.ToString(),
                                                                }).ToList();
+
+                    customerForemanViewModel.ListOfSubCustomers = db.Customer
+                    .Where(x => x.ParentCustomerId == customerForemanViewModel.CustomerId && x.Status == (int)StatusEnum.Active)
+                    .OrderBy(x => x.CustomerName)
+                    .Select(x => new SelectListItem
+                    {
+                        Text = x.CustomerName,
+                        Value = x.CustomerId.ToString(),
+                        Selected = x.CustomerId == customerForemanViewModel.SubCustomerId
+                    }).ToList();
                     response.Data = customerForemanViewModel;
                 }
                 else
@@ -370,6 +379,7 @@ namespace Rogue.API.Repository
                 customerForeman.FirstName = request.FirstName;
                 customerForeman.LastName = request.LastName;
                 customerForeman.CustomerId = request.CustomerId;
+                customerForeman.SubCustomerId = request.SubCustomerId;
                 customerForeman.Phone = request.Phone;
                 customerForeman.Email = request.Email.ToLower();
                 customerForeman.Address = request.Address;
@@ -554,7 +564,7 @@ namespace Rogue.API.Repository
                         customerForeman.Status = (int)StatusEnum.Deleted;
                         db.Entry(customerForeman).State = EntityState.Modified;
                         db.SaveChanges();
-                       
+
                         response.Data = customerForeman.CustomerForemanId;
                     }
                     else
@@ -889,17 +899,17 @@ namespace Rogue.API.Repository
                 //                    }).ToList();
 
                 listOfCustBranch = db.BranchLocation
-					 .Where(bl => bl.Status == (int)StatusEnum.Active
-								  && (bl.BranchLocationName.ToLower() == "midland, tx"
-									  || bl.BranchLocationName.ToLower() == "haltom city, tx"))
-					 .OrderBy(bl => bl.BranchLocationName)
-					 .Select(bl => new SelectListItem
-					 {
-						 Text = bl.BranchLocationName,
-						 Value = bl.BranchId.ToString()
-					 })
-					 .ToList();
-				if (listOfCustBranch == null)
+                     .Where(bl => bl.Status == (int)StatusEnum.Active
+                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
+                                      || bl.BranchLocationName.ToLower() == "haltom city, tx"))
+                     .OrderBy(bl => bl.BranchLocationName)
+                     .Select(bl => new SelectListItem
+                     {
+                         Text = bl.BranchLocationName,
+                         Value = bl.BranchId.ToString()
+                     })
+                     .ToList();
+                if (listOfCustBranch == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
                     response.Message = CommonString.NoRecordFound;
@@ -919,6 +929,44 @@ namespace Rogue.API.Repository
                 response.Message = $"FillCustBranch failed.";
                 response.Data = new List<SelectListItem>();
             }
+            return response;
+        }
+
+        public ApiResponseModel GetSubCustomersByParentId(long parentCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var subCustomers = (from c in db.Customer
+                                    where c.ParentCustomerId == parentCustomerId && c.Status == (int)StatusEnum.Active
+                                    orderby c.CustomerName
+                                    select new SelectListItem
+                                    {
+                                        Text = c.CustomerName,
+                                        Value = c.CustomerId.ToString()
+                                    }).ToList();
+
+                if (subCustomers == null || !subCustomers.Any())
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "No sub-customers found.";
+                    response.Data = new List<SelectListItem>();
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Message = "Sub-customers fetched successfully.";
+                    response.Data = subCustomers;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CustomerForemanRepo GetSubCustomersByParentId - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "An error occurred while fetching sub-customers.";
+                response.Data = new List<SelectListItem>();
+            }
+
             return response;
         }
     }

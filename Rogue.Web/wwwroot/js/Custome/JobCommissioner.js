@@ -787,6 +787,33 @@ $(document).on("change", "#CustomerId", function (e) {
     });
 
 });
+$(document).on("change", "#CustomerId", function (e) {
+    var customerId = $(this).val();
+    var selectedSubCustomerId = $("#HiddenSubCustomerId").val();
+
+    $("#SubCustomerId").empty().append('<option value="">-- Select Sub-Customer --</option>');
+
+    if (!customerId) return;
+
+    $.ajax({
+        url: '/CustomerRepresentative/GetSubCustomers?parentCustomerId=' + customerId,
+        type: 'GET',
+        success: function (res) {
+            console.log("API Response:", res);
+
+            if (Array.isArray(res) && res.length > 0) {
+                $.each(res, function (i, item) {
+                    $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+            } else {
+                toastr.info("No sub-customers found.");
+            }
+        },
+        error: function () {
+            toastr.error("Failed to load sub-customers.", "Error");
+        }
+    });
+});
 
 function showMoreBranches(data) {
     var ItemClassName = "";
@@ -835,7 +862,7 @@ function AllDelete() {
             $.ajax({
                 type: "POST",
                 url: '/CustomerRepresentative/AllDelete',
-                data: { ids: idSArr},
+                data: { ids: idSArr },
                 dataType: "json",
                 success: function (res) {
                     if (res.Code == 200) {
