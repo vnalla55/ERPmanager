@@ -224,6 +224,10 @@ namespace Rogue.API.Repository
                                                              Status = a.Status,
                                                              MinimumRequiredImages = (bool)a.MinimumRequiredImages,
                                                              EnableServiceItems = (bool)a.EnableServiceItems,
+                                                             ReceivedDate = a.ReceivedDate,
+                                                             StartDate = a.StartDate,
+                                                             DueDate = a.DueDate,
+                                                             EndDate = a.EndDate,
                                                          }).FirstOrDefault();
 
                 if (aFENumberViewModel != null)
@@ -291,11 +295,7 @@ namespace Rogue.API.Repository
                         {
                             ItemCodeId = x.ItemCodeId,
                             ItemCodeName = db.ItemCode.Where(c => c.ItemCodeId == x.ItemCodeId).Select(c => c.ItemCodeName).FirstOrDefault(),
-                            ImageCount = x.ImageCount,
-                            ReceivedDate = x.ReceivedDate,
-                            StartDate = x.StartDate,
-                            DueDate = x.DueDate,
-                            EndDate = x.EndDate
+                            ImageCount = x.ImageCount
                         }).ToList();
 
                     response.Data = aFENumberViewModel;
@@ -346,6 +346,10 @@ namespace Rogue.API.Repository
                 aFENumber.Note = request.Note;
                 aFENumber.EnableServiceItems = request.EnableServiceItems;
                 aFENumber.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+                aFENumber.ReceivedDate = request.ReceivedDate;
+                aFENumber.StartDate = request.StartDate;
+                aFENumber.DueDate = request.DueDate;
+                aFENumber.EndDate = request.EndDate;
                 db.SaveChanges();
 
                 #region Update Lease Location AFE
@@ -418,10 +422,6 @@ namespace Rogue.API.Repository
                         AFENumberId = aFENumber.AFENumberId,
                         ItemCodeId = x.ItemCodeId,
                         ImageCount = x.ImageCount,
-                        ReceivedDate = x.ReceivedDate,
-                        StartDate = x.StartDate,
-                        DueDate = x.DueDate,
-                        EndDate = x.EndDate,
                         CreatedDate = DateTime.Now
                     }).ToList();
 
@@ -1176,7 +1176,7 @@ namespace Rogue.API.Repository
                     return response;
                 }
 
-                // All validations passed — mark AFE as Closed
+                //mark AFE as Closed
                 afe.ApprovedStatus = (int)ApprovedStatusEnum.Closed;
                 afe.UpdatedDate = DateTime.UtcNow;
                 db.Entry(afe).State = EntityState.Modified;
