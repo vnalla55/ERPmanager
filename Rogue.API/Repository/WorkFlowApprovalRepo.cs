@@ -2247,14 +2247,33 @@ namespace Rogue.API.Repository
             {
                 WorkFlowApprovalRequestViewModel jobTicketViewModel = new WorkFlowApprovalRequestViewModel
                 {
-                    ListOfDepartment = (from dpt in db.Department
-                                        where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
-                                        orderby dpt.DepartmentName ascending
-                                        select new SelectListItem()
-                                        {
-                                            Text = dpt.DepartmentName,
-                                            Value = dpt.DepartmentId.ToString(),
-                                        }).ToList(),
+                    //ListOfDepartment = (from dpt in db.Department
+                    //                    where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
+                    //                    orderby dpt.DepartmentName ascending
+                    //                    select new SelectListItem()
+                    //                    {
+                    //                        Text = dpt.DepartmentName,
+                    //                        Value = dpt.DepartmentId.ToString(),
+                    //                    }).ToList(),
+
+                    ListOfDepartment = db.Department
+                    .Where(dpt => dpt.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(dpt =>
+                        !string.IsNullOrWhiteSpace(dpt.BranchLocationIds) &&
+                        dpt.BranchLocationIds
+                            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                            .Select(id => long.TryParse(id, out var val) ? val : 0)
+                            .Contains(branchLocationId)
+                    )
+                    .OrderBy(dpt => dpt.DepartmentName)
+                    .Select(dpt => new SelectListItem
+                    {
+                        Text = dpt.DepartmentName,
+                        Value = dpt.DepartmentId.ToString()
+                    })
+                    .ToList(),
+
 
                     ListOfBillType = (from bt in db.FieldTicketBilingType
                                       join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId

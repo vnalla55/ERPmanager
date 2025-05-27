@@ -615,14 +615,34 @@ namespace Rogue.API.Repository
                                                                    Text = bl.BranchLocationName,
                                                                    Value = bl.BranchId.ToString(),
                                                                }).ToList();
-                    employeesViewModel.ListOfDepartment = (from bl in db.Department
-                                                           where bl.Status == (int)StatusEnum.Active && bl.BranchLocationId == employeesViewModel.BranchLocationId
-                                                           orderby bl.DepartmentName ascending
-                                                           select new SelectListItem()
-                                                           {
-                                                               Text = bl.DepartmentName,
-                                                               Value = bl.DepartmentId.ToString(),
-                                                           }).ToList();
+                    //employeesViewModel.ListOfDepartment = (from bl in db.Department
+                    //                                       where bl.Status == (int)StatusEnum.Active && bl.BranchLocationIds == employeesViewModel.BranchLocationId
+                    //                                       orderby bl.DepartmentName ascending
+                    //                                       select new SelectListItem()
+                    //                                       {
+                    //                                           Text = bl.DepartmentName,
+                    //                                           Value = bl.DepartmentId.ToString(),
+                    //                                       }).ToList();
+                    var branchId = employeesViewModel.BranchLocationId;
+
+                    employeesViewModel.ListOfDepartment = db.Department
+                        .Where(bl => bl.Status == (int)StatusEnum.Active)
+                        .AsEnumerable()
+                        .Where(bl =>
+                            !string.IsNullOrEmpty(bl.BranchLocationIds) &&
+                            bl.BranchLocationIds
+                                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                .Select(id => long.TryParse(id, out var val) ? val : 0)
+                                .Any(val => val == branchId)
+                        )
+                        .OrderBy(bl => bl.DepartmentName)
+                        .Select(bl => new SelectListItem
+                        {
+                            Text = bl.DepartmentName,
+                            Value = bl.DepartmentId.ToString()
+                        })
+                        .ToList();
+
                     employeesViewModel.PayScheduleTypes = (from bl in db.PaySchedule
                                                            where bl.Status == (int)StatusEnum.Active
                                                            orderby bl.PayScheduleName ascending
@@ -1529,14 +1549,24 @@ namespace Rogue.API.Repository
                                                       Text = u.FirstName + ' ' + u.LastName,
                                                       Value = u.ID.ToString(),
                                                   }).ToList();
-                userViewModel.ListOfDepartment = (from dpt in db.Department
-                                                  where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
-                                                  orderby dpt.DepartmentName ascending
-                                                  select new SelectListItem()
-                                                  {
-                                                      Text = dpt.DepartmentName,
-                                                      Value = dpt.DepartmentId.ToString(),
-                                                  }).ToList();
+                userViewModel.ListOfDepartment = db.Department
+                    .Where(dpt => dpt.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(dpt =>
+                        !string.IsNullOrWhiteSpace(dpt.BranchLocationIds) &&
+                        dpt.BranchLocationIds
+                            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                            .Select(id => long.TryParse(id, out var val) ? val : 0)
+                            .Contains(branchLocationId)
+                    )
+                    .OrderBy(dpt => dpt.DepartmentName)
+                    .Select(dpt => new SelectListItem
+                    {
+                        Text = dpt.DepartmentName,
+                        Value = dpt.DepartmentId.ToString()
+                    })
+                    .ToList();
+
                 return userViewModel;
             }
             catch (Exception ex)

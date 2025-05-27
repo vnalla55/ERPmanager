@@ -77,8 +77,21 @@
                                         <div class="form-group position-relative">
                                             <label for="exampleInputEmail1">Select Branch Location <samp class="text-danger">*</samp></label>
                                             <div class="form-group">
-                                                @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                @Html.ValidationMessageFor(a => a.BranchLocationId, "", new { @style = "color:red" })
+                                                @{
+                                                    var selectedJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.BranchLocationIds);
+                                                }
+
+                                                <select id="BranchLocationIds"
+                                                        name="BranchLocationIds"
+                                                        multiple="multiple"
+                                                        class="form-control"
+                                                        data-selected-values='@Html.Raw(selectedJson)'>
+                                                    @foreach (var item in Model.ListOfBranchLocation)
+                                                    {
+                                                        <option value="@item.Value">@item.Text</option>
+                                                    }
+                                                </select>
+                                                @Html.ValidationMessageFor(a => a.BranchLocationIds, "", new { @style = "color:red" })
                                             </div>
                                         </div>
                                     </div>

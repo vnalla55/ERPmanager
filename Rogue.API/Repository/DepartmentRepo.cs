@@ -116,33 +116,67 @@ namespace Rogue.API.Repository
             {
                 ApiResponseModel response = new ApiResponseModel();
                 DepartmentViewModelData departmentViewModelData = new DepartmentViewModelData();
-                IQueryable<DepartmentViewModel> departmentViewModels = (from e in db.Department
-                                                                        join u in db.Employee on e.DepartmentManagerId equals u.ID into user
-                                                                        from ur in user.DefaultIfEmpty()
-                                                                        join b in db.BranchLocation on e.BranchLocationId equals b.BranchId into Branch
-                                                                        from bl in Branch.DefaultIfEmpty()
-                                                                        join us in db.Employee on e.AlternateApproverId equals us.ID into AlternateUser
-                                                                        from usl in AlternateUser.DefaultIfEmpty()
-                                                                        where e.Status != (int)StatusEnum.Deleted
-                                                                        orderby e.DepartmentName ascending
-                                                                        select new DepartmentViewModel()
-                                                                        {
-                                                                            DepartmentId = e.DepartmentId,
-                                                                            DepartmentName = e.DepartmentName,
-                                                                            CreatedBy = e.CreatedBy,
-                                                                            CreatedDate = e.CreatedDate,
-                                                                            UpdatedBy = e.UpdatedBy,
-                                                                            UpdatedDate = e.UpdatedDate,
-                                                                            Status = e.Status,
-                                                                            NoOfUsers = db.Employee.Count(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == e.DepartmentId),
-                                                                            ApprovedStatus = e.ApprovedStatus,
-                                                                            ApprovedBy = e.ApprovedBy,
-                                                                            RejectReason = e.RejectReason ?? "",
-                                                                            DepartmentManager = ur != null ? ur.FirstName + " " + ur.LastName : "",
-                                                                            Branch = bl != null ? bl.BranchLocationName : "",
-                                                                            AlternateApprover = usl != null ? usl.FirstName + " " + usl.LastName : "",
+                var departmentEntities = (from e in db.Department
+                                          join u in db.Employee on e.DepartmentManagerId equals u.ID into user
+                                          from ur in user.DefaultIfEmpty()
+                                          join us in db.Employee on e.AlternateApproverId equals us.ID into AlternateUser
+                                          from usl in AlternateUser.DefaultIfEmpty()
+                                          where e.Status != (int)StatusEnum.Deleted
+                                          orderby e.DepartmentName ascending
+                                          select new
+                                          {
+                                              e.DepartmentId,
+                                              e.DepartmentName,
+                                              e.CreatedBy,
+                                              e.CreatedDate,
+                                              e.UpdatedBy,
+                                              e.UpdatedDate,
+                                              e.Status,
+                                              e.ApprovedStatus,
+                                              e.ApprovedBy,
+                                              e.RejectReason,
+                                              e.BranchLocationIds,
+                                              e.DepartmentManagerId,
+                                              DepartmentManagerName = ur != null ? ur.FirstName + " " + ur.LastName : "",
+                                              AlternateApproverName = usl != null ? usl.FirstName + " " + usl.LastName : ""
+                                          }).AsEnumerable(); // Materialize to memory
 
-                                                                        });
+                IQueryable<DepartmentViewModel> departmentViewModels = departmentEntities
+                    .Select(e =>
+                    {
+                        var branchIds = string.IsNullOrWhiteSpace(e.BranchLocationIds)
+                            ? new List<long>()
+                            : e.BranchLocationIds
+                                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                .Select(id => long.TryParse(id, out var val) ? val : 0)
+                                .Where(val => val > 0)
+                                .ToList();
+
+                        var branchNames = db.BranchLocation
+                            .Where(b => branchIds.Contains(b.BranchId))
+                            .Select(b => b.BranchLocationName)
+                            .ToList();
+
+                        return new DepartmentViewModel
+                        {
+                            DepartmentId = e.DepartmentId,
+                            DepartmentName = e.DepartmentName,
+                            CreatedBy = e.CreatedBy,
+                            CreatedDate = e.CreatedDate,
+                            UpdatedBy = e.UpdatedBy,
+                            UpdatedDate = e.UpdatedDate,
+                            Status = e.Status,
+                            ApprovedStatus = e.ApprovedStatus,
+                            ApprovedBy = e.ApprovedBy,
+                            RejectReason = e.RejectReason ?? "",
+                            NoOfUsers = db.Employee.Count(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == e.DepartmentId),
+                            DepartmentManager = e.DepartmentManagerName,
+                            AlternateApprover = e.AlternateApproverName,
+                            Branch = string.Join(", ", branchNames),
+                            BranchLocationIds = branchIds
+                        };
+                    }).AsQueryable();
+
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     departmentViewModels = departmentViewModels.Where(e => e.DepartmentName.ToLower().Contains(searchRequest.searchText.ToLower()) || e.NoOfUsers.ToString().Contains(searchRequest.searchText));
@@ -167,26 +201,62 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                DepartmentViewModel departmentViewModel = (from a in db.Department
-                                                           where a.Status != (int)StatusEnum.Deleted
-                                                           && a.DepartmentId == departmentId
-                                                           select new DepartmentViewModel()
-                                                           {
-                                                               DepartmentId = a.DepartmentId,
-                                                               DepartmentName = a.DepartmentName,
-                                                               DepartmentNumber = a.DepartmentNumber,
-                                                               CreatedBy = a.CreatedBy,
-                                                               CreatedDate = a.CreatedDate,
-                                                               UpdatedBy = a.UpdatedBy,
-                                                               UpdatedDate = a.UpdatedDate,
-                                                               BranchLocationId = a.BranchLocationId,
-                                                               DepartmentManagerId = a.DepartmentManagerId,
-                                                               AlternateApproverId = a.AlternateApproverId,
-                                                               Status = a.Status,
-                                                               ApprovedStatus = a.ApprovedStatus,
-                                                               ApprovedBy = a.ApprovedBy,
-                                                               RejectReason = a.RejectReason ?? ""
-                                                           }).FirstOrDefault();
+                //DepartmentViewModel departmentViewModel = (from a in db.Department
+                //                                           where a.Status != (int)StatusEnum.Deleted
+                //                                           && a.DepartmentId == departmentId
+                //                                           select new DepartmentViewModel()
+                //                                           {
+                //                                               DepartmentId = a.DepartmentId,
+                //                                               DepartmentName = a.DepartmentName,
+                //                                               DepartmentNumber = a.DepartmentNumber,
+                //                                               CreatedBy = a.CreatedBy,
+                //                                               CreatedDate = a.CreatedDate,
+                //                                               UpdatedBy = a.UpdatedBy,
+                //                                               UpdatedDate = a.UpdatedDate,
+                //                                               BranchLocationIds = !string.IsNullOrEmpty(a.BranchLocationIds)
+                //                                                ? a.BranchLocationIds.Split(',').Select(long.Parse).ToList()
+                //                                                : new List<long>(),
+                //                                               DepartmentManagerId = a.DepartmentManagerId,
+                //                                               AlternateApproverId = a.AlternateApproverId,
+                //                                               Status = a.Status,
+                //                                               ApprovedStatus = a.ApprovedStatus,
+                //                                               ApprovedBy = a.ApprovedBy,
+                //                                               RejectReason = a.RejectReason ?? ""
+                //                                           }).FirstOrDefault();
+
+                // Fetch the raw entity (not the projected view model)
+                var departmentEntity = db.Department
+                    .FirstOrDefault(a => a.Status != (int)StatusEnum.Deleted && a.DepartmentId == departmentId);
+
+                DepartmentViewModel departmentViewModel = null;
+
+                if (departmentEntity != null)
+                {
+                    departmentViewModel = new DepartmentViewModel
+                    {
+                        DepartmentId = departmentEntity.DepartmentId,
+                        DepartmentName = departmentEntity.DepartmentName,
+                        DepartmentNumber = departmentEntity.DepartmentNumber,
+                        CreatedBy = departmentEntity.CreatedBy,
+                        CreatedDate = departmentEntity.CreatedDate,
+                        UpdatedBy = departmentEntity.UpdatedBy,
+                        UpdatedDate = departmentEntity.UpdatedDate,
+                        DepartmentManagerId = departmentEntity.DepartmentManagerId,
+                        AlternateApproverId = departmentEntity.AlternateApproverId,
+                        Status = departmentEntity.Status,
+                        ApprovedStatus = departmentEntity.ApprovedStatus,
+                        ApprovedBy = departmentEntity.ApprovedBy,
+                        RejectReason = departmentEntity.RejectReason ?? "",
+                        BranchLocationIds = string.IsNullOrWhiteSpace(departmentEntity.BranchLocationIds)
+                            ? new List<long>()
+                            : departmentEntity.BranchLocationIds
+                                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                .Select(id => long.TryParse(id, out var val) ? val : 0)
+                                .Where(val => val > 0)
+                                .ToList()
+                    };
+                }
+
                 if (departmentViewModel != null)
                 {
                     List<UnAssignedDepartmentsUser> UnAssignedDepartmentsUsers = new List<UnAssignedDepartmentsUser>();
@@ -221,18 +291,20 @@ namespace Rogue.API.Repository
                                                                    }).ToList();
                     departmentViewModel.ListOfAlternateApprover = (from usr in db.Employee
                                                                    where
-                                                                   //usr.Status == (int)StatusEnum.Active &&
-                                                                   usr.BranchLocationId == departmentViewModel.BranchLocationId
-                                                                   orderby usr.FirstName + ' ' + usr.LastName ascending
+                                                                       //usr.Status == (int)StatusEnum.Active &&
+                                                                       departmentViewModel.BranchLocationIds.Contains(usr.BranchLocationId)
+                                                                   orderby usr.FirstName + " " + usr.LastName ascending
                                                                    select new SelectListItem()
                                                                    {
-                                                                       Text = usr.FirstName + ' ' + usr.LastName,
+                                                                       Text = usr.FirstName + " " + usr.LastName,
                                                                        Value = usr.ID.ToString(),
                                                                        Group = new SelectListGroup
                                                                        {
-                                                                           Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
+                                                                           Name = usr.Status == (int)StatusEnum.Active ? "Active" :
+                                                                                  usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
                                                                        }
                                                                    }).ToList();
+
                     List<UnAssignedDepartmentsUser> NotAssignedEmployees = (from usr in db.Employee
                                                                             where usr.Status == (int)StatusEnum.Active
                                                                             && (usr.DepartmentId == null || usr.DepartmentId == Guid.Empty)
@@ -303,7 +375,9 @@ namespace Rogue.API.Repository
                     department.DepartmentNumber = request.DepartmentNumber;
                     department.DepartmentManagerId = request.DepartmentManagerId;
                     department.AlternateApproverId = request.AlternateApproverId;
-                    department.BranchLocationId = request.BranchLocationId;
+                    department.BranchLocationIds = request.BranchLocationIds != null
+                        ? string.Join(",", request.BranchLocationIds)
+                        : string.Empty;
                     if (request.Status == 1)
                         department.Status = (int)StatusEnum.Active;
                     else
