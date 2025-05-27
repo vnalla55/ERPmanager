@@ -1,7 +1,8 @@
 ﻿@model Rogue.Common.Models.CustomerForemanViewModel
 @{
     string UID = "";
-    if (Model.CustomerForemanId != Guid.Empty) {
+    if (Model.CustomerForemanId != Guid.Empty)
+    {
         ViewData["Title"] = "Solo Manager | Edit Job Commissioner";
         UID = " : " + @Model.FirstName + " " + @Model.LastName;
     }
@@ -26,7 +27,7 @@
                         {
                             <h1 class="font-size20 text-danger d-inline-block">
                                 <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
-                                <a href="@Url.Action("Index","CustomerRepresentative")" class="text-danger">Customer Representative</a> &gt;
+                                <a href="@Url.Action("Index", "CustomerRepresentative")" class="text-danger">Customer Representative</a> &gt;
                                 Edit Customer Representative
                             </h1>
                             <span>&nbsp;&nbsp; @UID </span>
@@ -37,7 +38,7 @@
                             {
                                 <h1 class="font-size20 text-danger d-inline-block">
                                     <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
-                                    <a href="@Url.Action("Index","CustomerRepresentative")" class="text-danger">Customer Representative</a> &gt;
+                                    <a href="@Url.Action("Index", "CustomerRepresentative")" class="text-danger">Customer Representative</a> &gt;
                                     Add Customer Representative
                                 </h1>
                             }
@@ -53,7 +54,7 @@
                     <div class="col-sm-3 text-sm-right text-left mt-1 mt-sm-0">
                         @if (isListLocation.ToString() == "No")
                         {
-                            <a class="ml-1 roundbtn" href="@Url.Action("Index","CustomerRepresentative")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "CustomerRepresentative")" title="Back"><i class="fas fa-arrow-left"></i></a>
                         }
                         else
                         {
@@ -83,6 +84,13 @@
                                                 @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
                                                 @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
                                             </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(m => m.SubCustomerId, "Sub Customer")
+                                            @Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomers, "Value", "Text", Model.SubCustomerId), "-- Select Sub-Customer --", new { @class = "form-control", @id = "SubCustomerId" })
+                                            @Html.ValidationMessageFor(m => m.SubCustomerId, "", new { @style = "color:red" })
                                         </div>
                                     </div>
                                     <div class="col-sm-6 col-md-3">
@@ -207,7 +215,7 @@
                                     <div class="col-sm-6 col-md-3">
                                         <div class="form-group position-relative">
                                             @Html.LabelFor(p => p.ZipCode, "Zip Code")
-                                            @Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control",  @maxlength = "10" })
+                                            @Html.TextBoxFor(p => p.ZipCode, "", new { @class = "form-control", @maxlength = "10" })
                                         </div>
                                     </div>
                                 </div>
@@ -238,7 +246,7 @@
         </div>
     }
 </div>
-@section Scripts{
+@section Scripts {
     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>

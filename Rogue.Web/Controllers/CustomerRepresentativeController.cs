@@ -909,5 +909,31 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
+        [HttpGet]
+        public IActionResult GetSubCustomers(long parentCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync($"CustomerForeman/GetSubCustomers?parentCustomerId={parentCustomerId}", tokenValue);
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    var subCustomers = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString());
+                    return Json(subCustomers);
+                }
+                else
+                {
+                    return Json(new List<SelectListItem>());
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CustomerRepresentativeController GetSubCustomers - {ex.Message}");
+                return Json(new List<SelectListItem>());
+            }
+        }
     }
 }
