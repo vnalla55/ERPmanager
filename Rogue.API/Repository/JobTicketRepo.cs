@@ -215,7 +215,6 @@ namespace Rogue.API.Repository
                     CustomerForemanId = jt.CustomerForemanId,
                     JobClassTypeId = jt.JobClassTypeId,
                     LeaseLocationId = jt.LeaseLocationId,
-                    LeaseLocationName = db.LeaseLocation.Where(c => c.LeaseLocationId == jt.LeaseLocationId).Select(c => c.LeaseLocationName).FirstOrDefault(),
                     BranchLocationId = jt.BranchLocationId,
                     Description = jt.Description,
                     ApprovedBy = jt.ApprovedBy,
@@ -6419,7 +6418,7 @@ namespace Rogue.API.Repository
                 string afeNumberOrAFEProperty = (from a in db.AFENumber
                                                  where a.Status != (int)StatusEnum.Deleted
                                                  && a.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                 && a.CustomerId == customerId && a.LeaseLocationId == leaseLocationId
+                                                 && a.CustomerId == customerId && a.LeaseLocationId == leaseLocationId && a.SubCustomerId == subcustomerId
                                                  select a.AFENumberOrAFEProperty).FirstOrDefault();
                 var customer = (from cst in db.Customer
                                 where cst.Status == (int)StatusEnum.Active && cst.CustomerId == customerId
@@ -16081,7 +16080,7 @@ namespace Rogue.API.Repository
         //}
 
 
-        public ApiResponseModel GetAFEs(string menuName, long customerId)
+        public ApiResponseModel GetAFEs(string menuName, long customerId, long subcustomerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -16091,7 +16090,7 @@ namespace Rogue.API.Repository
                                    from ll in aa.DefaultIfEmpty()
                                    where c.Status == (int)StatusEnum.Active
                                    && c.AFENumberOrAFEProperty.Contains(menuName)
-                                   //&& c.CustomerId == customerId
+                                   && c.CustomerId == customerId && c.SubCustomerId == subcustomerId
                                    orderby c.AFENumberOrAFEProperty ascending
                                    select new SelectListAFENumber()
                                    {

@@ -3809,12 +3809,12 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetAFEs")]
-        public IActionResult GetAFEs(string afeName, long customerId)
+        public IActionResult GetAFEs(string afeName, long customerId, long subcustomerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _jobTicketRepo.GetAFEs(afeName, customerId);
+                response = _jobTicketRepo.GetAFEs(afeName, customerId, subcustomerId);
             }
             catch (Exception ex)
             {

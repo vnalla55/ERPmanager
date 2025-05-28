@@ -369,6 +369,11 @@ namespace Rogue.API.Repository
                                                                  }).FirstOrDefault();
                 if (leaseLocationViewModel != null)
                 {
+                    long? parentCustomerId = db.Customer
+                       .Where(c => c.CustomerId == leaseLocationViewModel.CustomerId)
+                       .Select(c => c.CustomerId)
+                       .FirstOrDefault();
+
                     leaseLocationViewModel.BranchsIds = (from x in db.LeaseLocationsBranchMapping
                                                          where x.LeaseLocationId == leaseLocationViewModel.LeaseLocationId
                                                          select x.BranchId
@@ -384,6 +389,8 @@ namespace Rogue.API.Repository
                                                             }).ToList();
                     leaseLocationViewModel.ListOfCustomer = (from r in db.Customer
                                                              where r.Status == (int)StatusEnum.Active
+                                                             && !r.IsSubCustomer
+                                                             && r.ParentCustomerId == null
                                                              orderby r.CustomerName ascending
                                                              select new SelectListItem()
                                                              {
@@ -393,7 +400,7 @@ namespace Rogue.API.Repository
                     leaseLocationViewModel.ListOfSubCustomer = (from c in db.Customer
                                                             where c.Status == (int)StatusEnum.Active
                                                                   && c.IsSubCustomer == true
-                                                                  && c.ParentCustomerId != null
+                                                                  && c.ParentCustomerId == parentCustomerId
                                                             orderby c.CustomerName
                                                             select new SelectListItem
                                                             {
@@ -536,37 +543,27 @@ namespace Rogue.API.Repository
                 leaseLocation.Longitude = request.Longitude;
                 db.SaveChanges();
 
-                var oldLeaseLocationsBranchMapping = db.LeaseLocationsBranchMapping.Where(s => s.LeaseLocationId == request.LeaseLocationId);
-                if (request.LeaseLocationId != Guid.Empty)
+                // Remove all existing mappings for the LeaseLocation
+                var existingMappings = db.LeaseLocationsBranchMapping
+                                         .Where(x => x.LeaseLocationId == leaseLocation.LeaseLocationId)
+                                         .ToList();
+                if (existingMappings.Any())
                 {
-                    List<LeaseLocationsBranchMapping> deleteLeaseLocationsBranchMapping =
-                                     (from x in db.LeaseLocationsBranchMapping
-                                      join cm in db.BranchLocationCustomerMapping
-                                          on new { x.CustomerId, x.BranchId } equals new { cm.CustomerId, cm.BranchId }
-                                      where x.LeaseLocationId == leaseLocation.LeaseLocationId && !request.BranchsIds.Contains(x.BranchId)
-                                      select x).ToList();
-                    if (deleteLeaseLocationsBranchMapping != null && deleteLeaseLocationsBranchMapping.Count > 0)
-                    {
-                        db.LeaseLocationsBranchMapping.RemoveRange(deleteLeaseLocationsBranchMapping);
-                    }
+                    db.LeaseLocationsBranchMapping.RemoveRange(existingMappings);
+                    db.SaveChanges(); // Save immediately to prevent duplicate constraint issues
                 }
 
+                // Add all selected mappings again
                 if (request.BranchsIds != null && request.BranchsIds.Count > 0)
                 {
-                    var oldBranchId = oldLeaseLocationsBranchMapping.Select(s => s.BranchId);
-                    var leaseLocationsBranchMapping = (from x in request.BranchsIds
-                                                       where !oldBranchId.Contains(x)
-                                                       select new LeaseLocationsBranchMapping
-                                                       {
-                                                           BranchId = x,
-                                                           CustomerId = leaseLocation.CustomerId,
-                                                           LeaseLocationId = leaseLocation.LeaseLocationId,
-                                                       }).ToList();
-
-                    if (leaseLocationsBranchMapping != null && leaseLocationsBranchMapping.Count > 0)
+                    var newMappings = request.BranchsIds.Select(branchId => new LeaseLocationsBranchMapping
                     {
-                        db.LeaseLocationsBranchMapping.AddRange(leaseLocationsBranchMapping);
-                    }
+                        BranchId = branchId,
+                        CustomerId = leaseLocation.CustomerId,
+                        LeaseLocationId = leaseLocation.LeaseLocationId,
+                    }).ToList();
+
+                    db.LeaseLocationsBranchMapping.AddRange(newMappings);
                 }
                 db.SaveChanges();
 

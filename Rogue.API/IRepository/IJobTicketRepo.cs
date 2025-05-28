@@ -820,7 +820,7 @@ namespace Rogue.API.IRepository
         bool IsDuplicateJobTicketNo(string jobTicketNo, Guid jobTicketId);
         List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId);
 
-        ApiResponseModel GetAFEs(string menuName, long customerId);
+        ApiResponseModel GetAFEs(string menuName, long customerId, long subcustomerId);
 
         EffectiveImageCountDto GetEffectiveImageCount(Guid itemCodeId, string afeNumber);
     }
