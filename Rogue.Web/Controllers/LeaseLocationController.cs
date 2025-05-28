@@ -230,6 +230,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 TempData["IsListLocation"] = isListlocation;
+
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 response = _apiHelper.GetAsync("LeaseLocation/Add", tokenValue);
@@ -250,7 +251,7 @@ namespace Rogue.Web.Controllers
             {
                 _logger.LogError($"LeaseLocation - AddLeaseLocation  {ex.Message}");
                 ViewBag.IsViewOnly = false;
-                return View(new EmployeeTitleViewModel());
+                return View(new LeaseLocationViewModel());
             }
         }
 

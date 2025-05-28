@@ -6832,14 +6832,14 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult GetAFEs(string afeName, long customerId)
+        public IActionResult GetAFEs(string afeName, long customerId, long subcustomerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicket/GetAFEs?afeName=" + afeName + "&customerId=" + customerId, tokenValue);
+                response = _apiHelper.GetAsync("JobTicket/GetAFEs?afeName=" + afeName + "&customerId=" + customerId + "&subcustomerId=" + subcustomerId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListAFENumber> data = JsonConvert.DeserializeObject<List<SelectListAFENumber>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

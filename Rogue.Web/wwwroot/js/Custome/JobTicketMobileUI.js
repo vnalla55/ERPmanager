@@ -934,6 +934,7 @@ function GetServicePOItemDataMV(that) {
         data: { serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
         success: function (result) {
             if (result == "") {
+                $('#divLoading').hide();
                 toastr.info("No data found.", "Info");
                 return;
             }
@@ -941,7 +942,9 @@ function GetServicePOItemDataMV(that) {
             if (result.Data == undefined) {
                 $(that).closest('.container-fluid').find('.qty').val(0);
                 $(that).closest('.container-fluid').find('.employeeRate').val(0.00);
+                $(that).closest('.container-fluid').find('.ttlItem').val(0.00);
                 $(that).closest('.container-fluid').find('#hdnMarkup').val('');
+                $('#divLoading').hide();
             } else {
                 clearTRValue(that);
 
