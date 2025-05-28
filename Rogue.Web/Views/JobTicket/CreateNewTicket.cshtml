@@ -240,6 +240,15 @@
 	.uploaded-images-list .img-box {
 		border-radius: 4px;
 	}
+	body .select2-container .select2-selection--single .select2-selection__rendered {
+		padding-left: 0;
+		padding-right: 13px;
+	}
+	.data_desc {
+    max-width: calc(100% - 60px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 </style>
 <section class="content-topspace">
 	<div class="container-fluid">
@@ -1592,17 +1601,24 @@ function removeDiv(that, Id) {
 					placeholder: "-- Select --",
 					allowClear: true,
 					dropdownParent: $('body'),
-					templateResult: formatServiceDropdown,
-					templateSelection: function (data) {
-						if (!data.id) return data.text;
+					templateResult: function (data) {
+	if (!data.id) return data.text;
 
-						const desc = $(data.element).data("description") || '';
-						return $(`<div class="d-flex justify-content-between align-items-center">
-											<span class="fw-bold small ml-2">${desc}</span>
-									<span class="text-muted small me-2" style="
-							margin-right: 5px;">${data.text}</span>
-						</div>`);
-					},
+	const desc = $(data.element).data("description") || '';
+	return $(`<div class="d-flex justify-content-between align-items-center pr-2">
+		<span class="fw-bold small data_desc" style="font-weight: 500; font-size:14px; color: #000;">${desc}</span>
+		<span class="text-muted small me-2" style="color: #000; font-size:14px; font-weight: 500;">${data.text}</span>
+	</div>`);
+},
+templateSelection: function (data) {
+	if (!data.id) return data.text;
+
+	const desc = $(data.element).data("description") || '';
+	return $(`<div class="d-flex justify-content-between align-items-center pr-2">
+		<span class="fw-bold small data_desc" style="font-weight: 500; font-size:14px; color: #000;">${desc}</span>
+		<span class="text-muted small me-2" style="color: #000; font-size:14px; font-weight: 500;">${data.text}</span>
+	</div>`);
+},
 					escapeMarkup: m => m,
 					matcher: function (params, data) {
 						const term = (params.term || '').toLowerCase();
