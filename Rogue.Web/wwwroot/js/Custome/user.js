@@ -1,6 +1,7 @@
 ﻿var index = 0;
 var assignAssetsIds = [];
 $(document).ready(function () {
+    $('#BranchLocationIds').select2();
 
     $(document).on("submit", "#formResetUserPassword", function (e) {
         ResetUserPasswordValidation();

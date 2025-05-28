@@ -2288,7 +2288,7 @@ namespace Rogue.API.Repository
                                                                    //where r.Status == (int)StatusEnum.Active
                                                                where u.Status == (int)StatusEnum.Active
                                                                //&& r.RoleName == "Employee"
-                                                               && u.BranchLocationId == purchaseOrderViewModel.BranchLocationId
+                                                               && ("," + u.BranchLocationIds + ",").Contains("," + purchaseOrderViewModel.BranchLocationId.ToString() + ",")
                                                                orderby u.FirstName + ' ' + u.LastName ascending
                                                                select new SelectListItem()
                                                                {

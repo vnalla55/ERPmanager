@@ -139,48 +139,81 @@ namespace Rogue.API.Repository
             {
                 ApiResponseModel response = new ApiResponseModel();
                 BranchLocationViewModelData branchLocationViewModelData = new BranchLocationViewModelData();
-                IQueryable<BranchLocationViewModel> branchLocationViewModels = (from b in db.BranchLocation
-                                                                                join a in db.StateMaster on b.StateId equals a.StateId into aa
-                                                                                from sm in aa.DefaultIfEmpty()
-                                                                                join d in db.CountyMaster on b.CountyId equals d.CountyId into dd
-                                                                                from counm in dd.DefaultIfEmpty()
-                                                                                join c in db.CityMaster on b.CityId equals c.CityId into cc
-                                                                                from cm in cc.DefaultIfEmpty()
-                                                                                where b.Status != (int)StatusEnum.Deleted
-                                                                                orderby b.BranchLocationName ascending
-                                                                                select new BranchLocationViewModel()
-                                                                                {
-                                                                                    BranchId = b.BranchId,
-                                                                                    BranchProfileName = b.BranchLocationName,
-                                                                                    Address = b.Address,
-                                                                                    State = sm.StateName,
-                                                                                    City = cm.CityName,
-                                                                                    County = counm.CountyName,
-                                                                                    ZipCode = b.ZipCode,
-                                                                                    Note = b.Note,
-                                                                                    CreatedBy = b.CreatedBy,
-                                                                                    CreatedDate = b.CreatedDate,
-                                                                                    UpdatedBy = b.UpdatedBy,
-                                                                                    UpdatedDate = b.UpdatedDate,
-                                                                                    Status = b.Status,
-                                                                                    NoOfUsers = db.Employee.Count(p => p.Status != (int)StatusEnum.Deleted && p.BranchLocationId == b.BranchId),
-                                                                                    CustomerName = string.Join("@,@ ", (from c in db.Customer
-                                                                                                                      join blm in db.BranchLocationCustomerMapping on c.CustomerId equals blm.CustomerId
-                                                                                                                      where blm.BranchId == b.BranchId && c.Status == (int)StatusEnum.Active
-                                                                                                                      select c.CustomerName)),
-                                                                                    BillingTypeName = string.Join("@,@ ", (from c in db.FieldTicketBilingType
-                                                                                                                      join blm in db.BilingTypeBranchMapping on c.BilingTypeId equals blm.BilingTypeId
-                                                                                                                      where blm.BranchId == b.BranchId && c.Status == (int)StatusEnum.Active
-                                                                                                                           select c.BilingTypeName)),
-                                                                                    JobTypeName = string.Join("@,@ ", (from c in db.JobClassType
-                                                                                                                       join blm in db.JobClassTypeBranchMapping on c.JobClassTypeId equals blm.JobClassTypeId
-                                                                                                                       where blm.BranchId == b.BranchId && c.Status == (int)StatusEnum.Active
-                                                                                                                       select c.JobClassTypeName)),
-                                                                                    ItemClassName = string.Join("@,@ ", (from c in db.ItemClass
-                                                                                                                         join blm in db.ItemClassBranchMapping on c.ItemClassId equals blm.ItemClassId
-                                                                                                                         where blm.BranchId == b.BranchId && c.Status == (int)StatusEnum.Active
-                                                                                                                         select c.ItemClassName)),
-                                                                                });
+                var allEmployees = db.Employee
+                    .Where(e => e.Status != (int)StatusEnum.Deleted)
+                    .ToList(); // Needed for NoOfUsers
+
+                var branchLocationData = (from b in db.BranchLocation
+                                          join a in db.StateMaster on b.StateId equals a.StateId into aa
+                                          from sm in aa.DefaultIfEmpty()
+                                          join d in db.CountyMaster on b.CountyId equals d.CountyId into dd
+                                          from counm in dd.DefaultIfEmpty()
+                                          join c in db.CityMaster on b.CityId equals c.CityId into cc
+                                          from cm in cc.DefaultIfEmpty()
+                                          where b.Status != (int)StatusEnum.Deleted
+                                          orderby b.BranchLocationName
+                                          select new
+                                          {
+                                              b,
+                                              StateName = sm.StateName,
+                                              CityName = cm.CityName,
+                                              CountyName = counm.CountyName
+                                          }).AsEnumerable();
+
+                var branchLocationViewModels = branchLocationData.Select(x => new BranchLocationViewModel
+                {
+                    BranchId = x.b.BranchId,
+                    BranchProfileName = x.b.BranchLocationName,
+                    Address = x.b.Address,
+                    State = x.StateName,
+                    City = x.CityName,
+                    County = x.CountyName,
+                    ZipCode = x.b.ZipCode,
+                    Note = x.b.Note,
+                    CreatedBy = x.b.CreatedBy,
+                    CreatedDate = x.b.CreatedDate,
+                    UpdatedBy = x.b.UpdatedBy,
+                    UpdatedDate = x.b.UpdatedDate,
+                    Status = x.b.Status,
+                    NoOfUsers = allEmployees.Count(emp =>
+                        emp.BranchLocationIds?.Split(',').Contains(x.b.BranchId.ToString()) == true),
+
+                    CustomerName = string.Join("@,@ ", db.Customer
+                        .Join(db.BranchLocationCustomerMapping,
+                              c => c.CustomerId,
+                              m => m.CustomerId,
+                              (c, m) => new { c.CustomerName, c.Status, m.BranchId })
+                        .Where(x2 => x2.BranchId == x.b.BranchId && x2.Status == (int)StatusEnum.Active)
+                        .Select(x2 => x2.CustomerName)
+                        .ToList()),
+
+                    BillingTypeName = string.Join("@,@ ", db.FieldTicketBilingType
+                        .Join(db.BilingTypeBranchMapping,
+                              b => b.BilingTypeId,
+                              m => m.BilingTypeId,
+                              (b, m) => new { b.BilingTypeName, b.Status, m.BranchId })
+                        .Where(x2 => x2.BranchId == x.b.BranchId && x2.Status == (int)StatusEnum.Active)
+                        .Select(x2 => x2.BilingTypeName)
+                        .ToList()),
+
+                    JobTypeName = string.Join("@,@ ", db.JobClassType
+                        .Join(db.JobClassTypeBranchMapping,
+                              j => j.JobClassTypeId,
+                              m => m.JobClassTypeId,
+                              (j, m) => new { j.JobClassTypeName, j.Status, m.BranchId })
+                        .Where(x2 => x2.BranchId == x.b.BranchId && x2.Status == (int)StatusEnum.Active)
+                        .Select(x2 => x2.JobClassTypeName)
+                        .ToList()),
+
+                    ItemClassName = string.Join("@,@ ", db.ItemClass
+                        .Join(db.ItemClassBranchMapping,
+                              i => i.ItemClassId,
+                              m => m.ItemClassId,
+                              (i, m) => new { i.ItemClassName, i.Status, m.BranchId })
+                        .Where(x2 => x2.BranchId == x.b.BranchId && x2.Status == (int)StatusEnum.Active)
+                        .Select(x2 => x2.ItemClassName)
+                        .ToList()),
+                }).AsQueryable();
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     string searchTextLower = searchRequest.searchText.ToLower();
@@ -211,24 +244,25 @@ namespace Rogue.API.Repository
                 ApiResponseModel response = new ApiResponseModel();
                 BranchUsersViewModelData branchUsersViewModelData = new BranchUsersViewModelData();
                 IQueryable<BranchUsersViewModel> branchUsersViewModel = (from usr in db.Employee
-                                                                         join a in db.BranchLocation on usr.BranchLocationId equals a.BranchId into aa
-                                                                         from branch in aa.DefaultIfEmpty()
+                                                                         join a in db.BranchLocation on true equals true
                                                                          join b in db.Department on usr.DepartmentId equals b.DepartmentId into bb
                                                                          from dept in bb.DefaultIfEmpty()
-                                                                         where usr.Status != (int)StatusEnum.Deleted && usr.BranchLocationId == searchRequest.BranchId
-                                                                         orderby usr.FirstName + ' ' + usr.LastName
+                                                                         where usr.Status != (int)StatusEnum.Deleted
+                                                                            && ("," + usr.BranchLocationIds + ",").Contains("," + searchRequest.BranchId.ToString() + ",")
+                                                                            && a.BranchId == searchRequest.BranchId
+                                                                         orderby usr.FirstName + " " + usr.LastName
                                                                          select new BranchUsersViewModel()
                                                                          {
                                                                              UserId = usr.ID,
                                                                              RoleNames = (from ua in db.UserRoleMapping
                                                                                           join r in db.Role on ua.RoleId equals r.RoleId
                                                                                           where ua.UserId == usr.ID
-                                                                                          select r.RoleName
-                                                                                        ).ToList(),
-                                                                             BranchName = branch.BranchLocationName,
+                                                                                          select r.RoleName).ToList(),
+                                                                             BranchName = a.BranchLocationName,
                                                                              DepartmentName = dept.DepartmentName,
-                                                                             Name = usr.FirstName + ' ' + usr.LastName
+                                                                             Name = usr.FirstName + " " + usr.LastName
                                                                          });
+
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     string searchTextLower = searchRequest.searchText.ToLower();
@@ -260,7 +294,9 @@ namespace Rogue.API.Repository
                 BranchLocationViewModel branchLocationViewModel = (from b in db.BranchLocation
                                                                    where b.Status != (int)StatusEnum.Deleted
                                                                    && b.BranchId == branchId
-                                                                   let userEmail = db.Employee.FirstOrDefault(p => p.Status != (int)StatusEnum.Deleted && p.BranchLocationId == b.BranchId)
+                                                                   let userEmail = db.Employee.FirstOrDefault(p =>
+                                                                       p.Status != (int)StatusEnum.Deleted &&
+                                                                       ("," + p.BranchLocationIds + ",").Contains("," + b.BranchId.ToString() + ","))
                                                                    select new BranchLocationViewModel()
                                                                    {
                                                                        BranchId = b.BranchId,
@@ -935,7 +971,7 @@ namespace Rogue.API.Repository
             try
             {
                 var ListOfFilter = (from usr in db.Employee
-                                    where usr.Status != (int)StatusEnum.Deleted && usr.BranchLocationId == branchLocationId
+                                    where usr.Status != (int)StatusEnum.Deleted && ("," + usr.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ",")
                                     select new SelectListItem()
                                     {
                                         Text = usr.FirstName + ' ' + usr.LastName
@@ -971,7 +1007,7 @@ namespace Rogue.API.Repository
                 var ListOfFilter = (from usr in db.Employee
                                     join b in db.Department on usr.DepartmentId equals b.DepartmentId into bb
                                     from dept in bb.DefaultIfEmpty()
-                                    where usr.Status != (int)StatusEnum.Deleted && usr.BranchLocationId == branchLocationId
+                                    where usr.Status != (int)StatusEnum.Deleted && ("," + usr.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ",")
                                     select new SelectListItem()
                                     {
                                         Text = dept.DepartmentName,
@@ -1004,16 +1040,34 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var ListOfFilter = (from usr in db.Employee
-                                    join a in db.BranchLocation on usr.BranchLocationId equals a.BranchId into aa
-                                    from branch in aa.DefaultIfEmpty()
-                                    where usr.Status != (int)StatusEnum.Deleted && usr.BranchLocationId == branchLocationId
+                string branchIdStr = branchLocationId.ToString();
+
+                // Load employees matching basic conditions (status and BranchLocationIds not null)
+                var employeesRaw = db.Employee
+                    .Where(usr => usr.Status != (int)StatusEnum.Deleted && usr.BranchLocationIds != null)
+                    .ToList();  // Execute SQL and bring data into memory
+
+                // Now filter in-memory using Split()
+                var employees = employeesRaw
+                    .Where(usr => usr.BranchLocationIds.Split(',').Contains(branchIdStr))
+                    .ToList();
+
+
+                // Get distinct branch locations matching the branchLocationId (usually one)
+                var branchLocations = db.BranchLocation
+                    .Where(b => b.Status != (int)StatusEnum.Deleted &&
+                                b.BranchId == branchLocationId)
+                    .ToList();
+
+                // Now prepare the list by matching branch locations found from above
+                var ListOfFilter = (from branch in branchLocations
                                     select new SelectListItem()
                                     {
                                         Text = branch.BranchLocationName,
+                                        Value = branch.BranchId.ToString()
                                     }).Distinct().ToList();
-                ListOfFilter = ListOfFilter.Where(p => p.Text != null).Distinct().ToList();
-                if (ListOfFilter == null)
+
+                if (ListOfFilter == null || !ListOfFilter.Any())
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
                     response.Message = CommonString.NoRecordFound;
@@ -1022,9 +1076,8 @@ namespace Rogue.API.Repository
                 else
                 {
                     response.Data = ListOfFilter;
-                    response.Message = " BranchUserBranchNameFilter Success.";
+                    response.Message = "BranchUserBranchNameFilter Success.";
                 }
-                return response;
             }
             catch (Exception ex)
             {
@@ -1032,8 +1085,8 @@ namespace Rogue.API.Repository
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = $"BranchUserBranchNameFilter failed.";
                 response.Data = new List<SelectListItem>();
-                return response;
             }
+            return response;
         }
     }
 }

@@ -1770,16 +1770,21 @@ namespace Rogue.API.Repository
                                                           Text = cst.BidItemName,
                                                           Value = cst.BidItemId.ToString(),
                                                       }).ToList();
-                WorkFlowApprovaldata.ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
-                                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
-                                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
-                                                          && u.BranchLocationId == WorkFlowApprovaldata.MainBranchLocationId
-                                                         orderby u.FirstName + ' ' + u.LastName ascending
-                                                         select new SelectListItem()
-                                                         {
-                                                             Text = u.FirstName + ' ' + u.LastName,
-                                                             Value = u.ID.ToString(),
-                                                         }).ToList();
+                var branchIdStr = WorkFlowApprovaldata.MainBranchLocationId.ToString();
+
+                WorkFlowApprovaldata.ListOfSupervisor = db.Employee
+                    .Where(u => u.Status == (int)StatusEnum.Active)
+                    .Join(db.EmployeeTitle, u => u.EmployeeTitleId, et => et.EmployeeTitleId, (u, et) => new { u, et })
+                    .AsEnumerable()
+                    .Where(x => x.et.IsSupervisor &&
+                                x.u.BranchLocationIds.Split(',').Contains(branchIdStr))
+                    .OrderBy(x => x.u.FirstName + " " + x.u.LastName)
+                    .Select(x => new SelectListItem
+                    {
+                        Text = x.u.FirstName + " " + x.u.LastName,
+                        Value = x.u.ID.ToString()
+                    })
+                    .ToList();
                 WorkFlowApprovaldata.ListOfItemCategory = (from sm in db.ItemCategory
                                                            where sm.Status == (int)StatusEnum.Active
                                                            orderby sm.ItemCategoryName ascending
@@ -2287,7 +2292,7 @@ namespace Rogue.API.Repository
                     ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
-                                         && u.BranchLocationId == branchLocationId
+                                         && ("," + u.BranchLocationIds + ",").Contains("," + branchLocationId + ",")
                                         orderby u.FirstName + ' ' + u.LastName ascending
                                         select new SelectListItem()
                                         {

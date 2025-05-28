@@ -292,7 +292,7 @@ namespace Rogue.API.Repository
                     departmentViewModel.ListOfAlternateApprover = (from usr in db.Employee
                                                                    where
                                                                        //usr.Status == (int)StatusEnum.Active &&
-                                                                       departmentViewModel.BranchLocationIds.Contains(usr.BranchLocationId)
+                                                                       string.Join(",",departmentViewModel.BranchLocationIds) == usr.BranchLocationIds
                                                                    orderby usr.FirstName + " " + usr.LastName ascending
                                                                    select new SelectListItem()
                                                                    {
@@ -594,7 +594,7 @@ namespace Rogue.API.Repository
                 departmentViewModel.ListOfAlternateApprover = (from usr in db.Employee
                                                                where
                                                                //usr.Status == (int)StatusEnum.Active &&
-                                                               usr.BranchLocationId == branchLocationId
+                                                                ("," + usr.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ",")
                                                                orderby usr.FirstName + ' ' + usr.LastName ascending
                                                                select new SelectListItem()
                                                                {
