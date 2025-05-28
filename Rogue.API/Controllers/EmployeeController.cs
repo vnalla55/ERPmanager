@@ -311,13 +311,13 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("FillBranchMappingData")]
-        public IActionResult FillBranchMappingData(long branchLocationId)
+        public IActionResult FillBranchMappingData(string branchLocationIds)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                var result = _employeeRepo.FillBranchMappingData(Guid.Parse(userId), branchLocationId);
+                var result = _employeeRepo.FillBranchMappingData(Guid.Parse(userId), branchLocationIds);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;

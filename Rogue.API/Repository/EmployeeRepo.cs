@@ -47,7 +47,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetEmployee(Guid Id);
-        EmployeesViewModel FillBranchMappingData(Guid currentUserId, long branchLocationId);
+        EmployeesViewModel FillBranchMappingData(Guid currentUserId, string branchLocationIds);
 
         /// <summary>
         /// Get available all assign asset list.
@@ -1539,38 +1539,49 @@ namespace Rogue.API.Repository
             }
         }
 
-        public EmployeesViewModel FillBranchMappingData(Guid currentUserId, long branchLocationId)
+        public EmployeesViewModel FillBranchMappingData(Guid currentUserId, string branchLocationIds)
         {
             try
             {
                 EmployeesViewModel userViewModel = new EmployeesViewModel();
-                userViewModel.ListOfSupervisor = (from u in db.Employee
-                                                      //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                      //join r in db.Role on ur.RoleId equals r.RoleId
-                                                      //where r.Status == (int)StatusEnum.Active
-                                                  where u.Status == (int)StatusEnum.Active && ("," + u.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ",")
-                                                  orderby u.FirstName + ' ' + u.LastName ascending
-                                                  select new SelectListItem()
-                                                  {
-                                                      Text = u.FirstName + ' ' + u.LastName,
-                                                      Value = u.ID.ToString(),
-                                                  }).ToList();
-                userViewModel.ListOfAssignedTo = (from u in db.Employee
-                                                  where u.Status == (int)StatusEnum.Active && ("," + u.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ",")
-                                                  orderby u.FirstName + ' ' + u.LastName ascending
-                                                  select new SelectListItem()
-                                                  {
-                                                      Text = u.FirstName + ' ' + u.LastName,
-                                                      Value = u.ID.ToString(),
-                                                  }).ToList();
-                userViewModel.ListOfDepartment = (from dpt in db.Department
-                                                  where dpt.Status == (int)StatusEnum.Active && ("," + dpt.BranchLocationIds + ",").Contains("," + branchLocationId + ",")
-                                                  orderby dpt.DepartmentName ascending
-                                                  select new SelectListItem()
-                                                  {
-                                                      Text = dpt.DepartmentName,
-                                                      Value = dpt.DepartmentId.ToString(),
-                                                  }).ToList();
+                var branchIds = branchLocationIds.Split(',').Select(x => x.Trim()).ToList();
+                userViewModel.ListOfSupervisor = db.Employee
+                    .Where(u => u.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(u => branchIds.Any(id =>
+                        ("," + u.BranchLocationIds + ",").Contains("," + id + ",")))
+                    .OrderBy(u => u.FirstName + " " + u.LastName)
+                    .Select(u => new SelectListItem
+                    {
+                        Text = u.FirstName + " " + u.LastName,
+                        Value = u.ID.ToString()
+                    }).ToList();
+
+
+                userViewModel.ListOfAssignedTo = db.Employee
+                    .Where(u => u.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(u => branchIds.Any(id =>
+                        ("," + u.BranchLocationIds + ",").Contains("," + id + ",")))
+                    .OrderBy(u => u.FirstName + " " + u.LastName)
+                    .Select(u => new SelectListItem
+                    {
+                        Text = u.FirstName + " " + u.LastName,
+                        Value = u.ID.ToString()
+                    }).ToList();
+
+                userViewModel.ListOfDepartment = db.Department
+                    .Where(dpt => dpt.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(dpt => branchIds.Any(id =>
+                        ("," + dpt.BranchLocationIds + ",").Contains("," + id + ",")))
+                    .OrderBy(dpt => dpt.DepartmentName)
+                    .Select(dpt => new SelectListItem
+                    {
+                        Text = dpt.DepartmentName,
+                        Value = dpt.DepartmentId.ToString()
+                    }).ToList();
+
                 return userViewModel;
             }
             catch (Exception ex)

@@ -496,7 +496,7 @@ $(document).ready(function () {
                 FirstName: { required: true, maxlength: 50 },
                 LastName: { required: true, maxlength: 50 },
                 EmailId: { required: true, email: true },
-                BranchLocationId: { required: true },
+                BranchLocationIds: { required: true },
                 IsContractor: { required: true },
                 userRoles: { required: true },
                 EmployeeTitleId: { required: true },
@@ -610,7 +610,7 @@ $(document).ready(function () {
     //            FirstName: { required: true, maxlength: 50 },
     //            LastName: { required: true, maxlength: 50 },
     //            EmailId: { required: true, email: true },
-    //            BranchLocationId: { required: true },
+    //            BranchLocationIds: { required: true },
     //            IsContractor: { required: true }
     //        },
     //        highlight: function (element) {
@@ -1097,9 +1097,9 @@ $(document).ready(function () {
         EmailValidation();
     });
 
-    $(document).on("change", "#BranchLocationId", function (e) {
+    $(document).on("change", "#BranchLocationIds", function (e) {
 
-        if ($("#BranchLocationId").val() == '' || $("#BranchLocationId").val() == undefined) {
+        if ($("#BranchLocationIds").val() == '' || $("#BranchLocationIds").val() == undefined) {
             $("#AsignedToIds").empty();
             // Refresh the Chosen plugin
             $("#AsignedToIds").trigger("chosen:updated");
@@ -1111,13 +1111,13 @@ $(document).ready(function () {
             return;
         }
 
-        var branchLocationId = $("#BranchLocationId").val();
+        var BranchLocationIds = $("#BranchLocationIds").val();
         var _url = '/Employee/GetBranchMappingData';
         $.ajax({
             url: _url,
             type: 'POST',
             dataType: 'json',
-            data: { branchLocationId: branchLocationId },
+            data: { branchLocationIdss: BranchLocationIds },
             success: function (response) {
                 if (response.Code == 200) {
                     $("#AsignedToIds").empty();
