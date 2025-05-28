@@ -526,7 +526,6 @@
 														@Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfLeaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
 														@Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
 														@Html.Hidden("hdnLeaseLocationId", Model.LeaseLocationId)
-														@Html.Hidden("hdnLeaseLocationName", Model.LeaseLocationName)
 													</div>
 												</div>
 											</div>
