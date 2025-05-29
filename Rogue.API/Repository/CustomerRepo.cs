@@ -230,7 +230,7 @@ namespace Rogue.API.Repository
                 if (customerViewModel != null)
                 {
                     SaveDoc doc = new SaveDoc();
-                   
+
                     customerViewModel.Attachments = (from x in db.CustomerAttachment
                                                      where x.CustomerId == customerViewModel.CustomerId
                                                      select new CustomerAttachmentViewModel
@@ -316,8 +316,10 @@ namespace Rogue.API.Repository
                                                    select am.BranchId).ToList();
                     customerViewModel.ListOfBranches = (from p in db.BranchLocation
                                                         where p.Status == (int)StatusEnum.Active
+                                                              && (p.BranchLocationName.ToLower() == "midland, tx"
+                                                                  || p.BranchLocationName.ToLower() == "haltom city, tx")
                                                         orderby p.BranchLocationName ascending
-                                                        select new SelectListItem()
+                                                        select new SelectListItem
                                                         {
                                                             Text = p.BranchLocationName,
                                                             Value = p.BranchId.ToString(),
@@ -732,19 +734,19 @@ namespace Rogue.API.Repository
                         customer.Status = (int)StatusEnum.Deleted;
                         db.Entry(customer).State = EntityState.Modified;
                         db.SaveChanges();
-                       
+
                         if (IsSyncWithQuickbook)
                         {
                             _quickbookRepository.DeleteQuickBookCustomer(customer.QuickBookId);
                         }
 
-                       
+
                         if (isSyncWithBillCom)
                         {
                             _billDotComRepository.DeleteCustomerSoloToBillCom(customer.BillComId).GetAwaiter().GetResult();
                         }
 
-                        
+
                     }
                     else
                     {
@@ -810,8 +812,10 @@ namespace Rogue.API.Repository
                                           }).ToList(),
                     ListOfBranches = (from p in db.BranchLocation
                                       where p.Status == (int)StatusEnum.Active
+                                            && (p.BranchLocationName.ToLower() == "midland, tx"
+                                                || p.BranchLocationName.ToLower() == "haltom city, tx")
                                       orderby p.BranchLocationName ascending
-                                      select new SelectListItem()
+                                      select new SelectListItem
                                       {
                                           Text = p.BranchLocationName,
                                           Value = p.BranchId.ToString(),
