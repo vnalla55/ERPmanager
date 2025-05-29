@@ -9,27 +9,16 @@
 $(document).ready(function () {
 
     $(".checkAllJTList").on("click", function () {
-        var isChecked = $(this).is(':checked');
-
-        $(".check-box-inner").each(function () {
-            var $checkbox = $(this);
-            var approvedStatus = parseInt($checkbox.attr("data-approvedstatus"));
-
-            if (isChecked) {
-                if (approvedStatus !== 2) {
-                    $checkbox.prop("checked", true);
-                    $checkbox.closest("tr").addClass("k-state-selected");
-                } else {
-                    $checkbox.prop("checked", false);
-                    $checkbox.closest("tr").removeClass("k-state-selected");
-                }
-            } else {
-                $checkbox.prop("checked", false);
-                $checkbox.closest("tr").removeClass("k-state-selected");
-            }
-        });
+        var ele = this;
+        var state = $(ele).is(':checked');
+        var grid = $('#JobTicketGrid').data('kendoGrid');
+        if (state == true) {
+            $('.check-box-inner').prop('checked', true).closest('tr').addClass('k-state-selected');
+        }
+        else {
+            $('.check-box-inner').prop('checked', false).closest('tr').removeClass('k-state-selected');
+        }
     });
-
     if ($("#IsViewOnly").val() == 'True') {
         var f = document.forms['formJobCommissioner'];
         for (var i = 0, fLen = f.length; i < fLen; i++) {
