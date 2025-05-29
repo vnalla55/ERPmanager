@@ -794,6 +794,30 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
+        [HttpGet]
+        public IActionResult GetCategoryHierarchy()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("ItemCategory/GetCategoryHierarchyFlat", tokenValue);
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    var flatList = JsonConvert.DeserializeObject<List<ItemCategoryFlatModel>>(response.Data.ToString());
+                    return Json(flatList);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCategory - GetCategoryHierarchy: {ex.Message}");
+            }
+
+            return Json(new List<ItemCategoryFlatModel>());
+        }
+
     }
 }
 

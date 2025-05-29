@@ -75,4 +75,21 @@ namespace Rogue.Common.Models
         public string RejectReason { get; set; }
         public int IsUpdateOrNew { get; set; }
     }
+
+    public class ItemCategoryFlatModel
+    {
+        public long ItemCategoryId { get; set; }
+        public string ItemCategoryName { get; set; }
+        public long? ParentCategoryId { get; set; }
+        public string CategoryDescription { get; set; }
+        public int ApprovedStatus { get; set; }
+        public string ApprovedBy { get; set; }
+        public string RejectReason { get; set; }
+    }
+    public class CategoryTreeNode
+    {
+        public long ItemCategoryId { get; set; }
+        public string ItemCategoryName { get; set; }
+        public List<CategoryTreeNode> items { get; set; }
+    }
 }
