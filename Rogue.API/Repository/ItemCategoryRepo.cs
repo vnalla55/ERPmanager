@@ -78,6 +78,8 @@ namespace Rogue.API.Repository
         ApiResponseModel FillItemCategoryByGlCode(Guid glCodeId);
         ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId);
         Task<ApiResponseModel> ImportExcelSave(List<ItemCategoryExcelViewModel> request, Guid adminUserId, string changesMadeby);
+        List<ItemCategoryFlatModel> GetAllCategoriesFlat();
+
 
     }
 
@@ -603,6 +605,31 @@ namespace Rogue.API.Repository
                 response.Message = $"ItemCategoryRepo Import Excel {CommonString.SaveFailedMsg}";
             }
             return response;
+        }
+
+        public List<ItemCategoryFlatModel> GetAllCategoriesFlat()
+        {
+            try
+            {
+                return db.ItemCategory
+                    .Where(x => x.Status != (int)StatusEnum.Deleted)
+                    .OrderBy(x => x.ItemCategoryName)
+                    .Select(x => new ItemCategoryFlatModel
+                    {
+                        ItemCategoryId = x.ItemCategoryId,
+                        ItemCategoryName = x.ItemCategoryName,
+                        ParentCategoryId = x.ParentCategoryId,
+                        CategoryDescription = x.CategoryDescription,
+                        ApprovedStatus = x.ApprovedStatus,
+                        ApprovedBy = x.ApprovedBy,
+                        RejectReason = x.RejectReason
+                    }).ToList();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCategoryRepo GetAllCategoriesFlat - {ex}");
+                return new List<ItemCategoryFlatModel>();
+            }
         }
     }
 }

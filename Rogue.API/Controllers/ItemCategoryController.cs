@@ -379,7 +379,25 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+
+        [HttpGet]
+        [Route("GetCategoryHierarchyFlat")]
+        public IActionResult GetCategoryHierarchyFlat()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var flatList = _itemCategoryRepo.GetAllCategoriesFlat();
+                response.Data = flatList;
+                response.Code = (int)HttpStatusCode.OK;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCategoryController GetCategoryHierarchyFlat - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
     }
-
-
 }
