@@ -50,7 +50,7 @@ namespace Rogue.Common.DBModels
 
         public int? Status { get; set; }
 
-        public Guid? DepartmentId { get; set; }
+        public string DepartmentIds { get; set; }
 
         public bool IsDriver { get; set; }
 

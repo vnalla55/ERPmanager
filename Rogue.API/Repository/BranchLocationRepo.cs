@@ -243,25 +243,40 @@ namespace Rogue.API.Repository
             {
                 ApiResponseModel response = new ApiResponseModel();
                 BranchUsersViewModelData branchUsersViewModelData = new BranchUsersViewModelData();
+                var allDepartments = db.Department.ToList();
+
                 IQueryable<BranchUsersViewModel> branchUsersViewModel = (from usr in db.Employee
                                                                          join a in db.BranchLocation on true equals true
-                                                                         join b in db.Department on usr.DepartmentId equals b.DepartmentId into bb
-                                                                         from dept in bb.DefaultIfEmpty()
                                                                          where usr.Status != (int)StatusEnum.Deleted
                                                                             && ("," + usr.BranchLocationIds + ",").Contains("," + searchRequest.BranchId.ToString() + ",")
                                                                             && a.BranchId == searchRequest.BranchId
                                                                          orderby usr.FirstName + " " + usr.LastName
-                                                                         select new BranchUsersViewModel()
+                                                                         select new { usr, a }).AsEnumerable()
+                                                                         .Select(x =>
                                                                          {
-                                                                             UserId = usr.ID,
-                                                                             RoleNames = (from ua in db.UserRoleMapping
-                                                                                          join r in db.Role on ua.RoleId equals r.RoleId
-                                                                                          where ua.UserId == usr.ID
-                                                                                          select r.RoleName).ToList(),
-                                                                             BranchName = a.BranchLocationName,
-                                                                             DepartmentName = dept.DepartmentName,
-                                                                             Name = usr.FirstName + " " + usr.LastName
-                                                                         });
+                                                                             var departmentNames = new List<string>();
+                                                                             if (!string.IsNullOrEmpty(x.usr.DepartmentIds))
+                                                                             {
+                                                                                 var deptIds = x.usr.DepartmentIds.Split(',').Select(long.Parse).ToList();
+                                                                                 departmentNames = allDepartments
+                                                                                     .Where(d => deptIds.Contains(Convert.ToInt64(d.DepartmentId.ToString())))
+                                                                                     .Select(d => d.DepartmentName)
+                                                                                     .ToList();
+                                                                             }
+
+                                                                             return new BranchUsersViewModel
+                                                                             {
+                                                                                 UserId = x.usr.ID,
+                                                                                 RoleNames = (from ua in db.UserRoleMapping
+                                                                                              join r in db.Role on ua.RoleId equals r.RoleId
+                                                                                              where ua.UserId == x.usr.ID
+                                                                                              select r.RoleName).ToList(),
+                                                                                 BranchName = x.a.BranchLocationName,
+                                                                                 DepartmentName = string.Join(", ", departmentNames),
+                                                                                 Name = x.usr.FirstName + " " + x.usr.LastName
+                                                                             };
+                                                                         }).AsQueryable();
+
 
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
@@ -1004,14 +1019,30 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var ListOfFilter = (from usr in db.Employee
-                                    join b in db.Department on usr.DepartmentId equals b.DepartmentId into bb
-                                    from dept in bb.DefaultIfEmpty()
-                                    where usr.Status != (int)StatusEnum.Deleted && ("," + usr.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ",")
-                                    select new SelectListItem()
-                                    {
-                                        Text = dept.DepartmentName,
-                                    }).Distinct().ToList();
+                var allDepartments = db.Department.ToList();
+
+                var ListOfFilter = db.Employee
+                    .Where(usr => usr.Status != (int)StatusEnum.Deleted &&
+                                  ("," + usr.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ","))
+                    .AsEnumerable()
+                    .SelectMany(usr =>
+                    {
+                        if (string.IsNullOrEmpty(usr.DepartmentIds))
+                            return new List<SelectListItem>();
+
+                        var deptIds = usr.DepartmentIds.Split(',').Select(long.Parse).Distinct().ToList();
+
+                        return allDepartments
+                            .Where(d => deptIds.Contains(Convert.ToInt64(d.DepartmentId.ToString())))
+                            .Select(d => new SelectListItem
+                            {
+                                Text = d.DepartmentName
+                            });
+                    })
+                    .GroupBy(item => item.Text)
+                    .Select(g => g.First())
+                    .ToList();
+
                 ListOfFilter = ListOfFilter.Where(p => p.Text != null).Distinct().ToList();
                 if (ListOfFilter == null)
                 {
