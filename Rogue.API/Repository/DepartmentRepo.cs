@@ -74,7 +74,7 @@ namespace Rogue.API.Repository
         /// </summary>
         /// <param name="branchLocationId">The Branch location identifier.</param>
         /// <returns></returns>
-        ApiResponseModel FillAlternateApprover(long branchLocationId);
+        ApiResponseModel FillAlternateApprover(string branchLocationId);
 
         /// <summary>
         /// This is use for grid column department name dropdown filter
@@ -291,8 +291,8 @@ namespace Rogue.API.Repository
                                                                    }).ToList();
                     departmentViewModel.ListOfAlternateApprover = (from usr in db.Employee
                                                                    where
-                                                                       //usr.Status == (int)StatusEnum.Active &&
-                                                                       string.Join(",",departmentViewModel.BranchLocationIds) == usr.BranchLocationIds
+                                                                       string.Join(",", departmentViewModel.BranchLocationIds) == usr.BranchLocationIds &&
+                                                                       usr.ID != departmentEntity.DepartmentManagerId
                                                                    orderby usr.FirstName + " " + usr.LastName ascending
                                                                    select new SelectListItem()
                                                                    {
@@ -304,7 +304,6 @@ namespace Rogue.API.Repository
                                                                                   usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
                                                                        }
                                                                    }).ToList();
-
                     List<UnAssignedDepartmentsUser> NotAssignedEmployees = (from usr in db.Employee
                                                                             where usr.Status == (int)StatusEnum.Active
                                                                             && (usr.DepartmentId == null || usr.DepartmentId == Guid.Empty)
@@ -584,27 +583,27 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        public ApiResponseModel FillAlternateApprover(long branchLocationId)
+        public ApiResponseModel FillAlternateApprover(string branchLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 DepartmentViewModel departmentViewModel = new DepartmentViewModel();
                 List<SelectListItem> listOfAlternateApprover = new List<SelectListItem>();
-                departmentViewModel.ListOfAlternateApprover = (from usr in db.Employee
-                                                               where
-                                                               //usr.Status == (int)StatusEnum.Active &&
-                                                                ("," + usr.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ",")
-                                                               orderby usr.FirstName + ' ' + usr.LastName ascending
-                                                               select new SelectListItem()
-                                                               {
-                                                                   Text = usr.FirstName + ' ' + usr.LastName,
-                                                                   Value = usr.ID.ToString(),
-                                                                   Group = new SelectListGroup
-                                                                   {
-                                                                       Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
-                                                                   }
-                                                               }).ToList();
+                //departmentViewModel.ListOfAlternateApprover = (from usr in db.Employee
+                //                                               where
+                //                                               //usr.Status == (int)StatusEnum.Active &&
+                //                                                ("," + usr.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ",")
+                //                                               orderby usr.FirstName + ' ' + usr.LastName ascending
+                //                                               select new SelectListItem()
+                //                                               {
+                //                                                   Text = usr.FirstName + ' ' + usr.LastName,
+                //                                                   Value = usr.ID.ToString(),
+                //                                                   Group = new SelectListGroup
+                //                                                   {
+                //                                                       Name = usr.Status == (int)StatusEnum.Active ? "Active" : usr.Status == (int)StatusEnum.InActive ? "InActive" : "Deleted"
+                //                                                   }
+                //                                               }).ToList();
                 departmentViewModel.ListOfDepartmentManager = (from usr in db.Employee
                                                                    //where usr.Status == (int)StatusEnum.Active
                                                                orderby usr.FirstName + ' ' + usr.LastName ascending

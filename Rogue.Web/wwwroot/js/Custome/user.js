@@ -1,7 +1,19 @@
 ﻿var index = 0;
 var assignAssetsIds = [];
+var firstTimeLoad = true;
 $(document).ready(function () {
-    $('#BranchLocationIds').select2();
+    const $dropdown = $('#BranchLocationIds');
+    $dropdown.select2({
+        placeholder: "Select Branch Location(s)",
+        width: 'resolve'
+    });
+    const selectedValues = JSON.parse($dropdown.attr('data-selected-values') || '[]');
+    if (Array.isArray(selectedValues) && selectedValues.length > 0) {
+        $dropdown.val(selectedValues).trigger('change.select2');
+    }
+    setTimeout(function () {
+        $dropdown.trigger("change");
+    }, 100);
 
     $(document).on("submit", "#formResetUserPassword", function (e) {
         ResetUserPasswordValidation();
@@ -1144,7 +1156,20 @@ $(document).ready(function () {
                             $("#SupervisorId").append("<option value='" + response.Data.ListOfSupervisor[i].Value + "'>" + response.Data.ListOfSupervisor[i].Text + "</option>");
                         }
                     }
+                    if (firstTimeLoad) {
+                        const deptId = $('#Hidden_DepartmentId').val();
+                        const supId = $('#Hidden_SupervisorId').val();
+                        var assignedToRaw = $('#Hidden_AssignedToIds').val();
+                        var assignedToIds = assignedToRaw ? assignedToRaw.split(',') : [];
 
+                        if (deptId) $('#DepartmentId').val(deptId).trigger('change');
+                        if (supId) $('#SupervisorId').val(supId).trigger('change');
+                        if (assignedToIds.length > 0) {
+                            $('#AsignedToIds').val(assignedToIds).trigger('change');
+                            $('#AsignedToIds').trigger('chosen:updated');
+                        }
+                        firstTimeLoad = false;
+                    }
                 } else {
                     //toastr.error("Error while get AFE Number data", "error");
                 }

@@ -6,6 +6,20 @@ function ReadParamTransport() {
         "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
     }
 }
+$('#DepartmentManagerId').on('change', function () {
+    const selectedValue = $(this).val();
+    const $dm = $('#DepartmentManagerId');
+    const $alt = $('#AlternateApproverId');
+    $alt.empty();
+    $dm.find('option').each(function () {
+        const $option = $(this);
+        if ($option.val() !== selectedValue && $option.val() !== "") {
+            $alt.append($option.clone());
+        }
+    });
+    $alt.val(null).trigger('change');
+});
+
 
 $(document).ready(function () {
 
@@ -138,7 +152,6 @@ $(document).on("change", "#BranchLocationIds", function (e) {
     const $selectDM = $('#DepartmentManagerId');
     const allDepartmentManagers = [];
     const seenManagerIds = new Set();
-
     const requests = selectedIds.map(branchId => {
         return $.ajax({
             url: '/Department/FillUserDdl?branchLocationId=' + branchId,
@@ -442,7 +455,7 @@ function DeptCustomerValidation() {
             BranchLocationIds: { required: true },
             Status: { required: true },
             DepartmentManagerId: { required: true },
-            //AlternateApproverId: { required: true },              //TEMP
+            AlternateApproverId: { required: true },
         },
         highlight: function (element) {
             $(element).closest('.form-group').addClass('has-error');

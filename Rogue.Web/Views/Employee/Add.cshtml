@@ -16,6 +16,9 @@
 </head>
 <section class="content-topspace">
     <div class="container-fluid">
+        @Html.Hidden("Hidden_DepartmentId", Model.DepartmentId)
+        @Html.Hidden("Hidden_SupervisorId", Model.SupervisorId)
+        @Html.Hidden("Hidden_AssignedToIds", string.Join(",", Model.AssignAssetsIds ?? new List<Guid>()))
         <div class="row align-items-center">
             <div class="col-sm-12">
                 <div class="border-bottom pbp10">
