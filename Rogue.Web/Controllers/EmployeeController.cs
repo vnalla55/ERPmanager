@@ -444,13 +444,14 @@ namespace Rogue.Web.Controllers
         /// If the response code indicates success (HTTP 200 OK), it returns the raw JSON response from the API endpoint.
         /// If an error occurs during the API call, the method logs the exception and returns the JSON response with error details.
         /// </remarks>
-        public IActionResult GetBranchMappingData(long branchLocationId)
+        public IActionResult GetBranchMappingData(List<string> branchLocationIdss)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                string branchLocationIds = string.Join(",", branchLocationIdss);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Employee/FillBranchMappingData?branchLocationId=" + branchLocationId, tokenValue);
+                response = _apiHelper.GetAsync("Employee/FillBranchMappingData?branchLocationIds=" + branchLocationIds, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);

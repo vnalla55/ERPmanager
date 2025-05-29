@@ -370,7 +370,7 @@ namespace Rogue.Web.Controllers
         /// If the API response is successful, the data is deserialized into a list of <see cref="SelectListItem"/> objects, which is then returned as a JSON result.
         /// If the response is unsuccessful or an exception occurs, the method logs the error and returns the error response as JSON.
         /// </remarks>
-        public IActionResult FillUserDdl(long branchLocationId)
+        public IActionResult FillUserDdl(string branchLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try

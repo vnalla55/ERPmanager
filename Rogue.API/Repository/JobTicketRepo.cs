@@ -7069,7 +7069,7 @@ namespace Rogue.API.Repository
                     ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
-                                         && u.BranchLocationId == branchLocationId
+                                         && ("," + u.BranchLocationIds + ",").Contains("," + branchLocationId.ToString() + ",")
                                         orderby u.FirstName + ' ' + u.LastName ascending
                                         select new SelectListItem()
                                         {
@@ -16866,7 +16866,7 @@ namespace Rogue.API.Repository
         {
             return (from u in db.Employee
                     join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
-                    where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true && u.BranchLocationId == branchId
+                    where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true && ("," + u.BranchLocationIds + ",").Contains("," + branchId.ToString() + ",")
                     orderby u.FirstName + " " + u.LastName
                     select new SelectListItem { Text = u.FirstName + " " + u.LastName, Value = u.ID.ToString() }).ToList();
         }

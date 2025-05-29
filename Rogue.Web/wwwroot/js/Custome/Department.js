@@ -1,12 +1,44 @@
-﻿function ReadParamTransport() {
+﻿let suppressBranchLocationChange = true;
+function ReadParamTransport() {
     var SearchText = document.getElementById('SearchText').value;
     return {
         SearchText: SearchText,
         "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
     }
 }
+$('#DepartmentManagerId').on('change', function () {
+    const selectedValue = $(this).val();
+    const $dm = $('#DepartmentManagerId');
+    const $alt = $('#AlternateApproverId');
+    $alt.empty();
+    $dm.find('option').each(function () {
+        const $option = $(this);
+        if ($option.val() !== selectedValue && $option.val() !== "") {
+            $alt.append($option.clone());
+        }
+    });
+    $alt.val(null).trigger('change');
+});
+
 
 $(document).ready(function () {
+
+    $(function () {
+        const $dropdown = $('#BranchLocationIds');
+        $dropdown.select2({
+            placeholder: "Select Branch Location(s)",
+            width: 'resolve'
+        });
+
+        // Read hidden field and set values
+        const selectedValues = JSON.parse($dropdown.attr('data-selected-values') || '[]');
+        if (selectedValues != null) {
+        if (selectedValues.length > 0) {
+            $dropdown.val(selectedValues).trigger('change');
+            }
+        }
+        suppressBranchLocationChange = false;
+    });
     $(".checkAllJTList").on("click", function () {
         var ele = this;
         var state = $(ele).is(':checked');
@@ -18,6 +50,7 @@ $(document).ready(function () {
             $('.check-box-inner').prop('checked', false).closest('tr').removeClass('k-state-selected');
         }
     });
+
     $('#DepartmentManagerId').select2({
         placeholder: "Select an option",
         width: 'resolve',
@@ -36,6 +69,7 @@ $(document).ready(function () {
             return data.text;
         }
     });
+
 
     $('#AlternateApproverId').select2({
         placeholder: "Select an option",
@@ -109,78 +143,67 @@ function deleteDepartment(id) {
     }
 }
 
-$(document).on("change", "#BranchLocationId", function (e) {
-    var _url = '/Department/FillUserDdl?branchLocationId=' + $(this).val();
-    $.ajax({
-        url: _url,
-        type: "Get",
-        dataType: "json",
-        traditional: true,
-        contentType: "application/json; charset=utf-8",
-        success: function (response, Status, xhr) {
-            if (response.Code == 200 && response.Data != undefined) {
-                //$("#AlternateApproverId").empty();
-                //var $select = $('#AlternateApproverId');
-
-                //var groupedData = response.Data.ListOfAlternateApprover.reduce((groups, item) => {
-                //    groups[item.Group.Name] = groups[item.Group.Name] || [];
-                //    groups[item.Group.Name].push(item);
-                //    return groups;
-                //}, {});
-
-                //for (var group in groupedData) {
-                //    if (groupedData.hasOwnProperty(group)) {
-                //        var $optgroup = $('<optgroup>').attr('label', group);
-                //        groupedData[group].forEach(function (manager) {
-                //            var $option = $('<option>')
-                //                .attr('value', manager.Value)
-                //                .text(manager.Text);
-
-                //            //if (selectedDepartmentManagerId.toUpperCase() === manager.Value.toUpperCase()) {
-                //            //    $option.attr('selected', 'selected');
-                //            //}
-
-                //            $optgroup.append($option);
-                //        });
-                //        $select.append($optgroup);
-                //    }
-                //}
-
-                // TEMP
-
-                $("#DepartmentManagerId").empty();
-                var $selectDM = $('#DepartmentManagerId');
-
-                var groupedData = response.Data.ListOfDepartmentManager.reduce((groups, item) => {
-                    groups[item.Group.Name] = groups[item.Group.Name] || [];
-                    groups[item.Group.Name].push(item);
-                    return groups;
-                }, {});
-
-                for (var group in groupedData) {
-                    if (groupedData.hasOwnProperty(group)) {
-                        var $optgroup = $('<optgroup>').attr('label', group);
-                        groupedData[group].forEach(function (manager) {
-                            var $option = $('<option>')
-                                .attr('value', manager.Value)
-                                .text(manager.Text);
-
-                            //if (selectedDepartmentManagerId.toUpperCase() === manager.Value.toUpperCase()) {
-                            //    $option.attr('selected', 'selected');
-                            //}
-
-                            $optgroup.append($option);
-                        });
-                        $selectDM.append($optgroup);
-                    }
-                }
-            }
-        },
-        error: function () {
-            //NotifyMsg("An error has occured!!!", "danger");
-        }
+$(document).on("change", "#BranchLocationIds", function (e) {
+    if (suppressBranchLocationChange) return;
+    const selectedIds = $(this).val();
+    if (!selectedIds || selectedIds.length === 0) return;
+    debugger;
+    $("#DepartmentManagerId").empty();
+    const $selectDM = $('#DepartmentManagerId');
+    const allDepartmentManagers = [];
+    const seenManagerIds = new Set();
+    const requests = selectedIds.map(branchId => {
+        return $.ajax({
+            url: '/Department/FillUserDdl?branchLocationId=' + branchId,
+            type: "GET",
+            dataType: "json",
+            traditional: true,
+            contentType: "application/json; charset=utf-8"
+        });
     });
 
+    $.when.apply($, requests).done(function () {
+        let responses = [];
+
+        if (requests.length === 1) {
+            // Single response: arguments = [data, statusText, jqXHR]
+            responses = [[arguments[0], arguments[1], arguments[2]]];
+        } else {
+            // Multiple responses: arguments = [ [data1, status1, xhr1], [data2, status2, xhr2], ... ]
+            responses = Array.from(arguments);
+        }
+
+        responses.forEach(function (res) {
+            const response = res[0];
+            if (response && response.Code === 200 && response.Data?.ListOfDepartmentManager) {
+                allDepartmentManagers.push(...response.Data.ListOfDepartmentManager);
+            }
+        });
+
+        const groupedData = allDepartmentManagers.reduce((groups, item) => {
+            if (seenManagerIds.has(item.Value)) return groups;
+            seenManagerIds.add(item.Value);
+
+            const groupName = item.Group?.Name || "Unknown";
+            if (!groups[groupName]) groups[groupName] = [];
+            groups[groupName].push(item);
+            return groups;
+        }, {});
+
+        for (const group in groupedData) {
+            const $optgroup = $('<optgroup>').attr('label', group);
+            groupedData[group].forEach(manager => {
+                const $option = $('<option>')
+                    .attr('value', manager.Value)
+                    .text(manager.Text);
+                $optgroup.append($option);
+            });
+            $selectDM.append($optgroup);
+        }
+        $selectDM.val(null).trigger('change');
+    }).fail(function () {
+        console.error("One or more FillUserDdl requests failed.");
+    });
 });
 
 function ClearSearch() {
@@ -429,10 +452,10 @@ function DeptCustomerValidation() {
     $("#formDepartment").validate({
         rules: {
             DepartmentName: { required: true, maxlength: 100 },
-            BranchLocationId: { required: true },
+            BranchLocationIds: { required: true },
             Status: { required: true },
             DepartmentManagerId: { required: true },
-            //AlternateApproverId: { required: true },              //TEMP
+            AlternateApproverId: { required: true },
         },
         highlight: function (element) {
             $(element).closest('.form-group').addClass('has-error');

@@ -77,7 +77,6 @@ namespace Rogue.Common.Models
 
         public string IsContractor { get; set; }
 
-        public long BranchLocationId { get; set; }
         public string BranchName { get; set; }
 
         public Nullable<DateTime> LastLoginTime { get; set; }
@@ -128,6 +127,8 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfEmployeeType { get; set; }
 
         public List<SelectListItem> ListOfTicketBillingAccess { get; set; }
+
+        public List<long> BranchLocationIds { get; set; }
 
         public string StatusText
         {
@@ -309,6 +310,7 @@ namespace Rogue.Common.Models
             AppConfigThemeColor= new AppConfigThemeColorModel();
             UserDetails = new List<UserDetail>();
             AssignedUserDetails = new List<AssignedUserDetail>();
+            BranchLocationIds = new List<long>();
         }
     }
 
