@@ -160,7 +160,7 @@ namespace Rogue.Common.Models
 
         public string AssetIds { get; set; }
 
-        public Nullable<Guid> DepartmentId { get; set; }
+        public List<Guid> DepartmentIds { get; set; }
         public string Department { get; set; }
         public bool IsShowSaveButton { get; set; }
 

@@ -169,7 +169,9 @@ namespace Rogue.API.Repository
                             ApprovedStatus = e.ApprovedStatus,
                             ApprovedBy = e.ApprovedBy,
                             RejectReason = e.RejectReason ?? "",
-                            NoOfUsers = db.Employee.Count(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == e.DepartmentId),
+                            NoOfUsers = db.Employee.Count(p =>
+                                p.Status != (int)StatusEnum.Deleted &&
+                                ("," + p.DepartmentIds + ",").Contains("," + e.DepartmentId + ",")),
                             DepartmentManager = e.DepartmentManagerName,
                             AlternateApprover = e.AlternateApproverName,
                             Branch = string.Join(", ", branchNames),
@@ -306,24 +308,27 @@ namespace Rogue.API.Repository
                                                                    }).ToList();
                     List<UnAssignedDepartmentsUser> NotAssignedEmployees = (from usr in db.Employee
                                                                             where usr.Status == (int)StatusEnum.Active
-                                                                            && (usr.DepartmentId == null || usr.DepartmentId == Guid.Empty)
-                                                                            orderby usr.FirstName + ' ' + usr.LastName
+                                                                            && (string.IsNullOrEmpty(usr.DepartmentIds))
+                                                                            orderby usr.FirstName + " " + usr.LastName
                                                                             select new UnAssignedDepartmentsUser()
                                                                             {
                                                                                 EmployeeId = usr.ID,
-                                                                                EmployeeName = usr.FirstName + ' ' + usr.LastName,
+                                                                                EmployeeName = usr.FirstName + " " + usr.LastName,
                                                                                 IsChecked = false
                                                                             }).ToList();
+
                     List<UnAssignedDepartmentsUser> CurrentDepartmentEmployee = (from usr in db.Employee
                                                                                  where usr.Status == (int)StatusEnum.Active
-                                                                                 && usr.DepartmentId != null && usr.DepartmentId == departmentViewModel.DepartmentId
-                                                                                 orderby usr.FirstName + ' ' + usr.LastName
+                                                                                 && !string.IsNullOrEmpty(usr.DepartmentIds)
+                                                                                 && ("," + usr.DepartmentIds + ",").Contains("," + departmentViewModel.DepartmentId + ",")
+                                                                                 orderby usr.FirstName + " " + usr.LastName
                                                                                  select new UnAssignedDepartmentsUser()
                                                                                  {
                                                                                      EmployeeId = usr.ID,
-                                                                                     EmployeeName = usr.FirstName + ' ' + usr.LastName,
+                                                                                     EmployeeName = usr.FirstName + " " + usr.LastName,
                                                                                      IsChecked = true
                                                                                  }).ToList();
+
                     UnAssignedDepartmentsUsers.AddRange(NotAssignedEmployees);
                     UnAssignedDepartmentsUsers.AddRange(CurrentDepartmentEmployee);
                     departmentViewModel.UnAssignedDepartmentsUsers = UnAssignedDepartmentsUsers;
@@ -391,14 +396,14 @@ namespace Rogue.API.Repository
                     List<Employee> currentDepartmentUsers = db.Employee.Where(p => p.Status != (int)StatusEnum.Deleted && isCheckedUserIds.Any(u => u == p.ID)).ToList();
                     foreach (Employee item in currentDepartmentUsers)
                     {
-                        item.DepartmentId = department.DepartmentId;
+                        item.DepartmentIds = department.DepartmentId.ToString();
                         db.Entry(item).State = EntityState.Modified;
                     }
                     List<Guid> isNotCheckedUserIds = request.UnAssignedDepartmentsUsers.Where(p => p.IsChecked == false).Select(p => p.EmployeeId).ToList();
                     List<Employee> updateUserDepartmentList = db.Employee.Where(p => p.Status != (int)StatusEnum.Deleted && isNotCheckedUserIds.Any(u => u == p.ID)).ToList();
                     foreach (Employee item in updateUserDepartmentList)
                     {
-                        item.DepartmentId = null;
+                        item.DepartmentIds = null;
                         db.Entry(item).State = EntityState.Modified;
                     }
                     db.SaveChanges();
@@ -457,7 +462,10 @@ namespace Rogue.API.Repository
                 {
                     int usedCount = 0;
                     string message = "";
-                    usedCount = db.Employee.Count(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == departmentId);
+                    usedCount = db.Employee.Count(p =>
+                        p.Status != (int)StatusEnum.Deleted &&
+                        !string.IsNullOrEmpty(p.DepartmentIds) &&
+                        ("," + p.DepartmentIds + ",").Contains("," + departmentId + ","));
                     if (usedCount > 0)
                         message = "User";
                     else if (usedCount <= 0)
@@ -476,10 +484,13 @@ namespace Rogue.API.Repository
                     if (department != null)
                     {
                         #region Update User Departments to null 
-                        List<Employee> updateUserDepartmentList = db.Employee.Where(p => p.Status != (int)StatusEnum.Deleted && p.DepartmentId == department.DepartmentId).ToList();
+                        List<Employee> updateUserDepartmentList = db.Employee
+                            .Where(p => p.Status != (int)StatusEnum.Deleted &&
+                                        ("," + p.DepartmentIds + ",").Contains("," + department.DepartmentId + ","))
+                            .ToList();
                         foreach (Employee item in updateUserDepartmentList)
                         {
-                            item.DepartmentId = null;
+                            item.DepartmentIds = null;
                             db.Entry(item).State = EntityState.Modified;
                         }
                         #endregion
@@ -553,7 +564,7 @@ namespace Rogue.API.Repository
                     //                           }).ToList(),
                     UnAssignedDepartmentsUsers = (from usr in db.Employee
                                                   where usr.Status == (int)StatusEnum.Active
-                                                  && (usr.DepartmentId == null || usr.DepartmentId == Guid.Empty)
+                                                  && (usr.DepartmentIds == null || usr.DepartmentIds == "")
                                                   orderby usr.FirstName + ' ' + usr.LastName
                                                   select new UnAssignedDepartmentsUser()
                                                   {

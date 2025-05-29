@@ -15,6 +15,19 @@ $(document).ready(function () {
         $dropdown.trigger("change");
     }, 100);
 
+    const $dropdown2 = $('#DepartmentIds');
+    $dropdown2.select2({
+        placeholder: "Select Department(s)",
+        width: 'resolve'
+    });
+    const selectedValues2 = JSON.parse($dropdown2.attr('data-selected-values') || '[]');
+    if (Array.isArray(selectedValues2) && selectedValues2.length > 0) {
+        $dropdown2.val(selectedValues2).trigger('change.select2');
+    }
+    setTimeout(function () {
+        $dropdown2.trigger("change");
+    }, 100);
+
     $(document).on("submit", "#formResetUserPassword", function (e) {
         ResetUserPasswordValidation();
         e.preventDefault();
@@ -512,7 +525,7 @@ $(document).ready(function () {
                 IsContractor: { required: true },
                 userRoles: { required: true },
                 EmployeeTitleId: { required: true },
-                DepartmentId: { required: true },
+                DepartmentIds: { required: true },
                 SupervisorId: { required: true },
                 AsignedToIds: { required: true },
                 EmployeeID: { maxlength: 50 },
@@ -522,7 +535,7 @@ $(document).ready(function () {
                 PayScheduleId: { required: true },
                 NoOfHoursWeek: { required: true },
                 EmployeeTitleId: { required: true },
-                DepartmentId: { required: true },
+                DepartmentIds: { required: true },
                 SupervisorId: { required: true },
                 AsignedToIds: { required: true },
                 NoOfHoursDay: { required: true }
@@ -1116,8 +1129,8 @@ $(document).ready(function () {
             // Refresh the Chosen plugin
             $("#AsignedToIds").trigger("chosen:updated");
 
-            $("#DepartmentId").empty();
-            $("#DepartmentId").append("<option value>-- Select --</option>");
+            $("#DepartmentIds").empty();
+            $("#DepartmentIds").append("<option value>-- Select --</option>");
             $("#SupervisorId").empty();
             $("#SupervisorId").append("<option value>-- Select --</option>");
             return;
@@ -1141,11 +1154,11 @@ $(document).ready(function () {
                     // Refresh the Chosen plugin
                     $("#AsignedToIds").trigger("chosen:updated");
 
-                    $("#DepartmentId").empty();
-                    $("#DepartmentId").append("<option value>-- Select --</option>");
+                    $("#DepartmentIds").empty();
+                    $("#DepartmentIds").append("<option value>-- Select --</option>");
                     if (response.Data.ListOfDepartment.length > 0) {
                         for (var i = 0; i < response.Data.ListOfDepartment.length; i++) {
-                            $("#DepartmentId").append("<option value='" + response.Data.ListOfDepartment[i].Value + "'>" + response.Data.ListOfDepartment[i].Text + "</option>");
+                            $("#DepartmentIds").append("<option value='" + response.Data.ListOfDepartment[i].Value + "'>" + response.Data.ListOfDepartment[i].Text + "</option>");
                         }
                     }
 
@@ -1162,7 +1175,7 @@ $(document).ready(function () {
                         var assignedToRaw = $('#Hidden_AssignedToIds').val();
                         var assignedToIds = assignedToRaw ? assignedToRaw.split(',') : [];
 
-                        if (deptId) $('#DepartmentId').val(deptId).trigger('change');
+                        if (deptId) $('#DepartmentIds').val(deptId).trigger('change');
                         if (supId) $('#SupervisorId').val(supId).trigger('change');
                         if (assignedToIds.length > 0) {
                             $('#AsignedToIds').val(assignedToIds).trigger('change');
