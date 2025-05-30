@@ -23,11 +23,20 @@ namespace Rogue.API.Controllers
         private readonly ILogger<CustomerController> _logger;
         private readonly ICustomerRepo _customerRepo;
         private readonly IClaimsHelper _claimsHelper;
+        private readonly ICustomerForemanRepo _customerForemanRepo;
+        private readonly IAFENumberRepo _afeNumberRepo;
+        private readonly ILeaseLocationRepo _leaseLocationRepo;
+        private readonly ICustomerPriceSheetRepo _customerPriceSheetRepo;
+    
 
-        public CustomerController(ILogger<CustomerController> logger, ICustomerRepo customerRepo, IClaimsHelper claimsHelper)
+        public CustomerController(ILogger<CustomerController> logger, ICustomerPriceSheetRepo customerPriceSheetRepo, ICustomerRepo customerRepo, ILeaseLocationRepo leaseLocationRepo, IAFENumberRepo afeNumberRepo, ICustomerForemanRepo customerForemanRepo, IClaimsHelper claimsHelper)
         {
             _logger = logger;
             _customerRepo = customerRepo;
+            _customerForemanRepo = customerForemanRepo;
+            _afeNumberRepo = afeNumberRepo;
+            _leaseLocationRepo = leaseLocationRepo;
+            _customerPriceSheetRepo = customerPriceSheetRepo;
             _claimsHelper = claimsHelper;
         }
         #endregion
@@ -275,6 +284,10 @@ namespace Rogue.API.Controllers
             try
             {
                 var result = _customerRepo.Add();
+                result.CustomerForeman = _customerForemanRepo.Add();
+                result.AFENumber = _afeNumberRepo.Add();
+                result.LeaseLocation = _leaseLocationRepo.Add();
+                //result.CustomerPriceSheetDetail = _customerPriceSheetRepo.AddCustomerPriceSheetDetail(customerId);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;

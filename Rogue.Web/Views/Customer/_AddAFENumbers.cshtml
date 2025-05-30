@@ -1,0 +1,657 @@
+﻿@model Rogue.Common.Models.AFENumberViewModel
+@{
+	var isListLocation = TempData["IsListLocation"];
+}
+@{
+	var serviceItemCount = Model.ImageCounts?.Count ?? 0;
+}
+<style>
+
+	.service_table tr th {
+		border: none;
+		vertical-align: middle;
+		white-space: nowrap;
+		padding: 2px 4px;
+	}
+
+	.service_table tr td {
+		border: none;
+		vertical-align: middle;
+		padding: 0 4px 8px;
+	}
+
+	.service_table .date_col {
+		max-width: 200px;
+		width: 200px;
+		min-width: 200px;
+		text-align: center;
+	}
+
+	.service_table .image_count_col {
+		max-width: 93px;
+		width: 93px;
+		min-width: 93px;
+		text-align: center;
+	}
+
+	.service_table .action_col {
+		max-width: 50px;
+		width: 50px;
+		min-width: 50px;
+	}
+
+	.service_table input.form-control {
+		max-width: 192px;
+		padding: 6px 6px 6px 9px;
+	}
+
+	.service_table .select2-selection.select2-selection--single {
+		padding-left: 3px !important;
+		padding-right: 0 !important;
+	}
+</style>
+<div class="container-fluid">
+	<div class="row align-items-center">
+		<div class="col-sm-12">
+			<div class="border-bottom pbp10">
+				<div class="row align-items-center">
+					<div class="col-sm-7 headNavigation">
+						@if (ViewBag.IsViewOnly)
+						{
+							<h1 class="font-size20 text-danger d-inline-block">View AFE</h1>
+							@Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
+						}
+						else if (Model.AFENumberId != Guid.Empty)
+						{
+							<h1 class="font-size20 text-danger d-inline-block">
+								<a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+								<a href="@Url.Action("Index", "Afenumber",new { isListlocation="Yes" })" class="text-danger">AFEs / Project #</a>  &gt;
+								Edit AFE &nbsp;
+							</h1>
+							<span>&nbsp;&nbsp; : @Model.AFENumberOrAFEProperty </span>
+						}
+						else
+						{
+							@if (isListLocation.ToString() == "No")
+							{
+								<h1 class="font-size20 text-danger d-inline-block">
+									<a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+									<a href="@Url.Action("Index", "Afenumber",new { isListlocation="Yes" })" class="text-danger">AFEs</a>  &gt;
+									Add AFE
+								</h1>
+							}
+							else
+							{
+								<h1 class="font-size20 text-danger d-inline-block">
+									<a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+									Add AFE
+								</h1>
+							}
+						}
+					</div>
+					<div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+						@if (isListLocation.ToString() == "No")
+						{
+							<a class="ml-1 roundbtn" href="@Url.Action("Index", "AFENumber")" title="Back"><i class="fas fa-arrow-left"></i></a>
+						}
+						else
+						{
+							<a class="ml-1 roundbtn" href="@Url.Action("Index", "Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+						}
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	@using (Html.BeginForm("SaveOrUpdate", "AFENumber", FormMethod.Post, new { @id = "formAFENumber", enctype = "multipart/form-data" }))
+	{
+		<div class="row mt-3 mb-2">
+			<div class="col-md-12">
+				<div class="bg-white boxshadow h-100">
+					<div class="row">
+						<div class="col-12">
+							<div class="p-3">
+								<div class="row gutter-20">
+									<div class="col-sm-6 col-lg-4">
+										<div class="form-group position-relative">
+											<div class="form-group position-relative">
+												@Html.HiddenFor(m => m.AFENumberId, new { id = "AFENumberId" })
+												@Html.LabelFor(p => p.AFENumberOrAFEProperty, "AFE Number")
+												<samp class="text-danger">*</samp>
+												@Html.TextBoxFor(p => p.AFENumberOrAFEProperty, "", new { @class = "form-control", @maxlength = "100" })
+											</div>
+										</div>
+									</div>
+									<div class="col-sm-6 col-lg-4">
+										<div class="form-group position-relative">
+											<label for="">Select Customers</label>
+											<samp class="text-danger">*</samp>
+											<div class="form-group">
+												@Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+												@Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+											</div>
+										</div>
+									</div>
+									<div class="col-sm-6 col-lg-4 col-lg-3" id="SubCustomerList">
+										<div class="form-group position-relative">
+											<label for="SubCustomerId">Sub Customers</label>
+											<div class="form-group">
+												@Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomer ?? new List<SelectListItem>(), "Value", "Text"), "-- Select --", new { @class = "form-control", @id = "SubCustomerId" })
+											</div>
+										</div>
+									</div>
+									<div class="col-sm-6 col-lg-4">
+										<div class="form-group position-relative">
+											<label for="">Branch Location</label>
+											<div class="form-group">
+												<select id="BranchIds" multiple="multiple" class="chosen-select-no-results form-control BranchIds" name="BranchIds">
+													@if (Model.ListOfBranch != null)
+													{
+														foreach (var item in Model.ListOfBranch)
+														{
+															if (item.Text != null)
+															{
+																@if (Model.BranchIds.Contains(long.Parse(item.Value)))
+																{
+																	<option value="@item.Value" selected="selected">
+																		@item.Text
+																	</option>
+																}
+																else
+																{
+																	<option value="@item.Value">
+																		@item.Text
+																	</option>
+																}
+															}
+														}
+													}
+												</select>
+												@Html.ValidationMessageFor(a => a.BranchIds, "", new { @style = "color:red" })
+											</div>
+										</div>
+									</div>
+									<div class="col-sm-6 col-lg-4">
+										<div class="form-group position-relative">
+											<label for="">Select Lease Location</label>
+											<samp class="text-danger">*</samp>
+											<div class="form-group">
+												@Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfleaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+												@Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
+											</div>
+										</div>
+									</div>
+
+									<div class="col-sm-3 col-xl-2">
+										<div class="form-group position-relative">
+											<div class="form-group mt-2">
+												<label class="d-block">Enable Service Items</label>
+												<div class="btn-group btn-group-toggle" data-toggle="buttons">
+													<label class="btn btn-outline-dark @(Model.EnableServiceItems ? "active" : "")">
+														@Html.RadioButtonFor(m => m.EnableServiceItems, true, new
+															{
+																id = "EnableServiceItems_Yes",
+																autocomplete = "off",
+																onchange = "onEnableServiceItemsChanged(this)"
+															}) Yes
+													</label>
+													<label class="btn btn-outline-dark @(!Model.EnableServiceItems ? "active" : "")">
+														@Html.RadioButtonFor(m => m.EnableServiceItems, false, new
+															{
+																id = "EnableServiceItems_No",
+																autocomplete = "off",
+																onchange = "onEnableServiceItemsChanged(this)"
+															}) No
+													</label>
+												</div>
+											</div>
+										</div>
+									</div>
+
+									<div class="col-sm-3 col-xl-2">
+										<div class="form-group position-relative">
+											<div class="form-group mt-2">
+												<label class="d-block">Minimum Required Images</label>
+												<div class="btn-group btn-group-toggle" data-toggle="buttons">
+													<label class="btn btn-outline-dark @(Model.MinimumRequiredImages ? "active" : "")">
+														@Html.RadioButtonFor(m => m.MinimumRequiredImages, true, new
+															{
+																id = "MinimumRequiredImages_Yes",
+																autocomplete = "off",
+																onchange = "onMinimumRequiredImagesChanged(this)"
+															}) Yes
+													</label>
+													<label class="btn btn-outline-dark @(!Model.MinimumRequiredImages ? "active" : "")">
+														@Html.RadioButtonFor(m => m.MinimumRequiredImages, false, new
+															{
+																id = "MinimumRequiredImages_No",
+																autocomplete = "off",
+																onchange = "onMinimumRequiredImagesChanged(this)"
+															}) No
+													</label>
+
+												</div>
+											</div>
+										</div>
+
+									</div>
+									<div class="col-md-3">
+										<label>Received Date</label>
+										<input asp-for="ReceivedDate" class="form-control datetimepicker" />
+									</div>
+									<div class="col-md-3">
+										<label>Start Date</label>
+										<input asp-for="StartDate" class="form-control datetimepicker" />
+									</div>
+									<div class="col-md-3">
+										<label>Due Date</label>
+										<input asp-for="DueDate" class="form-control datetimepicker" />
+									</div>
+									<div class="col-md-3">
+										<label>End Date</label>
+										<input asp-for="EndDate" class="form-control datetimepicker" />
+									</div>
+									<div class="col-sm-12 col-md-12">
+										<div class="form-group position-relative">
+											<label for="exampleInputEmail1">Description / Note</label>
+											@Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+										</div>
+									</div>
+
+									@Html.HiddenFor(m => m.EnableServiceItems, new { id = "EnableServiceItemsBool" })
+									<div id="manualServiceItemSection" class="col-md-12" style="display:none">
+										<h5 class="mt-4 mb-2">Service Item List</h5>
+										<div class="mb-2">
+											<button type="button" class="btn btn-sm btn-outline-primary" id="btnAddManualServiceItem">
+												<i class="fas fa-plus"></i> Add Service Item
+											</button>
+										</div>
+										<div class="table-responsive">
+											<table class="table service_table mb-0">
+												<thead>
+													<tr>
+														<th class="service_col">Service Item</th>
+														<th class="image_count_col">Image Count</th>
+														<th class="action_col"></th>
+													</tr>
+												</thead>
+												<tbody id="manualServiceItemsContainer">
+													@{
+														var manualIndex = 0;
+														var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+														foreach (var item in Model.ImageCounts)
+														{
+															var name = item.ItemCodeName?.Trim();
+															if (!string.IsNullOrEmpty(name) && !seenNames.Contains(name))
+															{
+																seenNames.Add(name);
+																<tr class="service-item-row" data-index="@manualIndex" data-selected-id="@item.ItemCodeId">
+																	<td>
+																		<select class="form-control service-item-dropdown"
+																				name="ImageCounts[@manualIndex].ItemCodeId"
+																				required
+																				data-initial="@item.ItemCodeId"></select>
+																	</td>
+																	<td>
+																		<input type="number"
+																			   class="form-control image-count-input"
+																			   name="ImageCounts[@manualIndex].ImageCount"
+																			   value="@item.ImageCount" min="0" />
+																	</td>
+																	<td class="text-center">
+																		<button type="button" class="btn btn-sm btn-danger remove-service-item">
+																			<i class="fas fa-trash"></i>
+																		</button>
+																	</td>
+																</tr>
+																manualIndex++;
+															}
+														}
+													}
+												</tbody>
+											</table>
+										</div>
+
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12 mt-3 text-right">
+				@if (isListLocation.ToString() == "No")
+				{
+					<button type="button" class="btn btn-primary btn-dark" onclick="location.href='/AFENumber/Index'">Cancel</button>
+				}
+				else
+				{
+					<button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receivables/Index'">Cancel</button>
+				}
+				@if (!ViewBag.IsViewOnly)
+				{
+					<button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+
+					@if (Model.AFENumberId != Guid.Empty)
+					{
+						<button type="button" class="ml-2 btn btn-secondary" id="btnCloseThisAFE">Close AFE/ Project #</button>
+					}
+				}
+			</div>
+		</div>
+	}
+	@{
+		bool shouldShowServiceItems = Model.EnableServiceItems && (Model.MinimumRequiredImages || (Model.ImageCounts != null && Model.ImageCounts.Any()));
+	}
+
+	@section Scripts {
+		<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+		<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+		<script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
+		<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+		<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+		<script>
+			var serviceItemIndex = @serviceItemCount;
+
+			function toggleManualSection() {
+				const isServiceItemsEnabled = $('input[name="EnableServiceItems"]:checked').val() === "True";
+				// const isMinRequiredImages = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
+
+				if (isServiceItemsEnabled) {
+					$("#manualServiceItemSection").slideDown();
+				} else {
+					$("#manualServiceItemSection").slideUp();
+				}
+			}
+			// function onMinimumRequiredImagesChanged(radio) {
+			// 	const selectedValue = $(radio).val() === "True";
+			// 	const afenumberId = $('#AFENumberId').val() || $('#AFENumberOrAFEProperty').val();
+
+			// 	if (!afenumberId || afenumberId.trim() === "") {
+			// 		alert("AFE Number is required.");
+			// 		return;
+			// 	}
+
+			// 	$('input[name="MinimumRequiredImages"]').prop('disabled', true);
+
+			// 	$.ajax({
+			// 		url: '/AFENumber/UpdateMinimumRequiredImages',
+			// 		type: 'POST',
+			// 		contentType: 'application/json',
+			// 		data: JSON.stringify({
+			// 			MinimumRequiredImages: selectedValue,
+			// 			AfeNumberId: afenumberId
+			// 		}),
+			// 		success: function (res) {
+			// 			console.log("API success:", res);
+			// 		},
+			// 		error: function (err) {
+			// 			console.error("API error:", err);
+			// 			alert("Failed to update setting.");
+			// 		},
+			// 		complete: function () {
+			// 			$('input[name="MinimumRequiredImages"]').prop('disabled', false);
+			// 		}
+			// 	});
+			// }
+
+				function onMinimumRequiredImagesChanged(radio) {
+				const selectedValue = $(radio).val() === "True";
+				const afenumberId = $('#AFENumberId').val() || $('#AFENumberOrAFEProperty').val();
+
+				if (!afenumberId || afenumberId.trim() === "") {
+					alert("AFE Number is required.");
+					return;
+				}
+
+				// Disable radio buttons during processing
+				$('input[name="MinimumRequiredImages"]').prop('disabled', true);
+
+				// Toggle image count input fields
+				$('.image-count-input').prop('disabled', !selectedValue);
+
+				$.ajax({
+					url: '/AFENumber/UpdateMinimumRequiredImages',
+					type: 'POST',
+					contentType: 'application/json',
+					data: JSON.stringify({
+						MinimumRequiredImages: selectedValue,
+						AfeNumberId: afenumberId
+					}),
+					success: function (res) {
+						console.log("API success:", res);
+					},
+					error: function (err) {
+						console.error("API error:", err);
+						alert("Failed to update setting.");
+					},
+					complete: function () {
+						$('input[name="MinimumRequiredImages"]').prop('disabled', false);
+					}
+				});
+			}
+
+			$(document).ready(function () {
+				var EnableServiceItems = $('#EnableServiceItemsBool').val();
+				if (EnableServiceItems) {
+					$('#manualServiceItemSection').show();
+				}
+				// Rebind dropdowns for preloaded rows in Edit mode
+				$("#manualServiceItemsContainer .service-item-row").each(function (i) {
+					bindItemDropdown(i);
+				});
+
+				toggleManualSection();
+
+				$('input[name="MinimumRequiredImages"]').on('change', toggleManualSection);
+				$('input[name="EnableServiceItems"]').on('change', toggleManualSection);
+
+				// Enable/disable image count input fields based on initial selection
+				var isMinRequired = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
+				$('.image-count-input').prop('disabled', !isMinRequired);
+
+				// Show toastr warning on attempt to interact with disabled image count fields
+				$(document).on('mousedown', '.image-count-input:disabled', function (e) {
+					e.preventDefault();
+					toastr.warning("You cannot edit image count unless 'Minimum Required Images' is set to Yes.");
+				});
+
+				$('#btnAddManualServiceItem').on('click', function () {
+					addManualServiceItemRow(serviceItemIndex++);
+				});
+			});
+
+				// function addManualServiceItemRow(index) {
+				// 	const row = `
+				// 				<div class="row mb-2 service-item-row" data-index="${index}">
+				// 					<div class="col-md-6">
+				// 						<select class="form-control service-item-dropdown" name="ImageCounts[${index}].ItemCodeId" required></select>
+				// 					</div>
+				// 					<div class="col-md-4">
+				// 						<input type="number" class="form-control image-count-input" name="ImageCounts[${index}].ImageCount" min="0" />
+				// 					</div>
+				// 					<div class="col-md-2">
+				// 						<button type="button" class="btn btn-sm btn-danger remove-service-item"><i class="fas fa-trash"></i></button>
+				// 					</div>
+				// 				</div>`;
+				// 	$("#manualServiceItemsContainer").append(row);
+				// 	bindItemDropdown(index);
+				// }
+
+			function addManualServiceItemRow(index) {
+				const row = `
+					<tr class="service-item-row" data-index="${index}">
+						<td>
+							<select class="form-control service-item-dropdown"
+									name="ImageCounts[${index}].ItemCodeId"
+									required></select>
+						</td>
+						<td>
+							<input type="number" class="form-control image-count-input"
+								   name="ImageCounts[${index}].ImageCount"
+								   min="0" />
+						</td>
+						<td class="text-center">
+							<button type="button" class="btn btn-sm btn-danger remove-service-item">
+								<i class="fas fa-trash"></i>
+							</button>
+						</td>
+					</tr>`;
+				$("#manualServiceItemsContainer").append(row);
+				bindItemDropdown(index);
+			}
+
+				function bindItemDropdown(index) {
+					$.ajax({
+						url: '/AFENumber/GetItemCodeList',
+						type: 'GET',
+						success: function (data) {
+							const $dropdown = $(`select[name='ImageCounts[${index}].ItemCodeId']`);
+							const selectedId = $dropdown.data("initial");
+
+							$dropdown.empty().append('<option value="">-- Select --</option>');
+
+							data.Data.forEach(item => {
+								const option = new Option(item.ItemCodeName, item.ItemCodeId, false, false);
+								$(option).attr("data-description", item.ItemDescription || '');
+								$dropdown.append(option);
+							});
+
+							$dropdown.select2({
+								width: '100%',
+								placeholder: "-- Select Service Item --",
+								allowClear: true,
+								templateResult: function (data) {
+									if (!data.id) return data.text;
+									const desc = $(data.element).data("description") || '';
+									return `<div class="d-flex justify-content-between">
+																	<span class="text-muted small">${desc}</span>
+																	<span class="fw-bold small ml-2">${data.text}</span>
+													</div>`;
+								},
+								templateSelection: function (data) {
+									if (!data.id) return data.text;
+									const desc = $(data.element).data("description") || '';
+									return `<div class="d-flex justify-content-between align-items-center">
+														<span class="text-muted small">${desc}</span>
+														<span class="fw-bold small ml-2">${data.text}</span>
+													</div>`;
+								},
+								escapeMarkup: function (markup) { return markup; }
+							});
+
+							//FORCE BINDING after select2 initialized
+							if (selectedId && selectedId !== "00000000-0000-0000-0000-000000000000") {
+								setTimeout(() => {
+									$dropdown.val(selectedId).trigger("change");
+								}, 100);
+							}
+						}
+					});
+				}
+				$("#btnSaveManualImageCounts").click(function () {
+					var afeId = $("#AFENumberId").val();
+					var items = [];
+
+					$("#manualServiceItemsContainer .service-item-row").each(function () {
+						let $row = $(this);
+						let itemCodeId = $row.find("select").val();
+						let imageCount = $row.find("input.image-count-input").val();
+
+						if (itemCodeId && imageCount) {
+							items.push({
+								ItemCodeId: itemCodeId,
+								ImageCount: parseInt(imageCount)
+							});
+						}
+					});
+
+					$.ajax({
+						url: '/AFENumber/SaveManualServiceItems',
+						method: 'POST',
+						contentType: 'application/json',
+						data: JSON.stringify({ afeNumberId: afeId, items: items }),
+						success: function (res) {
+							console.log("API returned:", res);
+							if (res.Code === 200) {
+								alert("Manual image counts saved.");
+							} else {
+								alert("Failed to save: " + res.Message);
+							}
+						},
+						error: function () {
+							alert("Server error while saving.");
+						}
+					});
+				});
+
+				$(document).on('click', '.remove-service-item', function () {
+					var $row = $(this).closest('.service-item-row');
+					var itemCodeId = $row.find('select.service-item-dropdown').data('initial');
+					var afeNumber = $('#AFENumberOrAFEProperty').val();
+
+					if (!itemCodeId || itemCodeId === "00000000-0000-0000-0000-000000000000") {
+					$row.remove();
+					return;
+					}
+
+					if (!confirm("Are you sure you want to delete this item?")) {
+						return;
+					}
+
+					$.ajax({
+						url: '/AFENumber/DeleteImageCountItem',
+						type: 'POST',
+						data: {
+							afeNumber: afeNumber,
+							itemCodeId: itemCodeId
+						},
+						success: function (response) {
+							$row.remove();
+							toastr.success("Deleted Successfully")
+						},
+						error: function (xhr) {
+							console.error(xhr.responseText);
+							toastr.error("An error occurred while deleting the item.");
+						}
+					});
+				});
+
+				function onEnableServiceItemsChanged(elem) {
+					toggleManualSection();
+				}
+
+							$(document).on("click", "#btnCloseThisAFE", function () {
+				const afeId = $("#AFENumberId").val();
+
+				if (!afeId || afeId === "00000000-0000-0000-0000-000000000000") {
+					toastr.error("Invalid AFE ID.");
+					return;
+				}
+
+				if (!confirm("Are you sure you want to close this AFE?")) {
+					return;
+				}
+
+				$.ajax({
+					url: "/AFENumber/CloseAFENumber",
+					type: "POST",
+					data: { id: afeId },
+					success: function (res) {
+						if (res.Code === 200) {
+							toastr.success(res.Message, "Success");
+							window.location.href = "/AFENumber/Index";
+						} else {
+							toastr.error(res.Message.replaceAll("\n", "<br/>"), "Validation");
+						}
+					},
+					error: function () {
+						toastr.error("Server error while closing AFE.", "Error");
+					}
+				});
+			});
+		</script>
+
+	}

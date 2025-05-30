@@ -103,16 +103,16 @@
                     @await Html.PartialAsync("_AddCustomer", Model)
                 </div>
                 <div class="tab-pane fade" id="price-sheet" role="tabpanel">
-                    @await Html.PartialAsync("_AddCustomerPriceSheet", Model)
-                </div>
-                <div class="tab-pane fade" id="afe" role="tabpanel">
-                    @await Html.PartialAsync("_AddAFENumbers", Model)
+                    @*@await Html.PartialAsync("_AddCustomerPriceSheet", Model.CustomerPriceSheetDetail)*@
                 </div>
                 <div class="tab-pane fade" id="lease" role="tabpanel">
-                    @await Html.PartialAsync("_AddLeaseLocation", Model)
+                    @await Html.PartialAsync("_AddLeaseLocation", Model.LeaseLocation)
                 </div>
                 <div class="tab-pane fade" id="rep" role="tabpanel">
-                    @await Html.PartialAsync("_AddCustomerRepresentative", Model)
+                    @await Html.PartialAsync("_AddCustomerRepresentative", Model.CustomerForeman)
+                </div>
+                <div class="tab-pane fade" id="afe" role="tabpanel">
+                    @await Html.PartialAsync("_AddAFENumbers", Model.AFENumber)
                 </div>
             </div>
         </div>
@@ -173,6 +173,28 @@
 </div>
 
 @section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Activate first tab if none is active
+            if (!$('.nav-tabs .nav-link.active').length) {
+                $('.nav-tabs .nav-link:first').addClass('active');
+                $('.tab-content .tab-pane:first').addClass('show active');
+            }
+
+            // Handle tab switching
+            $('.nav-tabs .nav-link').on('click', function (e) {
+                e.preventDefault();
+
+                var targetId = $(this).attr('href');
+                $('.nav-tabs .nav-link').removeClass('active');
+                $(this).addClass('active');
+
+                $('.tab-content .tab-pane').removeClass('show active');
+                $(targetId).addClass('show active');
+            });
+        });
+    </script>
+
     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
