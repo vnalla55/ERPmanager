@@ -10,6 +10,78 @@ $('#DepartmentManagerId').on('change', function () {
     const selectedValue = $(this).val();
     const $dm = $('#DepartmentManagerId');
     const $alt = $('#AlternateApproverId');
+    const altSelectedValue = $("#PreSelectedAlternateApproverId").val();
+    if ($alt.hasClass("select2-hidden-accessible")) {
+        $alt.select2('destroy');
+    }
+    let altHtml = '';
+    $dm.find('optgroup').each(function () {
+        const label = $(this).attr('label');
+        let groupOptions = '';
+
+        $(this).find('option').each(function () {
+            const val = $(this).val();
+            const text = $(this).text();
+            if (val !== selectedValue && val !== "") {
+                groupOptions += `<option value="${val}">${text}</option>`;
+            }
+        });
+
+        if (groupOptions) {
+            altHtml += `<optgroup label="${label}">${groupOptions}</optgroup>`;
+        }
+    });
+    if (!altHtml) {
+        $dm.find('option').each(function () {
+            const val = $(this).val();
+            const text = $(this).text();
+            if (val !== selectedValue && val !== "") {
+                altHtml += `<option value="${val}">${text}</option>`;
+            }
+        });
+    }
+    $alt.html(altHtml);
+    $alt.select2({
+        width: '100%',
+        placeholder: 'Select an option',
+        allowClear: true,
+        templateResult: function (data) {
+            const optgroup = $(data.element).parent('optgroup').attr('label');
+            return optgroup ? $('<span>' + data.text + '</span>') : data.text;
+        },
+        templateSelection: function (data) {
+            const optgroup = $(data.element).parent('optgroup').attr('label');
+            return optgroup ? $('<span>' + data.text + '</span>') : data.text;
+        }
+    });
+    $alt.val(altSelectedValue).trigger('change');
+});
+
+
+
+function FirstTimeDepartmentSelect() {
+    const $dropdown = $('#BranchLocationIds');
+    $dropdown.select2({
+        placeholder: "Select Branch Location(s)",
+        width: 'resolve'
+    });
+
+    // Load pre-selected Branch values
+    const selectedValues = JSON.parse($dropdown.attr('data-selected-values') || '[]');
+    if (selectedValues && selectedValues.length > 0) {
+        $dropdown.val(selectedValues).trigger('change');
+    }
+
+    suppressBranchLocationChange = false;
+
+    const $dm = $('#DepartmentManagerId');
+    const selectedValue = $dm.val();
+    const $alt = $('#AlternateApproverId');
+    const altSelectedValue = $('#PreSelectedAlternateApproverId').val();
+
+    if ($alt.hasClass("select2-hidden-accessible")) {
+        $alt.select2('destroy');
+    }
     $alt.empty();
     $dm.find('option').each(function () {
         const $option = $(this);
@@ -17,28 +89,46 @@ $('#DepartmentManagerId').on('change', function () {
             $alt.append($option.clone());
         }
     });
-    $alt.val(null).trigger('change');
-});
+    $alt.select2({
+        placeholder: "Select an option",
+        width: 'resolve',
+        templateResult: function (data) {
+            var optgroup = $(data.element).parent('optgroup').attr('label');
+            return optgroup ? $('<span>' + data.text + '</span>') : data.text;
+        },
+        templateSelection: function (data) {
+            var optgroup = $(data.element).parent('optgroup').attr('label');
+            return optgroup ? $('<span>' + data.text + '</span>') : data.text;
+        }
+    });
+    if (altSelectedValue) {
+        const upperVal = altSelectedValue.toUpperCase();
+        if ($alt.find(`option[value="${upperVal}"]`).length > 0) {
+            $alt.val(upperVal).trigger('change');
+        }
+    }
+
+}
 
 
 $(document).ready(function () {
 
-    $(function () {
-        const $dropdown = $('#BranchLocationIds');
-        $dropdown.select2({
-            placeholder: "Select Branch Location(s)",
-            width: 'resolve'
-        });
+    //$(function () {
+    //    const $dropdown = $('#BranchLocationIds');
+    //    $dropdown.select2({
+    //        placeholder: "Select Branch Location(s)",
+    //        width: 'resolve'
+    //    });
 
-        // Read hidden field and set values
-        const selectedValues = JSON.parse($dropdown.attr('data-selected-values') || '[]');
-        if (selectedValues != null) {
-        if (selectedValues.length > 0) {
-            $dropdown.val(selectedValues).trigger('change');
-            }
-        }
-        suppressBranchLocationChange = false;
-    });
+    //    // Read hidden field and set values
+    //    const selectedValues = JSON.parse($dropdown.attr('data-selected-values') || '[]');
+    //    if (selectedValues != null) {
+    //    if (selectedValues.length > 0) {
+    //        $dropdown.val(selectedValues).trigger('change');
+    //        }
+    //    }
+    //    suppressBranchLocationChange = false;
+    //});
     $(".checkAllJTList").on("click", function () {
         var ele = this;
         var state = $(ele).is(':checked');
@@ -71,25 +161,6 @@ $(document).ready(function () {
     });
 
 
-    $('#AlternateApproverId').select2({
-        placeholder: "Select an option",
-        width: 'resolve',
-        templateResult: function (data) {
-            var optgroup = $(data.element).parent('optgroup').attr('label');
-            if (optgroup) {
-                return $('<span>' + data.text + '</span>');
-            }
-            return data.text;
-        },
-        templateSelection: function (data) {
-            var optgroup = $(data.element).parent('optgroup').attr('label');
-            if (optgroup) {
-                return $('<span>' + data.text + '</span>');
-            }
-            return data.text;
-        }
-    });
-
     if ($("#IsViewOnly").val() == 'True') {
         var f = document.forms['formDepartment'];
         for (var i = 0, fLen = f.length; i < fLen; i++) {
@@ -101,6 +172,7 @@ $(document).ready(function () {
     $(".filter").click(function () {
         $(this).toggleClass("active");
     });
+    FirstTimeDepartmentSelect();
 });
 
 $(function () {

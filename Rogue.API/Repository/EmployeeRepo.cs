@@ -659,14 +659,24 @@ namespace Rogue.API.Repository
                                                                    Text = bl.BranchLocationName,
                                                                    Value = bl.BranchId.ToString(),
                                                                }).ToList();
-                    employeesViewModel.ListOfDepartment = (from bl in db.Department
-                                                           where bl.Status == (int)StatusEnum.Active && bl.BranchLocationIds == string.Join(",", employeesViewModel.BranchLocationIds)
-                                                           orderby bl.DepartmentName ascending
-                                                           select new SelectListItem()
-                                                           {
-                                                               Text = bl.DepartmentName,
-                                                               Value = bl.DepartmentId.ToString(),
-                                                           }).ToList();
+                    employeesViewModel.ListOfDepartment = db.Department
+                        .Where(bl => bl.Status == (int)StatusEnum.Active)
+                        .AsEnumerable()
+                        .Where(bl =>
+                            !string.IsNullOrEmpty(bl.BranchLocationIds) &&
+                            bl.BranchLocationIds
+                                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                .Select(long.Parse)
+                                .Any(id => employeesViewModel.BranchLocationIds.Contains(id))
+                        )
+                        .OrderBy(bl => bl.DepartmentName)
+                        .Select(bl => new SelectListItem
+                        {
+                            Text = bl.DepartmentName,
+                            Value = bl.DepartmentId.ToString(),
+                        })
+                        .ToList();
+
                     employeesViewModel.PayScheduleTypes = (from bl in db.PaySchedule
                                                            where bl.Status == (int)StatusEnum.Active
                                                            orderby bl.PayScheduleName ascending
@@ -1261,7 +1271,7 @@ namespace Rogue.API.Repository
                     employee.CountyId = request.CountyId;
                     employee.ZipCode = request.ZipCode;
                     employee.DepartmentIds = request.DepartmentIds != null
-                        ? string.Join(",", request.DepartmentIds)
+                        ? string.Join(",", request.DepartmentIds).ToUpper()
                         : null;
                     employee.IsDriver = request.IsDriver;
                     employee.DateOfBirth = request.DateOfBirth;
