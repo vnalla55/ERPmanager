@@ -15,19 +15,6 @@ $(document).ready(function () {
         $dropdown.trigger("change");
     }, 100);
 
-    const $dropdown2 = $('#DepartmentIds');
-    $dropdown2.select2({
-        placeholder: "Select Department(s)",
-        width: 'resolve'
-    });
-    const selectedValues2 = JSON.parse($dropdown2.attr('data-selected-values') || '[]');
-    if (Array.isArray(selectedValues2) && selectedValues2.length > 0) {
-        $dropdown2.val(selectedValues2).trigger('change.select2');
-    }
-    setTimeout(function () {
-        $dropdown2.trigger("change");
-    }, 100);
-
     $(document).on("submit", "#formResetUserPassword", function (e) {
         ResetUserPasswordValidation();
         e.preventDefault();
@@ -1181,6 +1168,18 @@ $(document).ready(function () {
                             $('#AsignedToIds').val(assignedToIds).trigger('change');
                             $('#AsignedToIds').trigger('chosen:updated');
                         }
+                        const $dropdown2 = $('#DepartmentIds');
+                        $dropdown2.select2({
+                            placeholder: "Select Department(s)",
+                            width: 'resolve'
+                        });
+                        const selectedValues2 = JSON.parse($dropdown2.attr('data-selected-values') || '[]');
+                        if (Array.isArray(selectedValues2) && selectedValues2.length > 0) {
+                            $dropdown2.val(selectedValues2).trigger('change.select2');
+                        }
+                        setTimeout(function () {
+                            $dropdown2.trigger("change");
+                        }, 100);
                         firstTimeLoad = false;
                     }
                 } else {

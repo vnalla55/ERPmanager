@@ -17,7 +17,7 @@ $(document).ready(function () {
     $(".checkAllJTList").on("click", function () {
         var ele = this;
         var state = $(ele).is(':checked');
-        var grid = $('#ItemCategoryGrid').data('kendoGrid');
+        var grid = $("#CategoryTreeList").data("kendoTreeList");
         if (state == true) {
             $('.check-box-inner').prop('checked', true).closest('tr').addClass('k-state-selected');
         }
@@ -194,22 +194,35 @@ $(document).ready(function () {
     $(".dropdown-toggle").on("click", function () {
         $(".inner").sortable();
     });
-    $(document).on("change", "#columname", function (e) {
-        var grid = $("#ItemCategoryGrid").data("kendoGrid");
-        var ColumnName = $("#columname").val();
-        if (findValueInArray("Item Category Name", ColumnName)) {
-            grid.showColumn("ItemCategoryName");
-        }
-        else {
-            grid.hideColumn("ItemCategoryName");
-        }
-        if (findValueInArray("Description", ColumnName)) {
-            grid.showColumn("CategoryDescription");
-        }
-        else {
-            grid.hideColumn("CategoryDescription");
-        }
-    });
+$(document).on("change", "#columname", function (e) {
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
+    var ColumnName = $("#columname").val();
+
+    if (findValueInArray("Item Category Name", ColumnName)) {
+        grid.showColumn("ItemCategoryName");
+    } else {
+        grid.hideColumn("ItemCategoryName");
+    }
+
+    if (findValueInArray("Description", ColumnName)) {
+        grid.showColumn("CategoryDescription");
+    } else {
+        grid.hideColumn("CategoryDescription");
+    }
+
+    if (findValueInArray("Status", ColumnName)) {
+        grid.showColumn("ApprovedStatus");
+    } else {
+        grid.hideColumn("ApprovedStatus");
+    }
+
+    if (findValueInArray("Approved By", ColumnName)) {
+        grid.showColumn("ApprovedBy");
+    } else {
+        grid.hideColumn("ApprovedBy");
+    }
+});
+
     gridLoadHideColumn();
 });
 
@@ -223,7 +236,7 @@ function gridLoadHideColumn() {
         traditional: true,
         contentType: "application/json; charset=utf-8",
         success: function (response, Status, xhr) {
-            var grid = $("#ItemCategoryGrid").data("kendoGrid");
+            var grid = $("#CategoryTreeList").data("kendoTreeList");
             if (response.Code == 200 && response.Data != null) {
                 response.Data.forEach(function (item) {
                     if (grid != undefined) {
@@ -263,7 +276,7 @@ function gridLoadHideColumn() {
 
 function gridSaveColumn() {
 
-    var grid = $("#ItemCategoryGrid").data("kendoGrid");
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
     var columns = grid.columns;
 
     var arr = new Array();
@@ -471,7 +484,7 @@ function ApproveOrReject(id, status) {
 
 function AllJTApproveOrReject(status) {
     var idSArr = [];
-    var grid = $("#ItemCategoryGrid").data("kendoGrid");
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
 
     grid.tbody.find("input:checked").each(function () {
         var row = $(this).closest("tr");
@@ -700,7 +713,7 @@ function GetGridDataSourceRequest(gridName) {
 
 function AllDelete() {
     var idSArr = [];
-    var grid = $("#ItemCategoryGrid").data("kendoGrid");
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
 
     grid.tbody.find("input:checked").each(function () {
         var row = $(this).closest("tr");
@@ -772,7 +785,7 @@ $(document).ready(function () {
     $(".checkAllJTList").on("click", function () {
         var ele = this;
         var state = $(ele).is(':checked');
-        var grid = $('#ItemCategoryGrid').data('kendoGrid');
+        var grid = $("#CategoryTreeList").data("kendoTreeList");
         if (state == true) {
             $('.check-box-inner').prop('checked', true).closest('tr').addClass('k-state-selected');
         }
@@ -950,7 +963,7 @@ $(document).ready(function () {
         $(".inner").sortable();
     });
     $(document).on("change", "#columname", function (e) {
-        var grid = $("#ItemCategoryGrid").data("kendoGrid");
+        var grid = $("#CategoryTreeList").data("kendoTreeList");
         var ColumnName = $("#columname").val();
         if (findValueInArray("Item Category Name", ColumnName)) {
             grid.showColumn("ItemCategoryName");
@@ -978,7 +991,7 @@ function gridLoadHideColumn() {
         traditional: true,
         contentType: "application/json; charset=utf-8",
         success: function (response, Status, xhr) {
-            var grid = $("#ItemCategoryGrid").data("kendoGrid");
+            var grid = $("#CategoryTreeList").data("kendoTreeList");
             if (response.Code == 200 && response.Data != null) {
                 response.Data.forEach(function (item) {
                     if (grid != undefined) {
@@ -1018,7 +1031,7 @@ function gridLoadHideColumn() {
 
 function gridSaveColumn() {
 
-    var grid = $("#ItemCategoryGrid").data("kendoGrid");
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
     var columns = grid.columns;
 
     var arr = new Array();
@@ -1226,7 +1239,7 @@ function ApproveOrReject(id, status) {
 
 function AllJTApproveOrReject(status) {
     var idSArr = [];
-    var grid = $("#ItemCategoryGrid").data("kendoGrid");
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
 
     grid.tbody.find("input:checked").each(function () {
         var row = $(this).closest("tr");
@@ -1455,7 +1468,7 @@ function GetGridDataSourceRequest(gridName) {
 
 function AllDelete() {
     var idSArr = [];
-    var grid = $("#ItemCategoryGrid").data("kendoGrid");
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
 
     grid.tbody.find("input:checked").each(function () {
         var row = $(this).closest("tr");
