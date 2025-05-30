@@ -170,7 +170,7 @@ namespace Rogue.Web.Controllers
                     ViewBag.IsViewOnly = false;
                     ViewBag.IsAddUpdateText = "Add";
                     FillCustomerSalesTaxTypeList();
-                    return View(customerForemanViewModel);
+                    return View("CustomerTabs", customerForemanViewModel);
                 }
                 else
                 {
@@ -319,7 +319,7 @@ namespace Rogue.Web.Controllers
                         ViewBag.IsViewOnly = false;
                     ViewBag.IsAddUpdateText = "Update";
                     FillCustomerSalesTaxTypeList();
-                    return View("AddCustomer", customerViewModel);
+                    return View("CustomerTabs", customerViewModel);
                 }
                 return null;
             }
@@ -686,7 +686,7 @@ namespace Rogue.Web.Controllers
                     CustomerPriceSheetDetailViewModel customerPriceSheetDetailViewModel = JsonConvert.DeserializeObject<CustomerPriceSheetDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                     ViewBag.IsAddUpdateText = "Add";
                     ViewBag.CustId = customerId;
-                    return View(customerPriceSheetDetailViewModel);
+                    return View("_AddCustomerPriceSheet", customerPriceSheetDetailViewModel);
                 }
                 else
                 {
