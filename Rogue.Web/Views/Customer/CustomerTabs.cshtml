@@ -174,73 +174,21 @@
 
 @section Scripts {
     <script>
-        const tabScripts = {
-            '#customer': 'Customer.js',
-            '#price-sheet': 'PriceSheet.js',
-            '#afe': 'AFENumber.js',
-            '#lease': 'LeaseLocation.js',
-            '#rep': 'JobCommissioner.js'
-        };
+        let suppressGlobalHideLoader = false;
 
-        function unloadOtherTabScripts(currentFileName) {
-            const lowerCurrent = currentFileName.toLowerCase();
-            const allTabFiles = Object.values(tabScripts).map(f => f.toLowerCase());
-
-            document.querySelectorAll('script[data-tab-script="true"]').forEach(script => {
-                const fileName = script.src.split('/').pop().toLowerCase();
-                if (allTabFiles.includes(fileName) && fileName !== lowerCurrent) {
-                    console.log(`Unloading: ${fileName}`);
-                    script.remove();
-                }
-            });
+        function onAFEGridRequestStart(e) {
+            suppressGlobalHideLoader = true;
+            $("#divLoading").show();
+        }
+        function onAFEGridRequestEnd(e) {
+            suppressGlobalHideLoader = false;
+            originalHideLoader();
         }
 
-        function isScriptAlreadyLoaded(fileName) {
-            const lowerFile = fileName.toLowerCase();
-            return Array.from(document.querySelectorAll('script[data-tab-script="true"]'))
-                .some(script => script.src.split('/').pop().toLowerCase() === lowerFile);
-        }
-
-        function loadTabScript(tabId) {
-            const fileName = tabScripts[tabId];
-            if (!fileName) return;
-
-            unloadOtherTabScripts(fileName);
-
-            if (isScriptAlreadyLoaded(fileName)) {
-                console.log(`Already loaded: ${fileName}`);
-                return;
-            }
-
-            const script = document.createElement('script');
-            script.src = `/js/Custome/${fileName}`;
-            script.async = true;
-            script.setAttribute('data-tab-script', 'true');
-            script.onload = () => console.log(`Loaded: ${fileName}`);
-            script.onerror = () => console.error(`Failed to load: ${fileName}`);
-            document.body.appendChild(script);
-        }
-
-        $(document).ready(function () {
-            const firstTab = $('.nav-tabs .nav-link.active').attr('href') || $('.nav-tabs .nav-link:first').attr('href');
-            loadTabScript(firstTab);
-
-            $('.nav-tabs .nav-link').on('click', function (e) {
-                e.preventDefault();
-                const targetId = $(this).attr('href');
-
-                $('.nav-tabs .nav-link').removeClass('active');
-                $(this).addClass('active');
-
-                $('.tab-content .tab-pane').removeClass('show active');
-                $(targetId).addClass('show active');
-
-                loadTabScript(targetId);
-            });
-        });
-    </script>
-
-
+</script>
+    <script src="@Url.Content("~/js/Custome/JobCommissioner.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/LeaseLocation.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>

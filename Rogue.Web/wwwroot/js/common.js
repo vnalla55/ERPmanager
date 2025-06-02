@@ -70,6 +70,15 @@ function showLoader() {
 
 }
 
+const originalHideLoader = window.hideLoader;
+
+window.hideLoader = function () {
+    if (suppressGlobalHideLoader) {
+        return;
+    }
+    originalHideLoader();
+};
+
 function hideLoader() {
     $('#divLoading').hide();
 }

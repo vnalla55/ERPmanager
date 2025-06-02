@@ -283,10 +283,46 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                SearchRequestModel searchRequestForCustRep = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>(),
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForAFE = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>(),
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForLease = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>(),
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
                 var result = _customerRepo.Add();
-                result.CustomerForeman = _customerForemanRepo.Add();
-                result.AFENumber = _afeNumberRepo.Add();
-                result.LeaseLocation = _leaseLocationRepo.Add();
+                var custRep = _customerForemanRepo.GetAllCustomerForeman(searchRequestForCustRep);
+                var afe = _afeNumberRepo.GetAllAFENumbers(searchRequestForAFE);
+                var lease = _leaseLocationRepo.GetAllLeaseLocation(searchRequestForLease);
+                result.CustomerForeman = custRep.Data;
+                result.AFENumber = afe.Data;
+                result.LeaseLocation = lease.Data;
                 //result.CustomerPriceSheetDetail = _customerPriceSheetRepo.AddCustomerPriceSheetDetail(customerId);
                 if (result == null)
                 {
