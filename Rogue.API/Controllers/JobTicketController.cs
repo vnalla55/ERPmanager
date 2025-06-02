@@ -6,6 +6,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using Rogue.API.Helpers;
 using Rogue.API.IRepository;
 using Rogue.API.Repository;
@@ -397,7 +398,6 @@ namespace Rogue.API.Controllers
         }
 
         #endregion
-
         #region Edit => GetById
         /// <summary>
         /// Retrieves the details of a job ticket for editing based on the provided job ticket ID.
