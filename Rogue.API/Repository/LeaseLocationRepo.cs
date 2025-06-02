@@ -1041,8 +1041,6 @@ namespace Rogue.API.Repository
                                                          join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
                                                          where blm.CustomerId == customerId
                                                                && bl.Status == (int)StatusEnum.Active
-                                                               && (bl.BranchLocationName.ToLower() == "midland, tx"
-                                                                   || bl.BranchLocationName.ToLower() == "haltom city, tx")
                                                          orderby bl.BranchLocationName
                                                          select new SelectListItem
                                                          {
