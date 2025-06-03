@@ -419,39 +419,39 @@ namespace Rogue.API.Repository
                         isMarkupProject = db.Project.FirstOrDefault(p => p.ProjectId == request.ProjectId).IsRateFromMarkup;
                     }
                     AFENumber aFENumber;
-                    if (!string.IsNullOrEmpty(request.AFENumber))//Update
-                    {
-                        var customerId = request.CustomerId;
+                    //if (!string.IsNullOrEmpty(request.AFENumber))//Update
+                    //{
+                    //    var customerId = request.CustomerId;
 
-                        aFENumber = db.AFENumber.FirstOrDefault(p => p.CustomerId == customerId && p.SubCustomerId == request.SubCustomerId && p.LeaseLocationId == request.LeaseLocationId);
-                        if (aFENumber == null)
-                        {
-                            aFENumber = new AFENumber
-                            {
-                                AFENumberId = Guid.NewGuid(),
-                                CreatedBy = (request.CreatedBy == Guid.Empty && Guid.TryParse(currentUserId, out parsedUserId))
-                                             ? parsedUserId : request.CreatedBy,
-                                CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate,
-                                Status = (int)StatusEnum.Active,
-                                AFENumberOrAFEProperty = request.AFENumber,
-                                CustomerId = customerId,
-                                SubCustomerId = request.SubCustomerId,
-                                LeaseLocationId = request.LeaseLocationId,
-                                Note = request.Description,
-                                ApprovedStatus = (int)ApprovedStatusEnum.Pending
-                            };
-                            db.AFENumber.Add(aFENumber);
-                        }
-                        else
-                        {
-                            aFENumber.AFENumberOrAFEProperty = request.AFENumber;
-                            aFENumber.UpdatedBy = (request.UpdatedBy == Guid.Empty && Guid.TryParse(currentUserId, out parsedUserId))
-                                             ? parsedUserId : request.UpdatedBy;
-                            aFENumber.UpdatedDate = (request.UpdatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.UpdatedDate;
-                            db.Entry(aFENumber).State = EntityState.Modified;
-                        }
-                    }
-                    db.SaveChanges();
+                    //    aFENumber = db.AFENumber.FirstOrDefault(p => p.CustomerId == customerId && p.SubCustomerId == request.SubCustomerId && p.LeaseLocationId == request.LeaseLocationId);
+                    //    if (aFENumber == null)
+                    //    {
+                    //        aFENumber = new AFENumber
+                    //        {
+                    //            AFENumberId = Guid.NewGuid(),
+                    //            CreatedBy = (request.CreatedBy == Guid.Empty && Guid.TryParse(currentUserId, out parsedUserId))
+                    //                         ? parsedUserId : request.CreatedBy,
+                    //            CreatedDate = (request.CreatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.CreatedDate,
+                    //            Status = (int)StatusEnum.Active,
+                    //            AFENumberOrAFEProperty = request.AFENumber,
+                    //            CustomerId = customerId,
+                    //            SubCustomerId = request.SubCustomerId,
+                    //            LeaseLocationId = request.LeaseLocationId,
+                    //            Note = request.Description,
+                    //            ApprovedStatus = (int)ApprovedStatusEnum.Pending
+                    //        };
+                    //        db.AFENumber.Add(aFENumber);
+                    //    }
+                    //    else
+                    //    {
+                    //        aFENumber.AFENumberOrAFEProperty = request.AFENumber;
+                    //        aFENumber.UpdatedBy = (request.UpdatedBy == Guid.Empty && Guid.TryParse(currentUserId, out parsedUserId))
+                    //                         ? parsedUserId : request.UpdatedBy;
+                    //        aFENumber.UpdatedDate = (request.UpdatedDate < new DateTime(1753, 1, 1)) ? DateTime.Now : request.UpdatedDate;
+                    //        db.Entry(aFENumber).State = EntityState.Modified;
+                    //    }
+                    //}
+                    //db.SaveChanges();
 
                     #endregion
 
@@ -3859,6 +3859,7 @@ namespace Rogue.API.Repository
                                                          && ic.Status == (int)StatusEnum.Active
                                                          && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                          && cpsd.ItemCategoryId == itemCategoryId
+                                                         && request.Categories.Contains(ic.ItemClassId)
                                                    select new SelectListItemCustome
                                                    {
                                                        Text = ic.ItemCodeName,
