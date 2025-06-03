@@ -131,25 +131,9 @@
 									</div>
 									<div class="col-sm-6 col-lg-4">
 										<div class="form-group position-relative">
-											<label for="">Select Customers</label>
-											<samp class="text-danger">*</samp>
-											<div class="form-group">
-												@Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-												@Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
-											</div>
-										</div>
-									</div>
-									<div class="col-sm-6 col-lg-4 col-lg-3" id="SubCustomerList">
-										<div class="form-group position-relative">
-											<label for="SubCustomerId">Sub Customers</label>
-											<div class="form-group">
-												@Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomer ?? new List<SelectListItem>(), "Value", "Text"), "-- Select --", new { @class = "form-control", @id = "SubCustomerId" })
-											</div>
-										</div>
-									</div>
-									<div class="col-sm-6 col-lg-4">
-										<div class="form-group position-relative">
-											<label for="">Branch Location</label>
+											<label for="">
+												Branch Location
+											</label>
 											<div class="form-group">
 												<select id="BranchIds" multiple="multiple" class="chosen-select-no-results form-control BranchIds" name="BranchIds">
 													@if (Model.ListOfBranch != null)
@@ -188,7 +172,24 @@
 											</div>
 										</div>
 									</div>
-
+									<div class="col-sm-6 col-lg-4">
+										<div class="form-group position-relative">
+											<label for="">Select Customers</label>
+											<samp class="text-danger">*</samp>
+											<div class="form-group">
+												@Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+												@Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+											</div>
+										</div>
+									</div>
+									<div class="col-sm-6 col-lg-4 col-lg-3" id="SubCustomerList">
+										<div class="form-group position-relative">
+											<label for="SubCustomerId">Sub Customers</label>
+											<div class="form-group">
+												@Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomer ?? new List<SelectListItem>(), "Value", "Text"), "-- Select --", new { @class = "form-control", @id = "SubCustomerId" })
+											</div>
+										</div>
+									</div>
 									<div class="col-sm-3 col-xl-2">
 										<div class="form-group position-relative">
 											<div class="form-group mt-2">
