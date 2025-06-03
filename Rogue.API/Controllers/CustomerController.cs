@@ -187,7 +187,89 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
+                var cust = _customerRepo.GetCustomerNameByCustomerId(customerId);
+                var customerName = "";
+                if (cust != null) 
+                {
+                    customerName = cust.Data;
+                }
+                SearchRequestModel searchRequestForCustRep = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>(),
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForAFE = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>
+                        {
+                            new FilterDescriptorModel
+                            {
+                                Field = "CustomerName",
+                                OperatorType = 8,
+                                Value = customerName
+                            }
+                        },
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForLease = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>
+                        {
+                            new FilterDescriptorModel
+                            {
+                                Field = "CustomerName",
+                                OperatorType = 8,
+                                Value = customerName
+                            }
+                        },
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForPriceSheet = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>
+                        {
+                            new FilterDescriptorModel
+                            {
+                                Field = "CustomerName",
+                                OperatorType = 8,
+                                Value = customerName
+                            }
+                        },
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
                 response = _customerRepo.GetCustomer(customerId);
+                var custRep = _customerForemanRepo.GetAllCustomerForeman(searchRequestForCustRep);
+                var afe = _afeNumberRepo.GetAllAFENumbers(searchRequestForAFE);
+                var lease = _leaseLocationRepo.GetAllLeaseLocation(searchRequestForLease);
+                var pricesheet = _customerPriceSheetRepo.GetCustomerPriceSheet(customerId);
+                response.Data.CustomerForeman = custRep.Data;
+                response.Data.AFENumber = afe.Data;
+                response.Data.LeaseLocation = lease.Data;
+                response.Data.CustomerPriceSheetDetail = pricesheet.Data;
             }
             catch (Exception ex)
             {

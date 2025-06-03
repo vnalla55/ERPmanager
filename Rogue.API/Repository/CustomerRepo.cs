@@ -94,6 +94,7 @@ namespace Rogue.API.Repository
         ApiResponseModel GetCustomerUOMOnly(long customerId);
 
         Task<ApiResponseModel> ImportExcelSave(List<CustomerViewModelExcelViewModel> request, Guid adminUserId);
+        ApiResponseModel GetCustomerNameByCustomerId(long customerId);
     }
 
     public class CustomerRepo : ICustomerRepo
@@ -963,6 +964,34 @@ namespace Rogue.API.Repository
                 _logger.LogError($"CustomerRepo ImportExcelSave - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = $"CustomerRepo Import Excel {CommonString.SaveFailedMsg}";
+            }
+            return response;
+        }
+        public ApiResponseModel GetCustomerNameByCustomerId(long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var customerName = db.Customer.Where(c => c.CustomerId == customerId).Select(c => c.CustomerName).FirstOrDefault();
+                if (customerName != "")
+                {
+                    response.Message = "Success.";
+                    response.Data = customerName;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = "";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CustomerRepo GetCustomerNameByCustomerId - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                response.Data = "";
             }
             return response;
         }

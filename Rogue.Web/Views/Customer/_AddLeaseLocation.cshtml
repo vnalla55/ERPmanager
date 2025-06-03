@@ -22,22 +22,6 @@
     </style>
 </head>
 <div class="container-fluid">
-    <div class="row align-items-center">
-        <div class="col-sm-12">
-            <div class="border-bottom pbp10">
-                <div class="row align-items-center">
-                    <div class="col-sm-7 headNavigation">
-                        <h1 class="font-size20 text-danger d-inline-block">
-                            <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
-                            Leases
-                        </h1>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-    </div>
-
     <div class="row mt-3 mt-xl-3 mb-2">
         <div class="col-sm-4">
             <div class="form-inline mb-2">
@@ -153,7 +137,7 @@
                         {
                             columns.Bound(c => c.LeaseLocationName).Width(200).Title("Lease Location Name");//.Filterable(f => f.UI("LeaseLocFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         }
-                        columns.Bound(c => c.CustomerName).Width(150).Title("Customer Name");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.CustomerName).Width(150).Title("Customer Name").Filterable(false).Sortable(false);//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.BranchName).Width(160).Title("Branch Name").ClientTemplate("#=ShowLeaseLocation(data)#").Filterable(false);
                         columns.Bound(c => c.AFENumber).Width(160);//.Title("AFE # / Property #").Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.Address).Width(280).Title("Address");
@@ -193,7 +177,7 @@
                     )))
                     .DataSource(dataSource => dataSource.Ajax()
                     .Model(model => model.Id(p => p.LeaseLocationId))
-                    .Read(read => read.Action("GetAllLeaseLocation", "LeaseLocation").Data("ReadParamTransport"))
+                    .Read(read => read.Action("GetAllLeaseLocation", "LeaseLocation").Data("ReadParamTransportGeneric"))
                     .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
                     .ServerOperation(true)
                     ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))

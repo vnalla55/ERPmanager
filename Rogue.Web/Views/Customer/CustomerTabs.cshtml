@@ -37,6 +37,7 @@
             <div class="border-bottom pbp10">
                 <div class="row align-items-center">
                     <div class="col-sm-7 headNavigation">
+                        <input type="hidden" id="hdnCustomerName" value="@Model.CustomerName" />
                         @if (ViewBag.IsViewOnly)
                         {
                             <h1 class="font-size20 text-danger d-inline-block">Customer</h1>
@@ -98,13 +99,15 @@
             </ul>
 
             <!-- Tab Content -->
-            <div class="tab-content pt-3" id="customerTabContent">
+            <div class="tab-content" id="customerTabContent">
                 <div class="tab-pane fade show active" id="customer" role="tabpanel">
                     @await Html.PartialAsync("_AddCustomer", Model)
                 </div>
                 <div class="tab-pane fade" id="price-sheet" role="tabpanel">
-                    @*@await Html.PartialAsync("_AddCustomerPriceSheet", Model.CustomerPriceSheetDetail)*@
-                </div>
+                    @if (Model.CustomerId > 0){
+                        @await Html.PartialAsync("_CustomerPriceSheetPartial", Model.CustomerPriceSheetDetail)
+                    }
+                    </div>
                 <div class="tab-pane fade" id="lease" role="tabpanel">
                     @await Html.PartialAsync("_AddLeaseLocation", Model.LeaseLocation)
                 </div>
@@ -186,11 +189,276 @@
         }
 
 </script>
+    <script>
+                 function onDataBoundCustomerPriceSheetList(e) {
+
+            let grid = $("#CustomerPriceSheetGrid").data("kendoGrid");
+
+               storeGridSortState(grid, "CustomerPriceSheetGrid");
+
+         highlightSortedColumn(grid, '@ViewBag.CustomerPriceSheetHighlightedColumn', '@ViewBag.CustomerPriceSheetColumnSortDirection');
+        }
+                function ReadParamPriceSheetTransport() {
+            var SearchText = document.getElementById('SearchText').value;
+            var CusId = $("#CustomerId").val();
+            return {
+                SearchText: SearchText,
+                customerId: CusId,
+                "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+        }
+                function CPSTaxableFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/Customer/CPSTaxableFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+        $(document).ready(function () {
+            debugger;
+        var customerName = $('#hdnCustomerName').val();
+        var afeGrid = $("#AFENumberGrid").data("kendoGrid");
+        var leaseGrid = $("#LeaseLocationGrid").data("kendoGrid");
+        var custRepGrid = $("#CustomerForeman").data("kendoGrid");
+
+        if(customerName != undefined && customerName != null && customerName != ""){
+        afeGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: customerName
+                }
+            ]
+        });
+                leaseGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: customerName
+                }
+            ]
+        });
+                custRepGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: customerName
+                }
+            ]
+        });
+        }else
+        {
+                    afeGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: "00000000-0000-0000-0000-000000000000"
+                }
+            ]
+        });
+                leaseGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: "00000000-0000-0000-0000-000000000000"
+                }
+            ]
+        });
+                custRepGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: "00000000-0000-0000-0000-000000000000"
+                }
+            ]
+        });
+        }
+            $(document).on("submit", "#formCustProceSheet", function (e) {
+            CustomerPriceSheetValidation();
+            e.preventDefault();
+            var form = $(this);
+            form.ajaxSubmit({
+                beforeSubmit: function () {
+                    if (!form.valid()) {
+                        return false;
+                    }
+                    else {
+                        return true;
+                    }
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        window.location.href = "/Customer/CustomerPriceSheet?customerId=" + res.Data;
+                        toastr.success(res.Message, "Success");
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                Errors: function () {
+                    toastr.success("Server get error response.", "Success");
+                }
+            });
+            return false;
+        });
+
+        $(document).on("submit", "#formCustPrice", function (e) {
+            CustPriceValidation();
+            e.preventDefault();
+            var form = $(this);
+            form.ajaxSubmit({
+                beforeSubmit: function () {
+                    if (!form.valid()) {
+                        return false;
+                    }
+                    else {
+                        return true;
+                    }
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        toastr.success(res.Message, "Success");
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                Errors: function () {
+                    toastr.success("Server get error response.", "Success");
+                }
+            });
+            return false;
+        });
+        });
+                function CustPriceValidation() {
+            $("#formCustPrice").validate({
+                rules: {
+                    MarkUpPercentage: { required: true }
+                },
+                highlight: function (element) {
+                    $(element).closest('.form-group').addClass('has-error');
+                },
+                unhighlight: function (element) {
+                    $(element).closest('.form-group').removeClass('has-error');
+                },
+                errorPlacement: function (error, element) {
+                    if (element.parent('.input-group').length) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+        }
+                $(".AddCusPriceSheet").click(function (event) {
+            window.location.href = "/Customer/AddCustomerPriceSheet?customerId=" + $("#CustomerId").val();
+        });
+                function SearchVendor() {
+            $("#CustomerPriceSheetGrid").data("kendoGrid").dataSource.page(1);
+        }
+                function AllJTApproveOrReject(status) {
+            var idSArr = [];
+            var grid = $("#CustomerPriceSheetGrid").data("kendoGrid");
+
+            grid.tbody.find("input:checked").closest("tr").each(function (index) {
+                var row = $(this);
+                var grid = row.closest(".k-grid").data("kendoGrid");
+                var dataItem = grid.dataItem(row);
+                idSArr.push(dataItem.id);
+            });
+
+            if (idSArr.length > 0) {
+
+                var statusText = "";
+                if (status == "2") {
+                    if (!confirm('Are you sure, you want to Approve ?')) {
+                        return;
+                    }
+                    else {
+                        $.ajax({
+                            type: "POST",
+                            url: '/Customer/ApproveReject',
+                            data: { cIdS: idSArr, status: status },
+                            dataType: "json",
+                            success: function (res) {
+                                if (res.Code == 200) {
+                                    CommonGridRefresh();
+                                    toastr.success(res.Message, "Success");
+
+                                } else if (res.Code == 300) {
+                                    CommonGridRefresh();
+                                    toastr.info(res.Message, "Info");
+
+                                } else if (res.Code == 424) {
+                                    CommonGridRefresh();
+                                    toastr.error(res.Message, "Error");
+                                }
+                                else {
+                                    toastr.error(res.Msg, "Error");
+                                }
+                                $('.checkAllJTList').prop('checked', false);
+
+                            },
+                            error: function () {
+                                /*toastr.error("Error while inserting data", "Error");*/
+                            }
+                        });
+                        return false;
+                    }
+                }
+                else {
+                    if (!confirm('Are you sure, you want to Reject ?')) {
+                        return;
+                    }
+                    else {
+                        $("#modal-common").modal('show');
+                        $("#idsList").val(idSArr);
+                        $("#statusCode").val(3)
+                        $("#lblReason").text("Reject Reason ")
+                        $("#modal-common .modal-title").text("Reject Reason");
+                        return;
+                    }
+                }
+            }
+            else {
+                toastr.info("Please select at least one Price.", "Validation");
+            }
+        }
+        function ReadParamTransportGeneric() {
+            var SearchText = document.getElementById('SearchText').value;
+            return {
+                SearchText: SearchText,
+                "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+        }
+
+
+    </script>
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    @*<script src="@Url.Content("~/js/Custome/CustomerPriceSheet.js")" asp-append-version="true"></script>*@
     <script src="@Url.Content("~/js/Custome/JobCommissioner.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/Custome/LeaseLocation.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
-    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
-    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
     <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.bundle.min.js"></script>
