@@ -44,266 +44,266 @@ namespace Rogue.API.CustomBinding
             switch (FilterEnum)
             {
                 case LeaseLocationFields.LeaseLocationName:
-                    string leaseLocationName = Convert.ToString(filterDescriptor.Value);
+                    string leaseLocationName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.Contains(leaseLocationName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().Contains(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && !o.LeaseLocationName.Contains(leaseLocationName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && !o.LeaseLocationName.ToLower().Contains(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName, leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower() == leaseLocationName);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName, leaseLocationName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower() == leaseLocationName);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.StartsWith(leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().StartsWith(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.EndsWith(leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().EndsWith(leaseLocationName));
                             break;
                     }
                     break;
                 case LeaseLocationFields.CreatedByName:
-                    string CreatedByName = Convert.ToString(filterDescriptor.Value);
+                    string CreatedByName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.Contains(CreatedByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower().Contains(CreatedByName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && !o.CreatedByName.Contains(CreatedByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && !o.CreatedByName.ToLower().Contains(CreatedByName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && Equals(o.CreatedByName, CreatedByName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower() == CreatedByName);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && Equals(o.CreatedByName, CreatedByName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower() == CreatedByName);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.StartsWith(CreatedByName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower().StartsWith(CreatedByName));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.EndsWith(CreatedByName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower().EndsWith(CreatedByName));
                             break;
                     }
                     break;
                 case LeaseLocationFields.CustomerName:
-                    string customerName = Convert.ToString(filterDescriptor.Value);
+                    string customerName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.Contains(customerName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().Contains(customerName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.Contains(customerName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.ToLower().Contains(customerName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower() == customerName);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower() == customerName);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.StartsWith(customerName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().StartsWith(customerName));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.EndsWith(customerName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().EndsWith(customerName));
                             break;
                     }
                     break;
                 case LeaseLocationFields.BranchName:
-                    string branchName = Convert.ToString(filterDescriptor.Value);
+                    string branchName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && o.BranchName.Contains(branchName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && o.BranchName.ToLower().Contains(branchName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && !o.BranchName.Contains(branchName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && !o.BranchName.ToLower().Contains(branchName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && Equals(o.BranchName, branchName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && o.BranchName.ToLower() == branchName);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && Equals(o.BranchName, branchName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && o.BranchName.ToLower() == branchName);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && o.BranchName.StartsWith(branchName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && o.BranchName.ToLower().StartsWith(branchName));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && o.BranchName.EndsWith(branchName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.BranchName) && o.BranchName.ToLower().EndsWith(branchName));
                             break;
                     }
                     break;
                 case LeaseLocationFields.AFENumber:
-                    string afeNumber = Convert.ToString(filterDescriptor.Value);
+                    string afeNumber = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.Contains(afeNumber));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.ToLower().Contains(afeNumber));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && !o.AFENumber.Contains(afeNumber));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && !o.AFENumber.ToLower().Contains(afeNumber));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && Equals(o.AFENumber, afeNumber) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.ToLower() == afeNumber);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && Equals(o.AFENumber, afeNumber) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.ToLower() == afeNumber);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.StartsWith(afeNumber) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.ToLower().StartsWith(afeNumber));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.EndsWith(afeNumber) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumber) && o.AFENumber.ToLower().EndsWith(afeNumber));
                             break;
                     }
                     break;
                 case LeaseLocationFields.Address:
-                    string address = Convert.ToString(filterDescriptor.Value);
+                    string address = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && o.Address.Contains(address));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && o.Address.ToLower().Contains(address));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && !o.Address.Contains(address));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && !o.Address.ToLower().Contains(address));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && Equals(o.Address, address) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && o.Address.ToLower() == address);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && Equals(o.Address, address) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && o.Address.ToLower() == address);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && o.Address.StartsWith(address) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && o.Address.ToLower().StartsWith(address));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && o.Address.EndsWith(address) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Address) && o.Address.ToLower().EndsWith(address));
                             break;
                     }
                     break;
                 case LeaseLocationFields.County:
-                    string country = Convert.ToString(filterDescriptor.Value);
+                    string country = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && o.County.Contains(country));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && o.County.ToLower().Contains(country));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && !o.County.Contains(country));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && !o.County.ToLower().Contains(country));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && Equals(o.County, country) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && o.County.ToLower() == country);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && Equals(o.County, country) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && o.County.ToLower() == country);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && o.County.StartsWith(country) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && o.County.ToLower().StartsWith(country));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && o.County.EndsWith(country) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.County) && o.County.ToLower().EndsWith(country));
                             break;
                     }
                     break;
                 case LeaseLocationFields.City:
-                    string city = Convert.ToString(filterDescriptor.Value);
+                    string city = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && o.City.Contains(city));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && o.City.ToLower().Contains(city));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && !o.City.Contains(city));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && !o.City.ToLower().Contains(city));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && Equals(o.City, city) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && o.City.ToLower() == city);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && Equals(o.City, city) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && o.City.ToLower() == city);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && o.City.StartsWith(city) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && o.City.ToLower().StartsWith(city));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && o.City.EndsWith(city) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.City) && o.City.ToLower().EndsWith(city));
                             break;
                     }
                     break;
                 case LeaseLocationFields.Latitude:
-                    string latitude = Convert.ToString(filterDescriptor.Value);
+                    string latitude = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && o.Latitude.Contains(latitude));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && o.Latitude.ToLower().Contains(latitude));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && !o.Latitude.Contains(latitude));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && !o.Latitude.ToLower().Contains(latitude));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && Equals(o.Latitude, latitude) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && o.Latitude.ToLower() == latitude);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && Equals(o.Latitude, latitude) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && o.Latitude.ToLower() == latitude);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && o.Latitude.StartsWith(latitude) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && o.Latitude.ToLower().StartsWith(latitude));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && o.Latitude.EndsWith(latitude) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Latitude) && o.Latitude.ToLower().EndsWith(latitude));
                             break;
                     }
                     break;
                 case LeaseLocationFields.Longitude:
-                    string longitude = Convert.ToString(filterDescriptor.Value);
+                    string longitude = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && o.Longitude.Contains(longitude));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && o.Longitude.ToLower().Contains(longitude));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && !o.Longitude.Contains(longitude));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && !o.Longitude.ToLower().Contains(longitude));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && Equals(o.Longitude, longitude) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && o.Longitude.ToLower() == longitude);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && Equals(o.Longitude, longitude) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && o.Longitude.ToLower() == longitude);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && o.Longitude.StartsWith(longitude) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && o.Longitude.ToLower().StartsWith(longitude));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && o.Longitude.EndsWith(longitude) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Longitude) && o.Longitude.ToLower().EndsWith(longitude));
                             break;
                     }
                     break;
                 case LeaseLocationFields.State:
-                    string state = Convert.ToString(filterDescriptor.Value);
+                    string state = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && o.State.Contains(state));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && o.State.ToLower().Contains(state));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && !o.State.Contains(state));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && !o.State.ToLower().Contains(state));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && Equals(o.State, state) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && o.State.ToLower() == state);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && Equals(o.State, state) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && o.State.ToLower() == state);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && o.State.StartsWith(state) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && o.State.ToLower().StartsWith(state));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && o.State.EndsWith(state) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.State) && o.State.ToLower().EndsWith(state));
                             break;
                     }
                     break;
@@ -320,26 +320,26 @@ namespace Rogue.API.CustomBinding
                         }
                     break;
                 case LeaseLocationFields.Note:
-                    string note = Convert.ToString(filterDescriptor.Value);
+                    string note = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Note) && o.Note.Contains(note));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Note) && o.Note.ToLower().Contains(note));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.Note) && !o.Note.Contains(note));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.Note) && !o.Note.ToLower().Contains(note));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.Note) && Equals(o.Note, note) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.Note) && o.Note.ToLower() == note));
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.Note) && Equals(o.Note, note) == false));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.Note) && o.Note.ToLower() == note));
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.Note) && o.Note.StartsWith(note) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.Note) && o.Note.ToLower().StartsWith(note)));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.Note) && o.Note.EndsWith(note) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.Note) && o.Note.ToLower().EndsWith(note)));
                             break;
                     }
                     break;
