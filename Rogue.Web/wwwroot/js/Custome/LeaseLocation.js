@@ -620,7 +620,12 @@ $(document).ready(function () {
             },
             success: function (res) {
                 if (res.Code == 200) {
-                    window.location.href = "Index";
+                    var customerIdTabs = localStorage.getItem('CustomerIdTabs');
+                    if (customerIdTabs && parseInt(customerIdTabs) > 0) {
+                        window.location.href = `customer/edit?eqCusid=${customerIdTabs}&isListlocation=No&IsViewOnly=False`;
+                    } else {
+                        window.location.href = "Index";
+                    }
                     toastr.success(res.Message, "Success");
                 } else {
                     toastr.error(res.Message, "Error");

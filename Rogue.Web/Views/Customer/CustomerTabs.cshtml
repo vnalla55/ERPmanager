@@ -38,6 +38,7 @@
                 <div class="row align-items-center">
                     <div class="col-sm-7 headNavigation">
                         <input type="hidden" id="hdnCustomerName" value="@Model.CustomerName" />
+                        <input type="hidden" id="hdnCustomerId" value="@Model.CustomerId" />
                         @if (ViewBag.IsViewOnly)
                         {
                             <h1 class="font-size20 text-danger d-inline-block">Customer</h1>
@@ -223,8 +224,9 @@
             });
         }
         $(document).ready(function () {
-            debugger;
         var customerName = $('#hdnCustomerName').val();
+        var customerId = $('#hdnCustomerId').val();
+        localStorage.setItem('CustomerIdTabs', customerId);
         var afeGrid = $("#AFENumberGrid").data("kendoGrid");
         var leaseGrid = $("#LeaseLocationGrid").data("kendoGrid");
         var custRepGrid = $("#CustomerForeman").data("kendoGrid");
