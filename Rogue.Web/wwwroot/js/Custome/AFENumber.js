@@ -755,24 +755,65 @@ function CommonGridRefresh() {
 }
 
 
+//$(document).on("change", "#CustomerId", function () {
+//    const customerId = $(this).val();
+
+//    // Reset fields
+//    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+//    $("#BranchIds").empty().trigger("chosen:updated");
+//    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+//    if (!customerId) return;
+
+//    // 1. Get Sub Customers
+//    $.ajax({
+//        url: '/AFENumber/GetSubCustomers?customerId=' + customerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            const data = response.Data || [];
+//            $.each(data, function (i, item) {
+//                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//        },
+//        error: function () {
+//            toastr.error("Failed to load sub customers.");
+//        }
+//    });
+
+//    // 2. Get Branches
+//    $.ajax({
+//        url: '/LeaseLocation/FillBranchsLocations?CustomerId=' + customerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            const branches = response.Data?.ListOfBranch || [];
+//            $.each(branches, function (i, item) {
+//                $("#BranchIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//            $("#BranchIds").trigger("chosen:updated");
+//        },
+//        error: function () {
+//            toastr.error("Failed to load branch locations.");
+//        }
+//    });
+//});
+
+// On Customer change: populate Sub Customers
 $(document).on("change", "#CustomerId", function () {
     const customerId = $(this).val();
 
-    // Reset fields
     $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
-    $("#BranchIds").empty().trigger("chosen:updated");
     $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
 
     if (!customerId) return;
 
-    // 1. Get Sub Customers
     $.ajax({
-        url: '/AFENumber/GetSubCustomers?customerId=' + customerId,
+        url: '/Common/GetSubCustomers?customerId=' + customerId,
         type: "GET",
         dataType: "json",
         success: function (response) {
-            const data = response.Data || [];
-            $.each(data, function (i, item) {
+            $.each(response.Data || [], function (i, item) {
                 $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
             });
         },
@@ -780,24 +821,39 @@ $(document).on("change", "#CustomerId", function () {
             toastr.error("Failed to load sub customers.");
         }
     });
+});
 
-    // 2. Get Branches
+$(document).on("change", "#BranchIds", function () {
+    const selectedBranchIds = $("#BranchIds").val(); // This will be an array since it's multi-select
+
+    $("#CustomerId").empty().append("<option value=''>-- Select Customer --</option>");
+    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+    if (!selectedBranchIds || selectedBranchIds.length === 0) return;
+
     $.ajax({
-        url: '/LeaseLocation/FillBranchsLocations?CustomerId=' + customerId,
+        url: '/Common/CustomerFilterByBranch',
         type: "GET",
+        data: { branchIds: selectedBranchIds },
+        traditional: true,
         dataType: "json",
         success: function (response) {
-            const branches = response.Data?.ListOfBranch || [];
-            $.each(branches, function (i, item) {
-                $("#BranchIds").append(`<option value="${item.Value}">${item.Text}</option>`);
-            });
-            $("#BranchIds").trigger("chosen:updated");
+            debugger;
+            if (response && response.length > 0) {
+                response.forEach(function (item) {
+                    $("#CustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+            } else {
+                toastr.warning("No customers found for the selected branch.");
+            }
         },
         error: function () {
-            toastr.error("Failed to load branch locations.");
+            toastr.error("Failed to load customers.");
         }
     });
 });
+
 
 
 $(document).on("change", "#SubCustomerId", function () {
