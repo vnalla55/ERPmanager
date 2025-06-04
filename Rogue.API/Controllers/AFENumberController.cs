@@ -418,6 +418,38 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
+        #region GetCustomersListByBranch
+
+        /// <summary>
+        /// This is use for grid column customers dropdown filter
+        /// </summary>
+        /// <returns> 
+        /// An <see cref="ApiResponseModel"/> containing:
+        /// - A 200 status code if the retrieval is successful, with customers dropdown list in the response.
+        /// - A 500 status code if an exception occurs.
+        /// - A 404 status code if the data not found.
+        /// </returns>
+        [HttpGet]
+        [Route("GetCustomersListByBranch")]
+        public IActionResult GetCustomersListByBranch(List<long> branchIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _afeNumberRepo.GetCustomersByBranchIds(branchIds);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"AFENumberController GetAllCustomersList - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+        #endregion
+
+
         #region GetSubCustomersByCustomerId
 
         /// <summary>

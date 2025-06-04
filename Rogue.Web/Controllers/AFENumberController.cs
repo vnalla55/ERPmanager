@@ -654,6 +654,8 @@ namespace Rogue.Web.Controllers
         /// A JSON response containing a list of customers as `SelectListItem` objects.
         /// If an error occurs, it returns a JSON response with an error code and message.
         /// </returns>
+        /// 
+
         [HttpGet]
         public IActionResult CustomerFilter()
         {
@@ -662,6 +664,48 @@ namespace Rogue.Web.Controllers
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 response = _apiHelper.GetAsync("AFENumber/GetAllCustomersList", tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    return Json(data);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                _logger.LogError($"AFENumber - CustomerFilter  {ex.Message}");
+                return Json(response);
+            }
+        }
+
+
+        /// <summary>
+        /// Retrieves a list of customers.
+        /// </summary>
+        /// <remarks>
+        /// This method sends a GET request to the "AFENumber/GetCustomersListByBranch" endpoint to fetch all available customers.
+        /// It deserializes the response data into a list of `SelectListItem` objects and returns it as a JSON response.
+        /// </remarks>
+        /// <returns>
+        /// A JSON response containing a list of customers as `SelectListItem` objects.
+        /// If an error occurs, it returns a JSON response with an error code and message.
+        /// </returns>
+        /// 
+
+        [HttpGet]
+        public IActionResult CustomerFilterByBranch(List<long> branchIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                string queryString = string.Join("&", branchIds.Select(id => $"branchIds={id}"));
+                response = _apiHelper.GetAsync($"AFENumber/GetCustomersListByBranch?{queryString}", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

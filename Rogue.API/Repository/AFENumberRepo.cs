@@ -137,6 +137,7 @@ namespace Rogue.API.Repository
         ApiResponseModel DeleteImageCountItem(string AfeNumberId, string itemCodeId);
         List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
         ApiResponseModel CloseAFENumber(Guid afeNumberId);
+        ApiResponseModel GetCustomersByBranchIds(List<long> branchIds);
 
     }
 
@@ -556,16 +557,17 @@ namespace Rogue.API.Repository
             {
                 AFENumberViewModel afeNumberViewModel = new AFENumberViewModel
                 {
-                    ListOfCustomer = (from r in db.Customer
-                                      where r.Status == (int)StatusEnum.Active
-                                      && r.ParentCustomerId == null && r.IsSubCustomer == false
-                                      orderby r.CustomerName ascending
-                                      select new SelectListItem()
-                                      {
-                                          Text = r.CustomerName,
-                                          Value = r.CustomerId.ToString(),
-                                      }).ToList(),
+                    ListOfBranch = (from blm in db.BranchLocationCustomerMapping
+                                    join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
+                                    where bl.Status == (int)StatusEnum.Active
+                                    orderby bl.BranchLocationName
+                                    select new SelectListItem
+                                    {
+                                        Text = bl.BranchLocationName,
+                                        Value = bl.BranchId.ToString()
+                                    }).Distinct().ToList()
                 };
+
                 return afeNumberViewModel;
             }
             catch (Exception ex)
@@ -574,6 +576,7 @@ namespace Rogue.API.Repository
                 return null;
             }
         }
+
 
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, string adminUserId)
         {
@@ -771,6 +774,49 @@ namespace Rogue.API.Repository
             }
         }
 
+        public ApiResponseModel GetCustomersByBranchIds(List<long> branchIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (branchIds == null || branchIds.Count == 0)
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "No branch selected.";
+                    response.Data = new List<SelectListItem>();
+                    return response;
+                }
+
+                var ListOfCustomer = (from map in db.BranchLocationCustomerMapping
+                                      join c in db.Customer on map.CustomerId equals c.CustomerId
+                                      where branchIds.Contains(map.BranchId)
+                                            && c.Status == (int)StatusEnum.Active
+                                            && c.ParentCustomerId == null
+                                            && c.IsSubCustomer == false
+                                      orderby c.CustomerName
+                                      select new SelectListItem
+                                      {
+                                          Text = c.CustomerName,
+                                          Value = c.CustomerId.ToString()
+                                      })
+                                      .Distinct()
+                                      .ToList();
+
+                response.Code = 200;
+                response.Data = ListOfCustomer;
+                response.Message = ListOfCustomer.Any() ? "CustomersList Success." : "No customers found.";
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetCustomersByBranchIds - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to load customers.";
+                response.Data = new List<SelectListItem>();
+                return response;
+            }
+        }
         public ApiResponseModel GetAllJTOrderBy()
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -1088,7 +1134,6 @@ namespace Rogue.API.Repository
 
             return response;
         }
-
 
         public ApiResponseModel DeleteImageCountItem(string AfeNumberProperty, string itemCodeId)
         {
