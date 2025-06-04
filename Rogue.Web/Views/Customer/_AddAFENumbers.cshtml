@@ -213,11 +213,6 @@
 								.Read(read => read.Action("GetAllAFENumber", "AFENumber").Data("ReadParamTransportGeneric"))
 								.PageSize(Rogue.Web.Common.CommonHelper.PageSize)
 								.ServerOperation(true)
-								.Events(events =>
-								{
-									events.RequestStart("onAFEGridRequestStart");
-									events.RequestEnd("onAFEGridRequestEnd");
-								})
 								).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
 								)
 			</div>

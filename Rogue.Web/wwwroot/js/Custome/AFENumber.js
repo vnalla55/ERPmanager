@@ -567,7 +567,8 @@ $(document).on("submit", "#formAFENumber", function (e) {
             if (res.Code == 200) {
                 var customerIdTabs = localStorage.getItem('CustomerIdTabs');
                 if (customerIdTabs && parseInt(customerIdTabs) > 0) {
-                    window.location.href = `customer/edit?eqCusid=${customerIdTabs}&isListlocation=No&IsViewOnly=False`;
+                    localStorage.removeItem('CustomerIdTabs');
+                    window.location.href = `/customer/edit?eqCusid=${customerIdTabs}&isListlocation=No&IsViewOnly=False`;
                 } else {
                     window.location.href = "Index";
                 }
