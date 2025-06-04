@@ -431,7 +431,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetCustomersListByBranch")]
-        public IActionResult GetCustomersListByBranch(List<long> branchIds)
+        public IActionResult GetCustomersListByBranch([FromQuery] List<long> branchIds)
         {
             ApiResponseModel response = new ApiResponseModel();
             try

@@ -834,8 +834,9 @@ $(document).on("change", "#BranchIds", function () {
         traditional: true,
         dataType: "json",
         success: function (response) {
-            if (response && response.Data && response.Data.length > 0) {
-                response.Data.forEach(function (item) {
+            debugger;
+            if (response && response.length > 0) {
+                response.forEach(function (item) {
                     $("#CustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
                 });
             } else {
