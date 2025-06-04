@@ -1,0 +1,72 @@
+﻿@using Rogue.Common.Models
+@model Rogue.Common.Models.CustomerPriceSheetDetailViewModel
+
+@using (Html.BeginForm("SaveOrUpdateCustomerPriceSheet", "Customer", FormMethod.Post, new { @id = "formCustProceSheet", enctype = "multipart/form-data" }))
+{
+    <div class="row mt-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <div class="row gutter-20">
+
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="form-group position-relative">
+                                        @Html.HiddenFor(p => p.Id)
+                                        @Html.HiddenFor(p => p.CustomerPriceSheetId)
+                                        @Html.HiddenFor(p => p.CustomerId)
+                                        <label for="">Item Name</label> <samp class="text-danger">*</samp>
+                                        <div class="form-group" id="dropdown-container">
+                                            @*@Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItem, "Value", "Text"), "-- Select --", new { @class = "form-control" })*@
+                                            @Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItem, "id", "text"), "-- Select --", new { @class = "form-control lstItem ItemId ItemIdSelect2", @style = "width:100%" })
+                                            @Html.ValidationMessageFor(a => a.ItemCodeId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="form-group posi tion-relative">
+                                        <label for="">Unit of Measure</label> <samp class="text-danger">*</samp>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.UOMForCustomerAndVendorId, new SelectList(Model.ListOfUOMForCustomerAndVendor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.UOMForCustomerAndVendorId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="form-group position-relative">
+                                        @Html.LabelFor(p => p.Price, "Price")
+                                        @Html.TextBoxFor(p => p.Price, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @type = "number", @step = "any" })
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="form-group position-relative">
+                                        <label for="">Taxable</label> <samp class="text-danger">*</samp>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.Taxable, new SelectList(Model.ListOfTaxable, "Value", "Text"), new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.Taxable, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                @*<div class="col-sm-6 col-md-4">
+                                <div class="form-group position-relative">
+                                <label for="">Status</label> <samp class="text-danger">*</samp>
+                                <div class="form-group">
+                                @Html.DropDownListFor(m => m.ApprovedStatus, new SelectList(Model.ListOfApprovedStatus, "Value", "Text"),  new { @class = "form-control" })
+                                @Html.ValidationMessageFor(a => a.ApprovedStatus, "", new { @style = "color:red" })
+                                </div>
+                                </div>
+                                </div>*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12 mt-3 text-right">
+            <button type="button" class="btn btn-primary btn-dark btnReturnLst">Back</button>
+            <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+        </div>
+    </div>
+}
+</div>

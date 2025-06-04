@@ -75,6 +75,10 @@ namespace Rogue.Common.Models
         public List<long> BranchIds { get; set; }
 
         public List<string> BranchNameList { get; set; }
+        public CustomerPriceSheetViewModel CustomerPriceSheetDetail { get; set; } = new CustomerPriceSheetViewModel();
+        public AFENumberViewModelData AFENumber { get; set; } = new AFENumberViewModelData();
+        public LeaseLocationViewModelData LeaseLocation { get; set; } = new LeaseLocationViewModelData();
+        public CustomerForemanViewModelData CustomerForeman { get; set; } = new CustomerForemanViewModelData();
 
         public string BranchNames
         {
