@@ -137,7 +137,6 @@ namespace Rogue.API.Repository
         ApiResponseModel DeleteImageCountItem(string AfeNumberId, string itemCodeId);
         List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
         ApiResponseModel CloseAFENumber(Guid afeNumberId);
-        ApiResponseModel GetCustomersByBranchIds(List<long> branchIds);
 
     }
 
@@ -774,49 +773,6 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetCustomersByBranchIds(List<long> branchIds)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                if (branchIds == null || branchIds.Count == 0)
-                {
-                    response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = "No branch selected.";
-                    response.Data = new List<SelectListItem>();
-                    return response;
-                }
-
-                var ListOfCustomer = (from map in db.BranchLocationCustomerMapping
-                                      join c in db.Customer on map.CustomerId equals c.CustomerId
-                                      where branchIds.Contains(map.BranchId)
-                                            && c.Status == (int)StatusEnum.Active
-                                            && c.ParentCustomerId == null
-                                            && c.IsSubCustomer == false
-                                      orderby c.CustomerName
-                                      select new SelectListItem
-                                      {
-                                          Text = c.CustomerName,
-                                          Value = c.CustomerId.ToString()
-                                      })
-                                      .Distinct()
-                                      .ToList();
-
-                response.Code = 200;
-                response.Data = ListOfCustomer;
-                response.Message = ListOfCustomer.Any() ? "CustomersList Success." : "No customers found.";
-
-                return response;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"AFENumberRepo GetCustomersByBranchIds - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = "Failed to load customers.";
-                response.Data = new List<SelectListItem>();
-                return response;
-            }
-        }
         public ApiResponseModel GetAllJTOrderBy()
         {
             ApiResponseModel response = new ApiResponseModel();

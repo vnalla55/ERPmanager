@@ -459,49 +459,49 @@ $(document).on("change", "#StateId", function (e) {
 //});
 
 
-$(document).on("change", "#CustomerId", function () {
-    const customerId = $(this).val();
+//$(document).on("change", "#CustomerId", function () {
+//    const customerId = $(this).val();
 
-    // Reset fields
-    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
-    $("#BranchIds").empty().append("<option value=''>-- Select Branch --</option>").trigger("chosen:updated");
-    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+//    // Reset fields
+//    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+//    $("#BranchIds").empty().append("<option value=''>-- Select Branch --</option>").trigger("chosen:updated");
+//    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
 
-    if (!customerId) return;
+//    if (!customerId) return;
 
-    // 1. Get Sub Customers based on CustomerId
-    $.ajax({
-        url: '/LeaseLocation/GetSubCustomers?customerId=' + customerId,
-        type: "GET",
-        dataType: "json",
-        success: function (response) {
-            const data = response.Data || [];
-            $.each(data, function (i, item) {
-                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
-            });
-        },
-        error: function () {
-            toastr.error("Failed to load sub customers.");
-        }
-    });
+//    // 1. Get Sub Customers based on CustomerId
+//    $.ajax({
+//        url: '/LeaseLocation/GetSubCustomers?customerId=' + customerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            const data = response.Data || [];
+//            $.each(data, function (i, item) {
+//                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//        },
+//        error: function () {
+//            toastr.error("Failed to load sub customers.");
+//        }
+//    });
 
-    // 2. Get Branch Locations for the Customer
-    $.ajax({
-        url: '/LeaseLocation/FillBranchsLocations?CustomerId=' + customerId,
-        type: "GET",
-        dataType: "json",
-        success: function (response) {
-            const branches = response.Data?.ListOfBranch || [];
-            $.each(branches, function (i, item) {
-                $("#BranchIds").append(`<option value="${item.Value}">${item.Text}</option>`);
-            });
-            $("#BranchIds").trigger("chosen:updated");
-        },
-        error: function () {
-            toastr.error("Failed to load branch locations.");
-        }
-    });
-});
+//    // 2. Get Branch Locations for the Customer
+//    $.ajax({
+//        url: '/LeaseLocation/FillBranchsLocations?CustomerId=' + customerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            const branches = response.Data?.ListOfBranch || [];
+//            $.each(branches, function (i, item) {
+//                $("#BranchIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//            $("#BranchIds").trigger("chosen:updated");
+//        },
+//        error: function () {
+//            toastr.error("Failed to load branch locations.");
+//        }
+//    });
+//});
 
 //$(document).on("change", "#SubCustomerId", function () {
 //    const subCustomerId = $(this).val();
@@ -636,6 +636,59 @@ $('#parentHorizontalTab').easyResponsiveTabs({
         $info.show();
     }
 });
+$(document).on("change", "#BranchIds", function () {
+    const selectedBranchIds = $("#BranchIds").val();
+
+    $("#CustomerId").empty().append("<option value=''>-- Select Customer --</option>");
+    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+
+    if (!selectedBranchIds || selectedBranchIds.length === 0) return;
+
+    $.ajax({
+        url: '/Common/CustomerFilterByBranch',
+        type: "GET",
+        data: { branchIds: selectedBranchIds },
+        traditional: true,
+        dataType: "json",
+        success: function (response) {
+            debugger;
+            if (response && response.length > 0) {
+                response.forEach(function (item) {
+                    $("#CustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+            } else {
+                toastr.warning("No customers found for the selected branch.");
+            }
+        },
+        error: function () {
+            toastr.error("Failed to load customers.");
+        }
+    });
+});
+
+$(document).on("change", "#CustomerId", function () {
+    const customerId = $(this).val();
+
+    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+    if (!customerId) return;
+
+    $.ajax({
+        url: '/Common/GetSubCustomers?customerId=' + customerId,
+        type: "GET",
+        dataType: "json",
+        success: function (response) {
+            $.each(response.Data || [], function (i, item) {
+                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+            });
+        },
+        error: function () {
+            toastr.error("Failed to load sub customers.");
+        }
+    });
+});
+
 $(document).ready(function () {
     if ($("#IsViewOnly").val() == 'True') {
         var f = document.forms['formLeaseLocation'];

@@ -804,7 +804,7 @@ $(document).on("change", "#CustomerId", function () {
     if (!customerId) return;
 
     $.ajax({
-        url: '/AFENumber/GetSubCustomers?customerId=' + customerId,
+        url: '/Common/GetSubCustomers?customerId=' + customerId,
         type: "GET",
         dataType: "json",
         success: function (response) {
@@ -828,7 +828,7 @@ $(document).on("change", "#BranchIds", function () {
     if (!selectedBranchIds || selectedBranchIds.length === 0) return;
 
     $.ajax({
-        url: '/AFENumber/CustomerFilterByBranch',
+        url: '/Common/CustomerFilterByBranch',
         type: "GET",
         data: { branchIds: selectedBranchIds },
         traditional: true,

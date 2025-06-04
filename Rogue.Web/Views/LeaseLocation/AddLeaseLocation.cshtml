@@ -79,36 +79,6 @@
 					<div class="row gutter-20">
 						<div class="col-sm-6 col-md-3">
 							<div class="form-group position-relative">
-								<label for="">Select Customers</label>
-								<samp class="text-danger">*</samp>
-								<div class="form-group">
-									@Html.HiddenFor(p => p.LeaseLocationId)
-									@Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-									@Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
-								</div>
-							</div>
-						</div>
-						<div class="col-sm-6 col-md-3">
-							<div class="form-group position-relative">
-								<label for="SubCustomerId">Sub Customers</label>
-								<samp class="text-danger">*</samp>
-								<div class="form-group">
-									@Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomer ?? new List<SelectListItem>(), "Value", "Text"), "-- Select --", new { @class = "form-control", @id = "SubCustomerId" })
-								</div>
-							</div>
-						</div>
-						<div class="col-sm-6 col-md-3">
-							<div class="form-group position-relative">
-								@Html.LabelFor(p => p.LeaseLocationName, "Lease Location Name")
-								<samp class="text-danger">*</samp>
-								@Html.TextBoxFor(p => p.LeaseLocationName, "", new { @class = "form-control", @maxlength = "100" })
-							</div>
-						</div>
-
-			
-
-						<div class="col-sm-6 col-md-3">
-							<div class="form-group position-relative">
 								<label for="">Branch Location</label>
 								<div class="form-group">
 									<select id="BranchIds" multiple="multiple" class="chosen-select-no-results form-control BranchIds" name="BranchIds">
@@ -139,7 +109,33 @@
 								</div>
 							</div>
 						</div>
-
+						<div class="col-sm-6 col-md-3">
+							<div class="form-group position-relative">
+								<label for="">Select Customers</label>
+								<samp class="text-danger">*</samp>
+								<div class="form-group">
+									@Html.HiddenFor(p => p.LeaseLocationId)
+									@Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+									@Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+								</div>
+							</div>
+						</div>
+						<div class="col-sm-6 col-md-3">
+							<div class="form-group position-relative">
+								<label for="SubCustomerId">Sub Customers</label>
+								<samp class="text-danger">*</samp>
+								<div class="form-group">
+									@Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomer ?? new List<SelectListItem>(), "Value", "Text"), "-- Select --", new { @class = "form-control", @id = "SubCustomerId" })
+								</div>
+							</div>
+						</div>
+						<div class="col-sm-6 col-md-3">
+							<div class="form-group position-relative">
+								@Html.LabelFor(p => p.LeaseLocationName, "Lease Location Name")
+								<samp class="text-danger">*</samp>
+								@Html.TextBoxFor(p => p.LeaseLocationName, "", new { @class = "form-control", @maxlength = "100" })
+							</div>
+						</div>
 						<div class="col-sm-6 col-md-3">
 							<div class="form-group position-relative">
 								@Html.LabelFor(p => p.AFENumber, "AFE Number (populate or type in)")
