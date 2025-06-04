@@ -259,74 +259,39 @@ function gridLoadHideColumn() {
 
 
 function gridSaveColumn() {
+    const grid = $("#LeaseLocationGrid").data("kendoGrid");
+    const columns = grid.columns;
 
-    var grid = $("#LeaseLocationGrid").data("kendoGrid");
-    var columns = grid.columns;
+    const selectedItems = $("#columname").val() || [];
 
-    var arr = new Array();
-    var i = 0;
-    $(".inner li").each(function () {
-        var data = {};
-        i++;
-        let obj = columns.find(x => x.title === $(this).find('span').text());
-
-        if ($(this).hasClass('selected')) {
-            data.ColumnName = obj.field;
-            data.DisplayName = $(this).find('span').text();
-            data.IsVisible = true;
-            data.SortOrder = i;
-            arr.push(data);
-        } else {
-            data.ColumnName = obj.field;
-            data.DisplayName = $(this).find('span').text();
-            data.IsVisible = false;
-            data.SortOrder = i;
-            arr.push(data);
-        }
-    });
-    //for (var i = 0; i < columns.length; ++i) {
-    //    var data = {};
-    //    if (columns[i].hidden) {
-    //        data.ColumnName = columns[i].field;
-    //        data.DisplayName = columns[i].title;
-    //        data.IsVisible = false;
-    //        if (data.ColumnName != 'LeaseLocationId') {
-    //            arr.push(data);
-    //        }
-    //    } else {
-    //        data.ColumnName = columns[i].field;
-    //        data.DisplayName = columns[i].title;
-    //        data.IsVisible = true;
-    //        if (data.ColumnName != 'LeaseLocationId') {
-    //            arr.push(data);
-    //        }
-    //        //arr.push(data);
-    //    }
-    //}
-
-    //var columnList = JSON.stringify(columnsLists);
+    const arr = columns
+        .filter(col => col.field && col.field !== "LeaseLocationId") // Ignore system/internal fields
+        .map((col, index) => {
+            return {
+                ColumnName: col.field,
+                DisplayName: col.title,
+                IsVisible: selectedItems.includes(col.title),
+                SortOrder: index + 1
+            };
+        });
 
     if (arr.length > 0) {
-        var _url = '/LeaseLocation/SaveGridColumnDynamic';
         $.ajax({
-            url: _url,
+            url: '/LeaseLocation/SaveGridColumnDynamic',
             type: "POST",
             data: { columnList: arr },
-            success: function (response, Status, xhr) {
-                if (response.Code == 200) {
-                    toastr.success("Grid Column save sucessfully.", "Success");
+            success: function (res) {
+                if (res.Code === 200) {
+                    toastr.success("Grid Column saved successfully.", "Success");
                     location.reload();
                 } else {
-                    toastr.error("some error accured.", "Error");
+                    toastr.error("Some error occurred.", "Error");
                 }
             },
             error: function () {
+                toastr.error("Server error.", "Error");
             }
         });
-    } else {
-        //toastr.info("Please select Setup Columns.", "Info");
-        toastr.success("Grid Column save sucessfully.", "Success");
-        location.reload();
     }
 }
 $("#columname").selectpicker({
