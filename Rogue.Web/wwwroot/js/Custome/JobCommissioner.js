@@ -158,6 +158,18 @@ $(document).ready(function () {
         else {
             grid.hideColumn("CreatedDate");
         }
+        if (findValueInArray("Branches Name", ColumnName)) {
+            grid.showColumn("BranchesName");
+        }
+        else {
+            grid.hideColumn("BranchesName");
+        }
+        if (findValueInArray("Status", ColumnName)) {
+            grid.showColumn("ApprovedStatus");
+        }
+        else {
+            grid.hideColumn("ApprovedStatus");
+        }
     });
     gridLoadHideColumn();
 });
