@@ -77,24 +77,6 @@
                                 <div class="row gutter-20">
                                     <div class="col-sm-6 col-md-3">
                                         <div class="form-group position-relative">
-                                            <label for="">Select Customers</label>
-                                            <samp class="text-danger">*</samp>
-                                            <div class="form-group">
-                                                @Html.HiddenFor(p => p.CustomerForemanId)
-                                                @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-md-3">
-                                        <div class="form-group position-relative">
-                                            @Html.LabelFor(m => m.SubCustomerId, "Sub Customer")
-                                            @Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomers, "Value", "Text", Model.SubCustomerId), "-- Select Sub-Customer --", new { @class = "form-control", @id = "SubCustomerId" })
-                                            @Html.ValidationMessageFor(m => m.SubCustomerId, "", new { @style = "color:red" })
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6 col-md-3">
-                                        <div class="form-group position-relative">
                                             <label>Branch Location </label>
                                             <select id="BranchsIds" multiple="multiple" class="chosen-select-no-results form-control BranchsIds" name="BranchsIds">
                                                 @if (Model.ListOfBranchs != null)
@@ -120,6 +102,24 @@
                                                 }
                                             </select>
                                             @Html.ValidationMessageFor(a => a.BranchsIds, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            <label for="">Select Customers</label>
+                                            <samp class="text-danger">*</samp>
+                                            <div class="form-group">
+                                                @Html.HiddenFor(p => p.CustomerForemanId)
+                                                @Html.DropDownListFor(m => m.CustomerId, new SelectList(Model.ListOfCustomer, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                @Html.ValidationMessageFor(a => a.CustomerId, "", new { @style = "color:red" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-md-3">
+                                        <div class="form-group position-relative">
+                                            @Html.LabelFor(m => m.SubCustomerId, "Sub Customer")
+                                            @Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomers, "Value", "Text", Model.SubCustomerId), "-- Select Sub-Customer --", new { @class = "form-control", @id = "SubCustomerId" })
+                                            @Html.ValidationMessageFor(m => m.SubCustomerId, "", new { @style = "color:red" })
                                         </div>
                                     </div>
                                 </div>

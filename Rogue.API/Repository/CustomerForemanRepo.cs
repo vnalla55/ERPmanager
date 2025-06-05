@@ -619,14 +619,15 @@ namespace Rogue.API.Repository
                                        Text = r.StateName,
                                        Value = r.StateId.ToString(),
                                    }).ToList(),
-                    ListOfCustomer = (from r in db.Customer
-                                      where r.Status == (int)StatusEnum.Active
-                                      orderby r.CustomerName ascending
-                                      select new SelectListItem()
-                                      {
-                                          Text = r.CustomerName,
-                                          Value = r.CustomerId.ToString(),
-                                      }).ToList()
+                    ListOfBranchs = (from blm in db.BranchLocationCustomerMapping
+                                    join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
+                                    where bl.Status == (int)StatusEnum.Active
+                                    orderby bl.BranchLocationName
+                                    select new SelectListItem
+                                    {
+                                        Text = bl.BranchLocationName,
+                                        Value = bl.BranchId.ToString()
+                                    }).Distinct().ToList()
                 };
                 return customerForemanViewModel;
             }
