@@ -1,6 +1,8 @@
 ﻿@using Rogue.Common.Models
 @model Rogue.Common.Models.CustomerViewModel
-
+@{
+    var isListLocation = TempData["IsListLocation"];
+}
 @using (Html.BeginForm("SaveOrUpdate", "Customer", FormMethod.Post, new { @id = "formCustomer", enctype = "multipart/form-data" }))
 {
     <div class="row mt-3 mb-2">
@@ -325,7 +327,7 @@
         </div>
     </div>
 
-    @* <div class="col-md-12 mt-3 text-right">
+    <div class="col-md-12 mt-3 text-right">
         @if (isListLocation.ToString() == "No")
         {
             <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Customer/Index'">Cancel</button>
@@ -338,6 +340,6 @@
         {
             <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
         }
-    </div> *@
+    </div>
 </div>
 }
