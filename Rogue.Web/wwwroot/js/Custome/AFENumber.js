@@ -67,10 +67,10 @@ $(document).ready(function () {
     $(document).on("change", "#columname", function (e) {
         var grid = $("#AFENumberGrid").data("kendoGrid");
         var ColumnName = $("#columname").val();
-        if (findValueInArray("AFE # / Property #", ColumnName)) {
+        if (findValueInArray("AFE # / Project #", ColumnName)) {
             grid.showColumn("AFENumberOrAFEProperty");
-        }
-        else {
+            grid.dataSource.read();
+        } else {
             grid.hideColumn("AFENumberOrAFEProperty");
         }
         if (findValueInArray("Customer Name", ColumnName)) {
