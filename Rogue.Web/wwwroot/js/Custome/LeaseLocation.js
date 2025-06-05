@@ -616,7 +616,6 @@ $(document).on("change", "#BranchIds", function () {
         traditional: true,
         dataType: "json",
         success: function (response) {
-            debugger;
             if (response && response.length > 0) {
                 response.forEach(function (item) {
                     $("#CustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
