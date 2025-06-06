@@ -121,6 +121,10 @@
                                 {
                                     <li><a href="@Url.Action("Index", "TicketCategoryMapping")">Ticket Category Mapping</a></li>
                                 }
+                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticketcategory" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+                                {
+                                    <li><a href="@Url.Action("Index", "JobTicketCategory")">Job Ticket Category</a></li>
+                                }
                                 @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "billingtype" && m.MenuItemActionName == "View" && m.IsAccess).Any())
                                 {
                                     <li><a href="@Url.Action("Index", "BillingType")">Billing Types</a></li>
