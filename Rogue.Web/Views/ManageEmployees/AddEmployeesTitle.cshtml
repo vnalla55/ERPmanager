@@ -99,6 +99,23 @@
                                             </div>
                                         </div>
                                     </div>
+                                    <div class="col-sm-3 col-md-3 col-lg-2 col-xl-2">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Item</label>
+                                            <div class="clearfix">
+                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                    <label class="btn btn-outline-dark active">
+                                                        @*<input type="radio" value="@Model.IsReleaseOption" name="IsReleaseOption" id="IsReleaseOption"> Yes*@
+                                                        @Html.RadioButtonFor(model => model.IsItem, true) Yes
+                                                    </label>
+                                                    <label class="btn  btn-outline-dark">
+                                                        @*<input type="radio" value="@Model.IsReleaseOption" name="IsReleaseOption" id="IsReleaseOption"> No*@
+                                                        @Html.RadioButtonFor(model => model.IsItem, false) No
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                     @*<div class="col-sm-5 col-md-4 supervisor" style="@(Model.IsSupervisor? "display:block;" : "display:none;")">
                                 <div class="form-group position-relative">
                                 <label for="">Select Supervisor</label>
@@ -143,11 +160,163 @@
             </div>
         </div>
     }
+    <div id="itemCodePartialContainer"></div>
 </div>
 @section Scripts {
     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/Custome/ManageEmployees.js")" asp-append-version="true"></script>
+
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="@Url.Content("~/js/Custome/ItemCodes.js")"></script>
+    <script>
+                let initialIsItem = $('input[name="IsItem"]:checked').val();
+                let hasLoadedPartial = false;
+                var skipGlobalLoader = true;
+
+                $(document).on('change', 'input[name="IsItem"]', function () {
+                    const currentIsItem = $('input[name="IsItem"]:checked').val();
+
+                    if (initialIsItem === "False" && currentIsItem === "True" && !hasLoadedPartial) {
+                        hasLoadedPartial = true;
+                        const name = $('input[name="EmployeeTitleName"]').val() || '';
+                        const isListLocation = 'No';
+                        $.ajax({
+                            url: '/ItemCodes/AddItemCodePartial',
+                            type: 'GET',
+                            data: {
+                                isListlocation: isListLocation,
+                                name: name
+                            },
+                            beforeSend: function () {
+                                $('#divLoading').css('display', 'block');
+                            },
+                            success: function (html) {
+                                $('#itemCodePartialContainer').html(html).show();
+                                $('#divLoading').css('display', 'none');
+                                $('#parentHorizontalTab').easyResponsiveTabs({
+                                    type: 'default',
+                                    width: 'auto',
+                                    fit: true,
+                                    tabidentify: 'hor_1',
+                                    activate: function (event) {
+                                        var $tab = $(this);
+                                        var $info = $('#nested-tabInfo');
+                                        var $name = $('span', $info);
+                                        $name.text($tab.text());
+                                        $info.show();
+                                    }
+                                });
+                                $.getScript('/lib/jquery-validation/dist/jquery.validate.min.js', function () {
+                                });
+
+                                $.getScript('/lib/jquery.form.min.js', function () {
+                                });
+                            },
+                            error: function () {
+                                toastr.error("Failed to load item code form", "Error");
+                                $('#divLoading').css('display', 'none');
+                            }
+                        });
+                    } else if (initialIsItem === "False" && currentIsItem === "False" && hasLoadedPartial) {
+                        $('#itemCodePartialContainer').empty().hide();
+                        hasLoadedPartial = false;
+                    } else if (initialIsItem === "True" && currentIsItem === "False") {
+                        $.ajax({
+                            url: '/ItemCodes/Delete',
+                            type: 'GET',
+                            data: {
+                                Id: '@Model.ItemCodeId'
+                            },
+                            beforeSend: function () {
+                                $('#divLoading').css('display', 'block');
+                            },
+                            success: function (html) {
+                                $('#divLoading').css('display', 'none');
+                                $('#parentHorizontalTab').easyResponsiveTabs({
+                                    type: 'default',
+                                    width: 'auto',
+                                    fit: true,
+                                    tabidentify: 'hor_1',
+                                    activate: function (event) {
+                                        var $tab = $(this);
+                                        var $info = $('#nested-tabInfo');
+                                        var $name = $('span', $info);
+                                        $name.text($tab.text());
+                                        $info.show();
+                                    }
+                                });
+                                toastr.success("Item deleted successfully", "Success");
+                                $.getScript('/lib/jquery-validation/dist/jquery.validate.min.js', function () {
+                                });
+
+                                $.getScript('/lib/jquery.form.min.js', function () {
+                                });
+                            },
+                            error: function () {
+                                $('#divLoading').css('display', 'none');
+                                toastr.error("Failed to delete item", "Error");
+                            }
+                        });
+                    }
+                });
+                $(document).ready(function () {
+                    let initialIsItem = $('input[name="IsItem"]:checked').val();
+                    let hasLoadedPartial = false;
+                    if (initialIsItem === "True" && !hasLoadedPartial) {
+                        hasLoadedPartial = true;
+                        const name = $('input[name="EmployeeTitleName"]').val() || '';
+                        const isListLocation = 'No';
+                        $.ajax({
+                            url: '/ItemCodes/EditPartial',
+                            type: 'GET',
+                            data: {
+                                isListlocation: isListLocation,
+                                itemCodeId: "@Model.ItemCodeId"
+                            },
+                            beforeSend: function () {
+                                $('#divLoading').css('display', 'block');
+                            },
+                            success: function (html) {
+                                $('#divLoading').css('display', 'block');
+                            $('#itemCodePartialContainer').html(html).show();
+                                $('#parentHorizontalTab').easyResponsiveTabs({
+                                    type: 'default',
+                                    width: 'auto',
+                                    fit: true,
+                                    tabidentify: 'hor_1',
+                                    activate: function (event) {
+                                        var $tab = $(this);
+                                        var $info = $('#nested-tabInfo');
+                                        var $name = $('span', $info);
+                                        $name.text($tab.text());
+                                        $info.show();
+                                    }
+                            });
+                                $('#divLoading').css('display', 'none');
+                                $.getScript('/lib/jquery-validation/dist/jquery.validate.min.js', function () {
+                                });
+
+                                $.getScript('/lib/jquery.form.min.js', function () {
+                                });
+        },
+        complete: function(){
+            skipGlobalLoader = false;;
+        },
+                            error: function () {
+                                toastr.error("Failed to load item code form", "Error");
+                                $('#divLoading').css('display', 'none');
+                            }
+                        });
+                    }
+                });
+
+
+                    $(document).on('click', '#sidebarCollapse', function () {
+                        $('#sidebar').addClass('active');
+                    });
+    </script>
+
+
 }
-
-
