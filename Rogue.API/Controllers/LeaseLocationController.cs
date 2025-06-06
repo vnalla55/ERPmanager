@@ -189,6 +189,7 @@ namespace Rogue.API.Controllers
         [Route("Delete")]
         public IActionResult Delete(string leaselocationId)
         {
+            _logger.LogError($"LeaseLocationController Delete - {leaselocationId}");
             ApiResponseModel response = new ApiResponseModel();
             try
             {
