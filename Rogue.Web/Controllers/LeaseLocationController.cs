@@ -373,7 +373,7 @@ namespace Rogue.Web.Controllers
             {
                 tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 _logger.LogError($"TokenWebController Delete - {tokenValue}");
-                response = _apiHelper.DeleteAsync("LeaseLocation/Delete?leaselocationId=" + leaseLocationId, tokenValue);
+                response = _apiHelper.PostAsync("LeaseLocation/Delete?leaselocationId=" + leaseLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

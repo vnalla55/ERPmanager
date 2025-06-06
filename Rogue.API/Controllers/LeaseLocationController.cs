@@ -213,6 +213,32 @@ namespace Rogue.API.Controllers
         }
 
         [HttpPost]
+        [Route("Delete")]
+        public IActionResult PostDelete(string leaselocationId)
+        {
+            _logger.LogError($"LeaseLocationAPIController Delete - {leaselocationId}");
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(leaselocationId))
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+
+                    return StatusCode(response.Code, response);
+                }
+                response = _leaseLocationRepo.DeleteLeaseLocation(leaselocationId);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"LeaseLocationController Delete - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+        [HttpPost]
         [Route("AllDelete")]
         public IActionResult AllDelete([FromBody] List<Guid> ids)
         {
