@@ -40,7 +40,7 @@
         </div>
     </div>
     <div class="row mt-3 mt-xl-3 mb-2">
-                <div class="col-sm-4">
+        <div class="col-sm-4">
             <div class="form-inline mb-2">
                 <label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
                 <select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
@@ -131,11 +131,15 @@
                                     columns.Bound("Name").Title("Category Name").Width(150);
                                     columns.Bound("CreatedDate").Title("Created On").Format("{0:MM/dd/yyyy}").Width(120);
                                     columns.Bound("CreatedByName").Title("Created By").Width(120);
-                                    columns.Command(command =>
-                                    {
-                                        command.Custom("Edit").Click("onEditClick");
-                                        command.Custom("Delete").Click("onDeleteClick");
-                                    }).Title("Actions").Width(150);
+                                    columns.Bound(c => c.Id).Title("Actions").Width(120).HtmlAttributes(new { @class = "text-center" }).HeaderHtmlAttributes(new { @class = "text-center" })
+                                    .ClientTemplate(
+                                    "#if(" + isUpdatePermInt + "==1){#" +
+                                    "<a class='grid-icon' href='javascript:void(0);' onclick='onEditClick(\"#= Id #\")' title='Edit'><i class='far fa-edit'></i></a> " +
+                                    "#}#" +
+                                    "#if(" + isDeletePermInt + "==1){#" +
+                                    "<a class='grid-icon text-danger' href='javascript:void(0);' onclick='onDeleteClick(\"#= Id #\")' title='Delete'><i class='fas fa-trash-alt'></i></a>" +
+                                    "#}#"
+                                    );
                                 })
                                 .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })
                                 .Sortable()
@@ -153,12 +157,17 @@
                                 .IsEqualTo("Is Equal To")
                                 .IsNotEqualTo("Is Not Equal To")
                                 )))
-                                .DataSource(dataSource => dataSource.Ajax()
-                                .Model(model => model.Id(p => p.Id))
-                                .Read(read => read.Action("GetAllJobTicketCategery", "JobTicketCategory").Data("ReadParamTransport"))
+                                .DataSource(dataSource => dataSource
+                                .Ajax()
                                 .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .Model(model => model.Id(p => p.Id))
+                                .Read(read => read
+                                .Action("GetAllJobTicketCategory", "JobTicketCategory")
+                                .Type(HttpVerbs.Post)
+                                .Data("ReadParamTransport"))
                                 .ServerOperation(true)
-                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
+                                .NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                                 )
             </div>
         </div>

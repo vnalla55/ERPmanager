@@ -4,18 +4,15 @@ using System.Text;
 
 namespace Rogue.Common.Models
 {
-    public class JobTicketCategoryViewModel
+    public class JobTicketCategoryViewModel : BaseViewModel
     {
-        public Guid Id { get; set; }
+        public long Id { get; set; }
 
         public string Name { get; set; }
 
         public DateTime CreatedDate { get; set; }
 
         public string CreatedByName { get; set; }
-
-        // Optional: for permission-based UI logic
-        //public Guid CreatedBy { get; set; }
 
         // Optional: to track updates
         //public DateTime? UpdatedDate { get; set; }

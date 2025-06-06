@@ -12,5 +12,8 @@ namespace Rogue.API.IRepository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetAllJobTicketCategories(SearchRequestModel searchRequest);
+
+        JobTicketCategoryViewModel Add();
+        ApiResponseModel SaveJobTicketCategory(JobTicketCategoryViewModel request, string changesMadeBy);
     }
 }

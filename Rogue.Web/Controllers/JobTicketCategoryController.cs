@@ -170,7 +170,7 @@ namespace Rogue.Web.Controllers
         /// A JSON result containing a `DataSourceResult` with the data and total count if successful, or a boolean false if the request fails.
         /// </returns>
         [HttpPost]
-        public IActionResult GetAllJobTicketCategery([DataSourceRequest] DataSourceRequest request, string SearchText)
+        public IActionResult GetAllJobTicketCategory([DataSourceRequest] DataSourceRequest request, string SearchText)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -184,7 +184,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("JobTicketCategory/GetAllJobTicketCategories", requestBody, tokenValue);
+                response = _apiHelper.PostAsync("JobTicketCategory/GetAllJobTicketCategory", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketCategoryViewModelData objDataResponse = JsonConvert.DeserializeObject<JobTicketCategoryViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -200,7 +200,7 @@ namespace Rogue.Web.Controllers
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
-                _logger.LogError($"JobTicketController - GetAllJobTicketCategery  {ex.Message}");
+                _logger.LogError($"JobTicketCategory - GetAllJobTicketCategery  {ex.Message}");
                 return Json(response);
             }
         }
@@ -223,51 +223,30 @@ namespace Rogue.Web.Controllers
             try
             {
                 TempData["IsListLocation"] = isListlocation;
+
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicketCategoryController/Add", tokenValue);
-
-                AFENumberViewModel AFENumberViewModel;
-
+                response = _apiHelper.GetAsync("JobTicketCategory/Add", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    AFENumberViewModel = JsonConvert.DeserializeObject<AFENumberViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-
-                    // Inject defaults for Add Mode
-                    if (AFENumberViewModel.AFENumberId == Guid.Empty)
-                    {
-                        AFENumberViewModel.EnableServiceItems = true;
-                        AFENumberViewModel.MinimumRequiredImages = true;
-                    }
+                    JobTicketCategoryViewModel jobTicketCategoryViewModel = JsonConvert.DeserializeObject<JobTicketCategoryViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    ViewBag.IsViewOnly = false;
+                    ViewBag.IsAddUpdateText = "Add";
+                    return View(jobTicketCategoryViewModel);
                 }
                 else
                 {
-                    AFENumberViewModel = new AFENumberViewModel
-                    {
-                        EnableServiceItems = true,
-                        MinimumRequiredImages = true
-                    };
+                    ViewBag.IsViewOnly = false;
+                    return View(new JobTicketCategoryViewModel());
                 }
-
-                ViewBag.IsViewOnly = false;
-                ViewBag.IsAddUpdateText = "Add";
-                return View(AFENumberViewModel);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"JobTicketCategoryController - AddJobticketCategory  {ex.Message}");
-
-                var fallbackModel = new AFENumberViewModel
-                {
-                    EnableServiceItems = true,
-                    MinimumRequiredImages = true
-                };
-
+                _logger.LogError($"JobTicketCategory - AddJobTicketCategory  {ex.Message}");
                 ViewBag.IsViewOnly = false;
-                return View(fallbackModel);
+                return View(new JobTicketCategoryViewModel());
             }
         }
-
         /// <summary>
         /// Saves or updates an AFENumber entry based on the provided view model data.
         /// </summary>
@@ -282,7 +261,7 @@ namespace Rogue.Web.Controllers
         /// A JSON response indicating the success or failure of the save or update operation. 
         /// The response contains the status code and any relevant data or error messages.
         /// </returns>
-        public IActionResult SaveOrUpdate(AFENumberViewModel request)
+        public IActionResult SaveOrUpdate(JobTicketCategoryViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -325,23 +304,23 @@ namespace Rogue.Web.Controllers
         /// If the data is not found, it returns null. In case of an exception, it returns a JSON response indicating the error.
         /// </returns>
         [ValidateUserPermission("Update")]
-        public IActionResult Edit(string afeid, string isListlocation, bool IsViewOnly = false)
+        public IActionResult Edit(string id, string isListlocation, bool IsViewOnly = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("AFENumber/Edit?afeNumberId=" + afeid, tokenValue);
+                response = _apiHelper.GetAsync("JobticketCategory/Edit?jobticketcategoryId=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    AFENumberViewModel AFENumberViewModel = JsonConvert.DeserializeObject<AFENumberViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    JobTicketCategoryViewModel jobTicketCategoryViewModel = JsonConvert.DeserializeObject<JobTicketCategoryViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                     if (IsViewOnly)
                         ViewBag.IsViewOnly = true;
                     else
                         ViewBag.IsViewOnly = false;
                     ViewBag.IsAddUpdateText = "Update";
-                    return View("AddAFENumbers", AFENumberViewModel);
+                    return View("AddJobTicketCategory", jobTicketCategoryViewModel);
                 }
                 return null;
             }
@@ -349,7 +328,7 @@ namespace Rogue.Web.Controllers
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
-                _logger.LogError($"AFENumber - Edit  {ex.Message}");
+                _logger.LogError($"AddJobTicketCategory - Edit  {ex.Message}");
                 return Json(response);
             }
         }
@@ -369,18 +348,18 @@ namespace Rogue.Web.Controllers
         /// If the data is not found, it returns null. In case of an exception, it returns a JSON response indicating the error.
         /// </returns>
         [ValidateUserPermission("DetailView")]
-        public IActionResult Views(string afeid, string isListlocation)
+        public IActionResult Views(string id, string isListlocation)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("AFENumber/Edit?afeNumberId=" + afeid, tokenValue);
+                response = _apiHelper.GetAsync("JobTicketCategory/Edit?Id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    AFENumberViewModel AFENumberViewModel = JsonConvert.DeserializeObject<AFENumberViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    return View("Views", AFENumberViewModel);
+                    JobTicketCategoryViewModel jobTicketCategoryViewModel = JsonConvert.DeserializeObject<JobTicketCategoryViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    return View("Views", jobTicketCategoryViewModel);
                 }
                 return null;
             }
@@ -389,7 +368,7 @@ namespace Rogue.Web.Controllers
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
 
-                _logger.LogError($"AFENumber - Edit  {ex.Message}");
+                _logger.LogError($"JobTicketCategory - Edit  {ex.Message}");
                 return Json(response);
             }
         }
@@ -407,13 +386,13 @@ namespace Rogue.Web.Controllers
         /// A JSON response indicating the result of the approval status change operation. In case of an error, the JSON response contains error details.
         /// </returns>
         [ValidateUserPermission("Approve/Reject")]
-        public IActionResult ChangeApprovedStatus(string afeid, int approvedStatus)
+        public IActionResult ChangeApprovedStatus(string id, int approvedStatus)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("AFENumber/ChangeApprovedStatus?afeNumberId=" + afeid + "&approvedStatus=" + approvedStatus, "", tokenValue);
+                response = _apiHelper.PostAsync("JobTicketCategory/ChangeApprovedStatus?jobTicketCategoryId=" + id + "&approvedStatus=" + approvedStatus, "", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK)
                 {
                     return Json(response);
@@ -428,7 +407,7 @@ namespace Rogue.Web.Controllers
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
 
-                _logger.LogError($"AFENumber - ChangeApprovedStatus  {ex.Message}");
+                _logger.LogError($"JobTicketCategory - ChangeApprovedStatus  {ex.Message}");
                 return Json(response);
             }
         }

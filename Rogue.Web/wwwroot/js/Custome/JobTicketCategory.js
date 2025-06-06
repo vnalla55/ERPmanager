@@ -86,7 +86,7 @@ $(document).ready(function () {
             grid.hideColumn("CreatedByName");
         }
 
-        // grid.dataSource.read();
+         grid.dataSource.read();
     });
     gridLoadHideColumn();
 

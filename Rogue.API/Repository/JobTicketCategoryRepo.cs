@@ -15,6 +15,7 @@ using System.Data;
 using System.Linq;
 using System.Net;
 
+
 namespace Rogue.API.Repository
 {
     public class JobTicketCategoryRepo : IJobTicketCategoryRepo
@@ -45,27 +46,34 @@ namespace Rogue.API.Repository
             try
             {
                 var response = new ApiResponseModel();
-                var query = db.JobTicketCategory
-                    .Where(x => x.Status == (int)StatusEnum.Active)
-                    .Select(x => new
-                    {
-                        x.Id,
-                        x.Name,
-                        x.CreatedDate,
-                        x.CreatedBy
-                    });
+
+                var query = (from c in db.JobTicketCategory
+                             join u in db.Users on c.CreatedBy equals u.ID into uu
+                             from usr in uu.DefaultIfEmpty()
+                             where c.Status == (int)StatusEnum.Active
+                             select new JobTicketCategoryViewModel
+                             {
+                                 Id = c.Id,
+                                 Name = c.Name,
+                                 CreatedDate = c.CreatedDate,
+                                 CreatedBy = c.CreatedBy,
+                                 CreatedByName = usr.FirstName + " " + usr.LastName
+                             });
 
                 if (!string.IsNullOrWhiteSpace(searchRequest.searchText))
                 {
-                    string keyword = searchRequest.searchText.ToLower();
+                    var keyword = searchRequest.searchText.ToLower();
                     query = query.Where(x => x.Name.ToLower().Contains(keyword));
                 }
 
-                var total = query.Count();
-                var data = query.Skip((searchRequest.request.Page - 1) * searchRequest.request.PageSize)
-                                .Take(searchRequest.request.PageSize)
-                                .ToList();
+                //query = query.ApplyFiltering(searchRequest.request.Filters);
+                //int total = query.Count();
 
+                //query = query.ApplySorting(searchRequest.request.Sorts);
+                //query = query.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+
+                var data = query.ToList();
+                var total = data.Count;
                 response.Data = new { Data = data, Total = total };
                 response.Code = (int)HttpStatusCode.OK;
                 return response;
@@ -81,110 +89,31 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetAFENumber(string aFENumberId)
+        public ApiResponseModel GetJobTicketCategory(long categoryId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                AFENumberViewModel aFENumberViewModel = (from a in db.AFENumber
-                                                         where a.Status != (int)StatusEnum.Deleted
-                                                               && a.AFENumberId.ToString() == aFENumberId
-                                                         select new AFENumberViewModel()
-                                                         {
-                                                             AFENumberId = a.AFENumberId,
-                                                             AFENumberOrAFEProperty = a.AFENumberOrAFEProperty,
-                                                             CustomerId = a.CustomerId,
-                                                             SubCustomerId = a.SubCustomerId,
-                                                             LeaseLocationId = a.LeaseLocationId,
-                                                             Note = a.Note,
-                                                             ApprovedStatus = a.ApprovedStatus,
-                                                             ApprovedBy = a.ApprovedBy,
-                                                             RejectReason = a.RejectReason,
-                                                             CreatedBy = a.CreatedBy,
-                                                             CreatedDate = a.CreatedDate,
-                                                             UpdatedBy = a.UpdatedBy,
-                                                             UpdatedDate = a.UpdatedDate,
-                                                             Status = a.Status,
-                                                             MinimumRequiredImages = (bool)a.MinimumRequiredImages,
-                                                             EnableServiceItems = (bool)a.EnableServiceItems,
-                                                             ReceivedDate = a.ReceivedDate,
-                                                             StartDate = a.StartDate,
-                                                             DueDate = a.DueDate,
-                                                             EndDate = a.EndDate,
-                                                         }).FirstOrDefault();
+                var jobTicketCategory = (from c in db.JobTicketCategory
+                                         join u in db.Users on c.CreatedBy equals u.ID into uu
+                                         from usr in uu.DefaultIfEmpty()
+                                         where c.Status == (int)StatusEnum.Active && c.Id == categoryId
+                                         select new JobTicketCategoryViewModel
+                                         {
+                                             Id = c.Id,
+                                             Name = c.Name,
+                                             CreatedBy = c.CreatedBy,
+                                             CreatedDate = c.CreatedDate,
+                                             UpdatedBy = c.UpdatedBy,
+                                             UpdatedDate = c.UpdatedDate,
+                                             CreatedByName = usr.FirstName + " " + usr.LastName,
+                                             Status = c.Status
+                                         }).FirstOrDefault();
 
-                if (aFENumberViewModel != null)
+                if (jobTicketCategory != null)
                 {
-                    //Get ParentCustomerId from the selected Customer
-                    long? parentCustomerId = db.Customer
-                        .Where(c => c.CustomerId == aFENumberViewModel.CustomerId)
-                        .Select(c => c.CustomerId)
-                        .FirstOrDefault();
-
-                    aFENumberViewModel.ListOfCustomer = db.Customer
-                        .Where(r => r.Status == (int)StatusEnum.Active
-                                    && !r.IsSubCustomer
-                                    && r.ParentCustomerId == null)
-                        .OrderBy(r => r.CustomerName)
-                        .Select(r => new SelectListItem
-                        {
-                            Text = r.CustomerName,
-                            Value = r.CustomerId.ToString()
-                        }).ToList();
-
-                    //Filter subcustomers only for that parent
-                    aFENumberViewModel.ListOfSubCustomer = db.Customer
-                        .Where(c => c.Status == (int)StatusEnum.Active
-                                    && c.IsSubCustomer == true
-                                    && c.ParentCustomerId == parentCustomerId)
-                        .OrderBy(c => c.CustomerName)
-                        .Select(c => new SelectListItem
-                        {
-                            Text = c.CustomerName,
-                            Value = c.CustomerId.ToString()
-                        }).ToList();
-
-                    aFENumberViewModel.ListOfleaselocations = aFENumberViewModel.SubCustomerId.HasValue
-                    ? db.LeaseLocation
-                    .Where(r => r.Status == (int)StatusEnum.Active
-                    && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                    && r.SubCustomerId == aFENumberViewModel.SubCustomerId)
-                    .OrderBy(r => r.LeaseLocationName)
-                    .Select(r => new SelectListItem
-                    {
-                        Text = r.LeaseLocationName,
-                        Value = r.LeaseLocationId.ToString()
-                    }).ToList()
-                    : new List<SelectListItem>();
-
-
-                    aFENumberViewModel.BranchIds = db.AFEBranchLocationMapping
-                        .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
-                        .Select(x => x.BranchLocationId)
-                        .ToList();
-
-                    aFENumberViewModel.ListOfBranch = (from blm in db.BranchLocationCustomerMapping
-                                                       join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
-                                                       where blm.CustomerId == aFENumberViewModel.CustomerId
-                                                             && bl.Status == (int)StatusEnum.Active
-                                                       orderby bl.BranchLocationName
-                                                       select new SelectListItem
-                                                       {
-                                                           Text = bl.BranchLocationName,
-                                                           Value = blm.BranchId.ToString()
-                                                       }).ToList();
-
-                    // Load manual image counts
-                    aFENumberViewModel.ImageCounts = db.AFEJobTicketItemImageCounts
-                        .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
-                        .Select(x => new ImageCountUpdateViewModel
-                        {
-                            ItemCodeId = x.ItemCodeId,
-                            ItemCodeName = db.ItemCode.Where(c => c.ItemCodeId == x.ItemCodeId).Select(c => c.ItemCodeName).FirstOrDefault(),
-                            ImageCount = x.ImageCount
-                        }).ToList();
-
-                    response.Data = aFENumberViewModel;
+                    response.Data = jobTicketCategory;
+                    response.Code = (int)HttpStatusCode.OK;
                 }
                 else
                 {
@@ -194,173 +123,78 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"AFENumberRepo GetAFENumber - {ex}");
+                _logger.LogError($"JobTicketCategoryRepo GetJobTicketCategory - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
+
             return response;
         }
 
-        public ApiResponseModel SaveAFENumber(AFENumberViewModel request, string currentUserName)
+        public ApiResponseModel SaveJobTicketCategory(JobTicketCategoryViewModel request, string changesMadeBy)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                AFENumber aFENumber;
-                if (request.AFENumberId != Guid.Empty)//Update
+                JobTicketCategory jobTicketCategory;
+
+                if (request.Id > 0) // Update
                 {
-                    aFENumber = db.AFENumber.FirstOrDefault(p => p.AFENumberId == request.AFENumberId);
-                    aFENumber.UpdatedBy = request.UpdatedBy;
-                    aFENumber.UpdatedDate = request.UpdatedDate;
-                    db.Entry(aFENumber).State = EntityState.Modified;
-                }
-                else //Insert
-                {
-                    aFENumber = new AFENumber
+                    jobTicketCategory = db.JobTicketCategory.FirstOrDefault(p => p.Id == request.Id);
+                    if (jobTicketCategory == null)
                     {
-                        AFENumberId = Guid.NewGuid(),
-                        CreatedBy = request.CreatedBy,
-                        CreatedDate = request.CreatedDate,
-                        Status = (int)StatusEnum.Active
-                    };
-                    db.AFENumber.Add(aFENumber);
-                }
-                aFENumber.AFENumberOrAFEProperty = request.AFENumberOrAFEProperty;
-                aFENumber.CustomerId = request.CustomerId;
-                aFENumber.SubCustomerId = request.SubCustomerId;
-                aFENumber.LeaseLocationId = request.LeaseLocationId;
-                aFENumber.Note = request.Note;
-                aFENumber.EnableServiceItems = request.EnableServiceItems;
-                aFENumber.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
-                aFENumber.ReceivedDate = request.ReceivedDate;
-                aFENumber.StartDate = request.StartDate;
-                aFENumber.DueDate = request.DueDate;
-                aFENumber.EndDate = request.EndDate;
-                db.SaveChanges();
-
-                #region Update Lease Location AFE
-
-                //var leaseLocationName = (from afe in db.AFENumber
-                //                              join ll in db.LeaseLocation  on afe.LeaseLocationId equals ll.LeaseLocationId
-                //                              where ll.CustomerId == aFENumber.CustomerId 
-                //                             select new {
-                //                                 ll.LeaseLocationName
-                //                             }).FirstOrDefault();
-                var leaseLocationUpdate = db.LeaseLocation.FirstOrDefault(p => p.CustomerId == aFENumber.CustomerId && p.LeaseLocationId == aFENumber.LeaseLocationId);
-                if (leaseLocationUpdate != null)
-                {
-                    db.Entry(leaseLocationUpdate).State = EntityState.Modified;
-                    leaseLocationUpdate.AFENumber = aFENumber.AFENumberOrAFEProperty;
-                    leaseLocationUpdate.UpdatedDate = DateTime.Now;
-                    leaseLocationUpdate.UpdatedBy = request.AFENumberId == Guid.Empty ? aFENumber.CreatedBy : aFENumber.UpdatedBy;
-                    db.SaveChanges();
-                }
-                #endregion
-
-
-                if (request.AFENumberId != Guid.Empty)
-                {
-                    List<AFEBranchLocationMapping> deleteLeaseLocationsBranchMapping =
-                                     (from x in db.AFEBranchLocationMapping
-                                      where x.AFENumberId == aFENumber.AFENumberId && !request.BranchIds.Contains(x.BranchLocationId)
-                                      select x).ToList();
-                    if (deleteLeaseLocationsBranchMapping != null && deleteLeaseLocationsBranchMapping.Count > 0)
-                    {
-                        db.AFEBranchLocationMapping.RemoveRange(deleteLeaseLocationsBranchMapping);
-                    }
-                }
-
-                if (request.BranchIds != null && request.BranchIds.Count > 0)
-                {
-                    var oldAFEBranchLocationMapping = db.AFEBranchLocationMapping.Where(s => s.AFENumberId == request.AFENumberId);
-                    var oldBranchId = oldAFEBranchLocationMapping.Select(s => s.BranchLocationId);
-                    var AfeBranchMapping = (from x in request.BranchIds
-                                            where !oldBranchId.Contains(x)
-                                            select new AFEBranchLocationMapping
-                                            {
-                                                Id = Guid.NewGuid(),
-                                                AFENumberId = aFENumber.AFENumberId,
-                                                BranchLocationId = x,
-                                            }).ToList();
-
-                    if (AfeBranchMapping != null && AfeBranchMapping.Count > 0)
-                    {
-                        db.AFEBranchLocationMapping.AddRange(AfeBranchMapping);
-                    }
-                }
-
-                response.Message = $"AFE Number/Property {CommonString.SaveMsg}";
-                response.Data = aFENumber.AFENumberId;
-
-                _commonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.AFENumerApproval, aFENumber.AFENumberId.ToString(), request.AFENumberId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, currentUserName, request.AFENumberId == Guid.Empty ? false : true);
-
-                if (request.ImageCounts != null && request.ImageCounts.Any())
-                {
-                    var existingItems = db.AFEJobTicketItemImageCounts
-                        .Where(x => x.AFENumberId == aFENumber.AFENumberId)
-                        .ToList();
-
-                    db.AFEJobTicketItemImageCounts.RemoveRange(existingItems);
-
-                    var newItems = request.ImageCounts.Select(x => new AFEJobTicketItemImageCount
-                    {
-                        Id = Guid.NewGuid(),
-                        AFENumberId = aFENumber.AFENumberId,
-                        ItemCodeId = x.ItemCodeId,
-                        ImageCount = x.ImageCount,
-                        CreatedDate = DateTime.Now
-                    }).ToList();
-
-                    db.AFEJobTicketItemImageCounts.AddRange(newItems);
-                    db.SaveChanges();
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"AFENumberRepo SaveAFENumber - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"AFE Number/Property {CommonString.SaveFailedMsg}";
-            }
-            return response;
-        }
-
-        public ApiResponseModel DeleteAFENumber(string aFENumberId)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                AFENumber aFENumber = db.AFENumber.FirstOrDefault(p => p.AFENumberId.ToString() == aFENumberId);
-                if (aFENumber != null)
-                {
-                    #region Check Dependency 
-                    int usedCount = 0;
-                    string message = "";
-                    usedCount = db.JobTicket.Count(p => p.AFENumber == aFENumber.AFENumberOrAFEProperty);
-                    if (usedCount > 0)
-                        message = "Job Ticket";
-                    //else if (usedCount <= 0)
-                    //{
-                    //    usedCount = db.JobBid.Count(p => p.Status != (int)StatusEnum.Deleted && p.AFENumber == aFENumber.AFENumberOrAFEProperty);
-                    //    message = "Job Bid";
-                    //}
-                    else if (usedCount <= 0)
-                    {
-                        usedCount = db.ReceivePayment.Count(p => p.AFENumberOrRefNo == aFENumber.AFENumberOrAFEProperty);
-                        message = "Receive Payment";
-                    }
-                    if (usedCount > 0)
-                    {
-                        response.Code = (int)HttpStatusCode.Forbidden;
-                        response.Message = $"Can not delete AFENumber because it is already used in {message}.";
+                        response.Code = (int)HttpStatusCode.BadRequest;
+                        response.Message = "Job Ticket Category not found.";
                         return response;
                     }
-                    #endregion
 
-                    aFENumber.Status = (int)StatusEnum.Deleted;
-                    db.Entry(aFENumber).State = EntityState.Modified;
+                    jobTicketCategory.Name = request.Name;
+                    jobTicketCategory.UpdatedBy = request.UpdatedBy;
+                    jobTicketCategory.UpdatedDate = request.UpdatedDate == DateTime.MinValue ? DateTime.Now : request.UpdatedDate;
+                    db.Entry(jobTicketCategory).State = EntityState.Modified;
+                }
+                else // Insert
+                {
+                    jobTicketCategory = new JobTicketCategory
+                    {
+                        Name = request.Name,
+                        CreatedBy = request.CreatedBy,
+                        CreatedDate = request.CreatedDate == DateTime.MinValue ? DateTime.Now : request.CreatedDate,
+                        Status = 1 
+                    };
+                    db.JobTicketCategory.Add(jobTicketCategory);
+                }
+
+                db.SaveChanges();
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Data = jobTicketCategory.Id;
+                response.Message = $"Job Ticket Category {CommonString.SaveMsg}";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketCategoryRepo SaveJobTicketCategory - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = $"Job Ticket Category {CommonString.SaveFailedMsg}";
+            }
+
+            return response;
+        }
+
+        public ApiResponseModel DeleteJobTicketCategory(long categoryId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var category = db.JobTicketCategory.FirstOrDefault(p => p.Id == categoryId);
+                if (category != null)
+                {
+                    category.Status = (int)StatusEnum.Deleted;
+                    db.Entry(category).State = EntityState.Modified;
                     db.SaveChanges();
-                    response.Message = $"AFE Number/Property {CommonString.DeleteMsg}";
-                    response.Data = aFENumber.AFENumberId;
+
+                    response.Message = $"Job Ticket Category {CommonString.DeleteMsg}";
+                    response.Data = category.Id;
                 }
                 else
                 {
@@ -370,206 +204,124 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"AFENumberRepo DeleteAFENumber - {ex}");
+                _logger.LogError($"JobTicketCategoryRepo DeleteJobTicketCategory - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
             return response;
         }
 
-        public ApiResponseModel AllDelete(List<Guid> ids)
+        public ApiResponseModel AllDelete(List<long> ids)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                foreach (var item in ids)
+                foreach (var id in ids)
                 {
-                    string aFENumberId = item.ToString();
-
-                    AFENumber aFENumber = db.AFENumber.FirstOrDefault(p => p.AFENumberId.ToString() == aFENumberId);
-                    if (aFENumber != null)
+                    var category = db.JobTicketCategory.FirstOrDefault(p => p.Id == id);
+                    if (category != null)
                     {
-                        #region Check Dependency 
-                        int usedCount = 0;
-                        string message = "";
-                        usedCount = db.JobTicket.Count(p => p.AFENumber == aFENumber.AFENumberOrAFEProperty);
-                        if (usedCount > 0)
-                            message = "Job Ticket";
-                        else if (usedCount <= 0)
-                        {
-                            usedCount = db.ReceivePayment.Count(p => p.AFENumberOrRefNo == aFENumber.AFENumberOrAFEProperty);
-                            message = "Receive Payment";
-                        }
-                        if (usedCount > 0)
-                        {
-                            response.Code = (int)HttpStatusCode.Forbidden;
-                            response.Message = $"Can not delete AFENumber because it is already used in {message}.";
-                            return response;
-                        }
-                        #endregion
-
-                        aFENumber.Status = (int)StatusEnum.Deleted;
-                        db.Entry(aFENumber).State = EntityState.Modified;
-                        db.SaveChanges();
-                        response.Data = aFENumber.AFENumberId;
+                        category.Status = (int)StatusEnum.Deleted;
+                        db.Entry(category).State = EntityState.Modified;
                     }
                     else
                     {
                         response.Code = (int)HttpStatusCode.NotFound;
                         response.Message = CommonString.NoRecordFound;
+                        return response;
                     }
                 }
-                if (string.IsNullOrEmpty(response.Message))
-                {
-                    response.Message = $"AFE Number/Property {CommonString.DeleteMsg}";
-                }
+
+                db.SaveChanges();
+                response.Message = $"Job Ticket Categories {CommonString.DeleteMsg}";
             }
             catch (Exception ex)
             {
-                _logger.LogError($"AFENumberRepo DeleteAFENumber - {ex}");
+                _logger.LogError($"JobTicketCategoryRepo AllDelete - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
             return response;
         }
 
-        public AFENumberViewModel Add()
+        public JobTicketCategoryViewModel Add()
         {
             try
             {
-                AFENumberViewModel afeNumberViewModel = new AFENumberViewModel
-                {
-                    ListOfBranch = (from blm in db.BranchLocationCustomerMapping
-                                    join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
-                                    where bl.Status == (int)StatusEnum.Active
-                                    orderby bl.BranchLocationName
-                                    select new SelectListItem
-                                    {
-                                        Text = bl.BranchLocationName,
-                                        Value = bl.BranchId.ToString()
-                                    }).Distinct().ToList()
-                };
+                JobTicketCategoryViewModel jobTicketCategoryViewModel = new JobTicketCategoryViewModel();
 
-                return afeNumberViewModel;
+                return jobTicketCategoryViewModel;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"AFENumberRepo Add - {ex}");
+                _logger.LogError($"JobTicketCategeroyRepo Add - {ex}");
                 return null;
             }
         }
 
 
-        public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, string adminUserId)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                List<JTApprovedModel> jtmvLst = new List<JTApprovedModel>();
+        //public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, string adminUserId)
+        //{
+        //    ApiResponseModel response = new ApiResponseModel();
+        //    try
+        //    {
+        //        List<JTApprovedModel> resultList = new List<JTApprovedModel>();
 
-                foreach (var itemId in request.IdSList)
-                {
+        //        foreach (var itemId in request.IdSList)
+        //        {
+        //            var category = db.JobTicketCategory.FirstOrDefault(p => p.Id == itemId);
+        //            if (category == null)
+        //            {
+        //                resultList.Add(new JTApprovedModel
+        //                {
+        //                    Id = itemId,
+        //                    Name = "Not Found",
+        //                    Status = 3,
+        //                    Code = (int)HttpStatusCode.NotFound,
+        //                    Message = CommonString.NoRecordFound
+        //                });
+        //                continue;
+        //            }
 
-                    AFENumber po = db.AFENumber.FirstOrDefault(p => p.AFENumberId == itemId);
+        //            var approvalRequest = new ApproveRejectViewModel
+        //            {
+        //                Id = itemId,
+        //                ApprovedStatus = request.ApprovedStatus,
+        //                RejectReason = request.RejectReason,
+        //                NewId = request.NewId
+        //            };
 
-                    ApproveRejectViewModel arvm = new ApproveRejectViewModel();
-                    arvm.Id = itemId;
-                    arvm.ApprovedStatus = request.ApprovedStatus;
-                    arvm.RejectReason = request.RejectReason;
-                    arvm.NewId = request.NewId;
+        //            var approvalResponse = _ApprovalsRequests.ChangeApprovedStatus(
+        //                approvalRequest,
+        //                Guid.Parse(adminUserId),
+        //                CommonString.JobTicketCategoryApproval,
+        //                true
+        //            );
 
-                    response = _ApprovalsRequests.ChangeApprovedStatus(arvm, Guid.Parse(adminUserId), CommonString.AFENumerApproval, true);
+        //            var jtResult = new JTApprovedModel
+        //            {
+        //                Id = itemId,
+        //                Name = category.Name,
+        //                Status = approvalResponse.Code == 404 ? 3 : approvalResponse.Code == 500 ? 5 : 1,
+        //                Code = approvalResponse.Code,
+        //                Message = approvalResponse.Message
+        //            };
 
-                    JTApprovedModel jtmv = new JTApprovedModel();
-                    jtmv.Id = itemId;
-                    jtmv.Name = po.AFENumberOrAFEProperty;
-                    jtmv.Status = response.Code == 404 ? 3 : response.Code == 500 ? 5 : 1;
-                    jtmv.Code = response.Code;
-                    jtmv.Message = response.Message;
+        //            resultList.Add(jtResult);
+        //        }
 
-                    response.Data = jtmv;
-                    jtmvLst.Add(response.Data);
-                }
-                response.Data = jtmvLst;
-                response.Code = (int)HttpStatusCode.OK;
+        //        response.Data = resultList;
+        //        response.Code = (int)HttpStatusCode.OK;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"JobTicketCategoryRepo ChangeApprovedStatus - {ex}");
+        //        response.Code = (int)HttpStatusCode.InternalServerError;
+        //        response.Message = CommonString.InternalServerError;
+        //    }
 
-                ////UserModel userRequiredInfo = (from a in db.Users
-                ////                              where a.Status == (int)StatusEnum.Active
-                ////                               && a.ID.ToString() == adminUserId
-                ////                              select new UserModel
-                ////                              {
-                ////                                  FullName = a.FirstName + ' ' + a.LastName,
-                ////                                  userRoles = (from ua in db.UserRoleMapping
-                ////                                               join r in db.Role on ua.RoleId equals r.RoleId
-                ////                                               where ua.UserId.ToString() == adminUserId
-                ////                                               select r.RoleName
-                ////                                                                ).ToList(),
-                ////                              }).FirstOrDefault();
-                ////if (userRequiredInfo == null || userRequiredInfo.userRoles == null)
-                ////{
-                ////    response.Message = CommonString.NoRecordFound;
-                ////    response.Code = (int)HttpStatusCode.NotFound;
-                ////    return response;
-                ////}
-                //////if (userRequiredInfo.userRoles.Contains("Super Admin")) //If Sub-admin Then add One more condition
-                //////{
-                ////    string approvedStatusText = request.ApprovedStatus == (int)ApprovedStatusEnum.Approved ? CommonString.Approved : CommonString.Rejected;
-                ////    AFENumber aFENumber = db.AFENumber.FirstOrDefault(p => p.AFENumberId == request.Id);
-
-                ////    if (aFENumber != null)
-                ////    {
-                ////        aFENumber.ApprovedStatus = request.ApprovedStatus;
-                ////        aFENumber.ApprovedBy = userRequiredInfo.FullName;
-                ////        aFENumber.RejectReason = request.RejectReason == null ? string.Empty : request.RejectReason;
-                ////        db.Entry(aFENumber).State = EntityState.Modified;
-                ////        db.SaveChanges();
-                ////        response.Message = $"AFE Numbers status changed  to {approvedStatusText} successfully.";
-
-                ////        var path = _hostEnvironment.ContentRootPath + @"\Emailtemplates\AFEreview.html";
-                ////        string readdata = File.ReadAllText(path);
-                ////        var body = "";
-                ////        string replaceReason = Regex.Replace(readdata, "@AFE_Review", approvedStatusText);
-                ////        string customerName = db.Customer.Where(p => p.CustomerId == aFENumber.CustomerId).Select(p => p.CustomerName).FirstOrDefault();
-                ////        string leaseLocationName = db.LeaseLocation.Where(p => p.LeaseLocationId == aFENumber.LeaseLocationId).Select(p => p.LeaseLocationName).FirstOrDefault();
-
-                ////        if ((int)ApprovedStatusEnum.Approved == request.ApprovedStatus)
-                ////        {
-                ////            var approved = " The AFE No. <b>" + aFENumber.AFENumberOrAFEProperty + "</b> is approved by <b>" + userRequiredInfo.FullName + "</b> for the customer <b>" + customerName + "</b> and lease location <b>" + leaseLocationName + "</b>.";
-                ////            body = Regex.Replace(replaceReason, "@STATUS", approved);
-                ////        }
-                ////        else
-                ////        {
-                ////            string rejectReason = request.RejectReason;
-                ////            var rejected = " The AFE No. <b>" + aFENumber.AFENumberOrAFEProperty + "</b> is rejected because <b>" + rejectReason + "</b> by <b>" + userRequiredInfo.FullName + "</b> the customer <b>" + customerName + "</b> and lease location <b>" + leaseLocationName + "</b>.";
-                ////            body = Regex.Replace(replaceReason, "@STATUS", rejected);
-                ////        }
-
-                ////        string subject = "AFE Review";
-                ////        var affreview = db.EmailNoticeRecipients.Where(p => p.Action == "AFEreview").Select(p => p.Emails).FirstOrDefault();
-                ////        //var emailsend = _emailHelper.SendEmail(affreview, subject, body, "Rogue Energy Service");
-                ////        BackgroundJob.Enqueue(() => SendEmail(affreview, subject, body, "Rogue Energy Service"));
-                ////    }
-                ////    else
-                ////    {
-                ////        response.Message = CommonString.NoRecordFound;
-                ////        response.Code = (int)HttpStatusCode.NotFound;
-                ////    }
-                //////}
-                //////else
-                //////{
-                //////    response.Message = "Only Admin User can approve or reject the AFE Number/Property.";
-                //////    response.Code = (int)HttpStatusCode.Forbidden;
-                //////}
-                return response;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"AFENumberRepo ChangeApprovedStatus - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-                return response;
-            }
-        }
+        //    return response;
+        //}
         public void SendEmail(string review, string subject, string body, string title)
         {
             _emailHelper.SendEmail(review, subject, body, title);
