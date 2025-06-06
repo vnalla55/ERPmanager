@@ -188,7 +188,6 @@ namespace Rogue.Web.Helpers
         {
             try
             {
-                _logger.LogError($"ApiHelper Delete - {endpoint} {jwtToken}");
                 string baseAddress = _configuration.GetSection("WebApiBaseUrl").Value;
                 if (_httpClient.BaseAddress == null)
                 {
@@ -196,9 +195,7 @@ namespace Rogue.Web.Helpers
                 }
                 if (jwtToken != null)
                     _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
-                _logger.LogError($"ApiHelper baseAddress - {baseAddress}");
                 HttpResponseMessage response = _httpClient.DeleteAsync(endpoint).Result;
-                _logger.LogError($"ApiHelper Response - {response}");
                 string output = response.Content.ReadAsStringAsync().Result;
                 return JsonConvert.DeserializeObject<ApiResponseModel>(output);
             }

@@ -790,7 +790,6 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel DeleteLeaseLocation(string leaseLocationId)
         {
-            _logger.LogError($"LeaseLocationRepo Delete - {leaseLocationId}");
             ApiResponseModel response = new ApiResponseModel();
             try
             {
