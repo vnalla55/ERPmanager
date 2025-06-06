@@ -277,7 +277,6 @@ namespace Rogue.API.Repository
                                                                                                                //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId
                                                                                                                where cpd.IsDeleted == false
                                                                                                                && cp.CustomerId == searchRequest.CustomerId
-                                                                                                               && itm.ParentItemCodeId == null
                                                                                                                orderby cpd.ApprovedStatus
                                                                                                                select new CustomerPriceSheetDetailListViewModel()
                                                                                                                {
@@ -299,35 +298,35 @@ namespace Rogue.API.Repository
                                                                                                                    IsDeleted = cpd.IsDeleted,
                                                                                                                });
 
-                    if (!string.IsNullOrEmpty(searchRequest.searchText))
-                    {
-                        string searchTextLower = searchRequest.searchText.ToLower();
-                        customerPriceSheetDetailListViewModel = customerPriceSheetDetailListViewModel.Where(e =>
-                                                        e.ItemCodeName.ToLower().Contains(searchTextLower) ||
-                                                        //e.ItemDescription.ToLower().Contains(searchTextLower) ||
-                                                        //e.ItemCategoryName.ToLower().Contains(searchTextLower) ||
-                                                        e.FullyQualifiedCategoryName.ToLower().Contains(searchTextLower) ||
-                                                        //e.ItemClassName.ToLower().Contains(searchTextLower) ||
-                                                        e.UnitOfMeasureName.ToLower().Contains(searchTextLower) ||
-                                                       e.Price.ToString().Contains(searchTextLower)
-                        //(e.ApprovedStatus != null && e.ApprovedStatus.ToString().Contains(searchTextLower)) ||
-                        //(e.RejectReason != null && e.ApprovedStatusText.ToString().Contains(searchTextLower)) 
-                        //(e.RejectReason != null && e.RejectReason.ToString().Contains(searchTextLower)) 
-                        //(e.ApprovedBy != null && e.ApprovedBy.ToString().Contains(searchTextLower))
-                        );
-                    }
-                    customerPriceSheetDetailListViewModel = customerPriceSheetDetailListViewModel.ApplyFiltering(searchRequest.request.Filters);
-                    customerPriceSheetDetailListViewModelData.Total = customerPriceSheetDetailListViewModel.Count();
-                    customerPriceSheetDetailListViewModel = customerPriceSheetDetailListViewModel.ApplySorting(searchRequest.request.Sorts);
-                    customerPriceSheetDetailListViewModel = customerPriceSheetDetailListViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
-                    customerPriceSheetDetailListViewModelData.Data = customerPriceSheetDetailListViewModel.ToList();
+                        if (!string.IsNullOrEmpty(searchRequest.searchText))
+                        {
+                            string searchTextLower = searchRequest.searchText.ToLower();
+                            customerPriceSheetDetailListViewModel = customerPriceSheetDetailListViewModel.Where(e =>
+                                                            e.ItemCodeName.ToLower().Contains(searchTextLower) ||
+                                                            //e.ItemDescription.ToLower().Contains(searchTextLower) ||
+                                                            //e.ItemCategoryName.ToLower().Contains(searchTextLower) ||
+                                                            e.FullyQualifiedCategoryName.ToLower().Contains(searchTextLower) ||
+                                                            //e.ItemClassName.ToLower().Contains(searchTextLower) ||
+                                                            e.UnitOfMeasureName.ToLower().Contains(searchTextLower) ||
+                                                           e.Price.ToString().Contains(searchTextLower)
+                            //(e.ApprovedStatus != null && e.ApprovedStatus.ToString().Contains(searchTextLower)) ||
+                            //(e.RejectReason != null && e.ApprovedStatusText.ToString().Contains(searchTextLower)) 
+                            //(e.RejectReason != null && e.RejectReason.ToString().Contains(searchTextLower)) 
+                            //(e.ApprovedBy != null && e.ApprovedBy.ToString().Contains(searchTextLower))
+                            );
+                        }
+                        customerPriceSheetDetailListViewModel = customerPriceSheetDetailListViewModel.ApplyFiltering(searchRequest.request.Filters);
+                        customerPriceSheetDetailListViewModelData.Total = customerPriceSheetDetailListViewModel.Count();
+                        customerPriceSheetDetailListViewModel = customerPriceSheetDetailListViewModel.ApplySorting(searchRequest.request.Sorts);
+                        customerPriceSheetDetailListViewModel = customerPriceSheetDetailListViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                        customerPriceSheetDetailListViewModelData.Data = customerPriceSheetDetailListViewModel.ToList();
 
-                    //foreach (var item in customerPriceSheetDetailListViewModelData.Data)
-                    //{
-                    //    item.ItemCategoryName = GetRecursiveCategoryNames(item.ItemCategoryId);
-                    //}
+                        //foreach (var item in customerPriceSheetDetailListViewModelData.Data)
+                        //{
+                        //    item.ItemCategoryName = GetRecursiveCategoryNames(item.ItemCategoryId);
+                        //}
 
-                    response.Data = customerPriceSheetDetailListViewModelData;
+                        response.Data = customerPriceSheetDetailListViewModelData;
                 }
                 else
                 {
@@ -346,6 +345,7 @@ namespace Rogue.API.Repository
 																											   where cpd.IsDeleted == false
                                                                                                                && cpd.ItemCategoryId == itemCategoryId
 																											   && itm.ParentItemCodeId == null
+                                                                                                               && cp.CustomerId == searchRequest.CustomerId
 																											   orderby cpd.ApprovedStatus
 																											   select new CustomerPriceSheetDetailListViewModel()
 																											   {

@@ -102,7 +102,13 @@ $(document).ready(function () {
             },
             success: function (res) {
                 if (res.Code == 200) {
-                    window.location.href = "Index";
+                    var customerIdTabs = localStorage.getItem('CustomerIdTabs');
+                    if (customerIdTabs && parseInt(customerIdTabs) > 0) {
+                        localStorage.removeItem('CustomerIdTabs');
+                        window.location.href = `/customer/edit?eqCusid=${customerIdTabs}&isListlocation=No&IsViewOnly=False`;
+                    } else {
+                        window.location.href = "Index";
+                    }
                     toastr.success(res.Message, "Success");
                 } else if (res.Code == 400) {
                     toastr.info(res.Message, "Validation");
@@ -756,64 +762,114 @@ function GetGridDataSourceRequest(gridName) {
     return request;
 }
 
-$(document).on("change", "#CustomerId", function (e) {
-    var _url = '/CustomerRepresentative/FillCustBranchs?custId=' + $(this).val();
-    $.ajax({
-        url: _url,
-        type: "Get",
-        dataType: "json",
-        traditional: true,
-        contentType: "application/json; charset=utf-8",
-        success: function (response, Status, xhr) {
-            if (response.Code == 200 && response.Data != undefined) {
-                $("#BranchsIds").empty();
-                //$("#BranchsIds").append("<option value>-- Select --</option>");
+//$(document).on("change", "#CustomerId", function (e) {
+//    var _url = '/CustomerRepresentative/FillCustBranchs?custId=' + $(this).val();
+//    $.ajax({
+//        url: _url,
+//        type: "Get",
+//        dataType: "json",
+//        traditional: true,
+//        contentType: "application/json; charset=utf-8",
+//        success: function (response, Status, xhr) {
+//            if (response.Code == 200 && response.Data != undefined) {
+//                $("#BranchsIds").empty();
+//                //$("#BranchsIds").append("<option value>-- Select --</option>");
 
-                if (response.Data.length > 0) {
-                    for (var i = 0; i < response.Data.length; i++) {
-                        $("#BranchsIds").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
-                    }
-                }
-                $("#BranchsIds").trigger("chosen:updated");
-            }
-            else {
-                $("#BranchsIds").empty();
-                //$("#BranchsIds").append("<option value>-- Select --</option>");
-            }
-        },
-        error: function () {
-            //NotifyMsg("An error has occured!!!", "danger");
-        }
-    });
+//                if (response.Data.length > 0) {
+//                    for (var i = 0; i < response.Data.length; i++) {
+//                        $("#BranchsIds").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
+//                    }
+//                }
+//                $("#BranchsIds").trigger("chosen:updated");
+//            }
+//            else {
+//                $("#BranchsIds").empty();
+//                //$("#BranchsIds").append("<option value>-- Select --</option>");
+//            }
+//        },
+//        error: function () {
+//            //NotifyMsg("An error has occured!!!", "danger");
+//        }
+//    });
 
-});
-$(document).on("change", "#CustomerId", function (e) {
-    var customerId = $(this).val();
-    var selectedSubCustomerId = $("#HiddenSubCustomerId").val();
-
-    $("#SubCustomerId").empty().append('<option value="">-- Select Sub-Customer --</option>');
+//});
+$(document).on("change", "#CustomerId", function () {
+    const customerId = $(this).val();
+    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
 
     if (!customerId) return;
 
     $.ajax({
-        url: '/CustomerRepresentative/GetSubCustomers?parentCustomerId=' + customerId,
-        type: 'GET',
-        success: function (res) {
-            console.log("API Response:", res);
-
-            if (Array.isArray(res) && res.length > 0) {
-                $.each(res, function (i, item) {
-                    $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
-                });
-            } else {
-                toastr.info("No sub-customers found.");
-            }
+        url: '/Common/GetSubCustomers?customerId=' + customerId,
+        type: "GET",
+        dataType: "json",
+        success: function (response) {
+            $.each(response.Data || [], function (i, item) {
+                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+            });
         },
         error: function () {
-            toastr.error("Failed to load sub-customers.", "Error");
+            toastr.error("Failed to load sub customers.");
         }
     });
 });
+
+$(document).on("change", "#BranchsIds", function () {
+    const selectedBranchIds = $("#BranchsIds").val(); // This will be an array since it's multi-select
+
+    $("#CustomerId").empty().append("<option value=''>-- Select Customer --</option>");
+    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+
+    if (!selectedBranchIds || selectedBranchIds.length === 0) return;
+
+    $.ajax({
+        url: '/Common/CustomerFilterByBranch',
+        type: "GET",
+        data: { branchIds: selectedBranchIds },
+        traditional: true,
+        dataType: "json",
+        success: function (response) {
+            if (response && response.length > 0) {
+                response.forEach(function (item) {
+                    $("#CustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+            } else {
+                toastr.warning("No customers found for the selected branch.");
+            }
+        },
+        error: function () {
+            toastr.error("Failed to load customers.");
+        }
+    });
+});
+
+//$(document).on("change", "#CustomerId", function (e) {
+//    var customerId = $(this).val();
+//    var selectedSubCustomerId = $("#HiddenSubCustomerId").val();
+
+//    $("#SubCustomerId").empty().append('<option value="">-- Select Sub-Customer --</option>');
+
+//    if (!customerId) return;
+
+//    $.ajax({
+//        url: '/CustomerRepresentative/GetSubCustomers?parentCustomerId=' + customerId,
+//        type: 'GET',
+//        success: function (res) {
+//            console.log("API Response:", res);
+
+//            if (Array.isArray(res) && res.length > 0) {
+//                $.each(res, function (i, item) {
+//                    $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+//                });
+//            } else {
+//                toastr.info("No sub-customers found.");
+//            }
+//        },
+//        error: function () {
+//            toastr.error("Failed to load sub-customers.", "Error");
+//        }
+//    });
+//});
 
 function showMoreBranches(data) {
     var ItemClassName = "";

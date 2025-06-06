@@ -1,0 +1,468 @@
+﻿@using Rogue.Common.Models
+@model Rogue.Common.Models.CustomerViewModel
+@{
+    if (Model.CustomerId > 0)
+        ViewData["Title"] = "Solo Manager | Edit Customer";
+    else
+        ViewData["Title"] = "Solo Manager | Add Customer";
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isListLocation = TempData["IsListLocation"];
+}
+
+<style>
+    .lblCusTax {
+        font-weight: bold;
+    }
+
+    #parentCustomerContainer .select2-container {
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .option-text {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .parent-label {
+        color: #666;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        <input type="hidden" id="hdnCustomerName" value="@Model.CustomerName" />
+                        <input type="hidden" id="hdnCustomerId" value="@Model.CustomerId" />
+                        @if (ViewBag.IsViewOnly)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">Customer</h1>
+                            @Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
+                        }
+                        else if (Model.CustomerId > 0)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
+                                <a href="@Url.Action("Index", "Customer")" class="text-danger">Customers</a> &gt;
+                                Edit Customer
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.CustomerName </span>
+                        }
+                        else
+                        {
+                            @if (isListLocation?.ToString() == "No")
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
+                                    <a href="@Url.Action("Index", "Customer")" class="text-danger">Customers</a> &gt;
+                                    Add Customer
+                                </h1>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a> &gt;
+                                    Add Customer
+                                </h1>
+                            }
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        <a class="ml-1 roundbtn" href="@(isListLocation?.ToString() == "No" ? Url.Action("Index", "Customer") : Url.Action("Index", "Receivables"))" title="Back">
+                            <i class="fas fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-tabs mt-3" id="customerTab" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="tab-customer" data-toggle="tab" href="#customer" role="tab">Customer Details</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-price-sheet" data-toggle="tab" href="#price-sheet" role="tab">Price Sheet</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-afe" data-toggle="tab" href="#afe" role="tab">AFE Numbers</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-lease" data-toggle="tab" href="#lease" role="tab">Lease Locations</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-rep" data-toggle="tab" href="#rep" role="tab">Representatives</a>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content" id="customerTabContent">
+                <div class="tab-pane fade show active" id="customer" role="tabpanel">
+                    @await Html.PartialAsync("_AddCustomer", Model)
+                </div>
+                <div class="tab-pane fade" id="price-sheet" role="tabpanel">
+                    @if (Model.CustomerId > 0){
+                        @await Html.PartialAsync("_CustomerPriceSheetPartial", Model.CustomerPriceSheetDetail)
+                    }
+                    </div>
+                <div class="tab-pane fade" id="lease" role="tabpanel">
+                    @await Html.PartialAsync("_AddLeaseLocation", Model.LeaseLocation)
+                </div>
+                <div class="tab-pane fade" id="rep" role="tabpanel">
+                    @await Html.PartialAsync("_AddCustomerRepresentative", Model.CustomerForeman)
+                </div>
+                <div class="tab-pane fade" id="afe" role="tabpanel">
+                    @await Html.PartialAsync("_AddAFENumbers", Model.AFENumber)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- BEGIN: Edit History -->
+<div class="col-md-12 mt-4">
+    <div class="bg-white boxshadow h-100">
+        <div class="border-bottom ptp10 pl-3 pr-3 pbp10">
+            <div class="row align-items-center">
+                <div class="col-12 font-size18 dark-black">Edit History</div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-12">
+                <div class="p-3">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered table-style text-nowrap mbp0">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                    <th>User</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.CustomerHistoryViewModels.Count; i++)
+                                {
+                                    <tr>
+                                        <td>@Model.CustomerHistoryViewModels[i].EffectDate</td>
+                                        <td>@Model.CustomerHistoryViewModels[i].Action</td>
+                                        <td>@Model.CustomerHistoryViewModels[i].ChangesMadeBy</td>
+                                        <td>@Model.CustomerHistoryViewModels[i].Notes</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="PaymentTermPopUp" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let suppressGlobalHideLoader = false;
+
+        function onAFEGridRequestStart(e) {
+            suppressGlobalHideLoader = true;
+            $("#divLoading").show();
+        }
+        function onAFEGridRequestEnd(e) {
+            suppressGlobalHideLoader = false;
+            originalHideLoader();
+        }
+
+</script>
+    <script>
+                 function onDataBoundCustomerPriceSheetList(e) {
+
+            let grid = $("#CustomerPriceSheetGrid").data("kendoGrid");
+
+               storeGridSortState(grid, "CustomerPriceSheetGrid");
+
+         highlightSortedColumn(grid, '@ViewBag.CustomerPriceSheetHighlightedColumn', '@ViewBag.CustomerPriceSheetColumnSortDirection');
+        }
+                function ReadParamPriceSheetTransport() {
+            var SearchText = document.getElementById('SearchText').value;
+            var CusId = $("#CustomerId").val();
+            return {
+                SearchText: SearchText,
+                customerId: CusId,
+                "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+        }
+                function CPSTaxableFilter(element) {
+            var form = element.closest("form");
+            form.find("select").remove();
+
+            element.kendoDropDownList({
+                dataTextField: "Text",
+                dataValueField: "Text",
+                dataSource: {
+                    transport: {
+                        read: "/Customer/CPSTaxableFilter"
+                    }
+                },
+                optionLabel: "--Select--"
+            });
+        }
+        $(document).ready(function () {
+        var customerName = $('#hdnCustomerName').val();
+        var customerId = $('#hdnCustomerId').val();
+        localStorage.setItem('CustomerIdTabs', customerId);
+        var afeGrid = $("#AFENumberGrid").data("kendoGrid");
+        var leaseGrid = $("#LeaseLocationGrid").data("kendoGrid");
+        var custRepGrid = $("#CustomerForeman").data("kendoGrid");
+
+        if(customerName != undefined && customerName != null && customerName != ""){
+        afeGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: customerName
+                }
+            ]
+        });
+                leaseGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: customerName
+                }
+            ]
+        });
+                custRepGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: customerName
+                }
+            ]
+        });
+        }else
+        {
+                    afeGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: "00000000-0000-0000-0000-000000000000"
+                }
+            ]
+        });
+                leaseGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: "00000000-0000-0000-0000-000000000000"
+                }
+            ]
+        });
+                custRepGrid.dataSource.filter({
+            logic: "and",
+            filters: [
+                {
+                    field: "CustomerName",
+                    operator: "contains",
+                    value: "00000000-0000-0000-0000-000000000000"
+                }
+            ]
+        });
+        }
+            $(document).on("submit", "#formCustProceSheet", function (e) {
+            CustomerPriceSheetValidation();
+            e.preventDefault();
+            var form = $(this);
+            form.ajaxSubmit({
+                beforeSubmit: function () {
+                    if (!form.valid()) {
+                        return false;
+                    }
+                    else {
+                        return true;
+                    }
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        window.location.href = "/Customer/CustomerPriceSheet?customerId=" + res.Data;
+                        toastr.success(res.Message, "Success");
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                Errors: function () {
+                    toastr.success("Server get error response.", "Success");
+                }
+            });
+            return false;
+        });
+
+        $(document).on("submit", "#formCustPrice", function (e) {
+            CustPriceValidation();
+            e.preventDefault();
+            var form = $(this);
+            form.ajaxSubmit({
+                beforeSubmit: function () {
+                    if (!form.valid()) {
+                        return false;
+                    }
+                    else {
+                        return true;
+                    }
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        toastr.success(res.Message, "Success");
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                Errors: function () {
+                    toastr.success("Server get error response.", "Success");
+                }
+            });
+            return false;
+        });
+        });
+                function CustPriceValidation() {
+            $("#formCustPrice").validate({
+                rules: {
+                    MarkUpPercentage: { required: true }
+                },
+                highlight: function (element) {
+                    $(element).closest('.form-group').addClass('has-error');
+                },
+                unhighlight: function (element) {
+                    $(element).closest('.form-group').removeClass('has-error');
+                },
+                errorPlacement: function (error, element) {
+                    if (element.parent('.input-group').length) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+        }
+                $(".AddCusPriceSheet").click(function (event) {
+            window.location.href = "/Customer/AddCustomerPriceSheet?customerId=" + $("#CustomerId").val();
+        });
+                function SearchVendor() {
+            $("#CustomerPriceSheetGrid").data("kendoGrid").dataSource.page(1);
+        }
+                function AllJTApproveOrReject(status) {
+            var idSArr = [];
+            var grid = $("#CustomerPriceSheetGrid").data("kendoGrid");
+
+            grid.tbody.find("input:checked").closest("tr").each(function (index) {
+                var row = $(this);
+                var grid = row.closest(".k-grid").data("kendoGrid");
+                var dataItem = grid.dataItem(row);
+                idSArr.push(dataItem.id);
+            });
+
+            if (idSArr.length > 0) {
+
+                var statusText = "";
+                if (status == "2") {
+                    if (!confirm('Are you sure, you want to Approve ?')) {
+                        return;
+                    }
+                    else {
+                        $.ajax({
+                            type: "POST",
+                            url: '/Customer/ApproveReject',
+                            data: { cIdS: idSArr, status: status },
+                            dataType: "json",
+                            success: function (res) {
+                                if (res.Code == 200) {
+                                    CommonGridRefresh();
+                                    toastr.success(res.Message, "Success");
+
+                                } else if (res.Code == 300) {
+                                    CommonGridRefresh();
+                                    toastr.info(res.Message, "Info");
+
+                                } else if (res.Code == 424) {
+                                    CommonGridRefresh();
+                                    toastr.error(res.Message, "Error");
+                                }
+                                else {
+                                    toastr.error(res.Msg, "Error");
+                                }
+                                $('.checkAllJTList').prop('checked', false);
+
+                            },
+                            error: function () {
+                                /*toastr.error("Error while inserting data", "Error");*/
+                            }
+                        });
+                        return false;
+                    }
+                }
+                else {
+                    if (!confirm('Are you sure, you want to Reject ?')) {
+                        return;
+                    }
+                    else {
+                        $("#modal-common").modal('show');
+                        $("#idsList").val(idSArr);
+                        $("#statusCode").val(3)
+                        $("#lblReason").text("Reject Reason ")
+                        $("#modal-common .modal-title").text("Reject Reason");
+                        return;
+                    }
+                }
+            }
+            else {
+                toastr.info("Please select at least one Price.", "Validation");
+            }
+        }
+        function ReadParamTransportGeneric() {
+            var SearchText = document.getElementById('SearchText').value;
+            return {
+                SearchText: SearchText,
+                "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+            }
+        }
+
+
+    </script>
+    <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    @*<script src="@Url.Content("~/js/Custome/CustomerPriceSheet.js")" asp-append-version="true"></script>*@
+    <script src="@Url.Content("~/js/Custome/JobCommissioner.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/LeaseLocation.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/AFENumber.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/Custome/Customer.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.6.0/js/bootstrap.bundle.min.js"></script>
+}

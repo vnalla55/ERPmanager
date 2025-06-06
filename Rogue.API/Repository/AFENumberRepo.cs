@@ -261,16 +261,19 @@ namespace Rogue.API.Repository
                             Value = c.CustomerId.ToString()
                         }).ToList();
 
-                    aFENumberViewModel.ListOfleaselocations = db.LeaseLocation
-                        .Where(r => r.Status == (int)StatusEnum.Active
-                                    && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                    && r.SubCustomerId == aFENumberViewModel.SubCustomerId)
-                        .OrderBy(r => r.LeaseLocationName)
-                        .Select(r => new SelectListItem
-                        {
-                            Text = r.LeaseLocationName,
-                            Value = r.LeaseLocationId.ToString()
-                        }).ToList();
+                    aFENumberViewModel.ListOfleaselocations = aFENumberViewModel.SubCustomerId.HasValue
+                    ? db.LeaseLocation
+                    .Where(r => r.Status == (int)StatusEnum.Active
+                    && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                    && r.SubCustomerId == aFENumberViewModel.SubCustomerId)
+                    .OrderBy(r => r.LeaseLocationName)
+                    .Select(r => new SelectListItem
+                    {
+                        Text = r.LeaseLocationName,
+                        Value = r.LeaseLocationId.ToString()
+                    }).ToList()
+                    : new List<SelectListItem>();
+
 
                     aFENumberViewModel.BranchIds = db.AFEBranchLocationMapping
                         .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
@@ -553,16 +556,17 @@ namespace Rogue.API.Repository
             {
                 AFENumberViewModel afeNumberViewModel = new AFENumberViewModel
                 {
-                    ListOfCustomer = (from r in db.Customer
-                                      where r.Status == (int)StatusEnum.Active
-                                      && r.ParentCustomerId == null && r.IsSubCustomer ==false
-                                      orderby r.CustomerName ascending
-                                      select new SelectListItem()
-                                      {
-                                          Text = r.CustomerName,
-                                          Value = r.CustomerId.ToString(),
-                                      }).ToList(),
+                    ListOfBranch = (from blm in db.BranchLocationCustomerMapping
+                                    join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
+                                    where bl.Status == (int)StatusEnum.Active
+                                    orderby bl.BranchLocationName
+                                    select new SelectListItem
+                                    {
+                                        Text = bl.BranchLocationName,
+                                        Value = bl.BranchId.ToString()
+                                    }).Distinct().ToList()
                 };
+
                 return afeNumberViewModel;
             }
             catch (Exception ex)
@@ -571,6 +575,7 @@ namespace Rogue.API.Repository
                 return null;
             }
         }
+
 
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, string adminUserId)
         {
@@ -1085,7 +1090,6 @@ namespace Rogue.API.Repository
 
             return response;
         }
-
 
         public ApiResponseModel DeleteImageCountItem(string AfeNumberProperty, string itemCodeId)
         {

@@ -621,15 +621,15 @@ namespace Rogue.API.Repository
             {
                 LeaseLocationViewModel leaseLocationViewModel = new LeaseLocationViewModel
                 {
-                    ListOfCustomer = (from r in db.Customer
-                                      where r.Status == (int)StatusEnum.Active
-                                      && r.ParentCustomerId == null && r.IsSubCustomer ==false
-                                      orderby r.CustomerName ascending
-                                      select new SelectListItem()
-                                      {
-                                          Text = r.CustomerName,
-                                          Value = r.CustomerId.ToString(),
-                                      }).ToList(),
+                    ListOfBranchs = (from blm in db.BranchLocationCustomerMapping
+                                    join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
+                                    where bl.Status == (int)StatusEnum.Active
+                                    orderby bl.BranchLocationName
+                                    select new SelectListItem
+                                    {
+                                        Text = bl.BranchLocationName,
+                                        Value = bl.BranchId.ToString()
+                                    }).Distinct().ToList(),
                     ListOfStatus = (from r in db.Status
                                     where r.Description != "Deleted"
                                     orderby r.Description ascending

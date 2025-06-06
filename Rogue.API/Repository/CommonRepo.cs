@@ -619,8 +619,10 @@ namespace Rogue.API.Repository
         /// </returns>
         ApiResponseModel CheckOpenPOCriteriaStatus(Guid purchaseOrderId);
         ApiResponseModel SaveOrUpdateColumnWidth(AddGridColumnRequest request, Guid currentUserId);
-   
         DataTable ToDataTable<T>(List<T> items);
+        ApiResponseModel GetCustomersByBranchIds(List<long> branchIds);
+        List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
+
     }
     public class CommonRepo : ICommonRepo
     {
@@ -7288,6 +7290,72 @@ p => p.SortDirection);
             }
 
             return dataTable;
+        }
+        public ApiResponseModel GetCustomersByBranchIds(List<long> branchIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (branchIds == null || branchIds.Count == 0)
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "No branch selected.";
+                    response.Data = new List<SelectListItem>();
+                    return response;
+                }
+
+                var ListOfCustomer = (from map in db.BranchLocationCustomerMapping
+                                      join c in db.Customer on map.CustomerId equals c.CustomerId
+                                      where branchIds.Contains(map.BranchId)
+                                            && c.Status == (int)StatusEnum.Active
+                                            && c.ParentCustomerId == null
+                                            && c.IsSubCustomer == false
+                                      orderby c.CustomerName
+                                      select new SelectListItem
+                                      {
+                                          Text = c.CustomerName,
+                                          Value = c.CustomerId.ToString()
+                                      })
+                                      .Distinct()
+                                      .ToList();
+
+                response.Code = 200;
+                response.Data = ListOfCustomer;
+                response.Message = ListOfCustomer.Any() ? "CustomersList Success." : "No customers found.";
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetCustomersByBranchIds - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to load customers.";
+                response.Data = new List<SelectListItem>();
+                return response;
+            }
+        }
+        public List<SelectListItem> GetSubCustomersByParent(long parentCustomerId)
+        {
+            try
+            {
+                var subCustomers = (from c in db.Customer
+                                    where c.Status == (int)StatusEnum.Active
+                                          && c.IsSubCustomer == true
+                                          && c.ParentCustomerId == parentCustomerId
+                                    orderby c.CustomerName
+                                    select new SelectListItem
+                                    {
+                                        Text = c.CustomerName,
+                                        Value = c.CustomerId.ToString()
+                                    }).ToList();
+
+                return subCustomers;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo GetSubCustomersByParent - {ex}");
+                return new List<SelectListItem>();
+            }
         }
 
     }
