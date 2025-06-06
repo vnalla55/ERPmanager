@@ -47,6 +47,7 @@ namespace Rogue.API
             services.AddDbContext<RogueDbContext>(options =>
                      options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
             services.AddScoped<IUserRepo, UserRepo>();
+            services.AddScoped<IJobTicketCategoryRepo, JobTicketCategoryRepo>();
             services.AddScoped<IJwtHelper, JwtHelper>();
             services.AddScoped<IClaimsHelper, ClaimsHelper>();
             services.AddScoped<IUserRolePermisssionRepo, UserRolePermisssionRepo>();
