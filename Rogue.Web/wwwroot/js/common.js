@@ -24,7 +24,9 @@
         if (xhr.status == 401) {
             location.reload(true);
         }
-        hideLoader();
+        if (typeof skipGlobalLoader === 'undefined' || !skipGlobalLoader) {
+            hideLoader();
+        }
     });
 
     $(".DecimalsTwoFixed").on('blur', function () {

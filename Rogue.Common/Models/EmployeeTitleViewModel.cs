@@ -36,7 +36,8 @@ namespace Rogue.Common.Models
 
         public string ApprovedBy { get; set; }
         public string RejectReason { get; set; } = string.Empty;
-
+        public bool IsItem { get; set; }
+        public Guid? ItemCodeId { get; set; }
         public EmployeeTitleViewModel()
         {
         }

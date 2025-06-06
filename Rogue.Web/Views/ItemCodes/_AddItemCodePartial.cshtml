@@ -1,0 +1,486 @@
+﻿@using Kendo.Mvc.UI;
+@using Rogue.Common.Models;
+@model Rogue.Common.Models.ItemCodeViewModel
+@{
+    if (Model.ItemCodeId != Guid.Empty)
+        ViewData["Title"] = "Solo Manager | Edit Item";
+    else
+        ViewData["Title"] = "Solo Manager |  Add Item";
+
+    var isListLocation = TempData["IsListLocation"];
+    bool isUpdatePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcodes" && m.MenuItemActionName == "Update" && m.IsAccess).Any());
+    bool isDeletePerm = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcodes" && m.MenuItemActionName == "Delete" && m.IsAccess).Any());
+    bool isApproveOrReject = (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "itemcodes" && m.MenuItemActionName == "Approve/Reject" && m.IsAccess).Any());
+    int isUpdatePermInt = isUpdatePerm == true ? 1 : 0;
+    int isDeletePermInt = isDeletePerm == true ? 1 : 0;
+    int isApproveOrRejectInt = isApproveOrReject == true ? 1 : 0;
+    var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
+    var IsNAdmin = UserSession.UserRoles.Contains("Admin");
+    int IsAdminPermInt = IsAdmin == true ? 1 : 0;
+}
+<head>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <style>
+        table #itemCodeHistory th {
+            display: block !important;
+        }
+
+        #parentGLCodeContainer .select2-container {
+            display: block !important;
+            width: 100% !important;
+        }
+
+        #parentCategoryContainer .select2-container {
+            display: block !important;
+            width: 100% !important;
+        }
+
+        .option-text {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .parent-label {
+            color: #666; /* Optional: change color for clarity */
+        }
+    </style>
+</head>
+<section class="content-topspace">
+    <div class="container-fluid">
+        @using (Html.BeginForm("SaveOrUpdate", "ItemCodes", FormMethod.Post, new { @id = "formItemCodes", enctype = "multipart/form-data" }))
+        {
+            <div id="parentHorizontalTab" class="mt-3">
+                <div class="resp-tabs-container hor_1 boxshadow">
+                    <div class="page1 p-3">
+                        <div class="row gutter-20">
+                            @Html.HiddenFor(p => p.ItemCodeId)
+
+                            <div class="col-sm-12 col-md-6">
+                                <div id="parentCategoryContainer">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Item Category</label>
+                                        <samp class="text-danger">*</samp>
+                                        <div class="form-group">
+                                            @functions {
+                                            async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null)
+                                            {
+                                                foreach (var item in categories)
+                                                {
+                                                    // Indentation for each level using non-breaking spaces
+                                                    string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                    string currentParentLabel = parentName == null ? /* item.CategoryName */ string.Empty : $"Sub of {parentName}";
+                                                    //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                    // Render the option element with data attributes for self and parent labels
+                                                    <text>
+                                                        @if (Convert.ToString(Model.ItemCategoryId).ToLower() == Convert.ToString(item.Id))
+                                                        {
+                                                            <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                                @Html.Raw(indent)@item.CategoryName
+                                                            </option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                                @Html.Raw(indent)@item.CategoryName
+                                                            </option>
+                                                        }
+                                                    </text>
+
+                                                    // Recursively render child items
+                                                    var childItems = Model.ListOfCategories.Where(x => x.ParentId == item.Id);
+                                                    if (childItems.Any())
+                                                    {
+                                                        await RenderOptions(childItems, selectedId, level + 1, item.CategoryName);
+                                                    }
+                                                }
+                                                await Task.CompletedTask;
+                                            }
+                                        }
+
+                                        <select id="ItemCategoryId" class="form-control ItemCategoryId" name="ItemCategoryId">
+                                            <option value="">-- Select --</option>
+                                            @{
+                                                    var rootItemscat = Model.ListOfCategories.Where(x => x.ParentId == null || x.ParentId <= 0);
+                                                    await RenderOptions(rootItemscat, Model.ItemCategoryId);
+                                                }
+                                            </select>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Item Class <samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for=@Model.ItemName>Item Name <samp class="text-danger">*</samp></label>
+                                    @Html.TextBoxFor(p => p.ItemName, "", new { @class = "form-control", @maxlength = "50" })
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for=@Model.ItemCodeName>Item Code <samp class="text-danger">*</samp></label>
+                                    @Html.TextBoxFor(p => p.ItemCodeName, "", new { @class = "form-control", @maxlength = "50" })
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6 col-md-4">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Item description <samp class="text-danger">*</samp></label>
+                                    <input type="hidden" id="hdnItemDescription" value="@Model.ItemDescription">
+                                    @Html.TextBoxFor(p => p.ItemDescription, "", new { @class = "form-control ItemDescription", @maxlength = "250" })
+                                    @Html.DropDownListFor(m => m.ItemDescriptionTitle, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text"), "-- Select --", new { @class = "form-control ItemDescriptionTitle", style = "display: none;" })
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-2">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Status<samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.Status, new SelectList(Model.ListOfStatus, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.Status, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Serial Number <samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.SerialNumber, new SelectList(Model.ListOfSerialNumber, "Value", "Text"), new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.SerialNumber, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-4 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Stocked Items <samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.StockedItems, new SelectList(Model.ListOfStockedItems, "Value", "Text"), new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.StockedItems, "", new { @style = "color:red" })
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1"> <b>Select GL Code - Income</b> <samp class="text-danger">*</samp> </label>
+                                    <div class="form-group">
+                                        @functions {
+                                        async Task RenderOptions(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
+                                        {
+                                            foreach (var item in glCodes)
+                                            {
+                                                // Indentation for each level using non-breaking spaces
+                                                string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                                                //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                // Render the option element with data attributes for self and parent labels
+                                                <text>
+                                                    @if (Convert.ToString(Model.GLCodeIdIncome).ToLower() == Convert.ToString(item.Id).ToLower())
+                                                    {
+                                                        <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                            @Html.Raw(indent)@item.GLCode
+                                                        </option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                            @Html.Raw(indent)@item.GLCode
+                                                        </option>
+                                                    }
+                                                </text>
+
+                                                // Recursively render child items
+                                                var childItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == item.Id);
+                                                if (childItems.Any())
+                                                {
+                                                    await RenderOptions(childItems, selectedId, level + 1, item.GLCode);
+                                                }
+                                            }
+                                            await Task.CompletedTask;
+                                        }
+                                    }
+
+                                    <select id="GLCodeIdIncome" class="form-control GLCodeIdIncome" name="GLCodeIdIncome">
+                                        <option value="">-- Select --</option>
+                                        @{
+                                                var rootItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == null);
+                                                await RenderOptions(rootItems, Model.GLCodeIdIncome);
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3 col-md-2">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Attach to customer rate? <samp class="text-danger">*</samp></label>
+                                    <div class="clearfix">
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsCustomerRate, true) Yes
+                                        </label>
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsCustomerRate, false) No
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-3 col-md-1">
+                                <div class="form-group position-relative">
+                                    <label for="IsTaxable">Is Taxable <samp class="text-danger">*</samp></label>
+                                    <div class="clearfix">
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsTaxable, true) Yes
+                                        </label>
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsTaxable, false) No
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1"><b>Select GL Code - Expense Billable</b> <samp class="text-danger">*</samp> </label>
+                                    <div class="form-group">
+                                        @functions {
+                                        async Task RenderOptionsExpense(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
+                                        {
+                                            foreach (var item in glCodes)
+                                            {
+                                                // Indentation for each level using non-breaking spaces
+                                                string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                                                //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                // Render the option element with data attributes for self and parent labels
+                                                <text>
+                                                    @if (Convert.ToString(Model.GLCodeIdExpense).ToLower() == Convert.ToString(item.Id).ToLower())
+                                                    {
+                                                        <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                            @Html.Raw(indent)@item.GLCode
+                                                        </option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                            @Html.Raw(indent)@item.GLCode
+                                                        </option>
+                                                    }
+                                                </text>
+
+                                                // Recursively render child items
+                                                var childItems = Model.ListOfGLCodeExpense.Where(x => x.ParentId == item.Id);
+                                                if (childItems.Any())
+                                                {
+                                                    await RenderOptionsExpense(childItems, selectedId, level + 1, item.GLCode);
+                                                }
+                                            }
+                                            await Task.CompletedTask;
+                                        }
+                                    }
+
+                                    <select id="GLCodeIdExpense" class="form-control GLCodeIdExpense" name="GLCodeIdExpense">
+                                        <option value="">-- Select --</option>
+                                        @{
+                                                var rootItemsExpense = Model.ListOfGLCodeExpense.Where(x => x.ParentId == null);
+                                                await RenderOptionsExpense(rootItemsExpense, Model.GLCodeIdExpense);
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1"><b>Select GL Code - Expense Non-Billable</b> <samp class="text-danger">*</samp> </label>
+                                    <div class="form-group">
+                                        @functions {
+                                        async Task RenderOptionsExpenseNonBillable(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
+                                        {
+                                            foreach (var item in glCodes)
+                                            {
+                                                // Indentation for each level using non-breaking spaces
+                                                string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
+                                                string currentParentLabel = parentName == null ? item.AccountType : $"Sub of {parentName}";
+                                                //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+
+                                                // Render the option element with data attributes for self and parent labels
+                                                <text>
+                                                    @if (Convert.ToString(Model.GLCodeIdExpenseNonBillable).ToLower() == Convert.ToString(item.Id).ToLower())
+                                                    {
+                                                        <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                                            @Html.Raw(indent)@item.GLCode
+                                                        </option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                                            @Html.Raw(indent)@item.GLCode
+                                                        </option>
+                                                    }
+                                                </text>
+
+                                                // Recursively render child items
+                                                var childItems = Model.ListOfGLCodeExpenseNonBillable.Where(x => x.ParentId == item.Id);
+                                                if (childItems.Any())
+                                                {
+                                                    await RenderOptionsExpenseNonBillable(childItems, selectedId, level + 1, item.GLCode);
+                                                }
+                                            }
+                                            await Task.CompletedTask;
+                                        }
+                                    }
+
+                                    <select id="GLCodeIdExpenseNonBillable" class="form-control GLCodeIdExpenseNonBillable" name="GLCodeIdExpenseNonBillable">
+                                        <option value="">-- Select --</option>
+                                        @{
+                                                var rootItemsExpenseNonBilliable = Model.ListOfGLCodeExpenseNonBillable.Where(x => x.ParentId == null);
+                                                await RenderOptionsExpenseNonBillable(rootItemsExpenseNonBilliable, Model.GLCodeIdExpenseNonBillable);
+                                            }
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <div class="row align-items-center">
+                <div class="col-md-12 mt-3 text-right">
+                    @if (isListLocation.ToString() == "No")
+                    {
+                        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ItemCodes/Index'">Cancel</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Purchases/Index'">Cancel</button>
+                    }
+                    <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+                </div>
+            </div>
+
+            @Html.HiddenFor(p => p.MItemCodeDeleteIds, new { @class = "MItemCodeDeleteIds" })
+
+        }
+    </div>
+</section>
+<div class="modal fade" id="StatusModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <input type="hidden" id="UniqueId">
+                <input type="hidden" id="GridDataUid">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="AddMoreItem" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" onclick="location.reload()" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-PriceCostAppRej">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Reject Reason</h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div class="form-group position-relative">
+                        <input type="hidden" id="statusCode" name="statusCode" value="" />
+                        <input type="hidden" id="id" name="id" value="" />
+                        <label for="txtReason">Reject Reason <samp class="text-danger">*</samp></label>
+                        <textarea id="txtReason" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="ml-2 btn btn-danger" id="btnSave">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modal-VendorTaxRateAppRej">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Reject Reason</h5>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div class="form-group position-relative">
+                        <input type="hidden" id="statusCode" name="statusCode" value="" />
+                        <input type="hidden" id="id" name="id" value="" />
+                        <label for="txtReasons">Reject Reason <samp class="text-danger">*</samp></label>
+                        <textarea id="txtReasons" class="form-control"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary btn-dark" data-dismiss="modal">
+                    Cancel
+                </button>
+                <button type="button" class="ml-2 btn btn-danger" id="btnDone">
+                    Ok
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
