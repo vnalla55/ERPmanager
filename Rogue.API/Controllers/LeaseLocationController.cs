@@ -185,9 +185,8 @@ namespace Rogue.API.Controllers
         /// <br/>Returns <see cref="HttpStatusCode.InternalServerError"/> if an exception occurs during the operation.
         /// <br/>On successful deletion, returns a status code indicating the result of the deletion operation.
         /// </returns>
-        [HttpDelete]
-        [Route("Delete")]
-        public IActionResult Delete(string leaselocationId)
+        [HttpDelete("Delete")]
+        public IActionResult Delete([FromQuery] string leaselocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try

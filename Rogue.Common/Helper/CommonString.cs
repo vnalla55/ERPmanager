@@ -87,6 +87,7 @@ namespace Rogue.Common.Helper
         public const string BidItemApproval = "Add Bid Item";
         public const string BundleApproval = "Add Bundle";
         public const string LeaseLocationApproval = "Add Lease Location";
+        public const string JobTicketCategoryApproval = "Add JobTicketCategory ";
         public const string AFENumerApproval = "AFE/Cost Code";
         public const string UserApproval = "Add User";
         public const string EmployeeApproval = "Add Employee";

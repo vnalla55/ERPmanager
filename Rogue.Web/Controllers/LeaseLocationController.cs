@@ -365,11 +365,13 @@ namespace Rogue.Web.Controllers
         [ValidateUserPermission("Delete")]
         public IActionResult Delete(Guid Id)
         {
+            var leaseLocationId = Id.ToString();
             ApiResponseModel response = new ApiResponseModel();
+            var tokenValue = "";
             try
             {
-                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("LeaseLocation/Delete?leaselocationId=" + Id, tokenValue);
+                tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.DeleteAsync("LeaseLocation/Delete?leaselocationId=" + leaseLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -382,7 +384,7 @@ namespace Rogue.Web.Controllers
             catch (Exception ex)
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = ex.Message;
+                response.Message = $"{ex.Message}";
 
                 _logger.LogError($"LeaseLocation - Delete  {ex.Message}");
                 return Json(response);
