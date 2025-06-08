@@ -76,7 +76,7 @@
             {
                 <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllDelete()" title="Delete"><i class='fas fa-trash-alt'></i></a>
             }
-            <a class="ml-1 roundbtn" href=@Url.Action("Index","Receivables") title="Back"><i class="fas fa-arrow-left"></i></a>
+            <a class="ml-1 roundbtn" href=@Url.Action("Index", "Receivables") title="Back"><i class="fas fa-arrow-left"></i></a>
         </div>
     </div>
     <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
@@ -106,59 +106,59 @@
     <div class="row mt-3 mt-xl-3 mb-2">
         <div class="col-md-12">
             <div class="bg-white boxshadow h-100">
-                                @(Html.Kendo().Grid<Rogue.Common.Models.FieldTicketBilingTypeViewModel>
-    ()
-    .Name("BillingTypesGrid")
-    .Columns(columns =>
-    {
-        columns.Bound(c => c.BilingTypeId).Hidden();
-                        if (IsAdmin)
-                        {
-                            columns.Bound(c => c.BilingTypeId).Width("5%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
-                        }
-        @*columns.Select().Width(30);*@
-                //columns.Bound(c => c.BilingTypeName);
-    if (isUpdatePerm)
-    {
-            columns.Bound(c => c.BilingTypeName).Width("15%").Title("Billing Type Name").HeaderHtmlAttributes((new { @class = "text-left" }))
-                        .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + "" +
-                        "" +
-                        "> #= BilingTypeName #</a>" + "#} #");//.Filterable(f => f.UI("BillingTypeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-    }
-    else
-    {
-            columns.Bound(c => c.BilingTypeName).Width("15%").Title("Billing Type Name");//.Filterable(f => f.UI("BillingTypeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-    }
+                @(Html.Kendo().Grid<Rogue.Common.Models.FieldTicketBilingTypeViewModel>
+                                ()
+                                .Name("BillingTypesGrid")
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.BilingTypeId).Hidden();
+                                    if (IsAdmin)
+                                    {
+                                        columns.Bound(c => c.BilingTypeId).Width("5%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
+                                    }
+                                      @*columns.Select().Width(30);*@
+                                    //columns.Bound(c => c.BilingTypeName);
+                                    if (isUpdatePerm)
+                                    {
+                                        columns.Bound(c => c.BilingTypeName).Width("15%").Title("Billing Type Name").HeaderHtmlAttributes((new { @class = "text-left" }))
+                                        .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + "" +
+                                        "" +
+                                        "> #= BilingTypeName #</a>" + "#} #");//.Filterable(f => f.UI("BillingTypeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                    }
+                                    else
+                                    {
+                                        columns.Bound(c => c.BilingTypeName).Width("15%").Title("Billing Type Name");//.Filterable(f => f.UI("BillingTypeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                    }
 
-        columns.Bound(c => c.CodeName).Width("20%").Title("Code Name");//.Filterable(f => f.UI("BillingTypeCodeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(c => c.BranchesName).Width("30%").Title("Branches Name").ClientTemplate("#=ShowLeaseLocation(data)#");
-    columns.Bound(c => c.CreatedDate).Width("15%").Title("Date Added").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
-       @* columns.Bound(u => u.BilingTypeId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("DetailView", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-eye'></i></a>" + "##").Filterable(false).Sortable(false);*@
-       columns.Bound(u => u.BilingTypeId).Width("20%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(" + @isDeletePermInt + "==1 && IsSystemRecord == false){# <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteBillingType(\"${ BilingTypeId }\");'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
-    })
-    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
-    .Sortable()
-    .Scrollable()
-    .Pageable(pageable =>
-    {
-        pageable.Refresh(true);
-        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
-    })
-    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
-    .Contains("Contains")
-    .DoesNotContain("Does Not Contain")
-    .StartsWith("Starts With")
-    .EndsWith("Ends With")
-    .IsEqualTo("Is Equal To")
-    .IsNotEqualTo("Is Not Equal To")
-    )))
-    .DataSource(dataSource => dataSource.Ajax()
-    .Model(model => model.Id(p => p.BilingTypeId))
-    .Read(read => read.Action("GetAllFieldTicketBillingTypes", "BillingType").Data("ReadParamTransport"))
-    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
-    .ServerOperation(true)
-    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
-    )
+                                    columns.Bound(c => c.CodeName).Width("20%").Title("Code Name");//.Filterable(f => f.UI("BillingTypeCodeNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                    columns.Bound(c => c.BranchesName).Width("30%").Title("Branches Name").ClientTemplate("#=ShowLeaseLocation(data)#");
+                                    columns.Bound(c => c.CreatedDate).Width("15%").Title("Date Added").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");
+                                                                                                                                                                                                             @* columns.Bound(u => u.BilingTypeId).Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' href='" + Url.Action("Edit", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' href='" + Url.Action("DetailView", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-eye'></i></a>" + "##").Filterable(false).Sortable(false);*@
+                                    columns.Bound(u => u.BilingTypeId).Width("20%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>#}#" + "#if(" + @isDetailViewPermInt + "==1){# <a class='grid-icon' href='" + Url.Action("DetailView", "BillingType", new { billingid = "#= BilingTypeId #" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>#}#" + "#if(" + @isDeletePermInt + "==1 && IsSystemRecord == false){# <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteBillingType(\"${ BilingTypeId }\");'><i class='fas fa-trash-alt'></i></span>#}# ##").Filterable(false).Sortable(false);
+                                })
+                                .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+                                .Sortable()
+                                .Scrollable()
+                                .Pageable(pageable =>
+                                {
+                                    pageable.Refresh(true);
+                                    pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+                                })
+                                .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+                                .Contains("Contains")
+                                .DoesNotContain("Does Not Contain")
+                                .StartsWith("Starts With")
+                                .EndsWith("Ends With")
+                                .IsEqualTo("Is Equal To")
+                                .IsNotEqualTo("Is Not Equal To")
+                                )))
+                                .DataSource(dataSource => dataSource.Ajax()
+                                .Model(model => model.Id(p => p.BilingTypeId))
+                                .Read(read => read.Action("GetAllFieldTicketBillingTypes", "BillingType").Data("ReadParamTransport"))
+                                .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+                                .ServerOperation(true)
+                                ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+                                )
             </div>
         </div>
     </div>
@@ -200,7 +200,7 @@
         </div>
     </div>
 </div>
-@section Scripts{
+@section Scripts {
     <script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
     <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />

@@ -152,17 +152,17 @@ $(document).ready(function () {
         else {
             grid.hideColumn("CustomerName");
         }
-        if (findValueInArray("Date Added", ColumnName)) {
-            grid.showColumn("CreatedDate");
-        }
-        else {
-            grid.hideColumn("CreatedDate");
-        }
         if (findValueInArray("Branches Name", ColumnName)) {
             grid.showColumn("BranchesName");
         }
         else {
             grid.hideColumn("BranchesName");
+        }
+        if (findValueInArray("Date Added", ColumnName)) {
+            grid.showColumn("CreatedDate");
+        }
+        else {
+            grid.hideColumn("CreatedDate");
         }
         if (findValueInArray("Status", ColumnName)) {
             grid.showColumn("ApprovedStatus");
