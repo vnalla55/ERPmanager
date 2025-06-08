@@ -158,7 +158,7 @@
                         }
                         columns.Bound(c => c.CustomerName).Width(150).Title("Customer Name");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.BranchName).Width(160).Title("Branch Name").ClientTemplate("#=ShowLeaseLocation(data)#").Filterable(false);
-                        columns.Bound(c => c.AFENumber).Width(160).Title("AFE # / Property #");//.Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.AFENumber).Width(160).Title("AFE # / Project #");//.Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.Address).Width(280).Title("Address");
                         columns.Bound(c => c.State).Width(120);//.Title("State").Filterable(f => f.UI("StateFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.County).Width(120);//.Title("County").Filterable(f => f.UI("CountryFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);

@@ -57,13 +57,12 @@
                     {
                         <option data-icon="fas fa-ellipsis-v" selected="">Job Type Name</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Branches Name</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">Code Name</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">Billig Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">GL Code Income</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Billing Type</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Item Category</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Tax Applicable</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Date Added</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">Approved By</option>
                     }
                 </select>
                 <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
@@ -143,7 +142,7 @@
                         .Filterable(false);
 
                         columns.Bound(c => c.BranchesName).Width("30%").Title("Branches Name").ClientTemplate("#=ShowLeaseLocation(data)#").Filterable(false);
-                        columns.Bound(c => c.BilligTypeName).Width("30%").Title("Billig Type").ClientTemplate("#=ShowBilligType(data)#").Filterable(false);
+                        columns.Bound(c => c.BilligTypeName).Width("30%").Title("Billing Type").ClientTemplate("#=ShowBilligType(data)#").Filterable(false);
                         columns.Bound(c => c.ItemCategoryName).Width("30%").Title("Item Category").ClientTemplate("#=ShowItemCategory(data)#").Filterable(false);
                         columns.Bound(c => c.TaxApplicable).Width("15%").Title("Tax Applicable");//.Filterable(f => f.UI("TaxableFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(true).Filterable(true); ;
                         columns.Bound(c => c.CreatedDate).Width("15%").Title("Date Added").ClientTemplate("#= CreatedDate ? kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') : '' #");

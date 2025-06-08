@@ -144,7 +144,7 @@ $(document).ready(function () {
         else {
             grid.hideColumn("BranchName");
         }
-        if (findValueInArray("AFE # / Property #", ColumnName)) {
+        if (findValueInArray("AFE # / Project #", ColumnName)) {
             grid.showColumn("AFENumber");
         }
         else {
@@ -213,46 +213,46 @@ function gridLoadHideColumn() {
     var _url = '/LeaseLocation/GetGridColumnDynamic';
     $.ajax({
         url: _url,
-        type: "Get",
+        type: "GET",
         dataType: "json",
-        traditional: true,
-        contentType: "application/json; charset=utf-8",
-        success: function (response, Status, xhr) {
+        success: function (response) {
             if (response.Code == 200 && response.Data != null) {
-                response.Data.forEach(function (item) {
-                    var grid = $("#LeaseLocationGrid").data("kendoGrid");
-                    if (grid != undefined) {
-                        var ColumnName = item.ColumnName;
-                        if (item.IsVisible) {
-                            grid.showColumn(ColumnName);
-                        } else {
-                            grid.hideColumn(ColumnName);
-                        }
-                    }
+                const grid = $("#LeaseLocationGrid").data("kendoGrid");
+                if (!grid) return;
+
+                const columnConfig = response.Data;
+
+                // Apply visibility settings
+                columnConfig.forEach(item => {
+                    if (item.IsVisible)
+                        grid.showColumn(item.ColumnName);
+                    else
+                        grid.hideColumn(item.ColumnName);
                 });
 
-                var newOrder = response.Data;
-                newOrder.unshift({ ColumnName: 'Select' });
-                var grid = $("#LeaseLocationGrid").data("kendoGrid");
+                // Reorder columns
+                const allColumns = grid.columns;
+                const selectColumn = allColumns.find(c => c.field === "Select" || c.title === "Select");
 
-                for (var i = 0; i < newOrder.length; i++) {
-                    var field = newOrder[i];
-                    if (grid != undefined) {
-                        $(grid.columns).each(function () {
-                            if (this.field === "Select" || this.title === "Select") {
-                                grid.reorderColumn(0, this); // Move "select" to index 0
-                            } else {
-                                if (this.field === field.ColumnName) {
-                                    grid.reorderColumn(i, this);
-                                }
-                            }
-                        });
-                    }
+                columnConfig
+                    .sort((a, b) => a.SortOrder - b.SortOrder)
+                    .forEach((item, index) => {
+                        const column = allColumns.find(c => c.field === item.ColumnName);
+                        if (column) {
+                            // Reserve 0 for select column
+                            const targetIndex = (selectColumn && column !== selectColumn) ? index + 1 : index;
+                            grid.reorderColumn(targetIndex, column);
+                        }
+                    });
+
+                // Ensure Select column is at 0 if it exists
+                if (selectColumn) {
+                    grid.reorderColumn(0, selectColumn);
                 }
-
             }
         },
         error: function () {
+            console.error("Failed to load column settings");
         }
     });
 }
@@ -732,7 +732,7 @@ function LeaseLocationValidation() {
             AFENumber: { maxlength: 100 },
             //ZipCode: { Address: 20 },
             ZipCode: { maxlength: 10, regexes: "^[0-9]{5}(?:-[0-9]{4})?$" },
-             Latitude: { maxlength: 255 },
+            Latitude: { maxlength: 255 },
             Longitude: { maxlength: 255 },
         },
         highlight: function (element) {
@@ -1263,42 +1263,42 @@ function AllDelete() {
     });
 
     if (idSArr.length > 0) {
-        
-            if (!confirm('Are you sure, you want to Delete ?')) {
-                return;
-            }
-            else {
-                $.ajax({
-                    type: "POST",
-                    url: '/LeaseLocation/AllDelete',
-                    data: { ids: idSArr},
-                    dataType: "json",
-                    success: function (res) {
-                        if (res.Code == 200) {
-                            CommonGridRefresh();
-                            toastr.success(res.Message, "Success");
 
-                        } else if (res.Code == 300) {
-                            CommonGridRefresh();
-                            toastr.info(res.Message, "Info");
+        if (!confirm('Are you sure, you want to Delete ?')) {
+            return;
+        }
+        else {
+            $.ajax({
+                type: "POST",
+                url: '/LeaseLocation/AllDelete',
+                data: { ids: idSArr },
+                dataType: "json",
+                success: function (res) {
+                    if (res.Code == 200) {
+                        CommonGridRefresh();
+                        toastr.success(res.Message, "Success");
 
-                        } else if (res.Code == 424) {
-                            CommonGridRefresh();
-                            toastr.error(res.Message, "Error");
-                        }
-                        else {
-                            CommonGridRefresh();
-                            toastr.error(res.Message, "Error");
-                        }
-                        $('.checkAllJTList').prop('checked', false);
+                    } else if (res.Code == 300) {
+                        CommonGridRefresh();
+                        toastr.info(res.Message, "Info");
 
-                    },
-                    error: function () {
-                        /*toastr.error("Error while inserting data", "Error");*/
+                    } else if (res.Code == 424) {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
                     }
-                });
-                return false;
-            }
+                    else {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
+                    }
+                    $('.checkAllJTList').prop('checked', false);
+
+                },
+                error: function () {
+                    /*toastr.error("Error while inserting data", "Error");*/
+                }
+            });
+            return false;
+        }
     }
     else {
         toastr.info("Please select at least one Lease Location.", "Validation");
