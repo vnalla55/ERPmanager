@@ -535,8 +535,8 @@
                             } *@
 							@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Generate Invoice" && m.IsAccess).Any())
 							{
-								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoiceMultple" onclick="location.href='#'">Generate Individual invoices</button>
-								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoice" onclick="location.href='#'">Combine & Generate Invoice</button>
+								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoiceMultple">Generate Individual invoices</button>
+								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoice">Combine & Generate Invoice</button>
 							}
 							@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Export" && m.IsAccess).Any())
 							{
