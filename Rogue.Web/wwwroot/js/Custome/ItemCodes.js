@@ -476,9 +476,11 @@ $(document).on("submit", "#formVendorTaxRate", function (e) {
             }
             $("#StatusModel #UniqueId").val('');
             $("#StatusModel").modal('hide');
+            $("#divLoading").hide();
         },
         Errors: function () {
             toastr.success("Server get error response.", "Success");
+            $("#divLoading").hide();
         }
     });
     return false;
@@ -998,6 +1000,7 @@ $(document).ready(function () {
     //ItemDescriptionTitle
 
     $(document).on("submit", "#formItemCodes", function (e) {
+        
         e.preventDefault();
         if ($("#ListOfGLCodeBillable").val() != undefined && $("#ListOfGLCodeNonBillable").val() != undefined) {
             toastr.error("Please select any one GL Code!", "Error");
@@ -1024,6 +1027,7 @@ $(document).ready(function () {
                 }
             },
             success: function (res) {
+                
                 if (res.Code == 200) {
                     localStorage.setItem("CurrentTab", "");
                     if (window.location.pathname.toLowerCase().startsWith("/manageemployees")) {
@@ -1034,14 +1038,16 @@ $(document).ready(function () {
                         window.location.href = "Index";
                     }
                     toastr.success(res.Message, "Success");
+                    $("#divLoading").hide();
                 } else {
                     toastr.error(res.Message, "Error");
+                    $("#divLoading").hide();
                 }
-                $(".divLoading").hide();
+                $("#divLoading").hide();
             },
             Errors: function () {
                 toastr.success("Server get error response.", "Success");
-                $(".divLoading").hide();
+                $("#divLoading").hide();
             }
         });
         return false;
