@@ -558,61 +558,43 @@ $(document).on("change", "#ItemCategoryId", function (e) {
 ////    });
 ////});
 
-$(document).on("focus", ".ItemIdSelect2", function (e) {
-    var $this = $(this);
-    // Check if Select2 is already initialized
-    if (!$this.data("select2")) {
-
-        $(this).select2({
-            placeholder: "-- Select --",
-            ajax: {
-                url: '/Customer/GetItems',
-                dataType: 'json',
-                delay: 250,
-                data: function (params) {
-                    return {
-                        searchTerm: params.term,
-                        page: params.page || 1
-                    };
-                },
-                processResults: function (data) {
-                    return {
-                        results: data.results,
-                        pagination: {
-                            more: data.pagination.more
-                        }
-                    };
-                }
+$(document).ready(function () {
+    $(".ItemIdSelect2").select2({
+        placeholder: "-- Select --",
+        ajax: {
+            url: '/Customer/GetItems',
+            dataType: 'json',
+            delay: 250,
+            data: function (params) {
+                return {
+                    searchTerm: params.term,
+                    page: params.page || 1,
+                    customerId: $('#CustomerId').val()
+                };
             },
-            minimumInputLength: 0,
-            width: 'resolve',
-            dropdownParent: $('#dropdown-container'),
-            templateResult: function (item) {
-                // Customize how results appear in the dropdown
-                if (!item.id) {
-                    return item.text; // For the placeholder
-                }
-                const category = item.category ? item.category : ''; // Show blank if category is null
-                const bundle = item.isbundle;
-                return $(
-                    `<div style="display: flex; justify-content: space-between;">
-                                <span data-bundle="${bundle}">${item.text}</span>
-                                <small class="text-muted">${category}</small>
-                            </div>`
-                );
-            },
-            templateSelection: function (item) {
-                // Customize how selected item appears
-                if (!item.id) {
-                    return item.text; // For the placeholder
-                }
-                const category = item.category ? ` (${item.category})` : '';
-                return `${item.text}${category}`;
+            processResults: function (data) {
+                return {
+                    results: data.results,
+                    pagination: {
+                        more: data.pagination.more
+                    }
+                };
             }
-        });
-
-        $this.select2("open");
-    }
+        },
+        minimumInputLength: 0,
+        width: 'resolve',
+        dropdownParent: $('#dropdown-container'),
+        templateResult: function (item) {
+            if (!item.id) return item.text;
+            const description = item.category || '';
+            return $(`<div style="display: flex; justify-content: space-between;"><span>${item.text}</span><small class="text-muted">${description}</small></div>`);
+        },
+        templateSelection: function (item) {
+            if (!item.id) return item.text;
+            const description = item.category ? ` (${item.category})` : '';
+            return `${item.text}${description}`;
+        }
+    });
 });
 
 function CusPriceSheetApprove(Id) {
