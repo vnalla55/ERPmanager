@@ -1654,7 +1654,11 @@ namespace Rogue.API.Repository
             catch (Exception ex)
             {
                 _logger.LogError($"PurchaseOrderRepo GetPurchaseOrderList - {ex}");
-                return null;
+                return new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = CommonString.InternalServerError
+                };
             }
         }
 
