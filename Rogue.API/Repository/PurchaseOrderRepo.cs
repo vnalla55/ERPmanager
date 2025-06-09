@@ -1818,6 +1818,76 @@ namespace Rogue.API.Repository
             }
         }
 
+        //    public ApiResponseModel GetOpenPurchaseOrderList(SearchRequestModel searchRequest, Guid currentUserId)
+        //    {
+        //        try
+        //        {
+        //            ApiResponseModel response = new ApiResponseModel();
+        //            POOpenListViewModelData poOpenListViewModelData = new POOpenListViewModelData();
+        //            List<POOpenListViewModel> model = new List<POOpenListViewModel>();
+        //            db.LoadStoredProc("dbo.SP_Datatable_POOpenList")
+        //                .WithSqlParam("UserId", currentUserId)
+        //                .WithSqlParam("POStatus", (int)POStatusEnum.Open)
+        //                .WithSqlParam("PageNumber", searchRequest.request.Page)
+        //    .WithSqlParam("PageSize", searchRequest.request.PageSize)
+        //   .ExecuteStoredProc((handler) =>
+        //               {
+        //                   model = handler.ReadToList<POOpenListViewModel>().ToList();
+        //                   if (handler.NextResult())
+        //                   {
+        //                       var totalResult = handler.ReadToList<TotalCountResult>();
+        //                       poOpenListViewModelData.Total = totalResult.FirstOrDefault()?.TotalCount ?? 0;
+
+        //	   }
+        //               });
+        //IQueryable<POOpenListViewModel> purchaseOrderListViewModel = model.AsQueryable<POOpenListViewModel>();
+        //string searchText = searchRequest.searchText;
+        //            StringComparison letterEqual = StringComparison.CurrentCultureIgnoreCase;
+        //            if (!string.IsNullOrEmpty(searchRequest.searchText))
+        //            {
+        //                purchaseOrderListViewModel = purchaseOrderListViewModel.Where(e => e.PurchaseOrderNo.Contains(searchText, letterEqual) ||
+        //                 (e.PORecurringTypeName != null && e.PORecurringTypeName.Contains(searchText, letterEqual)) ||
+        //                 (e.Action != null && e.Action.Contains(searchText, letterEqual)) ||
+        //                e.RequestorName.Contains(searchText, letterEqual) ||
+        //               (e.BillableTypeName != null && e.BillableTypeName.Contains(searchText, letterEqual)) ||
+        //               (e.Item != null && e.Item.Contains(searchText, letterEqual)) ||
+        //               //(e.ItemClass != null && e.ItemClass.Contains(searchText, letterEqual)) ||
+        //               (e.VendorName != null && e.VendorName.Contains(searchText, letterEqual)) ||
+        //               (e.SupervisorName != null && e.SupervisorName.Contains(searchText, letterEqual)) ||
+        //               (e.AssignedTo != null && e.AssignedTo.Contains(searchText, letterEqual)) ||
+        //               (e.LeaseLocationName != null && e.LeaseLocationName.Contains(searchText, letterEqual)) ||
+        //               (e.ReceivedItems != null && e.ReceivedItems.Contains(searchText, letterEqual)) ||
+        //               (e.TicketsBilledOut.ToString().Contains(searchText, letterEqual)) ||
+        //               (e.MarkUpPercentage.ToString().Contains(searchText, letterEqual)) ||
+        //               (e.ReceivedStatus != null && e.ReceivedStatus.Contains(searchText, letterEqual)) ||
+        //               (e.Reason != null && e.Reason.Contains(searchText, letterEqual)) ||
+        //                e.ApprovedStatusText.Contains(searchText, letterEqual) ||
+        //               (e.ApprovedBy != null && e.ApprovedBy.Contains(searchText, letterEqual)) ||
+        //               (e.RejectReason != null && e.RejectReason.Contains(searchText, letterEqual)) ||
+        //               e.InvoiceAmount.ToString().Contains(searchText) ||
+        //               (e.POName != null && e.POName.Contains(searchText, letterEqual))
+        //               );
+        //            }
+        //            purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyFiltering(searchRequest.request.Filters);
+        //            purchaseOrderListViewModel = purchaseOrderListViewModel.ApplySorting(searchRequest.request.Sorts);
+        //            //Maintaining the POs with Approved Status as Pending at the top.
+        //            purchaseOrderListViewModel = purchaseOrderListViewModel
+        //.OrderBy(order => order.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
+        //            poOpenListViewModelData.Data = purchaseOrderListViewModel.ToList();
+
+        //            decimal NetProfit = db.POMinNetProfitMarginMaster.FirstOrDefault().POProfitMargin;
+        //            poOpenListViewModelData.Data.ForEach(p => p.NetProfitMargine = NetProfit);
+
+        //            response.Data = poOpenListViewModelData;
+        //            return response;
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            _logger.LogError($"PurchaseOrderRepo GetOpenPurchaseOrderList - {ex}");
+        //            return null;
+        //        }
+        //    }
+
         public ApiResponseModel GetOpenPurchaseOrderList(SearchRequestModel searchRequest, Guid currentUserId)
         {
             try
@@ -1828,20 +1898,12 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_Datatable_POOpenList")
                     .WithSqlParam("UserId", currentUserId)
                     .WithSqlParam("POStatus", (int)POStatusEnum.Open)
-                    .WithSqlParam("PageNumber", searchRequest.request.Page)
-				    .WithSqlParam("PageSize", searchRequest.request.PageSize)
-				   .ExecuteStoredProc((handler) =>
+                   .ExecuteStoredProc((handler) =>
                    {
                        model = handler.ReadToList<POOpenListViewModel>().ToList();
-                       if (handler.NextResult())
-                       {
-                           var totalResult = handler.ReadToList<TotalCountResult>();
-                           poOpenListViewModelData.Total = totalResult.FirstOrDefault()?.TotalCount ?? 0;
-
-					   }
                    });
-				IQueryable<POOpenListViewModel> purchaseOrderListViewModel = model.AsQueryable<POOpenListViewModel>();
-				string searchText = searchRequest.searchText;
+                IQueryable<POOpenListViewModel> purchaseOrderListViewModel = model.AsQueryable<POOpenListViewModel>();
+                string searchText = searchRequest.searchText;
                 StringComparison letterEqual = StringComparison.CurrentCultureIgnoreCase;
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
@@ -1869,10 +1931,12 @@ namespace Rogue.API.Repository
                    );
                 }
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyFiltering(searchRequest.request.Filters);
+                poOpenListViewModelData.Total = purchaseOrderListViewModel.Count();
                 purchaseOrderListViewModel = purchaseOrderListViewModel.ApplySorting(searchRequest.request.Sorts);
                 //Maintaining the POs with Approved Status as Pending at the top.
                 purchaseOrderListViewModel = purchaseOrderListViewModel
     .OrderBy(order => order.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
+                purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
                 poOpenListViewModelData.Data = purchaseOrderListViewModel.ToList();
 
                 decimal NetProfit = db.POMinNetProfitMarginMaster.FirstOrDefault().POProfitMargin;
