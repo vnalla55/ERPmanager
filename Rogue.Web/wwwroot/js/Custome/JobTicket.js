@@ -281,8 +281,10 @@ $(document).ready(function () {
 
     $("#CustomerId").select2();
     $("#CustomerForemanId").select2();
-    initializeServiceSelect2('#tblServices');
-    initializeServiceSelect2('.container-fluid');
+    if (typeof initializeServiceSelect2 === "function") {
+        initializeServiceSelect2('#tblServices');
+        initializeServiceSelect2('.container-fluid');
+    }
     $("#LeaseLocationId").select2();
 
     $("#SupervisorId").select2();
