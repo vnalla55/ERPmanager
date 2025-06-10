@@ -996,7 +996,7 @@ $(document).ready(function () {
         submitFormWithLocation(latitude, longitude);
 
         function submitFormWithLocation(lat, long) {
-            
+
             form.ajaxSubmit({
                 beforeSubmit: function (arr, $form, options) {
                     if (!form.valid()) {
@@ -1109,8 +1109,8 @@ $(document).ready(function () {
 
                             arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Street`, value: addre.streetAddress ?? '' });
                             arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].CityStreetZip`, value: addre.cityStateZip ?? '' });
-                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Country`, value: addre.country ?? ''});
-                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].FormattedDate`, value: addre.formattedDate ?? ''});
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Country`, value: addre.country ?? '' });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].FormattedDate`, value: addre.formattedDate ?? '' });
                         });
                     });
                     $('#divLoading').show();
@@ -2291,7 +2291,7 @@ $(document).ready(function () {
                     '<td>' + Service.Note + '</td>' +
                     '</tr>' + '<tr>' +
                     '<td colspan="8" style="padding:5px;">' +
-                    '<div class="table-column-head mb-2">Images</div>'+
+                    '<div class="table-column-head mb-2">Images</div>' +
                     `<div style="display:flex; gap:5px; flex-wrap:wrap;">${imageshtml}</div>` +
                     '</td>' +
                     '</tr>';
@@ -4637,10 +4637,10 @@ $(document).ready(function () {
 
     $("#btnAddEmployee").click(function () {
         var supId = $("#SupervisorId").val();
-        //if (supId == undefined || supId == "") {
-        //    toastr.info("Please select Supervisor", "Validation");
-        //    return;
-        //}
+        if (supId == undefined || supId == "") {
+            toastr.info("Please select Supervisor", "Validation");
+            return;
+        }
         var isMobileView = window.innerWidth < 768;
         var cusId = $("#CustomerId").val();
         if (cusId == undefined || cusId == "") {
@@ -5402,51 +5402,45 @@ function SetEmployeeRate(that) {
 
 
 
-function GetEmployeesByTitleId(employeeTitleId, row) {
+function GetEmployeesByTitleId(employeeTitleId, row, supervisorId, branchId) {
+    setTimeout(function () {
 
-    if (employeeTitleId) {
+        if (!employeeTitleId) {
+            alert("Please select Employee Title");
+            return;
+        }
+
+        if (!supervisorId || supervisorId === "00000000-0000-0000-0000-000000000000") {
+            alert("Please select Supervisor");
+            return;
+        }
+
+        if (!branchId || branchId === "0") {
+            alert("Please select Branch Location");
+            return;
+        }
+
         $.ajax({
             url: "/JobTicket/GetEmployeesByTitleId",
             type: 'GET',
-            data: { employeeTitleId: employeeTitleId },
+            data: {
+                employeeTitleId: employeeTitleId,
+                supervisorId: supervisorId,
+                branchId: branchId
+            },
             success: function (data) {
-                // Find the employee dropdown in the given row
                 var dropdown = row.find('.listEmployee');
-
-                // Store the currently selected value before clearing the options
-                var currentSelection = dropdown.val();
-
-                // Get the existing options
-                var existingOptions = dropdown.find('option').map(function () {
-                    return $(this).val();
-                }).get();
-
-                // Check if the new options are different from the existing ones
-                var isSameOptions = data.length === existingOptions.length && data.every(emp => existingOptions.includes(emp.Value));
-
-                if (!isSameOptions) {
-                    // Clear the dropdown and append new options
-                    dropdown.empty();
-                    dropdown.append('<option value="">-- Select --</option>');
-
-                    // Add new employee options
-                    $.each(data, function (index, employee) {
-                        dropdown.append('<option value="' + employee.Value + '">' + employee.Text + '</option>');
-                    });
-
-                    // If the previous selection is still valid, keep it selected
-                    if (currentSelection && dropdown.find('option[value="' + currentSelection + '"]').length > 0) {
-                        dropdown.val(currentSelection);
-                    }
-                }
+                dropdown.empty().append('<option value="">-- Select --</option>');
+                $.each(data, function (index, employee) {
+                    dropdown.append('<option value="' + employee.Value + '">' + employee.Text + '</option>');
+                });
             },
             error: function (xhr, status, error) {
-                alert('Error fetching employees: ' + error);
+                console.error("Error fetching employees:", error);
+                alert("Could not load employee list.");
             }
         });
-    } else {
-        alert('Please select a valid employee title.');
-    }
+    }, 200); // Let the DOM settle
 }
 
 
@@ -5494,7 +5488,13 @@ function GetPrediemData(element) {
 
     var empId = $(that).closest('tr').find(".listEmployee").val();
     if (employeeTitleId && (empId == '' || empId == undefined)) {
-        GetEmployeesByTitleId(employeeTitleId, that);
+        var supervisorId = $('#SupervisorId').val();
+        var branchId = $('#BranchLocationId').val();
+        console.log('supid', supervisorId);
+        console.log('branchid', branchId);
+        if (supervisorId && branchId) {
+            GetEmployeesByTitleId(employeeTitleId, that, supervisorId, branchId);
+        }
     }
     $(that).closest('tr').find(".empHours").val(0);
     $(that).closest('tr').find(".employeeRate").val(0.00);
@@ -6372,7 +6372,7 @@ function GetAfeNumber() {
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
     //    return;
-        //}
+    //}
     var _url = '/JobTicket/GetAfeNumber';
     $.ajax({
         url: _url,
@@ -6381,7 +6381,7 @@ function GetAfeNumber() {
         data: { custId: cusId, leaseLocId: leaseId, subcustomer: subCusId },
         success: function (res) {
             if (res.Code == 200) {
-                
+
                 if (res.Data.AFENumber != null) {
                     $("#AFENumber").val(res.Data.AFENumber);
                 }
@@ -6542,7 +6542,7 @@ $(document).on("change", "#BranchLocationId", function () {
     GetTaxes();
 });
 $(document).on("change", "#SubCustomerId", function () {
-    
+
     $(this).closest('.accordion').find('.ItemClassIds').val(null).trigger('change');
     $(this).closest('.accordion').find('#BillingTypeId').val(null).trigger('change');
     GetAfeNumber();
@@ -8513,7 +8513,7 @@ function GetPOListService() {
 }
 
 function SetServicePoBlankItemToGrid() {
-    
+
     var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
@@ -8885,8 +8885,8 @@ function RemovePoItemRow(that, id) {
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Service', qty: quantity });
 
             var index = $row.attr('data-index');
-            if(serviceFiles[index]!=null)
-            serviceFiles[index] = [];
+            if (serviceFiles[index] != null)
+                serviceFiles[index] = [];
             $row.remove();
             $(`#tblServices`)
                 .find(`.image-row[data-index="${index}"]`)
@@ -10052,7 +10052,7 @@ $(document).on('change', '.item-class-dropdown', function () {
             $poDropdown.trigger('change.select2');
         },
         complete: function () {
-                        var selectedArr = [];
+            var selectedArr = [];
             $('.ServicesPOListIds').each(function () {
                 var selectedval = $(this).val();
                 if (selectedval) {
