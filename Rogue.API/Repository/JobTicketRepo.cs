@@ -3470,7 +3470,7 @@ namespace Rogue.API.Repository
                     fillPurchaseOrderNo.ListOfFleetPurchaseOrder = allUnUsedPurchaseOrderNos.Select(p =>
                 new SelectListItemCustome
                 {
-                    Text = "PO-" + p.POName + " - " + p.ItemName, //p.POName + " [" + p.Text + "] - " + p.ItemName,
+                    Text = "PO" + p.Text + " - " + p.ItemName, //p.POName + " [" + p.Text + "] - " + p.ItemName,
                     Value = p.POId + "," + p.ItemCodeId,
                     IsAsset = false
                 }).ToList();
@@ -3487,7 +3487,7 @@ namespace Rogue.API.Repository
                         .Where(p => assignedPOs.Contains(Guid.Parse(p.POId)))
                         .Select(p => new SelectListItemCustome
                         {
-                            Text = "PO-" + p.POName + " - " + p.ItemName,
+                            Text = "PO-" + p.Text + " - " + p.ItemName,
                             Value = p.POId + "," + p.ItemCodeId,
                             IsAsset = false
                         }).ToList();
