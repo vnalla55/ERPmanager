@@ -781,7 +781,7 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
                 // Updated API call with new parameters
-                string apiUrl = $"JobTicket/GetEmployeesByTitleId?employeeTitleId={employeeTitleId}&supervisorId={supervisorId}&branchId={branchId}";
+                string apiUrl = $"JobTicket/GetEmployeesByTitleId?employeTitleId={employeeTitleId}&supervisorId={supervisorId}&branchId={branchId}";
                 response = _apiHelper.GetAsync(apiUrl, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)

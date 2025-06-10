@@ -16073,7 +16073,7 @@ namespace Rogue.API.Repository
                                       join eatm in db.EmployeeAssignToMapping on e.ID equals eatm.EmployeeId
                                       where e.EmployeeTitleId == employeeTitleId
                                             && e.Status == (int)StatusEnum.Active
-                                            && eatm.AssignedToId == userId
+                                            // && eatm.AssignedToId == userId
                                             && e.SupervisorId == supervisorId
                                             && e.BranchLocationIds.Contains(branchId.ToString())
                                       orderby e.FirstName + " " + e.LastName

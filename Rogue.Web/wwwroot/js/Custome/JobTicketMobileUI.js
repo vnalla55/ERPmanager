@@ -1985,12 +1985,31 @@ function convertTime12to24MV(time12h, toRemove = 0) {
     // Format the hours and minutes to always have two digits
     return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
 }
-function GetEmployeesByTitleId(employeeTitleId, row) {
-    if (employeeTitleId) {
+function GetEmployeesByTitleId(employeeTitleId, row, supervisorId, branchId) {
+    setTimeout(function () {
+        if (!employeeTitleId) {
+        alert("Please select Employee Title");
+        return;
+    }
+
+    if (!supervisorId || supervisorId === "00000000-0000-0000-0000-000000000000") {
+        alert("Please select Supervisor");
+        return;
+    }
+
+    if (!branchId || branchId === "0") {
+        alert("Please select Branch Location");
+        return;
+    }
+
         $.ajax({
             url: "/JobTicket/GetEmployeesByTitleId",
             type: 'GET',
-            data: { employeeTitleId: employeeTitleId },
+            data: {
+                employeeTitleId: employeeTitleId,
+                supervisorId: supervisorId,
+                branchId: branchId
+            },
             success: function (data) {
                 // Find the employee dropdown in the given row
                 var dropdown = row.find('.listEmployee');
@@ -2026,9 +2045,7 @@ function GetEmployeesByTitleId(employeeTitleId, row) {
                 alert('Error fetching employees: ' + error);
             }
         });
-    } else {
-        alert('Please select a valid employee title.');
-    }
+    }, 200);
 }
 
 function GetPrediemDataMV(that) {
