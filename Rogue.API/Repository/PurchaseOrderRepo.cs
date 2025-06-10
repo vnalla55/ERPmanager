@@ -13992,7 +13992,7 @@ namespace Rogue.API.Repository
                                         join mi in db.MenuItem on rp.MenuItemId equals mi.MenuItemId
                                         join miv in db.MenuItemAction on mi.MenuItemId equals miv.MenuItemId
                                         //where r.Status == (int)StatusEnum.Active
-                                        where u.Status == (int)StatusEnum.Active && mi.MenuItemName == "Purchase Orders" && miv.ActionName == "View"
+                                        where u.Status == (int)StatusEnum.Active/* && mi.MenuItemName == "Purchase Orders" && miv.ActionName == "View"*/
                                         //&& r.RoleName == "Employee"
                                         //&& u.BranchLocationId == branchLocationId
                                         orderby u.FirstName + ' ' + u.LastName
