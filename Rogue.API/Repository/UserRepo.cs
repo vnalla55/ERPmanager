@@ -2173,8 +2173,11 @@ namespace Rogue.API.Repository
                     user.UserName = request.UserName;
                     user.EmailId = request.EmailId;
                     user.PhoneNumber = request.PhoneNumber;
-                    user.Status = request.Status;
                     user.IsEnable = request.IsEnable;
+                    if (request.IsEnable)
+                    {
+                        user.Status = (int)StatusEnum.Active;
+                    }
                     user.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
                     #endregion
 
@@ -2857,6 +2860,7 @@ namespace Rogue.API.Repository
                     user.Password = CommonMethods.Encrypt(request.NewPassword);
                     user.UpdatedBy = user.ID;
                     user.UpdatedDate = DateTime.Now;
+                    user.Status = (int)StatusEnum.Active;
                     db.Entry(user).State = EntityState.Modified;
                     db.SaveChanges();
                     response.Data = user.ID;
