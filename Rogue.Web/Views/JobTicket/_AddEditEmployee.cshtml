@@ -1,113 +1,128 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketEmployeeDetailViewModel
+@{
+    var roles = UserSession.UserRoles;
+}
 <tr class="data-item">
-	@using (Html.BeginCollectionItem("JobTicketEmployeeDetailViewModels"))
-	{
-		<td width="15%">
-			@Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
-						new { @class = "form-control item-class-dropdown-employee", @style = "width:100%" })
-		</td>
-		<td style="text-align:left" width="11%">
-			<div class="form-group">
-				@Html.DropDownListFor(m => m.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text", Model.EmployeeTitleId), "-- Select --", new { @onchange = "GetPrediemData(this);", @class = "form-control employeeTitle", @style = "width:100%" })
-				@Html.ValidationMessageFor(a => a.EmployeeTitleId, "", new { @style = "color:red" })
-			</div>
-		</td>
-		<td style="text-align:left" width="17%">
-			<div class="form-group item">
-				@Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text", Model.EmployeeId), "-- Select --", new { @id = "EmployeeId", @onchange = "GetEmployeePrediem(this);", @class = "form-control listEmployee", @style = "width:100%" })
-				@Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
-			</div>
-		</td>
-		@*<td> @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control employeeTitle" })</td>*@
-		<td width="15%" style="text-align:left">
-			<div class="form-group item">
-				@if (Model.IsOverTime)
-				{
-					@Html.DropDownListFor(m => m.UOMforCustomerAndVendorId,
-									new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text", Model.UOMforCustomerAndVendorId),
-									"-- Select --",
-									new
-									{
-										@onchange = "SetEmployeeRate(this);",
-										@class = "form-control listEmpCharges",
-										@readonly = "readonly",
-										@style = "width:100%"
-									})
-				}
-				else
-				{
-					@Html.DropDownListFor(m => m.UOMforCustomerAndVendorId,
-									new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text", Model.UOMforCustomerAndVendorId),
-									"-- Select --",
-									new
-									{
-										@onchange = "SetEmployeeRate(this);",
-										@class = "form-control listEmpCharges",
-										@style = "width:100%"
-									})
-				}
-				@Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
-			</div>
-		</td>
-		<td style="text-align:left" width="8%" class="position-inherit">
-			@Html.TextBoxFor(p => p.Starttime, "", new { @class = "form-control startTime", @style = "display:none;", @type = "text" })
-		</td>
-		<td style="text-align:left" width="8%" class="position-inherit">
-			@*@Html.TextBoxFor(p => p.Endtime, "", new { @class = "form-control endTime", @style = "display:none;", @type = "time", onfocus = "this.showPicker()" })*@
-			@Html.TextBoxFor(p => p.Endtime, "", new { @class = "form-control endTime", @style = "display:none;", @type = "text" })
-		</td>
-		<td width="7%" style="text-align:right">
-			@if (Model.PerDiemRequestId != Guid.Empty && Model.PerDiemRequestId != null)
-				@Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control empHours text-right", @readonly = "readonly", @onchange = "CalculationTax(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
-			else
-				@Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control empHours text-right", @onchange = "CalculationTax(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
+    @using (Html.BeginCollectionItem("JobTicketEmployeeDetailViewModels"))
+    {
+        <td width="15%">
+            @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
+            new { @class = "form-control item-class-dropdown-employee", @style = "width:100%" })
+    </td>
+    <td style="text-align:left" width="11%">
+        <div class="form-group">
+            @Html.DropDownListFor(m => m.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitle, "Value", "Text", Model.EmployeeTitleId), "-- Select --", new { @onchange = "GetPrediemData(this);", @class = "form-control employeeTitle", @style = "width:100%" })
+            @Html.ValidationMessageFor(a => a.EmployeeTitleId, "", new { @style = "color:red" })
+        </div>
+    </td>
+    <td style="text-align:left" width="17%">
+        <div class="form-group item">
+            @Html.DropDownListFor(m => m.EmployeeId, new SelectList(Model.ListOfEmployee, "Value", "Text", Model.EmployeeId), "-- Select --", new { @id = "EmployeeId", @onchange = "GetEmployeePrediem(this);", @class = "form-control listEmployee", @style = "width:100%" })
+            @Html.ValidationMessageFor(a => a.EmployeeId, "", new { @style = "color:red" })
+        </div>
+    </td>
+    @*<td> @Html.TextBoxFor(p => p.EmployeeTitleName, "", new { @class = "form-control employeeTitle" })</td>*@
+    <td width="15%" style="text-align:left">
+        <div class="form-group item">
+            @if (Model.IsOverTime)
+                {
+                    @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId,
+                    new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text", Model.UOMforCustomerAndVendorId),
+                        "-- Select --",
+                        new
+                        {
+                            @onchange = "SetEmployeeRate(this);",
+                            @class = "form-control listEmpCharges",
+                            @readonly = "readonly",
+                            @style = "width:100%"
+                        })
+                        }
+                else
+                {
+                    @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId,
+                    new SelectList(Model.ListOfEmployeeChargesType, "Value", "Text", Model.UOMforCustomerAndVendorId),
+                        "-- Select --",
+                        new
+                        {
+                            @onchange = "SetEmployeeRate(this);",
+                            @class = "form-control listEmpCharges",
+                            @style = "width:100%"
+                        })
+                        }
+                @Html.ValidationMessageFor(a => a.UOMforCustomerAndVendorId, "", new { @style = "color:red" })
+            </div>
+        </td>
+        <td style="text-align:left" width="8%" class="position-inherit">
+            @Html.TextBoxFor(p => p.Starttime, "", new { @class = "form-control startTime", @style = "display:none;", @type = "text" })
+        </td>
+        <td style="text-align:left" width="8%" class="position-inherit">
+            @*@Html.TextBoxFor(p => p.Endtime, "", new { @class = "form-control endTime", @style = "display:none;", @type = "time", onfocus = "this.showPicker()" })*@
+            @Html.TextBoxFor(p => p.Endtime, "", new { @class = "form-control endTime", @style = "display:none;", @type = "text" })
+        </td>
+        <td width="7%" style="text-align:right">
+            @if (Model.PerDiemRequestId != Guid.Empty && Model.PerDiemRequestId != null)
+        @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control empHours text-right", @readonly = "readonly", @onchange = "CalculationTax(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
+                else
+        @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control empHours text-right", @onchange = "CalculationTax(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
+        
 
-		</td>
-		<td style="text-align:right" width="8%">
-			@if (Model.Id > 0)
-			{
-				@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number", @disabled = "disabled" })
-			}
-			else
-			{
-				@Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "ItemTotalEmployee(this,true);", @type = "number" })
-			}
-		</td>
-		<td width="5%">
-			@if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
-			{
-				@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @disabled = "disabled" })
-			}
-			else
-			{
-				@Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @onchange = "ItemTotalEmployee(this);" })
-			}
-			&nbsp; &nbsp; <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
-		</td>
-		<td width="9%"> @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })</td>
-		<td style="text-align:left" width="15%">@Html.TextBoxFor(p => p.Note, "", new { @class = "form-control note" })</td>
-		<td width="5%" class="text-center">
-			<a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
-		</td>
-		@Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
-		@Html.HiddenFor(p => p.EmployeeId, new { @class = "employeeId" })
-		@Html.HiddenFor(p => p.RefId, new { @class = "refId" })
-		@Html.HiddenFor(p => p.Hours)
-		@Html.HiddenFor(p => p.UOMforCustomerAndVendorId)
-		@Html.HiddenFor(p => p.Rate)
-		@Html.HiddenFor(p => p.IsTaxApply, new { @class = "IsTaxApply" })
-		@Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
-		@Html.HiddenFor(p => p.Note)
-		@Html.HiddenFor(p => p.IsPrediem, new { @class = "IsPrediem" })
-		@Html.HiddenFor(p => p.EmployeeTitleId, new { @class = "EmployeeTitleId" })
-		@Html.HiddenFor(p => p.PerDiemRequestId)
-		@Html.HiddenFor(p => p.UOMType, new { @class = "UOMType" })
-		@Html.HiddenFor(p => p.IsProjectMarkup, new { @class = "IsProjectMarkup" })
-		@Html.HiddenFor(p => p.TotalHours, new { @class = "TotalHours" })
-		@Html.HiddenFor(p => p.UsedHours, new { @class = "UsedHours" })
-		@Html.HiddenFor(p => p.NoOfHoursDay, new { @class = "NoOfHoursDay" })
-		@Html.HiddenFor(p => p.IsOverTime, new { @class = "IsOverTime" })
-		@Html.HiddenFor(p => p.MileageRequestId, new { @class = "MileageRequestId" })
-	}
+
+
+
+    </td>
+    @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
+                {
+                    <td style="text-align:right" width="8%">
+                        @if (Model.Id > 0)
+                        {
+                            @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number", @disabled = "disabled" })
+                        }
+                        else
+                        {
+                            @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "ItemTotalEmployee(this,true);", @type = "number" })
+                        }
+                    </td>
+                }
+        <td width="5%">
+            @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+            {
+                @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @disabled = "disabled" })
+            }
+            else
+            {
+                @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @onchange = "ItemTotalEmployee(this);" })
+            }
+            &nbsp; &nbsp; <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+        </td>
+        @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
+        {
+            <td width="9%">
+                @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
+            </td>
+        }
+        <td style="text-align:left" width="15%">@Html.TextBoxFor(p => p.Note, "", new { @class = "form-control note" })</td>
+        <td width="5%" class="text-center">
+            <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>
+        </td>
+        @Html.HiddenFor(p => p.Id, new { @class = "jobticketDetailId" })
+        @Html.HiddenFor(p => p.EmployeeId, new { @class = "employeeId" })
+        @Html.HiddenFor(p => p.RefId, new { @class = "refId" })
+        @Html.HiddenFor(p => p.Hours)
+        @Html.HiddenFor(p => p.UOMforCustomerAndVendorId)
+        @Html.HiddenFor(p => p.Rate)
+        @Html.HiddenFor(p => p.IsTaxApply, new { @class = "IsTaxApply" })
+        @Html.HiddenFor(p => p.TaxAmount, new { @class = "txtTaxAmount" })
+        @Html.HiddenFor(p => p.Note)
+        @Html.HiddenFor(p => p.IsPrediem, new { @class = "IsPrediem" })
+        @Html.HiddenFor(p => p.EmployeeTitleId, new { @class = "EmployeeTitleId" })
+        @Html.HiddenFor(p => p.PerDiemRequestId)
+        @Html.HiddenFor(p => p.UOMType, new { @class = "UOMType" })
+        @Html.HiddenFor(p => p.IsProjectMarkup, new { @class = "IsProjectMarkup" })
+        @Html.HiddenFor(p => p.TotalHours, new { @class = "TotalHours" })
+        @Html.HiddenFor(p => p.UsedHours, new { @class = "UsedHours" })
+        @Html.HiddenFor(p => p.NoOfHoursDay, new { @class = "NoOfHoursDay" })
+        @Html.HiddenFor(p => p.IsOverTime, new { @class = "IsOverTime" })
+        @Html.HiddenFor(p => p.MileageRequestId, new { @class = "MileageRequestId" })
+    }
 </tr>
