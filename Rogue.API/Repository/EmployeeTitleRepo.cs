@@ -181,7 +181,7 @@ namespace Rogue.API.Repository
                                                                      RejectReason = e.RejectReason ?? ""
                                                                  }).FirstOrDefault();
 
-                if (db.ItemCode.Any(c => c.ItemName == employeeTitleViewModel.EmployeeTitleName))
+                if (db.ItemCode.Any(c => c.ItemName == employeeTitleViewModel.EmployeeTitleName && c.Status != (int)StatusEnum.Deleted))
                 {
                     employeeTitleViewModel.IsItem = true;
                     employeeTitleViewModel.ItemCodeId = db.ItemCode.Where(c => c.ItemName == employeeTitleViewModel.EmployeeTitleName && c.Status != (int)StatusEnum.Deleted).Select(c => c.ItemCodeId).FirstOrDefault();
