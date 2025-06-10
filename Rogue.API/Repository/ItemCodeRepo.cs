@@ -851,6 +851,8 @@ namespace Rogue.API.Repository
                             itemCode.GLCodeIdIncome = request.GLCodeIdIncome;
                         if (request.ItemCategoryId != 0)
                             itemCode.ItemCategoryId = request.ItemCategoryId;
+                        if (request.ItemClassId != 0)
+                            itemCode.ItemClassId = request.ItemClassId;
                         itemCode.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
 
                         db.Entry(itemCode).State = EntityState.Modified;
