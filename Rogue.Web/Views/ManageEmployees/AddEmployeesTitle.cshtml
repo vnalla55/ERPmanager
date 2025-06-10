@@ -147,15 +147,15 @@
             <div class="col-md-12 mt-3 text-right">
                 @if (isListLocation.ToString() == "No")
                 {
-                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/ManageEmployees/Index'">Cancel</button>
+                    <button id="btn-cancel" type="button" class="btn btn-primary btn-dark" onclick="location.href='/ManageEmployees/Index'">Cancel</button>
                 }
                 else
                 {
-                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Hr/Index'">Cancel</button>
+                    <button id="btn-cancel2" type="button" class="btn btn-primary btn-dark" onclick="location.href='/Hr/Index'">Cancel</button>
                 }
                 @if (!ViewBag.IsViewOnly)
                 {
-                    <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+                    <button id="btn-submit" type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
                 }
             </div>
         </div>
@@ -171,153 +171,369 @@
     <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
     <script src="@Url.Content("~/js/Custome/ItemCodes.js")"></script>
     <script>
-                    let initialIsItem = $('input[name="IsItem"]:checked').val();
-                    let hasLoadedPartial = false;
-                    var skipGlobalLoader = true;
+        $('#EmployeeTitleName').on('change', function () {
+            var employeeTitleName = $(this).val();
+            if ($('#ItemName').length) {
+                $('#ItemName').val(employeeTitleName);
+            }
+        });
 
-                    $(document).on('change', 'input[name="IsItem"]', function () {
-                        const currentIsItem = $('input[name="IsItem"]:checked').val();
+        let initialIsItem = $('input[name="IsItem"]:checked').val();
+        let hasLoadedPartial = false;
+        var skipGlobalLoader = true;
 
-                        if (initialIsItem === "False" && currentIsItem === "True" && !hasLoadedPartial) {
-                            hasLoadedPartial = true;
-                            const name = $('input[name="EmployeeTitleName"]').val() || '';
-                            const isListLocation = 'No';
-                            $.ajax({
-                                url: '/ItemCodes/AddItemCodePartial',
-                                type: 'GET',
-                                data: {
-                                    isListlocation: isListLocation,
-                                    name: name
-                                },
-                                beforeSend: function () {
-                                    $('#divLoading').css('display', 'block');
-                                },
-                                success: function (html) {
-                                    $('#itemCodePartialContainer').html(html).show();
-                                    $('#divLoading').css('display', 'none');
-                                    $('#parentHorizontalTab').easyResponsiveTabs({
-                                        type: 'default',
-                                        width: 'auto',
-                                        fit: true,
-                                        tabidentify: 'hor_1',
-                                        activate: function (event) {
-                                            var $tab = $(this);
-                                            var $info = $('#nested-tabInfo');
-                                            var $name = $('span', $info);
-                                            $name.text($tab.text());
-                                            $info.show();
-                                        }
-                                    });
-                                    initializeGLCodeSelect2s();
-                                    $.getScript('/lib/jquery-validation/dist/jquery.validate.min.js', function () {
-                                    });
+        $(document).on('change', 'input[name="IsItem"]', function() {
+        const currentIsItem = $('input[name="IsItem"]:checked').val();
 
-                                    $.getScript('/lib/jquery.form.min.js', function () {
-                                    });
-                                },
-                                error: function () {
-                                    toastr.error("Failed to load item code form", "Error");
-                                    $('#divLoading').css('display', 'none');
-                                }
-                            });
-                        } else if (initialIsItem === "False" && currentIsItem === "False" && hasLoadedPartial) {
-                            $('#itemCodePartialContainer').empty().hide();
-                            hasLoadedPartial = false;
-                        } else if (initialIsItem === "True" && currentIsItem === "False") {
-                            $.ajax({
-                                url: '/ItemCodes/Delete',
-                                type: 'GET',
-                                data: {
-                                    Id: '@Model.ItemCodeId'
-                                },
-                                beforeSend: function () {
-                                    $('#divLoading').css('display', 'block');
-                                },
-                                success: function (html) {
-                                    $('#divLoading').css('display', 'none');
-                                    $('#parentHorizontalTab').easyResponsiveTabs({
-                                        type: 'default',
-                                        width: 'auto',
-                                        fit: true,
-                                        tabidentify: 'hor_1',
-                                        activate: function (event) {
-                                            var $tab = $(this);
-                                            var $info = $('#nested-tabInfo');
-                                            var $name = $('span', $info);
-                                            $name.text($tab.text());
-                                            $info.show();
-                                        }
-                                    });
-                                    toastr.success("Item deleted successfully", "Success");
-                                    $.getScript('/lib/jquery-validation/dist/jquery.validate.min.js', function () {
-                                    });
+            if (initialIsItem === "False" && currentIsItem === "True" && !hasLoadedPartial) {
+                hasLoadedPartial = true;
+                const name = $('input[name="EmployeeTitleName"]').val() || '';
+                const isListLocation = 'No';
+                $.ajax({
+                    url: '/ItemCodes/AddItemCodePartial',
+                    type: 'GET',
+                    data: {
+                        isListlocation: isListLocation,
+                        name: name
+                    },
+                    beforeSend: function() {
+                        $('#divLoading').css('display', 'block');
+                    },
+                    success: function(html) {
+                        $('#btn-submit').hide();
+                        $('#btn-cancel').hide();
+                        $('#btn-cancel2').hide();
+                        $('#itemCodePartialContainer').html(html).show();
+                        $('#divLoading').css('display', 'none');
+                        $('#parentHorizontalTab').easyResponsiveTabs({
+                            type: 'default',
+                            width: 'auto',
+                            fit: true,
+                            tabidentify: 'hor_1',
+                            activate: function(event) {
+                                var $tab = $(this);
+                                var $info = $('#nested-tabInfo');
+                                var $name = $('span', $info);
+                                $name.text($tab.text());
+                                $info.show();
+                            }
+                        });
+                        initializeGLCodeSelect2s();
+                        $.getScript('/lib/jquery-validation/dist/jquery.validate.min.js', function() {});
 
-                                    $.getScript('/lib/jquery.form.min.js', function () {
-                                    });
-                                },
-                                error: function () {
-                                    $('#divLoading').css('display', 'none');
-                                    toastr.error("Failed to delete item", "Error");
-                                }
-                            });
+                        $.getScript('/lib/jquery.form.min.js', function() {});
+                    },
+                    error: function() {
+                        toastr.error("Failed to load item code form", "Error");
+                        $('#divLoading').css('display', 'none');
+                    }
+                });
+            } else if (initialIsItem === "False" && currentIsItem === "False" && hasLoadedPartial) {
+                $('#itemCodePartialContainer').empty().hide();
+                $('#btn-submit').show();
+                $('#btn-cancel').show();
+                $('#btn-cancel2').show();
+                hasLoadedPartial = false;
+            } else if (initialIsItem === "True" && currentIsItem === "False") {
+                $.ajax({
+                    url: '/ItemCodes/Delete',
+                    type: 'GET',
+                    data: {
+                        Id: '@Model.ItemCodeId'
+                    },
+                    beforeSend: function() {
+                        $('#divLoading').css('display', 'block');
+                    },
+                    success: function(html) {
+                        $('#divLoading').css('display', 'none');
+                        $('#parentHorizontalTab').easyResponsiveTabs({
+                            type: 'default',
+                            width: 'auto',
+                            fit: true,
+                            tabidentify: 'hor_1',
+                            activate: function(event) {
+                                var $tab = $(this);
+                                var $info = $('#nested-tabInfo');
+                                var $name = $('span', $info);
+                                $name.text($tab.text());
+                                $info.show();
+                            }
+                        });
+                        toastr.success("Item deleted successfully", "Success");
+                        $.getScript('/lib/jquery-validation/dist/jquery.validate.min.js', function() {});
+
+                        $.getScript('/lib/jquery.form.min.js', function() {});
+                        $('#itemCodePartialContainer').hide();
+                        $('#btn-submit').show();
+                        $('#btn-cancel').show();
+                        $('#btn-cancel2').show();
+                    },
+                    error: function() {
+                        $('#divLoading').css('display', 'none');
+                        toastr.error("Failed to delete item", "Error");
+                    }
+                });
+            }
+        });
+                function bindEquipmentTitleSubmit() {
+            $(document).off("submit", "#formEquipmentTitle").on("submit", "#formEquipmentTitle", function (e) {
+                e.preventDefault();
+                var form = $(this);
+
+                form.ajaxSubmit({
+                    beforeSubmit: function () {
+                        return form.valid();
+                    },
+                    success: function (res) {
+                        if (res.Code == 200) {
+                            window.location.href = "Index";
+                            toastr.success(res.Message, "Success");
+                        } else {
+                            toastr.error(res.Message, "Error");
                         }
-                    });
-                    $(document).ready(function () {
-                        let initialIsItem = $('input[name="IsItem"]:checked').val();
-                        let hasLoadedPartial = false;
-                        if (initialIsItem === "True" && !hasLoadedPartial) {
-                            hasLoadedPartial = true;
-                            const name = $('input[name="EmployeeTitleName"]').val() || '';
-                            const isListLocation = 'No';
-            $.ajax({
-                url: '/ItemCodes/EditPartial',
-                type: 'GET',
-                data: {
-                    isListlocation: isListLocation,
-                    itemCodeId: "@Model.ItemCodeId"
-                },
-                beforeSend: function () {
-                    $('#divLoading').css('display', 'block');
-                },
-                success: function (html) {
-                    $('#itemCodePartialContainer').html(html).show();
+                        $("#divLoading").hide();
+                    },
+                    error: function () {
+                        toastr.error("Server returned an error.", "Error");
+                        $("#divLoading").hide();
+                    }
+                });
 
-                    $('#parentHorizontalTab').easyResponsiveTabs({
-                        type: 'default',
-                        width: 'auto',
-                        fit: true,
-                        tabidentify: 'hor_1',
-                        activate: function (event) {
-                            var $tab = $(this);
-                            var $info = $('#nested-tabInfo');
-                            var $name = $('span', $info);
-                            $name.text($tab.text());
-                            $info.show();
-                        }
-                    });
-
-                    initializeGLCodeSelect2s(); // ✅ correct place
-
-                    $('#divLoading').css('display', 'none');
-
-                    $.getScript('/lib/jquery-validation/dist/jquery.validate.min.js', function () { });
-                    $.getScript('/lib/jquery.form.min.js', function () { });
-                },
-                complete: function () {
-                    skipGlobalLoader = false;
-                },
-                error: function () {
-                    toastr.error("Failed to load item code form", "Error");
-                    $('#divLoading').css('display', 'none');
-                }
+                return false;
             });
         }
-                    });
 
+                function EquipmentTitleValidation() {
+            $("#formEquipmentTitle").validate({
+                rules: {
+                    EmployeeTitleName: { required: true, maxlength: 50 },
+                    SupervisorId: { required: true }
+                },
+                highlight: function (element) {
+                    $(element).closest('.form-group').addClass('has-error');
+                },
+                unhighlight: function (element) {
+                    $(element).closest('.form-group').removeClass('has-error');
+                },
+                errorPlacement: function (error, element) {
+                    if (element.parent('.input-group').length) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+                return $("#formEquipmentTitle").valid();
+        }
+        function ItemCodesalidation() {
+            jQuery.validator.addClassRules('MItemCodeName', {
+                required: true
+            });
+            jQuery.validator.addClassRules('mitemcatid', {
+                required: true
+            });
+            jQuery.validator.addClassRules('MItemClassId', {
+                required: true
+            });
+            jQuery.validator.addClassRules('mglincome', {
+                required: true
+            });
+            jQuery.validator.addClassRules('mglexpense', {
+                required: true
+            });
+            jQuery.validator.addClassRules('mstatus', {
+                required: true
+            });
+            $("#formItemCodes").validate({
+                ignore: "",
+                rules: {
+                    ItemCodeName: {
+                        required: true,
+                        maxlength: 50
+                    },
+                    ItemName: {
+                        required: true
+                    },
+                    Status: {
+                        required: true
+                    },
+                    ItemCategoryId: {
+                        required: true
+                    },
+                    ItemDescription: {
+                        required: true
+                    },
+                    ItemClassId: {
+                        required: true
+                    },
+                    IsItAsset: {
+                        required: true
+                    },
+                    StockedItems: {
+                        required: true
+                    },
+                    IsSerialNumber: {
+                        required: true
+                    },
+                    GLCodeIdIncome: {
+                        required: true
+                    },
+                    GLCodeIdExpense: {
+                        required: true
+                    },
+                    GLCodeIdExpenseNonBillable: {
+                        required: true
+                    },
+                    SerialNumber: {
+                        maxlength: 50
+                    },
+                },
+                highlight: function(element) {
+                    $(element).closest('.form-group').addClass('has-error');
+                },
+                unhighlight: function(element) {
+                    $(element).closest('.form-group').removeClass('has-error');
+                },
+                errorPlacement: function(error, element) {
+                    if (element.parent('.input-group').length) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
 
-                        $(document).on('click', '#sidebarCollapse', function () {
-                            $('#sidebar').addClass('active');
+            jQuery.validator.addClassRules('srlRequired', {
+                required: true
+            });
+
+            jQuery.validator.addClassRules('priceSheetCatRequired', {
+                required: true
+            });
+        }
+
+        $(document).ready(function() {
+                    const observer = new MutationObserver(function (mutationsList, observer) {
+            for (let mutation of mutationsList) {
+                if (mutation.type === 'childList' && $('#itemCodePartialContainer').children().length > 0) {
+                    if ($('#ItemName').length) {
+                        $('#ItemName').prop('readonly', true);
+                    }
+                }
+            }
+        });
+        observer.observe(document.getElementById('itemCodePartialContainer'), {
+            childList: true,
+            subtree: true
+        });
+
+         if ($("input[name='IsItem']:checked").val() === "True") {
+            $('#btn-submit').hide();
+            $('#btn-cancel').hide();
+            $('#btn-cancel2').hide();
+        }
+            $(document).off("submit", "#formItemCodes");
+            $(document).on("submit", "#formItemCodes", function(e) {
+                e.preventDefault();
+
+                if ($("#ListOfGLCodeBillable").val() != undefined && $("#ListOfGLCodeNonBillable").val() != undefined) {
+                    toastr.error("Please select any one GL Code!", "Error");
+                    return false;
+                }
+
+                var itemCategory = $("#ItemCategoryId option:selected").text()?.trim() || '';
+                if (itemCategory === 'Employee') {
+                    $('.ItemDescription').val($('.ItemDescriptionTitle').val());
+                }
+
+                ItemCodesalidation();
+                var itemForm = $("#formItemCodes");
+                if (itemForm.valid()) {
+                    if (EquipmentTitleValidation()) {
+                            var form = $(this);
+                form.ajaxSubmit({
+                    beforeSubmit: function() {
+                        return form.valid();
+                    },
+                    success: function(res) {
+                        if (res.Code == 200) {
+                            localStorage.setItem("CurrentTab", "");
+                            if (window.location.pathname.toLowerCase().startsWith("/manageemployees")) {
+                                $("#itemCodePartialWrapper").slideUp("fast", function() {
+                                    $(this).remove();
+                                });
+                            } else {
+                                window.location.href = "Index";
+                            }
+                            toastr.success(res.Message, "Success");
+                        } else {
+                            toastr.error(res.Message, "Error");
+                        }
+                    },
+                    error: function() {
+                        toastr.error("Server returned an error.", "Error");
+                    }
+                });
+        $("#formEquipmentTitle").trigger("submit");
+                            }
+                }                
+                return false;
+            });
+            let initialIsItem = $('input[name="IsItem"]:checked').val();
+            let hasLoadedPartial = false;
+            if (initialIsItem === "True" && !hasLoadedPartial) {
+                hasLoadedPartial = true;
+                const name = $('input[name="EmployeeTitleName"]').val() || '';
+                const isListLocation = 'No';
+                $.ajax({
+                    url: '/ItemCodes/EditPartial',
+                    type: 'GET',
+                    data: {
+                        isListlocation: isListLocation,
+                        itemCodeId: "@Model.ItemCodeId"
+                    },
+                    beforeSend: function() {
+                        $('#divLoading').css('display', 'block');
+                    },
+                    success: function(html) {
+                        $('#itemCodePartialContainer').html(html).show();
+
+                        $('#parentHorizontalTab').easyResponsiveTabs({
+                            type: 'default',
+                            width: 'auto',
+                            fit: true,
+                            tabidentify: 'hor_1',
+                            activate: function(event) {
+                                var $tab = $(this);
+                                var $info = $('#nested-tabInfo');
+                                var $name = $('span', $info);
+                                $name.text($tab.text());
+                                $info.show();
+                            }
                         });
+
+                        initializeGLCodeSelect2s();
+                        bindEquipmentTitleSubmit();
+                        $('#divLoading').css('display', 'none');
+
+                        $.getScript('/lib/jquery-validation/dist/jquery.validate.min.js', function() {});
+                        $.getScript('/lib/jquery.form.min.js', function() {});
+                    },
+                    complete: function() {
+                        skipGlobalLoader = false;
+                    },
+                    error: function() {
+                        toastr.error("Failed to load item code form", "Error");
+                        $('#divLoading').css('display', 'none');
+                    }
+                });
+            }
+        });
+
+
+        $(document).on('click', '#sidebarCollapse', function() {
+            $('#sidebar').addClass('active');
+        });
     </script>
     <script>
         function initializeGLCodeSelect2s() {
