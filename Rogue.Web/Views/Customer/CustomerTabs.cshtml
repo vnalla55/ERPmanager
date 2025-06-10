@@ -85,9 +85,11 @@
                 <li class="nav-item">
                     <a class="nav-link active" id="tab-customer" data-toggle="tab" href="#customer" role="tab">Customer Details</a>
                 </li>
+                @if (Model.CustomerId > 0){
                 <li class="nav-item">
                     <a class="nav-link" id="tab-price-sheet" data-toggle="tab" href="#price-sheet" role="tab">Price Sheet</a>
                 </li>
+                }
                 <li class="nav-item">
                     <a class="nav-link" id="tab-afe" data-toggle="tab" href="#afe" role="tab">AFE Numbers</a>
                 </li>
@@ -104,11 +106,11 @@
                 <div class="tab-pane fade show active" id="customer" role="tabpanel">
                     @await Html.PartialAsync("_AddCustomer", Model)
                 </div>
-                <div class="tab-pane fade" id="price-sheet" role="tabpanel">
                     @if (Model.CustomerId > 0){
+                <div class="tab-pane fade" id="price-sheet" role="tabpanel">
                         @await Html.PartialAsync("_CustomerPriceSheetPartial", Model.CustomerPriceSheetDetail)
-                    }
                     </div>
+                    }
                 <div class="tab-pane fade" id="lease" role="tabpanel">
                     @await Html.PartialAsync("_AddLeaseLocation", Model.LeaseLocation)
                 </div>
