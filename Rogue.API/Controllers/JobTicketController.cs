@@ -737,13 +737,13 @@ namespace Rogue.API.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("GetEmployeesByTitleId")]
-        public IActionResult GetEmployeesByTitleId(Guid employeTitleId)
+        public IActionResult GetEmployeesByTitleId(Guid employeTitleId, Guid supervisorId, long branchId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                var result = _jobTicketRepo.GetEmployeesByTitleId(employeTitleId, Guid.Parse(userId));
+                var result = _jobTicketRepo.GetEmployeesByTitleId(employeTitleId, Guid.Parse(userId), supervisorId, branchId);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.InternalServerError;

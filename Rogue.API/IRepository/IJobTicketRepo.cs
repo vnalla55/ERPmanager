@@ -818,7 +818,9 @@ namespace Rogue.API.IRepository
         /// <param name="purchaseOrderId">The purchase order identifier.</param>
         /// <returns>if exist then return true else false</returns>
         bool IsDuplicateJobTicketNo(string jobTicketNo, Guid jobTicketId);
-        List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId);
+        //List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId);
+
+        List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId, Guid supervisorId, long branchId);
 
         ApiResponseModel GetAFEs(string menuName, long customerId, long subcustomerId);
 

@@ -739,7 +739,8 @@ namespace Rogue.Web.Controllers
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
                 }
-                response = _apiHelper.GetAsync("JobTicket/AddEmployee?customerId=" + customerId + "&id=" + jobTicketDetailId + "&supervisorId=" + supervisorId, tokenValue);
+                //response = _apiHelper.GetAsync("JobTicket/AddEmployee?customerId=" + customerId + "&id=" + jobTicketDetailId + "&supervisorId=" + supervisorId, tokenValue);
+                response = _apiHelper.GetAsync($"JobTicket/AddEmployee?customerId={customerId}&id={jobTicketDetailId}&supervisorId={supervisorId}&branchId={branchId}",tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketEmployeeDetailViewModel jobTicketViewModel = JsonConvert.DeserializeObject<JobTicketEmployeeDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -772,18 +773,23 @@ namespace Rogue.Web.Controllers
         /// <param name="employeeTitleId">The ID of the Employee Title</param>
         /// <returns>Return List of Employees containing Employee Names and their respective IDs</returns>
         [HttpGet]
-        public IActionResult GetEmployeesByTitleId(Guid employeeTitleId)
+        public IActionResult GetEmployeesByTitleId(Guid employeeTitleId, Guid supervisorId, long branchId)
         {
-
             try
             {
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicket/GetEmployeesByTitleId?employeTitleId=" + employeeTitleId, tokenValue);
+
+                // Updated API call with new parameters
+                string apiUrl = $"JobTicket/GetEmployeesByTitleId?employeTitleId={employeeTitleId}&supervisorId={supervisorId}&branchId={branchId}";
+                response = _apiHelper.GetAsync(apiUrl, tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    List<SelectListItem> employees = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    List<SelectListItem> employees = JsonConvert.DeserializeObject<List<SelectListItem>>(
+                        response.Data.ToString(),
+                        new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All }
+                    );
                     return Json(employees);
                 }
                 else
