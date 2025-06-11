@@ -116,6 +116,33 @@
                 &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
             </td>
             <td width="9%" style="min-width: 100px;"> @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })</td>
+        }else{
+            <td width="10%" style="display:none;">
+                @if (Model.Id > 0)
+                {
+                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number", @disabled = "disabled" })
+                }
+                else
+                {
+                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @disabled = "disabled" })
+                }
+            </td>
+
+            <td width="6%" style="display:none;">
+                @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+                {
+                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @disabled = "disabled" })
+                }
+                else
+                {
+                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @onchange = "ItemTotalEqupment(this);" })
+                }
+                &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+            </td>
+
+            <td width="9%" style="min-width: 100px; display:none;">
+                @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
+            </td>
         }
         <td width="23%">
             @Html.TextBoxFor(p => p.Note, new { @class = "form-control note" })
