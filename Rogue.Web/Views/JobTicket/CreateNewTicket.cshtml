@@ -776,9 +776,13 @@
 													<th style="text-align:center" width="5%">Markup</th>
 													<th style="text-align:left" width="18%">UOM</th>
 													<th style="text-align:right" width="9%">Quantity</th>
-													<th style="text-align:right" width="10%">Rate ($)</th>
-													<th style="text-align:right" width="6%">Tax</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+														<th style="text-align:right" width="10%">Rate ($)</th>
+														<th style="text-align:right" width="6%">Tax</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="19%">Note</th>
 													<th style="text-align:center" width="5%">Action</th>
 												</tr>
@@ -822,9 +826,13 @@
 													<th style="text-align:center" width="5%">Markup</th>
 													<th style="text-align:left" width="18%">UOM</th>
 													<th style="text-align:right" width="9%">Quantity</th>
-													<th style="text-align:right" width="10%">Rate ($)</th>
-													<th style="text-align:right" width="6%">Tax</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+														<th style="text-align:right" width="10%">Rate ($)</th>
+														<th style="text-align:right" width="6%">Tax</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="19%">Note</th>
 													<th width="5%" class="text-center">Action</th>
 												</tr>
@@ -877,9 +885,13 @@
 													<th style="text-align:center" width="5%">Markup</th>
 													<th style="text-align:left" width="18%">UOM</th>
 													<th style="text-align:right" width="9%">Quantity</th>
-													<th style="text-align:right" width="10%">Rate ($)</th>
-													<th style="text-align:right" width="6%">Tax</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+														<th style="text-align:right" width="10%">Rate ($)</th>
+														<th style="text-align:right" width="6%">Tax</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="19%">Note</th>
 													<th width="5%" class="text-center">Action</th>
 												</tr>
@@ -929,9 +941,13 @@
 													@*<th style="text-align:center" width="5%">Markup</th>*@
 													<th style="text-align:left" width="18%">UOM</th>
 													<th style="text-align:right" width="9%">Quantity</th>
-													<th style="text-align:right" width="10%">Rate ($)</th>
-													<th style="text-align:right" width="6%">Tax</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+														<th style="text-align:right" width="10%">Rate ($)</th>
+														<th style="text-align:right" width="6%">Tax</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="19%">Note</th>
 													<th width="5%" class="text-center">Action</th>
 												</tr>
@@ -984,9 +1000,13 @@
 													<th style="text-align:center" width="5%">Markup</th>
 													<th style="text-align:left" width="18%">UOM</th>
 													<th style="text-align:right" width="9%">Quantity</th>
-													<th style="text-align:right" width="10%">Rate ($)</th>
-													<th style="text-align:right" width="6%">Tax</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+														<th style="text-align:right" width="10%">Rate ($)</th>
+														<th style="text-align:right" width="6%">Tax</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="19%">Note</th>
 													<th width="5%" class="text-center">Action</th>
 												</tr>
@@ -1030,12 +1050,11 @@
 													<th style="text-align:right" width="7%">Quantity</th>
 													
 													@if (UserSession.UserRoles.Contains("Admin") 
-    || UserSession.UserRoles.Contains("Super Admin")) {
-    <th style="text-align:right" width="8%">Rate ($)</th>
-	<th style="text-align:right" width="5%">Tax ($)</th>
-    <th style="text-align:right" width="9%">Total ($)</th>
-}
-
+													|| UserSession.UserRoles.Contains("Super Admin")) {
+													<th style="text-align:right" width="8%">Rate ($)</th>
+													<th style="text-align:right" width="5%">Tax ($)</th>
+													<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="13%">Note</th>
 												</tr>
 											</thead>
@@ -1113,9 +1132,13 @@
 													<th style="text-align:center" width="5%">Markup</th>
 													<th style="text-align:left" width="12%">UOM</th>
 													<th style="text-align:right" width="7%">Quantity</th>
-													<th style="text-align:right" width="12%">Rate ($)</th>
-													<th style="text-align:right" width="7%">Tax ($)</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+														<th style="text-align:right" width="12%">Rate ($)</th>
+														<th style="text-align:right" width="7%">Tax ($)</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="22%">Note</th>
 													@*<th width="10%" class="text-center">Action</th>*@
 												</tr>
@@ -1154,9 +1177,14 @@
 													<th style="text-align:center" width="5%">Markup</th>
 													<th style="text-align:left" width="12%">UOM</th>
 													<th style="text-align:right" width="7%">Quantity</th>
-													<th style="text-align:right" width="12%">Rate ($)</th>
-													<th style="text-align:right" width="7%">Tax ($)</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+
+														<th style="text-align:right" width="12%">Rate ($)</th>
+														<th style="text-align:right" width="7%">Tax ($)</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="22%">Note</th>
 													@*<th width="10%" class="text-center">Action</th>*@
 												</tr>
@@ -1196,9 +1224,13 @@
 													<th style="text-align:center" width="5%">Markup</th>
 													<th style="text-align:left" width="12%">UOM</th>
 													<th style="text-align:right" width="7%">Quantity</th>
-													<th style="text-align:right" width="12%">Rate ($)</th>
-													<th style="text-align:right" width="7%">Tax ($)</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+														<th style="text-align:right" width="12%">Rate ($)</th>
+														<th style="text-align:right" width="7%">Tax ($)</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="22%">Note</th>
 													@*<th width="10%" class="text-center">Action</th>*@
 												</tr>
@@ -1235,9 +1267,13 @@
 													<th style="text-align:left" width="22%">Service</th>
 													<th style="text-align:left" width="12%">UOM</th>
 													<th style="text-align:right" width="7%">Quantity</th>
-													<th style="text-align:right" width="12%">Rate ($)</th>
-													<th style="text-align:right" width="7%">Tax ($)</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+														<th style="text-align:right" width="12%">Rate ($)</th>
+														<th style="text-align:right" width="7%">Tax ($)</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="22%">Note</th>
 													@*<th width="10%" class="text-center">Action</th>*@
 												</tr>
@@ -1275,9 +1311,13 @@
 													<th style="text-align:center" width="5%">Markup</th>
 													<th style="text-align:left" width="12%">UOM</th>
 													<th style="text-align:right" width="7%">Quantity</th>
-													<th style="text-align:right" width="12%">Rate ($)</th>
-													<th style="text-align:right" width="7%">Tax ($)</th>
-													<th style="text-align:right" width="9%">Total ($)</th>
+													@if (UserSession.UserRoles.Contains("Admin")
+													|| UserSession.UserRoles.Contains("Super Admin"))
+													{
+														<th style="text-align:right" width="12%">Rate ($)</th>
+														<th style="text-align:right" width="7%">Tax ($)</th>
+														<th style="text-align:right" width="9%">Total ($)</th>
+													}
 													<th style="text-align:left" width="22%">Note</th>
 													@*<th width="10%" class="text-center">Action</th>*@
 												</tr>
