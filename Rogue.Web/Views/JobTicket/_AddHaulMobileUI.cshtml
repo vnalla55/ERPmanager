@@ -1,6 +1,8 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketHaulDetailViewModel
-
+@{
+    var roles = UserSession.UserRoles;
+}
 <div class="container-fluid py-2" style="padding:0px">
     @using (Html.BeginCollectionItem("JobTicketHaulDetailViewModels"))
     {
@@ -11,24 +13,24 @@
                 <div class="col-12 col-sm-6 pt-2 mb-3">
                     <div class="table-column-head">Item Class</div>
                     @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
-                             new { @class = "form-control item-class-dropdown", @style = "width:100%" })
-                </div>
-                <div class="col-12 col-sm-6 pt-2 mb-3">
-                    <div class="table-column-head">Select Haul</div>
-                        <select id="HaulPOListIds" onchange="GetHaulPOItemData(this);" class="form-control po-dropdown HaulPOListIds" name="HaulPOListIds" tabindex="11">
-                            <option value=''>-- Select --</option>
-                            @if (Model.ListOfHaulPurchaseOrder != null)
+                    new { @class = "form-control item-class-dropdown", @style = "width:100%" })
+            </div>
+            <div class="col-12 col-sm-6 pt-2 mb-3">
+                <div class="table-column-head">Select Haul</div>
+                <select id="HaulPOListIds" onchange="GetHaulPOItemData(this);" class="form-control po-dropdown HaulPOListIds" name="HaulPOListIds" tabindex="11">
+                    <option value=''>-- Select --</option>
+                    @if (Model.ListOfHaulPurchaseOrder != null)
+                        {
+                            var selectedValue = $"{Model.PurchaseOrderId},{Model.HaulId}";
+                            foreach (var item in Model.ListOfHaulPurchaseOrder)
                             {
-                                var selectedValue = $"{Model.PurchaseOrderId},{Model.HaulId}";
-                                foreach (var item in Model.ListOfHaulPurchaseOrder)
-                                {
-                                    var isSelected = item.Value.ToLower() == selectedValue.ToLower() ? "selected" : "";
-                                    @Html.Raw($"<option data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
-                                }
+                                var isSelected = item.Value.ToLower() == selectedValue.ToLower() ? "selected" : "";
+                                @Html.Raw($"<option data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
                             }
-                        </select>
-                        <input type="hidden" id="hdnHaulId" value="@Model.HaulId" />
-                        <input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
+                        }
+                    </select>
+                    <input type="hidden" id="hdnHaulId" value="@Model.HaulId" />
+                    <input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
                 </div>
                 <div class="col-12 col-sm-6 d-flex align-items-center">
                     <div class="table-single-line pt-0 pt-sm-3">
@@ -39,12 +41,12 @@
                                 {
                                     if (Model.IsMarkUpDisable == true)
                                     {
-                                        @Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp chkMarkUpMV", @onclick = "EquipIsMarkUpMV(this,'Haul')" , @disabled = "disabled"})
+                                        @Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp chkMarkUpMV", @onclick = "EquipIsMarkUpMV(this,'Haul')", @disabled = "disabled" })
                                         <input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
                                     }
                                     else
                                     {
-                                        @Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp chkMarkUpMV", @onclick = "EquipIsMarkUpMV(this,'Haul')"})
+                                        @Html.CheckBoxFor(p => p.IsMarkUp, new { @class = "form-control IsMarkUp chkMarkUpMV", @onclick = "EquipIsMarkUpMV(this,'Haul')" })
                                         <input type="hidden" id="hdnMarkup" value="@Model.MarkUpAmount" />
                                     }
                                 }
@@ -76,36 +78,72 @@
                         @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control qty text-right", @onchange = "CalculationTaxesPOSMV(this,true,4);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
                     </div>
                 </div>
-                <div class="col">
-                    <div class="table-column-head">Rate ($)</div>
-                    <div class="table-column-content">
-                        @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @onchange = "CalculationTaxesPOSMV(this,true,4);", @type = "number", @step = "any" })
+                @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
+                {
+                    <div class="col">
+                        <div class="table-column-head">Rate ($)</div>
+                        <div class="table-column-content">
+                            @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @onchange = "CalculationTaxesPOSMV(this,true,4);", @type = "number", @step = "any" })
+                        </div>
                     </div>
-                </div>
-                <div class="col-auto d-flex align-items-center">
-                    <div class="table-single-line">
-                        <div class="row gutter-0">
-                            <div class="col-auto pt-1">Tax</div>
-                            <div class="col-auto text-left d-flex align-items-center ml-2">
-                                @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
-                                {
-                                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @disabled = "disabled" })
-                                }
-                                else
-                                {
-                                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV",@onchange = "ItemTotalEqupment(this);"  })
-                                }
-                                &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+                    <div class="col-auto d-flex align-items-center">
+                        <div class="table-single-line">
+                            <div class="row gutter-0">
+                                <div class="col-auto pt-1">Tax</div>
+                                <div class="col-auto text-left d-flex align-items-center ml-2">
+                                    @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @disabled = "disabled" })
+                                    }
+                                    else
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @onchange = "ItemTotalEqupment(this);" })
+                                    }
+                                    &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-12 col-sm-12">
-                    <div class="table-column-head">Total ($)</div>
-                    <div class="table-column-content">
-                        @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem",@readonly="readonly", @type = "number", @step = "any" })
+                    <div class="col-12 col-sm-12">
+                        <div class="table-column-head">Total ($)</div>
+                        <div class="table-column-content">
+                            @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
+                        </div>
                     </div>
-                </div>
+                }else{
+                    <div class="col" style="display:none;">
+                        <div class="table-column-head">Rate ($)</div>
+                        <div class="table-column-content">
+                            @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @onchange = "CalculationTaxesPOSMV(this,true,4);", @type = "number", @step = "any" })
+                        </div>
+                    </div>
+
+                    <div class="col-auto d-flex align-items-center" style="display:none;">
+                        <div class="table-single-line">
+                            <div class="row gutter-0">
+                                <div class="col-auto pt-1">Tax</div>
+                                <div class="col-auto text-left d-flex align-items-center ml-2">
+                                    @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @disabled = "disabled" })
+                                    }
+                                    else
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @onchange = "ItemTotalEqupment(this);" })
+                                    }
+                                    &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-12" style="display:none;">
+                        <div class="table-column-head">Total ($)</div>
+                        <div class="table-column-content">
+                            @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
+                        </div>
+                    </div>
+                }
             </div>
             <div class="row">
                 <div class="col">

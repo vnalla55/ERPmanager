@@ -92,6 +92,34 @@
             <td width="9%">
                 @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
             </td>
+                }else{
+            <td style="text-align:right; width:8%; display:none;">
+                @if (Model.Id > 0)
+                {
+                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number", @disabled = "disabled" })
+                }
+                else
+                {
+                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "ItemTotalEmployee(this,true);", @type = "number" })
+                }
+            </td>
+
+            <td style="width:5%; display:none;">
+                @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+                {
+                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @disabled = "disabled" })
+                }
+                else
+                {
+                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @onchange = "ItemTotalEmployee(this);" })
+                }
+                &nbsp; &nbsp; <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+            </td>
+
+            <td style="width:9%; display:none;">
+                @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
+            </td>
+
                 }
         @* @if (roles.Contains("Admin") || roles.Contains("Super Admin")) *@
         @* { *@
