@@ -2444,7 +2444,7 @@ $(document).on("click", "#btnAddMoreItem", function (e) {
 
 function EditItemCode(id) {
     index = -1;
-    var id = $("#ItemCodeId").val();
+    //var id = $("#ItemCodeId").val();
     var _url = '/ItemCodes/EditChildItem';
     $.ajax({
         url: _url,
