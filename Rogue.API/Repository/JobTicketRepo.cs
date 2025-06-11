@@ -2770,6 +2770,7 @@ namespace Rogue.API.Repository
                     join e in db.Employee on t.EmployeeTitleId equals e.EmployeeTitleId
                     where t.Status == (int)StatusEnum.Active
                           && e.BranchLocationIds.Contains(branchId.ToString())
+                          && e.SupervisorId == supervisorId
                     select new { t.EmployeeTitleId, t.EmployeeTitleName }
                 )
                 .Distinct()
@@ -16979,20 +16980,35 @@ namespace Rogue.API.Repository
             {
                 row.ListOfItemClass = jobTicket.ListOfClass;
 
-                row.ListOfEmployeeTitle = db.EmployeeTitle
-                    .Where(r => r.Status == (int)StatusEnum.Active)
-                    .OrderBy(r => r.EmployeeTitleName)
-                    .Select(r => new SelectListItem
-                    {
-                        Text = r.EmployeeTitleName,
-                        Value = r.EmployeeTitleId.ToString(),
-                        Selected = row.EmployeeTitleId == r.EmployeeTitleId
-                    }).ToList();
+                // Filter EmployeeTitle by SupervisorId + BranchLocation
+                row.ListOfEmployeeTitle = (
+                    from t in db.EmployeeTitle
+                    join e in db.Employee on t.EmployeeTitleId equals e.EmployeeTitleId
+                    where t.Status == (int)StatusEnum.Active
+                          && e.SupervisorId == jobTicket.SupervisorId
+                          && e.BranchLocationIds.Contains(jobTicket.BranchLocationId.ToString())
+                    select new { t.EmployeeTitleId, t.EmployeeTitleName }
+                )
+                .Distinct()
+                .OrderBy(x => x.EmployeeTitleName)
+                .Select(x => new SelectListItem
+                {
+                    Text = x.EmployeeTitleName,
+                    Value = x.EmployeeTitleId.ToString(),
+                    Selected = row.EmployeeTitleId == x.EmployeeTitleId
+                })
+                .ToList();
 
+                //filter Employee by SupervisorId + BranchLocationId + EmployeeTitleId
                 if (row.EmployeeTitleId.HasValue && row.EmployeeTitleId != Guid.Empty)
                 {
                     row.ListOfEmployee = db.Employee
-                        .Where(e => e.EmployeeTitleId == row.EmployeeTitleId && e.Status == (int)StatusEnum.Active)
+                        .Where(e =>
+                            e.Status == (int)StatusEnum.Active
+                            && e.SupervisorId == jobTicket.SupervisorId
+                            && e.BranchLocationIds.Contains(jobTicket.BranchLocationId.ToString())
+                            && e.EmployeeTitleId == row.EmployeeTitleId
+                        )
                         .OrderBy(e => e.FirstName + " " + e.LastName)
                         .Select(e => new SelectListItem
                         {
