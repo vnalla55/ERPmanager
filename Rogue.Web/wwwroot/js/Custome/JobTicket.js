@@ -1164,6 +1164,9 @@ $(document).ready(function () {
     });
 
     function PrepareSummary() {
+        const isRateVisible = $("th:contains('Rate ($)')").is(":visible");
+        const isTaxVisible = $("th:contains('Tax')").is(":visible");
+        const isTotalVisible = $("th:contains('Total ($)')").is(":visible");
         $('#tblEmployeesSumary tbody tr').html("");
         $(".mvempsummryrow").remove();
         var TotalTax = 0;
@@ -1210,7 +1213,7 @@ $(document).ready(function () {
             Employee.Rate = row.find("td .employeeRate").val();
             if (Employee.Rate == "" || Employee.Rate == undefined) {
                 Employee.Rate = row.find("td").eq(5).html();
-            }
+                }
             if (row.find(".IsTaxApply").is(":checked")) {
                 Employee.Tax = row.find("td .lblTaxAmount").text();
                 Employee.Tax = parseFloat(Employee.Tax.replace('$', '')).toFixed(3);
@@ -1219,12 +1222,11 @@ $(document).ready(function () {
                 Employee.Tax = '';
             Employee.StartTime = row.find("td .startTime").attr("style").includes("display: none;") == true ? "" : row.find("td .startTime").val();
             Employee.EndTime = row.find("td .endTime").attr("style").includes("display: none;") == true ? "" : row.find("td .endTime").val();// row.find("td .endTime").val();
-
             Employee.Total = row.find("td .ttlItem").val();
             if (Employee.Total == "" || Employee.Total == undefined) {
                 Employee.Total = row.find("td").eq(7).html();
             }
-
+            
             Employee.Note = row.find("td .note").val();
             if (Employee.Note == "" || Employee.Note == undefined) {
                 Employee.Note = row.find("td").eq(8).html();
@@ -1242,81 +1244,87 @@ $(document).ready(function () {
                     '<td>' + Employee.StartTime + '</td>' +
                     '<td>' + Employee.EndTime + '</td>' +
                     '<td class="text-right">' + Employee.Hours + '</td>' +
-                    '<td class="text-right">' + parseFloat(Employee.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Employee.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Employee.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Employee.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Employee.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Employee.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Employee.Note + '</td>' +
                     '</tr>';
                 $('#tblEmployeesSumary').append(html);
 
-                var mvhtml = `<div class="row mvempsummryrow">
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                     <div class="table-column-head">Item Class</div>
-                                     <div class="table-column-content">
-                                     ${Employee.ItemClass}</div>
-                                     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Employee</div>
-                                    ${Employee.Employee}</div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                                <div class="table-column-head">Title Name</div>
-                                                        ${Employee.TitleName}
-                                                  </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                    ${Employee.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Start Time</div>
-                                        <div class="table-column-content">
-                                           ${Employee.StartTime}
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">End Time</div>
-                                        <div class="table-column-content">
-                                            ${Employee.EndTime}
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Employee.Hours}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Employee.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Employee.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Employee.Total).toFixed(2)}
-                                        </div>
-                                    </div>
+                let mvhtml = `<div class="row mvempsummryrow">
+                        <div class="col-12 col-sm-6 pt-2 mb-3">
+                            <div class="table-column-head">Item Class</div>
+                            <div class="table-column-content">${Employee.ItemClass}</div>
+                        </div>
+                        <div class="col-12 col-sm-6 pt-2 mb-3">
+                            <div class="table-column-head">Employee</div>
+                            <div class="table-column-content">${Employee.Employee}</div>
+                        </div>
+                        <div class="col-12 col-sm-6 pt-2 mb-3">
+                            <div class="table-column-head">Title Name</div>
+                            <div class="table-column-content">${Employee.TitleName}</div>
+                        </div>
+                        <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+                            <div class="table-column-head">UOM</div>
+                            <div class="table-column-content">${Employee.RateType}</div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <div class="table-column-head">Start Time</div>
+                            <div class="table-column-content">${Employee.StartTime}</div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <div class="table-column-head">End Time</div>
+                            <div class="table-column-content">${Employee.EndTime}</div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <div class="table-column-head">Quantity</div>
+                            <div class="table-column-content">${Employee.Hours}</div>
+                        </div>`;
+
+                                    if (isRateVisible) {
+                                        mvhtml += `
+                        <div class="col">
+                            <div class="table-column-head">Rate ($)</div>
+                            <div class="table-column-content">
+                                ${parseFloat(Employee.Rate).toFixed(2)}
                             </div>
-                            <div class="row mvempsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Employee.Note}
+                        </div>`;
+                                    }
+
+                                    if (isTaxVisible) {
+                                        mvhtml += `
+                        <div class="col-auto d-flex align-items-center">
+                            <div class="table-single-line">
+                                <div class="row gutter-0">
+                                    <div class="col-auto pt-1">Tax</div>
+                                    <div class="col-auto text-left d-flex align-items-center ml-2">
+                                        <label class="mb-0 ml-2">$ ${Employee.Tax}</label>
                                     </div>
                                 </div>
-                            </div>`;
+                            </div>
+                        </div>`;
+                                    }
+
+                                    if (isTotalVisible) {
+                                        mvhtml += `
+                        <div class="col-12 col-sm-12">
+                            <div class="table-column-head">Total ($)</div>
+                            <div class="table-column-content">
+                                ${parseFloat(Employee.Total).toFixed(2)}
+                            </div>
+                        </div>`;
+                                    }
+
+                                    mvhtml += `</div>
+                    <div class="row mvempsummryrow">
+                        <div class="col">
+                            <div class="table-column-head">Note</div>
+                            <div class="table-column-content mb-0">
+                                ${Employee.Note}
+                            </div>
+                        </div>
+                    </div>`;
+
                 $(".mvempsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1379,24 +1387,29 @@ $(document).ready(function () {
                     Employee.RateType = "";
                 }
             }
+            if (isRateVisible) {
             Employee.Rate = row.find(".employeeRate").val();
             if (Employee.Rate == "" || Employee.Rate == undefined) {
                 Employee.Rate = row.find("td").eq(4).html();
+                }
             }
+            if (isTaxVisible) {
             if (row.find(".IsTaxApply").is(":checked")) {
                 Employee.Tax = row.find(".lblTaxAmount").text();
                 Employee.Tax = parseFloat(Employee.Tax.replace('$', '')).toFixed(3);
             }
+            
             else
                 Employee.Tax = '';
-            Employee.StartTime = row.find(".startTime").attr("style").includes("display: none;") == true ? "" : row.find(".startTime").val();
+            }
+                Employee.StartTime = row.find(".startTime").attr("style").includes("display: none;") == true ? "" : row.find(".startTime").val();
             Employee.EndTime = row.find(".endTime").attr("style").includes("display: none;") == true ? "" : row.find(".endTime").val();// row.find("td .endTime").val();
-
+            if (isTotalVisible) {
             Employee.Total = row.find(".ttlItem").val();
             if (Employee.Total == "" || Employee.Total == undefined) {
                 Employee.Total = row.find("td").eq(6).html();
             }
-
+            }
             Employee.Note = row.find(".note").val();
             if (Employee.Note == "" || Employee.Note == undefined) {
                 Employee.Note = row.find("td").eq(7).html();
@@ -1407,77 +1420,74 @@ $(document).ready(function () {
 
             if (Employee.Employee != '' && Employee.Employee != undefined) {
 
-                var mvhtml = `<div class="row mvempsummryrow">
-                                         <div class="col-12 col-sm-6 pt-2 mb-3">
-                                     <div class="table-column-head">Item Class</div>
-                                     <div class="table-column-content">
-                                      ${Employee.ItemClass}
-                                     </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Employee</div>
-                                      <div class="table-column-content">
-                                    ${Employee.Employee}</div>
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                                <div class="table-column-head">Title Name</div>
-                                                        ${Employee.TitleName}
-                                                  </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                    ${Employee.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Start Time</div>
-                                        <div class="table-column-content">
-                                           ${Employee.StartTime}
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">End Time</div>
-                                        <div class="table-column-content">
-                                            ${Employee.EndTime}
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Employee.Hours}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Employee.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Employee.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Employee.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvempsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Employee.Note}
-                                    </div>
-                                </div>
-                            </div>`;
+var mvhtml = `<div class="row mvempsummryrow">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        <div class="table-column-content">${Employee.ItemClass}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Employee</div>
+        <div class="table-column-content">${Employee.Employee}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Title Name</div>
+        <div class="table-column-content">${Employee.TitleName}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Employee.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Start Time</div>
+        <div class="table-column-content">${Employee.StartTime}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">End Time</div>
+        <div class="table-column-content">${Employee.EndTime}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Employee.Hours}</div>
+    </div>`;
+
+if (isRateVisible) {
+    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Employee.Rate).toFixed(2)}</div>
+    </div>`;
+}
+
+if (isTaxVisible) {
+    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Employee.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+}
+
+if (isTotalVisible) {
+    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Employee.Total).toFixed(2)}</div>
+    </div>`;
+}
+
+mvhtml += `
+</div>
+<div class="row mvempsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Employee.Note}</div>
+    </div>
+</div>`;
                 $(".mvempsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1541,70 +1551,75 @@ $(document).ready(function () {
                     '<td>' + Equipments.IsMarkUp + '</td>' +
                     '<td>' + Equipments.RateType + '</td>' +
                     '<td class="text-right">' + Equipments.Quantity + '</td>' +
-                    '<td class="text-right">' + parseFloat(Equipments.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Equipments.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Equipments.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Equipments.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Equipments.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Equipments.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Equipments.Note + '</td>' +
                     '</tr>';
+
                 $('#tblEquipmentsSumary').append(html);
 
 
                 var mvhtml = `<div class="row mvequipsummryrow">
-                <div class="col-12 col-sm-6 pt-2 mb-3">
-                <div class="table-column-head">Item Class</div>
-                    ${Equipments.ItemClass}
-                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Equipment</div>
-                                            ${Equipments.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Equipments.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Equipments.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Equipments.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Equipments.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Equipments.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Equipments.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvequipsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Equipments.Note}
-                                    </div>
-                                </div>
-                            </div>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        <div class="table-column-content">${Equipments.ItemClass}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Equipment</div>
+        <div class="table-column-content">${Equipments.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Equipments.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Equipments.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Equipments.Quantity}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Equipments.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Equipments.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Equipments.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvequipsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Equipments.Note}</div>
+    </div>
+</div>`;
                 $(".mvequipsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1655,61 +1670,67 @@ $(document).ready(function () {
             Equipments.Total = row.find(".ttlItem").val();
             if (Equipments.POName != '' && Equipments.POName != undefined) {
                 var mvhtml = `<div class="row mvequipsummryrow">
-                <div class="col-12 col-sm-6 pt-2 mb-3">
-                 <div class="table-column-head">Item Class</div>
-                 ${Equipments.ItemClass}
-                 </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Equipment</div>
-                                            ${Equipments.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Equipments.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Equipments.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Equipments.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Equipments.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Equipments.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Equipments.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvequipsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Equipments.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        <div class="table-column-content">${Equipments.ItemClass}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Equipment</div>
+        <div class="table-column-content">${Equipments.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Equipments.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Equipments.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Equipments.Quantity}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Equipments.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Equipments.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Equipments.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvequipsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Equipments.Note}</div>
+    </div>
+</div>
+<hr>`;
+
                 $(".mvequipsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1796,70 +1817,74 @@ $(document).ready(function () {
                     '<td>' + Fleet.IsMarkUp + '</td>' +
                     '<td>' + Fleet.RateType + '</td>' +
                     '<td class="text-right">' + Fleet.Hours + '</td>' +
-                    '<td class="text-right">' + parseFloat(Fleet.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Fleet.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Fleet.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Fleet.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Fleet.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Fleet.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Fleet.Note + '</td>' +
                     '</tr>';
                 $('#tblFleetSumary').append(html);
 
 
                 var mvhtml = `<div class="row mvfleetsummryrow">
-                <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
-        ${Fleet.ItemClass}
+        <div class="table-column-content">${Fleet.ItemClass}</div>
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Fleet</div>
-                                            ${Fleet.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Fleet.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Fleet.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Fleet.Hours}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Fleet.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Fleet.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Fleet.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvfleetsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Fleet.Note}
-                                    </div>
-                                </div>
-                            </div>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Fleet</div>
+        <div class="table-column-content">${Fleet.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Fleet.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Fleet.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Fleet.Hours}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Fleet.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Fleet.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Fleet.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvfleetsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Fleet.Note}</div>
+    </div>
+</div>`;
                 $(".mvfleetsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1934,61 +1959,66 @@ $(document).ready(function () {
 
             if (Fleet.POName != '' && Fleet.POName != undefined) {
                 var mvhtml = `<div class="row mvfleetsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
-        ${Fleet.ItemClass}
+        <div class="table-column-content">${Fleet.ItemClass}</div>
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Fleet</div>
-                                            ${Fleet.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Fleet.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Fleet.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Fleet.Hours}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Fleet.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Fleet.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Fleet.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvfleetsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Fleet.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Fleet</div>
+        <div class="table-column-content">${Fleet.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Fleet.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Fleet.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Fleet.Hours}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Fleet.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Fleet.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Fleet.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvfleetsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Fleet.Note}</div>
+    </div>
+</div>
+<hr>`;
                 $(".mvfleetsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -2049,70 +2079,74 @@ $(document).ready(function () {
                     '<td>' + Haul.IsMarkUp + '</td>' +
                     '<td>' + Haul.RateType + '</td>' +
                     '<td class="text-right">' + Haul.Quantity + '</td>' +
-                    '<td class="text-right">' + parseFloat(Haul.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Haul.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Haul.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Haul.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Haul.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Haul.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Haul.Note + '</td>' +
                     '</tr>';
                 $('#tblHaulSumary').append(html);
 
 
                 var mvhtml = `<div class="row mvhaulsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
-        ${Haul.ItemClass}
+        <div class="table-column-content">${Haul.ItemClass}</div>
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Haul</div>
-                                            ${Haul.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Haul.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Haul.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Haul.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Haul.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Haul.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Haul.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvhaulsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Haul.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Haul</div>
+        <div class="table-column-content">${Haul.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Haul.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Haul.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Haul.Quantity}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Haul.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Haul.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Haul.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvhaulsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Haul.Note}</div>
+    </div>
+</div><hr>`;
                 $(".mvhaulsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -2162,61 +2196,66 @@ $(document).ready(function () {
             Haul.Total = row.find(".ttlItem").val();
             if (Haul.POName != '' && Haul.POName != undefined) {
                 var mvhtml = `<div class="row mvhaulsummryrow">
-                        <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
-        ${Haul.ItemClass}
+        <div class="table-column-content">${Haul.ItemClass}</div>
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Haul</div>
-                                            ${Haul.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Haul.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Haul.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Haul.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Haul.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Haul.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Haul.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvhaulsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Haul.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Haul</div>
+        <div class="table-column-content">${Haul.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Haul.IsMarkUp == true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Haul.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Haul.Quantity}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Haul.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Haul.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Haul.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvhaulsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Haul.Note}</div>
+    </div>
+</div><hr>`;
+
                 $(".mvhaulsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -2285,11 +2324,12 @@ $(document).ready(function () {
                     //'<td>' + Service.IsMarkUp + '</td>' +
                     '<td>' + Service.RateType + '</td>' +
                     '<td class="text-right">' + Service.Quantity + '</td>' +
-                    '<td class="text-right">' + Service.Rate + '</td>' +
-                    '<td class="text-right">' + Service.Tax + '</td>' +
-                    '<td class="text-right">' + Service.Total + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Service.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Service.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Service.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Service.Note + '</td>' +
-                    '</tr>' + '<tr>' +
+                    '</tr>' +
+                    '<tr>' +
                     '<td colspan="8" style="padding:5px;">' +
                     '<div class="table-column-head mb-2">Images</div>' +
                     `<div style="display:flex; gap:5px; flex-wrap:wrap;">${imageshtml}</div>` +
@@ -2346,66 +2386,58 @@ $(document).ready(function () {
                     imageshtml += `<div class="mr-2 mb-2" style="display:inline-block;">${$(this).prop('outerHTML')}</div>`;
                 });
                 var mvhtml = `<div class="row mvservicesummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
-                    <div class="table-column-head">Item Class</div>
-                 ${Service.ItemClass}
-                 </div>
-                                     <div class="col-12 col-sm-6 pt-2 mb-3">
-                                     <div class="table-column-head">Service</div>
-                                            ${Service.POName}
-                                    </div>
-                                  
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Service.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Service.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Service.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Service.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Service.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvservicesummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Service.Note}
-                                    </div>
-                                </div>
-                            </div>
-  <div class="row mt-3 mvservicesummryrow">
-    <div class="col">
-      <div class="table-column-head mb-2">Images</div>
-      <div class="d-flex flex-wrap align-items-center">
-        ${imageshtml}
-      </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        ${Service.ItemClass}
     </div>
-  </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Service</div>
+        ${Service.POName}
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Service.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Service.Quantity}</div>
+    </div>
+    ${isRateVisible ? `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Service.Rate).toFixed(2)}</div>
+    </div>` : ''}
+    ${isTaxVisible ? `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Service.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>` : ''}
+    ${isTotalVisible ? `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Service.Total).toFixed(2)}</div>
+    </div>` : ''}
+</div>
+<div class="row mvservicesummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Service.Note}</div>
+    </div>
+</div>
+<div class="row mt-3 mvservicesummryrow">
+    <div class="col">
+        <div class="table-column-head mb-2">Images</div>
+        <div class="d-flex flex-wrap align-items-center">
+            ${imageshtml}
+        </div>
+    </div>
+</div><hr>`;
                 $(".mvhaulsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -2466,68 +2498,72 @@ $(document).ready(function () {
                     '<td>' + Material.IsMarkUp + '</td>' +
                     '<td>' + Material.RateType + '</td>' +
                     '<td class="text-right">' + Material.Quantity + '</td>' +
-                    '<td class="text-right">' + parseFloat(Material.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Material.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Material.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Material.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Material.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Material.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Material.Note + '</td>' +
                     '</tr>';
                 $('#tblMaterialsSumary').append(html);
 
                 var mvhtml = `<div class="row mvmaterialsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
         ${Material.ItemClass}
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Material.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Material.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Material.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Material.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Material.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Material.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Material.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvmaterialsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Material.Note}
-                                    </div>
-                                </div>
-                            </div>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Material</div>
+        ${Material.POName}
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        ${Material.IsMarkUp == true ? "Yes" : "No"} 
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">
+            ${Material.RateType}
+        </div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">
+            ${Material.Quantity}
+        </div>
+    </div>` +
+                    (isRateVisible ? `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">
+            ${parseFloat(Material.Rate).toFixed(2)}
+        </div>
+    </div>` : '') +
+                    (isTaxVisible ? `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Material.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>` : '') +
+                    (isTotalVisible ? `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">
+            ${parseFloat(Material.Total).toFixed(2)}
+        </div>
+    </div>` : '') + `
+</div>
+<div class="row mvmaterialsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">
+            ${Material.Note}
+        </div>
+    </div>
+</div><hr>`;
                 $(".mvmaterialsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -2577,61 +2613,64 @@ $(document).ready(function () {
             Material.Total = row.find(".ttlItem").val();
             if (Material.POName != '' && Material.POName != undefined) {
                 var mvhtml = `<div class="row mvmaterialsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
         ${Material.ItemClass}
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    <div class="table-column-head">Material</div>
-                                            ${Material.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Material.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Material.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Material.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Material.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Material.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Material.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvmaterialsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Material.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Material</div>
+        ${Material.POName}
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        ${Material.IsMarkUp == true ? "Yes" : "No"} 
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">
+            ${Material.RateType}
+        </div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">
+            ${Material.Quantity}
+        </div>
+    </div>` +
+                    (isRateVisible ? `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">
+            ${parseFloat(Material.Rate).toFixed(2)}
+        </div>
+    </div>` : '') +
+                    (isTaxVisible ? `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Material.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>` : '') +
+                    (isTotalVisible ? `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">
+            ${parseFloat(Material.Total).toFixed(2)}
+        </div>
+    </div>` : '') + `
+</div>
+<div class="row mvmaterialsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">
+            ${Material.Note}
+        </div>
+    </div>
+</div><hr>`;
                 $(".mvmaterialsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -2645,11 +2684,14 @@ $(document).ready(function () {
                 SubTotal = SubTotal + (parseFloat(Material.Quantity) * parseFloat(Material.Rate));
             }
         });
-
-        $("#lblTaxTotal").text(TotalTax.toFixed(3));
-        $("#lblSubTotal").text(SubTotal.toFixed(2));
-        $("#lblGrandTotal").text((TotalTax + SubTotal).toFixed(2));
-    }
+        if (isTotalVisible) {
+            $("#lblTaxTotal").text(TotalTax.toFixed(3));
+            $("#lblSubTotal").text(SubTotal.toFixed(2));
+            $("#lblGrandTotal").text((TotalTax + SubTotal).toFixed(2));
+        } else {
+            $(".summaryHideWhenUser").hide();
+        }
+        }
 
     $(document).on("change", "#BillingTypeId", function (e) {
         projectList();
