@@ -65,11 +65,6 @@
         @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control empHours text-right", @readonly = "readonly", @onchange = "CalculationTax(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
                 else
         @Html.TextBoxFor(p => p.Hours, "{0:0.00}", new { @class = "form-control empHours text-right", @onchange = "CalculationTax(this,true);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
-        
-
-
-
-
     </td>
     @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
                 {
@@ -83,7 +78,6 @@
                             @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "ItemTotalEmployee(this,true);", @type = "number" })
                         }
                     </td>
-                }
         <td width="5%">
             @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
             {
@@ -95,12 +89,13 @@
             }
             &nbsp; &nbsp; <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
         </td>
-        @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
-        {
             <td width="9%">
                 @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
             </td>
-        }
+                }
+        @* @if (roles.Contains("Admin") || roles.Contains("Super Admin")) *@
+        @* { *@
+        @* } *@
         <td style="text-align:left" width="15%">@Html.TextBoxFor(p => p.Note, "", new { @class = "form-control note" })</td>
         <td width="5%" class="text-center">
             <a href="javascript:void(0)" onclick="RemoveRow(this)" class="grid-icon"><i class="far fa-trash-alt"></i></a>

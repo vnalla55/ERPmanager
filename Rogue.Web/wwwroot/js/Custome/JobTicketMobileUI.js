@@ -2051,12 +2051,13 @@ function GetEmployeesByTitleId(employeeTitleId, row, supervisorId, branchId) {
 function GetPrediemDataMV(that) {
     var employeeTitleId = $(that).val();
     var thatt = $(that).closest('.container-fluid');
-
+    var supervisorId = $('#SupervisorId').val();
+    var branchId = $('#BranchLocationId').val();
 
 
     var empId = $(thatt).closest('.container-fluid').find(".listEmployee").val();
     if (employeeTitleId && (empId == '' || empId == undefined)) {
-        GetEmployeesByTitleId(employeeTitleId, thatt);
+        GetEmployeesByTitleId(employeeTitleId, thatt, supervisorId, branchId);
     }
     $(that).parent().parent().parent().parent().find(".empHours").val(0);
     $(that).parent().parent().parent().parent().find(".employeeRate").val(0.00);
