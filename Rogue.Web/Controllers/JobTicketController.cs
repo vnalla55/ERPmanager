@@ -725,13 +725,15 @@ namespace Rogue.Web.Controllers
         /// It then deserializes the response into a <see cref="JobTicketEmployeeDetailViewModel"/> and returns a partial view for editing the employee details.
         /// In case of an error or if no data is returned, it logs the error and returns a partial view with an empty view model.
         /// </remarks>
-        public IActionResult AddEmployee(long jobTicketDetailId, long customerId, Guid supervisorId, long branchId, bool isMobileUI = false)
+        public IActionResult AddEmployee(long jobTicketDetailId, long customerId, Guid supervisorId, long branchId, List<long> itemCategories, bool isMobileUI = false)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                var itemClassResponse = _apiHelper.GetAsync("Common/GetItemClassByBranch?branchId=" + branchId, tokenValue);
+
+                // Get item classes by branch
+                var itemClassResponse = _apiHelper.GetAsync($"Common/GetItemClassByBranch?branchId={branchId}", tokenValue);
 
                 List<SelectListItem> itemClassList = new List<SelectListItem>();
                 if (itemClassResponse.Code == (int)HttpStatusCode.OK && itemClassResponse.Data != null)
@@ -739,21 +741,27 @@ namespace Rogue.Web.Controllers
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
                 }
-                //response = _apiHelper.GetAsync("JobTicket/AddEmployee?customerId=" + customerId + "&id=" + jobTicketDetailId + "&supervisorId=" + supervisorId, tokenValue);
-                response = _apiHelper.GetAsync($"JobTicket/AddEmployee?customerId={customerId}&id={jobTicketDetailId}&supervisorId={supervisorId}&branchId={branchId}",tokenValue);
+
+                // Apply item category filter
+                var filteredItemClasses = itemClassList
+                    .Where(ic => itemCategories.Contains(Convert.ToInt64(ic.Value)))
+                    .ToList();
+
+                // Get employee data
+                response = _apiHelper.GetAsync($"JobTicket/AddEmployee?customerId={customerId}&id={jobTicketDetailId}&supervisorId={supervisorId}&branchId={branchId}", tokenValue);
+
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    JobTicketEmployeeDetailViewModel jobTicketViewModel = JsonConvert.DeserializeObject<JobTicketEmployeeDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    jobTicketViewModel.ListOfItemClass = itemClassList;
-                    //jobTicketViewModel.IsPrediem = false;
-                    if (isMobileUI)
-                    {
-                        return PartialView("_AddEmployeeMobileUI", jobTicketViewModel);
-                    }
-                    else
-                    {
-                        return PartialView("_AddEditEmployee", jobTicketViewModel);
-                    }
+                    JobTicketEmployeeDetailViewModel jobTicketViewModel = JsonConvert.DeserializeObject<JobTicketEmployeeDetailViewModel>(
+                        response.Data.ToString(),
+                        new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All }
+                    );
+
+                    jobTicketViewModel.ListOfItemClass = filteredItemClasses;
+
+                    return isMobileUI
+                        ? PartialView("_AddEmployeeMobileUI", jobTicketViewModel)
+                        : PartialView("_AddEditEmployee", jobTicketViewModel);
                 }
             }
             catch (Exception ex)
@@ -763,6 +771,7 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"JobTicket - AddEmployee  {ex.Message}");
                 throw;
             }
+
             return PartialView("_AddEditEmployee", new JobTicketEmployeeDetailViewModel());
         }
 
@@ -1137,18 +1146,10 @@ namespace Rogue.Web.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                PoToItemViewModel poToItemViewModel = new PoToItemViewModel
-                {
-                    ProjectId = projectId,
-                    CustomerId = custId,
-                    BranchLocationId = branchId,
-                    Categories = itemCategories,
-                    JobClassTypeId = jobTypeId
-                };
-
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                string requestBody = JsonConvert.SerializeObject(poToItemViewModel, Newtonsoft.Json.Formatting.Indented);
-                var itemClassResponse = _apiHelper.GetAsync("Common/GetItemClassByBranch?branchId=" + branchId, tokenValue);
+
+                // Fetch item class list
+                var itemClassResponse = _apiHelper.GetAsync($"Common/GetItemClassByBranch?branchId={branchId}", tokenValue);
 
                 List<SelectListItem> itemClassList = new List<SelectListItem>();
                 if (itemClassResponse.Code == (int)HttpStatusCode.OK && itemClassResponse.Data != null)
@@ -1156,55 +1157,30 @@ namespace Rogue.Web.Controllers
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
                 }
-                JobTicketFleetDetailViewModel jobTicketFleetDetailViewModel = new JobTicketFleetDetailViewModel();
-                jobTicketFleetDetailViewModel.ListOfItemClass = itemClassList;
-                //response = _apiHelper.PostAsync("JobTicket/FillFleetPurchaseOrderNo", requestBody, tokenValue);
-                //if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
-                //{
-                //    JobTicketFleetDetailViewModel jobTicketFleetDetailViewModel = new JobTicketFleetDetailViewModel();
-                //    FillPurchaseOrderNo fillPurchaseOrderNo = JsonConvert.DeserializeObject<FillPurchaseOrderNo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                //    jobTicketFleetDetailViewModel.ListOfFleetPurchaseOrder = fillPurchaseOrderNo.ListOfFleetPurchaseOrder;
-                //    jobTicketFleetDetailViewModel.ListOfItemClass = itemClassList;
 
-                //    if (isMobileUI)
-                //    {
-                //        return PartialView("_AddFleetMobileUI", jobTicketFleetDetailViewModel);
-                //    }
-                //    else
-                //    {
-                //        return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
-                //    }
-                //}
-                //else
-                //{
-                //    if (isMobileUI)
-                //    {
-                //        return PartialView("_AddFleetMobileUI", new JobTicketFleetDetailViewModel());
-                //    }
-                //    else
-                //    {
-                //        return PartialView("_AddFleets", new JobTicketFleetDetailViewModel());
-                //    }
-                //}
-                if (isMobileUI)
+                // Filter item classes using itemCategories
+                var filteredItemClasses = itemClassList
+                    .Where(ic => itemCategories.Contains(Convert.ToInt64(ic.Value)))
+                    .ToList();
+
+                // Prepare ViewModel
+                JobTicketFleetDetailViewModel jobTicketFleetDetailViewModel = new JobTicketFleetDetailViewModel
                 {
-                    return PartialView("_AddFleetMobileUI", jobTicketFleetDetailViewModel);
-                }
-                else
-                {
-                    return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
-                }
-                //return PartialView("_AddFleets", jobTicketFleetDetailViewModel);
+                    ListOfItemClass = filteredItemClasses
+                };
+
+                return isMobileUI
+                    ? PartialView("_AddFleetMobileUI", jobTicketFleetDetailViewModel)
+                    : PartialView("_AddFleets", jobTicketFleetDetailViewModel);
             }
             catch (Exception ex)
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
 
-                _logger.LogError($"JobTicket - FillEquipmentPurchaseOrderNo  {ex.Message}");
+                _logger.LogError($"JobTicket - AddBlankFleetList {ex.Message}");
                 return PartialView("_AddFleets", new JobTicketFleetDetailViewModel());
             }
-            //return PartialView("_AddFleets", new JobTicketFleetDetailViewModel());
         }
 
         #endregion
@@ -1395,15 +1371,11 @@ namespace Rogue.Web.Controllers
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
                 }
+                var filteredItemClasses = itemClassList
+                .Where(ic => itemCategories.Contains(Convert.ToInt64(ic.Value)))
+                .ToList();
                 JobTicketEquipmentsDetailViewModel jobTicketEquipmentsDetailViewModel = new JobTicketEquipmentsDetailViewModel();
-                jobTicketEquipmentsDetailViewModel.ListOfItemClass = itemClassList;
-                //response = _apiHelper.PostAsync("JobTicket/FillEquipmentPurchaseOrderNo", requestBody, tokenValue);
-                //if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
-                //{
-                //    JobTicketEquipmentsDetailViewModel jobTicketEquipmentsDetailViewModel = new JobTicketEquipmentsDetailViewModel();
-                //    FillPurchaseOrderNo fillPurchaseOrderNo = JsonConvert.DeserializeObject<FillPurchaseOrderNo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                //    jobTicketEquipmentsDetailViewModel.ListOfEquipmentTypePurchaseOrder = fillPurchaseOrderNo.ListOfEquipmentTypePurchaseOrder;
-                //    jobTicketEquipmentsDetailViewModel.ListOfItemClass = itemClassList;
+                jobTicketEquipmentsDetailViewModel.ListOfItemClass = filteredItemClasses;
 
                 if (isMobileUI)
                 {
@@ -1672,13 +1644,16 @@ namespace Rogue.Web.Controllers
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
                 }
+                var filteredItemClasses = itemClassList
+                .Where(ic => itemCategories.Contains(Convert.ToInt64(ic.Value)))
+                .ToList();
                 response = _apiHelper.PostAsync("JobTicket/FillHaulPurchaseOrderNo", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketHaulDetailViewModel jobTicketHaulDetailViewModel = new JobTicketHaulDetailViewModel();
                     FillPurchaseOrderNo fillPurchaseOrderNo = JsonConvert.DeserializeObject<FillPurchaseOrderNo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                     jobTicketHaulDetailViewModel.ListOfHaulPurchaseOrder = fillPurchaseOrderNo.ListOfHaulPurchaseOrder;
-                    jobTicketHaulDetailViewModel.ListOfItemClass = itemClassList;
+                    jobTicketHaulDetailViewModel.ListOfItemClass = filteredItemClasses;
 
                     if (isMobileUI)
                     {
@@ -2149,13 +2124,16 @@ namespace Rogue.Web.Controllers
                     var serialized = JsonConvert.SerializeObject(itemClassResponse.Data);
                     itemClassList = JsonConvert.DeserializeObject<List<SelectListItem>>(serialized);
                 }
+                var filteredItemClasses = itemClassList
+                .Where(ic => itemCategories.Contains(Convert.ToInt64(ic.Value)))
+                .ToList();
                 response = _apiHelper.PostAsync("JobTicket/FillMaterialPurchaseOrderNo", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketMaterialDetailViewModel jobTicketMaterialDetailViewModel = new JobTicketMaterialDetailViewModel();
                     FillPurchaseOrderNo fillPurchaseOrderNo = JsonConvert.DeserializeObject<FillPurchaseOrderNo>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                     jobTicketMaterialDetailViewModel.ListOfMaterialPurchaseOrder = fillPurchaseOrderNo.ListOfMaterialPurchaseOrder;
-                    jobTicketMaterialDetailViewModel.ListOfItemClass = itemClassList;
+                    jobTicketMaterialDetailViewModel.ListOfItemClass = filteredItemClasses;
 
                     if (isMobileUI)
                     {

@@ -4715,11 +4715,15 @@ $(document).ready(function () {
             toastr.info("Please select Branch", "Validation");
             return;
         }
-        var _url = '/JobTicket/AddEmployee';
+        var ItemCategories = $("#ItemClassIds").val();
+        if (ItemCategories == undefined || ItemCategories == "") {
+            toastr.info("Please select Item Class", "Validation");
+            return;
+        }        var _url = '/JobTicket/AddEmployee';
         $.ajax({
             url: _url,
             type: 'POST',
-            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, isMobileUI: isMobileView },
+            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, itemCategories: ItemCategories, branchId: branchId, isMobileUI: isMobileView },
             success: function (result) {
                 console.log("Employee Add Result:", result);
                 if (isMobileView) {
@@ -7415,7 +7419,7 @@ function GetPOListFleet() {
 }
 
 function SetFleetPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassId").val();
+    var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -7713,7 +7717,7 @@ function GetPOListEquipment() {
 //}
 
 function SetEqupmentPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassId").val();
+    var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val()
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -7993,7 +7997,7 @@ function GetPOListHaul() {
 }
 
 function SetHaulPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassId").val();
+    var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
@@ -8267,7 +8271,7 @@ function GetPOListMaterial() {
 }
 
 function SetMaterialPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassId").val();
+    var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
