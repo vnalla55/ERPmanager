@@ -57,13 +57,13 @@
                         <div class="row gutter-20">
                             @Html.HiddenFor(p => p.ItemCodeId)
 
-                                <div class="col-sm-12 col-md-6">
-                                    <div id="parentCategoryContainer">
-                                        <div class="form-group position-relative">
-                                            <label for="exampleInputEmail1">Item Category</label>
-                                            <samp class="text-danger">*</samp>
-                                            <div class="form-group">
-                                                @functions {
+                            <div class="col-sm-12 col-md-6">
+                                <div id="parentCategoryContainer">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Item Category</label>
+                                        <samp class="text-danger">*</samp>
+                                        <div class="form-group">
+                                            @functions {
                                             async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null)
                                             {
                                                 foreach (var item in categories)
@@ -103,27 +103,27 @@
                                         <select id="ItemCategoryId" class="form-control ItemCategoryId" name="ItemCategoryId">
                                             <option value="">-- Select --</option>
                                             @{
-                                                        var rootItemscat = Model.ListOfCategories.Where(x => x.ParentId == null || x.ParentId <= 0);
-                                                        await RenderOptions(rootItemscat, Model.ItemCategoryId);
-                                                    }
-                                                </select>
-                                            </div>
-
+                                                    var rootItemscat = Model.ListOfCategories.Where(x => x.ParentId == null || x.ParentId <= 0);
+                                                    await RenderOptions(rootItemscat, Model.ItemCategoryId);
+                                                }
+                                            </select>
                                         </div>
+
                                     </div>
                                 </div>
-                            
+                            </div>
 
-                                <div class="col-sm-6 col-md-3">
-                                    <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">Item Class <samp class="text-danger">*</samp></label>
-                                        <div class="form-group">
-                                            @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                            @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
-                                        </div>
+
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Item Class <samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.ItemClassId, "", new { @style = "color:red" })
                                     </div>
                                 </div>
-                            
+                            </div>
+
                             <div class="col-sm-6 col-md-3">
                                 <div class="form-group position-relative">
                                     <label for=@Model.ItemName>Item Name <samp class="text-danger">*</samp></label>
@@ -131,13 +131,13 @@
                                 </div>
                             </div>
 
-                                <div class="col-sm-6 col-md-3">
-                                    <div class="form-group position-relative">
-                                        <label for=@Model.ItemCodeName>Item Code <samp class="text-danger">*</samp></label>
-                                        @Html.TextBoxFor(p => p.ItemCodeName, "", new { @class = "form-control", @maxlength = "50" })
-                                    </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for=@Model.ItemCodeName>Item Code <samp class="text-danger">*</samp></label>
+                                    @Html.TextBoxFor(p => p.ItemCodeName, "", new { @class = "form-control", @maxlength = "50" })
                                 </div>
-                            
+                            </div>
+
                             <div class="col-sm-6 col-md-4">
                                 <div class="form-group position-relative">
                                     <label for="exampleInputEmail1">Item description <samp class="text-danger">*</samp></label>
@@ -147,43 +147,43 @@
                                 </div>
                             </div>
 
-                                <div class="col-sm-4 col-md-2">
-                                    <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">Status<samp class="text-danger">*</samp></label>
-                                        <div class="form-group">
-                                            @Html.DropDownListFor(m => m.Status, new SelectList(Model.ListOfStatus, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                            @Html.ValidationMessageFor(a => a.Status, "", new { @style = "color:red" })
-                                        </div>
+                            <div class="col-sm-4 col-md-2">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Status<samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.Status, new SelectList(Model.ListOfStatus, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.Status, "", new { @style = "color:red" })
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="col-sm-4 col-md-3">
-                                    <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">Serial Number <samp class="text-danger">*</samp></label>
-                                        <div class="form-group">
-                                            @Html.DropDownListFor(m => m.SerialNumber, new SelectList(Model.ListOfSerialNumber, "Value", "Text"), new { @class = "form-control" })
-                                            @Html.ValidationMessageFor(a => a.SerialNumber, "", new { @style = "color:red" })
-                                        </div>
+                            <div class="col-sm-4 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Serial Number <samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.SerialNumber, new SelectList(Model.ListOfSerialNumber, "Value", "Text"), new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.SerialNumber, "", new { @style = "color:red" })
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="col-sm-4 col-md-3">
-                                    <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">Stocked Items <samp class="text-danger">*</samp></label>
-                                        <div class="form-group">
-                                            @Html.DropDownListFor(m => m.StockedItems, new SelectList(Model.ListOfStockedItems, "Value", "Text"), new { @class = "form-control" })
-                                            @Html.ValidationMessageFor(a => a.StockedItems, "", new { @style = "color:red" })
-                                        </div>
+                            <div class="col-sm-4 col-md-3">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Stocked Items <samp class="text-danger">*</samp></label>
+                                    <div class="form-group">
+                                        @Html.DropDownListFor(m => m.StockedItems, new SelectList(Model.ListOfStockedItems, "Value", "Text"), new { @class = "form-control" })
+                                        @Html.ValidationMessageFor(a => a.StockedItems, "", new { @style = "color:red" })
                                     </div>
                                 </div>
+                            </div>
 
 
 
-                                <div class="col-sm-12 col-md-6">
-                                    <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1"> <b>Select GL Code - Income</b> <samp class="text-danger">*</samp> </label>
-                                        <div class="form-group">
-                                            @functions {
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1"> <b>Select GL Code - Income</b> <samp class="text-danger">*</samp> </label>
+                                    <div class="form-group">
+                                        @functions {
                                         async Task RenderOptions(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
                                         {
                                             foreach (var item in glCodes)
@@ -223,46 +223,46 @@
                                     <select id="GLCodeIdIncome" class="form-control GLCodeIdIncome" name="GLCodeIdIncome">
                                         <option value="">-- Select --</option>
                                         @{
-                                                    var rootItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == null);
-                                                    await RenderOptions(rootItems, Model.GLCodeIdIncome);
-                                                }
-                                            </select>
-                                        </div>
+                                                var rootItems = Model.ListOfGLCodeIncome.Where(x => x.ParentId == null);
+                                                await RenderOptions(rootItems, Model.GLCodeIdIncome);
+                                            }
+                                        </select>
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="col-sm-3 col-md-2">
-                                    <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">Attach to customer rate? <samp class="text-danger">*</samp></label>
-                                        <div class="clearfix">
-                                            <label>
-                                                @Html.RadioButtonFor(model => model.IsCustomerRate, true) Yes
-                                            </label>
-                                            <label>
-                                                @Html.RadioButtonFor(model => model.IsCustomerRate, false) No
-                                            </label>
-                                        </div>
+                            <div class="col-sm-3 col-md-2">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1">Attach to customer rate? <samp class="text-danger">*</samp></label>
+                                    <div class="clearfix">
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsCustomerRate, true) Yes
+                                        </label>
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsCustomerRate, false) No
+                                        </label>
                                     </div>
                                 </div>
-                                <div class="col-sm-3 col-md-1">
-                                    <div class="form-group position-relative">
-                                        <label for="IsTaxable">Is Taxable <samp class="text-danger">*</samp></label>
-                                        <div class="clearfix">
-                                            <label>
-                                                @Html.RadioButtonFor(model => model.IsTaxable, true) Yes
-                                            </label>
-                                            <label>
-                                                @Html.RadioButtonFor(model => model.IsTaxable, false) No
-                                            </label>
-                                        </div>
+                            </div>
+                            <div class="col-sm-3 col-md-1">
+                                <div class="form-group position-relative">
+                                    <label for="IsTaxable">Is Taxable <samp class="text-danger">*</samp></label>
+                                    <div class="clearfix">
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsTaxable, true) Yes
+                                        </label>
+                                        <label>
+                                            @Html.RadioButtonFor(model => model.IsTaxable, false) No
+                                        </label>
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="col-sm-12 col-md-6">
-                                    <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1"><b>Select GL Code - Expense Billable</b> <samp class="text-danger">*</samp> </label>
-                                        <div class="form-group">
-                                            @functions {
+                            <div class="col-sm-12 col-md-6">
+                                <div class="form-group position-relative">
+                                    <label for="exampleInputEmail1"><b>Select GL Code - Expense Billable</b> <samp class="text-danger">*</samp> </label>
+                                    <div class="form-group">
+                                        @functions {
                                         async Task RenderOptionsExpense(IEnumerable<GlCodeSelectListItem> glCodes, Guid? selectedId, int level = 0, string parentName = null)
                                         {
                                             foreach (var item in glCodes)
@@ -302,14 +302,14 @@
                                     <select id="GLCodeIdExpense" class="form-control GLCodeIdExpense" name="GLCodeIdExpense">
                                         <option value="">-- Select --</option>
                                         @{
-                                                    var rootItemsExpense = Model.ListOfGLCodeExpense.Where(x => x.ParentId == null);
-                                                    await RenderOptionsExpense(rootItemsExpense, Model.GLCodeIdExpense);
-                                                }
-                                            </select>
-                                        </div>
+                                                var rootItemsExpense = Model.ListOfGLCodeExpense.Where(x => x.ParentId == null);
+                                                await RenderOptionsExpense(rootItemsExpense, Model.GLCodeIdExpense);
+                                            }
+                                        </select>
                                     </div>
                                 </div>
-                            
+                            </div>
+
                             <div class="col-sm-12 col-md-6">
                                 <div class="form-group position-relative">
                                     <label for="exampleInputEmail1"><b>Select GL Code - Expense Non-Billable</b> <samp class="text-danger">*</samp> </label>
