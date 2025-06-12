@@ -686,7 +686,19 @@ $('#parentHorizontalTab').easyResponsiveTabs({
         $info.show();
     }
 });
+$(window).on('beforeunload', function () {
+    var ItemCodeGrid = $("#ItemCodesGrid").data("kendoGrid");
+    if (ItemCodeGrid) {
+        var ItemCodeGridState = ItemCodeGrid.getOptions();
+        localStorage.setItem("ItemCodesList", kendo.stringify(ItemCodeGridState));
+    }
+});
 $(document).ready(function () {
+    var ItemCodeGridState = localStorage.getItem("ItemCodesList");
+    if (ItemCodeGridState) {
+        var grid = $("#ItemCodesGrid").data("kendoGrid");
+        grid.setOptions(JSON.parse(ItemCodeGridState));
+    }
     $(".filter").click(function () {
         $(this).toggleClass("active");
     });
