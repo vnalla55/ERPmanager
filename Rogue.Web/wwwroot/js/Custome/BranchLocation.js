@@ -478,7 +478,7 @@ function ClearBrcUsrSearch() {
 
 function deleteUserRecord(id) {
     if (confirm('Are you sure, you want to delete ?')) {
-        var _url = "/User/Delete?Id=" + id;
+        var _url = "/Employee/Delete?Id=" + id;
         $.ajax({
             url: _url,
             success: function (response) {
@@ -502,13 +502,13 @@ function deleteUserRecord(id) {
 
 function EditRecord(id) {
     var branchId = $("#branchId").val() != '' ? $("#branchId").val() : 0;
-    window.location = "/User/Edit?Id=" + id + "&location=branchlocation&branchId=" + branchId;
+    window.location = "/Employee/Edit?Id=" + id;
 }
 
 function ViewUserRecord(id) {
     //window.location = "/User/Edit?Id=" + id + "&ViewOnly=True"; // now viewonly new detail view functionality so..
     var branchId = $("#branchId").val() != '' ? $("#branchId").val() : 0;
-    window.location = "/User/Views?Id=" + id + "&location=branchlocation&branchId=" + branchId;
+    window.location = "/Employee/DetailView?Id=" + id;
 }
 
 function ClearAllFilters(gridName) {
