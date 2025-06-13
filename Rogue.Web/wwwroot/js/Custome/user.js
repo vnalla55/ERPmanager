@@ -1192,6 +1192,38 @@ $(document).ready(function () {
         });
 
     });
+
+    $(document).on("change", "#SelectedEmployeeIds", function () {
+        var selectedEmployeeIds = $(this).val() || [];
+        var branchId = $("#branchIdHidden").val();
+        console.log("SelectedEmployeeIds:", selectedEmployeeIds);
+        console.log("BranchId:", branchId);
+
+        if (selectedEmployeeIds.length > 0 && branchId && branchId !== "0") {
+            $.ajax({
+                url: '/BranchLocation/AssignEmployeesToBranch',
+                type: 'POST',
+                contentType: "application/json",
+                data: JSON.stringify({
+                    BranchId: parseInt(branchId),
+                    EmployeeIds: selectedEmployeeIds
+                }),
+                success: function (res) {
+                    if (res && res.Code === 200) {
+                        toastr.success("Employee(s) assigned to branch successfully.");
+                        ReloadBranchUserGrid(branchId);
+                    } else {
+                        toastr.error(res.Message || "Assignment failed.");
+                    }
+                },
+                error: function () {
+                    toastr.error("Something went wrong.");
+                }
+            });
+        } else {
+            toastr.warning("Please select valid branch and employee(s).");
+        }
+    });
 });
 
 //Super Admin All Checked JT Approve / Reject 
@@ -1379,7 +1411,12 @@ function gridLoadHideColumn() {
     });
 }
 
-
+function ReloadBranchUserGrid(branchId) {
+    var grid = $("#BranchUserGrid").data("kendoGrid");
+    if (grid) {
+        grid.dataSource.read({ BranchId: branchId });
+    }
+}
 function gridSaveColumn() {
 
     var grid = $("#grdUser").data("kendoGrid");

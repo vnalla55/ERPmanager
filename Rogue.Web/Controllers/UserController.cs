@@ -303,7 +303,8 @@ namespace Rogue.Web.Controllers
             using HttpClient client = new HttpClient(); //for mocking commenting this line
             ApiResponseModel response = new ApiResponseModel();
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            response = _apiHelper.GetAsync("User/Add", tokenValue);
+            response = _apiHelper.GetAsync($"User/Add?branchId={branchId}", tokenValue);
+            TempData["BranchName"] = response.Data.BranchName;
 
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {

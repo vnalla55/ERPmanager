@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
+using static Rogue.API.Controllers.BranchLocationController;
 
 namespace Rogue.API.Repository
 {
@@ -117,6 +118,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel BranchUserBranchNameFilter(long branchLocationId);
+        ApiResponseModel AssignEmployeesToBranch(AssignBranchUsersRequest request);
     }
 
     public class BranchLocationRepo : IBranchLocationRepo
@@ -245,62 +247,80 @@ namespace Rogue.API.Repository
                 BranchUsersViewModelData branchUsersViewModelData = new BranchUsersViewModelData();
                 var allDepartments = db.Department.ToList();
 
-                IQueryable<BranchUsersViewModel> branchUsersViewModel = (from usr in db.Employee
-                                                                         join a in db.BranchLocation on true equals true
-                                                                         where usr.Status != (int)StatusEnum.Deleted
-                                                                            && ("," + usr.BranchLocationIds + ",").Contains("," + searchRequest.BranchId.ToString() + ",")
-                                                                            && a.BranchId == searchRequest.BranchId
-                                                                         orderby usr.FirstName + " " + usr.LastName
-                                                                         select new { usr, a }).AsEnumerable()
-                                                                         .Select(x =>
-                                                                         {
-                                                                             var departmentNames = new List<string>();
-                                                                             if (!string.IsNullOrEmpty(x.usr.DepartmentIds))
-                                                                             {
-                                                                                 var deptIds = x.usr.DepartmentIds.Split(',').Select(long.Parse).ToList();
-                                                                                 departmentNames = allDepartments
-                                                                                     .Where(d => deptIds.Contains(Convert.ToInt64(d.DepartmentId.ToString())))
-                                                                                     .Select(d => d.DepartmentName)
-                                                                                     .ToList();
-                                                                             }
+                // Get the branch name once
+                string branchName = db.BranchLocation
+                                      .Where(b => b.BranchId == searchRequest.BranchId)
+                                      .Select(b => b.BranchLocationName)
+                                      .FirstOrDefault() ?? "N/A";
 
-                                                                             return new BranchUsersViewModel
-                                                                             {
-                                                                                 UserId = x.usr.ID,
-                                                                                 RoleNames = (from ua in db.UserRoleMapping
-                                                                                              join r in db.Role on ua.RoleId equals r.RoleId
-                                                                                              where ua.UserId == x.usr.ID
-                                                                                              select r.RoleName).ToList(),
-                                                                                 BranchName = x.a.BranchLocationName,
-                                                                                 DepartmentName = string.Join(", ", departmentNames),
-                                                                                 Name = x.usr.FirstName + " " + x.usr.LastName
-                                                                             };
-                                                                         }).AsQueryable();
+                // Filter employees assigned to the branch
+                IQueryable<Employee> employees = db.Employee
+                    .Where(usr =>
+                        usr.Status != (int)StatusEnum.Deleted &&
+                        ("," + usr.BranchLocationIds + ",").Contains("," + searchRequest.BranchId.ToString() + ","))
+                    .OrderBy(usr => usr.FirstName + " " + usr.LastName);
 
+                // Project to ViewModel
+                IQueryable<BranchUsersViewModel> branchUsersViewModel = employees
+                    .AsEnumerable()
+                    .Select(usr =>
+                    {
+                        var departmentNames = new List<string>();
+                        if (!string.IsNullOrEmpty(usr.DepartmentIds))
+                        {
+                            var deptIds = usr.DepartmentIds.Split(',').Select(Guid.Parse).ToList();
 
+                            departmentNames = allDepartments
+                                .Where(d => deptIds.Contains(d.DepartmentId))
+                                .Select(d => d.DepartmentName)
+                                .ToList();
+                        }
+
+                        return new BranchUsersViewModel
+                        {
+                            UserId = usr.ID,
+                            RoleNames = (from ua in db.UserRoleMapping
+                                         join r in db.Role on ua.RoleId equals r.RoleId
+                                         where ua.UserId == usr.ID
+                                         select r.RoleName).ToList(),
+                            BranchName = branchName,
+                            DepartmentName = string.Join(", ", departmentNames),
+                            Name = usr.FirstName + " " + usr.LastName
+                        };
+                    })
+                    .AsQueryable();
+
+                // Apply search
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     string searchTextLower = searchRequest.searchText.ToLower();
-                    List<BranchUsersViewModel> usermodellist = branchUsersViewModel.ToList();
-                    branchUsersViewModel = usermodellist.AsQueryable<BranchUsersViewModel>().Where(e => e.BranchName.ToLower().Contains(searchTextLower) || e.Name.ToLower().Contains(searchTextLower) ||
-                                              (e.DepartmentName != null && e.DepartmentName.ToLower().Contains(searchTextLower)) || (e.RoleName != null && e.RoleName.ToLower().Contains(searchTextLower))
-                                             );
+                    branchUsersViewModel = branchUsersViewModel.Where(e =>
+                        e.BranchName.ToLower().Contains(searchTextLower) ||
+                        e.Name.ToLower().Contains(searchTextLower) ||
+                        (!string.IsNullOrEmpty(e.DepartmentName) && e.DepartmentName.ToLower().Contains(searchTextLower)) ||
+                        (!string.IsNullOrEmpty(e.RoleName) && e.RoleName.ToLower().Contains(searchTextLower)));
                 }
+
+                // Apply filters, sorting, paging
                 branchUsersViewModel = branchUsersViewModel.ApplyFiltering(searchRequest.request.Filters);
                 branchUsersViewModelData.Total = branchUsersViewModel.Count();
                 branchUsersViewModel = branchUsersViewModel.ApplySorting(searchRequest.request.Sorts);
                 branchUsersViewModel = branchUsersViewModel.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
                 branchUsersViewModelData.Data = branchUsersViewModel.ToList();
+
                 response.Data = branchUsersViewModelData;
                 return response;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"BranchLocationRepo GetAllBranchLocation - {ex}");
-                return null;
+                _logger.LogError($"BranchLocationRepo GetBranchUsers - {ex}");
+                return new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = "An error occurred while retrieving branch users."
+                };
             }
         }
-
         public ApiResponseModel GetBranchLocation(long branchId)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -1119,5 +1139,42 @@ namespace Rogue.API.Repository
             }
             return response;
         }
+
+        public ApiResponseModel AssignEmployeesToBranch(AssignBranchUsersRequest request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                var employees = db.Employee
+                                  .Where(e => request.EmployeeIds.Contains(e.ID))
+                                  .ToList();
+
+                foreach (var emp in employees)
+                {
+                    var branchIds = emp.BranchLocationIds?.Split(',').ToList() ?? new List<string>();
+
+                    if (!branchIds.Contains(request.BranchId.ToString()))
+                    {
+                        branchIds.Add(request.BranchId.ToString());
+                        emp.BranchLocationIds = string.Join(",", branchIds);
+                        emp.UpdatedDate = DateTime.Now;
+                    }
+                }
+
+                db.SaveChanges();
+                response.Code = (int)HttpStatusCode.OK;
+                response.Message = "Employees successfully assigned to branch.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"BranchLocationRepo AssignEmployeesToBranch - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+
+            return response;
+        }
+
     }
 }
