@@ -43,7 +43,7 @@ namespace Rogue.API.Repository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        UserModel Add(Guid currentUserId);
+        UserModel Add(Guid currentUserId, long branchId);
 
         UserViewModel AddUser();
 
@@ -854,6 +854,9 @@ namespace Rogue.API.Repository
                                            Text = r.RoleName,
                                            Value = r.RoleId.ToString(),
                                        }).ToList();
+                    if (userModel.Roles == null)
+                        userModel.Roles = new List<SelectListItem>();
+
                     userModel.ListOfState = (from lm in db.StateMaster
                                              orderby lm.StateName
                                              select new SelectListItem
@@ -2553,7 +2556,7 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        public UserModel Add(Guid currentUserId)
+        public UserModel Add(Guid currentUserId, long branchId)
         {
             try
             {
@@ -2650,6 +2653,15 @@ namespace Rogue.API.Repository
                                                   Text = dpt.PayScheduleName,
                                                   Value = dpt.PayScheduleId.ToString(),
                                               }).ToList();
+                userModel.ListOfBranchEmployees = (from e in db.Employee
+                                                   where e.Status == (int)StatusEnum.Active &&
+                                                         e.BranchLocationIds.Contains(branchId.ToString()) // comma-separated check
+                                                   orderby e.FirstName + " " + e.LastName
+                                                   select new SelectListItem
+                                                   {
+                                                       Text = e.FirstName + " " + e.LastName,
+                                                       Value = e.ID.ToString()
+                                                   }).ToList();
                 userModel.PayScheduleId = db.PaySchedule.FirstOrDefault(p => p.IsDefaultPaySchedule && p.Status == (int)StatusEnum.Active).PayScheduleId;
                 userModel.ListOfEmployeeType = employeeTypeList;
                 userModel.ListOfTicketBillingAccess = yesNoList;

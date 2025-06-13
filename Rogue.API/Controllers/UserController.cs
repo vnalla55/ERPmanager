@@ -466,13 +466,13 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("Add")]
-        public IActionResult Add()
+        public IActionResult Add([FromQuery] long branchId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                var result = _userRepo.Add(Guid.Parse(userId));
+                var result = _userRepo.Add(Guid.Parse(userId), branchId);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;

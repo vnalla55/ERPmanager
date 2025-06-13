@@ -494,8 +494,13 @@ function deleteUserRecord(id) {
     }
 }
 
+//function EditRecord(id) {
+//    // window.location = "/User/Edit?Id=" + id;
+//    var branchId = $("#branchId").val() != '' ? $("#branchId").val() : 0;
+//    window.location = "/User/Edit?Id=" + id + "&location=branchlocation&branchId=" + branchId;
+//}
+
 function EditRecord(id) {
-    // window.location = "/User/Edit?Id=" + id;
     var branchId = $("#branchId").val() != '' ? $("#branchId").val() : 0;
     window.location = "/User/Edit?Id=" + id + "&location=branchlocation&branchId=" + branchId;
 }

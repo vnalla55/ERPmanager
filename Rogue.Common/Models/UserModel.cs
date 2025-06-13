@@ -68,8 +68,8 @@ namespace Rogue.Common.Models
         public long BranchLocationId { get; set; }
 
         public Nullable<DateTime> LastLoginTime { get; set; }
-
-
+        public List<SelectListItem> ListOfBranchEmployees { get; set; }
+        public List<Guid> SelectedEmployeeIds { get; set; } = new List<Guid>();
 
         public string StrLastLogInTime
         {
@@ -312,4 +312,9 @@ namespace Rogue.Common.Models
         public string RejectReason { get; set; }
     }
 
+    public class AssignBranchUsersRequest
+    {
+        public long BranchId { get; set; }
+        public List<Guid> EmployeeIds { get; set; }
+    }
 }
