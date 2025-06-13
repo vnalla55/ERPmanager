@@ -29,38 +29,37 @@
                                 @if (location == "user")
                                 {
                                     <h1 class="font-size20 text-danger d-inline-block">
-                                        <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
-
-                                        Edit User
+                                        <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a> &gt;
+                                        Edit Employee
                                     </h1>
                                     <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                                 }
-                                else
-                                @if (location == "employeeuser")
+                                else if (location == "employeeuser")
                                 {
                                     <h1 class="font-size20 text-danger d-inline-block">
-                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a> &gt;
                                         <a href="@Url.Action("Index", "EmployeeUser")" class="text-danger">Employees</a> &gt;
-                                        Edit User
+                                        Edit Employee
                                     </h1>
                                     <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                                 }
                                 else if (location == "driveruser")
                                 {
                                     <h1 class="font-size20 text-danger d-inline-block">
-                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a> &gt;
                                         <a href="@Url.Action("Index", "DriverUser")" class="text-danger">Driver List</a> &gt;
-                                        Edit User
+                                        Edit Employee
                                     </h1>
                                     <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                                 }
-                                else  // from branch user list Add user
+                                else // branchlocation case
                                 {
                                     <h1 class="font-size20 text-danger d-inline-block">
-                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
-                                        <a href=@Url.Action("Index", "BranchLocation") class="text-danger">Branch Profiles</a> &gt;
-                                        <a href=@Url.Action("BranchUserList", "BranchLocation", new { BranchID = branchId }) class="text-danger">Branch Users</a> &gt;
-                                        Edit User
+                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a> &gt;
+                                        <a href="@Url.Action("Index", "BranchLocation")" class="text-danger">Branch Profiles</a> &gt;
+                                        Branch Employees &gt;
+                                        <span class="text-dark">@ViewBag.BranchName</span> &gt;
+                                        Edit Employee
                                     </h1>
                                     <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                                 }
@@ -70,23 +69,38 @@
                                 @if (location == "user")
                                 {
                                     <h1 class="font-size20 text-danger d-inline-block">
-                                        <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
-
-                                        Add User
+                                        <a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a> &gt;
+                                        Add Employee
                                     </h1>
                                 }
-                                else  // from branch user list Add user
+                                else if (location == "employeeuser")
                                 {
                                     <h1 class="font-size20 text-danger d-inline-block">
-                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
-                                        <a href=@Url.Action("Index", "BranchLocation") class="text-danger">Branch Profiles</a> &gt;
-                                        <a href=@Url.Action("BranchUserList", "BranchLocation", new { BranchID = branchId }) class="text-danger">Branch Users</a> &gt;
-                                        Add User
+                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a> &gt;
+                                        <a href="@Url.Action("Index", "EmployeeUser")" class="text-danger">Employees</a> &gt;
+                                        Add Employee
+                                    </h1>
+                                }
+                                else if (location == "driveruser")
+                                {
+                                    <h1 class="font-size20 text-danger d-inline-block">
+                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a> &gt;
+                                        <a href="@Url.Action("Index", "DriverUser")" class="text-danger">Driver List</a> &gt;
+                                        Add Employee
+                                    </h1>
+                                }
+                                else // branchlocation case
+                                {
+                                    <h1 class="font-size20 text-danger d-inline-block">
+                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a> &gt;
+                                        <a href="@Url.Action("Index", "BranchLocation")" class="text-danger">Branch Profiles</a> &gt;
+                                        Branch Employees &gt;
+                                        <span class="text-dark">@ViewBag.BranchName</span> &gt;
+                                        Add Employee
                                     </h1>
                                 }
                             }
-                        </div>
-                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                            <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
                             @if (location == "user")
                             {
                                 <a class="ml-1 roundbtn" href=@Url.Action("Index", "User") title="Back"><i class="fas fa-arrow-left"></i></a>
