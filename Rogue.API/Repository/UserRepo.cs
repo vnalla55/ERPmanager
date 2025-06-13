@@ -2719,6 +2719,7 @@ namespace Rogue.API.Repository
                                                 Text = r.CustomerName,
                                                 Value = r.CustomerId.ToString(),
                                             }).ToList();
+                userModel.BranchName = db.BranchLocation.Where(c => c.BranchId == branchId).Select(c => c.BranchLocationName).FirstOrDefault();
                 return userModel;
             }
             catch (Exception ex)

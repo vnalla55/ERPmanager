@@ -304,6 +304,7 @@ namespace Rogue.Web.Controllers
             ApiResponseModel response = new ApiResponseModel();
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             response = _apiHelper.GetAsync($"User/Add?branchId={branchId}", tokenValue);
+            TempData["BranchName"] = response.Data.BranchName;
 
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {

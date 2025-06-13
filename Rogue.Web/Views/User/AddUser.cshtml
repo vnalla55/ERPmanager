@@ -8,7 +8,7 @@
 
     string location = Convert.ToString(TempData["location"]);
     var branchId = TempData["BranchId"] != null ? Convert.ToInt64(TempData["BranchId"]) : 0L;//For redirect back to branch users page
-
+    var branchName = TempData["BranchName"];
     Layout = "~/Views/Shared/_Layout.cshtml";
 
     var IsAdmin = UserSession.UserRoles.Contains("Super Admin");
@@ -55,11 +55,10 @@
                                 else // branchlocation case
                                 {
                                     <h1 class="font-size20 text-danger d-inline-block">
-                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a> &gt;
-                                        <a href="@Url.Action("Index", "BranchLocation")" class="text-danger">Branch Profiles</a> &gt;
-                                        Branch Employees &gt;
-                                        <span class="text-dark">@ViewBag.BranchName</span> &gt;
-                                        Edit Employee
+                                        <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
+                                        <a href=@Url.Action("Index", "BranchLocation") class="text-danger">Branch Profiles</a> &gt;
+                                        <a href=@Url.Action("BranchUserList", "BranchLocation", new { BranchID = branchId }) class="text-danger">Branch Users</a> &gt; <a>@branchName</a> &gt;
+                                        Edit User
                                     </h1>
                                     <span>&nbsp;&nbsp; : @Model.FirstName @Model.LastName </span>
                                 }
@@ -95,11 +94,12 @@
                                         <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a> &gt;
                                         <a href="@Url.Action("Index", "BranchLocation")" class="text-danger">Branch Profiles</a> &gt;
                                         Branch Employees &gt;
-                                        <span class="text-dark">@ViewBag.BranchName</span> &gt;
+                                        <span class="text-dark">@branchName</span> &gt;
                                         Add Employee
                                     </h1>
                                 }
                             }
+                        </div>
                             <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
                             @if (location == "user")
                             {
@@ -1026,6 +1026,7 @@
         </div>
     </div>
 </div>
+
 
 <input type="hidden" id="branchIdHidden" value="@branchId" />
 @section Scripts

@@ -66,6 +66,7 @@ namespace Rogue.Common.Models
         public string IsContractor { get; set; }
 
         public long BranchLocationId { get; set; }
+        public string BranchName { get; set; }
 
         public Nullable<DateTime> LastLoginTime { get; set; }
         public List<SelectListItem> ListOfBranchEmployees { get; set; }
