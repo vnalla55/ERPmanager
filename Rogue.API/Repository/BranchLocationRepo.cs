@@ -1150,21 +1150,41 @@ namespace Rogue.API.Repository
                                   .Where(e => request.EmployeeIds.Contains(e.ID))
                                   .ToList();
 
+                var alreadyAssigned = new List<string>();
+                var updatedEmployees = new List<Employee>();
+
                 foreach (var emp in employees)
                 {
                     var branchIds = emp.BranchLocationIds?.Split(',').ToList() ?? new List<string>();
 
-                    if (!branchIds.Contains(request.BranchId.ToString()))
+                    if (branchIds.Contains(request.BranchId.ToString()))
                     {
-                        branchIds.Add(request.BranchId.ToString());
-                        emp.BranchLocationIds = string.Join(",", branchIds);
-                        emp.UpdatedDate = DateTime.Now;
+                        alreadyAssigned.Add($"{emp.FirstName} {emp.LastName}");
+                        continue;
                     }
+
+                    branchIds.Add(request.BranchId.ToString());
+                    emp.BranchLocationIds = string.Join(",", branchIds);
+                    emp.UpdatedDate = DateTime.Now;
+
+                    updatedEmployees.Add(emp);
                 }
 
-                db.SaveChanges();
-                response.Code = (int)HttpStatusCode.OK;
-                response.Message = "Employees successfully assigned to branch.";
+                if (updatedEmployees.Any())
+                {
+                    db.SaveChanges();
+                }
+
+                if (alreadyAssigned.Any())
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Message = $"Some employees were already assigned to the branch: {string.Join(", ", alreadyAssigned)}.";
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Message = "Employees successfully assigned to branch.";
+                }
             }
             catch (Exception ex)
             {
@@ -1175,6 +1195,5 @@ namespace Rogue.API.Repository
 
             return response;
         }
-
     }
 }

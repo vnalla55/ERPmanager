@@ -280,56 +280,94 @@ $(document).ready(function () {
         SearchUser();
     });
 
+    //$(document).on("submit", "#formUser", function (e) {
+    //    UserValidation();
+    //    e.preventDefault();
+
+    //    //////// Payroll Setting ////////////
+    //    //var Option1CustomerIds = $("#Options1CustomersIds").val() != undefined && $("#Options1CustomersIds").val() != '' ? $("#Options1CustomersIds").val().toString().split(',') : '';      
+    //    //$('#opt1CustIds').val(Option1CustomerIds.join(','));
+    //    $("#RegularError").hide();
+    //    $(".RegularPayTypeError").hide();
+    //    $(".RegularPayRateError").hide();
+    //    var form = $(this);
+    //    form.ajaxSubmit({
+    //        beforeSubmit: function (arr, $form, options) {
+    //            if (!form.valid()) {
+    //                return false;
+    //            }
+    //            else {
+    //                if ($('input[name="RegularPayType"]:checked').length === 0) {
+    //                    $("#RegularError").show();
+    //                    $(".RegularPayTypeError").show();
+    //                    return false;
+    //                } else {
+    //                    var selectedPayRateInput = $('input[name="RegularPayType"]:checked').closest('tr').find('input[type="number"]');
+    //                    if (selectedPayRateInput.val() === "" || selectedPayRateInput.val() < 0) {
+    //                        $("#RegularError").show();
+    //                        $(".RegularPayRateError").show();
+    //                        return false;
+    //                    } else {
+    //                        for (var i = 0; i < assignAssetsIds.length; i++) {
+    //                            arr.push({ name: "AssignAssetsIds[" + i + "]", value: assignAssetsIds[i], type: " Guid" });
+    //                        }
+    //                    }
+    //                }
+    //                return true;
+    //            }
+    //        },
+    //        success: function (res) {
+    //            if (res.Code == 200) {
+    //                window.location.href = "/Employee/Index";
+    //            } else if (res.Code == 400) {
+    //                toastr.info(res.Message, "Validation");
+    //            }
+    //            else {
+    //                toastr.error(res.Message, "Error");
+    //            }
+    //        },
+    //        Errors: function () {
+    //            toastr.error("Server get error response.", "Error");
+    //        }
+    //    });
+    //    return false;
+    //});
     $(document).on("submit", "#formUser", function (e) {
-        UserValidation();
         e.preventDefault();
 
-        //////// Payroll Setting ////////////
-        //var Option1CustomerIds = $("#Options1CustomersIds").val() != undefined && $("#Options1CustomersIds").val() != '' ? $("#Options1CustomersIds").val().toString().split(',') : '';      
-        //$('#opt1CustIds').val(Option1CustomerIds.join(','));
-        $("#RegularError").hide();
-        $(".RegularPayTypeError").hide();
-        $(".RegularPayRateError").hide();
         var form = $(this);
         form.ajaxSubmit({
-            beforeSubmit: function (arr, $form, options) {
-                if (!form.valid()) {
-                    return false;
+            beforeSubmit: function (arr) {
+                const branchIdVal = $("#branchIdHidden").val() || $("input[name='BranchLocationId']").val();
+
+                if (branchIdVal) {
+                    arr.push({ name: "BranchLocationId", value: parseInt(branchIdVal) });
                 }
-                else {
-                    if ($('input[name="RegularPayType"]:checked').length === 0) {
-                        $("#RegularError").show();
-                        $(".RegularPayTypeError").show();
-                        return false;
-                    } else {
-                        var selectedPayRateInput = $('input[name="RegularPayType"]:checked').closest('tr').find('input[type="number"]');
-                        if (selectedPayRateInput.val() === "" || selectedPayRateInput.val() < 0) {
-                            $("#RegularError").show();
-                            $(".RegularPayRateError").show();
-                            return false;
-                        } else {
-                            for (var i = 0; i < assignAssetsIds.length; i++) {
-                                arr.push({ name: "AssignAssetsIds[" + i + "]", value: assignAssetsIds[i], type: " Guid" });
-                            }
-                        }
-                    }
-                    return true;
-                }
+
+                return true;
             },
             success: function (res) {
-                if (res.Code == 200) {
-                    window.location.href = "/Employee/Index";
-                } else if (res.Code == 400) {
-                    toastr.info(res.Message, "Validation");
-                }
-                else {
-                    toastr.error(res.Message, "Error");
+                if (res.Code === 200) {
+                    // Show success or info message
+                    if (res.Message && res.Message.includes("already assigned")) {
+                        toastr.info(res.Message);
+                    } else {
+                        toastr.success(res.Message || "Saved successfully.");
+                    }
+
+                    const branchId = $("#branchIdHidden").val();
+                    setTimeout(function () {
+                        window.location.href = "/branchlocation/branchuserlist?branchid=" + branchId;
+                    }, 1500); // wait to let the user read message
+                } else {
+                    toastr.error(res.Message || "Error");
                 }
             },
-            Errors: function () {
-                toastr.error("Server get error response.", "Error");
+            error: function () {
+                toastr.error("Server error during Save.");
             }
         });
+
         return false;
     });
 
@@ -1193,37 +1231,35 @@ $(document).ready(function () {
 
     });
 
-    $(document).on("change", "#SelectedEmployeeIds", function () {
-        var selectedEmployeeIds = $(this).val() || [];
-        var branchId = $("#branchIdHidden").val();
-        console.log("SelectedEmployeeIds:", selectedEmployeeIds);
-        console.log("BranchId:", branchId);
+//    $(document).on("change", "#SelectedEmployeeIds", function () {
+//        var selectedEmployeeIds = $(this).val() || [];
+//        var branchId = $("#branchIdHidden").val();
 
-        if (selectedEmployeeIds.length > 0 && branchId && branchId !== "0") {
-            $.ajax({
-                url: '/BranchLocation/AssignEmployeesToBranch',
-                type: 'POST',
-                contentType: "application/json",
-                data: JSON.stringify({
-                    BranchId: parseInt(branchId),
-                    EmployeeIds: selectedEmployeeIds
-                }),
-                success: function (res) {
-                    if (res && res.Code === 200) {
-                        toastr.success("Employee(s) assigned to branch successfully.");
-                        ReloadBranchUserGrid(branchId);
-                    } else {
-                        toastr.error(res.Message || "Assignment failed.");
-                    }
-                },
-                error: function () {
-                    toastr.error("Something went wrong.");
-                }
-            });
-        } else {
-            toastr.warning("Please select valid branch and employee(s).");
-        }
-    });
+//        if (selectedEmployeeIds.length > 0 && branchId && branchId !== "0") {
+//            $.ajax({
+//                url: '/BranchLocation/AssignEmployeesToBranch',
+//                type: 'POST',
+//                contentType: "application/json",
+//                data: JSON.stringify({
+//                    BranchId: parseInt(branchId),
+//                    EmployeeIds: selectedEmployeeIds
+//                }),
+//                success: function (res) {
+//                    if (res && res.Code === 200) {
+//                        toastr.success("Employee(s) assigned to branch successfully.");
+//                        ReloadBranchUserGrid(branchId);
+//                    } else {
+//                        toastr.error(res.Message || "Assignment failed.");
+//                    }
+//                },
+//                error: function () {
+//                    toastr.error("Something went wrong.");
+//                }
+//            });
+//        } else {
+//            toastr.warning("Please select valid branch and employee(s).");
+//        }
+//    });
 });
 
 //Super Admin All Checked JT Approve / Reject 

@@ -135,12 +135,12 @@
             <div id="parentHorizontalTab" class="mt-3">
                 <ul class="resp-tabs-list hor_1">
                     <li>EMPLOYEE</li>
-                    <li>EMPLOYEE INFO</li>
+                   @* <li>EMPLOYEE INFO</li>
                     <li>PAYROLL</li>
                     <li>DOCUMENTS</li>
                     <li>ASSETS</li>
                     <li id="tabPerformanceReview">PERFORMANCE</li>
-                    <li>EMPLOYEE HISTORY</li>
+                    <li>EMPLOYEE HISTORY</li> *@
                 </ul>
                 <div class="resp-tabs-container hor_1 boxshadow">
                     <div class="p-3">
@@ -970,11 +970,11 @@
                 {
                     <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/BranchLocation/BranchUserList?BranchID=@branchId'">Cancel</button>
                 }
-                @if (Model.ID == Guid.Empty)
+          @*      @if (Model.ID == Guid.Empty)
                 {
                     <button type="button" class="btn btn-warning" id="btnPrev">Prev</button>
                     <button type="button" class="btn btn-primary" id="btnNext">Next</button>
-                }
+                } *@
                 @if (Model.IsShowSaveButton)
                 {
                     <button type="submit" class="ml-2 btn btn-danger" id="btnSave">@ViewBag.IsAddUpdateText</button>
@@ -1029,6 +1029,7 @@
 
 
 <input type="hidden" id="branchIdHidden" value="@branchId" />
+@Html.Hidden("BranchLocationId", branchId)
 @section Scripts
 {
     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
