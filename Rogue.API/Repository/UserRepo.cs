@@ -2654,8 +2654,7 @@ namespace Rogue.API.Repository
                                                   Value = dpt.PayScheduleId.ToString(),
                                               }).ToList();
                 userModel.ListOfBranchEmployees = (from e in db.Employee
-                                                   where e.Status == (int)StatusEnum.Active &&
-                                                         e.BranchLocationIds.Contains(branchId.ToString()) // comma-separated check
+                                                   where e.Status == (int)StatusEnum.Active
                                                    orderby e.FirstName + " " + e.LastName
                                                    select new SelectListItem
                                                    {
