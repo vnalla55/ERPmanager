@@ -1118,21 +1118,23 @@ $(document).ready(function () {
                 return form.valid();
             },
             success: function (res) {
-                $("#divLoading").hide(); // Hide any loading overlay if shown
+                $("#divLoading").hide();
 
                 if (res.Code === 200) {
                     toastr.success(res.Message, "Success");
 
-                    // Close modal
+                    // Close and clean modal
                     $('#AddMoreItem').modal('hide');
+                    $('body').removeClass('modal-open'); // Important for edit
+                    $('.modal-backdrop').remove();       // Clean up black overlay
+                    $('#AddMoreItem .modal-body').html(""); // Reset modal content
 
-                    // Refresh the CHILD Kendo grid AFTER modal closes
                     setTimeout(function () {
                         var grid = $("#ItemCodesGridChild").data("kendoGrid");
                         if (grid && grid.dataSource) {
                             grid.dataSource.read();
                         } else {
-                            console.warn("ItemCodesGridChild not found or not initialized.");
+                            console.warn("ItemCode List not found or not initialized.");
                         }
                     }, 500);
                 } else {
