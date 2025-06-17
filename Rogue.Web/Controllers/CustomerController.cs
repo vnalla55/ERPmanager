@@ -143,6 +143,42 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+        [HttpPost]
+        public IActionResult GetAllCustomerTree()
+        {
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                // No body, no payload
+                var response = _apiHelper.PostAsync("Customer/GetAllCustomerTree", "{}", tokenValue); // empty JSON
+
+                if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    var obj = JsonConvert.DeserializeObject<CustomerViewModelData>(
+                        response.Data.ToString(), new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All });
+
+                    return Json(new DataSourceResult
+                    {
+                        Data = obj.Data,
+                        Total = obj.Total
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Customer - GetAllCustomerTree {ex.Message}");
+            }
+
+            return Json(new DataSourceResult
+            {
+                Data = Enumerable.Empty<CustomerViewModel>(),
+                Total = 0
+            });
+        }
+
+
+
 
         /// <summary>
         /// Handles the request to add a new customer. 
