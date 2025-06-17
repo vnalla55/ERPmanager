@@ -684,7 +684,30 @@ $('#parentHorizontalTab').easyResponsiveTabs({
         $info.show();
     }
 });
+$(window).on('beforeunload', function () {
+    var ItemCodeGrid = $("#ItemCodesGrid").data("kendoGrid");
+    if (ItemCodeGrid) {
+        try {
+            var ItemCodeGridState = ItemCodeGrid.getOptions();
+            localStorage.setItem("ItemCodesList", kendo.stringify(ItemCodeGridState));
+        } catch (e) {
+            console.warn("Error saving grid state:", e);
+        }
+    }
+});
 $(document).ready(function () {
+    try {
+        var ItemCodeGridState = localStorage.getItem("ItemCodesList");
+        if (ItemCodeGridState) {
+            var grid = $("#ItemCodesGrid").data("kendoGrid");
+            grid.setOptions(JSON.parse(ItemCodeGridState));
+        }
+    } catch (e) {
+        console.error("Invalid grid state found. Resetting...", e);
+        localStorage.removeItem("ItemCodesList");
+        $("#ItemCodesGrid").data("kendoGrid").dataSource.read();
+        toastr.warning("Grid layout reset due to outdated configuration.");
+    }
     $(".filter").click(function () {
         $(this).toggleClass("active");
     });
@@ -778,6 +801,23 @@ $(document).ready(function () {
         $('.AttachItemToEmployeeTitle').show();
     }
 
+    // Fix for modal dropdowns inside #AddMoreItem
+    $('#AddMoreItem #ItemCategoryId, #AddMoreItem #GLCodeIdIncome, #AddMoreItem #GLCodeIdExpense, #AddMoreItem #GLCodeIdExpenseNonBillable').select2({
+        dropdownParent: $('#AddMoreItem .modal-content'),
+        templateResult: function (option) {
+            if (!option.id) return option.text;
+            var parentLabel = $(option.element).data('parent-label');
+            return $(
+                '<div style="display: flex; justify-content: space-between;">' +
+                '<span>' + option.text + '</span>' +
+                '<span style="color: #666;">' + parentLabel + '</span>' +
+                '</div>'
+            );
+        },
+        templateSelection: function (option) {
+            return option.text;
+        }
+    });
 
     var CurrentTab = localStorage.getItem("CurrentTab");
     if (CurrentTab != undefined && CurrentTab != "" && CurrentTab != null) {
@@ -1045,43 +1085,55 @@ $(document).ready(function () {
         return false;
     });
 
-    $(document).on("submit", "#formItemCodesChild", function (e) {
-        if ($("#AddMoreItem #ListOfGLCodeBillable").val() != undefined && $("#AddMoreItem #ListOfGLCodeNonBillable").val() != undefined) {
+    $(document).off("submit", "#formItemCodesChild").on("submit", "#formItemCodesChild", function (e) {
+        e.preventDefault();
+
+        var form = $(this);
+
+        if ($("#AddMoreItem #ListOfGLCodeBillable").val() !== undefined &&
+            $("#AddMoreItem #ListOfGLCodeNonBillable").val() !== undefined) {
             toastr.error("Please select any one GL Code!", "Error");
             return false;
         }
 
-        var itemCategory = $("#AddMoreItem #ItemCategoryId option:selected").text() != '' ? $("#AddMoreItem #ItemCategoryId option:selected").text().trim() : ''
-        if (itemCategory == 'Employee') {
+        var itemCategory = $("#AddMoreItem #ItemCategoryId option:selected").text()?.trim() || '';
+        if (itemCategory === 'Employee') {
             $('#AddMoreItem .ItemDescription').val($('#AddMoreItem .ItemDescriptionTitle').val());
-        }
-        else {
+        } else {
             $('#AddMoreItem .ItemDescription').val($('#AddMoreItem .ItemDescription').val());
         }
-        ItemCodesalidationChild();
-        e.preventDefault();
 
+        //ItemCodesalidationChild();
 
-        var form = $(this);
         form.ajaxSubmit({
             beforeSubmit: function () {
-                if (!form.valid()) {
-                    return false;
-                }
-                else {
-                }
+                return form.valid();
             },
             success: function (res) {
-                if (res.Code == 200) {
-                    localStorage.setItem("CurrentTab", "");
-                    window.location.reload();
+                $("#divLoading").hide(); // Hide any loading overlay if shown
+
+                if (res.Code === 200) {
                     toastr.success(res.Message, "Success");
+
+                    // Close modal
+                    $('#AddMoreItem').modal('hide');
+
+                    // Refresh the CHILD Kendo grid AFTER modal closes
+                    setTimeout(function () {
+                        var grid = $("#ItemCodesGridChild").data("kendoGrid");
+                        if (grid && grid.dataSource) {
+                            grid.dataSource.read();
+                        } else {
+                            console.warn("ItemCodesGridChild not found or not initialized.");
+                        }
+                    }, 500);
                 } else {
-                    toastr.error(res.Message, "Error");
+                    toastr.error(res.Message || "Something went wrong", "Error");
                 }
             },
-            Errors: function () {
-                toastr.success("Server get error response.", "Success");
+            error: function () {
+                $("#divLoading").hide();
+                toastr.error("Server error occurred.", "Error");
             }
         });
         return false;
@@ -2182,6 +2234,7 @@ $(document).on("focus", ".mglincome", function (e) {
             placeholder: "-- Select --",
             minimumInputLength: 0,
             dropdownAutoWidth: true,
+            dropdownParent: $('#AddMoreItem .modal-content'),
             templateResult: function (option) {
                 if (!option.id) {
                     return option.text;
@@ -2213,6 +2266,7 @@ $(document).on("focus", ".mglexpense", function (e) {
             placeholder: "-- Select --",
             minimumInputLength: 0,
             dropdownAutoWidth: true,
+            dropdownParent: $('#AddMoreItem .modal-content'),
             templateResult: function (option) {
                 if (!option.id) {
                     return option.text;
@@ -2244,6 +2298,7 @@ $(document).on("focus", ".mitemcatid", function (e) {
             placeholder: "-- Select --",
             minimumInputLength: 0,
             dropdownAutoWidth: true,
+            dropdownParent: $('#AddMoreItem .modal-content'),
             templateResult: function (option) {
                 if (!option.id) {
                     return option.text;
@@ -2343,6 +2398,7 @@ $(document).on("click", "#btnAddMoreItem", function (e) {
             $("#AddMoreItem .modal-title").html("Add Item Code");
             $("#AddMoreItem .modal-body").html(result);
             $("#AddMoreItem #GLCodeIdIncome").select2({
+                dropdownParent: $('#AddMoreItem .modal-content'),
                 templateResult: function (option) {
                     if (!option.id) {
                         return option.text;
@@ -2363,6 +2419,7 @@ $(document).on("click", "#btnAddMoreItem", function (e) {
             });
 
             $("#AddMoreItem #GLCodeIdExpense").select2({
+                dropdownParent: $('#AddMoreItem .modal-content'),
                 templateResult: function (option) {
                     if (!option.id) {
                         return option.text;
@@ -2403,6 +2460,7 @@ $(document).on("click", "#btnAddMoreItem", function (e) {
             //});
 
             $("#AddMoreItem #ItemCategoryId").select2({
+                dropdownParent: $('#AddMoreItem .modal-content'),
                 templateResult: function (option) {
                     if (!option.id) {
                         return option.text;
@@ -2455,6 +2513,7 @@ function EditItemCode(id) {
             $("#AddMoreItem .modal-title").html("Add Item Code");
             $("#AddMoreItem .modal-body").html(result);
             $("#AddMoreItem #GLCodeIdIncome").select2({
+                dropdownParent: $('#AddMoreItem .modal-content'),
                 templateResult: function (option) {
                     if (!option.id) {
                         return option.text;
@@ -2475,6 +2534,7 @@ function EditItemCode(id) {
             });
 
             $("#AddMoreItem #GLCodeIdExpense").select2({
+                dropdownParent: $('#AddMoreItem .modal-content'),
                 templateResult: function (option) {
                     if (!option.id) {
                         return option.text;
@@ -2495,6 +2555,7 @@ function EditItemCode(id) {
             });
 
             $("#AddMoreItem #ItemCategoryId").select2({
+                dropdownParent: $('#AddMoreItem .modal-content'),
                 templateResult: function (option) {
                     if (!option.id) {
                         return option.text;
