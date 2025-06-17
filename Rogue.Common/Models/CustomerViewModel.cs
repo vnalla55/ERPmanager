@@ -182,4 +182,13 @@ namespace Rogue.Common.Models
         public string PaymentCycle { get; set; }
         public string RejectReason { get; set; }
     }
+    public class CustomerTreeViewModel
+    {
+        public long CustomerId { get; set; }
+        public long? ParentCustomerId { get; set; }
+        public string CustomerName { get; set; }
+        public string Email { get; set; }
+        public string Address { get; set; }
+        public DateTime? CreatedDate { get; set; }
+    }
 }

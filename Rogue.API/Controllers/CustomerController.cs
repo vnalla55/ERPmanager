@@ -83,6 +83,44 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
+        #region GetAllCustomerTree
+
+        /// <summary>
+        /// Get all customers with parent-child hierarchy for TreeList.
+        /// </summary>
+        /// <param name="request">SearchRequestModel containing filter/search parameters.</param>
+        /// <returns>Flat list of customers for TreeList with parent-child linkage.</returns>
+        [HttpPost]
+        [Route("GetAllCustomerTree")]
+        public IActionResult GetAllCustomerTree()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _customerRepo.GetAllCustomerTree(); // overload without parameters
+                if (result != null)
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result.Data;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                _logger.LogError($"CustomerController GetAllCustomerTree - {ex}");
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
+        #endregion
+
         #region Save & Update
 
         /// <summary>

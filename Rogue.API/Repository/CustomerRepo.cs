@@ -36,6 +36,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetAllCustomer(SearchRequestModel searchRequest);
+        ApiResponseModel GetAllCustomerTree();
 
         /// <summary>
         /// Get customer by perticular customer id from database.
@@ -190,7 +191,75 @@ namespace Rogue.API.Repository
                 return null;
             }
         }
+        public ApiResponseModel GetAllCustomerTree()
+        {
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                CustomerViewModelData customerViewModelData = new CustomerViewModelData();
 
+                var customerViewModels = (from cst in db.Customer
+                                          join a in db.StateMaster on cst.StateId equals a.StateId into aa
+                                          from sm in aa.DefaultIfEmpty()
+                                          join b in db.CountyMaster on cst.CountyId equals b.CountyId into bb
+                                          from counm in bb.DefaultIfEmpty()
+                                          join c in db.CityMaster on cst.CityId equals c.CityId into cc
+                                          from cm in cc.DefaultIfEmpty()
+                                          join ctrm in db.CustomTaxRatesMaster on cst.CustomTaxRatesId equals ctrm.Id into ctr
+                                          from ct in ctr.DefaultIfEmpty()
+                                          join pmts in db.PaymentTerms on cst.PaymentCycleId equals pmts.id into pts
+                                          from pc in pts.DefaultIfEmpty()
+                                          join g in db.Customer on cst.ParentCustomerId equals g.CustomerId into gg
+                                          from pcst in gg.DefaultIfEmpty()
+                                          where cst.Status != (int)StatusEnum.Deleted
+                                          orderby cst.CustomerName
+                                          select new CustomerViewModel
+                                          {
+                                              CustomerId = cst.CustomerId,
+                                              CustomerName = cst.CustomerName,
+                                              Phone = cst.Phone,
+                                              Email = cst.Email.ToLower(),
+                                              Description = cst.Description,
+                                              Address = cst.Address,
+                                              City = cm.CityName,
+                                              State = sm.StateName,
+                                              County = counm.CountyName,
+                                              ZipCode = cst.ZipCode,
+                                              OvertimeRateEnabled = cst.OvertimeRateEnabled,
+                                              OvertimeRate = cst.OvertimeRate,
+                                              CreatedBy = cst.CreatedBy,
+                                              CreatedDate = cst.CreatedDate,
+                                              UpdatedBy = cst.UpdatedBy,
+                                              UpdatedDate = cst.UpdatedDate,
+                                              Status = cst.Status,
+                                              CustomTaxRate = ct == null ? "" : ct.CustomTaxName,
+                                              PaymentCycle = pc == null ? "" : pc.name,
+                                              CustomerSalesTaxTypeId = cst.CustomerSalesTaxTypeId,
+                                              ParentCustomerId = cst.ParentCustomerId,
+                                              ParentCustomerName = pcst == null ? "" : pcst.CustomerName,
+                                              BranchNameList = (from blm in db.BranchLocationCustomerMapping
+                                                                join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
+                                                                where blm.CustomerId == cst.CustomerId
+                                                                select bl.BranchLocationName).ToList()
+                                          }).ToList();
+
+                customerViewModelData.Total = customerViewModels.Count;
+                customerViewModelData.Data = customerViewModels;
+                response.Data = customerViewModelData;
+                response.Code = (int)HttpStatusCode.OK;
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CustomerRepo GetAllCustomerTree - {ex}");
+                return new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = "Internal server error"
+                };
+            }
+        }
         public ApiResponseModel GetCustomer(long customerId)
         {
             ApiResponseModel response = new ApiResponseModel();
