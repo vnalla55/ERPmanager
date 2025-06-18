@@ -5225,7 +5225,7 @@ function GetEmployeeRate(that) {
         type: "GET",
         traditional: true,
         async: true,
-        data: { customerId: supId, subCustomerId: SubCustomerId, employeeId: EmpId, rateId: rateId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId },
+        data: { customerId: supId, employeeId: EmpId, rateId: rateId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId },
         url: '/JobTicket/GetEmployeeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
@@ -8651,12 +8651,13 @@ function GetServicePOItemData(that) {
 
     var ServicesId = $(that).val().split(',')[1];
     var cusId = $("#CustomerId").val();
+    var subCustomerId = $("#SubCustomerId").val();
     var _url = '/JobTicket/GetServicePOItemDetails';
 
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { itemCategories: ItemCategories, serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
+        data: { itemCategories: ItemCategories, serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, subCustomerId: subCustomerId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
         success: function (result) {
             if (result == "") {
                 POServiceUOMId = '';

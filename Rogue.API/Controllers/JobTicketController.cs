@@ -1288,7 +1288,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetJobticketService")]
-        public IActionResult GetJobticketService(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, bool isAsset, bool IsCheckInProject)
+        public IActionResult GetJobticketService(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1300,7 +1300,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                var result = _jobTicketRepo.GetServicePOItem(serviceId, purchaseId, projectId, custId, isAsset, IsCheckInProject);
+                var result = _jobTicketRepo.GetServicePOItem(serviceId, purchaseId, projectId, custId, subCustomerId, isAsset, IsCheckInProject);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;

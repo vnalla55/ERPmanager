@@ -1826,13 +1826,13 @@ namespace Rogue.Web.Controllers
         /// If the response from the API is successful and contains data, the method returns the data as a JSON result. 
         /// If an error occurs during the API call or no data is found, an empty <see cref="JobTicketServiceDetailViewModel"/> is returned.
         /// </remarks>
-        public IActionResult GetServicePOItemDetails(Guid serviceId, Guid purchaseId, Guid? ProjectId, long custId, bool isAsset, bool IsCheckInProject)
+        public IActionResult GetServicePOItemDetails(Guid serviceId, Guid purchaseId, Guid? ProjectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicket/GetJobticketService?serviceId=" + serviceId + "&purchaseId=" + purchaseId + "&projectId=" + ProjectId + "&custId=" + custId + "&isAsset=" + isAsset + "&IsCheckInProject=" + IsCheckInProject, tokenValue);
+                response = _apiHelper.GetAsync("JobTicket/GetJobticketService?serviceId=" + serviceId + "&purchaseId=" + purchaseId + "&projectId=" + ProjectId + "&custId=" + custId + "&subCustomerId=" + subCustomerId + "&isAsset=" + isAsset + "&IsCheckInProject=" + IsCheckInProject, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response.Data);
