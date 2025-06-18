@@ -1383,7 +1383,9 @@ function gridLoadHideColumn() {
     });
 }
 
-
+function ModalHide() {
+    $('#AddMoreItem').modal('hide');
+}
 function gridSaveColumn() {
     var grid = $("#ItemCodesGrid").data("kendoGrid");
     var columns = grid.columns;
