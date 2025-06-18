@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -110,6 +111,21 @@ namespace Rogue.Web
             services.AddSingleton<IClaimsHelper, ClaimsHelper>();
 
             services.AddRouting(options => options.LowercaseUrls = true);
+            services.Configure<FormOptions>(options =>
+            {
+                options.ValueCountLimit = int.MaxValue; 
+                options.ValueLengthLimit = int.MaxValue; 
+                options.MultipartBodyLengthLimit = long.MaxValue;
+            });
+            services.AddControllersWithViews(options =>
+            {
+                options.MaxModelBindingCollectionSize = int.MaxValue;
+            });
+
+            services.AddMvc(options =>
+            {
+                options.MaxModelBindingCollectionSize = int.MaxValue;
+            });
         }
 
         public void Configure(IApplicationBuilder app,
