@@ -115,7 +115,7 @@ function Edit(Id) {
         type: 'POST',
         data: { priceSheetId: Id },
         success: function (result) {
-            $("#addPriceSheet .modal-title").text("Edit Ticket Category Mapping")
+            $("#addPriceSheet .modal-title").text("Edit Ticket Category Mappin")
             $("#addPriceSheet").modal('show');
             $("#addPriceSheet .modal-body").html(result);
             LoadSelect2();
@@ -492,9 +492,23 @@ function initializeCategoryTreeDropdown() {
     $(document).on("change", ".category-checkbox", function () {
         let isChecked = $(this).prop("checked");
         let currentId = $(this).val();
-        $("input[data-parent='" + currentId + "']").prop("checked", isChecked);
+
+        // Recursively check/uncheck all children and sub-children
+        toggleAllDescendants(currentId, isChecked);
+
+        // Update parent status
         updateParentSelection($(this));
     });
+
+    // Recursive function to select all children/sub-children
+    function toggleAllDescendants(parentId, isChecked) {
+        let children = $("input[data-parent='" + parentId + "']");
+        children.prop("checked", isChecked);
+        children.each(function () {
+            let childId = $(this).val();
+            toggleAllDescendants(childId, isChecked); // recursive call
+        });
+    }
 
     function updateParentSelection(childCheckbox) {
         let parentId = childCheckbox.attr("data-parent");
