@@ -875,11 +875,26 @@ $(document).ready(function () {
                         }
                     },
                     {
-                        title: "Action", width: 120,
+                        title: "Action", width: 240,
                         template: function (dataItem) {
-                            return `<a class='grid-icon' href='/ItemCategory/Edit?categoryId=${dataItem.ItemCategoryId}' title='Edit'><i class='far fa-edit'></i></a>
-                    <a class='grid-icon' href='/ItemCategory/DetailView?categoryId=${dataItem.ItemCategoryId}' title='View'><i class='far fa-eye'></i></a>
-                    <a class='grid-icon text-danger' href='javascript:void(0);' title='Delete' onclick='deleteItemCategoryRecord(${dataItem.ItemCategoryId})'><i class='fas fa-trash-alt'></i></a>`;
+                            let html = "";
+
+                            // Show Approve/Reject first if status is Pending
+                            if (dataItem.ApprovedStatus === 1) {
+                                html += `
+                <a class='grid-icon text-success mr-1' href='javascript:void(0);' title='Approve' onclick='ApproveOrReject(${dataItem.ItemCategoryId}, 2)'><i class='fas fa-check'></i></a>
+                <a class='grid-icon text-danger mr-2' href='javascript:void(0);' title='Reject' onclick='ApproveOrReject(${dataItem.ItemCategoryId}, 3)'><i class='fas fa-times'></i></a>
+            `;
+                            }
+
+                            // Then show Edit/View/Delete
+                            html += `
+            <a class='grid-icon' href='/ItemCategory/Edit?categoryId=${dataItem.ItemCategoryId}' title='Edit'><i class='far fa-edit'></i></a>
+            <a class='grid-icon' href='/ItemCategory/DetailView?categoryId=${dataItem.ItemCategoryId}' title='View'><i class='far fa-eye'></i></a>
+            <a class='grid-icon text-danger' href='javascript:void(0);' title='Delete' onclick='deleteItemCategoryRecord(${dataItem.ItemCategoryId})'><i class='fas fa-trash-alt'></i></a>
+        `;
+
+                            return html;
                         }
                     }
                 ]
