@@ -3114,13 +3114,17 @@ namespace Rogue.Web.Controllers
         /// if an exception occurs, the method logs the error and returns a JSON response with an internal server error status. The method is designed to handle potential errors by 
         /// catching exceptions and providing appropriate feedback.
         /// </remarks>
-        public IActionResult GetEmployeeRates(long customerId, Guid employeeId, Guid rateId, int qty, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, Guid UserId, bool IsProjectMarkup)
+        public IActionResult GetEmployeeRates(long customerId, long? subCustomerId, Guid employeeId, Guid rateId, int qty, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, Guid UserId, bool IsProjectMarkup)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CustomerPriceSheet/GetItemRatesForEmployee?customerId=" + customerId + "&itemCodeId=" + employeeId + "&rateTypeId=" + rateId + "&qty=" + qty + "&jobClassTypeId=" + jobClassTypeId + "&leaseLocationId=" + leaseLocationId + "&branchLocationId=" + branchLocationId + "&UserId=" + UserId + "&IsProjectMarkup=" + IsProjectMarkup, tokenValue);
+                if(subCustomerId == null)
+                {
+                    subCustomerId = 0;
+                }
+                response = _apiHelper.GetAsync("CustomerPriceSheet/GetItemRatesForEmployee?customerId=" + customerId + "&subCustomerId=" + subCustomerId + "&itemCodeId=" + employeeId + "&rateTypeId=" + rateId + "&qty=" + qty + "&jobClassTypeId=" + jobClassTypeId + "&leaseLocationId=" + leaseLocationId + "&branchLocationId=" + branchLocationId + "&UserId=" + UserId + "&IsProjectMarkup=" + IsProjectMarkup, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     EmployeeTitlesRateViewModel employeeTitlesRateViewModel = JsonConvert.DeserializeObject<EmployeeTitlesRateViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

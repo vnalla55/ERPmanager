@@ -5216,6 +5216,7 @@ function GetEmployeeRate(that) {
     var JobClassTypeId = $("#JobClassTypeId").val();
     var LeaseLocationId = $("#LeaseLocationId").val();
     var BranchLocationId = $("#BranchLocationId").val();
+    var SubCustomerId = $("#SubCustomerId").val();
     var EmpId = $(that).val();
     if (supId == "" || EmpId == "") {
         return;
@@ -5224,7 +5225,7 @@ function GetEmployeeRate(that) {
         type: "GET",
         traditional: true,
         async: true,
-        data: { customerId: supId, employeeId: EmpId, rateId: rateId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId },
+        data: { customerId: supId, subCustomerId: SubCustomerId, employeeId: EmpId, rateId: rateId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId },
         url: '/JobTicket/GetEmployeeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
@@ -5383,6 +5384,7 @@ function SetEmployeeRate(that) {
     var LeaseLocationId = $("#LeaseLocationId").val();
     var BranchLocationId = $("#BranchLocationId").val();
     var employeeId = $(that).closest('tr').find(".listEmployee ").val();
+    var SubCustomerId = $("#SubCustomerId").val();
     if (employeeId == undefined) {
         employeeId = $(that).closest('tr').find(".employeeId").val();
     }
@@ -5398,7 +5400,7 @@ function SetEmployeeRate(that) {
         type: "GET",
         traditional: true,
         async: true,
-        data: { customerId: supId, employeeId: EmpId, rateId: rateId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, UserId: employeeId, IsProjectMarkup: IsProjectMarkup },
+        data: { customerId: supId, subCustomerId: SubCustomerId, employeeId: EmpId, rateId: rateId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, UserId: employeeId, IsProjectMarkup: IsProjectMarkup },
         url: '/JobTicket/GetEmployeeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
@@ -5659,6 +5661,9 @@ function GetPrediemData(element) {
         var ProjectId = $("#ProjectId").val();
         var cusId = $("#CustomerId").val();
         var employeeTitleId = $(that).closest('tr').find(".employeeTitle").val();
+        var subCusId = $("#SubCustomerId").val();
+        if (subCusId != undefined && subCusId > 0)
+            cusId = subCusId;
 
         var _url = '/JobTicket/GetEmployeeUOM';
         $.ajax({
