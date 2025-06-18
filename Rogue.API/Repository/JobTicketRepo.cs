@@ -3892,11 +3892,14 @@ namespace Rogue.API.Repository
                     .Select(x => x.ItemCategoryId)
                     .FirstOrDefault();
 
+                var effectiveCustomerId = request.SubCustomerId ?? request.CustomerId;
+
                 var latestCustomerPriceSheetId = db.CustomerPriceSheet
-                    .Where(x => x.CustomerId == request.CustomerId)
+                    .Where(x => x.CustomerId == effectiveCustomerId)
                     .OrderByDescending(x => x.CreatedDate)
                     .Select(x => x.CustomerPriceSheetId)
                     .FirstOrDefault();
+
 
 
                 if (isAFEItemRestricted)
@@ -5476,60 +5479,47 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetServicePOItem(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, bool isAsset, bool IsCheckInProject)
+        public ApiResponseModel GetServicePOItem(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-
+                var effectiveCustomerId = subCustomerId ?? custId;
                 JobTicketServiceDetailViewModel jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel();
 
-                if (purchaseId != null && purchaseId != Guid.Empty && !isAsset)
+                if (purchaseId != Guid.Empty && !isAsset)
                 {
-                    //for default qty 1 load 
-                    //decimal receivedQty = (from POR in db.PurchaseOrderReceiveItems
-                    //                       join PORD in db.PurchaseOrderReceiveItemsDetail on POR.Id equals PORD.POReceiveItemId
-                    //                       where POR.PurchaseOrderId == purchaseId && PORD.ItemCodeId == serviceId
-                    //                       select
-                    //                        PORD.ReceiveQty
-                    //                          ).Sum();
                     jobTicketServiceDetailViewModel = (from pod in db.PurchaseOrderDetail
                                                        join uomcv in db.UOMforCustomerAndVendor on pod.UOMforCustomerAndVendorId equals uomcv.Id into aa
                                                        from uomcv in aa.DefaultIfEmpty()
-                                                           //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId into bb
-                                                           //from uom in bb.DefaultIfEmpty()
                                                        join itm in db.ItemCode on pod.ItemCodeId equals itm.ItemCodeId
-                                                       where pod.PurchaseOrderId == purchaseId && pod.IsRelease == false
-                                                             && pod.IsBillable == true && pod.ItemCodeId == serviceId
+                                                       where pod.PurchaseOrderId == purchaseId && !pod.IsRelease && pod.IsBillable && pod.ItemCodeId == serviceId
                                                        select new JobTicketServiceDetailViewModel()
                                                        {
                                                            PurchaseOrderDetailId = pod.PurchaseOrderDetailId,
-                                                           //Quantity = pod.ReceivedQty,
-                                                           //Quantity = receivedQty,
                                                            Quantity = 1,
                                                            Rate = 0,
-                                                           IsTaxApply = false,  //IsTaxApply = cpd.Taxable == "Yes" ? true : false,
-                                                           TaxAmount = 0,      //taxPercentage > 0 ? (rate * pod.Qty) * taxPercentage / 100 : 0
+                                                           IsTaxApply = false,
+                                                           TaxAmount = 0,
                                                            UnitPrice = pod.UnitPrice,
                                                            UOMforCustomerAndVendorId = pod.UOMforCustomerAndVendorId,
                                                            UOMforCustomerAndVendorName = uomcv.UnitOfMeasureName
                                                        }).FirstOrDefault();
-
                 }
+
+                var customerPriceSheetId = db.CustomerPriceSheet
+                    .Where(p => p.CustomerId == effectiveCustomerId && p.Status == (int)StatusEnum.Active)
+                    .OrderByDescending(p => p.CreatedDate)
+                    .Select(p => p.CustomerPriceSheetId)
+                    .FirstOrDefault();
 
                 if (purchaseId == Guid.Empty && !isAsset)
                 {
-                    var customerPriceSheetId = db.CustomerPriceSheet
-                        .Where(p => p.CustomerId == custId && p.Status == (int)StatusEnum.Active)
-                        .OrderByDescending(p => p.CreatedDate)
-                        .Select(p => p.CustomerPriceSheetId)
-                        .FirstOrDefault();
-
                     var cpsDetail = (from cpsd in db.CustomerPriceSheetDetail
                                      join uomcv in db.UOMforCustomerAndVendor on cpsd.UOMForCustomerAndVendorId equals uomcv.Id
                                      where cpsd.CustomerPriceSheetId == customerPriceSheetId
                                            && cpsd.ItemCodeId == serviceId
-                                           && cpsd.IsDeleted == false
+                                           && !cpsd.IsDeleted
                                            && cpsd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                      select new
                                      {
@@ -5548,69 +5538,68 @@ namespace Rogue.API.Repository
                             UOMforCustomerAndVendorName = cpsDetail.UOMName,
                             IsRateFromMarkup = false,
                             ListOfEquipmentChargesType = new List<SelectListItem>()
-            {
-                new SelectListItem
-                {
-                    Text = cpsDetail.UOMName,
-                    Value = cpsDetail.UOMForCustomerAndVendorId.ToString()
-                }
-            }
+                    {
+                        new SelectListItem
+                        {
+                            Text = cpsDetail.UOMName,
+                            Value = cpsDetail.UOMForCustomerAndVendorId.ToString()
+                        }
+                    }
                         };
 
                         response.Data = jobTicketServiceDetailViewModel;
                     }
                 }
 
-
                 if (jobTicketServiceDetailViewModel != null)
                 {
-                    //for default qty 1 load 
-                    //Received Qty Minus JT Used Qty = Remaining Qty
-                    //var jtQty = db.JobTicketServiceDetail.Where(x => x.PurchaseOrderId == purchaseId && x.ServiceId == serviceId).Select(r => r.Quantity).Sum();
-                    //jobTicketServiceDetailViewModel.Quantity = jobTicketServiceDetailViewModel != null ? jobTicketServiceDetailViewModel.Quantity - jtQty : jtQty;
                     decimal MarkUpPercentage = 0;
-                    CustomerPriceSheet customerPriceSheet = db.CustomerPriceSheet.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == custId);
+                    var customerPriceSheet = db.CustomerPriceSheet
+                        .FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == effectiveCustomerId);
+
                     if (customerPriceSheet != null)
                     {
                         MarkUpPercentage = customerPriceSheet.MarkUpPercentage;
                     }
+
                     if (isAsset)
                     {
-                        var IsRateFromMarkup = false;
-                        if (projectId != null && projectId != Guid.Empty)
-                            IsRateFromMarkup = db.Project.FirstOrDefault(p => p.ProjectId == projectId && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                         && p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved).IsRateFromMarkup;
-                        if (IsRateFromMarkup)
+                        bool isRateFromMarkup = false;
+                        if (projectId.HasValue)
                         {
-                            jobTicketServiceDetailViewModel.IsRateFromMarkup = true;
+                            isRateFromMarkup = db.Project
+                                .Where(p => p.ProjectId == projectId && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved)
+                                .Select(p => p.IsRateFromMarkup)
+                                .FirstOrDefault();
                         }
-                        else
-                        {
-                            jobTicketServiceDetailViewModel.IsRateFromMarkup = false;
-                        }
-                        var totalPOTax = db.AssignAsset.Where(x => x.Id == purchaseId).Sum(r => r.Cost);
-                        jobTicketServiceDetailViewModel.Rate = totalPOTax + (totalPOTax * MarkUpPercentage / 100);
-                    }
-                    else if (projectId != null && IsCheckInProject) // bill type Bid or change order
-                    {
-                        var vendorId = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == purchaseId).VendorId;
-                        var ItemTaxRatesDetail = db.ItemTaxRatesDetail.Where(p => p.ItemCodeId == serviceId && p.VendorId == vendorId && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved).Sum(p => p.TaxRatePercentage);
-                        var IsRateFromMarkup = db.Project.FirstOrDefault(p => p.ProjectId == projectId && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                      && p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved).IsRateFromMarkup;
-                        if (IsRateFromMarkup)
-                        {
 
+                        jobTicketServiceDetailViewModel.IsRateFromMarkup = isRateFromMarkup;
+                        var totalCost = db.AssignAsset.Where(x => x.Id == purchaseId).Sum(r => r.Cost);
+                        jobTicketServiceDetailViewModel.Rate = totalCost + (totalCost * MarkUpPercentage / 100);
+                    }
+                    else if (projectId.HasValue && IsCheckInProject)
+                    {
+                        var vendorId = db.PurchaseOrder.Where(p => p.PurchaseOrderId == purchaseId).Select(p => p.VendorId).FirstOrDefault();
+                        var taxRate = db.ItemTaxRatesDetail.Where(p => p.ItemCodeId == serviceId && p.VendorId == vendorId && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved).Sum(p => p.TaxRatePercentage);
+
+                        var isRateFromMarkup = db.Project
+                            .Where(p => p.ProjectId == projectId && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved && p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved)
+                            .Select(p => p.IsRateFromMarkup)
+                            .FirstOrDefault();
+
+                        if (isRateFromMarkup)
+                        {
                             jobTicketServiceDetailViewModel.IsRateFromMarkup = true;
-                            jobTicketServiceDetailViewModel.Rate = jobTicketServiceDetailViewModel.UnitPrice + ((jobTicketServiceDetailViewModel.UnitPrice * ItemTaxRatesDetail) / 100);
+                            jobTicketServiceDetailViewModel.Rate = jobTicketServiceDetailViewModel.UnitPrice + ((jobTicketServiceDetailViewModel.UnitPrice * taxRate) / 100);
                         }
                         else
                         {
-                            var PoAmountWithTax = jobTicketServiceDetailViewModel.UnitPrice + ((jobTicketServiceDetailViewModel.UnitPrice * ItemTaxRatesDetail) / 100);
+                            var poAmountWithTax = jobTicketServiceDetailViewModel.UnitPrice + ((jobTicketServiceDetailViewModel.UnitPrice * taxRate) / 100);
                             jobTicketServiceDetailViewModel.IsRateFromMarkup = false;
-                            jobTicketServiceDetailViewModel.Rate = PoAmountWithTax + ((PoAmountWithTax * MarkUpPercentage) / 100);
+                            jobTicketServiceDetailViewModel.Rate = poAmountWithTax + ((poAmountWithTax * MarkUpPercentage) / 100);
                         }
                     }
-                    else // LOE, Time & Material, Work Order, Yard
+                    else
                     {
                         var purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == purchaseId);
                         if (purchaseOrder == null)
@@ -5619,24 +5608,23 @@ namespace Rogue.API.Repository
                             response.Message = "Invalid Purchase Order ID.";
                             return response;
                         }
+
                         var vendorId = purchaseOrder.VendorId;
-                        //var vendorId = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == purchaseId).VendorId;
-                        var ItemTaxRatesDetail = db.ItemTaxRatesDetail.Where(p => p.ItemCodeId == serviceId && p.VendorId == vendorId && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved).Sum(p => p.TaxRatePercentage);
-                        var PoAmountWithTax = jobTicketServiceDetailViewModel.UnitPrice + ((jobTicketServiceDetailViewModel.UnitPrice * ItemTaxRatesDetail) / 100);
+                        var taxRate = db.ItemTaxRatesDetail.Where(p => p.ItemCodeId == serviceId && p.VendorId == vendorId && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved).Sum(p => p.TaxRatePercentage);
+                        var poAmountWithTax = jobTicketServiceDetailViewModel.UnitPrice + ((jobTicketServiceDetailViewModel.UnitPrice * taxRate) / 100);
                         jobTicketServiceDetailViewModel.IsRateFromMarkup = false;
-                        jobTicketServiceDetailViewModel.Rate = PoAmountWithTax + ((PoAmountWithTax * MarkUpPercentage) / 100);
+                        jobTicketServiceDetailViewModel.Rate = poAmountWithTax + ((poAmountWithTax * MarkUpPercentage) / 100);
                     }
 
-                    var customerPriceSheetid = db.CustomerPriceSheet.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == custId).CustomerPriceSheetId;
                     jobTicketServiceDetailViewModel.ListOfEquipmentChargesType = (from cpd in db.CustomerPriceSheetDetail
                                                                                   join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
                                                                                   from uom in aa.DefaultIfEmpty()
                                                                                   where uom.Status == (int)StatusEnum.Active
-                                                                                      && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                      && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                                                                                      //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                                      && cpd.CustomerPriceSheetId == customerPriceSheetid
-                                                                                       && cpd.IsDeleted == false && cpd.ItemCodeId == serviceId
+                                                                                        && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                                                        && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
+                                                                                        && cpd.CustomerPriceSheetId == customerPriceSheetId
+                                                                                        && !cpd.IsDeleted
+                                                                                        && cpd.ItemCodeId == serviceId
                                                                                   select new SelectListItem()
                                                                                   {
                                                                                       Text = uom.UnitOfMeasureName,
