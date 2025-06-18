@@ -121,7 +121,7 @@ namespace Rogue.API.Repository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel GetItemRatesForEmployee(long customerId, Guid employeeTitleId, Guid UOMForCustomerAndVendorId, int qty, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, Guid UserId,
+        ApiResponseModel GetItemRatesForEmployee(long customerId, long? subCustomerId, Guid employeeTitleId, Guid UOMForCustomerAndVendorId, int qty, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, Guid UserId,
             bool IsProjectMarkup);
 
         /// <summary>
@@ -343,7 +343,7 @@ namespace Rogue.API.Repository
 																											   join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
 																											   //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId
 																											   where cpd.IsDeleted == false
-                                                                                                               && cpd.ItemCategoryId == itemCategoryId
+                                                                                                               // && cpd.ItemCategoryId == itemCategoryId
 																											   && itm.ParentItemCodeId == null
                                                                                                                && cp.CustomerId == searchRequest.CustomerId
 																											   orderby cpd.ApprovedStatus
@@ -1456,7 +1456,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetItemRatesForEmployee(long customerId, Guid employeeTitleId, Guid UOMForCustomerAndVendorId, int qty, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, Guid UserId, bool IsProjectMarkup)
+        public ApiResponseModel GetItemRatesForEmployee(long customerId, long? subCustomerId, Guid employeeTitleId, Guid UOMForCustomerAndVendorId, int qty, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, Guid UserId, bool IsProjectMarkup)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1496,8 +1496,18 @@ namespace Rogue.API.Repository
                 }
 
                 // Get customer price sheet
-                var customerPriceSheet = db.CustomerPriceSheet
+                CustomerPriceSheet customerPriceSheet = new CustomerPriceSheet();
+                if (subCustomerId > 0)
+                {
+                    customerPriceSheet = db.CustomerPriceSheet
+                    .FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == subCustomerId);
+                }
+                else
+                {
+                    customerPriceSheet = db.CustomerPriceSheet
                     .FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == customerId);
+                }
+
 
                 if (customerPriceSheet == null)
                 {
