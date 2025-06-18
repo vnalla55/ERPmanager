@@ -26,31 +26,30 @@
         display: block !important;
     }
 
-    .k-grid-content {
-        overflow-x: auto;
-        position: relative;
-    }
-
-    .k-grid {
-        height: 100% !important;
-        overflow: hidden !important; /* Prevent external scrollbars */
-    }
-
-    #gridCustomer table {
-        min-width: 100%;
-    }
-    /* Ensure the grid wrapper resizes infinitely without triggering scrollbars */
-    #grid-wrapper {
-        width: 100%;
-        min-height: 300px;
-        position: relative;
-        border: 1px solid #ddd;
-        overflow: hidden; /* Prevent extra scrollbar */
-    }
-
     .k-header.sort-highlight {
         background-color: #f5c6cb !important;
         color: #721c24 !important;
+    }
+
+    /* Fix sticky header for Kendo TreeList */
+    .k-treelist .k-grid-header {
+        position: sticky;
+        top: 0;
+        z-index: 9;
+        background-color: #fff;
+        border-bottom: 1px solid #ccc;
+    }
+
+        .k-treelist .k-grid-header th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: #fff;
+        }
+
+    /* Optional: prevent table from overflowing horizontally */
+    #CustomerTreeList table {
+        min-width: 100%;
     }
 </style>
 <div class="container-fluid">
@@ -172,8 +171,8 @@
             </div>
         </div>
     </div>
-@*     <div id="grid-wrapper"> *@
-        @*  @(Html.Kendo().Grid<Rogue.Common.Models.CustomerViewModel>
+    @*     <div id="grid-wrapper"> *@
+    @*  @(Html.Kendo().Grid<Rogue.Common.Models.CustomerViewModel>
                 ()
                 .Name("gridCustomer")
                 .Columns(columns =>
@@ -249,13 +248,13 @@
                 .ServerOperation(true)
                 ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
                 ) *@
-        <div class="row mt-3 mt-xl-3 mb-2">
-            <div class="col-md-12">
-                <div class="bg-white boxshadow p-3" style="max-height: 600px; overflow-y: auto;">
-                    <div id="CustomerTreeList"></div>
-                </div>
+    <div class="row mt-3 mt-xl-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow p-3" style="height: 600px; overflow-y: auto;">
+                <div id="CustomerTreeList"></div>
             </div>
         </div>
+    </div>
 
     @* </div> *@
 
@@ -325,83 +324,92 @@
 
     <script>
         $(document).ready(function () {
-        $("#CustomerTreeList").kendoTreeList({
-            dataSource: {
-                transport: {
-                    read: {
-                        url: "/Customer/GetAllCustomerTree",
-                        type: "POST",
-                        contentType: "application/json",
-                        dataType: "json",
-                        data: JSON.stringify({
-                            searchText: $('#SearchText').val() || '',
-                            request: {
-                                Page: 1,
-                                PageSize: 10000,
-                                Sorts: [],
-                                Filters: []
+            $("#CustomerTreeList").kendoTreeList({
+                dataSource: {
+                    transport: {
+                        read: {
+                            url: "/Customer/GetAllCustomerTree",
+                            type: "POST",
+                            contentType: "application/json",
+                            dataType: "json",
+                            data: function () {
+                                return JSON.stringify({
+                                    searchText: $('#SearchText').val() || '',
+                                    request: {
+                                        Page: 1,
+                                        PageSize: 10000,
+                                        Sorts: [],
+                                        Filters: []
+                                    }
+                                });
                             }
-                        })
-                    }
-                },
-                schema: {
-                    data: "Data",
-                    total: "Total",
-                    model: {
-                        id: "CustomerId",
-                        parentId: "ParentCustomerId",
-                        fields: {
-                            CustomerId: { type: "number" },
-                            ParentCustomerId: { type: "number", nullable: true },
-                            CustomerName: { type: "string" },
-                            Email: { type: "string" },
-                            Address: { type: "string" },
-                            CreatedDate: { type: "date" }
+                        }
+                    },
+                    schema: {
+                        data: "Data",
+                        total: "Total",
+                        model: {
+                            id: "CustomerId",
+                            parentId: "ParentCustomerId",
+                            fields: {
+                                CustomerId: { type: "number" },
+                                ParentCustomerId: { type: "number", nullable: true },
+                                CustomerName: { type: "string" },
+                                Email: { type: "string" },
+                                Address: { type: "string" },
+                                CreatedDate: { type: "date" }
+                            }
                         }
                     }
-                }
-            },
-            scrollable: true,
-            height: 600,
-            sortable: true,
-            filterable: true,
-            resizable: true,
-            columns: [
-                {
-                    headerTemplate: "<input type='checkbox' id='selectAllCustomers' />",
-                    template: d => `<input type='checkbox' class='row-check' data-id='${d.CustomerId}' />`,
-                    width: 50
                 },
-                {
-                    field: "CustomerName",
-                    title: "Customer/Company Name",
-                    expandable: true,
-                    width: 250,
-                    template: d => `<a href='/Customer/Edit?eqCusid=${d.CustomerId}&isListlocation=No&IsViewOnly=false'>${d.CustomerName}</a>`
+                scrollable: {
+                    virtual: false
                 },
-                { field: "Email", title: "Email", width: 200 },
-                { field: "Address", title: "Address", width: 200 },
-                {
-                    field: "CreatedDate",
-                    title: "Date Added",
-                    width: 100,
-                    template: "#= kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') #"
-                },
-                {
-                    title: "Action",
-                    width: 150,
-                    template: function (d) {
-                        return `
-                            <a href='/Customer/Edit?eqCusid=${d.CustomerId}&isListlocation=No&IsViewOnly=false'><i class='far fa-edit'></i></a>
-                            <a href='/Customer/Views?eqCusid=${d.CustomerId}&isListlocation=No'><i class='far fa-eye'></i></a>
-                            <a href='/Customer/CustomerPriceSheet?customerId=${d.CustomerId}'><i class='fas fa-file-invoice-dollar'></i></a>
-                            <span onclick='deleteVendorRecord("${d.CustomerId}")'><i class='fas fa-trash-alt text-danger'></i></span>
-                        `;
+                height: 600, // 👈 enables internal scroll
+                sortable: true,
+                filterable: true,
+                resizable: true,
+                columns: [
+                    {
+                        headerTemplate: "<input type='checkbox' id='selectAllCustomers' />",
+                        template: function (d) {
+                            return `<input type='checkbox' class='row-check' data-id='${d.CustomerId}' />`;
+                        },
+                        width: 50
+                    },
+                    {
+                        field: "CustomerName",
+                        title: "Customer/Company Name",
+                        expandable: true,
+                        width: 250,
+                        template: function (d) {
+                            return `<a href='/Customer/Edit?eqCusid=${d.CustomerId}&isListlocation=No&IsViewOnly=false'>${d.CustomerName}</a>`;
+                        }
+                    },
+                    { field: "Email", title: "Email", width: 200 },
+                    { field: "Address", title: "Address", width: 200 },
+                    {
+                        field: "CreatedDate",
+                        title: "Date Added",
+                        width: 100,
+                        template: "#= kendo.toString(kendo.parseDate(CreatedDate), 'MM-dd-yyyy') #"
+                    },
+                    {
+                        title: "Action",
+                        width: 150,
+                        template: function (d) {
+                            return `
+                                <a href='/Customer/Edit?eqCusid=${d.CustomerId}&isListlocation=No&IsViewOnly=false'><i class='far fa-edit text-dark'></i></a>
+                                <a href='/Customer/Views?eqCusid=${d.CustomerId}&isListlocation=No'><i class='far fa-eye text-dark'></i></a>
+                                <a href='/Customer/CustomerPriceSheet?customerId=${d.CustomerId}'><i class='fas fa-file-invoice-dollar text-dark'></i></a>
+                                <span onclick='deleteVendorRecord("${d.CustomerId}")'><i class='fas fa-trash-alt text-danger'></i></span>
+                            `;
+                        }
                     }
-                }
-            ]
-        });
-            // Select all checkbox handler
+                ]
+            });
+
+            // Select-all checkbox behavior
             $(document).on("change", "#selectAllCustomers", function () {
                 $(".row-check").prop("checked", this.checked);
             });
