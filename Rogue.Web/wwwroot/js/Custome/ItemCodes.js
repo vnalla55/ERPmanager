@@ -698,6 +698,115 @@ $(window).on('beforeunload', function () {
     }
 });
 $(document).ready(function () {
+    $(document).off("submit", "#formItemCodes").on("submit", "#formItemCodes", function (e) {
+        e.preventDefault();
+        if ($("#ListOfGLCodeBillable").val() != undefined && $("#ListOfGLCodeNonBillable").val() != undefined) {
+            toastr.error("Please select any one GL Code!", "Error");
+            return false;
+        }
+
+        var itemCategory = $("#ItemCategoryId option:selected").text() != '' ? $("#ItemCategoryId option:selected").text().trim() : ''
+        if (itemCategory == 'Employee') {
+            $('.ItemDescription').val($('.ItemDescriptionTitle').val());
+        }
+        else {
+            $('.ItemDescription').val($('.ItemDescription').val());
+        }
+        ItemCodesalidation();
+
+
+        var form = $(this);
+        form.ajaxSubmit({
+            beforeSubmit: function () {
+                if (!form.valid()) {
+                    return false;
+                }
+                else {
+                }
+            },
+            success: function (res) {
+
+                if (res.Code == 200) {
+                    localStorage.setItem("CurrentTab", "");
+                    if (window.location.pathname.toLowerCase().startsWith("/manageemployees")) {
+                        $("#itemCodePartialWrapper").slideUp("fast", function () {
+                            $(this).remove();
+                        });
+                    } else {
+                        window.location.href = "Index";
+                    }
+                    toastr.success(res.Message, "Success");
+                    $("#divLoading").hide();
+                } else {
+                    toastr.error(res.Message, "Error");
+                    $("#divLoading").hide();
+                }
+                $("#divLoading").hide();
+            },
+            Errors: function () {
+                toastr.success("Server get error response.", "Success");
+                $("#divLoading").hide();
+            }
+        });
+        return false;
+    });
+
+    $(document).off("submit", "#formItemCodesChild").on("submit", "#formItemCodesChild", function (e) {
+        e.preventDefault();
+
+        var form = $(this);
+
+        if ($("#AddMoreItem #ListOfGLCodeBillable").val() !== undefined &&
+            $("#AddMoreItem #ListOfGLCodeNonBillable").val() !== undefined) {
+            toastr.error("Please select any one GL Code!", "Error");
+            return false;
+        }
+
+        var itemCategory = $("#AddMoreItem #ItemCategoryId option:selected").text()?.trim() || '';
+        if (itemCategory === 'Employee') {
+            $('#AddMoreItem .ItemDescription').val($('#AddMoreItem .ItemDescriptionTitle').val());
+        } else {
+            $('#AddMoreItem .ItemDescription').val($('#AddMoreItem .ItemDescription').val());
+        }
+
+        //ItemCodesalidationChild();
+
+        form.ajaxSubmit({
+            beforeSubmit: function () {
+                return form.valid();
+            },
+            success: function (res) {
+                $("#divLoading").hide();
+
+                if (res.Code === 200) {
+                    toastr.success(res.Message, "Success");
+
+                    // Close and clean modal
+                    $('#AddMoreItem').modal('hide');
+                    $('body').removeClass('modal-open'); // Important for edit
+                    $('.modal-backdrop').remove();       // Clean up black overlay
+                    $('#AddMoreItem .modal-body').html(""); // Reset modal content
+
+                    setTimeout(function () {
+                        var grid = $("#ItemCodesGridChild").data("kendoGrid");
+                        if (grid && grid.dataSource) {
+                            grid.dataSource.read();
+                        } else {
+                            console.warn("ItemCode List not found or not initialized.");
+                        }
+                    }, 500);
+                } else {
+                    toastr.error(res.Message || "Something went wrong", "Error");
+                }
+            },
+            error: function () {
+                $("#divLoading").hide();
+                toastr.error("Server error occurred.", "Error");
+            }
+        });
+        return false;
+    });
+
     try {
         var ItemCodeGridState = localStorage.getItem("ItemCodesList");
         if (ItemCodeGridState) {
@@ -705,10 +814,11 @@ $(document).ready(function () {
             grid.setOptions(JSON.parse(ItemCodeGridState));
         }
     } catch (e) {
-        console.error("Invalid grid state found. Resetting...", e);
         localStorage.removeItem("ItemCodesList");
-        $("#ItemCodesGrid").data("kendoGrid").dataSource.read();
+        if ($('#ItemCodesGrid').length) {
+            $("#ItemCodesGrid").data("kendoGrid").dataSource.read();
         toastr.warning("Grid layout reset due to outdated configuration.");
+        }
     }
     $(".filter").click(function () {
         $(this).toggleClass("active");
@@ -1039,116 +1149,6 @@ $(document).ready(function () {
     });
     //ItemDescriptionTitle
 
-    $(document).on("submit", "#formItemCodes", function (e) {
-        
-        e.preventDefault();
-        if ($("#ListOfGLCodeBillable").val() != undefined && $("#ListOfGLCodeNonBillable").val() != undefined) {
-            toastr.error("Please select any one GL Code!", "Error");
-            return false;
-        }
-
-        var itemCategory = $("#ItemCategoryId option:selected").text() != '' ? $("#ItemCategoryId option:selected").text().trim() : ''
-        if (itemCategory == 'Employee') {
-            $('.ItemDescription').val($('.ItemDescriptionTitle').val());
-        }
-        else {
-            $('.ItemDescription').val($('.ItemDescription').val());
-        }
-        ItemCodesalidation();
-
-
-        var form = $(this);
-        form.ajaxSubmit({
-            beforeSubmit: function () {
-                if (!form.valid()) {
-                    return false;
-                }
-                else {
-                }
-            },
-            success: function (res) {
-                
-                if (res.Code == 200) {
-                    localStorage.setItem("CurrentTab", "");
-                    if (window.location.pathname.toLowerCase().startsWith("/manageemployees")) {
-                        $("#itemCodePartialWrapper").slideUp("fast", function () {
-                            $(this).remove();
-                        });
-                    } else {
-                        window.location.href = "Index";
-                    }
-                    toastr.success(res.Message, "Success");
-                    $("#divLoading").hide();
-                } else {
-                    toastr.error(res.Message, "Error");
-                    $("#divLoading").hide();
-                }
-                $("#divLoading").hide();
-            },
-            Errors: function () {
-                toastr.success("Server get error response.", "Success");
-                $("#divLoading").hide();
-            }
-        });
-        return false;
-    });
-
-    $(document).off("submit", "#formItemCodesChild").on("submit", "#formItemCodesChild", function (e) {
-        e.preventDefault();
-
-        var form = $(this);
-
-        if ($("#AddMoreItem #ListOfGLCodeBillable").val() !== undefined &&
-            $("#AddMoreItem #ListOfGLCodeNonBillable").val() !== undefined) {
-            toastr.error("Please select any one GL Code!", "Error");
-            return false;
-        }
-
-        var itemCategory = $("#AddMoreItem #ItemCategoryId option:selected").text()?.trim() || '';
-        if (itemCategory === 'Employee') {
-            $('#AddMoreItem .ItemDescription').val($('#AddMoreItem .ItemDescriptionTitle').val());
-        } else {
-            $('#AddMoreItem .ItemDescription').val($('#AddMoreItem .ItemDescription').val());
-        }
-
-        //ItemCodesalidationChild();
-
-        form.ajaxSubmit({
-            beforeSubmit: function () {
-                return form.valid();
-            },
-            success: function (res) {
-                $("#divLoading").hide();
-
-                if (res.Code === 200) {
-                    toastr.success(res.Message, "Success");
-
-                    // Close and clean modal
-                    $('#AddMoreItem').modal('hide');
-                    $('body').removeClass('modal-open'); // Important for edit
-                    $('.modal-backdrop').remove();       // Clean up black overlay
-                    $('#AddMoreItem .modal-body').html(""); // Reset modal content
-
-                    setTimeout(function () {
-                        var grid = $("#ItemCodesGridChild").data("kendoGrid");
-                        if (grid && grid.dataSource) {
-                            grid.dataSource.read();
-                        } else {
-                            console.warn("ItemCode List not found or not initialized.");
-                        }
-                    }, 500);
-                } else {
-                    toastr.error(res.Message || "Something went wrong", "Error");
-                }
-            },
-            error: function () {
-                $("#divLoading").hide();
-                toastr.error("Server error occurred.", "Error");
-            }
-        });
-        return false;
-    });
-
     $(".filter").click(function () {
         $(this).toggleClass("active");
     });
@@ -1385,7 +1385,9 @@ function gridLoadHideColumn() {
     });
 }
 
-
+function ModalHide() {
+    $('#AddMoreItem').modal('hide');
+}
 function gridSaveColumn() {
     var grid = $("#ItemCodesGrid").data("kendoGrid");
     var columns = grid.columns;
