@@ -344,7 +344,7 @@ namespace Rogue.API.Repository
 																											   //join uom in db.UnitOfMeasureMaster on uomcv.UnitOfMeasureId equals uom.UnitOfMeasureId
 																											   where cpd.IsDeleted == false
                                                                                                                // && cpd.ItemCategoryId == itemCategoryId
-																											   && itm.ParentItemCodeId == null
+																											   //&& itm.ParentItemCodeId == null
                                                                                                                && cp.CustomerId == searchRequest.CustomerId
 																											   orderby cpd.ApprovedStatus
 																											   select new CustomerPriceSheetDetailListViewModel()
