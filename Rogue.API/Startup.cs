@@ -221,6 +221,7 @@ namespace Rogue.API
                 o.ValueLengthLimit = int.MaxValue;
                 o.MultipartBodyLengthLimit = int.MaxValue;
                 o.MemoryBufferThreshold = int.MaxValue;
+                o.ValueCountLimit = int.MaxValue;
             });
 
             services.AddSwaggerGen(c =>
