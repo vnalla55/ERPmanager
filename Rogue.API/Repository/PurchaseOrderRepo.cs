@@ -2154,6 +2154,7 @@ namespace Rogue.API.Repository
                                                                      RequestDate = po.RequestDate,
                                                                      PORecurringTypeId = po.PORecurringTypeId,
                                                                      CustomerId = po.CustomerId,
+                                                                     SubCustomerId = po.SubCustomerId,
                                                                      //BillableId = po.BillableId,
                                                                      //ItemCategoryId = po.ItemCategoryId,
                                                                      //ItemClassId = po.ItemClassId,
@@ -2374,13 +2375,22 @@ namespace Rogue.API.Repository
                                                                }).ToList();
                     purchaseOrderViewModel.ListOfCustomer = (from c in db.Customer
                                                              join jctbm in db.BranchLocationCustomerMapping on c.CustomerId equals jctbm.CustomerId
-                                                             where c.Status == (int)StatusEnum.Active && jctbm.BranchId == purchaseOrderViewModel.BranchLocationId && (c.ISExceptional == true || c.QuickBookId != null)
+                                                             where c.Status == (int)StatusEnum.Active && jctbm.BranchId == purchaseOrderViewModel.BranchLocationId && (c.ISExceptional == true || c.QuickBookId != null) && c.ParentCustomerId == null
                                                              orderby c.CustomerName ascending
                                                              select new SelectListItem()
                                                              {
                                                                  Text = c.CustomerName,
                                                                  Value = c.CustomerId.ToString(),
                                                              }).ToList();
+                    purchaseOrderViewModel.ListOfSubCustomer = (from sub in db.Customer
+                                                                where sub.Status == (int)StatusEnum.Active
+                                                                      && sub.ParentCustomerId == purchaseOrderViewModel.CustomerId
+                                                                orderby sub.CustomerName
+                                                                select new SelectListItem()
+                                                                {
+                                                                    Text = sub.CustomerName,
+                                                                    Value = sub.CustomerId.ToString()
+                                                                }).ToList();
                     purchaseOrderViewModel.ListOfProjects = (from p in db.Project
                                                              where p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved
                                                              && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
@@ -2932,6 +2942,7 @@ namespace Rogue.API.Repository
                     purchaseOrder.RequestDate = request.RequestDate;
                     purchaseOrder.PORecurringTypeId = request.PORecurringTypeId;
                     purchaseOrder.CustomerId = request.CustomerId;
+                    purchaseOrder.SubCustomerId = request.SubCustomerId;
                     //purchaseOrder.BillableId = request.BillableId;
                     //purchaseOrder.ItemCategoryId = request.ItemCategoryId;
                     //purchaseOrder.ItemClassId = request.ItemClassId;
@@ -14004,6 +14015,7 @@ namespace Rogue.API.Repository
                     ListOfCustomer = (from c in db.Customer
                                       join jctbm in db.BranchLocationCustomerMapping on c.CustomerId equals jctbm.CustomerId
                                       where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId && (c.ISExceptional == true || c.QuickBookId != null)
+                                      && c.ParentCustomerId == null
                                       orderby c.CustomerName ascending
                                       select new SelectListItem()
                                       {

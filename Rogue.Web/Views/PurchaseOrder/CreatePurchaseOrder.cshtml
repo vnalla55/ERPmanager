@@ -578,6 +578,14 @@
                                                     </div>
                                                 </div>
                                             </div>
+                                            	<div class="col-sm-6 col-md-3 d-none" id="SubCustomerList">
+												<div class="form-group position-relative">
+													<label for="SubCustomerId">Sub Customers</label>
+													<div class="form-group">
+														@Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomer ?? new List<SelectListItem>(), "Value", "Text"), "-- Select --", new { @class = "form-control", @id = "SubCustomerId" })
+													</div>
+												</div>
+											</div>
                                             @*<div class="col-sm-6 col-md-3">
                                         <div class="form-group position-relative">
                                         <label for="exampleInputEmail1">Billable <samp class="text-danger">*</samp></label>
@@ -1666,6 +1674,13 @@
             $.each($('#maintable').find('.ItemDescription'), function () {
                 $(this).trigger("change");
             });
+
+            // Show SubCustomer on edit if value exists
+if ($("#SubCustomerId").val()) {
+    $("#SubCustomerList").removeClass("d-none");
+} else {
+    $("#SubCustomerList").addClass("d-none");
+}
 
         });
 
