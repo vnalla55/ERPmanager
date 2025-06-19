@@ -3948,8 +3948,8 @@ namespace Rogue.API.Repository
                                                    where cpsd.CustomerPriceSheetId == latestCustomerPriceSheetId
                                                          && ic.Status == (int)StatusEnum.Active
                                                          && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                         && cpsd.ItemCategoryId == itemCategoryId
-                                                         && request.Categories.Contains(ic.ItemClassId)
+                                                         //&& cpsd.ItemCategoryId == itemCategoryId
+                                                         //&& request.Categories.Contains(ic.ItemClassId)
                                                    select new SelectListItemCustome
                                                    {
                                                        Text = ic.ItemCodeName,
