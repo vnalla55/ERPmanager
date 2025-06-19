@@ -397,14 +397,26 @@
                     {
                         title: "Action",
                         width: 150,
-                        template: function (d) {
-                            return `
-                                <a href='/Customer/Edit?eqCusid=${d.CustomerId}&isListlocation=No&IsViewOnly=false'><i class='far fa-edit text-dark'></i></a>
-                                <a href='/Customer/Views?eqCusid=${d.CustomerId}&isListlocation=No'><i class='far fa-eye text-dark'></i></a>
-                                <a href='/Customer/CustomerPriceSheet?customerId=${d.CustomerId}'><i class='fas fa-file-invoice-dollar text-dark'></i></a>
-                                <span onclick='deleteVendorRecord("${d.CustomerId}")'><i class='fas fa-trash-alt text-danger'></i></span>
-                            `;
-                        }
+                                    template: function (d) {
+            return `
+                <a class='grid-icon' href='/Customer/Edit?eqCusid=${d.CustomerId}&isListlocation=No&IsViewOnly=false' title='Edit'>
+                    <i class='far fa-edit'></i>
+                </a>
+                <a class='grid-icon' href='/Customer/Views?eqCusid=${d.CustomerId}&isListlocation=No' title='View'>
+                    <i class='far fa-eye'></i>
+                </a>
+                ${
+                    d.ParentCustomerId != null
+                        ? `<a class='grid-icon' href='/Customer/CustomerPriceSheet?customerId=${d.CustomerId}' title='Customer Rates'>
+                                <i class='fas fa-file-invoice-dollar'></i>
+                           </a>`
+                        : ''
+                }
+                <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteVendorRecord("${d.CustomerId}")'>
+                    <i class='fas fa-trash-alt'></i>
+                </span>
+            `;
+        }
                     }
                 ]
             });
