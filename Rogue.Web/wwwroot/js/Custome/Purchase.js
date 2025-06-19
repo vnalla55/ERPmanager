@@ -4035,31 +4035,53 @@ function updateEmbedSrc(url) {
 //}
 
 $(document).on("change", "#CustomerId", function (e) {
-    var _url = '/PurchaseOrder/LeaseLocationDdl?customerId=' + $(this).val();
+    const customerId = $(this).val();
+
+    // Reset sub-customer dropdown
+    $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
+    $("#SubCustomerList").hide();
+
+    // Reset lease location dropdown
+    $("#LeaseLocationId").empty().append('<option value="">-- Select --</option>');
+
+    if (!customerId) return;
+
+    // Load Lease Locations
     $.ajax({
-        url: _url,
-        type: "Get",
+        url: '/PurchaseOrder/LeaseLocationDdl',
+        type: "POST",
+        data: { customerId: customerId },
         dataType: "json",
-        traditional: true,
-        contentType: "application/json; charset=utf-8",
-        success: function (response, Status, xhr) {
-            if (response.Code == 200 && response.Data != undefined) {
-                $("#LeaseLocationId").empty();
-                $("#LeaseLocationId").append("<option value>-- Select --</option>");
-                if (response.Data.length > 0) {
-                    for (var i = 0; i < response.Data.length; i++) {
-                        $("#LeaseLocationId").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
-                    }
-                    /*$("#ItemClassId").val(response.Data[0].Value);*/
-                }
+        success: function (response) {
+            if (response.Code === 200 && response.Data?.length > 0) {
+                $.each(response.Data, function (i, item) {
+                    $("#LeaseLocationId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+            }
+        }
+    });
+
+    // Load Sub Customers
+    $.ajax({
+        url: '/JobTicket/GetSubCustomersByParent',
+        type: "POST",
+        data: { parentCustomerId: customerId },
+        dataType: "json",
+        success: function (response) {
+            if (response.Code === 200 && response.Data?.length > 0) {
+                $.each(response.Data, function (i, item) {
+                    $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+                $("#SubCustomerList").removeClass("d-none").show();
+            } else {
+                $("#SubCustomerList").hide();
             }
         },
         error: function () {
-            //NotifyMsg("An error has occured!!!", "danger");
+            $("#SubCustomerList").hide();
         }
     });
 });
-
 // PO Transfer 
 //function Transfer(id) {
 //    var PurchaseOrderId = id;
