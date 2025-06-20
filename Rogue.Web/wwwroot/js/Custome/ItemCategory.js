@@ -336,10 +336,46 @@ $(function () {
 });
 
 function ItemCategoryValidation() {
+    // Hierarchy duplicate check
+    const categoryName = $("#ItemCategoryName").val()?.trim().toLowerCase();
+    const isSubCategory = $("#IsSubCategory").is(":checked");
+    const parentCategoryId = isSubCategory ? $("#ParentCategoryId").val() : null;
+
+    const duplicateExists = existingCategories.some(c => {
+        const matchParent = (parentCategoryId == null || parentCategoryId === "")
+            ? (c.parentId == null || c.parentId === 0)
+            : c.parentId == parentCategoryId;
+
+        return matchParent && !c.isDeleted && c.name.toLowerCase() === categoryName;
+    });
+
+    if (duplicateExists) {
+        $("#name-duplicate-error").text("A category with the same name already exists under this parent. Please enter a unique name.").show();
+        $("#ItemCategoryName").focus();
+        return false;
+    } else {
+        $("#name-duplicate-error").hide();
+    }
+
+    // Initialize jQuery validation
     $("#formItemCategory").validate({
         rules: {
-            ItemCategoryName: { required: true, maxlength: 100 },
-            GLCodeId: { required: true }
+            ItemCategoryName: {
+                required: true,
+                maxlength: 100
+            },
+            GLCodeId: {
+                required: true
+            }
+        },
+        messages: {
+            ItemCategoryName: {
+                required: "Please enter a category name.",
+                maxlength: "Category name cannot exceed 100 characters."
+            },
+            GLCodeId: {
+                required: "Please select a GL Code."
+            }
         },
         highlight: function (element) {
             $(element).closest('.form-group').addClass('has-error');

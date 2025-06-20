@@ -98,7 +98,8 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                var isDuplicate = _itemCategoryRepo.IsDuplicateItemCategory(request.ItemCategoryName, request.ItemCategoryId);
+                //var isDuplicate = _itemCategoryRepo.IsDuplicateItemCategory(request.ItemCategoryName, request.ItemCategoryId);
+                var isDuplicate = _itemCategoryRepo.IsDuplicateItemCategoryHierarchyLevel(request.ItemCategoryName?.Trim(), request.ItemCategoryId, request.IsSubCategory ? request.ParentCategoryId : null);
                 if (isDuplicate)
                 {
                     response.Code = (int)HttpStatusCode.AlreadyReported;
