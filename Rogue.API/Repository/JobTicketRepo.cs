@@ -4405,6 +4405,7 @@ namespace Rogue.API.Repository
                         jobTicketFleetsDetailViewModels.Rate = PoAmountWithTax + ((PoAmountWithTax * MarkUpPercentage) / 100);
                     }
                     var customerPriceSheetid = db.CustomerPriceSheet.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == custId).CustomerPriceSheetId;
+
                     jobTicketFleetsDetailViewModels.ListOfRateType = (from cpd in db.CustomerPriceSheetDetail
                                                                       join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
                                                                       from uom in aa.DefaultIfEmpty()
