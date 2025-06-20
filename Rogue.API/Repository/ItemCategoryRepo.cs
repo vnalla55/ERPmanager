@@ -79,8 +79,7 @@ namespace Rogue.API.Repository
         ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId);
         Task<ApiResponseModel> ImportExcelSave(List<ItemCategoryExcelViewModel> request, Guid adminUserId, string changesMadeby);
         List<ItemCategoryFlatModel> GetAllCategoriesFlat();
-
-
+        bool IsDuplicateItemCategoryHierarchyLevel(string name, long itemCategoryId, long? parentCategoryId);
     }
 
     public class ItemCategoryRepo : IItemCategoryRepo
@@ -108,8 +107,8 @@ namespace Rogue.API.Repository
                 ApiResponseModel response = new ApiResponseModel();
                 ItemCategoryViewModelData itemCategoryViewModelData = new ItemCategoryViewModelData();
                 IQueryable<ItemCategoryViewModel> itemCategoryViewModel = (from e in db.ItemCategory
-                                                                           //join p in db.ItemCategory on e.ItemCategoryId equals p.ParentCategoryId into pc
-                                                                           //from pct in pc.DefaultIfEmpty()
+                                                                               //join p in db.ItemCategory on e.ItemCategoryId equals p.ParentCategoryId into pc
+                                                                               //from pct in pc.DefaultIfEmpty()
                                                                            where e.Status != (int)StatusEnum.Deleted
                                                                            orderby e.ItemCategoryName
                                                                            select new ItemCategoryViewModel()
@@ -629,6 +628,23 @@ namespace Rogue.API.Repository
             {
                 _logger.LogError($"ItemCategoryRepo GetAllCategoriesFlat - {ex}");
                 return new List<ItemCategoryFlatModel>();
+            }
+        }
+
+        public bool IsDuplicateItemCategoryHierarchyLevel(string name, long itemCategoryId, long? parentCategoryId)
+        {
+            try
+            {
+                return db.ItemCategory.Any(x =>
+                    x.ItemCategoryName.ToLower().Trim() == name.ToLower().Trim() &&
+                    x.ParentCategoryId == parentCategoryId &&
+                    x.ItemCategoryId != itemCategoryId &&
+                    x.Status != (int)StatusEnum.Deleted);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCategoryRepo IsDuplicateItemCategoryHierarchyLevel - {ex}");
+                return false;
             }
         }
     }
