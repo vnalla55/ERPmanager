@@ -7940,11 +7940,12 @@ function GetEquipmentPOItemData(that) {
         $(that).closest('tr').find('.IsTaxApply').attr('checked', false);
     }
 
+    var subCusId = $('#SubCustomerId').val();
     var _url = '/JobTicket/GetEquipmentPOItemDetails';
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { equipmentId: EquipmentId, purchaseId: POId, projectId: ProjectId, custId: cusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
+        data: { equipmentId: EquipmentId, purchaseId: POId, projectId: ProjectId, custId: subCusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
         success: function (result) {
             if (result == "") {
                 POEquipmentUOMId = '';
@@ -8062,9 +8063,10 @@ function SetEquipmentRate(that) {
         $(that).closest('tr').find(".txtTaxAmount").val(0);
         return;
     }
+    var subCustId = $("#SubCustomerId").val();
     $.ajax({
         type: "GET",
-        data: { customerId: supId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
+        data: { customerId: subCustId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
         url: '/JobTicket/GetEquipmentItemCodeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
