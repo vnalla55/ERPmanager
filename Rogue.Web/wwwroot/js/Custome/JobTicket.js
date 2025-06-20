@@ -4679,22 +4679,46 @@ $(document).ready(function () {
 
     $("#btnAddEmployee").click(function () {
         var supId = $("#SupervisorId").val();
+        var isMobileView = window.innerWidth < 768;
+        var branchId = $("#BranchLocationId").val();
+        var cusId = $("#CustomerId").val();
+        var subCusId = $("#SubCustomerId").val();
+        var itemClassIds = $("#ItemClassIds").val();
+        var JobClassTypeId = $("#JobClassTypeId").val();
+        var BillingTypeId = $("#BillingTypeId").val();
+        var CustomerForemanId = $("#CustomerForemanId").val();
+        if (branchId == undefined || branchId == "") {
+            toastr.info("Please select Branch Location", "Validation");
+            return;
+        }
         if (supId == undefined || supId == "") {
             toastr.info("Please select Supervisor", "Validation");
             return;
         }
-        var isMobileView = window.innerWidth < 768;
-        var cusId = $("#CustomerId").val();
         if (cusId == undefined || cusId == "") {
             toastr.info("Please select Customer", "Validation");
             return;
         }
-        var JobClassTypeId = $("#JobClassTypeId").val();
+        if (subCusId == undefined || subCusId == "") {
+            toastr.info("Please select SubCustomer", "Validation");
+            return;
+        }
+        if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+            toastr.info("Please select Item Class", "Validation");
+            return;
+        }
         if (JobClassTypeId == undefined || JobClassTypeId == "") {
             toastr.info("Please select Job Type", "Validation");
             return;
         }
-
+        if (BillingTypeId == undefined || BillingTypeId == "") {
+            toastr.info("Please select Billing Type", "Validation");
+            return;
+        }
+        if (CustomerForemanId == undefined || CustomerForemanId == "") {
+            toastr.info("Please select Customer Representative", "Validation");
+            return;
+        }
         if ($("#tblEmployee tr:last .listEmployee").val() == '') {
             toastr.info("Please select employee.", "Validation");
             return;
@@ -4704,17 +4728,11 @@ $(document).ready(function () {
             return;
         }
 
-
         if ($("#tblEmployee tr:last .listEmpCharges").val() == '') {
             toastr.info("Please select UOM.", "Validation");
             return;
         }
 
-        var branchId = $("#BranchLocationId").val();
-        if (branchId == undefined || branchId == "") {
-            toastr.info("Please select Branch", "Validation");
-            return;
-        }
         var ItemCategories = $("#ItemClassIds").val();
         if (ItemCategories == undefined || ItemCategories == "") {
             toastr.info("Please select Item Class", "Validation");
@@ -6552,6 +6570,9 @@ $(document).on("change", "#BranchLocationId", function () {
         $("#SupervisorId").empty().append("<option value>-- Select --</option>");
         $("#JobClassTypeId").empty().append("<option value>-- Select --</option>");
         $("#CustomerId").empty().append("<option value>-- Select --</option>");
+        $("#SubCustomerId").empty().append("<option value>-- Select --</option>");
+        $("#BillingTypeId").empty().append("<option value>-- Select --</option>");
+        $("#CustomerForemanId").empty().append("<option value>-- Select --</option>");
         return;
     }
 
@@ -6750,6 +6771,7 @@ function JobTicketValidation() {
         ignore: ".ignore",
         rules: {
             CustomerId: { required: true },
+            SubCustomerId: {required: true},
             JobDate: { required: true },
             BillingTypeId: { required: true },
             SupervisorId: { required: true },
@@ -6758,7 +6780,7 @@ function JobTicketValidation() {
             LeaseLocationId: { required: true },
             BranchLocationId: { required: true },
             PurchaseOrderId: { required: true },
-            //ItemClassId: { required: true },
+            ItemClassIds: { required: true },
             AFENumber: { required: true, maxlength: 100 },
             JobTicketNo: { required: true }
         },
@@ -6769,10 +6791,35 @@ function JobTicketValidation() {
             $(element).closest('.form-group').removeClass('has-error');
         },
         errorPlacement: function (error, element) {
-            if (element.parent('.input-group').length) {
-                error.insertAfter(element.parent());
+            if (element.hasClass("select2-hidden-accessible")) {
+                error.insertBefore(element);
+                $('<br/>').insertAfter(error);
+            } else if (element.parent('.input-group').length) {
+                error.insertBefore(element.parent());
+                $('<br/>').insertAfter(error);
             } else {
-                error.insertAfter(element);
+                error.insertBefore(element);
+                $('<br/>').insertAfter(error);
+            }
+        },
+        invalidHandler: function (event, validator) {
+            if (validator.errorList.length) {
+                const fieldName = validator.errorList[0].element.name;
+                let message = `Please Select ${fieldName}`;
+                if (fieldName.includes("JobTicketEmployeeDetailViewModels")) {
+                    message = "Please Select the required fields in employee tab";
+                } else if (fieldName.includes("JobTicketFleetDetailViewModels")) {
+                    message = "Please Select the required fields in fleet tab";
+                } else if (fieldName.includes("JobTicketEquipmentsDetailViewModels")) {
+                    message = "Please Select the required fields in equipment tab";
+                } else if (fieldName.includes("JobTicketHaulDetailViewModels")) {
+                    message = "Please Select the required fields in haul tab";
+                } else if (fieldName.includes("JobTicketServiceDetailViewModels")) {
+                    message = "Please Select the required fields in service tab";
+                } else if (fieldName.includes("JobTicketMaterialDetailViewModels")) {
+                    message = "Please Select the required fields in material tab";
+                }
+                toastr.info(message, "Validation");
             }
         }
     });
@@ -6822,6 +6869,24 @@ function JobTicketValidation() {
         required: true
     });
     jQuery.validator.addClassRules('listEmpCharges', {
+        required: true
+    });
+    jQuery.validator.addClassRules('item-class-dropdown', {
+        required: true
+    });
+    jQuery.validator.addClassRules('po-dropdown', {
+        required: true
+    });
+    jQuery.validator.addClassRules('listFleetCharges', {
+        required: true
+    });
+    jQuery.validator.addClassRules('listEquipCharges', {
+        required: true
+    });
+    jQuery.validator.addClassRules('employeeTitle', {
+        required: true
+    });
+    jQuery.validator.addClassRules('item-class-dropdown-employee', {
         required: true
     });
 }
@@ -7429,8 +7494,43 @@ function SetFleetPoBlankItemToGrid() {
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
     if (cusId == undefined || cusId == "") {
-        /*toastr.error("Please select Customer", "error");*/
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
         return;
     }
     var _url = '/JobTicket/AddBlankFleetList';
@@ -7727,6 +7827,45 @@ function SetEqupmentPoBlankItemToGrid() {
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
+    if (cusId == undefined || cusId == "") {
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
+        return;
+    }
     var _url = '/JobTicket/AddBlankEquipmentList';
     $.ajax({
         url: _url,
@@ -8007,6 +8146,46 @@ function SetHaulPoBlankItemToGrid() {
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
+    if (cusId == undefined || cusId == "") {
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
+        return;
+    }
     var _url = '/JobTicket/AddBlankHaulList';
     $.ajax({
         url: _url,
@@ -8281,6 +8460,45 @@ function SetMaterialPoBlankItemToGrid() {
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
+    if (cusId == undefined || cusId == "") {
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
+        return;
+    }
     var _url = '/JobTicket/AddBlankMaterialList';
     $.ajax({
         url: _url,
@@ -8571,6 +8789,45 @@ function SetServicePoBlankItemToGrid() {
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
     var afeNumber = $("#AFENumberString").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
+    if (cusId == undefined || cusId == "") {
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
+        return;
+    }
 
     var index = parseInt($('#tblServices tr.data-item').last().attr('data-index'));
     index = index + 1;
