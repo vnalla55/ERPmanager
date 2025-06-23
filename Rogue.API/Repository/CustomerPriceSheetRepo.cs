@@ -1401,20 +1401,61 @@ namespace Rogue.API.Repository
                     //                                                     UOMType = uomt.MeasureTypeName
                     //                                                 }).FirstOrDefault();
 
-                    ItemClassRateViewModel itemClassRateViewModel = (from cpd in db.CustomerPriceSheetDetail
-                                                                     join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
-                                                                     where uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                     where cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                                     && cpd.IsDeleted == false
-                                                                     && cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId
-                                                                     && cpd.ItemCodeId == itemCode.ItemCodeId && cpd.UOMForCustomerAndVendorId == UOMForCustomerAndVendorId
-                                                                     select new ItemClassRateViewModel()
-                                                                     {
-                                                                         Rate = cpd.Price,
-                                                                         IsTaxApply = cpd.Taxable == "Yes" ? true : false,
-                                                                         TaxAmount = taxPercentage > 0 ? (cpd.Price * qty) * taxPercentage / 100 : 0,
-                                                                         UOMType = UOMType
-                                                                     }).FirstOrDefault();
+                    //ItemClassRateViewModel itemClassRateViewModel = (from cpd in db.CustomerPriceSheetDetail
+                    //                                                 join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
+                    //                                                 where uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                    //                                                 where cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                    //                                                 && cpd.IsDeleted == false
+                    //                                                 && cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId
+                    //                                                 && cpd.ItemCodeId == itemCode.ItemCodeId && cpd.UOMForCustomerAndVendorId == UOMForCustomerAndVendorId
+                    //                                                 select new ItemClassRateViewModel()
+                    //                                                 {
+                    //                                                     Rate = cpd.Price,
+                    //                                                     IsTaxApply = cpd.Taxable == "Yes" ? true : false,
+                    //                                                     TaxAmount = taxPercentage > 0 ? (cpd.Price * qty) * taxPercentage / 100 : 0,
+                    //                                                     UOMType = UOMType
+                    //                                                 }).FirstOrDefault();
+                    // Step 1: Get item name
+                    var itemCodeName = itemCode.ItemCodeName.Trim().ToLower();
+
+                    // Step 2: Try to get matching price by ItemCodeName and UOM
+                    var itemClassRateViewModel = (from cpd in db.CustomerPriceSheetDetail
+                                                  join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
+                                                  join ic in db.ItemCode on cpd.ItemCodeId equals ic.ItemCodeId
+                                                  where uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                        && cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                        && cpd.IsDeleted == false
+                                                        && cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId
+                                                        && ic.ItemCodeName.Trim().ToLower() == itemCodeName
+                                                        && cpd.UOMForCustomerAndVendorId == UOMForCustomerAndVendorId
+                                                  select new ItemClassRateViewModel()
+                                                  {
+                                                      Rate = cpd.Price,
+                                                      IsTaxApply = cpd.Taxable == "Yes",
+                                                      TaxAmount = taxPercentage > 0 ? (cpd.Price * qty) * taxPercentage / 100 : 0,
+                                                      UOMType = UOMType
+                                                  }).FirstOrDefault();
+
+                    // Optional: fallback match if UOM-based lookup fails
+                    if (itemClassRateViewModel == null)
+                    {
+                        itemClassRateViewModel = (from cpd in db.CustomerPriceSheetDetail
+                                                  join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
+                                                  join ic in db.ItemCode on cpd.ItemCodeId equals ic.ItemCodeId
+                                                  where uomcv.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                        && cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                        && cpd.IsDeleted == false
+                                                        && cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId
+                                                        && ic.ItemCodeName.Trim().ToLower() == itemCodeName
+                                                  select new ItemClassRateViewModel()
+                                                  {
+                                                      Rate = cpd.Price,
+                                                      IsTaxApply = cpd.Taxable == "Yes",
+                                                      TaxAmount = taxPercentage > 0 ? (cpd.Price * qty) * taxPercentage / 100 : 0,
+                                                      UOMType = UOMType
+                                                  }).FirstOrDefault();
+                    }
+
                     if (itemClassRateViewModel == null)
                     {
                         response.Data = itemRateViewModel = new ItemClassRateViewModel
