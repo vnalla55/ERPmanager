@@ -97,6 +97,30 @@ $(document).ready(function () {
         else {
             grid.hideColumn("UpdatedByName");
         }
+        if (findValueInArray("Received Date", ColumnName)) {
+            grid.showColumn("ReceivedDate");
+        }
+        else {
+            grid.hideColumn("ReceivedDate");
+        }
+        if (findValueInArray("Start Date", ColumnName)) {
+            grid.showColumn("StartDate");
+        }
+        else {
+            grid.hideColumn("StartDate");
+        }
+        if (findValueInArray("Due Date", ColumnName)) {
+            grid.showColumn("DueDate");
+        }
+        else {
+            grid.hideColumn("DueDate");
+        }
+        if (findValueInArray("End Date", ColumnName)) {
+            grid.showColumn("EndDate");
+        }
+        else {
+            grid.hideColumn("EndDate");
+        }
         if (findValueInArray("Status", ColumnName)) {
             grid.showColumn("ApprovedStatus");
         }

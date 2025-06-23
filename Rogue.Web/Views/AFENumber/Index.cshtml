@@ -66,6 +66,10 @@
                         <option data-icon="fas fa-ellipsis-v" selected="">Lease</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Date Updated</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Updated By</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Received Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Start Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Due Date</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">End Date</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Approved By</option>
                     }
@@ -156,6 +160,25 @@
                                     columns.Bound(c => c.UpdatedDate).Width("8%").Title("Date Updated").ClientTemplate("#= UpdatedDate ? kendo.toString(kendo.parseDate(UpdatedDate), 'MM-dd-yyyy') : '' #");
                                     columns.Bound(c => c.UpdatedByName).Width("14%").Title("Updated By");//.Filterable(f => f.UI("ByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                                                                                          //columns.Bound(c => c.ApprovedStatus).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' title='' class='ml-1' data-original-title='Approved By: Stephen'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger'>Rejected</span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
+                                    columns.Bound(c => c.ReceivedDate)
+                                    .Width("10%")
+                                    .Title("Received Date")
+                                    .ClientTemplate("#= ReceivedDate ? kendo.toString(kendo.parseDate(ReceivedDate), 'MM-dd-yyyy') : '' #");
+
+                                    columns.Bound(c => c.StartDate)
+                                    .Width("10%")
+                                    .Title("Start Date")
+                                    .ClientTemplate("#= StartDate ? kendo.toString(kendo.parseDate(StartDate), 'MM-dd-yyyy') : '' #");
+
+                                    columns.Bound(c => c.DueDate)
+                                    .Width("10%")
+                                    .Title("Due Date")
+                                    .ClientTemplate("#= DueDate ? kendo.toString(kendo.parseDate(DueDate), 'MM-dd-yyyy') : '' #");
+
+                                    columns.Bound(c => c.EndDate)
+                                    .Width("10%")
+                                    .Title("End Date")
+                                    .ClientTemplate("#= EndDate ? kendo.toString(kendo.parseDate(EndDate), 'MM-dd-yyyy') : '' #");
                                     columns.Bound(c => c.ApprovedStatus)
                                     .Width("8%")
                                     .Title("Status")
