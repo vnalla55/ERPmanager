@@ -39,6 +39,24 @@
             </div>
         </div>
     </div>
+    <div class="row mt-3">
+        <div class="col-sm-12">
+            <ul class="nav nav-tabs custom-tabs mb-3" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link @(ViewBag.Tab == "Open" ? "active" : "")"
+                       href="@Url.Action("Index", "AFENumber", new { isListLocation = "Yes" })">
+                        Open AFEs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewBag.Tab == "Closed" ? "active" : "")"
+                       href="@Url.Action("ClosedAFENumbers", "AFENumber", new { isListLocation = "Yes" })">
+                        Closed AFEs
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
     <div class="row mt-3 mt-xl-3 mb-2">
         <div class="col-sm-4">
             <div class="form-inline mb-2">
@@ -63,6 +81,8 @@
                         <option data-icon="fas fa-ellipsis-v" selected="">AFE # / Project #</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Customer Name</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Branch Locations</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Job Type</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Billing Type</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Lease</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Date Updated</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Updated By</option>
@@ -156,6 +176,8 @@
                                     }
                                     columns.Bound(c => c.CustomerName).Width("15%").Title("Customer Name");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                     columns.Bound(c => c.BranchNames).Width("12%").Title("Branch Locations").ClientTemplate("#=showBranchNameList(data)#").Filterable(false);
+                                    columns.Bound(c => c.JobClassTypeName).Width("12%").Title("Job Type");
+                                    columns.Bound(c => c.BilingTypeName).Width("12%").Title("Billing Type");
                                     columns.Bound(c => c.LeaseLocationName).Width("13%").Title("Lease");//.Filterable(f => f.UI("LeaseLocFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                     columns.Bound(c => c.UpdatedDate).Width("8%").Title("Date Updated").ClientTemplate("#= UpdatedDate ? kendo.toString(kendo.parseDate(UpdatedDate), 'MM-dd-yyyy') : '' #");
                                     columns.Bound(c => c.UpdatedByName).Width("14%").Title("Updated By");//.Filterable(f => f.UI("ByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);

@@ -139,6 +139,18 @@ $(document).ready(function () {
         else {
             grid.hideColumn("BranchNames");
         }
+        if (findValueInArray("Job Type", ColumnName)) {
+            grid.showColumn("JobClassTypeName");
+        }
+        else {
+            grid.hideColumn("JobClassTypeName");
+        }
+        if (findValueInArray("Billing Type", ColumnName)) {
+            grid.showColumn("BilingTypeName");
+        }
+        else {
+            grid.hideColumn("BilingTypeName");
+        }
     });
     gridLoadHideColumn();
 
@@ -882,11 +894,14 @@ $(document).on("change", "#BranchIds", function () {
 $(document).on("change", "#SubCustomerId", function () {
     const subCustomerId = $(this).val();
     $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+    $("#JobClassTypeId").empty().append("<option value=''>-- Select Job Type --</option>");
+    //$("#BillingTypeId").empty().append("<option value=''>-- Select Billing Type --</option>");
 
     if (!subCustomerId) return;
 
+    // Load Lease Locations
     $.ajax({
-        url: '/LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=' + subCustomerId, // Updated URL
+        url: '/LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=' + subCustomerId,
         type: "GET",
         dataType: "json",
         success: function (response) {
@@ -899,7 +914,60 @@ $(document).on("change", "#SubCustomerId", function () {
             toastr.error("Failed to load lease locations.");
         }
     });
+
+    // Load Job Types
+    $.ajax({
+        url: '/AFENumber/GetJobTypesBySubCustomer?subCustomerId=' + subCustomerId,
+        type: "GET",
+        dataType: "json",
+        success: function (response) {
+            const jobTypes = response.Data || [];
+            $.each(jobTypes, function (i, item) {
+                $("#JobClassTypeId").append(
+                    `<option value="${item.Value}" data-tax="${item.IsTaxable}">${item.Text}</option>`
+                );
+            });
+        },
+        error: function () {
+            toastr.error("Failed to load job types.");
+        }
+    });
 });
+
+$(document).on("change", "#JobClassTypeId", function (e) {
+    if ($("#JobClassTypeId").val() == '' || $("#JobClassTypeId").val() == undefined) {
+        $("#BillingTypeId").empty();
+        $("#BillingTypeId").append("<option value>-- Select --</option>");
+        return;
+    }
+
+    var JobClassTypeId = $("#JobClassTypeId").val();
+    var _url = '/JobTicket/FillBillingTypeBasedOnJobType';
+    $.ajax({
+        url: _url,
+        type: 'POST',
+        dataType: 'json',
+        data: { jobClassTypeId: JobClassTypeId },
+        success: function (response) {
+            if (response.Code == 200) {
+                $("#BillingTypeId").empty().append("<option value>-- Select --</option>");
+                if (response.Data.length > 0) {
+                    for (var i = 0; i < response.Data.length; i++) {
+                        $("#BillingTypeId").append(
+                            `<option value="${response.Data[i].Value}">${response.Data[i].Text}</option>`
+                        );
+                    }
+                }
+            } else {
+                toastr.warning("No billing types found for the selected job type.");
+            }
+        },
+        error: function () {
+            toastr.error("Failed to load billing types.");
+        }
+    });
+});
+
 
 
 $('#btnImportAFE').click(function () {
@@ -1057,4 +1125,23 @@ if (idSArr.length > 0) {
 else {
     toastr.info("Please select at least one AFE.", "Validation");
 }
+}
+function LoadClosedAFEs() {
+    $.ajax({
+        url: '/AFENumber/GetAllClosedAFENumbers',
+        type: 'GET',
+        dataType: 'json',
+        success: function (res) {
+            if (res.Code === 200 && res.Data && res.Data.length > 0) {
+                let grid = $("#AFENumberGrid").data("kendoGrid");
+                grid.dataSource.data(res.Data); // Replace existing data
+                toastr.success("Closed AFEs loaded successfully.", "Success");
+            } else {
+                toastr.info("No closed AFEs found.", "Info");
+            }
+        },
+        error: function () {
+            toastr.error("Failed to load closed AFEs.", "Error");
+        }
+    });
 }

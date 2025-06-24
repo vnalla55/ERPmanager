@@ -32,6 +32,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetAllAFENumbers(SearchRequestModel searchRequest);
+        ApiResponseModel GetAllClosedAFENumbers(SearchRequestModel searchRequest);
 
         /// <summary>
         /// Get afenumber by perticular afe number id from database.
@@ -137,6 +138,7 @@ namespace Rogue.API.Repository
         ApiResponseModel DeleteImageCountItem(string AfeNumberId, string itemCodeId);
         List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
         ApiResponseModel CloseAFENumber(Guid afeNumberId);
+        List<SelectListJTItemOption> GetJobTypesBySubCustomer(long subCustomerId);
 
     }
 
@@ -198,6 +200,53 @@ namespace Rogue.API.Repository
             }
         }
 
+        public ApiResponseModel GetAllClosedAFENumbers(SearchRequestModel searchRequest)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                AFENumberViewModelData viewModelData = new AFENumberViewModelData();
+                List<AFENumberViewModel> model = new List<AFENumberViewModel>();
+
+                db.LoadStoredProc("dbo.SP_Datatable_AFENumber")
+                  .ExecuteStoredProc((handler) =>
+                  {
+                      model = handler.ReadToList<AFENumberViewModel>().ToList();
+                  });
+
+                var result = model.Where(x => x.ApprovedStatus == (int)ApprovedStatusEnum.Closed).AsQueryable();
+
+                //if (!string.IsNullOrEmpty(searchRequest.searchText))
+                //{
+                //    string lower = searchRequest.searchText.ToLower();
+                //    result = result.Where(e =>
+                //        e.AFENumberOrAFEProperty.ToLower().Contains(lower) ||
+                //        e.CustomerName.ToLower().Contains(lower) ||
+                //        (e.LeaseLocationName?.ToLower().Contains(lower) ?? false) ||
+                //        (e.ApprovedBy?.ToLower().Contains(lower) ?? false) ||
+                //        (e.UpdatedByName?.ToLower().Contains(lower) ?? false) ||
+                //        e.ApprovedStatusText.ToLower().Contains(lower));
+                //}
+
+                result = result.ApplyFiltering(searchRequest.request.Filters);
+                viewModelData.Total = result.Count();
+                result = result.ApplySorting(searchRequest.request.Sorts);
+                result = result.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
+                viewModelData.Data = result.ToList();
+
+                response.Data = viewModelData;
+                response.Code = (int)HttpStatusCode.OK;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberRepo GetAllClosedAFENumbers - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Error fetching Closed AFEs.";
+            }
+
+            return response;
+        }
+
         public ApiResponseModel GetAFENumber(string aFENumberId)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -212,6 +261,8 @@ namespace Rogue.API.Repository
                                                              AFENumberOrAFEProperty = a.AFENumberOrAFEProperty,
                                                              CustomerId = a.CustomerId,
                                                              SubCustomerId = a.SubCustomerId,
+                                                             JobClassTypeId = a.JobClassTypeId,
+                                                             BillingTypeId = a.BillingTypeId,
                                                              LeaseLocationId = a.LeaseLocationId,
                                                              Note = a.Note,
                                                              ApprovedStatus = a.ApprovedStatus,
@@ -290,7 +341,34 @@ namespace Rogue.API.Repository
                                                            Text = bl.BranchLocationName,
                                                            Value = blm.BranchId.ToString()
                                                        }).ToList();
+                    var itemClassIds = (from cps in db.CustomerPriceSheet
+                                        join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
+                                        where cps.CustomerId == aFENumberViewModel.SubCustomerId
+                                              && cps.Status == (int)StatusEnum.Active
+                                        select cpsd.ItemClassId).Distinct();
 
+                    aFENumberViewModel.ListOfJobClassType = (from jct in db.JobClassType
+                                                             join map in db.ItemClassJobClassTypeMappings on jct.JobClassTypeId equals map.JobClassTypeId
+                                                             where itemClassIds.Contains(map.ItemClassId) && jct.Status == (int)StatusEnum.Active
+                                                             orderby jct.JobClassTypeName
+                                                             select new SelectListJTItemOption
+                                                             {
+                                                                 Text = jct.JobClassTypeName,
+                                                                 Value = jct.JobClassTypeId.ToString(),
+                                                                 IsTaxable = jct.TaxApplicable
+                                                             }).Distinct().ToList();
+
+                    // 5. Load billing types based on selected job type
+                    aFENumberViewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
+                                                             join map in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals map.BillingTypeId
+                                                             where map.JobClassTypeId == aFENumberViewModel.JobClassTypeId
+                                                                   && bt.Status == (int)StatusEnum.Active
+                                                             orderby bt.BilingTypeName
+                                                             select new SelectListItem
+                                                             {
+                                                                 Text = bt.BilingTypeName,
+                                                                 Value = bt.BilingTypeId.ToString()
+                                                             }).ToList();
                     // Load manual image counts
                     aFENumberViewModel.ImageCounts = db.AFEJobTicketItemImageCounts
                         .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
@@ -345,6 +423,8 @@ namespace Rogue.API.Repository
                 aFENumber.AFENumberOrAFEProperty = request.AFENumberOrAFEProperty;
                 aFENumber.CustomerId = request.CustomerId;
                 aFENumber.SubCustomerId = request.SubCustomerId;
+                aFENumber.JobClassTypeId = request.JobClassTypeId;
+                aFENumber.BillingTypeId = request.BillingTypeId;
                 aFENumber.LeaseLocationId = request.LeaseLocationId;
                 aFENumber.Note = request.Note;
                 aFENumber.EnableServiceItems = request.EnableServiceItems;
@@ -1198,6 +1278,40 @@ namespace Rogue.API.Repository
             }
 
             return response;
+        }
+
+        public List<SelectListJTItemOption> GetJobTypesBySubCustomer(long subCustomerId)
+        {
+            try
+            {
+                // Step 1: Get distinct ItemClassIds for the SubCustomer
+                var itemClassIds = (from cps in db.CustomerPriceSheet
+                                    join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
+                                    where cps.CustomerId == subCustomerId
+                                          && cps.Status == (int)StatusEnum.Active
+                                          //&& cpsd.Status == (int)StatusEnum.Active
+                                    select cpsd.ItemClassId).Distinct();
+
+                // Step 2: Map those ItemClassIds to JobClassTypes
+                var jobClassTypes = (from jct in db.JobClassType
+                                     join map in db.ItemClassJobClassTypeMappings on jct.JobClassTypeId equals map.JobClassTypeId
+                                     where itemClassIds.Contains(map.ItemClassId)
+                                           && jct.Status == (int)StatusEnum.Active
+                                     orderby jct.JobClassTypeName
+                                     select new SelectListJTItemOption
+                                     {
+                                         Text = jct.JobClassTypeName,
+                                         Value = jct.JobClassTypeId.ToString(),
+                                         IsTaxable = jct.TaxApplicable
+                                     }).Distinct().ToList();
+
+                return jobClassTypes;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo GetJobTypesBySubCustomer - {ex}");
+                return new List<SelectListJTItemOption>();
+            }
         }
     }
 }

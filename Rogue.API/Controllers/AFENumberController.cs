@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Rogue.API.Helpers;
+using Rogue.API.IRepository;
 using Rogue.API.Repository;
 using Rogue.Common.DBModels;
 using Rogue.Common.Enums;
@@ -74,6 +75,25 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
         #endregion
+
+        [HttpPost]
+        [Route("GetAllClosedAFENumbers")]
+        public IActionResult GetAllClosedAFENumbers([FromBody] SearchRequestModel searchRequest)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _afeNumberRepo.GetAllClosedAFENumbers(searchRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController GetAllClosedAFENumbers - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Internal Server Error";
+            }
+
+            return StatusCode(response.Code, response);
+        }
 
         #region Save & Update
 
@@ -618,5 +638,37 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+
+        #region SubCustomerId - JobType mapping
+        [HttpPost]
+        [Route("GetJobTypesBySubCustomer")]
+        public IActionResult GetJobTypesBySubCustomer([FromBody] long subCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _afeNumberRepo.GetJobTypesBySubCustomer(subCustomerId);
+                if (result == null || !result.Any())
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = null;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetJobTypesBySubCustomer - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+        #endregion
+
     }
 }
