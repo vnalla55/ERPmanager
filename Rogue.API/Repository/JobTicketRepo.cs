@@ -3948,8 +3948,8 @@ namespace Rogue.API.Repository
                                                    where cpsd.CustomerPriceSheetId == latestCustomerPriceSheetId
                                                          && ic.Status == (int)StatusEnum.Active
                                                          && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                         //&& cpsd.ItemCategoryId == itemCategoryId
-                                                         //&& request.Categories.Contains(ic.ItemClassId)
+                                                   //&& cpsd.ItemCategoryId == itemCategoryId
+                                                   //&& request.Categories.Contains(ic.ItemClassId)
                                                    select new SelectListItemCustome
                                                    {
                                                        Text = ic.ItemCodeName,
@@ -6602,7 +6602,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomerId)
+        public ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomerId, Guid? billingTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -6611,6 +6611,8 @@ namespace Rogue.API.Repository
                                                  where a.Status != (int)StatusEnum.Deleted
                                                  && a.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                  && a.CustomerId == customerId && a.LeaseLocationId == leaseLocationId && a.SubCustomerId == subcustomerId
+                                                 && a.JobClassTypeId == jobClassTypeId
+                                                 && a.BillingTypeId == billingTypeId
                                                  select a.AFENumberOrAFEProperty).FirstOrDefault();
                 var customer = (from cst in db.Customer
                                 where cst.Status == (int)StatusEnum.Active && cst.CustomerId == customerId

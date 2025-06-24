@@ -352,7 +352,7 @@ namespace Rogue.API.IRepository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer);
+        ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId);
 
         /// <summary>
         /// Get details of JobTicketPerDiem if exist and list of PerDiem date and list of employee

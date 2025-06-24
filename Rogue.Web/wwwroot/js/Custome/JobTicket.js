@@ -1213,7 +1213,7 @@ $(document).ready(function () {
             Employee.Rate = row.find("td .employeeRate").val();
             if (Employee.Rate == "" || Employee.Rate == undefined) {
                 Employee.Rate = row.find("td").eq(5).html();
-                }
+            }
             if (row.find(".IsTaxApply").is(":checked")) {
                 Employee.Tax = row.find("td .lblTaxAmount").text();
                 Employee.Tax = parseFloat(Employee.Tax.replace('$', '')).toFixed(3);
@@ -1226,7 +1226,7 @@ $(document).ready(function () {
             if (Employee.Total == "" || Employee.Total == undefined) {
                 Employee.Total = row.find("td").eq(7).html();
             }
-            
+
             Employee.Note = row.find("td .note").val();
             if (Employee.Note == "" || Employee.Note == undefined) {
                 Employee.Note = row.find("td").eq(8).html();
@@ -1281,18 +1281,18 @@ $(document).ready(function () {
                             <div class="table-column-content">${Employee.Hours}</div>
                         </div>`;
 
-                                    if (isRateVisible) {
-                                        mvhtml += `
+                if (isRateVisible) {
+                    mvhtml += `
                         <div class="col">
                             <div class="table-column-head">Rate ($)</div>
                             <div class="table-column-content">
                                 ${parseFloat(Employee.Rate).toFixed(2)}
                             </div>
                         </div>`;
-                                    }
+                }
 
-                                    if (isTaxVisible) {
-                                        mvhtml += `
+                if (isTaxVisible) {
+                    mvhtml += `
                         <div class="col-auto d-flex align-items-center">
                             <div class="table-single-line">
                                 <div class="row gutter-0">
@@ -1303,19 +1303,19 @@ $(document).ready(function () {
                                 </div>
                             </div>
                         </div>`;
-                                    }
+                }
 
-                                    if (isTotalVisible) {
-                                        mvhtml += `
+                if (isTotalVisible) {
+                    mvhtml += `
                         <div class="col-12 col-sm-12">
                             <div class="table-column-head">Total ($)</div>
                             <div class="table-column-content">
                                 ${parseFloat(Employee.Total).toFixed(2)}
                             </div>
                         </div>`;
-                                    }
+                }
 
-                                    mvhtml += `</div>
+                mvhtml += `</div>
                     <div class="row mvempsummryrow">
                         <div class="col">
                             <div class="table-column-head">Note</div>
@@ -1388,27 +1388,27 @@ $(document).ready(function () {
                 }
             }
             if (isRateVisible) {
-            Employee.Rate = row.find(".employeeRate").val();
-            if (Employee.Rate == "" || Employee.Rate == undefined) {
-                Employee.Rate = row.find("td").eq(4).html();
+                Employee.Rate = row.find(".employeeRate").val();
+                if (Employee.Rate == "" || Employee.Rate == undefined) {
+                    Employee.Rate = row.find("td").eq(4).html();
                 }
             }
             if (isTaxVisible) {
-            if (row.find(".IsTaxApply").is(":checked")) {
-                Employee.Tax = row.find(".lblTaxAmount").text();
-                Employee.Tax = parseFloat(Employee.Tax.replace('$', '')).toFixed(3);
+                if (row.find(".IsTaxApply").is(":checked")) {
+                    Employee.Tax = row.find(".lblTaxAmount").text();
+                    Employee.Tax = parseFloat(Employee.Tax.replace('$', '')).toFixed(3);
+                }
+
+                else
+                    Employee.Tax = '';
             }
-            
-            else
-                Employee.Tax = '';
-            }
-                Employee.StartTime = row.find(".startTime").attr("style").includes("display: none;") == true ? "" : row.find(".startTime").val();
+            Employee.StartTime = row.find(".startTime").attr("style").includes("display: none;") == true ? "" : row.find(".startTime").val();
             Employee.EndTime = row.find(".endTime").attr("style").includes("display: none;") == true ? "" : row.find(".endTime").val();// row.find("td .endTime").val();
             if (isTotalVisible) {
-            Employee.Total = row.find(".ttlItem").val();
-            if (Employee.Total == "" || Employee.Total == undefined) {
-                Employee.Total = row.find("td").eq(6).html();
-            }
+                Employee.Total = row.find(".ttlItem").val();
+                if (Employee.Total == "" || Employee.Total == undefined) {
+                    Employee.Total = row.find("td").eq(6).html();
+                }
             }
             Employee.Note = row.find(".note").val();
             if (Employee.Note == "" || Employee.Note == undefined) {
@@ -1420,7 +1420,7 @@ $(document).ready(function () {
 
             if (Employee.Employee != '' && Employee.Employee != undefined) {
 
-var mvhtml = `<div class="row mvempsummryrow">
+                var mvhtml = `<div class="row mvempsummryrow">
     <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
         <div class="table-column-content">${Employee.ItemClass}</div>
@@ -1450,16 +1450,16 @@ var mvhtml = `<div class="row mvempsummryrow">
         <div class="table-column-content">${Employee.Hours}</div>
     </div>`;
 
-if (isRateVisible) {
-    mvhtml += `
+                if (isRateVisible) {
+                    mvhtml += `
     <div class="col">
         <div class="table-column-head">Rate ($)</div>
         <div class="table-column-content">${parseFloat(Employee.Rate).toFixed(2)}</div>
     </div>`;
-}
+                }
 
-if (isTaxVisible) {
-    mvhtml += `
+                if (isTaxVisible) {
+                    mvhtml += `
     <div class="col-auto d-flex align-items-center">
         <div class="table-single-line">
             <div class="row gutter-0">
@@ -1470,17 +1470,17 @@ if (isTaxVisible) {
             </div>
         </div>
     </div>`;
-}
+                }
 
-if (isTotalVisible) {
-    mvhtml += `
+                if (isTotalVisible) {
+                    mvhtml += `
     <div class="col-12 col-sm-12">
         <div class="table-column-head">Total ($)</div>
         <div class="table-column-content">${parseFloat(Employee.Total).toFixed(2)}</div>
     </div>`;
-}
+                }
 
-mvhtml += `
+                mvhtml += `
 </div>
 <div class="row mvempsummryrow">
     <div class="col">
@@ -2691,7 +2691,7 @@ mvhtml += `
         } else {
             $(".summaryHideWhenUser").hide();
         }
-        }
+    }
 
     $(document).on("change", "#BillingTypeId", function (e) {
         projectList();
@@ -4674,9 +4674,12 @@ $(document).ready(function () {
         $('#tblEmployee tbody').html("");
         $('#mobileviewjtemp').html("");
         dvHidetblclearAllCard();
-
+        GetAfeNumber();
     });
 
+    $("#BillingTypeId").change(function () {
+        GetAfeNumber();
+    });
     $("#btnAddEmployee").click(function () {
         var supId = $("#SupervisorId").val();
         var isMobileView = window.innerWidth < 768;
@@ -4737,7 +4740,7 @@ $(document).ready(function () {
         if (ItemCategories == undefined || ItemCategories == "") {
             toastr.info("Please select Item Class", "Validation");
             return;
-        }        var _url = '/JobTicket/AddEmployee';
+        } var _url = '/JobTicket/AddEmployee';
         $.ajax({
             url: _url,
             type: 'POST',
@@ -6437,6 +6440,8 @@ function GetAfeNumber() {
     var subCusId = $("#SubCustomerId").val();
 
     var leaseId = $("#LeaseLocationId").val();
+    var jobTypeId = $("#JobClassTypeId").val();
+    var billingTypeId = $("#BillingTypeId").val();
     //if(leaseId != null)
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
@@ -6447,9 +6452,11 @@ function GetAfeNumber() {
         url: _url,
         type: 'POST',
         dataType: 'json',
-        data: { custId: cusId, leaseLocId: leaseId, subcustomer: subCusId },
+        data: {
+            custId: cusId, leaseLocId: leaseId, subcustomer: subCusId, jobClassTypeId: jobTypeId, billingTypeId: billingTypeId
+        },
         success: function (res) {
-            if (res.Code == 200) {
+            if (res.Code == 200 && res.Data) {
 
                 if (res.Data.AFENumber != null) {
                     $("#AFENumber").val(res.Data.AFENumber);

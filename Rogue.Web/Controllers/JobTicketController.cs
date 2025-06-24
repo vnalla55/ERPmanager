@@ -2685,13 +2685,13 @@ namespace Rogue.Web.Controllers
         /// if an exception occurs, it logs the error and returns a JSON response with an internal server error status. The method is designed to handle potential errors by catching
         /// exceptions and providing appropriate feedback.
         /// </remarks>
-        public IActionResult GetAfeNumber(long custId, Guid leaseLocId, long? subcustomer)
+        public IActionResult GetAfeNumber(long custId, Guid leaseLocId, long? subcustomer, Guid? jobClassTypeId, Guid? billingTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicket/GetCustomerData?customerId=" + custId + "&leaseLocationId=" + leaseLocId + "&subcustomer=" + subcustomer, tokenValue);
+                response = _apiHelper.GetAsync("JobTicket/GetCustomerData?customerId=" + custId + "&leaseLocationId=" + leaseLocId + "&subcustomer=" + subcustomer + "&jobClassTypeId=" + jobClassTypeId + "&billingTypeId=" + billingTypeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);

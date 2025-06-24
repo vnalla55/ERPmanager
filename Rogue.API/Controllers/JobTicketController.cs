@@ -249,12 +249,12 @@ namespace Rogue.API.Controllers
                                 file = formFile,
                                 CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity),
                                 CreatedOn = DateTime.UtcNow,
-								DocumentId = img.DocumentId,
-								Country = img.Country,
-								Street = img.Street,
-								CityStateZip = img.CityStateZip,
-								FormattedDate = img.FormattedDate
-							});
+                                DocumentId = img.DocumentId,
+                                Country = img.Country,
+                                Street = img.Street,
+                                CityStateZip = img.CityStateZip,
+                                FormattedDate = img.FormattedDate
+                            });
                         }
                     }
 
@@ -280,14 +280,15 @@ namespace Rogue.API.Controllers
                         }
                     }
                 }
-                if (jobTicketViewModelRequest.JobTicketDocumentsViewModels != null) { 
-                foreach(var item in jobTicketViewModelRequest.JobTicketDocumentsViewModels)
+                if (jobTicketViewModelRequest.JobTicketDocumentsViewModels != null)
                 {
-                    if(item.file != null)
+                    foreach (var item in jobTicketViewModelRequest.JobTicketDocumentsViewModels)
                     {
-                        item.CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-					}
-				}
+                        if (item.file != null)
+                        {
+                            item.CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
+                        }
+                    }
                 }
 
                 //if (request.JobTicketDocumentsViewModels != null && request.JobTicketDocumentsViewModels.Count > 0)
@@ -1691,7 +1692,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetCustomerData")]
-        public IActionResult GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer)
+        public IActionResult GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1703,7 +1704,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                response = _jobTicketRepo.GetCustomerData(customerId, jobClassTypeId, leaseLocationId, branchLocationId, subcustomer);
+                response = _jobTicketRepo.GetCustomerData(customerId, jobClassTypeId, leaseLocationId, branchLocationId, subcustomer, billingTypeId);
             }
             catch (Exception ex)
             {
