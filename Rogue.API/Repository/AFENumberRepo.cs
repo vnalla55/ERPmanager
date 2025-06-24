@@ -178,6 +178,7 @@ namespace Rogue.API.Repository
                        model = handler.ReadToList<AFENumberViewModel>().ToList();
                    });
                 IQueryable<AFENumberViewModel> afeNumberViewModels = model.AsQueryable<AFENumberViewModel>();
+                afeNumberViewModels = afeNumberViewModels.Where(x => x.ApprovedStatus != (int)ApprovedStatusEnum.Closed);
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     string searchTextLower = searchRequest.searchText.ToLower();
