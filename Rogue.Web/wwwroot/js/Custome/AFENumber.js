@@ -65,7 +65,11 @@ $(document).ready(function () {
     });
 
     $(document).on("change", "#columname", function (e) {
-        var grid = $("#AFENumberGrid").data("kendoGrid");
+        if ($('#AFENumberGrid').length > 0)
+            var grid = $("#AFENumberGrid").data("kendoGrid");
+        else
+            var grid = $("#ClosedAFENumberGrid").data("kendoGrid");
+
         var ColumnName = $("#columname").val();
         if (findValueInArray("AFE # / Project #", ColumnName)) {
             grid.showColumn("AFENumberOrAFEProperty");
@@ -291,8 +295,10 @@ function gridLoadHideColumn() {
 
 
 function gridSaveColumn() {
-
-    var grid = $("#AFENumberGrid").data("kendoGrid");
+    if ($('#AFENumberGrid').length > 0)
+        var grid = $("#AFENumberGrid").data("kendoGrid");
+    else
+        var grid = $("#ClosedAFENumberGrid").data("kendoGrid");
     var columns = grid.columns;
 
     var arr = new Array();
