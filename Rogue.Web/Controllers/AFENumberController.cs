@@ -85,7 +85,7 @@ namespace Rogue.Web.Controllers
                 ViewBag.CloumnList = null;
             }
 
-            return View("Index"); // reuse the same Index.cshtml view
+            return View("ClosedAFENumbers"); // reuse the same Index.cshtml view
         }
 
         /// <summary>

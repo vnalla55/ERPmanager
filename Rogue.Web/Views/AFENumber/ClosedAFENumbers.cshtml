@@ -31,12 +31,30 @@
                     <div class="col-sm-7 headNavigation">
                         <h1 class="font-size20 text-danger d-inline-block">
                             <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
-                            Closed AFEs
+                            AFEs
                         </h1>
                     </div>
 
                 </div>
             </div>
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-sm-12">
+            <ul class="nav nav-tabs custom-tabs mb-3" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link @(ViewBag.Tab == "Open" ? "active" : "")"
+                       href="@Url.Action("Index", "AFENumber", new { isListLocation = "Yes" })">
+                        Open AFEs
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(ViewBag.Tab == "Closed" ? "active" : "")"
+                       href="@Url.Action("Index", "AFENumber", new { isListLocation = "Yes" })">
+                        Closed AFEs
+                    </a>
+                </li>
+            </ul>
         </div>
     </div>
     <div class="row mt-3 mt-xl-3 mb-2">
@@ -256,7 +274,7 @@
                                 )))
                                 .DataSource(dataSource => dataSource.Ajax()
                                 .Model(model => model.Id(p => p.AFENumberId))
-                                .Read(read => read.Action("GetAllClosedAFENumber", "AFENumber").Data("ReadParamTransport"))
+                                .Read(read => read.Action("GetAllClosedAFENumbers", "AFENumber").Data("ReadParamTransport"))
                                 .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
                                 .ServerOperation(true)
                                 ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
