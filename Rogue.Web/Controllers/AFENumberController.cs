@@ -51,6 +51,7 @@ namespace Rogue.Web.Controllers
         [ValidateUserPermission("View")]
         public IActionResult Index(string isListlocation)
         {
+            ViewBag.Tab = "Open";
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AFENumber", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
