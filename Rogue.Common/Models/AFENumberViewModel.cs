@@ -17,7 +17,8 @@ namespace Rogue.Common.Models
         public long CustomerId { get; set; }
         public long? SubCustomerId { get; set; }
         public string CustomerName { get; set; }
-
+        public Nullable<Guid> BillingTypeId { get; set; }
+        public Nullable<Guid> JobClassTypeId { get; set; }
         public Guid LeaseLocationId { get; set; }
 
         public string LeaseLocationName { get; set; }
@@ -60,8 +61,11 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfleaselocations { get; set; }
 
         public List<SelectListItem> ListOfBranch { get; set; }
-
+        public List<SelectListJTItemOption> ListOfJobClassType { get; set; }
+        public List<SelectListItem> ListOfBilingType { get; set; }
         public string BranchNames { get; set; }
+        public string JobClassTypeName { get; set; }
+        public string BilingTypeName { get; set; }
 
         [IgnoreDataMember]
         public string IsViewOnly { get; set; }

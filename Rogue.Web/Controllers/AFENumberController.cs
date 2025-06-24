@@ -66,6 +66,28 @@ namespace Rogue.Web.Controllers
             return View();
         }
 
+        [ValidateUserPermission("View")]
+        public IActionResult ClosedAFENumbers(string isListlocation)
+        {
+            ViewBag.Tab = "Closed"; // this activates the "Closed AFEs" tab
+            var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AFENumber", tokenValue);
+            if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+            {
+                List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(
+                    response.Data.ToString(),
+                    new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All }
+                );
+                ViewBag.CloumnList = gcdv;
+            }
+            else
+            {
+                ViewBag.CloumnList = null;
+            }
+
+            return View("ClosedAFENumbers"); // reuse the same Index.cshtml view
+        }
+
         /// <summary>
         /// Saves the grid column configuration dynamically for the "AFENumber" grid.
         /// </summary>
@@ -175,6 +197,7 @@ namespace Rogue.Web.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                ViewBag.Tab = "Open";
                 Rogue.Common.Models.SearchRequestModel searchRequest = new Rogue.Common.Models.SearchRequestModel
                 {
                     searchText = string.IsNullOrWhiteSpace(SearchText) ? string.Empty : SearchText.Trim(),
@@ -201,6 +224,43 @@ namespace Rogue.Web.Controllers
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
                 _logger.LogError($"AFENumberController - GetAllAFENumber  {ex.Message}");
+                return Json(response);
+            }
+        }
+
+        [HttpPost]
+        public IActionResult GetAllClosedAFENumbers([DataSourceRequest] DataSourceRequest request, string SearchText)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                ViewBag.Tab = "Closed";
+                Rogue.Common.Models.SearchRequestModel searchRequest = new Rogue.Common.Models.SearchRequestModel
+                {
+                    searchText = string.IsNullOrWhiteSpace(SearchText) ? string.Empty : SearchText.Trim(),
+                    request = Rogue.Web.Common.CommonHelper.GetDataSourceRequestModel(request)
+                };
+
+                string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                response = _apiHelper.PostAsync("AFENumber/GetAllClosedAFENumbers", requestBody, tokenValue);
+                if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    AFENumberViewModelData objDataResponse = JsonConvert.DeserializeObject<AFENumberViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    var result = new DataSourceResult() { Data = objDataResponse.Data, Total = objDataResponse.Total };
+                    return Json(result);
+                }
+                else
+                {
+                    return Json(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                _logger.LogError($"AFENumberController - GetAllClosedAFENumbers  {ex.Message}");
                 return Json(response);
             }
         }
@@ -1172,5 +1232,24 @@ namespace Rogue.Web.Controllers
             }
             return Json(response);
         }
+        [HttpGet]
+        public IActionResult GetJobTypesBySubCustomer(long subCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var payload = JsonConvert.SerializeObject(subCustomerId);
+
+                response = _apiHelper.PostAsync("AFEnumber/GetJobTypesBySubCustomer", payload, tokenValue);
+                return Json(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFEnumber - GetJobTypesBySubCustomer {ex.Message}");
+                return Json(response);
+            }
+        }
+
     }
 }
