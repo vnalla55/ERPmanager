@@ -6765,130 +6765,231 @@ function GetTaxes() {
         }
     });
 }
-
-function JobTicketValidation() {
-    $("#formJobTicket").validate({
-        ignore: ".ignore",
-        rules: {
-            CustomerId: { required: true },
-            SubCustomerId: {required: true},
-            JobDate: { required: true },
-            BillingTypeId: { required: true },
-            SupervisorId: { required: true },
-            CustomerForemanId: { required: true },
-            JobClassTypeId: { required: true },
-            LeaseLocationId: { required: true },
-            BranchLocationId: { required: true },
-            PurchaseOrderId: { required: true },
-            ItemClassIds: { required: true },
-            AFENumber: { required: true, maxlength: 100 },
-            JobTicketNo: { required: true }
-        },
-        highlight: function (element) {
-            $(element).closest('.form-group').addClass('has-error');
-        },
-        unhighlight: function (element) {
-            $(element).closest('.form-group').removeClass('has-error');
-        },
-        errorPlacement: function (error, element) {
-            if (element.hasClass("select2-hidden-accessible")) {
-                error.insertBefore(element);
-                $('<br/>').insertAfter(error);
-            } else if (element.parent('.input-group').length) {
-                error.insertBefore(element.parent());
-                $('<br/>').insertAfter(error);
-            } else {
-                error.insertBefore(element);
-                $('<br/>').insertAfter(error);
+function LineItemsValidation() {
+    var emp = 0;
+    var flt = 0;
+    var equ = 0;
+    var hau = 0;
+    var ser = 0;
+    var mat = 0;
+    $('tr.data-item').each(function () {
+        if ($(this).find('div.has-error').length > 0) {
+            var tableId = $(this).closest('table').attr('id');
+            if (tableId == 'tblEmployee') {
+                emp++;
             }
-        },
-        invalidHandler: function (event, validator) {
-            if (validator.errorList.length) {
-                const fieldName = validator.errorList[0].element.name;
-                let message = `Please Select ${fieldName}`;
-                if (fieldName.includes("JobTicketEmployeeDetailViewModels")) {
-                    message = "Please Select the required fields in employee tab";
-                } else if (fieldName.includes("JobTicketFleetDetailViewModels")) {
-                    message = "Please Select the required fields in fleet tab";
-                } else if (fieldName.includes("JobTicketEquipmentsDetailViewModels")) {
-                    message = "Please Select the required fields in equipment tab";
-                } else if (fieldName.includes("JobTicketHaulDetailViewModels")) {
-                    message = "Please Select the required fields in haul tab";
-                } else if (fieldName.includes("JobTicketServiceDetailViewModels")) {
-                    message = "Please Select the required fields in service tab";
-                } else if (fieldName.includes("JobTicketMaterialDetailViewModels")) {
-                    message = "Please Select the required fields in material tab";
-                }
-                toastr.info(message, "Validation");
+            else if (tableId == 'tblFleet') {
+                flt++;
+            }
+            else if (tableId == 'tblEquipments') {
+                equ++;
+            }
+            else if (tableId == 'tblHaul') {
+                hau++;
+            }
+            else if (tableId == 'tblServices') {
+                ser++;
+            }
+            else if (tableId == 'tblMaterial') {
+                mat++;
             }
         }
+        else {
+            $('.TableTabs').css({
+                color: "#212529"
+            });
+        }
     });
-    var selectedText = $(".listEmpCharges option:selected").text();
-    if (selectedText.toLowerCase().startsWith("hourly") || selectedText.toLowerCase().startsWith("daily")) {
-        jQuery.validator.addClassRules('startTime', {
-            required: true
-        });
-        jQuery.validator.addClassRules('endTime', {
-            required: true
+    if (emp > 0) {
+        $('#EmployeeTab').css({
+            color: "red",
         });
     }
-    jQuery.validator.addClassRules('listConEmployee', {
-        required: true
-    });
-    jQuery.validator.addClassRules('empHours', {
-        min: 0
-    });
-    jQuery.validator.addClassRules('fleetHours', {
-        min: 0
-    });
-    jQuery.validator.addClassRules('qty', {
-        min: 0
-    });
-    jQuery.validator.addClassRules('listEmployee', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listEquipment', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listService', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listHaul', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listFleet', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listMEmployee', {
-        required: true
-    });
-    jQuery.validator.addClassRules('PerDiemRequestEmployee', {
-        required: true
-    });
-    jQuery.validator.addClassRules('Date', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listEmpCharges', {
-        required: true
-    });
-    jQuery.validator.addClassRules('item-class-dropdown', {
-        required: true
-    });
-    jQuery.validator.addClassRules('po-dropdown', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listFleetCharges', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listEquipCharges', {
-        required: true
-    });
-    jQuery.validator.addClassRules('employeeTitle', {
-        required: true
-    });
-    jQuery.validator.addClassRules('item-class-dropdown-employee', {
-        required: true
-    });
+    else if (emp == 0) {
+        $('#EmployeeTab').css({
+            color: "#212529"
+        });
+    }
+    if (flt > 0) {
+        $('#FleetTab').css({
+            color: "red",
+        });
+    }
+    else if (flt == 0) {
+        $('#FleetTab').css({
+            color: "#212529"
+        });
+    }
+    if (equ > 0) {
+        $('#EquipmentTab').css({
+            color: "red",
+        });
+    }
+    else if (equ == 0) {
+        $('#EquipmentTab').css({
+            color: "#212529"
+        });
+    }
+    if (hau > 0) {
+        $('#HaulTab').css({
+            color: "red",
+        });
+    }
+    else if (hau == 0) {
+        $('#HaulTab').css({
+            color: "#212529"
+        });
+    }
+    if (ser > 0) {
+        $('#ServiceTab').css({
+            color: "red",
+        });
+    }
+    else if (ser == 0) {
+        $('#ServiceTab').css({
+            color: "#212529"
+        });
+    }
+    if (mat > 0) {
+        $('#MaterialTab').css({
+            color: "red",
+        });
+    }
+    else if (mat == 0) {
+        $('#MaterialTab').css({
+            color: "#212529"
+        });
+    }
+}
+
+function JobTicketValidation() {
+        $("#formJobTicket").validate({
+            ignore: ".ignore",
+            rules: {
+                CustomerId: { required: true },
+                SubCustomerId: { required: true },
+                JobDate: { required: true },
+                BillingTypeId: { required: true },
+                SupervisorId: { required: true },
+                CustomerForemanId: { required: true },
+                JobClassTypeId: { required: true },
+                LeaseLocationId: { required: true },
+                BranchLocationId: { required: true },
+                PurchaseOrderId: { required: true },
+                ItemClassIds: { required: true },
+                AFENumber: { required: true, maxlength: 100 },
+                JobTicketNo: { required: true }
+            },
+            highlight: function (element) {
+                $(element).closest('.form-group').addClass('has-error');
+                LineItemsValidation();
+            },
+            unhighlight: function (element) {
+                $(element).closest('.form-group').removeClass('has-error');
+                $(element).next('br').remove();
+                LineItemsValidation();
+            },
+            errorPlacement: function (error, element) {
+                if (element.hasClass("select2-hidden-accessible")) {
+                    error.insertBefore(element);
+                    $('<br/>').insertAfter(error);
+                } else if (element.parent('.input-group').length) {
+                    error.insertBefore(element.parent());
+                    $('<br/>').insertAfter(error);
+                } else {
+                    error.insertBefore(element);
+                    $('<br/>').insertAfter(error);
+                }
+                LineItemsValidation();
+            },
+            invalidHandler: function (event, validator) {
+                if (validator.errorList.length) {
+                    const fieldName = validator.errorList[0].element.name;
+                    let message = `Please Select ${fieldName}`;
+                    if (fieldName.includes("JobTicketEmployeeDetailViewModels")) {
+                        message = "Please Select the required fields in employee tab";
+                    } else if (fieldName.includes("JobTicketFleetDetailViewModels")) {
+                        message = "Please Select the required fields in fleet tab";
+                    } else if (fieldName.includes("JobTicketEquipmentsDetailViewModels")) {
+                        message = "Please Select the required fields in equipment tab";
+                    } else if (fieldName.includes("JobTicketHaulDetailViewModels")) {
+                        message = "Please Select the required fields in haul tab";
+                    } else if (fieldName.includes("JobTicketServiceDetailViewModels")) {
+                        message = "Please Select the required fields in service tab";
+                    } else if (fieldName.includes("JobTicketMaterialDetailViewModels")) {
+                        message = "Please Select the required fields in material tab";
+                    }
+                    toastr.info(message, "Validation");
+                }
+                LineItemsValidation();
+            }
+        });
+        var selectedText = $(".listEmpCharges option:selected").text();
+        if (selectedText.toLowerCase().startsWith("hourly") || selectedText.toLowerCase().startsWith("daily")) {
+            jQuery.validator.addClassRules('startTime', {
+                required: true
+            });
+            jQuery.validator.addClassRules('endTime', {
+                required: true
+            });
+        }
+        //jQuery.validator.addClassRules('listConEmployee', {
+        //    required: true
+        //});
+        jQuery.validator.addClassRules('empHours', {
+            min: 0
+        });
+        jQuery.validator.addClassRules('fleetHours', {
+            min: 0
+        });
+        jQuery.validator.addClassRules('qty', {
+            min: 0
+        });
+        jQuery.validator.addClassRules('listEmployee', {
+            required: true
+        });
+        //jQuery.validator.addClassRules('listEquipment', {
+        //    required: true
+        //});
+        //jQuery.validator.addClassRules('listService', {
+        //    required: true
+        //});
+        //jQuery.validator.addClassRules('listHaul', {
+        //    required: true
+        //});
+        //jQuery.validator.addClassRules('listFleet', {
+        //    required: true
+        //});
+        //jQuery.validator.addClassRules('listMEmployee', {
+        //    required: true
+        //});
+        //jQuery.validator.addClassRules('PerDiemRequestEmployee', {
+        //    required: true
+        //});
+        //jQuery.validator.addClassRules('Date', {
+        //    required: true
+        //});
+        jQuery.validator.addClassRules('listEmpCharges', {
+            required: true
+        });
+        jQuery.validator.addClassRules('item-class-dropdown', {
+            required: true
+        });
+        jQuery.validator.addClassRules('po-dropdown', {
+            required: true
+        });
+        jQuery.validator.addClassRules('listFleetCharges', {
+            required: true
+        });
+        jQuery.validator.addClassRules('listEquipCharges', {
+            required: true
+        });
+        jQuery.validator.addClassRules('employeeTitle', {
+            required: true
+        });
+        jQuery.validator.addClassRules('item-class-dropdown-employee', {
+            required: true
+        });    
 }
 
 function FeetIsMarkUp(that) {
