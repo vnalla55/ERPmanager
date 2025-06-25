@@ -361,15 +361,15 @@ namespace Rogue.API.Repository
 
                     // 5. Load billing types based on selected job type
                     aFENumberViewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
-                                                             join map in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals map.BillingTypeId
-                                                             where map.JobClassTypeId == aFENumberViewModel.JobClassTypeId
-                                                                   && bt.Status == (int)StatusEnum.Active
-                                                             orderby bt.BilingTypeName
-                                                             select new SelectListItem
-                                                             {
-                                                                 Text = bt.BilingTypeName,
-                                                                 Value = bt.BilingTypeId.ToString()
-                                                             }).ToList();
+                                                           join map in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals map.BillingTypeId
+                                                           where map.JobClassTypeId == aFENumberViewModel.JobClassTypeId
+                                                                 && bt.Status == (int)StatusEnum.Active
+                                                           orderby bt.BilingTypeName
+                                                           select new SelectListItem
+                                                           {
+                                                               Text = bt.BilingTypeName,
+                                                               Value = bt.BilingTypeId.ToString()
+                                                           }).ToList();
                     // Load manual image counts
                     aFENumberViewModel.ImageCounts = db.AFEJobTicketItemImageCounts
                         .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
@@ -377,8 +377,46 @@ namespace Rogue.API.Repository
                         {
                             ItemCodeId = x.ItemCodeId,
                             ItemCodeName = db.ItemCode.Where(c => c.ItemCodeId == x.ItemCodeId).Select(c => c.ItemCodeName).FirstOrDefault(),
-                            ImageCount = x.ImageCount
+                            ImageCount = x.ImageCount,
+                            ItemsRequired = x.ItemsRequired
                         }).ToList();
+
+                    // Fetch AFENumber string for matching with JobTicket.AFENumber (not ID)
+                    string afeNumberString = aFENumberViewModel.AFENumberOrAFEProperty;
+
+                    //Sum of Quantity per ItemCodeId from JobTicketServiceDetail
+                    var itemUploadMap = (from detail in db.JobTicketServiceDetail
+                                         join jt in db.JobTicket on detail.JobTicketId equals jt.JobTicketId
+                                         where jt.AFENumber == afeNumberString
+                                               && jt.ApprovedStatus != (int)StatusEnum.Deleted
+                                               && detail.ItemCodeId != null
+                                         group detail by detail.ItemCodeId into g
+                                         where g.Key != null // <-- prevent null key
+                                         select new
+                                         {
+                                             ItemCodeId = g.Key,
+                                             ItemsUploaded = g.Sum(x => x.Quantity)
+                                         }).ToDictionary(x => x.ItemCodeId.Value, x => x.ItemsUploaded);
+
+                    //Count of uploaded images per ItemCodeId (if stored in a doc table)
+                    var imageUploadMap = (from doc in db.JobTicketDocuments
+                                          join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
+                                          where jt.AFENumber == afeNumberString
+                                                && doc.ItemCodeId != null
+                                          group doc by doc.ItemCodeId into g
+                                          where g.Key != null // <-- prevent null key
+                                          select new
+                                          {
+                                              ItemCodeId = g.Key,
+                                              ImagesUploaded = g.Count()
+                                          }).ToDictionary(x => x.ItemCodeId.Value, x => x.ImagesUploaded);
+
+                    //Assign values to the model
+                    foreach (var item in aFENumberViewModel.ImageCounts)
+                    {
+                        item.ItemsUploaded = itemUploadMap.ContainsKey(item.ItemCodeId) ? (int?)itemUploadMap[item.ItemCodeId] : 0;
+                        item.ImagesUploaded = imageUploadMap.ContainsKey(item.ItemCodeId) ? imageUploadMap[item.ItemCodeId] : 0;
+                    }
 
                     response.Data = aFENumberViewModel;
                 }
@@ -506,6 +544,7 @@ namespace Rogue.API.Repository
                         AFENumberId = aFENumber.AFENumberId,
                         ItemCodeId = x.ItemCodeId,
                         ImageCount = x.ImageCount,
+                        ItemsRequired = x.ItemsRequired,
                         CreatedDate = DateTime.Now
                     }).ToList();
 
@@ -1219,38 +1258,46 @@ namespace Rogue.API.Repository
                 foreach (var req in requiredItems)
                 {
                     var itemCodeId = req.ItemCodeId;
-                    int requiredCount = req.ImageCount;
+                    int requiredImageCount = req.ImageCount;
+                    int requiredItemCount = (int)req.ItemsRequired;
 
-                    // Check if item is used in any Job Ticket under this AFE
+                    string itemName = db.ItemCode
+                        .Where(ic => ic.ItemCodeId == itemCodeId)
+                        .Select(ic => ic.ItemCodeName)
+                        .FirstOrDefault() ?? itemCodeId.ToString();
+
+                    // Check if service used in any Job Ticket
+                    var usedJobTicketIds = db.JobTicket
+                        .Where(jt => jt.AFENumber == afeNumber)
+                        .Select(jt => jt.JobTicketId)
+                        .ToList();
+
                     bool serviceUsed = db.JobTicketServiceDetail
-                        .Any(detail => detail.ItemCodeId == itemCodeId &&
-                                       db.JobTicket.Any(jt => jt.JobTicketId == detail.JobTicketId &&
-                                                              jt.AFENumber == afeNumber));
+                        .Any(detail => detail.ItemCodeId == itemCodeId && usedJobTicketIds.Contains(detail.JobTicketId));
 
                     if (!serviceUsed)
                     {
-                        string itemName = db.ItemCode
-                            .Where(ic => ic.ItemCodeId == itemCodeId)
-                            .Select(ic => ic.ItemCodeName)
-                            .FirstOrDefault() ?? itemCodeId.ToString();
                         errors.Add($"Item: {itemName} is not used in any Job Ticket.");
-                        continue; // No need to check images if service isn't used
+                        continue; // No need to check images/items
                     }
 
-                    // Count actual uploaded images from JobTicketDocuments for this AFE + ItemCodeId
-                    int actualImageCount = (from doc in db.JobTicketDocuments
-                                            join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
-                                            where jt.AFENumber == afeNumber && doc.ItemCodeId == itemCodeId
-                                            select doc).Count();
+                    // Check images uploaded
+                    int actualImageCount = db.JobTicketDocuments
+                        .Count(doc => usedJobTicketIds.Contains(doc.JobTicketId) && doc.ItemCodeId == itemCodeId);
 
-                    if (actualImageCount < requiredCount)
+                    if (actualImageCount < requiredImageCount)
                     {
-                        string itemName = db.ItemCode
-                            .Where(ic => ic.ItemCodeId == itemCodeId)
-                            .Select(ic => ic.ItemCodeName)
-                            .FirstOrDefault() ?? itemCodeId.ToString();
+                        errors.Add($"Item: {itemName} requires {requiredImageCount} images, found {actualImageCount}.");
+                    }
 
-                        errors.Add($"Item: {itemName} requires {requiredCount} images, found {actualImageCount}.");
+                    // Check items uploaded (sum of Quantity)
+                    decimal totalQty = db.JobTicketServiceDetail
+                        .Where(d => usedJobTicketIds.Contains(d.JobTicketId) && d.ItemCodeId == itemCodeId)
+                        .Sum(d => (decimal?)d.Quantity) ?? 0;
+
+                    if (totalQty < requiredItemCount)
+                    {
+                        errors.Add($"Item: {itemName} requires {requiredItemCount} items, but only {totalQty} were uploaded.");
                     }
                 }
 
@@ -1290,7 +1337,7 @@ namespace Rogue.API.Repository
                                     join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
                                     where cps.CustomerId == subCustomerId
                                           && cps.Status == (int)StatusEnum.Active
-                                          //&& cpsd.Status == (int)StatusEnum.Active
+                                    //&& cpsd.Status == (int)StatusEnum.Active
                                     select cpsd.ItemClassId).Distinct();
 
                 // Step 2: Map those ItemClassIds to JobClassTypes
