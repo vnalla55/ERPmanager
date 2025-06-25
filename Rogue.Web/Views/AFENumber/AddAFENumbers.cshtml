@@ -321,7 +321,10 @@
                                             <thead>
                                                 <tr>
                                                     <th class="service_col">Service Item</th>
-                                                    <th class="image_count_col">Image Count</th>
+                                                    <th class="image_count_col">Images Count</th>
+                                                    <th class="">Items Required</th>
+                                                    <th class="">Items Uploaded</th>
+                                                    <th class="">Images Uploaded</th>
                                                     <th class="action_col"></th>
                                                 </tr>
                                             </thead>
@@ -347,6 +350,24 @@
                                                                                class="form-control image-count-input"
                                                                                name="ImageCounts[@manualIndex].ImageCount"
                                                                                value="@item.ImageCount" min="0" />
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="number"
+                                                                               class="form-control"
+                                                                               name="ImageCounts[@manualIndex].ItemsRequired"
+                                                                               value="@item.ItemsRequired" min="0" />
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="number"
+                                                                               class="form-control"
+                                                                               name="ImageCounts[@manualIndex].ItemsUploaded"
+                                                                               value="@item.ItemsUploaded" readonly />
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="number"
+                                                                               class="form-control"
+                                                                               name="ImageCounts[@manualIndex].ImagesUploaded"
+                                                                               value="@item.ImagesUploaded" readonly />
                                                                     </td>
                                                                     <td class="text-center">
                                                                         <button type="button" class="btn btn-sm btn-danger remove-service-item">
@@ -415,37 +436,6 @@
                     $("#manualServiceItemSection").slideUp();
                 }
             }
-            // function onMinimumRequiredImagesChanged(radio) {
-            // 	const selectedValue = $(radio).val() === "True";
-            // 	const afenumberId = $('#AFENumberId').val() || $('#AFENumberOrAFEProperty').val();
-
-            // 	if (!afenumberId || afenumberId.trim() === "") {
-            // 		alert("AFE Number is required.");
-            // 		return;
-            // 	}
-
-            // 	$('input[name="MinimumRequiredImages"]').prop('disabled', true);
-
-            // 	$.ajax({
-            // 		url: '/AFENumber/UpdateMinimumRequiredImages',
-            // 		type: 'POST',
-            // 		contentType: 'application/json',
-            // 		data: JSON.stringify({
-            // 			MinimumRequiredImages: selectedValue,
-            // 			AfeNumberId: afenumberId
-            // 		}),
-            // 		success: function (res) {
-            // 			console.log("API success:", res);
-            // 		},
-            // 		error: function (err) {
-            // 			console.error("API error:", err);
-            // 			alert("Failed to update setting.");
-            // 		},
-            // 		complete: function () {
-            // 			$('input[name="MinimumRequiredImages"]').prop('disabled', false);
-            // 		}
-            // 	});
-            // }
 
                 function onMinimumRequiredImagesChanged(radio) {
                 const selectedValue = $(radio).val() === "True";
@@ -461,6 +451,9 @@
 
                 // Toggle image count input fields
                 $('.image-count-input').prop('disabled', !selectedValue);
+                // Toggle items required input fields
+                $('input[name$=".ItemsRequired"]').prop('disabled', !selectedValue);
+
 
                 $.ajax({
                     url: '/AFENumber/UpdateMinimumRequiredImages',
@@ -501,6 +494,7 @@
                 // Enable/disable image count input fields based on initial selection
                 var isMinRequired = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
                 $('.image-count-input').prop('disabled', !isMinRequired);
+                $('input[name$=".ItemsRequired"]').prop('disabled', !isMinRequired);
 
                 // Show toastr warning on attempt to interact with disabled image count fields
                 $(document).on('mousedown', '.image-count-input:disabled', function (e) {
@@ -512,23 +506,6 @@
                     addManualServiceItemRow(serviceItemIndex++);
                 });
             });
-
-                // function addManualServiceItemRow(index) {
-                // 	const row = `
-                // 				<div class="row mb-2 service-item-row" data-index="${index}">
-                // 					<div class="col-md-6">
-                // 						<select class="form-control service-item-dropdown" name="ImageCounts[${index}].ItemCodeId" required></select>
-                // 					</div>
-                // 					<div class="col-md-4">
-                // 						<input type="number" class="form-control image-count-input" name="ImageCounts[${index}].ImageCount" min="0" />
-                // 					</div>
-                // 					<div class="col-md-2">
-                // 						<button type="button" class="btn btn-sm btn-danger remove-service-item"><i class="fas fa-trash"></i></button>
-                // 					</div>
-                // 				</div>`;
-                // 	$("#manualServiceItemsContainer").append(row);
-                // 	bindItemDropdown(index);
-                // }
 
             function addManualServiceItemRow(index) {
                 const row = `
@@ -543,6 +520,21 @@
                                    name="ImageCounts[${index}].ImageCount"
                                    min="0" />
                         </td>
+                        <td>
+                <input type="number" class="form-control"
+                       name="ImageCounts[${index}].ItemsRequired"
+                       min="0" />
+                        </td>
+                        <td>
+                <input type="number" class="form-control"
+                       name="ImageCounts[${index}].ItemsUploaded"
+                       readonly />
+                        </td>
+                        <td>
+                <input type="number" class="form-control"
+                       name="ImageCounts[${index}].ImagesUploaded"
+                       readonly />
+                        </td>
                         <td class="text-center">
                             <button type="button" class="btn btn-sm btn-danger remove-service-item">
                                 <i class="fas fa-trash"></i>
@@ -553,7 +545,7 @@
                 bindItemDropdown(index);
             }
 
-                function bindItemDropdown(index) {
+            function bindItemDropdown(index) {
                     $.ajax({
                         url: '/AFENumber/GetItemCodeList',
                         type: 'GET',

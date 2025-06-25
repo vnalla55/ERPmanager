@@ -377,7 +377,8 @@ namespace Rogue.API.Repository
                         {
                             ItemCodeId = x.ItemCodeId,
                             ItemCodeName = db.ItemCode.Where(c => c.ItemCodeId == x.ItemCodeId).Select(c => c.ItemCodeName).FirstOrDefault(),
-                            ImageCount = x.ImageCount
+                            ImageCount = x.ImageCount,
+                            ItemsRequired = x.ItemsRequired
                         }).ToList();
 
                     response.Data = aFENumberViewModel;
@@ -506,6 +507,7 @@ namespace Rogue.API.Repository
                         AFENumberId = aFENumber.AFENumberId,
                         ItemCodeId = x.ItemCodeId,
                         ImageCount = x.ImageCount,
+                        ItemsRequired = x.ItemsRequired,
                         CreatedDate = DateTime.Now
                     }).ToList();
 

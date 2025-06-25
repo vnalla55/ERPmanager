@@ -5541,7 +5541,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetServicePOItem(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject)
+        public ApiResponseModel GetServicePOItem(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -5659,9 +5659,16 @@ namespace Rogue.API.Repository
                     Text = cpsDetail.UOMName,
                     Value = cpsDetail.UOMForCustomerAndVendorId.ToString()
                 }
-            }
+                    }
                         };
-
+                        if (!string.IsNullOrEmpty(afeNumber))
+                        {
+                            int requiredItemCount = GetEffectiveItemRequiredCount(serviceId, afeNumber);
+                            if (requiredItemCount > 0)
+                            {
+                                jobTicketServiceDetailViewModel.RequiredItemCount = requiredItemCount;
+                            }
+                        }
                         response.Data = jobTicketServiceDetailViewModel;
                     }
                 }
@@ -5746,6 +5753,7 @@ namespace Rogue.API.Repository
                                                                                       Text = uom.UnitOfMeasureName,
                                                                                       Value = uom.Id.ToString(),
                                                                                   }).ToList();
+
 
                     response.Data = jobTicketServiceDetailViewModel;
                 }
@@ -16275,6 +16283,32 @@ namespace Rogue.API.Repository
             {
                 _logger.LogError($"JobTicketRepo GetEffectiveImageCount - {ex}");
                 return new EffectiveImageCountDto();
+            }
+        }
+
+        public int GetEffectiveItemRequiredCount(Guid itemCodeId, string afeNumber)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(afeNumber))
+                    return 0;
+
+                var afe = db.AFENumber.FirstOrDefault(x =>
+                    x.AFENumberOrAFEProperty == afeNumber &&
+                    x.Status != (int)StatusEnum.Deleted);
+
+                if (afe == null)
+                    return 0;
+
+                var overrideItem = db.AFEJobTicketItemImageCounts
+                    .FirstOrDefault(x => x.AFENumberId == afe.AFENumberId && x.ItemCodeId == itemCodeId);
+
+                return overrideItem?.ItemsRequired ?? 0;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo GetEffectiveItemRequiredCount - {ex}");
+                return 0;
             }
         }
 

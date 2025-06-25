@@ -64,6 +64,7 @@ namespace Rogue.Common.Models
 
         public List<SelectListItem> ListOfEquipmentChargesType { get; set; }
         public List<SelectListItemCustome> ListOfServicePurchaseOrder { get; set; }
+        public int RequiredItemCount { get; set; }
 
         public JobTicketServiceDetailViewModel()
         {
@@ -118,4 +119,15 @@ namespace Rogue.Common.Models
         public bool IsAfeOverrideActive { get; set; }  // true if AFE is enabled and override present
         public bool IsAfeTargetMet { get; set; }       // true if Uploaded >= Required && IsAfeOverrideActive
     }
+
+    public class EffectiveItemCountDto
+    {
+        public int Required { get; set; }
+        public int Uploaded { get; set; }
+        public int Remaining { get; set; }
+        public int MinRequired { get; set; }
+        public bool IsAfeOverrideActive { get; set; }
+        public bool IsAfeTargetMet { get; set; }
+    }
+
 }
