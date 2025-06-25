@@ -1164,9 +1164,22 @@ $(document).ready(function () {
     });
 
     function PrepareSummary() {
-        const isRateVisible = $("th:contains('Rate ($)')").is(":visible");
-        const isTaxVisible = $("th:contains('Tax')").is(":visible");
-        const isTotalVisible = $("th:contains('Total ($)')").is(":visible");
+
+        let isRateVisible = $("th:contains('Rate ($)')").is(":visible");
+        if (!isRateVisible) {
+            isRateVisible = $("input.employeeRate").is(":visible");
+        }
+        let isTaxVisible = isRateVisible
+        //if (!isTaxVisible) {
+        //    isTaxVisible = $("input.IsTaxApply.chkMarkUpMV").is(":visible");
+        //}
+        let isTotalVisible = isRateVisible
+        //if (!isTotalVisible) {
+        //    isTotalVisible = $("input.ttlItem").is(":visible");
+        //}
+
+        console.log(isRateVisible, isTaxVisible, isTotalVisible);
+
         $('#tblEmployeesSumary tbody tr').html("");
         $(".mvempsummryrow").remove();
         var TotalTax = 0;
@@ -2316,7 +2329,6 @@ $(document).ready(function () {
                 $(`#images-container-${Serviceindex} img`).each(function () {
                     imageshtml += `<div>${$(this).prop('outerHTML')}</div>`;
                 });
-
                 html = '<tr>' +
                     '<td>' + Service.ItemClass + '</td>' +
                     '<td>' + Service.POName + '</td>' +
@@ -2337,6 +2349,7 @@ $(document).ready(function () {
                     '</tr>';
 
                 $('#tblServicesSumary').append(html);
+                SubTotal += parseFloat(Service.Total);
             }
         });
 
@@ -2401,8 +2414,8 @@ $(document).ready(function () {
     <div class="col-12 col-sm-6">
         <div class="table-column-head">Quantity</div>
         <div class="table-column-content">${Service.Quantity}</div>
-    </div>
-    ${isRateVisible ? `
+    </div>`
+    mvhtml += `    ${isRateVisible ? `
     <div class="col">
         <div class="table-column-head">Rate ($)</div>
         <div class="table-column-content">${parseFloat(Service.Rate).toFixed(2)}</div>
@@ -2422,7 +2435,10 @@ $(document).ready(function () {
     <div class="col-12 col-sm-12">
         <div class="table-column-head">Total ($)</div>
         <div class="table-column-content">${parseFloat(Service.Total).toFixed(2)}</div>
-    </div>` : ''}
+    </div>` : ''}`
+
+
+    mvhtml +=`
 </div>
 <div class="row mvservicesummryrow">
     <div class="col">
@@ -2448,7 +2464,7 @@ $(document).ready(function () {
                 if (row.find(".IsTaxApply").is(":checked")) {
                     TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
                 }
-                SubTotal = SubTotal + (parseFloat(Service.Quantity) * parseFloat(Service.Rate));
+                SubTotal += parseFloat(Service.Total);
             }
         });
 
@@ -2685,8 +2701,9 @@ $(document).ready(function () {
             }
         });
         if (isTotalVisible) {
-            $("#lblTaxTotal").text(TotalTax.toFixed(3));
-            $("#lblSubTotal").text(SubTotal.toFixed(2));
+            console.log(typeof SubTotal, SubTotal);
+            $("#lblTaxTotal").text((+TotalTax).toFixed(3));
+            $("#lblSubTotal").text((+SubTotal).toFixed(2));
             $("#lblGrandTotal").text((TotalTax + SubTotal).toFixed(2));
         } else {
             $(".summaryHideWhenUser").hide();

@@ -4,6 +4,27 @@
     var index = (int)ViewData["Index"];
     var roles = UserSession.UserRoles;
 }
+<style>
+    .qty-wrapper {
+        position: relative;
+    }
+
+        .qty-wrapper input.qty {
+            padding-right: 2.5ch;
+        }
+
+        .qty-wrapper::after {
+            content: "/" attr(data-max);
+            position: absolute;
+            top: 50%;
+            right: 0.75rem;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+</style>
 <tr class="data-item" data-category="Service" data-index="@index" data-rowid="@Model.Id" data-poid="@Model.PurchaseOrderId" data-itemcodeid="@Model.ServiceId">
 
     @using (Html.BeginCollectionItem("JobTicketServiceDetailViewModels"))
@@ -91,7 +112,7 @@
                 }
             </div>
         </td>
-        <td style="width:9%"> @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control qty text-right", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })</td>
+        <td style="width:9%" class="qty-wrapper" data-max="5"> @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control qty text-right", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })</td>
         @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
         {
             <td width="10%">

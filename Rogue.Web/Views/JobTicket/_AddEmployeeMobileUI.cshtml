@@ -128,17 +128,14 @@
             </div>
             @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
                         {
-                            <div class="col">
+                    <div class="col" style="display:block;">
                                 <div class="table-column-head">Rate ($)</div>
                                 <div class="table-column-content">
                                     @Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control text-right employeeRate", @onchange = "ItemTotalEmployeeMV(this,true);", @type = "number", @step = "any" })
                                 </div>
                             </div>
-                        }
-                @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
-                {
-                    <div class="col-auto d-flex align-items-center">
-                        <div class="table-single-line">
+                    <div class="col-auto d-flex align-items-center" style="display:block;">
+                        <div class="table-single-line" style="display:block;">
                             <div class="row gutter-0">
                                 <div class="col-auto pt-1">Tax</div>
                                 <div class="col-auto text-left d-flex align-items-center ml-2">
@@ -155,10 +152,38 @@
                             </div>
                         </div>
                     </div>
-                }
-                @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
-                {
-                    <div class="col-12 col-sm-12">
+                    <div class="col-12 col-sm-12" style="display:block;">
+                        <div class="table-column-head">Total ($)</div>
+                        <div class="table-column-content">
+                            @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
+                        </div>
+                    </div>
+                }else{
+                    <div class="col" style="display:none;">
+                        <div class="table-column-head">Rate ($)</div>
+                        <div class="table-column-content">
+                            @Html.TextBoxFor(p => p.Rate, "", new { @class = "form-control text-right employeeRate", @onchange = "ItemTotalEmployeeMV(this,true);", @type = "number", @step = "any" })
+                        </div>
+                    </div>
+                    <div class="col-auto d-flex align-items-center" style="display:none;">
+                        <div class="table-single-line" style="display:none;">
+                            <div class="row gutter-0">
+                                <div class="col-auto pt-1">Tax</div>
+                                <div class="col-auto text-left d-flex align-items-center ml-2">
+                                    @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @disabled = "disabled" })
+                                    }
+                                    else
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @onchange = "ItemTotalEmployeeMV(this);" })
+                                    }
+                                    &nbsp; &nbsp; <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-12" style="display:none;">
                         <div class="table-column-head">Total ($)</div>
                         <div class="table-column-content">
                             @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })

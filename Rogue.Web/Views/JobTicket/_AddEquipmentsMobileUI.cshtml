@@ -15,7 +15,7 @@
             </div>
             <div class="col-12 col-sm-6 pt-2 mb-3">
                 <div class="table-column-head">Select Equipment</div>
-                <select id="" onchange="GetEquipmentPOItemData(this);" style="width:100%;" class="form-control po-dropdown EquipmentsPOListIds" name="EquipmentsPOListIds" tabindex="11">
+                <select id="" onchange="GetEquipmentPOItemDataMV(this);" style="width:100%;" class="form-control po-dropdown EquipmentsPOListIds" name="EquipmentsPOListIds" tabindex="11">
                     <option value=''>-- Select --</option>
                     @if (Model.ListOfEquipmentTypePurchaseOrder != null)
                         {
@@ -78,13 +78,13 @@
                 </div>
                 @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
                 {
-                    <div class="col">
+                    <div class="col" style="display:block;">
                         <div class="table-column-head">Rate ($)</div>
-                        <div class="table-column-content">
+                        <div class="table-column-content" style="display:block;">
                             @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOSMV(this,true,3);", @type = "number" })
                         </div>
                     </div>
-                    <div class="col-auto d-flex align-items-center">
+                    <div class="col-auto d-flex align-items-center" style="display:block;">
                         <div class="table-single-line">
                             <div class="row gutter-0">
                                 <div class="col-auto pt-1">Tax</div>
@@ -102,7 +102,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-12 col-sm-12">
+                    <div class="col-12 col-sm-12" style="display:block;">
                         <div class="table-column-head">Total ($)</div>
                         <div class="table-column-content">
                             @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
@@ -117,7 +117,7 @@
                     </div>
 
                     <div class="col-auto d-flex align-items-center" style="display:none;">
-                        <div class="table-single-line">
+                        <div class="table-single-line" style="display:none;">
                             <div class="row gutter-0">
                                 <div class="col-auto pt-1">Tax</div>
                                 <div class="col-auto text-left d-flex align-items-center ml-2">
