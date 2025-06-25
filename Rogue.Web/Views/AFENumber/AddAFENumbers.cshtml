@@ -232,59 +232,6 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-3 col-xl-2">
-                                        <div class="form-group position-relative">
-                                            <div class="form-group mt-2">
-                                                <label class="d-block">Enable Service Items</label>
-                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                                                    <label class="btn btn-outline-dark @(Model.EnableServiceItems ? "active" : "")">
-                                                        @Html.RadioButtonFor(m => m.EnableServiceItems, true, new
-                                                        {
-                                                            id = "EnableServiceItems_Yes",
-                                                                                                        autocomplete = "off",
-                                                                                                        onchange = "onEnableServiceItemsChanged(this)"
-                                                                                                        }) Yes
-                                                </label>
-                                                <label class="btn btn-outline-dark @(!Model.EnableServiceItems ? "active" : "")">
-                                                    @Html.RadioButtonFor(m => m.EnableServiceItems, false, new
-                                                                                                        {
-                                                            id = "EnableServiceItems_No",
-                                                                                                        autocomplete = "off",
-                                                                                                        onchange = "onEnableServiceItemsChanged(this)"
-                                                                                                        }) No
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-3 col-xl-2">
-                                    <div class="form-group position-relative">
-                                        <div class="form-group mt-2">
-                                            <label class="d-block">Minimum Required Images</label>
-                                            <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                                                <label class="btn btn-outline-dark @(Model.MinimumRequiredImages ? "active" : "")">
-                                                    @Html.RadioButtonFor(m => m.MinimumRequiredImages, true, new
-                                                                                                        {
-                                                            id = "MinimumRequiredImages_Yes",
-                                                                                                        autocomplete = "off",
-                                                                                                        onchange = "onMinimumRequiredImagesChanged(this)"
-                                                                                                        }) Yes
-                                                </label>
-                                                <label class="btn btn-outline-dark @(!Model.MinimumRequiredImages ? "active" : "")">
-                                                    @Html.RadioButtonFor(m => m.MinimumRequiredImages, false, new
-                                                                                                        {
-                                                            id = "MinimumRequiredImages_No",
-                                                                                                        autocomplete = "off",
-                                                                                                        onchange = "onMinimumRequiredImagesChanged(this)"
-                                                                                                        }) No
-                                                </label>
-
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
                                 <div class="col-md-3">
                                     <label>Received Date</label>
                                     <input asp-for="ReceivedDate" class="form-control datetimepicker" />
@@ -307,6 +254,59 @@
                                         @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
                                     </div>
                                 </div>
+                                    <div class="col-sm-3 col-xl-2">
+                                        <div class="form-group position-relative">
+                                            <div class="form-group mt-2">
+                                                <label class="d-block">Enable Service Items</label>
+                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                    <label class="btn btn-outline-dark @(Model.EnableServiceItems ? "active" : "")">
+                                                        @Html.RadioButtonFor(m => m.EnableServiceItems, true, new
+                                                            {
+                                                                id = "EnableServiceItems_Yes",
+                                                                autocomplete = "off",
+                                                                onchange = "onEnableServiceItemsChanged(this)"
+                                                            }) Yes
+                                                    </label>
+                                                    <label class="btn btn-outline-dark @(!Model.EnableServiceItems ? "active" : "")">
+                                                        @Html.RadioButtonFor(m => m.EnableServiceItems, false, new
+                                                            {
+                                                                id = "EnableServiceItems_No",
+                                                                autocomplete = "off",
+                                                                onchange = "onEnableServiceItemsChanged(this)"
+                                                            }) No
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-3 col-xl-2">
+                                        <div class="form-group position-relative">
+                                            <div class="form-group mt-2">
+                                                <label class="d-block">Minimum Required Images</label>
+                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                    <label class="btn btn-outline-dark @(Model.MinimumRequiredImages ? "active" : "")">
+                                                        @Html.RadioButtonFor(m => m.MinimumRequiredImages, true, new
+                                                            {
+                                                                id = "MinimumRequiredImages_Yes",
+                                                                autocomplete = "off",
+                                                                onchange = "onMinimumRequiredImagesChanged(this)"
+                                                            }) Yes
+                                                    </label>
+                                                    <label class="btn btn-outline-dark @(!Model.MinimumRequiredImages ? "active" : "")">
+                                                        @Html.RadioButtonFor(m => m.MinimumRequiredImages, false, new
+                                                            {
+                                                                id = "MinimumRequiredImages_No",
+                                                                autocomplete = "off",
+                                                                onchange = "onMinimumRequiredImagesChanged(this)"
+                                                            }) No
+                                                    </label>
+
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div>
 
                                 @Html.HiddenFor(m => m.EnableServiceItems, new { id = "EnableServiceItemsBool" })
                                 <div id="manualServiceItemSection" class="col-md-12" style="display:none">
