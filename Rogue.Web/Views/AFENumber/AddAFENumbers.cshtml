@@ -232,28 +232,28 @@
                                         </div>
                                     </div>
 
-                                <div class="col-md-3">
-                                    <label>Received Date</label>
-                                    <input asp-for="ReceivedDate" class="form-control datetimepicker" />
-                                </div>
-                                <div class="col-md-3">
-                                    <label>Start Date</label>
-                                    <input asp-for="StartDate" class="form-control datetimepicker" />
-                                </div>
-                                <div class="col-md-3">
-                                    <label>Due Date</label>
-                                    <input asp-for="DueDate" class="form-control datetimepicker" />
-                                </div>
-                                <div class="col-md-3">
-                                    <label>End Date</label>
-                                    <input asp-for="EndDate" class="form-control datetimepicker" />
-                                </div>
-                                <div class="col-sm-12 col-md-12">
-                                    <div class="form-group position-relative">
-                                        <label for="exampleInputEmail1">Description / Note</label>
-                                        @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                    <div class="col-md-3">
+                                        <label>Received Date</label>
+                                        <input asp-for="ReceivedDate" class="form-control datetimepicker" />
                                     </div>
-                                </div>
+                                    <div class="col-md-3">
+                                        <label>Start Date</label>
+                                        <input asp-for="StartDate" class="form-control datetimepicker" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label>Due Date</label>
+                                        <input asp-for="DueDate" class="form-control datetimepicker" />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label>End Date</label>
+                                        <input asp-for="EndDate" class="form-control datetimepicker" />
+                                    </div>
+                                    <div class="col-sm-12 col-md-12">
+                                        <div class="form-group position-relative">
+                                            <label for="exampleInputEmail1">Description / Note</label>
+                                            @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
+                                        </div>
+                                    </div>
                                     <div class="col-sm-3 col-xl-2">
                                         <div class="form-group position-relative">
                                             <div class="form-group mt-2">
@@ -261,52 +261,52 @@
                                                 <div class="btn-group btn-group-toggle" data-toggle="buttons">
                                                     <label class="btn btn-outline-dark @(Model.EnableServiceItems ? "active" : "")">
                                                         @Html.RadioButtonFor(m => m.EnableServiceItems, true, new
-                                                            {
-                                                                id = "EnableServiceItems_Yes",
-                                                                autocomplete = "off",
-                                                                onchange = "onEnableServiceItemsChanged(this)"
-                                                            }) Yes
-                                                    </label>
-                                                    <label class="btn btn-outline-dark @(!Model.EnableServiceItems ? "active" : "")">
-                                                        @Html.RadioButtonFor(m => m.EnableServiceItems, false, new
-                                                            {
-                                                                id = "EnableServiceItems_No",
-                                                                autocomplete = "off",
-                                                                onchange = "onEnableServiceItemsChanged(this)"
-                                                            }) No
-                                                    </label>
-                                                </div>
+                                                        {
+                                                            id = "EnableServiceItems_Yes",
+                                                                                                        autocomplete = "off",
+                                                                                                        onchange = "onEnableServiceItemsChanged(this)"
+                                                                                                        }) Yes
+                                                </label>
+                                                <label class="btn btn-outline-dark @(!Model.EnableServiceItems ? "active" : "")">
+                                                    @Html.RadioButtonFor(m => m.EnableServiceItems, false, new
+                                                                                                        {
+                                                            id = "EnableServiceItems_No",
+                                                                                                        autocomplete = "off",
+                                                                                                        onchange = "onEnableServiceItemsChanged(this)"
+                                                                                                        }) No
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-3 col-xl-2">
+                                    <div class="form-group position-relative">
+                                        <div class="form-group mt-2">
+                                            <label class="d-block">Minimum Required Images</label>
+                                            <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                                <label class="btn btn-outline-dark @(Model.MinimumRequiredImages ? "active" : "")">
+                                                    @Html.RadioButtonFor(m => m.MinimumRequiredImages, true, new
+                                                                                                        {
+                                                            id = "MinimumRequiredImages_Yes",
+                                                                                                        autocomplete = "off",
+                                                                                                        onchange = "onMinimumRequiredImagesChanged(this)"
+                                                                                                        }) Yes
+                                                </label>
+                                                <label class="btn btn-outline-dark @(!Model.MinimumRequiredImages ? "active" : "")">
+                                                    @Html.RadioButtonFor(m => m.MinimumRequiredImages, false, new
+                                                                                                        {
+                                                            id = "MinimumRequiredImages_No",
+                                                                                                        autocomplete = "off",
+                                                                                                        onchange = "onMinimumRequiredImagesChanged(this)"
+                                                                                                        }) No
+                                                </label>
+
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-3 col-xl-2">
-                                        <div class="form-group position-relative">
-                                            <div class="form-group mt-2">
-                                                <label class="d-block">Minimum Required Images</label>
-                                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
-                                                    <label class="btn btn-outline-dark @(Model.MinimumRequiredImages ? "active" : "")">
-                                                        @Html.RadioButtonFor(m => m.MinimumRequiredImages, true, new
-                                                            {
-                                                                id = "MinimumRequiredImages_Yes",
-                                                                autocomplete = "off",
-                                                                onchange = "onMinimumRequiredImagesChanged(this)"
-                                                            }) Yes
-                                                    </label>
-                                                    <label class="btn btn-outline-dark @(!Model.MinimumRequiredImages ? "active" : "")">
-                                                        @Html.RadioButtonFor(m => m.MinimumRequiredImages, false, new
-                                                            {
-                                                                id = "MinimumRequiredImages_No",
-                                                                autocomplete = "off",
-                                                                onchange = "onMinimumRequiredImagesChanged(this)"
-                                                            }) No
-                                                    </label>
-
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    </div>
+                                </div>
 
                                 @Html.HiddenFor(m => m.EnableServiceItems, new { id = "EnableServiceItemsBool" })
                                 <div id="manualServiceItemSection" class="col-md-12" style="display:none">
@@ -321,10 +321,10 @@
                                             <thead>
                                                 <tr>
                                                     <th class="service_col">Service Item</th>
-                                                    <th class="image_count_col">Images Count</th>
-                                                    <th class="">Items Required</th>
                                                     <th class="">Items Uploaded</th>
+                                                    <th class="">Items Required</th>
                                                     <th class="">Images Uploaded</th>
+                                                    <th class="image_count_col">Images Required</th>
                                                     <th class="action_col"></th>
                                                 </tr>
                                             </thead>
@@ -339,24 +339,13 @@
                                                             {
                                                                 seenNames.Add(name);
                                                                 <tr class="service-item-row" data-index="@manualIndex" data-selected-id="@item.ItemCodeId">
-                                                                    <td>
+                                                                    <td style="width: 68%;">
                                                                         <select class="form-control service-item-dropdown"
                                                                                 name="ImageCounts[@manualIndex].ItemCodeId"
                                                                                 required
                                                                                 data-initial="@item.ItemCodeId"></select>
                                                                     </td>
-                                                                    <td>
-                                                                        <input type="number"
-                                                                               class="form-control image-count-input"
-                                                                               name="ImageCounts[@manualIndex].ImageCount"
-                                                                               value="@item.ImageCount" min="0" />
-                                                                    </td>
-                                                                    <td>
-                                                                        <input type="number"
-                                                                               class="form-control"
-                                                                               name="ImageCounts[@manualIndex].ItemsRequired"
-                                                                               value="@item.ItemsRequired" min="0" />
-                                                                    </td>
+
                                                                     <td>
                                                                         <input type="number"
                                                                                class="form-control"
@@ -366,8 +355,21 @@
                                                                     <td>
                                                                         <input type="number"
                                                                                class="form-control"
+                                                                               name="ImageCounts[@manualIndex].ItemsRequired"
+                                                                               value="@item.ItemsRequired" min="0" />
+                                                                    </td>
+
+                                                                    <td>
+                                                                        <input type="number"
+                                                                               class="form-control"
                                                                                name="ImageCounts[@manualIndex].ImagesUploaded"
                                                                                value="@item.ImagesUploaded" readonly />
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="number"
+                                                                               class="form-control image-count-input"
+                                                                               name="ImageCounts[@manualIndex].ImageCount"
+                                                                               value="@item.ImageCount" min="0" />
                                                                     </td>
                                                                     <td class="text-center">
                                                                         <button type="button" class="btn btn-sm btn-danger remove-service-item">
@@ -510,31 +512,32 @@
             function addManualServiceItemRow(index) {
                 const row = `
                     <tr class="service-item-row" data-index="${index}">
-                        <td>
+                        <td style="width: 68%;">
                             <select class="form-control service-item-dropdown"
                                     name="ImageCounts[${index}].ItemCodeId"
                                     required></select>
                         </td>
-                        <td>
-                            <input type="number" class="form-control image-count-input"
-                                   name="ImageCounts[${index}].ImageCount"
-                                   min="0" />
-                        </td>
-                        <td>
-                <input type="number" class="form-control"
-                       name="ImageCounts[${index}].ItemsRequired"
-                       min="0" />
-                        </td>
-                        <td>
+                                                <td>
                 <input type="number" class="form-control"
                        name="ImageCounts[${index}].ItemsUploaded"
                        readonly />
                         </td>
+                <input type="number" class="form-control"
+                       name="ImageCounts[${index}].ItemsRequired"
+                       min="0" />
+                        </td>
+
                         <td>
                 <input type="number" class="form-control"
                        name="ImageCounts[${index}].ImagesUploaded"
                        readonly />
                         </td>
+                        <td>
+                            <input type="number" class="form-control"
+                                   name="ImageCounts[${index}].ImageCount"
+                                   min="0" />
+                        </td>
+                        <td>
                         <td class="text-center">
                             <button type="button" class="btn btn-sm btn-danger remove-service-item">
                                 <i class="fas fa-trash"></i>

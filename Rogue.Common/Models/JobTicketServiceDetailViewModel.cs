@@ -65,6 +65,7 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfEquipmentChargesType { get; set; }
         public List<SelectListItemCustome> ListOfServicePurchaseOrder { get; set; }
         public int RequiredItemCount { get; set; }
+        public int OriginalItemCount { get; set; }
 
         public JobTicketServiceDetailViewModel()
         {
