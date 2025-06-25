@@ -17,6 +17,26 @@
 }
 
 <style type="text/css">
+	.qty-wrapper {
+		position: relative;
+	}
+
+	.qty-wrapper input.qty {
+		width: 100%;
+		box-sizing: border-box;
+		padding-right: 2.5ch;
+	}
+
+	.qty-wrapper::after {
+		content: "/" attr(data-max);
+		position: absolute;
+		top: 50%;
+		right: 0.75rem;
+		transform: translateY(-50%);
+		pointer-events: none;
+		color: #888;
+		font-size: 0.85em;
+	}
 	.img-box .file-img .thumbnail {
 		border-radius: 6px;
 	}

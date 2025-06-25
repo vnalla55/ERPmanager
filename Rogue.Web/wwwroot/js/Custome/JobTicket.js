@@ -9052,7 +9052,11 @@ function GetServicePOItemData(that) {
                 }
 
                 $row.find('.qty').val(result.Data.Quantity);
-               
+                var max = result.Data.RequiredItemCount;
+                $row
+                    .find('.qty-wrapper')
+                    .attr('data-max', max);
+
                 POServiceUOMId = result.Data.UOMforCustomerAndVendorId;
                 POServiceUOMName = result.Data.UOMforCustomerAndVendorName;
 
