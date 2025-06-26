@@ -21,6 +21,7 @@ namespace Rogue.Common.Models
 
         // Optional status or hierarchy fields if needed later
         public int Status { get; set; }
+        public string IsViewOnly { get; set; }
     }
 
     public class JobTicketCategoryViewModelData

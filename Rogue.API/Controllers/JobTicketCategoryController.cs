@@ -176,6 +176,46 @@ namespace Rogue.API.Controllers
 
         #endregion
 
+        #region Edit => GetById
+
+        /// <summary>
+        /// Get afenumber by perticular afe number id from database.
+        /// </summary>
+        /// <param name="jobticketcategoryId">The AFENumber identifier.</param>
+        /// <returns>
+        /// An <see cref="ApiResponseModel"/> containing:
+        /// - A 400 status code if the afeNumberId is empty or null.
+        /// - A 404 status code if the ID is invalid.
+        /// - A 200 status code if the retrieval is successful, with the AFENumber data in the response.
+        /// - A 500 status code if an exception occurs.
+        /// </returns>
+        [HttpGet]
+        [Route("Edit")]
+        public IActionResult Edit(string Id)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (Id == null)
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+
+                    return StatusCode(response.Code, response);
+                }
+                response = _jobTicketCategoryRepo.GetJobTicketCategory(Id);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"AFENumberController Edit - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+        #endregion
+
 
     }
 }

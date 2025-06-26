@@ -154,6 +154,49 @@ function gridLoadHideColumn() {
     });
 }
 
+$(document).on("submit", "#formJobCategory", function (e) {
+    e.preventDefault();
+    var form = $(this);
+
+    form.ajaxSubmit({
+        beforeSubmit: function () {
+            if (!form.valid()) return false;
+        },
+        success: function (res) {
+            if (res.Code == 200) {
+                toastr.success(res.Message, "Success");
+                window.location.href = '/JobTicketCategory/Index';
+            } else {
+                toastr.error(res.Message || "Error");
+            }
+        },
+        error: function () {
+            toastr.error("Server error.");
+        }
+    });
+    return false;
+});
+
+function JobTicketCategoryValidation() {
+    $("#formJobCategory").validate({
+        rules: {
+            Name: { required: true, maxlength: 100 }
+        },
+        highlight: function (element) {
+            $(element).closest('.form-group').addClass('has-error');
+        },
+        unhighlight: function (element) {
+            $(element).closest('.form-group').removeClass('has-error');
+        },
+        errorPlacement: function (error, element) {
+            if (element.parent('.input-group').length) {
+                error.insertAfter(element.parent());
+            } else {
+                error.insertAfter(element);
+            }
+        }
+    });
+}
 
 function gridSaveColumn() {
 
