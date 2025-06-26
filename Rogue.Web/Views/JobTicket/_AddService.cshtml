@@ -4,27 +4,6 @@
     var index = (int)ViewData["Index"];
     var roles = UserSession.UserRoles;
 }
-<style>
-    .qty-wrapper {
-        position: relative;
-    }
-
-        .qty-wrapper input.qty {
-            padding-right: 2.5ch;
-        }
-
-        .qty-wrapper::after {
-            content: "/" attr(data-max);
-            position: absolute;
-            top: 50%;
-            right: 0.75rem;
-            transform: translateY(-50%);
-            pointer-events: none;
-            color: #888;
-            font-size: 0.9em;
-        }
-
-</style>
 <tr class="data-item" data-category="Service" data-index="@index" data-rowid="@Model.Id" data-poid="@Model.PurchaseOrderId" data-itemcodeid="@Model.ServiceId">
 
     @using (Html.BeginCollectionItem("JobTicketServiceDetailViewModels"))
