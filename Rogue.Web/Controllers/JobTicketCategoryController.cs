@@ -311,7 +311,7 @@ namespace Rogue.Web.Controllers
             {
                 TempData["IsListLocation"] = isListlocation;
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobticketCategory/Edit?jobticketcategoryId=" + id, tokenValue);
+                response = _apiHelper.GetAsync("JobticketCategory/Edit?id=" + id, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     JobTicketCategoryViewModel jobTicketCategoryViewModel = JsonConvert.DeserializeObject<JobTicketCategoryViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

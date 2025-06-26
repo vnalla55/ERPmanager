@@ -80,20 +80,20 @@
                 </div>
             }
         </div> *@
-        @*         <div class="col-sm-3 text-sm-right text-left mt-1 mt-sm-0">
+        <div class="col-sm-8 text-right mt-1 mt-sm-0 d-flex justify-content-end align-items-center gap-2">
             @if (isAdmin)
             {
                 <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(2)" title="Approve"><i class="fas fa-check"></i></a>
-                <a class="ml-1 roundbtn" 16:58 05-12-2024 href="javascript:void(0);" onclick="AllJTApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
+                <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllJTApproveOrReject(3)" title="Reject"><i class="far fa-times-circle"></i></a>
                 <a class="ml-1 roundbtn" href="javascript:void(0);" onclick="AllDelete()" title="Delete"><i class='fas fa-trash-alt'></i></a>
             }
-            <a class="roundbtn filter ml-1" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+            <a class="ml-1 roundbtn filter" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
             @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "afenumber" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
             {
-                <a class="ml-1 roundbtn" href="@Url.Action("AddAFENumbers", "AFENumber", new { isListlocation = "No" })" title="Add New"><i class="fas fa-plus"></i></a>
+                <a class="ml-1 roundbtn" href="@Url.Action("AddJobTicketCategory", "JobTicketCategory", new { isListlocation = "No" })" title="Add New"><i class="fas fa-plus"></i></a>
             }
             <a class="ml-1 roundbtn" href="@Url.Action("Index", "Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
-        </div> *@
+        </div>
     </div>
     <div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
         <div class="row mt-3">
@@ -133,12 +133,17 @@
                                     columns.Bound("CreatedByName").Title("Created By").Width(120);
                                     columns.Bound(c => c.Id).Title("Actions").Width(120).HtmlAttributes(new { @class = "text-center" }).HeaderHtmlAttributes(new { @class = "text-center" })
                                     .ClientTemplate(
-                                    "#if(" + isUpdatePermInt + "==1){#" +
-                                    "<a class='grid-icon' href='javascript:void(0);' onclick='onEditClick(\"#= Id #\")' title='Edit'><i class='far fa-edit'></i></a> " +
+                                    "##" +
+                                    "#if(" + isUpdatePermInt + "==1){# " +
+                                    "<a class='grid-icon' href='" + Url.Action("Edit", "JobTicketCategory", new { id = "#= Id #", IsViewOnly = false, isListLocation = "No" }) + "' title='Edit'><i class='far fa-edit'></i></a> " +
+                                    "#}#" +
+                                    "#if(" + isDetailviewPermInt + "==1){# " +
+                                    "<a class='grid-icon' href='" + Url.Action("AddJobTicketCategory", "JobTicketCategory", new { id = "#= Id #", IsViewOnly = true, isListLocation = "No" }) + "' title='View'><i class='far fa-eye'></i></a> " +
                                     "#}#" +
                                     "#if(" + isDeletePermInt + "==1){#" +
-                                    "<a class='grid-icon text-danger' href='javascript:void(0);' onclick='onDeleteClick(\"#= Id #\")' title='Delete'><i class='fas fa-trash-alt'></i></a>" +
-                                    "#}#"
+                                    "<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='onDeleteClick(\"#= Id #\");'><i class='fas fa-trash-alt'></i></span>" +
+                                    "#}#" +
+                                    "##"
                                     );
                                 })
                                 .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;width: 100%;overflow-x:auto;" })

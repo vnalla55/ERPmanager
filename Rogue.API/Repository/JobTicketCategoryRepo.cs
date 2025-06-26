@@ -89,11 +89,18 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetJobTicketCategory(long categoryId)
+        public ApiResponseModel GetJobTicketCategory(string Id)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                if (!long.TryParse(Id, out long categoryId))
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "Invalid ID format.";
+                    return response;
+                }
+
                 var jobTicketCategory = (from c in db.JobTicketCategory
                                          join u in db.Users on c.CreatedBy equals u.ID into uu
                                          from usr in uu.DefaultIfEmpty()
