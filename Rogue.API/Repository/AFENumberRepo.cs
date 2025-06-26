@@ -381,17 +381,17 @@ namespace Rogue.API.Repository
                             ItemsRequired = x.ItemsRequired
                         }).ToList();
 
-                    // Fetch AFENumber string for matching with JobTicket.AFENumber (not ID)
+                    // Fetch AFENumber string for matching with JobTicket.AFENumber
                     string afeNumberString = aFENumberViewModel.AFENumberOrAFEProperty;
 
                     //Sum of Quantity per ItemCodeId from JobTicketServiceDetail
                     var itemUploadMap = (from detail in db.JobTicketServiceDetail
                                          join jt in db.JobTicket on detail.JobTicketId equals jt.JobTicketId
                                          where jt.AFENumber == afeNumberString
-                                               && jt.ApprovedStatus != (int)StatusEnum.Deleted
+                                               && jt.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                && detail.ItemCodeId != null
                                          group detail by detail.ItemCodeId into g
-                                         where g.Key != null // <-- prevent null key
+                                         where g.Key != null 
                                          select new
                                          {
                                              ItemCodeId = g.Key,
@@ -404,7 +404,7 @@ namespace Rogue.API.Repository
                                           where jt.AFENumber == afeNumberString
                                                 && doc.ItemCodeId != null
                                           group doc by doc.ItemCodeId into g
-                                          where g.Key != null // <-- prevent null key
+                                          where g.Key != null
                                           select new
                                           {
                                               ItemCodeId = g.Key,
@@ -1083,7 +1083,8 @@ namespace Rogue.API.Repository
         public List<object> GetActiveItemCodesWithImageCount()
         {
             var items = db.ItemCode
-                .Where(x => x.Status == (int)StatusEnum.Active)
+                .Where(x => x.Status == (int)StatusEnum.Active
+                            && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
                 .Select(x => new
                 {
                     ItemCodeId = x.ItemCodeId,
