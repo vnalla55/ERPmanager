@@ -962,7 +962,8 @@ function GetServicePOItemDataMV(that) {
                 $('#divLoading').hide();
             } else {
                 clearTRValue(that);
-
+                $row = $(that).closest('.container-fluid');
+                $row.find('.listEquipCharges').prop('disabled', false)
                 // Populate UOM dropdown
                 $(that).closest('.container-fluid').find('.listEquipCharges').empty();
                 $(that).closest('.container-fluid').find('.listEquipCharges').append("<option value>-- Select --</option>");
@@ -971,7 +972,14 @@ function GetServicePOItemDataMV(that) {
                         $(that).closest('.container-fluid').find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
                     }
                 }
-
+                if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
+                    if ($row.find(".listEquipCharges option[value='" + result.Data.UOMforCustomerAndVendorId + "']").length === 0) {
+                        $row.find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + result.Data.UOMforCustomerAndVendorId + "'>" + result.Data.UOMforCustomerAndVendorName + "</option>");
+                    }
+                    $row.find('.listEquipCharges').val(POServiceUOMId);
+                    $row.find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
+                    $row.find('.listEquipCharges').prop('disabled', false).trigger('change');
+                }
                 // Set selected UOM value
                 $(that).closest('.container-fluid').find('.qty').val(result.Data.Quantity);
                 var selectedUOMId = result.Data.UOMforCustomerAndVendorId;
