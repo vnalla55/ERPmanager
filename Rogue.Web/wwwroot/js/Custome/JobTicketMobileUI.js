@@ -924,6 +924,8 @@ function GetServicePOItemDataMV(that) {
 
     var BillType = $('#BillingTypeId').find(":selected").text();
     var ProjectId = $("#ProjectId").val();
+    var ItemCategories = $("#ItemClassIds").val();
+    var afeNumber = $("#AFENumber").val();
 
     var IsCheckInProject = false;
 
@@ -946,7 +948,17 @@ function GetServicePOItemDataMV(that) {
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, subCustomerId: subCusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
+        data: {
+            itemCategories: ItemCategories,
+            serviceId: ServicesId,
+            purchaseId: POId,
+            projectId: ProjectId,
+            custId: cusId,
+            subCustomerId: subCusId,
+            isAsset: isAsset,
+            IsCheckInProject: IsCheckInProject,
+            afeNumber: afeNumber
+        },
         success: function (result) {
             if (result == "") {
                 $('#divLoading').hide();
@@ -982,6 +994,19 @@ function GetServicePOItemDataMV(that) {
                 }
                 // Set selected UOM value
                 $(that).closest('.container-fluid').find('.qty').val(result.Data.Quantity);
+                var $qtyWrapper = $(that).closest('.container-fluid').find('.qty-wrapper');
+                var max = result.Data.RequiredItemCount;
+
+                // Set attribute
+                $qtyWrapper.attr('data-max', max);
+
+                // Remove existing label if present
+                $qtyWrapper.find('.required-count-label').remove();
+
+                // Append new label
+                $qtyWrapper.append(
+                    `<span class="required-count-label" style="position: absolute; top: 50%; right: 0.75rem; transform: translateY(-50%); font-size: 0.85em; color: #888;">/${max}</span>`
+                );
                 var selectedUOMId = result.Data.UOMforCustomerAndVendorId;
                 var selectedUOMName = result.Data.UOMforCustomerAndVendorName;
 
