@@ -9019,6 +9019,7 @@ var POServiceUOMName;
 function GetServicePOItemData(that) {
     var $row = $(that).closest('tr').length > 0 ? $(that).closest('tr') : $(that).closest('.container-fluid');
     var ItemCategories = $("#ItemClassIds").val();
+    var afeNumber = $("#AFENumber").val();
 
     $row.find('.listEquipCharges').empty();
     $row.find('.listEquipCharges').append("<option value>-- Select --</option>");
@@ -9047,7 +9048,7 @@ function GetServicePOItemData(that) {
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { itemCategories: ItemCategories, serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, subCustomerId: subCustomerId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
+        data: { itemCategories: ItemCategories, serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, subCustomerId: subCustomerId, isAsset: isAsset, IsCheckInProject: IsCheckInProject, afeNumber: afeNumber },
         success: function (result) {
             if (result == "") {
                 POServiceUOMId = '';
@@ -9072,6 +9073,11 @@ function GetServicePOItemData(that) {
                 }
 
                 $row.find('.qty').val(result.Data.Quantity);
+                var max = result.Data.RequiredItemCount;
+                $row
+                    .find('.qty-wrapper')
+                    .attr('data-max', max);
+
                 POServiceUOMId = result.Data.UOMforCustomerAndVendorId;
                 POServiceUOMName = result.Data.UOMforCustomerAndVendorName;
 

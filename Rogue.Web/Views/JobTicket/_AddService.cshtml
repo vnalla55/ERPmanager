@@ -112,7 +112,17 @@
                 }
             </div>
         </td>
-        <td style="width:9%" class="qty-wrapper" data-max="5"> @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control qty text-right", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })</td>
+        <td class="qty-wrapper" data-max="@Model.RequiredItemCount" style="width:9%">
+            @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new
+                {
+                    @class = "form-control qty text-right",
+                    @type = "number",
+                    @step = "any",
+                    min = "0",
+                    onchange = "CalculationTaxesPOS(this,true,6);",
+                    oninput = "this.value = Math.abs(this.value)"
+                })
+        </td>
         @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
         {
             <td width="10%">

@@ -1,0 +1,160 @@
+﻿@model Rogue.Common.Models.JobTicketCategoryViewModel
+@{
+    if (Model.Id != 0)
+        ViewData["Title"] = "Solo Manager | Edit Job Category";
+    else
+        ViewData["Title"] = "Solo Manager | Add Job Category";
+
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var isListLocation = TempData["IsListLocation"];
+}
+<style>
+
+    .service_table tr th {
+        border: none;
+        vertical-align: middle;
+        white-space: nowrap;
+        padding: 2px 4px;
+    }
+
+    .service_table tr td {
+        border: none;
+        vertical-align: middle;
+        padding: 0 4px 8px;
+    }
+
+    .service_table .date_col {
+        max-width: 200px;
+        width: 200px;
+        min-width: 200px;
+        text-align: center;
+    }
+
+    .service_table .image_count_col {
+        max-width: 93px;
+        width: 93px;
+        min-width: 93px;
+        text-align: center;
+    }
+
+    .service_table .action_col {
+        max-width: 50px;
+        width: 50px;
+        min-width: 50px;
+    }
+
+    .service_table input.form-control {
+        max-width: 192px;
+        padding: 6px 6px 6px 9px;
+    }
+
+    .service_table .select2-selection.select2-selection--single {
+        padding-left: 3px !important;
+        padding-right: 0 !important;
+    }
+</style>
+<div class="container-fluid">
+    <div class="row align-items-center">
+        <div class="col-sm-12">
+            <div class="border-bottom pbp10">
+                <div class="row align-items-center">
+                    <div class="col-sm-7 headNavigation">
+                        @if (ViewBag.IsViewOnly)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">View JobTicket Category</h1>
+                            @Html.HiddenFor(p => p.IsViewOnly, new { @value = true })
+                        }
+                        else if (Model.Id != 0)
+                        {
+                            <h1 class="font-size20 text-danger d-inline-block">
+                                <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+                                <a href="@Url.Action("Index", "JobTicketCategory", new { isListlocation = "Yes" })" class="text-danger">Job Ticket Category</a>  &gt;
+                                Edit Job Ticket Category &nbsp;
+                            </h1>
+                            <span>&nbsp;&nbsp; : @Model.Name </span>
+                        }
+                        else
+                        {
+                            @if (isListLocation.ToString() == "No")
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+                                    <a href="@Url.Action("Index", "JobTicketCategory", new { isListlocation = "Yes" })" class="text-danger">AFEs</a>  &gt;
+                                    Add Job Ticket Category
+                                </h1>
+                            }
+                            else
+                            {
+                                <h1 class="font-size20 text-danger d-inline-block">
+                                    <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
+                                    Add Job Ticket Category
+                                </h1>
+                            }
+                        }
+                    </div>
+                    <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+                        @if (isListLocation.ToString() == "No")
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "JobTicketCategory")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                        else
+                        {
+                            <a class="ml-1 roundbtn" href="@Url.Action("Index", "Receivables")" title="Back"><i class="fas fa-arrow-left"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+@using (Html.BeginForm("SaveOrUpdate", "JobTicketCategory", FormMethod.Post, new { @id = "formJobCategory", enctype = "multipart/form-data" }))
+{
+        <div class="row mt-3 mb-2">
+            <div class="col-md-12">
+                <div class="bg-white boxshadow h-100">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="p-3">
+                                <div class="row gutter-20">
+                                    <div class="col-sm-6 col-lg-4">
+                                        <div class="form-group position-relative">
+                                            <div class="form-group position-relative">
+                                                @Html.HiddenFor(m => m.Id, new { id = "JobCategoryId" })
+                                                @Html.LabelFor(p => p.Name, "Job Category")
+                                                <samp class="text-danger">*</samp>
+                                                @Html.TextBoxFor(p => p.Name, "", new { @class = "form-control", @maxlength = "100" })
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-12 mt-3 text-right">
+                @if (isListLocation.ToString() == "No")
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/JobTicketCategory/Index'">Cancel</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/Receivables/Index'">Cancel</button>
+                }
+                @if (!ViewBag.IsViewOnly)
+                {
+                    <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+                }
+            </div>
+        </div>
+}
+
+@section Scripts {
+        <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+        <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+        <script src="@Url.Content("~/js/Custome/JobTicketCategory.js")" asp-append-version="true"></script>
+        <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+        <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+}

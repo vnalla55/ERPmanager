@@ -19,6 +19,7 @@ namespace Rogue.Common.DBModels
         public Guid ItemCodeId { get; set; }
 
         public int ImageCount { get; set; }
+        public int? ItemsRequired { get; set; }
 
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 

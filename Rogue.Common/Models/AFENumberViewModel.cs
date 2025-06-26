@@ -118,17 +118,13 @@ namespace Rogue.Common.Models
         public Guid ItemCodeId { get; set; }
         public string ItemCodeName { get; set; }
         public int ImageCount { get; set; }
+        public int? ItemsRequired { get; set; }      
+        public int? ItemsUploaded { get; set; }     
+        public int? ImagesUploaded { get; set; }
         public DateTime? ReceivedDate { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? DueDate { get; set; }
         public DateTime? EndDate { get; set; }
-    }
-
-    public class ItemCodeDropdownModel
-    {
-        public Guid ItemCodeId { get; set; }
-        public string ItemCodeName { get; set; }
-        public int RequiredImageCount { get; set; }
     }
 
     public class SaveManualImageRequest
