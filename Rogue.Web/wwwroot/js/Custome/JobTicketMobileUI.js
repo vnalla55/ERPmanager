@@ -1433,6 +1433,9 @@ function SetEquipmentRateMV(that) {
         $(that).closest("div.table-column").find(".txtTaxAmount").val(0);
         return;
     }
+    var subCusId = $("#SubCustomerId").val();
+    if (subCusId != undefined && subCusId > 0)
+        supId = subCusId;
     $.ajax({
         type: "GET",
         data: { customerId: supId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
@@ -1514,6 +1517,9 @@ function SetHaulRateMV(that) {
         $(that).closest("div.table-column").find(".txtTaxAmount").val(0);
         return;
     }
+    var subCusId = $("#SubCustomerId").val();
+    if (subCusId != undefined && subCusId > 0)
+        cusId = subCusId;
     $.ajax({
         type: "GET",
         data: { customerId: supId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
@@ -1596,6 +1602,9 @@ function SetServiceRateMV(that) {
         $(that).closest("div.table-column").find(".txtTaxAmount").val(0);
         return;
     }
+    var subCusId = $("#SubCustomerId").val();
+    if (subCusId != undefined && subCusId > 0)
+        supId = subCusId;
     $.ajax({
         type: "GET",
         data: { customerId: supId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },

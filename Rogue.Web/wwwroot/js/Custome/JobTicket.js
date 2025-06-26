@@ -1837,7 +1837,7 @@ $(document).ready(function () {
                     '</tr>';
                 $('#tblFleetSumary').append(html);
 
-
+                debugger;
                 var mvhtml = `<div class="row mvfleetsummryrow">
     <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
@@ -1915,12 +1915,16 @@ $(document).ready(function () {
         $("#mobileviewjtfleet .container-fluid").each(function (index, element) {
             var row = $(this);
             var totalRows = $("#mobileviewjtfleet .container-fluid").length;
+            if (!isMobileView) {
             if (index < (totalRows / 2) + 1) {
                 return true;
+                }
             }
             var Fleet = {};
             var skillsSelect = row.find("#FleetPOListIds");
             Fleet.POName = skillsSelect.find(':selected').text();
+            Fleet.ItemClass = row.find(".item-class-dropdown option:selected").text();
+
             if (Fleet.POName == "" || Fleet.POName == undefined || Fleet.POName == "-- Select --") {
                 if (Fleet.POName == "-- Select --" || Fleet.POName.length > 1000) {
                     Fleet.POName = "";
