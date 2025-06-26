@@ -9027,7 +9027,8 @@ function SetServicePoBlankItemToGrid() {
 var POServiceUOMId;
 var POServiceUOMName;
 function GetServicePOItemData(that) {
-    var $row = $(that).closest('tr').length > 0 ? $(that).closest('tr') : $(that).closest('.container-fluid');
+    //var $row = $(that).closest('tr').length > 0 ? $(that).closest('tr') : $(that).closest('.container-fluid');
+    var $row = $(that).closest('.data-item');
     var ItemCategories = $("#ItemClassIds").val();
     var afeNumber = $("#AFENumber").val();
 
@@ -9084,7 +9085,9 @@ function GetServicePOItemData(that) {
 
                 $row.find('.qty').val(result.Data.Quantity);
                 var max = result.Data.RequiredItemCount;
-                $row.find('.qty-wrapper, .table-column-content .qty-wrapper').attr('data-max', max);
+                $row.find('.qty-wrapper').attr('data-max', max);
+                console.log("Resolved max:", max);
+                console.log("qty-wrapper found in row:", $row.find('.qty-wrapper'));
                 POServiceUOMId = result.Data.UOMforCustomerAndVendorId;
                 POServiceUOMName = result.Data.UOMforCustomerAndVendorName;
 
