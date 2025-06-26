@@ -1164,9 +1164,22 @@ $(document).ready(function () {
     });
 
     function PrepareSummary() {
-        const isRateVisible = $("th:contains('Rate ($)')").is(":visible");
-        const isTaxVisible = $("th:contains('Tax')").is(":visible");
-        const isTotalVisible = $("th:contains('Total ($)')").is(":visible");
+
+        let isRateVisible = $("th:contains('Rate ($)')").is(":visible");
+        if (!isRateVisible) {
+            isRateVisible = $("input.employeeRate").is(":visible");
+        }
+        let isTaxVisible = isRateVisible
+        //if (!isTaxVisible) {
+        //    isTaxVisible = $("input.IsTaxApply.chkMarkUpMV").is(":visible");
+        //}
+        let isTotalVisible = isRateVisible
+        //if (!isTotalVisible) {
+        //    isTotalVisible = $("input.ttlItem").is(":visible");
+        //}
+
+        console.log(isRateVisible, isTaxVisible, isTotalVisible);
+
         $('#tblEmployeesSumary tbody tr').html("");
         $(".mvempsummryrow").remove();
         var TotalTax = 0;
@@ -1824,7 +1837,7 @@ $(document).ready(function () {
                     '</tr>';
                 $('#tblFleetSumary').append(html);
 
-
+                debugger;
                 var mvhtml = `<div class="row mvfleetsummryrow">
     <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
@@ -1902,12 +1915,16 @@ $(document).ready(function () {
         $("#mobileviewjtfleet .container-fluid").each(function (index, element) {
             var row = $(this);
             var totalRows = $("#mobileviewjtfleet .container-fluid").length;
+            if (!isMobileView) {
             if (index < (totalRows / 2) + 1) {
                 return true;
+                }
             }
             var Fleet = {};
             var skillsSelect = row.find("#FleetPOListIds");
             Fleet.POName = skillsSelect.find(':selected').text();
+            Fleet.ItemClass = row.find(".item-class-dropdown option:selected").text();
+
             if (Fleet.POName == "" || Fleet.POName == undefined || Fleet.POName == "-- Select --") {
                 if (Fleet.POName == "-- Select --" || Fleet.POName.length > 1000) {
                     Fleet.POName = "";
@@ -2316,7 +2333,6 @@ $(document).ready(function () {
                 $(`#images-container-${Serviceindex} img`).each(function () {
                     imageshtml += `<div>${$(this).prop('outerHTML')}</div>`;
                 });
-
                 html = '<tr>' +
                     '<td>' + Service.ItemClass + '</td>' +
                     '<td>' + Service.POName + '</td>' +
@@ -2337,6 +2353,7 @@ $(document).ready(function () {
                     '</tr>';
 
                 $('#tblServicesSumary').append(html);
+                SubTotal += parseFloat(Service.Total);
             }
         });
 
@@ -2401,8 +2418,8 @@ $(document).ready(function () {
     <div class="col-12 col-sm-6">
         <div class="table-column-head">Quantity</div>
         <div class="table-column-content">${Service.Quantity}</div>
-    </div>
-    ${isRateVisible ? `
+    </div>`
+    mvhtml += `    ${isRateVisible ? `
     <div class="col">
         <div class="table-column-head">Rate ($)</div>
         <div class="table-column-content">${parseFloat(Service.Rate).toFixed(2)}</div>
@@ -2422,7 +2439,10 @@ $(document).ready(function () {
     <div class="col-12 col-sm-12">
         <div class="table-column-head">Total ($)</div>
         <div class="table-column-content">${parseFloat(Service.Total).toFixed(2)}</div>
-    </div>` : ''}
+    </div>` : ''}`
+
+
+    mvhtml +=`
 </div>
 <div class="row mvservicesummryrow">
     <div class="col">
@@ -2448,7 +2468,7 @@ $(document).ready(function () {
                 if (row.find(".IsTaxApply").is(":checked")) {
                     TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
                 }
-                SubTotal = SubTotal + (parseFloat(Service.Quantity) * parseFloat(Service.Rate));
+                SubTotal += parseFloat(Service.Total);
             }
         });
 
@@ -2685,8 +2705,9 @@ $(document).ready(function () {
             }
         });
         if (isTotalVisible) {
-            $("#lblTaxTotal").text(TotalTax.toFixed(3));
-            $("#lblSubTotal").text(SubTotal.toFixed(2));
+            console.log(typeof SubTotal, SubTotal);
+            $("#lblTaxTotal").text((+TotalTax).toFixed(3));
+            $("#lblSubTotal").text((+SubTotal).toFixed(2));
             $("#lblGrandTotal").text((TotalTax + SubTotal).toFixed(2));
         } else {
             $(".summaryHideWhenUser").hide();
@@ -6779,6 +6800,7 @@ function LineItemsValidation() {
     var hau = 0;
     var ser = 0;
     var mat = 0;
+    if (!isMobileView) {
     $('tr.data-item').each(function () {
         if ($(this).find('div.has-error').length > 0) {
             var tableId = $(this).closest('table').attr('id');
@@ -6807,6 +6829,7 @@ function LineItemsValidation() {
             });
         }
     });
+    
     if (emp > 0) {
         $('#EmployeeTab').css({
             color: "red",
@@ -6866,6 +6889,7 @@ function LineItemsValidation() {
         $('#MaterialTab').css({
             color: "#212529"
         });
+        }
     }
 }
 
@@ -6889,11 +6913,13 @@ function JobTicketValidation() {
             },
             highlight: function (element) {
                 $(element).closest('.form-group').addClass('has-error');
+                if (!isMobileView)
                 LineItemsValidation();
             },
             unhighlight: function (element) {
                 $(element).closest('.form-group').removeClass('has-error');
                 $(element).next('br').remove();
+                if (!isMobileView)
                 LineItemsValidation();
             },
             errorPlacement: function (error, element) {
@@ -6907,9 +6933,11 @@ function JobTicketValidation() {
                     error.insertBefore(element);
                     $('<br/>').insertAfter(error);
                 }
+                if (!isMobileView)
                 LineItemsValidation();
             },
             invalidHandler: function (event, validator) {
+                if (!isMobileView) {
                 if (validator.errorList.length) {
                     const fieldName = validator.errorList[0].element.name;
                     let message = `Please Select ${fieldName}`;
@@ -6927,10 +6955,12 @@ function JobTicketValidation() {
                         message = "Please Select the required fields in material tab";
                     }
                     toastr.info(message, "Validation");
+                    }
+                    LineItemsValidation();
                 }
-                LineItemsValidation();
             }
         });
+    if (!isMobileView) {
         var selectedText = $(".listEmpCharges option:selected").text();
         if (selectedText.toLowerCase().startsWith("hourly") || selectedText.toLowerCase().startsWith("daily")) {
             jQuery.validator.addClassRules('startTime', {
@@ -6940,6 +6970,7 @@ function JobTicketValidation() {
                 required: true
             });
         }
+    }
         //jQuery.validator.addClassRules('listConEmployee', {
         //    required: true
         //});
@@ -8996,7 +9027,8 @@ function SetServicePoBlankItemToGrid() {
 var POServiceUOMId;
 var POServiceUOMName;
 function GetServicePOItemData(that) {
-    var $row = $(that).closest('tr').length > 0 ? $(that).closest('tr') : $(that).closest('.container-fluid');
+    //var $row = $(that).closest('tr').length > 0 ? $(that).closest('tr') : $(that).closest('.container-fluid');
+    var $row = $(that).closest('.data-item');
     var ItemCategories = $("#ItemClassIds").val();
     var afeNumber = $("#AFENumber").val();
 
@@ -9053,10 +9085,9 @@ function GetServicePOItemData(that) {
 
                 $row.find('.qty').val(result.Data.Quantity);
                 var max = result.Data.RequiredItemCount;
-                $row
-                    .find('.qty-wrapper')
-                    .attr('data-max', max);
-
+                $row.find('.qty-wrapper').attr('data-max', max);
+                console.log("Resolved max:", max);
+                console.log("qty-wrapper found in row:", $row.find('.qty-wrapper'));
                 POServiceUOMId = result.Data.UOMforCustomerAndVendorId;
                 POServiceUOMName = result.Data.UOMforCustomerAndVendorName;
 

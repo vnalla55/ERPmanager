@@ -509,7 +509,7 @@
                 });
             });
 
-            function addManualServiceItemRow(index) {
+                        function addManualServiceItemRow(index) {
                 const row = `
                     <tr class="service-item-row" data-index="${index}">
                         <td style="width: 68%;">
@@ -517,27 +517,26 @@
                                     name="ImageCounts[${index}].ItemCodeId"
                                     required></select>
                         </td>
-                                                <td>
-                <input type="number" class="form-control"
-                       name="ImageCounts[${index}].ItemsUploaded"
-                       readonly />
-                        </td>
-                <input type="number" class="form-control"
-                       name="ImageCounts[${index}].ItemsRequired"
-                       min="0" />
-                        </td>
-
                         <td>
-                <input type="number" class="form-control"
-                       name="ImageCounts[${index}].ImagesUploaded"
-                       readonly />
+                            <input type="number" class="form-control"
+                                   name="ImageCounts[${index}].ItemsUploaded"
+                                   readonly />
                         </td>
                         <td>
                             <input type="number" class="form-control"
-                                   name="ImageCounts[${index}].ImageCount"
+                                   name="ImageCounts[${index}].ItemsRequired"
                                    min="0" />
                         </td>
                         <td>
+                            <input type="number" class="form-control"
+                                   name="ImageCounts[${index}].ImagesUploaded"
+                                   readonly />
+                        </td>
+                        <td>
+                            <input type="number" class="form-control image-count-input"
+                                   name="ImageCounts[${index}].ImageCount"
+                                   min="0" />
+                        </td>
                         <td class="text-center">
                             <button type="button" class="btn btn-sm btn-danger remove-service-item">
                                 <i class="fas fa-trash"></i>

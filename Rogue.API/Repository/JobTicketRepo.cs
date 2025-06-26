@@ -619,7 +619,7 @@ namespace Rogue.API.Repository
                         {
                             foreach (var item in request.JobTicketDocumentsViewModels)
                             {
-                                if (item.RowId != 0 || item.ItemCodeId != null || item.PurchaseOrderId != null)
+                                if (item.RowId != null || item.ItemCodeId != null || item.PurchaseOrderId != null)
                                     continue;
 
                                 if (item.file != null && !string.IsNullOrEmpty(item.DocumentId.ToString()))
