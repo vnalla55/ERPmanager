@@ -461,6 +461,10 @@ namespace Rogue.API.Repository
                     if (request.JobTicketId != Guid.Empty)//Update
                     {
                         jobTicket = db.JobTicket.FirstOrDefault(p => p.JobTicketId == request.JobTicketId);
+                        if(jobTicket.JobTicketNo != request.JobTicketNo)
+                        {
+                            jobTicket.JobTicketNo = request.JobTicketNo;
+                        }
                         if (!string.IsNullOrEmpty(jobTicket.JobTicketPdf))
                         {
                             doc.DeleteImage(jobTicket.JobTicketPdf, ImageTypeEnum.JobTicketFile, _hostEnvironment);
@@ -5559,7 +5563,7 @@ namespace Rogue.API.Repository
                                                        select new JobTicketServiceDetailViewModel()
                                                        {
                                                            PurchaseOrderDetailId = pod.PurchaseOrderDetailId,
-                                                           Quantity = 1,
+                                                           Quantity = db.JobTicketServiceDetail.Where(c => c.ServiceId == serviceId).Select(c => c.Quantity).FirstOrDefault(),
                                                            Rate = 0,
                                                            IsTaxApply = false,
                                                            TaxAmount = 0,
@@ -5647,7 +5651,7 @@ namespace Rogue.API.Repository
                     {
                         jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel()
                         {
-                            Quantity = 1,
+                            Quantity = db.JobTicketServiceDetail.Where(c=>c.ServiceId == serviceId).Select(c=>c.Quantity).FirstOrDefault(),
                             Rate = cpsDetail.Price,
                             UOMforCustomerAndVendorId = cpsDetail.UOMForCustomerAndVendorId,
                             UOMforCustomerAndVendorName = cpsDetail.UOMName,

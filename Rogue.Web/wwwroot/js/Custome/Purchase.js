@@ -1464,10 +1464,11 @@ $(document).ready(function () {
                     if (!item.id) return item.text;
                     const itemCodeName = item.text || '';
                     const itemName = item.ItemName || '';
+                    //<div style="width: 45%; font-weight: 600;">${itemCodeName}</div>
                     return $(`
                     <div style="display: flex; justify-content: space-between; width: 450px;">
-            <div style="width: 45%; font-weight: 600;">${itemCodeName}</div>
-            <div style="width: 50%; font-size: 12px; color: #666;">${itemName}</div>
+            
+            <div style="width: 100%; font-size: 12px; color: #666;">${itemName}</div>
         </div>`);
                 },
                 templateSelection: function (item) {
