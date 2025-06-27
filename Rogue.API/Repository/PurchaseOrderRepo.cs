@@ -14091,7 +14091,7 @@ namespace Rogue.API.Repository
                 bool hasMore = baseQuery.Skip(page * pageSize).Any();
                 if (page == 1)
                 {
-                    results.Insert(0, new ItemCodeSelectListData { text = "+ Add New Item", id = "-1" });
+                    results.Insert(0, new ItemCodeSelectListData { ItemName = "+ Add New Item", id = "-1" });
 
                 }
                 response.Data = new ItemCodePaginationModel
