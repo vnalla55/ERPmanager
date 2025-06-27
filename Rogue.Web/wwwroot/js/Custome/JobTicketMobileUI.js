@@ -943,12 +943,14 @@ function GetServicePOItemDataMV(that) {
 
     var cusId = $("#CustomerId").val();
     var subCusId = $("#SubCustomerId").val();
+    var jobticketId = $("#JobTicketId").val();
 
     var _url = '/JobTicket/GetServicePOItemDetails';
     $.ajax({
         url: _url,
         type: 'POST',
         data: {
+            jobticketId: jobticketId,
             itemCategories: ItemCategories,
             serviceId: ServicesId,
             purchaseId: POId,
