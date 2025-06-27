@@ -17,26 +17,39 @@
 }
 
 <style type="text/css">
+	input[type=number]::-webkit-inner-spin-button,
+	input[type=number]::-webkit-outer-spin-button {
+		-webkit-appearance: none;
+		margin: 0;
+	}
+
+	input[type=number] {
+		-moz-appearance: textfield;
+	}
 	.qty-wrapper {
 		position: relative;
 	}
 
-	.qty-wrapper input.qty {
-		width: 100%;
-		box-sizing: border-box;
-		padding-right: 2.5ch;
+	td.qty-wrapper {
+		min-width: 95px;
 	}
+		.qty-wrapper input.qty {
+			width: 100%;
+			box-sizing: border-box;
+			padding-right: 4.5ch;
+			padding-left: 6px;
+		}
 
-	.qty-wrapper::after {
-		content: "/" attr(data-max);
-		position: absolute;
-		top: 50%;
-		right: 0.75rem;
-		transform: translateY(-50%);
-		pointer-events: none;
-		color: #888;
-		font-size: 0.85em;
-	}
+		.qty-wrapper::after {
+			content: "/" attr(data-max);
+			position: absolute;
+			top: 50%;
+			right: 0.75rem;
+			transform: translateY(-90%);
+			pointer-events: none;
+			color: #888;
+			font-size: 1em;
+		}
 	.img-box .file-img .thumbnail {
 		border-radius: 6px;
 	}

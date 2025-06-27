@@ -583,7 +583,20 @@
                                                         <span class="fw-bold small ml-2">${data.text}</span>
                                                     </div>`;
                                 },
-                                escapeMarkup: function (markup) { return markup; }
+                                escapeMarkup: function (markup) { return markup; },
+                                matcher: function(params, data) {
+                                    if ($.trim(params.term) === '') return data;
+
+                                    const term = params.term.toLowerCase();
+                                    const text = data.text.toLowerCase();
+                                    const desc = ($(data.element).data("description") || '').toLowerCase();
+
+                                    if (text.includes(term) || desc.includes(term)) {
+                                        return data;
+                                    }
+
+                                    return null;
+                                }
                             });
 
                             //FORCE BINDING after select2 initialized
