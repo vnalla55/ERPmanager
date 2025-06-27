@@ -290,6 +290,7 @@
 				<div class="border-bottom pbp10">
 					<div class="row align-items-center">
 						<div class="col-10 col-sm-6 col-md-4 headNavigation order-1">
+							@Html.HiddenFor(p => p.JobTicketId, new { id = "JobTicketId" })
 							@if (ViewBag.IsViewOnly)
 							{
 								<h1 class="font-size20 text-danger d-inline-block">Job Ticket</h1>
@@ -432,7 +433,6 @@
 													<input type="hidden" class="hndServicePOIds" value="@Model.ServicesPOListIds" />
 													<input type="hidden" class="hndMaterialPOIds" value="@Model.MaterialPOListIds" />*@
 														<input type="hidden" class="hdnCustomerForemanId" value="@Model.CustomerForemanId" />
-														@Html.HiddenFor(p => p.JobTicketId, new { id = "JobTicketId" })
 														@Html.HiddenFor(p => p.JobTicketNo)
 														<input type="hidden" class="hndCustomerSalesTaxTypeId" value="@Model.CustomerSalesTaxTypeId" />
 														<input type="hidden" class="hndTaxPercentage" value="@Model.TaxPercentage" />

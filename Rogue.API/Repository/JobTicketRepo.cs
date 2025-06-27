@@ -5536,7 +5536,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetServicePOItem(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber)
+        public ApiResponseModel GetServicePOItem(Guid jobticketId, Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -5640,6 +5640,26 @@ namespace Rogue.API.Repository
                     // Step 4: Populate the ViewModel if found
                     if (cpsDetail != null)
                     {
+                        if (jobticketId == Guid.Empty)
+                        {
+                            jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel()
+                            {
+                                Quantity = 1,
+                                Rate = cpsDetail.Price,
+                                UOMforCustomerAndVendorId = cpsDetail.UOMForCustomerAndVendorId,
+                                UOMforCustomerAndVendorName = cpsDetail.UOMName,
+                                IsRateFromMarkup = false,
+                                ListOfEquipmentChargesType = new List<SelectListItem>
+            {
+                new SelectListItem
+                {
+                    Text = cpsDetail.UOMName,
+                    Value = cpsDetail.UOMForCustomerAndVendorId.ToString()
+                }
+                    }
+                            };
+                        }
+                        else { 
                         jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel()
                         {
                             Quantity = db.JobTicketServiceDetail.Where(c=>c.ServiceId == serviceId).Select(c=>c.Quantity).FirstOrDefault(),
@@ -5656,6 +5676,7 @@ namespace Rogue.API.Repository
                 }
                     }
                         };
+                        }
                         if (!string.IsNullOrEmpty(afeNumber))
                         {
                             var afe = db.AFENumber

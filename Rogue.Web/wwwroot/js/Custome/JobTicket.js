@@ -9054,12 +9054,13 @@ function GetServicePOItemData(that) {
     var ServicesId = $(that).val().split(',')[1];
     var cusId = $("#CustomerId").val();
     var subCustomerId = $("#SubCustomerId").val();
+    var jobticketId = $("#JobTicketId").val();
     var _url = '/JobTicket/GetServicePOItemDetails';
 
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { itemCategories: ItemCategories, serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, subCustomerId: subCustomerId, isAsset: isAsset, IsCheckInProject: IsCheckInProject, afeNumber: afeNumber },
+        data: { jobticketId: jobticketId, itemCategories: ItemCategories, serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, subCustomerId: subCustomerId, isAsset: isAsset, IsCheckInProject: IsCheckInProject, afeNumber: afeNumber },
         success: function (result) {
             if (result == "") {
                 POServiceUOMId = '';
