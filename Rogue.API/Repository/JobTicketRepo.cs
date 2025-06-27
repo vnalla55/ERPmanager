@@ -3333,17 +3333,6 @@ namespace Rogue.API.Repository
                 List<AllPurchaseOrderNo> allPurchaseOrderNos = new List<AllPurchaseOrderNo>();
                 List<AllPurchaseOrderNo> allUnUsedPurchaseOrderNos = new List<AllPurchaseOrderNo>();
 
-                // db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
-                // .WithSqlParam("CustomerId", request.CustomerId)
-                // .WithSqlParam("UserId", userId)
-                // .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                // .WithSqlParam("JTCategory", "Equipment")
-                // .WithSqlParam("ProjectId", request.ProjectId)
-                // .WithSqlParam("ItemClassId", categoryIdsCsv)
-                //.ExecuteStoredProc((handler) =>
-                //{
-                //    allPurchaseOrderNos = handler.ReadToList<AllPurchaseOrderNo>().ToList();
-                //});
 
                 var command = db.LoadStoredProc("dbo.SP_JobTicketFillPOItemNo")
                             .WithSqlParam("CustomerId", request.CustomerId)
@@ -3492,7 +3481,7 @@ namespace Rogue.API.Repository
                           .WithSqlParam("BranchId", request.BranchLocationId)
                           .WithSqlParam("UserId", userId)
                           .WithSqlParam("JobTypeId", request.JobClassTypeId)
-                          .WithSqlParam("JTCategory", "Equipment")
+                          .WithSqlParam("JTCategory", "Fleet")
                           .WithSqlParam("ProjectId", request.ProjectId)
                           .WithSqlParam("ItemClassId", categoryIdsCsv);
 
@@ -3593,7 +3582,9 @@ namespace Rogue.API.Repository
                                                                        from po in bb.DefaultIfEmpty()
                                                                        join a in db.AssetCategory on ast.AssetCategoryId equals a.AssetCategoryId into aa
                                                                        from ac in aa.DefaultIfEmpty()
-                                                                       where ac.AssetCategoryName != null && ac.AssetCategoryName.ToLower() == "fleet"
+                                                                       where ac.AssetCategoryName != null &&
+      (ac.AssetCategoryName.ToLower() == "fleet"
+       || ac.AssetCategoryName.ToLower() == "equipment")
                                                                        && ast.AssetEventAndStatusId == 11
                                                                        && ast.IsDeleted == false
                                                                        select new SelectListItemCustome()

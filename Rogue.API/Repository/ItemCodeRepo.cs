@@ -844,6 +844,8 @@ namespace Rogue.API.Repository
                         itemCode.UpdatedDate = request.UpdatedDate;
                         itemCode.ItemName = request.ItemName;
                         itemCode.ItemDescription = request.ItemDescription;
+                        itemCode.ItemClassId = request.ItemClassId;
+                        itemCode.ItemCodeName = request.ItemCodeName;
                         if (request.GLCodeIdExpenseNonBillable != Guid.Empty && request.GLCodeIdExpenseNonBillable != null)
                             itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
                         if (request.GLCodeIdExpense != Guid.Empty && request.GLCodeIdExpense != null)
