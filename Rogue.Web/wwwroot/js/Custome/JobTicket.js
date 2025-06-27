@@ -6800,7 +6800,7 @@ function LineItemsValidation() {
     var hau = 0;
     var ser = 0;
     var mat = 0;
-    if (!isMobileView) {
+    if (!isMobileView()) {
     $('tr.data-item').each(function () {
         if ($(this).find('div.has-error').length > 0) {
             var tableId = $(this).closest('table').attr('id');
@@ -6913,13 +6913,13 @@ function JobTicketValidation() {
             },
             highlight: function (element) {
                 $(element).closest('.form-group').addClass('has-error');
-                if (!isMobileView)
+                if (!isMobileView())
                 LineItemsValidation();
             },
             unhighlight: function (element) {
                 $(element).closest('.form-group').removeClass('has-error');
                 $(element).next('br').remove();
-                if (!isMobileView)
+                if (!isMobileView())
                 LineItemsValidation();
             },
             errorPlacement: function (error, element) {
@@ -6933,11 +6933,11 @@ function JobTicketValidation() {
                     error.insertBefore(element);
                     $('<br/>').insertAfter(error);
                 }
-                if (!isMobileView)
+                if (!isMobileView())
                 LineItemsValidation();
             },
             invalidHandler: function (event, validator) {
-                if (!isMobileView) {
+                if (!isMobileView()) {
                 if (validator.errorList.length) {
                     const fieldName = validator.errorList[0].element.name;
                     let message = `Please Select ${fieldName}`;
@@ -6960,7 +6960,7 @@ function JobTicketValidation() {
                 }
             }
         });
-    if (!isMobileView) {
+    if (!isMobileView()) {
         var selectedText = $(".listEmpCharges option:selected").text();
         if (selectedText.toLowerCase().startsWith("hourly") || selectedText.toLowerCase().startsWith("daily")) {
             jQuery.validator.addClassRules('startTime', {
