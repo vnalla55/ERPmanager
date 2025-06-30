@@ -963,7 +963,6 @@ function GetServicePOItemDataMV(that) {
             afeNumber: afeNumber
         },
         success: function (result) {
-            debugger;
             if (result == "") {
                 $('#divLoading').hide();
                 toastr.info("No data found.", "Info");
