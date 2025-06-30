@@ -16551,6 +16551,23 @@ namespace Rogue.API.Repository
                 if (jtf.PurchaseOrderId.HasValue && jtf.FleetId != Guid.Empty)
                     poUOMs.TryGetValue((jtf.PurchaseOrderId.Value, jtf.FleetId), out poUom);
 
+                // Load charges
+                var chargesList = jtf.FleetId == Guid.Empty
+                    ? customerUnitsList
+                    : LoadChargesTypes(jtf.FleetId, customerPriceSheetId, customerUnitsList);
+
+                // Ensure selected UOM is in the dropdown
+                if (jtf.UOMforCustomerAndVendorId.HasValue &&
+                    !chargesList.Any(x => x.Value == jtf.UOMforCustomerAndVendorId.Value.ToString()) &&
+                    uomcv != null)
+                {
+                    chargesList.Add(new SelectListItem
+                    {
+                        Value = uomcv.Id.ToString(),
+                        Text = uomcv.UnitOfMeasureName
+                    });
+                }
+
                 return new JobTicketFleetDetailViewModel
                 {
                     Id = jtf.Id,
@@ -16578,9 +16595,7 @@ namespace Rogue.API.Repository
                     IsMarkUpDisable = isMarkupDisable,
                     UOMType = uomt?.MeasureTypeName,
                     Amount = jtf.Amount,
-                    ListOfRateType = jtf.FleetId == Guid.Empty
-                        ? customerUnitsList
-                        : LoadChargesTypes(jtf.FleetId, customerPriceSheetId, customerUnitsList),
+                    ListOfRateType = chargesList,
                     ListOfItemClass = jobTicket.ListOfClass,
                     ListOfFleetPurchaseOrder = FillFleetPurchaseOrderNo(new PoToItemViewModel
                     {
@@ -16682,6 +16697,7 @@ namespace Rogue.API.Repository
                 purchaseOrders.TryGetValue(jte.PurchaseOrderId ?? Guid.Empty, out var po);
                 assignAssets.TryGetValue(jte.AssignAssetId ?? Guid.Empty, out var ass);
                 uoms.TryGetValue(jte.UOMforCustomerAndVendorId ?? Guid.Empty, out var uomcv);
+
                 UnitOfMeasureTypeMaster uomt = null;
                 if (uomcv != null)
                 {
@@ -16689,6 +16705,22 @@ namespace Rogue.API.Repository
                 }
 
                 poUOMs.TryGetValue((jte.PurchaseOrderId ?? Guid.Empty, equipmentId), out var poUom);
+
+                var chargesList = jte.EquipmentId == Guid.Empty
+                    ? customerUnitsList
+                    : LoadChargesTypes(equipmentId, customerPriceSheetId, customerUnitsList);
+
+                // Ensure selected UOM is in the dropdown list
+                if (jte.UOMforCustomerAndVendorId.HasValue &&
+                    !chargesList.Any(x => x.Value == jte.UOMforCustomerAndVendorId.Value.ToString()) &&
+                    uomcv != null)
+                {
+                    chargesList.Add(new SelectListItem
+                    {
+                        Value = uomcv.Id.ToString(),
+                        Text = uomcv.UnitOfMeasureName
+                    });
+                }
 
                 return new JobTicketEquipmentsDetailViewModel
                 {
@@ -16716,9 +16748,7 @@ namespace Rogue.API.Repository
                     IsMarkUpDisable = isMarkupDisable,
                     UOMType = uomt?.MeasureTypeName,
                     Amount = jte.Amount,
-                    ListOfEquipmentChargesType = jte.EquipmentId == Guid.Empty
-                        ? customerUnitsList
-                        : LoadChargesTypes(equipmentId, customerPriceSheetId, customerUnitsList),
+                    ListOfEquipmentChargesType = chargesList,
                     ListOfItemClass = jobTicket.ListOfClass,
                     ListOfEquipmentTypePurchaseOrder = FillEquipmentPurchaseOrderNo(new PoToItemViewModel
                     {
