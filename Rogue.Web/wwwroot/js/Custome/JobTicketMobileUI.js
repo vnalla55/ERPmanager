@@ -977,8 +977,8 @@ function GetServicePOItemDataMV(that) {
                 $(that).closest('.container-fluid').find('#hdnMarkup').val('');
                 $('#divLoading').hide();
             } else {
-                clearTRValue(that);
                 $row = $(that).closest('.container-fluid');
+                clearTRValue(that);
                 $row.find('.listEquipCharges').prop('disabled', false)
                 // Populate UOM dropdown
                 $(that).closest('.container-fluid').find('.listEquipCharges').empty();
@@ -1015,10 +1015,16 @@ function GetServicePOItemDataMV(that) {
 
                 // Reinitialize select2 and trigger change
                 $(that).closest('.container-fluid').find('.listEquipCharges').select2('enable', true);
+
             }
 
-            $(that).closest('.container-fluid').find('#hdnMarkup').val(result.Data.Rate);
-            $(that).closest('.container-fluid').find('.employeeRate').val(result.Data.Rate);
+            // Delay setting rate to avoid it being overwritten by downstream functions
+            setTimeout(function () {
+                const $row = $(that).closest('.container-fluid');
+                //console.log("Applying Rate after timeout:", result.Data.Rate);
+                $row.find('#hdnMarkup').val(result.Data.Rate);
+                $row.find('.employeeRate').val(result.Data.Rate).trigger('change');
+            }, 100);
 
             // Remove the PO item from the list
             servicePoList = servicePoList.filter(function (elem) {
@@ -1036,6 +1042,7 @@ function GetServicePOItemDataMV(that) {
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
             JobClassTaxableServiceMV(that, JobClassType);
             ItemTotalServiceMV(that);
+
         },
         error: function (jqXHR) {
             console.error("Error in GetServicePOItemDataMV:", jqXHR);
