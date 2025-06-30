@@ -3832,7 +3832,7 @@ namespace Rogue.API.Repository
                 var user = db.Users.FirstOrDefault(u => u.ID == userId && u.Status != (int)StatusEnum.Deleted);
                 var userRoles = db.UserRoleMapping
                     .Where(r => r.UserId == userId)
-                    .Join(db.Role, ur => ur.RoleId, r => r.RoleId, (ur, r) => r.RoleName)
+                    .Join(db.Role, ur => ur.RoleId, r => r.RoleId, (ur, r) => r.RoleName)   
                     .ToList();
                 var isSuperAdmin = userRoles.Contains("Super Admin");
                 var employee = db.Employee.FirstOrDefault(e => e.EmailId.Trim() == user.EmailId.Trim());
@@ -3850,7 +3850,7 @@ namespace Rogue.API.Repository
                     var afe = db.AFENumber.FirstOrDefault(x =>
                         x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
 
-                    if (afe != null && afe.EnableServiceItems == true)
+                    if (afe != null && afe.MinimumRequiredImages == true)
                     {
                         afeItemCodeIds = db.AFEJobTicketItemImageCounts
                             .Where(x => x.AFENumberId == afe.AFENumberId)
@@ -3863,10 +3863,11 @@ namespace Rogue.API.Repository
                         }
                         else
                         {
-                            afeItemCodeIds = null; // fallback
+                            afeItemCodeIds = null;
                         }
                     }
                 }
+
 
 
                 string subCustomerName = null;
