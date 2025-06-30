@@ -4634,6 +4634,7 @@ $(document).ready(function () {
     getLocationAndGeocode();
     //GetAfeNumber();
     GetTaxes();
+    TriggerUOMRateCalculationOnLoad();
     $("#ItemClassId").change(function () {
         dvHidetblclearAll();
         dvHidetblclearAllCard();
@@ -6004,6 +6005,18 @@ function GetEquipmentRate(that) {
             }
         },
         error: function (e) {
+        }
+    });
+}
+function TriggerUOMRateCalculationOnLoad() {
+    $('#tblEquipments tbody tr').each(function () {
+        const $row = $(this);
+        const selectedUOM = $row.find('.listEquipCharges').val();
+        const isUOMSelected = selectedUOM !== "" && selectedUOM !== null && selectedUOM !== undefined;
+
+        if (isUOMSelected) {
+            // Manually trigger onchange
+            $row.find('.listEquipCharges').trigger('change');
         }
     });
 }
@@ -10805,4 +10818,30 @@ function removeDiv(that, Id) {
 //    }
 //});
 
+// Trigger FeetIsMarkUp() if markup is checked on load for each Fleet row
+$("#tblFleet tbody tr").each(function () {
+    var $row = $(this);
+    var $markupCheckbox = $row.find(".IsMarkUp");
 
+    if ($markupCheckbox.prop("checked")) {
+        FeetIsMarkUp($markupCheckbox.get(0));
+    }
+});
+
+// Trigger EquipIsMarkUp if markup is checked on load for Equipment rows
+$("#tblEquipments tbody tr").each(function () {
+    var $row = $(this);
+    var $markupCheckbox = $row.find(".IsMarkUp");
+
+    if ($markupCheckbox.prop("checked")) {
+        EquipIsMarkUp($markupCheckbox.get(0), 'Equpment');
+
+        // Also trigger tax calculation if Quantity > 0
+        var $qtyInput = $row.find(".qty");
+        var quantity = parseFloat($qtyInput.val()) || 0;
+
+        if (quantity > 0) {
+            CalculationTaxesPOS($qtyInput.get(0), true, 3); // 3 = Equipment
+        }
+    }
+});

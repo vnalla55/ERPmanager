@@ -219,7 +219,6 @@ $(document).on("change", "#BranchLocationIds", function (e) {
     if (suppressBranchLocationChange) return;
     const selectedIds = $(this).val();
     if (!selectedIds || selectedIds.length === 0) return;
-    debugger;
     $("#DepartmentManagerId").empty();
     const $selectDM = $('#DepartmentManagerId');
     const allDepartmentManagers = [];

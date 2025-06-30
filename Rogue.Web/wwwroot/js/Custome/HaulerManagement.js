@@ -358,9 +358,8 @@ function CommonGridRefresh() {
 }
 function AllDelete() {
     var idSArr = [];
-    debugger;
+
     var grid = $("#HaulerManagementGrid").data("kendoGrid");
-    debugger;
     grid.tbody.find("input:checked").each(function () {
         var row = $(this).closest("tr");
         var dataItem = grid.dataItem(row);

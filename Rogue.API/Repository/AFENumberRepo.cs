@@ -1250,7 +1250,7 @@ namespace Rogue.API.Repository
                 }
 
 
-                if (!afe.EnableServiceItems.GetValueOrDefault())
+                if (!afe.EnableServiceItems.GetValueOrDefault() && !afe.MinimumRequiredImages.GetValueOrDefault())
                 {
                     afe.ApprovedStatus = (int)ApprovedStatusEnum.Closed;
                     afe.UpdatedDate = DateTime.UtcNow;

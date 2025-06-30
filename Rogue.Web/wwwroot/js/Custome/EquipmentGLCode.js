@@ -636,8 +636,6 @@ function AllJTApproveOrReject(status) {
     });
 
     if (idSArr.length > 0) {
-        debugger;
-
         var statusText = "";
         if (status == "2") {
             if (!confirm('Are you sure, you want to Approve ?')) {
@@ -703,7 +701,7 @@ function AllDelete() {
         var dataItem = grid.dataItem(row);
         idSArr.push(dataItem.id);
     });
-    debugger
+
     if (idSArr.length > 0) {
         if (!confirm('Are you sure, you want to Delete ?')) {
             return;

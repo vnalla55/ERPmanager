@@ -5665,24 +5665,26 @@ namespace Rogue.API.Repository
                             {
                                 int originalRequired = GetEffectiveItemRequiredCount(serviceId, afeNumber);
 
-                                if (originalRequired > 0)
-                                {
-                                    //Get all job tickets with AFENumber
-                                    var jobTicketIds = db.JobTicket
-                                        .Where(x => x.AFENumber == afeNumber && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
-                                        .Select(x => x.JobTicketId)
-                                        .ToList();
+                                //if (originalRequired > 0)
+                                //{
+                                //    //Get all job tickets with AFENumber
+                                //    var jobTicketIds = db.JobTicket
+                                //        .Where(x => x.AFENumber == afeNumber && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
+                                //        .Select(x => x.JobTicketId)
+                                //        .ToList();
 
-                                    //Sum how many of this serviceId is already used
-                                    int alreadyUsed = db.JobTicketServiceDetail
-                                        .Where(x => jobTicketIds.Contains(x.JobTicketId) && x.ServiceId == serviceId)
-                                        .Sum(x => (int?)x.Quantity) ?? 0;
+                                //    //Sum how many of this serviceId is already used
+                                //    int alreadyUsed = db.JobTicketServiceDetail
+                                //        .Where(x => jobTicketIds.Contains(x.JobTicketId) && x.ServiceId == serviceId)
+                                //        .Sum(x => (int?)x.Quantity) ?? 0;
 
-                                    int remainingRequired = Math.Max(originalRequired - alreadyUsed, 0);
+                                //    int remainingRequired = Math.Max(originalRequired - alreadyUsed, 0);
 
-                                    jobTicketServiceDetailViewModel.RequiredItemCount = remainingRequired;
-                                    jobTicketServiceDetailViewModel.OriginalItemCount = originalRequired;
-                                }
+                                //    jobTicketServiceDetailViewModel.RequiredItemCount = remainingRequired;
+                                //    jobTicketServiceDetailViewModel.OriginalItemCount = originalRequired;
+                                //}
+                                jobTicketServiceDetailViewModel.RequiredItemCount = originalRequired;
+                                jobTicketServiceDetailViewModel.OriginalItemCount = originalRequired;
                             }
                         }
                         response.Data = jobTicketServiceDetailViewModel;
