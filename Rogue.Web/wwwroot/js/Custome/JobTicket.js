@@ -3430,7 +3430,12 @@ function ReadParamTransport() {
 }
 
 $(document).ready(function () {
-
+    $('.listFleetCharges').each(function () {
+        var uomVal = $(this).val();
+        if (uomVal && uomVal !== '' && uomVal !== '-- Select --') {
+            SetFleetRate(this); // Manually trigger rate assignment
+        }
+    });
 
     $("#tblFleet tbody tr").each(function () {
         var row = $(this);
@@ -3449,6 +3454,13 @@ $(document).ready(function () {
             else {
                 row.find('.listFleetCharges').select2('enable', true);
             }
+        }
+    });
+
+    $('.listFleetCharges').each(function () {
+        var uomVal = $(this).val();
+        if (uomVal && uomVal !== '' && uomVal !== '-- Select --') {
+            SetFleetRate(this); // Trigger rate calculation
         }
     });
 
