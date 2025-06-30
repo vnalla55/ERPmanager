@@ -387,21 +387,22 @@ namespace Rogue.API.Repository
                     //Sum of Quantity per ItemCodeId from JobTicketServiceDetail
                     var itemUploadMap = (from detail in db.JobTicketServiceDetail
                                          join jt in db.JobTicket on detail.JobTicketId equals jt.JobTicketId
-                                         where jt.AFENumber == afeNumberString
+                                         where jt.AFENumber.Trim().ToLower() == afeNumberString.Trim().ToLower()
                                                && jt.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                               && detail.ItemCodeId != null
-                                         group detail by detail.ItemCodeId into g
-                                         where g.Key != null 
+                                               && detail.ServiceId != Guid.Empty
+                                         group detail by detail.ServiceId into g
+                                         where g.Key != null
                                          select new
                                          {
                                              ItemCodeId = g.Key,
                                              ItemsUploaded = g.Sum(x => x.Quantity)
-                                         }).ToDictionary(x => x.ItemCodeId.Value, x => x.ItemsUploaded);
+                                         }).ToDictionary(x => x.ItemCodeId, x => x.ItemsUploaded);
 
                     //Count of uploaded images per ItemCodeId (if stored in a doc table)
                     var imageUploadMap = (from doc in db.JobTicketDocuments
                                           join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
-                                          where jt.AFENumber == afeNumberString
+                                          where jt.AFENumber.Trim().ToLower() == afeNumberString.Trim().ToLower()
+                                                && jt.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                 && doc.ItemCodeId != null
                                           group doc by doc.ItemCodeId into g
                                           where g.Key != null
@@ -1248,7 +1249,28 @@ namespace Rogue.API.Repository
                     return response;
                 }
 
+
+                if (!afe.EnableServiceItems.GetValueOrDefault())
+                {
+                    afe.ApprovedStatus = (int)ApprovedStatusEnum.Closed;
+                    afe.UpdatedDate = DateTime.UtcNow;
+                    db.Entry(afe).State = EntityState.Modified;
+                    db.SaveChanges();
+
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Message = "AFE closed successfully.";
+                    response.Data = afe.AFENumberId;
+                    return response;
+                }
+
                 var afeNumber = afe.AFENumberOrAFEProperty;
+
+                var usedJobTicketIds = db.JobTicket
+                .Where(jt => jt.AFENumber != null
+                && jt.AFENumber.Trim().ToLower() == afeNumber
+                && jt.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
+                .Select(jt => jt.JobTicketId)
+                .ToList();
 
                 var requiredItems = db.AFEJobTicketItemImageCounts
                     .Where(x => x.AFENumberId == afeNumberId)
@@ -1260,40 +1282,35 @@ namespace Rogue.API.Repository
                 {
                     var itemCodeId = req.ItemCodeId;
                     int requiredImageCount = req.ImageCount;
-                    int requiredItemCount = (int)req.ItemsRequired;
+                    int requiredItemCount = req.ItemsRequired ?? 0;
 
                     string itemName = db.ItemCode
                         .Where(ic => ic.ItemCodeId == itemCodeId)
                         .Select(ic => ic.ItemCodeName)
                         .FirstOrDefault() ?? itemCodeId.ToString();
 
-                    // Check if service used in any Job Ticket
-                    var usedJobTicketIds = db.JobTicket
-                        .Where(jt => jt.AFENumber == afeNumber)
-                        .Select(jt => jt.JobTicketId)
-                        .ToList();
-
                     bool serviceUsed = db.JobTicketServiceDetail
-                        .Any(detail => detail.ItemCodeId == itemCodeId && usedJobTicketIds.Contains(detail.JobTicketId));
+                        .Any(detail => usedJobTicketIds.Contains(detail.JobTicketId)
+                                    && (detail.ItemCodeId == itemCodeId || detail.ServiceId == itemCodeId));
 
                     if (!serviceUsed)
                     {
-                        errors.Add($"Item: {itemName} is not used in any Job Ticket.");
-                        continue; // No need to check images/items
+                        errors.Add($"Item: {itemName} is not used in any approved Job Ticket.");
+                        continue;
                     }
 
-                    // Check images uploaded
                     int actualImageCount = db.JobTicketDocuments
-                        .Count(doc => usedJobTicketIds.Contains(doc.JobTicketId) && doc.ItemCodeId == itemCodeId);
+                        .Count(doc => usedJobTicketIds.Contains(doc.JobTicketId)
+                                   && (doc.ItemCodeId == itemCodeId || doc.ItemCodeId == itemCodeId));
 
                     if (actualImageCount < requiredImageCount)
                     {
                         errors.Add($"Item: {itemName} requires {requiredImageCount} images, found {actualImageCount}.");
                     }
 
-                    // Check items uploaded (sum of Quantity)
                     decimal totalQty = db.JobTicketServiceDetail
-                        .Where(d => usedJobTicketIds.Contains(d.JobTicketId) && d.ItemCodeId == itemCodeId)
+                        .Where(d => usedJobTicketIds.Contains(d.JobTicketId)
+                                 && (d.ItemCodeId == itemCodeId || d.ServiceId == itemCodeId))
                         .Sum(d => (decimal?)d.Quantity) ?? 0;
 
                     if (totalQty < requiredItemCount)
@@ -1309,7 +1326,6 @@ namespace Rogue.API.Repository
                     return response;
                 }
 
-                //mark AFE as Closed
                 afe.ApprovedStatus = (int)ApprovedStatusEnum.Closed;
                 afe.UpdatedDate = DateTime.UtcNow;
                 db.Entry(afe).State = EntityState.Modified;

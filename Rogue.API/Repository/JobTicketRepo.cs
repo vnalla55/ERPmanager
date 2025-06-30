@@ -6626,18 +6626,31 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomerId, Guid? billingTypeId)
+        public ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomerId, Guid? billingTypeId, string currentAFENumber = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                string afeNumberOrAFEProperty = (from a in db.AFENumber
-                                                 where a.Status != (int)StatusEnum.Deleted
-                                                 && a.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                 && a.CustomerId == customerId && a.LeaseLocationId == leaseLocationId && a.SubCustomerId == subcustomerId
-                                                 && a.JobClassTypeId == jobClassTypeId
-                                                 && a.BillingTypeId == billingTypeId
-                                                 select a.AFENumberOrAFEProperty).FirstOrDefault();
+                string afeNumberOrAFEProperty = null;
+
+                //fetch the saved AFE if current value is passed
+                if (!string.IsNullOrEmpty(currentAFENumber))
+                {
+                    afeNumberOrAFEProperty = currentAFENumber;
+                }
+                else
+                {
+                    // Fallback for Create mode — fetch first matching approved AFE
+                    afeNumberOrAFEProperty = (from a in db.AFENumber
+                                              where a.Status != (int)StatusEnum.Deleted
+                                                  && a.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                  && a.CustomerId == customerId
+                                                  && a.LeaseLocationId == leaseLocationId
+                                                  && a.SubCustomerId == subcustomerId
+                                                  && a.JobClassTypeId == jobClassTypeId
+                                                  && a.BillingTypeId == billingTypeId
+                                              select a.AFENumberOrAFEProperty).FirstOrDefault();
+                }
                 var customer = (from cst in db.Customer
                                 where cst.Status == (int)StatusEnum.Active && cst.CustomerId == customerId
                                 select cst).FirstOrDefault();

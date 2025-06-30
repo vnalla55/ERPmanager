@@ -6463,6 +6463,7 @@ function GetAfeNumber() {
     var leaseId = $("#LeaseLocationId").val();
     var jobTypeId = $("#JobClassTypeId").val();
     var billingTypeId = $("#BillingTypeId").val();
+    var currentAFENumber = $("#AFENumber").val();
     //if(leaseId != null)
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
@@ -6474,7 +6475,7 @@ function GetAfeNumber() {
         type: 'POST',
         dataType: 'json',
         data: {
-            custId: cusId, leaseLocId: leaseId, subcustomer: subCusId, jobClassTypeId: jobTypeId, billingTypeId: billingTypeId
+            custId: cusId, leaseLocId: leaseId, subcustomer: subCusId, jobClassTypeId: jobTypeId, billingTypeId: billingTypeId, currentAFENumber: currentAFENumber
         },
         success: function (res) {
             if (res.Code == 200 && res.Data) {
