@@ -5536,7 +5536,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetServicePOItem(Guid jobticketId, Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber)
+        public ApiResponseModel GetServicePOItem(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -5640,8 +5640,6 @@ namespace Rogue.API.Repository
                     // Step 4: Populate the ViewModel if found
                     if (cpsDetail != null)
                     {
-                        if (jobticketId == Guid.Empty)
-                        {
                             jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel()
                             {
                                 Quantity = 1,
@@ -5658,25 +5656,6 @@ namespace Rogue.API.Repository
                 }
                     }
                             };
-                        }
-                        else { 
-                        jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel()
-                        {
-                            Quantity = db.JobTicketServiceDetail.Where(c=>c.ServiceId == serviceId).Select(c=>c.Quantity).FirstOrDefault(),
-                            Rate = cpsDetail.Price,
-                            UOMforCustomerAndVendorId = cpsDetail.UOMForCustomerAndVendorId,
-                            UOMforCustomerAndVendorName = cpsDetail.UOMName,
-                            IsRateFromMarkup = false,
-                            ListOfEquipmentChargesType = new List<SelectListItem>
-            {
-                new SelectListItem
-                {
-                    Text = cpsDetail.UOMName,
-                    Value = cpsDetail.UOMForCustomerAndVendorId.ToString()
-                }
-                    }
-                        };
-                        }
                         if (!string.IsNullOrEmpty(afeNumber))
                         {
                             var afe = db.AFENumber
@@ -6647,18 +6626,31 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomerId, Guid? billingTypeId)
+        public ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomerId, Guid? billingTypeId, string currentAFENumber = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                string afeNumberOrAFEProperty = (from a in db.AFENumber
-                                                 where a.Status != (int)StatusEnum.Deleted
-                                                 && a.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                 && a.CustomerId == customerId && a.LeaseLocationId == leaseLocationId && a.SubCustomerId == subcustomerId
-                                                 && a.JobClassTypeId == jobClassTypeId
-                                                 && a.BillingTypeId == billingTypeId
-                                                 select a.AFENumberOrAFEProperty).FirstOrDefault();
+                string afeNumberOrAFEProperty = null;
+
+                //fetch the saved AFE if current value is passed
+                if (!string.IsNullOrEmpty(currentAFENumber))
+                {
+                    afeNumberOrAFEProperty = currentAFENumber;
+                }
+                else
+                {
+                    // Fallback for Create mode — fetch first matching approved AFE
+                    afeNumberOrAFEProperty = (from a in db.AFENumber
+                                              where a.Status != (int)StatusEnum.Deleted
+                                                  && a.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                  && a.CustomerId == customerId
+                                                  && a.LeaseLocationId == leaseLocationId
+                                                  && a.SubCustomerId == subcustomerId
+                                                  && a.JobClassTypeId == jobClassTypeId
+                                                  && a.BillingTypeId == billingTypeId
+                                              select a.AFENumberOrAFEProperty).FirstOrDefault();
+                }
                 var customer = (from cst in db.Customer
                                 where cst.Status == (int)StatusEnum.Active && cst.CustomerId == customerId
                                 select cst).FirstOrDefault();
@@ -16911,11 +16903,12 @@ namespace Rogue.API.Repository
                 }
 
                 int afeImageCount = 0;
-                int itemMinRequired = 0;
+                int itemImageMinRequired = 0;
                 int uploadedImageCount = 0;
+                int itemMinRequired = 0;
 
                 // Always get min from ItemCode
-                itemMinRequired = db.ItemCode
+                itemImageMinRequired = db.ItemCode
                     .Where(x => x.ItemCodeId == jts.ServiceId)
                     .Select(x => x.RequiredImageCount)
                     .FirstOrDefault();
@@ -16934,6 +16927,9 @@ namespace Rogue.API.Repository
                         where doc.ItemCodeId == jts.ServiceId && jt.AFENumber == jobTicket.AFENumber
                         select doc
                     ).Count();
+
+                    itemMinRequired = (int)db.AFEJobTicketItemImageCounts.Where(x => x.AFENumberId == afeId && x.ItemCodeId == jts.ServiceId).Select(c => c.ItemsRequired).FirstOrDefault();
+
                 }
                 var filteredItemClassList = jobTicket.ListOfClass
                 .Where(x => jobTicket.ItemClassIds.Contains(Convert.ToInt64(x.Value)))
@@ -16978,10 +16974,11 @@ namespace Rogue.API.Repository
                     POUOMforCustomerAndVendorName = finalUomName,
 
                     //Image Count Fields
-                    RequiredImageCount = afeImageCount > 0 ? afeImageCount : itemMinRequired,
+                    RequiredImageCount = afeImageCount > 0 ? afeImageCount : itemImageMinRequired,
                     UploadedImageCount = uploadedImageCount,
-                    MaxImageCount = afeImageCount > 0 ? afeImageCount : itemMinRequired,
-                    MinImageCount = itemMinRequired
+                    MaxImageCount = afeImageCount > 0 ? afeImageCount : itemImageMinRequired,
+                    MinImageCount = itemImageMinRequired,
+                    RequiredItemCount = itemMinRequired
                 });
             }
 

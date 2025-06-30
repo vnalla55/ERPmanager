@@ -944,6 +944,7 @@ function GetServicePOItemDataMV(that) {
     var cusId = $("#CustomerId").val();
     var subCusId = $("#SubCustomerId").val();
     var jobticketId = $("#JobTicketId").val();
+    var quantity = $(that).closest('.container-fluid').find('.qty').val();
 
     var _url = '/JobTicket/GetServicePOItemDetails';
     $.ajax({
@@ -962,6 +963,7 @@ function GetServicePOItemDataMV(that) {
             afeNumber: afeNumber
         },
         success: function (result) {
+            debugger;
             if (result == "") {
                 $('#divLoading').hide();
                 toastr.info("No data found.", "Info");
@@ -975,8 +977,8 @@ function GetServicePOItemDataMV(that) {
                 $(that).closest('.container-fluid').find('#hdnMarkup').val('');
                 $('#divLoading').hide();
             } else {
-                clearTRValue(that);
                 $row = $(that).closest('.container-fluid');
+                clearTRValue(that);
                 $row.find('.listEquipCharges').prop('disabled', false)
                 // Populate UOM dropdown
                 $(that).closest('.container-fluid').find('.listEquipCharges').empty();
@@ -995,20 +997,12 @@ function GetServicePOItemDataMV(that) {
                     $row.find('.listEquipCharges').prop('disabled', false).trigger('change');
                 }
                 // Set selected UOM value
-                $(that).closest('.container-fluid').find('.qty').val(result.Data.Quantity);
+                $(that).closest('.container-fluid').find('.qty').val(quantity);
                 var $qtyWrapper = $(that).closest('.container-fluid').find('.qty-wrapper');
                 var max = result.Data.RequiredItemCount;
 
                 // Set attribute
                 $qtyWrapper.attr('data-max', max);
-
-                // Remove existing label if present
-                $qtyWrapper.find('.required-count-label').remove();
-
-                // Append new label
-                $qtyWrapper.append(
-                    `<span class="required-count-label" style="position: absolute; top: 50%; right: 0.75rem; transform: translateY(-50%); font-size: 0.85em; color: #888;">/${max}</span>`
-                );
                 var selectedUOMId = result.Data.UOMforCustomerAndVendorId;
                 var selectedUOMName = result.Data.UOMforCustomerAndVendorName;
 
@@ -1021,10 +1015,16 @@ function GetServicePOItemDataMV(that) {
 
                 // Reinitialize select2 and trigger change
                 $(that).closest('.container-fluid').find('.listEquipCharges').select2('enable', true);
+
             }
 
-            $(that).closest('.container-fluid').find('#hdnMarkup').val(result.Data.Rate);
-            $(that).closest('.container-fluid').find('.employeeRate').val(result.Data.Rate);
+            // Delay setting rate to avoid it being overwritten by downstream functions
+            setTimeout(function () {
+                const $row = $(that).closest('.container-fluid');
+                //console.log("Applying Rate after timeout:", result.Data.Rate);
+                $row.find('#hdnMarkup').val(result.Data.Rate);
+                $row.find('.employeeRate').val(result.Data.Rate).trigger('change');
+            }, 100);
 
             // Remove the PO item from the list
             servicePoList = servicePoList.filter(function (elem) {
@@ -1042,6 +1042,7 @@ function GetServicePOItemDataMV(that) {
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
             JobClassTaxableServiceMV(that, JobClassType);
             ItemTotalServiceMV(that);
+
         },
         error: function (jqXHR) {
             console.error("Error in GetServicePOItemDataMV:", jqXHR);

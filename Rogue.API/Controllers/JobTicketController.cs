@@ -1290,7 +1290,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetJobticketService")]
-        public IActionResult GetJobticketService(Guid jobticketId, Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber)
+        public IActionResult GetJobticketService(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1302,7 +1302,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                var result = _jobTicketRepo.GetServicePOItem(jobticketId, serviceId, purchaseId, projectId, custId, subCustomerId, isAsset, IsCheckInProject, afeNumber);
+                var result = _jobTicketRepo.GetServicePOItem(serviceId, purchaseId, projectId, custId, subCustomerId, isAsset, IsCheckInProject, afeNumber);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
@@ -1693,7 +1693,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetCustomerData")]
-        public IActionResult GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId)
+        public IActionResult GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId, string currentAFENumber = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1705,7 +1705,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                response = _jobTicketRepo.GetCustomerData(customerId, jobClassTypeId, leaseLocationId, branchLocationId, subcustomer, billingTypeId);
+                response = _jobTicketRepo.GetCustomerData(customerId, jobClassTypeId, leaseLocationId, branchLocationId, subcustomer, billingTypeId, currentAFENumber);
             }
             catch (Exception ex)
             {

@@ -286,7 +286,7 @@ namespace Rogue.API.IRepository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel GetServicePOItem(Guid jobticketId, Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber);
+        ApiResponseModel GetServicePOItem(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber);
         // OLD List<JobTicketServiceDetailViewModel> AddNewServices(PoToItemViewModel request);
 
         /// <summary>
@@ -353,7 +353,7 @@ namespace Rogue.API.IRepository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId);
+        ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId, string currentAFENumber = null);
 
         /// <summary>
         /// Get details of JobTicketPerDiem if exist and list of PerDiem date and list of employee

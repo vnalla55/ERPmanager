@@ -509,7 +509,7 @@
                 });
             });
 
-                        function addManualServiceItemRow(index) {
+            function addManualServiceItemRow(index) {
                 const row = `
                     <tr class="service-item-row" data-index="${index}">
                         <td style="width: 68%;">
@@ -523,7 +523,7 @@
                                    readonly />
                         </td>
                         <td>
-                            <input type="number" class="form-control"
+                            <input type="number" class="form-control items-required-field"
                                    name="ImageCounts[${index}].ItemsRequired"
                                    min="0" />
                         </td>
@@ -543,8 +543,14 @@
                             </button>
                         </td>
                     </tr>`;
+
                 $("#manualServiceItemsContainer").append(row);
                 bindItemDropdown(index);
+
+                const isMinRequired = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
+                const $row = $(`tr[data-index="${index}"]`);
+                $row.find('.items-required-field').prop('disabled', !isMinRequired);
+                $row.find('.image-count-input').prop('disabled', !isMinRequired);
             }
 
             function bindItemDropdown(index) {

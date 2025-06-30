@@ -256,6 +256,7 @@ function formatTime(timeString) {
 
 
 $(document).ready(function () {
+    $('.ServicesPOListIds').select2();
     $('#ItemClassIds').select2({
         placeholder: "--Select--",
         allowClear: true,
@@ -1837,7 +1838,6 @@ $(document).ready(function () {
                     '</tr>';
                 $('#tblFleetSumary').append(html);
 
-                debugger;
                 var mvhtml = `<div class="row mvfleetsummryrow">
     <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
@@ -6463,6 +6463,7 @@ function GetAfeNumber() {
     var leaseId = $("#LeaseLocationId").val();
     var jobTypeId = $("#JobClassTypeId").val();
     var billingTypeId = $("#BillingTypeId").val();
+    var currentAFENumber = $("#AFENumber").val();
     //if(leaseId != null)
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
@@ -6474,7 +6475,7 @@ function GetAfeNumber() {
         type: 'POST',
         dataType: 'json',
         data: {
-            custId: cusId, leaseLocId: leaseId, subcustomer: subCusId, jobClassTypeId: jobTypeId, billingTypeId: billingTypeId
+            custId: cusId, leaseLocId: leaseId, subcustomer: subCusId, jobClassTypeId: jobTypeId, billingTypeId: billingTypeId, currentAFENumber: currentAFENumber
         },
         success: function (res) {
             if (res.Code == 200 && res.Data) {
@@ -9055,6 +9056,7 @@ function GetServicePOItemData(that) {
     var cusId = $("#CustomerId").val();
     var subCustomerId = $("#SubCustomerId").val();
     var jobticketId = $("#JobTicketId").val();
+    var quantity = $row.find('.qty').val();
     var _url = '/JobTicket/GetServicePOItemDetails';
 
     $.ajax({
@@ -9084,7 +9086,8 @@ function GetServicePOItemData(that) {
                     }
                 }
 
-                $row.find('.qty').val(result.Data.Quantity);
+                //$row.find('.qty').val(result.Data.Quantity);
+                $row.find('.qty').val(quantity);
                 var max = result.Data.RequiredItemCount;
                 $row.find('.qty-wrapper').attr('data-max', max);
                 console.log("Resolved max:", max);
