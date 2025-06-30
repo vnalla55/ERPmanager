@@ -944,6 +944,7 @@ function GetServicePOItemDataMV(that) {
     var cusId = $("#CustomerId").val();
     var subCusId = $("#SubCustomerId").val();
     var jobticketId = $("#JobTicketId").val();
+    var quantity = $(that).closest('.container-fluid').find('.qty').val();
 
     var _url = '/JobTicket/GetServicePOItemDetails';
     $.ajax({
@@ -962,6 +963,7 @@ function GetServicePOItemDataMV(that) {
             afeNumber: afeNumber
         },
         success: function (result) {
+            debugger;
             if (result == "") {
                 $('#divLoading').hide();
                 toastr.info("No data found.", "Info");
@@ -995,20 +997,12 @@ function GetServicePOItemDataMV(that) {
                     $row.find('.listEquipCharges').prop('disabled', false).trigger('change');
                 }
                 // Set selected UOM value
-                $(that).closest('.container-fluid').find('.qty').val(result.Data.Quantity);
+                $(that).closest('.container-fluid').find('.qty').val(quantity);
                 var $qtyWrapper = $(that).closest('.container-fluid').find('.qty-wrapper');
                 var max = result.Data.RequiredItemCount;
 
                 // Set attribute
                 $qtyWrapper.attr('data-max', max);
-
-                // Remove existing label if present
-                $qtyWrapper.find('.required-count-label').remove();
-
-                // Append new label
-                $qtyWrapper.append(
-                    `<span class="required-count-label" style="position: absolute; top: 50%; right: 0.75rem; transform: translateY(-50%); font-size: 0.85em; color: #888;">/${max}</span>`
-                );
                 var selectedUOMId = result.Data.UOMforCustomerAndVendorId;
                 var selectedUOMName = result.Data.UOMforCustomerAndVendorName;
 
