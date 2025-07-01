@@ -282,6 +282,7 @@ namespace Rogue.API.Repository
                                                                                                                {
                                                                                                                    Id = cpd.Id,
                                                                                                                    CustomerPriceSheetId = cpd.CustomerPriceSheetId,
+                                                                                                                   ItemCode = itm.ItemCodeName,
                                                                                                                    ItemCodeName = itm.ItemName,
                                                                                                                    ItemCodeId = cpd.ItemCodeId,
                                                                                                                    //ItemDescription = itm.ItemDescription,
@@ -352,7 +353,8 @@ namespace Rogue.API.Repository
 																												   Id = cpd.Id,
 																												   CustomerPriceSheetId = cpd.CustomerPriceSheetId,
 																												   ItemCodeName = itm.ItemName,
-																												   ItemCodeId = cpd.ItemCodeId,
+																												   ItemCode = itm.ItemCodeName,
+                                                                                                                   ItemCodeId = cpd.ItemCodeId,
 																												   //ItemDescription = itm.ItemDescription,
 																												   ////ItemCategoryName = ic.ItemCategoryName,
 																												   //FullyQualifiedCategoryName = ic.FullyQualifiedCategoryName,
@@ -2491,6 +2493,7 @@ namespace Rogue.API.Repository
                {
                    id = dt.ItemCodeId.ToString(),
                    text = dt.ItemName,
+                   ItemName = dt.ItemCodeName,
                    //category = dt.ItemCategoryId.ToString(),
                    isbundle = false
                });
@@ -2510,6 +2513,7 @@ namespace Rogue.API.Repository
                                   {
                                       id = dt.id.ToString(),
                                       text = dt.text,
+                                      ItemName = dt.ItemName,
                                       //category = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId.ToString() == dt.category).FullyQualifiedCategoryName,
                                       isbundle = dt.isbundle
                                   }).ToList();

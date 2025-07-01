@@ -107,7 +107,8 @@ namespace Rogue.Common.Models
 		public string Country { get; set; }
 		public string FormattedDate { get; set; }
 		public string Street { get; set; }
-		public long DocumentId { get; set; }
+        public string IsTimestamp { get; set; }
+        public long DocumentId { get; set; }
 		// NO file
 	}
 

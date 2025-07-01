@@ -17,6 +17,26 @@
 }
 
 <style type="text/css">
+.custom-modal{
+	position:fixed;
+	top:0;left:0;
+	width:100%; height:100%;
+	background: rgba(0,0,0,0.5);
+	display:flex;
+	justify-content:center;
+	align-items:center;
+	z-index:99999;
+}
+
+.custom-modal-content {
+	background:#fff;
+	padding:20px 30px;
+	text-align:center;
+}
+.custom-modal button {
+	margin: 0 10px;
+	padding: 6px 16px;
+}
 	input[type=number]::-webkit-inner-spin-button,
 	input[type=number]::-webkit-outer-spin-button {
 		-webkit-appearance: none;
@@ -1589,6 +1609,13 @@
 					</div>
 				</div>
 			</div>
+		</div>
+	</div>
+	<div id="timestampModal" class="custom-modal" style="display:none">
+		<div class="custom-modal-content">
+			<p>Display TimeStamp?</p>
+			<button id="yesBtn">Yes</button>
+			<button id="noBtn">No</button>
 		</div>
 	</div>
 </section>

@@ -247,6 +247,7 @@ namespace Rogue.API.Controllers
                                 ItemCodeId = img.ItemCodeId,
                                 PurchaseOrderId = img.PurchaseOrderId,
                                 RowId = img.RowId,
+                                IsTimestamp = img.IsTimestamp,
                                 file = formFile,
                                 CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity),
                                 CreatedOn = DateTime.UtcNow,
