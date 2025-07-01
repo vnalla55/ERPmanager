@@ -277,9 +277,14 @@ $(document).ready(function () {
         var grid = $("#CustomerPriceSheetGrid").data("kendoGrid");
         var ColumnName = $("#columname").val();
         if (findValueInArray("Item Code", ColumnName)) {
-            grid.showColumn("ItemCodeName");
+            grid.showColumn("ItemCode");
+        } else {
+            grid.hideColumn("ItemCode");
         }
-        else {
+
+        if (findValueInArray("Item Code Name", ColumnName)) {
+            grid.showColumn("ItemCodeName");
+        } else {
             grid.hideColumn("ItemCodeName");
         }
         if (findValueInArray("Item Description", ColumnName)) {
@@ -587,7 +592,7 @@ $(document).ready(function () {
         templateResult: function (item) {
             if (!item.id) return item.text;
             const description = item.category || '';
-            return $(`<div style="display: flex; justify-content: space-between;"><span>${item.text}</span><small class="text-muted">${description}</small></div>`);
+            return $(`<div style="display: flex; justify-content: space-between;"><span>${item.text}</span><small class="text-muted">${item.ItemName}</small></div>`);
         },
         templateSelection: function (item) {
             if (!item.id) return item.text;

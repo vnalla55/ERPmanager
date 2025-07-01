@@ -620,8 +620,9 @@ namespace Rogue.Web.Controllers
 							CityStateZip = Request.Form[$"{prefix}.CityStreetZip"],
 							Country = Request.Form[$"{prefix}.Country"],
 							FormattedDate = Request.Form[$"{prefix}.FormattedDate"],
-							Street = Request.Form[$"{prefix}.Street"]
-						};
+							Street = Request.Form[$"{prefix}.Street"],
+                            IsTimestamp = Request.Form[$"{prefix}.IsTimestamp"]
+                        };
 
 						uploadedImages.Add(model);
 					}
@@ -647,7 +648,11 @@ namespace Rogue.Web.Controllers
 						multiContent.Add(new StringContent(image.ItemCodeId?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].ItemCodeId");
 						multiContent.Add(new StringContent(image.PurchaseOrderId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].PurchaseOrderId");
 						multiContent.Add(new StringContent(image.RowId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].RowId");
-						multiContent.Add(new StringContent(image.FileName ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].FileName");
+                        multiContent.Add(
+                            new StringContent(image.IsTimestamp?.ToString() ?? ""),
+                            $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].IsTimestamp"
+                        );
+                        multiContent.Add(new StringContent(image.FileName ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].FileName");
 						multiContent.Add(new StringContent(image.DocumentId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].DocumentId");
 
 						multiContent.Add(new StringContent(image.CityStateZip ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].CityStateZip");

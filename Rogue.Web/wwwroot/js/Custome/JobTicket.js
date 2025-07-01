@@ -761,6 +761,7 @@ $(document).ready(function () {
     const JobTicketDocumentsViewModels = []; // Track uploaded images with RowId + ItemCodeId
     var fdata = new FormData();
     $(document).on('click', '.previewImage', function () {
+        debugger;
         const fullPreview = document.getElementById('fullPreview');
         const coords = document.getElementById('fullPreviewCoords');
         const imgDiv = document.getElementById('forImg');
@@ -777,6 +778,7 @@ $(document).ready(function () {
         const cityStateZip = this.getAttribute('data-city-state-zip') || 'N/A';
         const streetAddress = this.getAttribute('data-street') || '';
         const timestamp = this.getAttribute('data-timestamp') || '';
+        const isTimestamp = this.getAttribute('data-istimestamp') || '';
 
         // Create the image element with the original ID
         const img = document.createElement('img');
@@ -802,14 +804,20 @@ $(document).ready(function () {
         addressDiv.style.fontFamily = `"SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
 
         if (country !== 'N/A') {
-            addressDiv.innerHTML = `${timestamp}<br/>` +
-                (streetAddress ? `${streetAddress}<br/>` : '') +
-                `${cityStateZip}<br/>${country}`;
-            imgDiv.appendChild(addressDiv);
+            if (isTimestamp == "Yes" || isTimestamp == "") {
+                addressDiv.innerHTML = `${timestamp}<br/>` +
+                    (streetAddress ? `${streetAddress}<br/>` : '') +
+                    `${cityStateZip}<br/>${country}`;
+                imgDiv.appendChild(addressDiv);
+            }
         }
 
         imgDiv.appendChild(img);
+        if (isTimestamp == "No") {
+            coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;`
+        } else {
         coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
+        }
         fullPreview.style.display = 'flex';
     });
 
@@ -1093,8 +1101,10 @@ $(document).ready(function () {
                         const indexz = $(`#images-container-${index} .uploaded-img-box.IsEdit`).length;
 
                         files.forEach((file, imgIdx) => {
-                            const displayName = $(`#images-container-${imgIdx + indexz} .img-box`).eq(imgIdx).find(".DisplayName").val() || file.name;
+                            const $imgBox = $(`#images-container-${index} .img-box`).eq(imgIdx + indexz);
 
+                            const displayName = $imgBox.find(".DisplayName").val() || file.name;
+                            const isTimestamp = $imgBox.find(".isTimestamp").val();
                             arr.push({
                                 name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].file`,
                                 value: file,
@@ -1105,6 +1115,7 @@ $(document).ready(function () {
                             arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].ItemCodeId`, value: itemCodeId });
                             arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].PurchaseOrderId`, value: poId });
                             arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].RowId`, value: rowId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].IsTimestamp`, value: isTimestamp });
                             arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Latitude`, value: lat });
                             arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Longitude`, value: long });
 
@@ -10612,6 +10623,7 @@ async function handleFileUpload(file, rowId, poId, itemCodeId) {
     fdata.append(`JobTicketServiceDetailViewmodels[${index}].UploadedImages[${imageIndex}].file`, file);
     //fdata.append(`JobTicketServiceDetailViewModels[${index}].ImageFiles`, file);
     fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].DisplayName`, file.name);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].`, file.name);
     // optionally:
     fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].Latitude`, latitude);
     fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].Longitude`, longitude);
@@ -10660,7 +10672,7 @@ function getItemCodeIdByIndex(index) {
     return itemCodeId;
 }
 
-async function onImagesSelected(fileInput, index) {
+async function handleImageUpload(fileInput, index, timestamp) {
     var isMobileView = window.innerWidth < 768;
 
     const $input = $(fileInput);
@@ -10722,10 +10734,12 @@ async function onImagesSelected(fileInput, index) {
 							data-street="${addre?.streetAddress || ''}"
 							data-city-state-zip="${addre?.cityStateZip || ''}"
 							data-country="${addre?.country || ''}"
-							data-timestamp="${addre?.formattedDate || ''}" />
+							data-timestamp="${addre?.formattedDate || ''}"
+                            data-isTimestamp="${timestamp}"/>
 					</div>
 				</div>
 				<input type="text" class="DisplayName" value="${file.name}" placeholder="Enter display name" />
+				<input type="text" class="isTimestamp" value="${timestamp}" style="display:none"/>                
 			</div>`;
 
         container.append(thumb);
@@ -10737,6 +10751,19 @@ async function onImagesSelected(fileInput, index) {
     // Now get the global info and update label
     const imageInfo = await getRemainingImageCount(itemCodeId, afeNumber);
     countSpan.text(renderImageCountDisplay(imageInfo, localPendingUploads));
+}
+
+async function onImagesSelected(fileInput, index) {
+    $("#timestampModal").show();
+    $("#yesBtn, #noBtn").off('click');
+    $('#yesBtn').on("click", function () {
+        handleImageUpload(fileInput, index, "Yes");
+        $("#timestampModal").hide();
+    });
+    $('#noBtn').on("click", function () {
+        handleImageUpload(fileInput, index, "No");
+        $("#timestampModal").hide();
+    });
 }
 function validateMinImageCountsBeforeSubmit() {
     let isValid = true;

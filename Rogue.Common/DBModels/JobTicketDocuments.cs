@@ -22,5 +22,6 @@ namespace Rogue.Common.DBModels
         public string CreatedBy { get; set; }
         public Nullable<DateTime> CreatedDate { get; set; }
         public Nullable<DateTime> UpdatedDate { get; set; }
+        public string IsTimestamp { get; set; }
     }
 }
