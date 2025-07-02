@@ -118,7 +118,9 @@ namespace Rogue.Common.Models
         public Guid ItemCodeId { get; set; }
         public string ItemCodeName { get; set; }
         public int ImageCount { get; set; }
-        public int? ItemsRequired { get; set; }      
+        public int? ItemsRequired { get; set; }
+        public decimal? CurrentItemsTotal { get; set; }
+        public decimal? ProjectedItemsTotal { get; set; }
         public int? ItemsUploaded { get; set; }     
         public int? ImagesUploaded { get; set; }
         public DateTime? ReceivedDate { get; set; }

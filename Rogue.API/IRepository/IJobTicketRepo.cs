@@ -353,7 +353,7 @@ namespace Rogue.API.IRepository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId, string currentAFENumber = null);
+        ApiResponseModel GetCustomerData(long branchId, long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId, string currentAFENumber = null);
 
         /// <summary>
         /// Get details of JobTicketPerDiem if exist and list of PerDiem date and list of employee
@@ -823,7 +823,7 @@ namespace Rogue.API.IRepository
 
         List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId, Guid supervisorId, long branchId);
 
-        ApiResponseModel GetAFEs(string menuName, long customerId, long subcustomerId);
+        ApiResponseModel GetAFEs(string menuName, long customerId, long subcustomerId, long branchLocationId, Guid jobClassTypeId, Guid billingTypeId);
 
         EffectiveImageCountDto GetEffectiveImageCount(Guid itemCodeId, string afeNumber);
     }

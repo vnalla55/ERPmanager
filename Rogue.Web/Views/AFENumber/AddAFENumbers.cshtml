@@ -315,13 +315,22 @@
                                         <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddManualServiceItem">
                                             <i class="fas fa-plus"></i> Add Service Item
                                         </button>
+                                        <div class="text-right">
+                                            <span class="font-weight-bold text-dark">Current Total: </span>
+                                            <span id="currentTotalDisplay">$0.00</span>
+                                            &nbsp;&nbsp;
+                                            <span class="font-weight-bold text-dark">Projected Total: </span>
+                                            <span id="projectedTotalDisplay">$0.00</span>
+                                        </div>
                                     </div>
                                     <div class="table-responsive">
                                         <table class="table service_table mb-0">
                                             <thead>
                                                 <tr>
                                                     <th class="service_col">Service Item</th>
+                                                    <th class="">Current Items Total</th>
                                                     <th class="">Items Uploaded</th>
+                                                    <th class="">Projected Items Total</th>
                                                     <th class="">Items Required</th>
                                                     <th class="">Images Uploaded</th>
                                                     <th class="image_count_col">Images Required</th>
@@ -345,12 +354,23 @@
                                                                                 required
                                                                                 data-initial="@item.ItemCodeId"></select>
                                                                     </td>
-
+                                                                    <td>
+                                                                        <input type="number"
+                                                                               class="form-control"
+                                                                               name="ImageCounts[@manualIndex].CurrentItemsTotal"
+                                                                               value="@item.CurrentItemsTotal?.ToString("0.00")" readonly />
+                                                                    </td>
                                                                     <td>
                                                                         <input type="number"
                                                                                class="form-control"
                                                                                name="ImageCounts[@manualIndex].ItemsUploaded"
                                                                                value="@item.ItemsUploaded" readonly />
+                                                                    </td>
+                                                                    <td>
+                                                                        <input type="number"
+                                                                               class="form-control"
+                                                                               name="ImageCounts[@manualIndex].ProjectedItemsTotal"
+                                                                               value="@item.ProjectedItemsTotal?.ToString("0.00")" readonly />
                                                                     </td>
                                                                     <td>
                                                                         <input type="number"
@@ -487,7 +507,7 @@
                 $("#manualServiceItemsContainer .service-item-row").each(function (i) {
                     bindItemDropdown(i);
                 });
-
+                updateTotals();
                 toggleManualSection();
 
                 $('input[name="MinimumRequiredImages"]').on('change', toggleManualSection);
@@ -506,6 +526,7 @@
 
                 $('#btnAddManualServiceItem').on('click', function () {
                     addManualServiceItemRow(serviceItemIndex++);
+                    updateTotals();
                 });
             });
 
@@ -517,11 +538,21 @@
                                     name="ImageCounts[${index}].ItemCodeId"
                                     required></select>
                         </td>
+                         <td>
+                <input type="number" class="form-control"
+                       name="ImageCounts[${index}].CurrentItemsTotal"
+                       readonly />
+            </td>
                         <td>
                             <input type="number" class="form-control"
                                    name="ImageCounts[${index}].ItemsUploaded"
                                    readonly />
                         </td>
+                          <td>
+                <input type="number" class="form-control"
+                       name="ImageCounts[${index}].ProjectedItemsTotal"
+                       readonly />
+            </td>
                         <td>
                             <input type="number" class="form-control items-required-field"
                                    name="ImageCounts[${index}].ItemsRequired"
@@ -546,7 +577,7 @@
 
                 $("#manualServiceItemsContainer").append(row);
                 bindItemDropdown(index);
-
+                updateTotals();
                 const isMinRequired = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
                 const $row = $(`tr[data-index="${index}"]`);
                 $row.find('.items-required-field').prop('disabled', !isMinRequired);
@@ -554,66 +585,77 @@
             }
 
             function bindItemDropdown(index) {
-                    $.ajax({
-                        url: '/AFENumber/GetItemCodeList',
-                        type: 'GET',
-                        success: function (data) {
-                            const $dropdown = $(`select[name='ImageCounts[${index}].ItemCodeId']`);
-                            const selectedId = $dropdown.data("initial");
+                // Get SubCustomerId dynamically
+                const subCustomerId = $('#SubCustomerId').val(); // adjust selector if ID is different
 
-                            $dropdown.empty().append('<option value="">-- Select --</option>');
+                if (!subCustomerId || subCustomerId === "0") {
+                    console.warn("SubCustomerId not selected, skipping item binding.");
+                    return;
+                }
 
+                $.ajax({
+                    url: `/AFENumber/GetItemCodeList?subCustomerId=${subCustomerId}`,
+                    type: 'GET',
+                    success: function (data) {
+                        const $dropdown = $(`select[name='ImageCounts[${index}].ItemCodeId']`);
+                        const selectedId = $dropdown.data("initial");
+
+                        $dropdown.empty().append('<option value="">-- Select --</option>');
+
+                        if (data?.Data?.length) {
                             data.Data.forEach(item => {
                                 const option = new Option(item.ItemCodeName, item.ItemCodeId, false, false);
                                 $(option).attr("data-description", item.ItemDescription || '');
                                 $dropdown.append(option);
                             });
-
-                            $dropdown.select2({
-                                width: '100%',
-                                placeholder: "-- Select Service Item --",
-                                allowClear: true,
-                                templateResult: function (data) {
-                                    if (!data.id) return data.text;
-                                    const desc = $(data.element).data("description") || '';
-                                    return `<div class="d-flex justify-content-between">
-                                                                    <span class="text-muted small">${desc}</span>
-                                                                    <span class="fw-bold small ml-2">${data.text}</span>
-                                                    </div>`;
-                                },
-                                templateSelection: function (data) {
-                                    if (!data.id) return data.text;
-                                    const desc = $(data.element).data("description") || '';
-                                    return `<div class="d-flex justify-content-between align-items-center">
-                                                        <span class="text-muted small">${desc}</span>
-                                                        <span class="fw-bold small ml-2">${data.text}</span>
-                                                    </div>`;
-                                },
-                                escapeMarkup: function (markup) { return markup; },
-                                matcher: function(params, data) {
-                                    if ($.trim(params.term) === '') return data;
-
-                                    const term = params.term.toLowerCase();
-                                    const text = data.text.toLowerCase();
-                                    const desc = ($(data.element).data("description") || '').toLowerCase();
-
-                                    if (text.includes(term) || desc.includes(term)) {
-                                        return data;
-                                    }
-
-                                    return null;
-                                }
-                            });
-
-                            //FORCE BINDING after select2 initialized
-                            if (selectedId && selectedId !== "00000000-0000-0000-0000-000000000000") {
-                                setTimeout(() => {
-                                    $dropdown.val(selectedId).trigger("change");
-                                }, 100);
-                            }
                         }
-                    });
-                }
+
+                        $dropdown.select2({
+                            width: '100%',
+                            placeholder: "-- Select Service Item --",
+                            allowClear: true,
+                            templateResult: function (data) {
+                                if (!data.id) return data.text;
+                                const desc = $(data.element).data("description") || '';
+                                return `<div class="d-flex justify-content-between">
+                                            <span class="text-muted small">${desc}</span>
+                                            <span class="fw-bold small ml-2">${data.text}</span>
+                                        </div>`;
+                            },
+                            templateSelection: function (data) {
+                                if (!data.id) return data.text;
+                                const desc = $(data.element).data("description") || '';
+                                return `<div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted small">${desc}</span>
+                                            <span class="fw-bold small ml-2">${data.text}</span>
+                                        </div>`;
+                            },
+                            escapeMarkup: function (markup) {
+                                return markup;
+                            },
+                            matcher: function (params, data) {
+                                if ($.trim(params.term) === '') return data;
+
+                                const term = params.term.toLowerCase();
+                                const text = data.text.toLowerCase();
+                                const desc = ($(data.element).data("description") || '').toLowerCase();
+
+                                return (text.includes(term) || desc.includes(term)) ? data : null;
+                            }
+                        });
+
+                        // FORCE BINDING after select2 initialized
+                        if (selectedId && selectedId !== "00000000-0000-0000-0000-000000000000") {
+                            setTimeout(() => {
+                                $dropdown.val(selectedId).trigger("change");
+                            }, 100);
+                        }
+                    },
+                    error: function () {
+                        console.error("Failed to fetch filtered item codes.");
+                    }
+                });
+            }
                 $("#btnSaveManualImageCounts").click(function () {
                     var afeId = $("#AFENumberId").val();
                     var items = [];
@@ -640,6 +682,7 @@
                             console.log("API returned:", res);
                             if (res.Code === 200) {
                                 alert("Manual image counts saved.");
+                                updateTotals();
                             } else {
                                 alert("Failed to save: " + res.Message);
                             }
@@ -674,6 +717,7 @@
                         success: function (response) {
                             $row.remove();
                             toastr.success("Deleted Successfully")
+                            updateTotals();
                         },
                         error: function (xhr) {
                             console.error(xhr.responseText);
@@ -715,6 +759,24 @@
                     }
                 });
             });
+
+                        function updateTotals() {
+                let currentTotal = 0;
+                let projectedTotal = 0;
+
+                $("#manualServiceItemsContainer tr").each(function () {
+                    const $row = $(this);
+                    const current = parseFloat($row.find("input[name$='.CurrentItemsTotal']").val()) || 0;
+                    const projected = parseFloat($row.find("input[name$='.ProjectedItemsTotal']").val()) || 0;
+
+                    currentTotal += current;
+                    projectedTotal += projected;
+                });
+
+                $("#currentTotalDisplay").text(`$${currentTotal.toFixed(2)}`);
+                $("#projectedTotalDisplay").text(`$${projectedTotal.toFixed(2)}`);
+            }
+
         </script>
 
 }

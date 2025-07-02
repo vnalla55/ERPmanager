@@ -131,7 +131,7 @@ namespace Rogue.API.Repository
         ApiResponseModel GetApproveBy();
 
         ApiResponseModel ImportExcelSave(List<AFENumberViewModel> request, Guid adminUserId);
-        List<object> GetActiveItemCodesWithImageCount();
+        List<object> GetActiveItemCodesWithImageCount(long subCustomerId);
         ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items);
         ApiResponseModel MinimumRequiredImages(bool isMinimumRequiredimages, string AfeNumberId);
 
@@ -418,6 +418,41 @@ namespace Rogue.API.Repository
                         item.ItemsUploaded = itemUploadMap.ContainsKey(item.ItemCodeId) ? (int?)itemUploadMap[item.ItemCodeId] : 0;
                         item.ImagesUploaded = imageUploadMap.ContainsKey(item.ItemCodeId) ? imageUploadMap[item.ItemCodeId] : 0;
                     }
+
+                    //Load price per item from CustomerPriceSheet
+                    var priceMap = (from cps in db.CustomerPriceSheet
+                                    join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
+                                    where cps.CustomerId == aFENumberViewModel.SubCustomerId
+                                          && cps.Status == (int)StatusEnum.Active
+                                          && cpsd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                    select new
+                                    {
+                                        ItemCodeId = cpsd.ItemCodeId,
+                                        Price = cpsd.Price
+                                    })
+                .AsEnumerable()
+                .GroupBy(x => x.ItemCodeId)
+                .ToDictionary(g => g.Key, g => g.First().Price); // or g.Max(x => x.Price)
+
+
+                    //Assign price-based totals to each item
+                    foreach (var item in aFENumberViewModel.ImageCounts)
+                    {
+                        item.ItemsUploaded = itemUploadMap.ContainsKey(item.ItemCodeId) ? (int?)itemUploadMap[item.ItemCodeId] : 0;
+                        item.ImagesUploaded = imageUploadMap.ContainsKey(item.ItemCodeId) ? imageUploadMap[item.ItemCodeId] : 0;
+
+                        if (priceMap.TryGetValue(item.ItemCodeId, out decimal rate))
+                        {
+                            item.CurrentItemsTotal = Math.Round(rate * (item.ItemsUploaded ?? 0), 2);
+                            item.ProjectedItemsTotal = Math.Round(rate * (item.ItemsRequired ?? 0), 2);
+                        }
+                        else
+                        {
+                            item.CurrentItemsTotal = 0;
+                            item.ProjectedItemsTotal = 0;
+                        }
+                    }
+
 
                     response.Data = aFENumberViewModel;
                 }
@@ -1081,21 +1116,58 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        public List<object> GetActiveItemCodesWithImageCount()
+        public List<object> GetActiveItemCodesWithImageCount(long subCustomerId)
         {
-            var items = db.ItemCode
-                .Where(x => x.Status == (int)StatusEnum.Active
-                            && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
-                .Select(x => new
-                {
-                    ItemCodeId = x.ItemCodeId,
-                    ItemCodeName = x.ItemCodeName,
-                    ItemDescription = x.ItemDescription ?? "",
-                    RequiredImageCount = x.RequiredImageCount
-                }).ToList<object>();
+            try
+            {
+                if (subCustomerId <= 0)
+                    return new List<object>();
 
-            return items;
+                var subCustomer = db.Customer.FirstOrDefault(c => c.CustomerId == subCustomerId && c.Status == (int)StatusEnum.Active);
+                if (subCustomer == null || string.IsNullOrWhiteSpace(subCustomer.CustomerName))
+                    return new List<object>();
+
+                var subCustomerName = subCustomer.CustomerName.Trim().ToLower();
+
+                var matchingCategoryIds = db.ItemCategory
+                    .Where(cat =>
+                        cat.Status == (int)StatusEnum.Active &&
+                        cat.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
+                        cat.ItemCategoryName != null &&
+                        cat.ItemCategoryName.Trim().ToLower().Contains(subCustomerName)
+                    )
+                    .Select(cat => (long?)cat.ItemCategoryId)
+                    .Where(id => id.HasValue)
+                    .Select(id => id.Value)
+                    .ToList();
+
+                if (!matchingCategoryIds.Any())
+                    return new List<object>();
+
+                var items = db.ItemCode
+                    .Where(x =>
+                        x.Status == (int)StatusEnum.Active &&
+                        x.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
+                        x.ItemCategoryId != null &&
+                        matchingCategoryIds.Contains((long)x.ItemCategoryId)
+                    )
+                    .Select(x => new
+                    {
+                        ItemCodeId = x.ItemCodeId,
+                        ItemCodeName = x.ItemCodeName ?? "",
+                        ItemDescription = x.ItemDescription ?? "",
+                        RequiredImageCount = x.RequiredImageCount
+                    })
+                    .ToList<object>();
+
+                return items;
+            }
+            catch (Exception ex)
+            {
+                return new List<object>();
+            }
         }
+
         public ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items)
         {
             ApiResponseModel response = new ApiResponseModel();

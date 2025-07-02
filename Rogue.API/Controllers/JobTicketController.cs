@@ -170,7 +170,7 @@ namespace Rogue.API.Controllers
 
                 jobTicketViewModelRequest.JobTicketId = Guid.Parse(request.JobTicketId);
                 jobTicketViewModelRequest.JobTicketNo = request.JobTicketNo;
-                jobTicketViewModelRequest.IsSaveAsDraft = request.IsSaveAsDraft == "True"? true : false;
+                jobTicketViewModelRequest.IsSaveAsDraft = request.IsSaveAsDraft == "True" ? true : false;
                 jobTicketViewModelRequest.JobDate = Convert.ToDateTime(request.JobDate);
                 jobTicketViewModelRequest.CustomerId = Convert.ToInt64(request.CustomerId);
                 jobTicketViewModelRequest.SubCustomerId = Convert.ToInt64(request.SubCustomerId);
@@ -1694,7 +1694,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetCustomerData")]
-        public IActionResult GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId, string currentAFENumber = null)
+        public IActionResult GetCustomerData(long branchId, long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId, string currentAFENumber = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1706,7 +1706,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                response = _jobTicketRepo.GetCustomerData(customerId, jobClassTypeId, leaseLocationId, branchLocationId, subcustomer, billingTypeId, currentAFENumber);
+                response = _jobTicketRepo.GetCustomerData(branchId, customerId, jobClassTypeId, leaseLocationId, branchLocationId, subcustomer, billingTypeId, currentAFENumber);
             }
             catch (Exception ex)
             {
@@ -3812,12 +3812,12 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetAFEs")]
-        public IActionResult GetAFEs(string afeName, long customerId, long subcustomerId)
+        public IActionResult GetAFEs(string afeName, long customerId, long subcustomerId, long branchLocationId, Guid jobClassTypeId, Guid billingTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _jobTicketRepo.GetAFEs(afeName, customerId, subcustomerId);
+                response = _jobTicketRepo.GetAFEs(afeName, customerId, subcustomerId, branchLocationId, jobClassTypeId, billingTypeId);
             }
             catch (Exception ex)
             {
