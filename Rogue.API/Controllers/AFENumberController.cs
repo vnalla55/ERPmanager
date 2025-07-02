@@ -534,12 +534,12 @@ namespace Rogue.API.Controllers
         #region GetItemCodes
         [HttpGet]
         [Route("GetItemCodeList")]
-        public IActionResult GetItemCodeList()
+        public IActionResult GetItemCodeList(long subCustomerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var data = _afeNumberRepo.GetActiveItemCodesWithImageCount();
+                var data = _afeNumberRepo.GetActiveItemCodesWithImageCount(subCustomerId);
                 response.Code = (int)HttpStatusCode.OK;
                 response.Data = data;
             }

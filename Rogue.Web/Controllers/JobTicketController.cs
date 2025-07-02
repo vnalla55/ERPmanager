@@ -563,109 +563,109 @@ namespace Rogue.Web.Controllers
                 .Select((x, i) => i.ToString())
                 .ToList();
 
-				foreach (var key in serviceKeys)
-				{
-					var matchingModel = request.JobTicketServiceDetailViewModels.ElementAtOrDefault(int.Parse(key));
-					if (matchingModel == null) continue;
+                foreach (var key in serviceKeys)
+                {
+                    var matchingModel = request.JobTicketServiceDetailViewModels.ElementAtOrDefault(int.Parse(key));
+                    if (matchingModel == null) continue;
 
-					var uploadedImages = new List<JobTicketDocumentsViewModel>();
+                    var uploadedImages = new List<JobTicketDocumentsViewModel>();
 
-					// Group files by index
-					var fileDict = Request.Form.Files
-						.Where(f => f.Name.StartsWith($"JobTicketServiceDetailViewModels[{key}].UploadedImages"))
-						.GroupBy(f =>
-						{
-							var match = Regex.Match(f.Name, @"UploadedImages\[(\d+)\]");
-							return match.Success ? int.Parse(match.Groups[1].Value) : -1;
-						})
-						.ToDictionary(g => g.Key, g => g.First()); // assume one file per index
+                    // Group files by index
+                    var fileDict = Request.Form.Files
+                        .Where(f => f.Name.StartsWith($"JobTicketServiceDetailViewModels[{key}].UploadedImages"))
+                        .GroupBy(f =>
+                        {
+                            var match = Regex.Match(f.Name, @"UploadedImages\[(\d+)\]");
+                            return match.Success ? int.Parse(match.Groups[1].Value) : -1;
+                        })
+                        .ToDictionary(g => g.Key, g => g.First()); // assume one file per index
 
-					// Get all indices from form (both with and without file)
-					var imageIndices = Request.Form.Keys
-						.Where(k => k.StartsWith($"JobTicketServiceDetailViewModels[{key}].UploadedImages[") &&
-							(k.Contains(".DisplayName") || k.Contains(".Latitude") || k.Contains(".Longitude") ||
-							 k.Contains(".ItemCodeId") || k.Contains(".PurchaseOrderId") ||
-							 k.Contains(".RowId") || k.Contains(".FileName") || k.Contains(".DocumentId") ||
-							 k.Contains(".CityStateZip") || k.Contains(".Country") ||
-							 k.Contains(".FormattedDate") || k.Contains(".Street")))
-						.Select(k =>
-						{
-							var match = Regex.Match(k, @"UploadedImages\[(\d+)\]");
-							return match.Success ? int.Parse(match.Groups[1].Value) : (int?)null;
-						})
-						.Where(i => i.HasValue)
-						.Select(i => i.Value)
-						.Distinct()
-						.OrderBy(i => i)
-						.ToList();
+                    // Get all indices from form (both with and without file)
+                    var imageIndices = Request.Form.Keys
+                        .Where(k => k.StartsWith($"JobTicketServiceDetailViewModels[{key}].UploadedImages[") &&
+                            (k.Contains(".DisplayName") || k.Contains(".Latitude") || k.Contains(".Longitude") ||
+                             k.Contains(".ItemCodeId") || k.Contains(".PurchaseOrderId") ||
+                             k.Contains(".RowId") || k.Contains(".FileName") || k.Contains(".DocumentId") ||
+                             k.Contains(".CityStateZip") || k.Contains(".Country") ||
+                             k.Contains(".FormattedDate") || k.Contains(".Street")))
+                        .Select(k =>
+                        {
+                            var match = Regex.Match(k, @"UploadedImages\[(\d+)\]");
+                            return match.Success ? int.Parse(match.Groups[1].Value) : (int?)null;
+                        })
+                        .Where(i => i.HasValue)
+                        .Select(i => i.Value)
+                        .Distinct()
+                        .OrderBy(i => i)
+                        .ToList();
 
 
 
-					foreach (var idx in imageIndices)
-					{
-						var prefix = $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{idx}]";
-						var hasFile = fileDict.TryGetValue(idx, out var file);
+                    foreach (var idx in imageIndices)
+                    {
+                        var prefix = $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{idx}]";
+                        var hasFile = fileDict.TryGetValue(idx, out var file);
 
-						var model = new JobTicketDocumentsViewModel
-						{
-							file = hasFile ? file : null,
-							DisplayName = Request.Form[$"{prefix}.DisplayName"],
-							Latitude = double.TryParse(Request.Form[$"{prefix}.Latitude"], out var lat) ? lat : (double?)null,
-							Longitude = double.TryParse(Request.Form[$"{prefix}.Longitude"], out var lng) ? lng : (double?)null,
-							ItemCodeId = Guid.TryParse(Request.Form[$"{prefix}.ItemCodeId"], out var icid) ? (Guid?)icid : null,
-							PurchaseOrderId = Guid.TryParse(Request.Form[$"{prefix}.PurchaseOrderId"], out var poid) ? poid : Guid.Empty,
-							RowId = long.TryParse(Request.Form[$"{prefix}.RowId"], out var rid) ? rid : 0,
-							FileName = Request.Form[$"{prefix}.FileName"],
-							DocumentId = long.TryParse(Request.Form[$"{prefix}.DocumentId"], out var did) ? did : 0,
-							CityStateZip = Request.Form[$"{prefix}.CityStreetZip"],
-							Country = Request.Form[$"{prefix}.Country"],
-							FormattedDate = Request.Form[$"{prefix}.FormattedDate"],
-							Street = Request.Form[$"{prefix}.Street"],
+                        var model = new JobTicketDocumentsViewModel
+                        {
+                            file = hasFile ? file : null,
+                            DisplayName = Request.Form[$"{prefix}.DisplayName"],
+                            Latitude = double.TryParse(Request.Form[$"{prefix}.Latitude"], out var lat) ? lat : (double?)null,
+                            Longitude = double.TryParse(Request.Form[$"{prefix}.Longitude"], out var lng) ? lng : (double?)null,
+                            ItemCodeId = Guid.TryParse(Request.Form[$"{prefix}.ItemCodeId"], out var icid) ? (Guid?)icid : null,
+                            PurchaseOrderId = Guid.TryParse(Request.Form[$"{prefix}.PurchaseOrderId"], out var poid) ? poid : Guid.Empty,
+                            RowId = long.TryParse(Request.Form[$"{prefix}.RowId"], out var rid) ? rid : 0,
+                            FileName = Request.Form[$"{prefix}.FileName"],
+                            DocumentId = long.TryParse(Request.Form[$"{prefix}.DocumentId"], out var did) ? did : 0,
+                            CityStateZip = Request.Form[$"{prefix}.CityStreetZip"],
+                            Country = Request.Form[$"{prefix}.Country"],
+                            FormattedDate = Request.Form[$"{prefix}.FormattedDate"],
+                            Street = Request.Form[$"{prefix}.Street"],
                             IsTimestamp = Request.Form[$"{prefix}.IsTimestamp"]
                         };
 
-						uploadedImages.Add(model);
-					}
+                        uploadedImages.Add(model);
+                    }
 
-					matchingModel.UploadedImages = uploadedImages;
+                    matchingModel.UploadedImages = uploadedImages;
 
-					// Build multipart content for only those that include a file
-					for (int imgIdx = 0; imgIdx < uploadedImages.Count; imgIdx++)
-					{
-						var image = uploadedImages[imgIdx];
-						if (image.file != null)
-						{
-							var fileContent = new ByteArrayContent(GetFileBytes(image.file));
-							fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data");
+                    // Build multipart content for only those that include a file
+                    for (int imgIdx = 0; imgIdx < uploadedImages.Count; imgIdx++)
+                    {
+                        var image = uploadedImages[imgIdx];
+                        if (image.file != null)
+                        {
+                            var fileContent = new ByteArrayContent(GetFileBytes(image.file));
+                            fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("multipart/form-data");
 
-							multiContent.Add(fileContent, $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].file", image.file.FileName);
-						}
+                            multiContent.Add(fileContent, $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].file", image.file.FileName);
+                        }
 
-						// Add all other fields regardless of file
-						multiContent.Add(new StringContent(image.DisplayName ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].DisplayName");
-						multiContent.Add(new StringContent(image.Latitude?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Latitude");
-						multiContent.Add(new StringContent(image.Longitude?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Longitude");
-						multiContent.Add(new StringContent(image.ItemCodeId?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].ItemCodeId");
-						multiContent.Add(new StringContent(image.PurchaseOrderId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].PurchaseOrderId");
-						multiContent.Add(new StringContent(image.RowId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].RowId");
+                        // Add all other fields regardless of file
+                        multiContent.Add(new StringContent(image.DisplayName ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].DisplayName");
+                        multiContent.Add(new StringContent(image.Latitude?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Latitude");
+                        multiContent.Add(new StringContent(image.Longitude?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Longitude");
+                        multiContent.Add(new StringContent(image.ItemCodeId?.ToString() ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].ItemCodeId");
+                        multiContent.Add(new StringContent(image.PurchaseOrderId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].PurchaseOrderId");
+                        multiContent.Add(new StringContent(image.RowId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].RowId");
                         multiContent.Add(
                             new StringContent(image.IsTimestamp?.ToString() ?? ""),
                             $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].IsTimestamp"
                         );
                         multiContent.Add(new StringContent(image.FileName ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].FileName");
-						multiContent.Add(new StringContent(image.DocumentId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].DocumentId");
+                        multiContent.Add(new StringContent(image.DocumentId.ToString()), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].DocumentId");
 
-						multiContent.Add(new StringContent(image.CityStateZip ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].CityStateZip");
-						multiContent.Add(new StringContent(image.Country ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Country");
-						multiContent.Add(new StringContent(image.FormattedDate ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].FormattedDate");
-						multiContent.Add(new StringContent(image.Street ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Street");
+                        multiContent.Add(new StringContent(image.CityStateZip ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].CityStateZip");
+                        multiContent.Add(new StringContent(image.Country ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Country");
+                        multiContent.Add(new StringContent(image.FormattedDate ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].FormattedDate");
+                        multiContent.Add(new StringContent(image.Street ?? ""), $"JobTicketServiceDetailViewModels[{key}].UploadedImages[{imgIdx}].Street");
 
-					}
-				}
+                    }
+                }
 
-				// multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
+                // multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketDocumentsViewModels ?? new List<JobTicketDocumentsViewModel>())), "JobTicketDocumentsViewModels");
 
-				multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
+                multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEmployeeDetailViewModels ?? new List<JobTicketEmployeeDetailViewModel>())), "JobTicketEmployeeDetailViewModels");
                 multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketEquipmentsDetailViewModels ?? new List<JobTicketEquipmentsDetailViewModel>())), "JobTicketEquipmentsDetailViewModels");
                 multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketFleetDetailViewModels ?? new List<JobTicketFleetDetailViewModel>())), "JobTicketFleetDetailViewModels");
                 multiContent.Add(new StringContent(JsonConvert.SerializeObject(request.JobTicketHaulDetailViewModels ?? new List<JobTicketHaulDetailViewModel>())), "JobTicketHaulDetailViewModels");
@@ -2690,13 +2690,13 @@ namespace Rogue.Web.Controllers
         /// if an exception occurs, it logs the error and returns a JSON response with an internal server error status. The method is designed to handle potential errors by catching
         /// exceptions and providing appropriate feedback.
         /// </remarks>
-        public IActionResult GetAfeNumber(long custId, Guid leaseLocId, long? subcustomer, Guid? jobClassTypeId, Guid? billingTypeId, string currentAFENumber = null)
+        public IActionResult GetAfeNumber(long branchId, long custId, Guid leaseLocId, long? subcustomer, Guid? jobClassTypeId, Guid? billingTypeId, string currentAFENumber = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicket/GetCustomerData?customerId=" + custId + "&leaseLocationId=" + leaseLocId + "&subcustomer=" + subcustomer + "&jobClassTypeId=" + jobClassTypeId + "&billingTypeId=" + billingTypeId +"&currentAFENumber=" + currentAFENumber, tokenValue);
+                response = _apiHelper.GetAsync("JobTicket/GetCustomerData?branchId=" + branchId + "&customerId=" + custId + "&leaseLocationId=" + leaseLocId + "&subcustomer=" + subcustomer + "&jobClassTypeId=" + jobClassTypeId + "&billingTypeId=" + billingTypeId + "&currentAFENumber=" + currentAFENumber, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -3125,7 +3125,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                if(subCustomerId == null)
+                if (subCustomerId == null)
                 {
                     subCustomerId = 0;
                 }
@@ -6825,14 +6825,14 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult GetAFEs(string afeName, long customerId, long subcustomerId)
+        public IActionResult GetAFEs(string afeName, long customerId, long subcustomerId, long branchLocationId, Guid jobClassTypeId, Guid billingTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicket/GetAFEs?afeName=" + afeName + "&customerId=" + customerId + "&subcustomerId=" + subcustomerId, tokenValue);
+                response = _apiHelper.GetAsync("JobTicket/GetAFEs?afeName=" + afeName + "&customerId=" + customerId + "&subcustomerId=" + subcustomerId + "&branchLocationId=" + branchLocationId + "&jobClassTypeId=" + jobClassTypeId + "&billingTypeId=" + billingTypeId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListAFENumber> data = JsonConvert.DeserializeObject<List<SelectListAFENumber>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });

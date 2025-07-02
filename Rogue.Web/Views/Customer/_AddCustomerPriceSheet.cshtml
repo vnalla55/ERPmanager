@@ -105,7 +105,7 @@
                 templateResult: function (item) {
                     if (!item.id) return item.text;
                     const description = item.category || '';
-                    return $(`<div style="display: flex; justify-content: space-between;"><span>${item.text}</span><small class="text-muted">${item.ItemName}</small></div>`);
+            return $(`<div style="display: flex; justify-content: space-between;"><span>${item.text}</span><small class="text-muted">${description}</small></div>`);
                 },
                 templateSelection: function (item) {
                     if (!item.id) return item.text;

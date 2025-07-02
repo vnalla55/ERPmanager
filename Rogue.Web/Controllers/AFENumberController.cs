@@ -1106,14 +1106,46 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        //[HttpGet]
+        //public IActionResult GetItemCodeList()
+        //{
+        //    ApiResponseModel response = new ApiResponseModel();
+        //    try
+        //    {
+        //        var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+        //        response = _apiHelper.GetAsync("AFENumber/GetItemCodeList", tokenValue);
+
+        //        if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+        //        {
+        //            return Json(response);
+        //        }
+        //        else
+        //        {
+        //            return Json(new ApiResponseModel
+        //            {
+        //                Code = (int)HttpStatusCode.NoContent,
+        //                Message = "No item codes found."
+        //            });
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"AFENumberController - GetItemCodeList  {ex.Message}");
+        //        return Json(new ApiResponseModel
+        //        {
+        //            Code = (int)HttpStatusCode.InternalServerError,
+        //            Message = "An error occurred while fetching item codes."
+        //        });
+        //    }
+        //}
         [HttpGet]
-        public IActionResult GetItemCodeList()
+        public IActionResult GetItemCodeList(long subCustomerId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("AFENumber/GetItemCodeList", tokenValue);
+                response = _apiHelper.GetAsync($"AFENumber/GetItemCodeList?subCustomerId={subCustomerId}", tokenValue);
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -1138,6 +1170,7 @@ namespace Rogue.Web.Controllers
                 });
             }
         }
+
 
         [HttpPost]
         public IActionResult SaveManualServiceItems([FromBody] SaveManualImageRequest model)
