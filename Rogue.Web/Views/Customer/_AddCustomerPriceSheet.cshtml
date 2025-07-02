@@ -76,8 +76,8 @@
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
     <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
 <script>
-            $(document).ready(function () {
-            $("#ItemCodeId").select2({
+                    $(document).ready(function () {
+            $(".ItemIdSelect2").select2({
                 placeholder: "-- Select --",
                 ajax: {
                     url: '/Customer/GetItems',
@@ -105,7 +105,7 @@
                 templateResult: function (item) {
                     if (!item.id) return item.text;
                     const description = item.category || '';
-                    return $(`<div style="display: flex; justify-content: space-between;"><span>${item.text}</span><small class="text-muted">${description}</small></div>`);
+                    return $(`<div style="display: flex; justify-content: space-between;"><span>${item.text}</span><small class="text-muted">${item.ItemName}</small></div>`);
                 },
                 templateSelection: function (item) {
                     if (!item.id) return item.text;
