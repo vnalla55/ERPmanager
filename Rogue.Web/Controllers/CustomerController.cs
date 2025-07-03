@@ -1847,17 +1847,22 @@ namespace Rogue.Web.Controllers
             return errorMessages.Any() ? string.Join(". ", errorMessages) : string.Empty;
         }
 
-        public IActionResult GetItems(string searchTerm = "", int page = 1, int pageSize = 25)
+
+
+        public IActionResult GetItems(long customerId, string searchTerm = "", int page = 1, int pageSize = 25)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CustomerPriceSheet/GetItems?searchTerm=" + searchTerm + "&page=" + page + "&pageSize=" + pageSize, tokenValue);
+                response = _apiHelper.GetAsync($"CustomerPriceSheet/GetItems?customerId={customerId}&searchTerm={searchTerm}&page={page}&pageSize={pageSize}", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    ItemCodePaginationModel jobTicketInvoiceFileViewModel = JsonConvert.DeserializeObject<ItemCodePaginationModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    return Json(jobTicketInvoiceFileViewModel);
+                    ItemCodePaginationModel itemList = JsonConvert.DeserializeObject<ItemCodePaginationModel>(
+                        response.Data.ToString(),
+                        new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+
+                    return Json(itemList);
                 }
                 else
                 {
@@ -1873,6 +1878,7 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
 
         public byte[] FileContents { get; set; }
 

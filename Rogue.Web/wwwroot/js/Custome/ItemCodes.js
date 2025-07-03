@@ -2504,6 +2504,8 @@ $(document).on("click", "#btnAddMoreItem", function (e) {
             $("#formItemCodesChild #ItemDescription").val($("#formItemCodes #ItemDescription").val());
             $("#formItemCodesChild #GLCodeIdExpenseNonBillable").val($("#formItemCodes #GLCodeIdExpenseNonBillable").val());
             $("#formItemCodesChild #ParentItemCodeId").val($("#formItemCodes #ItemCodeId").val());
+            if ($('#ItemCodesGridChild td[data-field="ItemName"]').first().text() != undefined)
+                $("#formItemCodesChild #ItemCodeName").val($('#ItemCodesGridChild td[data-field="ItemName"]').first().text());
         },
         error: function (jqXHR) {
         },

@@ -234,7 +234,7 @@ namespace Rogue.API.Repository
         /// </returns>
         ApiResponseModel ImportExcelSave(CustomerPriceSheetImportModel request, Guid adminUserId);
 
-        ApiResponseModel GetItems(string searchTerm = "", int page = 1, int pageSize = 25);
+        ApiResponseModel GetItems(long customerId, string searchTerm = "", int page = 1, int pageSize = 25);
         ApiResponseModel GetHistoryOfCustomerPriceSheet(Guid customerPriceSheetDetailId);
         ApiResponseModel SeedEmployeeTitleItemCodeMappings();
 
@@ -2482,26 +2482,52 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        public ApiResponseModel GetItems(string searchTerm = "", int page = 1, int pageSize = 25)
+        public ApiResponseModel GetItems(long customerId, string searchTerm = "", int page = 1, int pageSize = 25)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var query = db.ItemCode.Where(dt => dt.Status == (int)StatusEnum.Active && (dt.Type.HasValue ? dt.Type != (int)Intuit.Ipp.Data.ItemTypeEnum.Group : false) && dt.ParentItemCodeId == null);
+                // Get the customer's name
+                var customerName = db.Customer
+                    .Where(c => c.CustomerId == customerId)
+                    .Select(c => c.CustomerName)
+                    .FirstOrDefault();
+
+                // Find exact matching category
+                var parentCategoryId = db.ItemCategory
+                    .Where(ic => ic.ItemCategoryName.Contains("Services Income - DFW"))
+                    .Select(ic => ic.ItemCategoryId)
+                    .FirstOrDefault();
+
+                var categoryId = db.ItemCategory
+                    .Where(ic => ic.ItemCategoryName == customerName && ic.ParentCategoryId == parentCategoryId)
+                    .Select(ic => ic.ItemCategoryId)
+                    .FirstOrDefault();
+
+
+                // Filter ItemCode based on matching category
+                var query = db.ItemCode.Where(dt =>
+                    dt.Status == (int)StatusEnum.Active &&
+                    (dt.Type.HasValue ? dt.Type != (int)Intuit.Ipp.Data.ItemTypeEnum.Group : false));
+
+                if (categoryId > 0)
+                {
+                    // Only direct match on ItemCategoryId
+                    query = query.Where(dt => dt.ItemCategoryId == categoryId);
+                }
+
                 var combinedList = query
-               .Select(dt => new ItemCodeSelectListData
-               {
-                   id = dt.ItemCodeId.ToString(),
-                   text = dt.ItemName,
-                   ItemName = dt.ItemCodeName,
-                   //category = dt.ItemCategoryId.ToString(),
-                   isbundle = false
-               });
+                   .Select(dt => new ItemCodeSelectListData
+                   {
+                       id = dt.ItemCodeId.ToString(),
+                       text = dt.ItemName,
+                       ItemName = dt.ItemCodeName,
+                       isbundle = false
+                   });
 
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    combinedList = combinedList.Where(dt => dt.text.Contains(searchTerm));
-                    //query = query.Where(dt => dt.ItemDescription.Contains(searchTerm));
+                    combinedList = combinedList.Where(dt => dt.ItemName.Contains(searchTerm));
                 }
 
                 var totalRecords = combinedList.Count();
@@ -2509,18 +2535,14 @@ namespace Rogue.API.Repository
                                   .OrderBy(dt => dt.text)
                                   .Skip((page - 1) * pageSize)
                                   .Take(pageSize)
-                                  .Select(dt => new ItemCodeSelectListData
-                                  {
-                                      id = dt.id.ToString(),
-                                      text = dt.text,
-                                      ItemName = dt.ItemName,
-                                      //category = db.ItemCategory.FirstOrDefault(p => p.ItemCategoryId.ToString() == dt.category).FullyQualifiedCategoryName,
-                                      isbundle = dt.isbundle
-                                  }).ToList();
+                                  .ToList();
 
-                ItemCodePaginationModel itemCodePagination = new ItemCodePaginationModel();
-                itemCodePagination.results = itemClasses;
-                itemCodePagination.pagination = new { more = (page * pageSize) < totalRecords };
+                ItemCodePaginationModel itemCodePagination = new ItemCodePaginationModel
+                {
+                    results = itemClasses,
+                    pagination = new { more = (page * pageSize) < totalRecords }
+                };
+
                 response.Data = itemCodePagination;
             }
             catch (Exception ex)
