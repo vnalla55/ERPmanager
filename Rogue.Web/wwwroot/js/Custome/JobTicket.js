@@ -1104,6 +1104,7 @@ $(document).ready(function () {
                             const $imgBox = $(`#images-container-${index} .img-box`).eq(imgIdx + indexz);
 
                             const displayName = $imgBox.find(".DisplayName").val() || file.name;
+                            debugger;
                             const isTimestamp = $imgBox.find(".isTimestamp").val();
                             arr.push({
                                 name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].file`,
@@ -10740,7 +10741,7 @@ async function handleImageUpload(fileInput, index, timestamp) {
 							data-city-state-zip="${addre?.cityStateZip || ''}"
 							data-country="${addre?.country || ''}"
 							data-timestamp="${addre?.formattedDate || ''}"
-                            data-isTimestamp="${timestamp}"/>
+                            data-istimestamp="${timestamp}"/>
 					</div>
 				</div>
 				<input type="text" class="DisplayName" value="${file.name}" placeholder="Enter display name" />
