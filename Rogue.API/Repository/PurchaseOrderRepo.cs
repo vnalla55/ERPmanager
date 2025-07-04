@@ -6257,12 +6257,24 @@ namespace Rogue.API.Repository
                                                                                    DueDate = DateTime.Now,
                                                                                    SubTotal = p.SubTotal,
                                                                                    SalesTaxId = p.SalesTaxId,
-                                                                                   //Total = p.GrandTotal,
-                                                                                   TaxTotal = db.PurchaseOrderTaxDetail.Where(m => m.PurchaseOrderId == p.PurchaseOrderId).Sum(m => m.TaxValue),
-                                                                                   OrderBy = db.Users.FirstOrDefault(p => p.ID == userId).FirstName + " " + db.Users.FirstOrDefault(p => p.ID == userId).LastName,
-                                                                                   AFE = db.AFENumber.FirstOrDefault(a => a.CustomerId == p.CustomerId && a.LeaseLocationId == p.LeaseLocationId).AFENumberOrAFEProperty,
-                                                                                   LeaseLocation = db.LeaseLocation.FirstOrDefault(a => a.LeaseLocationId == p.LeaseLocationId).LeaseLocationName,
+                                                                                   TaxTotal = db.PurchaseOrderTaxDetail
+                                                                                       .Where(m => m.PurchaseOrderId == p.PurchaseOrderId)
+                                                                                       .Sum(m => m.TaxValue),
+                                                                                   AFE = db.AFENumber
+                                                                                       .Where(a => a.CustomerId == p.CustomerId
+                                                                                               && a.LeaseLocationIds != null
+                                                                                               && a.LeaseLocationIds
+                                                                                                   .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                                                                                   .Contains(p.LeaseLocationId.ToString()))
+                                                                                       .Select(a => a.AFENumberOrAFEProperty)
+                                                                                       .FirstOrDefault(),
+
+                                                                                   LeaseLocation = db.LeaseLocation
+                                                                                       .Where(a => a.LeaseLocationId == p.LeaseLocationId)
+                                                                                       .Select(a => a.LeaseLocationName)
+                                                                                       .FirstOrDefault(),
                                                                                }).FirstOrDefault();
+
                 if (purchaseOrderInvoiceViewModel != null)
                 {
 
@@ -7056,8 +7068,6 @@ namespace Rogue.API.Repository
                                             from pr in cc.DefaultIfEmpty()
                                             join v in db.VendorMaster on p.VendorId equals v.Id into bb
                                             from v in bb.DefaultIfEmpty()
-                                                //join atm in db.PurchaseOrderInvoiceAttachement on i.InvoiceId equals atm.PurchaseOrderInvoiceId into dd
-                                                //from atm in dd.DefaultIfEmpty()
                                             where i.InvoiceId == invoiceId
                                             select new PurchaseOrderInvoiceViewModel()
                                             {
@@ -7080,25 +7090,43 @@ namespace Rogue.API.Repository
                                                 SalesTaxAmount = i.SalesTaxAmount,
                                                 SalesTaxPercentage = i.SalesTaxPercentage,
                                                 TaxTotal = i.TaxTotal,
-                                                // Total = i.Total,
                                                 GrandTotal = i.GrandTotal,
                                                 DiscountType = i.DiscountType,
                                                 ReceiptId = pr.Id,
                                                 Discount = i.Discount,
-                                                OrderBy = db.Users.FirstOrDefault(p => p.ID == userId).FirstName + " " + db.Users.FirstOrDefault(p => p.ID == userId).LastName,
-                                                AFE = db.AFENumber.FirstOrDefault(a => a.CustomerId == p.CustomerId && a.LeaseLocationId == p.LeaseLocationId).AFENumberOrAFEProperty,
-                                                LeaseLocation = db.LeaseLocation.FirstOrDefault(a => a.LeaseLocationId == p.LeaseLocationId).LeaseLocationName,
-                                                Terms = db.PaymentCycle.FirstOrDefault(p => p.PaymentCycleId == i.PaymentCycleId).PaymentCycleName,
+                                                OrderBy = db.Users.FirstOrDefault(u => u.ID == userId).FirstName + " " + db.Users.FirstOrDefault(u => u.ID == userId).LastName,
+                                                AFE = db.AFENumber
+                                                    .Where(a => a.CustomerId == p.CustomerId
+                                                            && a.LeaseLocationIds != null
+                                                            && a.LeaseLocationIds
+                                                                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                                                .Contains(p.LeaseLocationId.ToString()))
+                                                    .Select(a => a.AFENumberOrAFEProperty)
+                                                    .FirstOrDefault(),
+
+                                                LeaseLocation = db.LeaseLocation
+                                                    .Where(a => a.LeaseLocationId == p.LeaseLocationId)
+                                                    .Select(a => a.LeaseLocationName)
+                                                    .FirstOrDefault(),
+
+                                                Terms = db.PaymentCycle
+                                                    .Where(pc => pc.PaymentCycleId == i.PaymentCycleId)
+                                                    .Select(pc => pc.PaymentCycleName)
+                                                    .FirstOrDefault(),
+
                                                 BillDescription = i.BillDescription,
                                                 IsUseThisExpenseDescription = i.IsUseThisExpenseDescription.Value,
                                                 AttachmentViewModels = (from atm in db.PurchaseOrderInvoiceAttachement
                                                                         where atm.PurchaseOrderInvoiceId == i.InvoiceId
                                                                         select new AttachmentViewModel
                                                                         {
-                                                                            AttachementUrl = !string.IsNullOrWhiteSpace(atm.UniqueFileName) ? _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(atm.UniqueFileName, ImageTypeEnum.POInvoiceAttachement) : "",
+                                                                            AttachementUrl = !string.IsNullOrWhiteSpace(atm.UniqueFileName)
+                                                                                ? _configuration.GetSection("BaseAPIURL").Value + doc.GetImageURL(atm.UniqueFileName, ImageTypeEnum.POInvoiceAttachement)
+                                                                                : "",
                                                                             OriginalAttchementName = atm.FileName
                                                                         }).ToList()
                                             }).FirstOrDefault();
+
 
                 if (purchaseOrderInvoice != null)
                 {
@@ -8059,17 +8087,36 @@ namespace Rogue.API.Repository
                                                                               SalesTaxAmount = i.SalesTaxAmount,
                                                                               SalesTaxPercentage = i.SalesTaxPercentage,
                                                                               TaxTotal = i.TaxTotal,
-                                                                              // Total = i.Total,
                                                                               GrandTotal = i.GrandTotal,
                                                                               DiscountType = i.DiscountType,
                                                                               Discount = i.Discount,
-                                                                              OrderBy = db.Users.FirstOrDefault(p => p.ID.ToString() == createdUserId).FirstName + " " + db.Users.FirstOrDefault(p => p.ID.ToString() == createdUserId).LastName,
-                                                                              AFE = db.AFENumber.FirstOrDefault(a => a.CustomerId == p.CustomerId && a.LeaseLocationId == p.LeaseLocationId).AFENumberOrAFEProperty,
-                                                                              LeaseLocation = db.LeaseLocation.FirstOrDefault(a => a.LeaseLocationId == p.LeaseLocationId).LeaseLocationName,
-                                                                              Terms = db.PaymentTerms.FirstOrDefault(p => p.id == i.PaymentCycleId).name,
-                                                                              SalesTaxName = db.SalesTax.FirstOrDefault(x => x.SalesTaxId == i.SalesTaxId).SalesTaxName,
+                                                                              OrderBy = db.Users.FirstOrDefault(u => u.ID.ToString() == createdUserId).FirstName + " "
+                                                                                      + db.Users.FirstOrDefault(u => u.ID.ToString() == createdUserId).LastName,
+                                                                              AFE = db.AFENumber
+                                                                                  .Where(a => a.CustomerId == p.CustomerId
+                                                                                          && a.LeaseLocationIds != null
+                                                                                          && a.LeaseLocationIds
+                                                                                              .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                                                                              .Contains(p.LeaseLocationId.ToString()))
+                                                                                  .Select(a => a.AFENumberOrAFEProperty)
+                                                                                  .FirstOrDefault(),
 
+                                                                              LeaseLocation = db.LeaseLocation
+                                                                                  .Where(a => a.LeaseLocationId == p.LeaseLocationId)
+                                                                                  .Select(a => a.LeaseLocationName)
+                                                                                  .FirstOrDefault(),
+
+                                                                              Terms = db.PaymentTerms
+                                                                                  .Where(pt => pt.id == i.PaymentCycleId)
+                                                                                  .Select(pt => pt.name)
+                                                                                  .FirstOrDefault(),
+
+                                                                              SalesTaxName = db.SalesTax
+                                                                                  .Where(x => x.SalesTaxId == i.SalesTaxId)
+                                                                                  .Select(x => x.SalesTaxName)
+                                                                                  .FirstOrDefault(),
                                                                           }).FirstOrDefault();
+
 
                     if (purchaseOrderInvoice != null)
                     {
@@ -14179,7 +14226,9 @@ namespace Rogue.API.Repository
                                                                           DiscountType = i.DiscountType,
                                                                           Discount = i.Discount,
                                                                           OrderBy = db.Users.FirstOrDefault(p => p.ID == currentUserId).FirstName + " " + db.Users.FirstOrDefault(p => p.ID == currentUserId).LastName,
-                                                                          AFE = db.AFENumber.FirstOrDefault(a => a.CustomerId == p.CustomerId && a.LeaseLocationId == p.LeaseLocationId).AFENumberOrAFEProperty,
+                                                                          AFE = db.AFENumber.FirstOrDefault(a => a.CustomerId == p.CustomerId && a.LeaseLocationIds
+                                                                                              .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                                                                              .Contains(p.LeaseLocationId.ToString())).AFENumberOrAFEProperty,
                                                                           LeaseLocation = db.LeaseLocation.FirstOrDefault(a => a.LeaseLocationId == p.LeaseLocationId).LeaseLocationName,
                                                                           Terms = db.PaymentTerms.FirstOrDefault(p => p.id == i.PaymentCycleId).name,
                                                                           SalesTaxName = db.SalesTax.FirstOrDefault(x => x.SalesTaxId == i.SalesTaxId).SalesTaxName,

@@ -6655,18 +6655,24 @@ namespace Rogue.API.Repository
                 }
                 else
                 {
-                    // Fallback for Create mode — fetch first matching approved AFE
-                    afeNumberOrAFEProperty = (from a in db.AFENumber
-                                              join mapping in db.AFEBranchLocationMapping on a.AFENumberId equals mapping.AFENumberId
-                                              where a.Status != (int)StatusEnum.Deleted
-                                                  && a.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                  && mapping.BranchLocationId == branchId
-                                                  && a.CustomerId == customerId
-                                                  && a.LeaseLocationId == leaseLocationId
-                                                  && a.SubCustomerId == subcustomerId
-                                                  && a.JobClassTypeId == jobClassTypeId
-                                                  && a.BillingTypeId == billingTypeId
-                                              select a.AFENumberOrAFEProperty).FirstOrDefault();
+                    var candidateAFEs = (from a in db.AFENumber
+                                         join mapping in db.AFEBranchLocationMapping on a.AFENumberId equals mapping.AFENumberId
+                                         where a.Status != (int)StatusEnum.Deleted
+                                               && a.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                               && mapping.BranchLocationId == branchId
+                                               && a.CustomerId == customerId
+                                               && a.SubCustomerId == subcustomerId
+                                               && a.JobClassTypeId == jobClassTypeId
+                                               && a.BillingTypeId == billingTypeId
+                                         select a).ToList();
+
+                    afeNumberOrAFEProperty = candidateAFEs
+                    .Where(a => a.LeaseLocationIds != null && a.LeaseLocationIds
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .Any(id => id.Equals(leaseLocationId.ToString(), StringComparison.OrdinalIgnoreCase)))
+                    .Select(a => a.AFENumberOrAFEProperty)
+                    .FirstOrDefault();
+
                 }
                 var customer = (from cst in db.Customer
                                 where cst.Status == (int)StatusEnum.Active && cst.CustomerId == customerId
@@ -16414,27 +16420,43 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var ListOfMenus = (from c in db.AFENumber
-                                   join map in db.AFEBranchLocationMapping on c.AFENumberId equals map.AFENumberId
-                                   join l in db.LeaseLocation on c.LeaseLocationId equals l.LeaseLocationId into aa
-                                   from ll in aa.DefaultIfEmpty()
-                                   where c.Status == (int)StatusEnum.Active
-                                       && c.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                       && c.AFENumberOrAFEProperty.Contains(menuName)
-                                       && c.CustomerId == customerId
-                                       && c.SubCustomerId == subcustomerId
-                                       //&& c.LeaseLocationId == leaseLocationId
-                                       && c.JobClassTypeId == jobClassTypeId
-                                       && c.BillingTypeId == billingTypeId
-                                       && map.BranchLocationId == branchLocationId
-                                   orderby c.AFENumberOrAFEProperty ascending
-                                   select new SelectListAFENumber()
+                var afeList = (from c in db.AFENumber
+                               join map in db.AFEBranchLocationMapping on c.AFENumberId equals map.AFENumberId
+                               where c.Status == (int)StatusEnum.Active
+                                     && c.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                     && c.AFENumberOrAFEProperty.Contains(menuName)
+                                     && c.CustomerId == customerId
+                                     && c.SubCustomerId == subcustomerId
+                                     && c.JobClassTypeId == jobClassTypeId
+                                     && c.BillingTypeId == billingTypeId
+                                     && map.BranchLocationId == branchLocationId
+                               select new
+                               {
+                                   c.AFENumberId,
+                                   c.AFENumberOrAFEProperty,
+                                   c.LeaseLocationIds
+                               }).ToList();
+
+                var leaseLocations = db.LeaseLocation
+                    .Select(x => new { x.LeaseLocationId, x.LeaseLocationName })
+                    .ToList();
+
+                var ListOfMenus = (from c in afeList
+                                   where !string.IsNullOrEmpty(c.LeaseLocationIds)
+                                   from leaseLocationId in c.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                   let leaseLocationGuid = Guid.Parse(leaseLocationId)
+                                   join ll in leaseLocations on leaseLocationGuid equals ll.LeaseLocationId
+                                   select new SelectListAFENumber
                                    {
                                        AFENumberId = c.AFENumberId,
                                        AFENumber = c.AFENumberOrAFEProperty,
-                                       LeaseLocationId = c.LeaseLocationId,
+                                       LeaseLocationId = ll.LeaseLocationId,
                                        LeaseLocationName = ll.LeaseLocationName
-                                   }).Distinct().ToList();
+                                   })
+                                   .Distinct()
+                                   .ToList();
+
+
 
                 if (ListOfMenus == null)
                 {

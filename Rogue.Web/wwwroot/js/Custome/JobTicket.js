@@ -5571,15 +5571,16 @@ $("#AFENumber").autocomplete({
             url: _url,
             global: false,
             success: function (data) {
-                if (data != undefined && data.length > 0) {
+                if (data && data.length > 0) {
+                    let counter = 1;
                     response($.map(data, function (item) {
                         return {
-                            label: item.AFENumber,
+                            label: counter++ + ". " + item.AFENumber,
                             value: item.AFENumber,
                             LeaseLocationId: item.LeaseLocationId,
                             LeaseLocationName: item.LeaseLocationName
                         };
-                    }))
+                    }));
                 }
             },
             error: function (XMLHttpRequest, textStatus, errorThrown) {

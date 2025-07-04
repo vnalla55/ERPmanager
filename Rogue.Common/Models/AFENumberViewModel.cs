@@ -19,7 +19,7 @@ namespace Rogue.Common.Models
         public string CustomerName { get; set; }
         public Nullable<Guid> BillingTypeId { get; set; }
         public Nullable<Guid> JobClassTypeId { get; set; }
-        public Guid LeaseLocationId { get; set; }
+        public List<string> LeaseLocationIds { get; set; }
 
         public string LeaseLocationName { get; set; }
 
@@ -66,6 +66,7 @@ namespace Rogue.Common.Models
         public string BranchNames { get; set; }
         public string JobClassTypeName { get; set; }
         public string BilingTypeName { get; set; }
+        public DateTime? UpdatedDate { get; set; }
 
         [IgnoreDataMember]
         public string IsViewOnly { get; set; }
@@ -80,7 +81,36 @@ namespace Rogue.Common.Models
             ListOfleaselocations = new List<SelectListItem>();
             ListOfBranch = new List<SelectListItem>();
             BranchIds = new List<long>();
+            LeaseLocationIds = new List<string>();
         }
+    }
+    public class AFENumberViewModelTemp
+    {
+        public Guid AFENumberId { get; set; }
+        public string AFENumberOrAFEProperty { get; set; }
+        public long CustomerId { get; set; }
+        public long? SubCustomerId { get; set; }
+        public string CustomerName { get; set; }
+        public Guid? BillingTypeId { get; set; }
+        public Guid? JobClassTypeId { get; set; }
+        public string LeaseLocationIds { get; set; }
+        public string LeaseLocationName { get; set; }
+        public string Note { get; set; }
+        public int ApprovedStatus { get; set; }
+        public string ApprovedBy { get; set; }
+        public string CreatedByName { get; set; }
+        public string UpdatedByName { get; set; }
+        public string RejectReason { get; set; }
+        public bool MinimumRequiredImages { get; set; }
+        public bool EnableServiceItems { get; set; }
+        public DateTime? ReceivedDate { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? DueDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public string BranchNames { get; set; }
+        public string JobClassTypeName { get; set; }
+        public string BilingTypeName { get; set; }
+        public DateTime? UpdatedDate { get; set; }
     }
 
     public class AFENumberViewModelData

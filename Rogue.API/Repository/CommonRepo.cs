@@ -4722,7 +4722,11 @@ p => p.SortDirection);
                         var body = "";
                         string replaceReason = Regex.Replace(readdata, "@AFE_Review", approvedStatusText);
                         string customerName = db.Customer.Where(p => p.CustomerId == aFENumber.CustomerId).Select(p => p.CustomerName).FirstOrDefault();
-                        string leaseLocationName = db.LeaseLocation.Where(p => p.LeaseLocationId == aFENumber.LeaseLocationId).Select(p => p.LeaseLocationName).FirstOrDefault();
+                        string leaseLocationName = string.Join(", ",
+                            db.LeaseLocation
+                                .Where(p => aFENumber.LeaseLocationIds.Contains(p.LeaseLocationId.ToString()))
+                                .Select(p => p.LeaseLocationName)
+                                .ToList());
 
                         var approved = " The AFE No. <b>" + aFENumber.AFENumberOrAFEProperty + "</b> is approved by <b>" + currentUserName + "</b> for the customer <b>" + customerName + "</b> and lease location <b>" + leaseLocationName + "</b>.";
                         body = Regex.Replace(replaceReason, "@STATUS", approved);

@@ -175,8 +175,40 @@ namespace Rogue.API.Repository
                 db.LoadStoredProc("dbo.SP_Datatable_AFENumber")
                    .ExecuteStoredProc((handler) =>
                    {
-                       model = handler.ReadToList<AFENumberViewModel>().ToList();
+                       var tempModel = handler.ReadToList<AFENumberViewModelTemp>().ToList();
+
+                       model = tempModel.Select(t => new AFENumberViewModel
+                       {
+                           AFENumberId = t.AFENumberId,
+                           AFENumberOrAFEProperty = t.AFENumberOrAFEProperty,
+                           CustomerId = t.CustomerId,
+                           SubCustomerId = t.SubCustomerId,
+                           CustomerName = t.CustomerName,
+                           BillingTypeId = t.BillingTypeId,
+                           JobClassTypeId = t.JobClassTypeId,
+                           LeaseLocationIds = !string.IsNullOrWhiteSpace(t.LeaseLocationIds)
+                               ? t.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+                               : new List<string>(),
+                           LeaseLocationName = t.LeaseLocationName,
+                           Note = t.Note,
+                           ApprovedStatus = t.ApprovedStatus,
+                           ApprovedBy = t.ApprovedBy,
+                           CreatedByName = t.CreatedByName,
+                           UpdatedByName = t.UpdatedByName,
+                           RejectReason = t.RejectReason,
+                           MinimumRequiredImages = t.MinimumRequiredImages,
+                           EnableServiceItems = t.EnableServiceItems,
+                           ReceivedDate = t.ReceivedDate,
+                           StartDate = t.StartDate,
+                           DueDate = t.DueDate,
+                           EndDate = t.EndDate,
+                           BranchNames = t.BranchNames,
+                           JobClassTypeName = t.JobClassTypeName,
+                           BilingTypeName = t.BilingTypeName,
+                           UpdatedDate = t.UpdatedDate
+                       }).ToList();
                    });
+
                 IQueryable<AFENumberViewModel> afeNumberViewModels = model.AsQueryable<AFENumberViewModel>();
                 afeNumberViewModels = afeNumberViewModels.Where(x => x.ApprovedStatus != (int)ApprovedStatusEnum.Closed);
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
@@ -264,7 +296,9 @@ namespace Rogue.API.Repository
                                                              SubCustomerId = a.SubCustomerId,
                                                              JobClassTypeId = a.JobClassTypeId,
                                                              BillingTypeId = a.BillingTypeId,
-                                                             LeaseLocationId = a.LeaseLocationId,
+                                                             LeaseLocationIds = a.LeaseLocationIds != null
+                                                                 ? a.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+                                                                 : new List<string>(),
                                                              Note = a.Note,
                                                              ApprovedStatus = a.ApprovedStatus,
                                                              ApprovedBy = a.ApprovedBy,
@@ -281,6 +315,7 @@ namespace Rogue.API.Repository
                                                              DueDate = a.DueDate,
                                                              EndDate = a.EndDate,
                                                          }).FirstOrDefault();
+
 
                 if (aFENumberViewModel != null)
                 {
@@ -500,7 +535,7 @@ namespace Rogue.API.Repository
                 aFENumber.SubCustomerId = request.SubCustomerId;
                 aFENumber.JobClassTypeId = request.JobClassTypeId;
                 aFENumber.BillingTypeId = request.BillingTypeId;
-                aFENumber.LeaseLocationId = request.LeaseLocationId;
+                aFENumber.LeaseLocationIds = string.Join(",", request.LeaseLocationIds);
                 aFENumber.Note = request.Note;
                 aFENumber.EnableServiceItems = request.EnableServiceItems;
                 aFENumber.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
@@ -518,13 +553,24 @@ namespace Rogue.API.Repository
                 //                             select new {
                 //                                 ll.LeaseLocationName
                 //                             }).FirstOrDefault();
-                var leaseLocationUpdate = db.LeaseLocation.FirstOrDefault(p => p.CustomerId == aFENumber.CustomerId && p.LeaseLocationId == aFENumber.LeaseLocationId);
-                if (leaseLocationUpdate != null)
+                var leaseLocationUpdate = db.LeaseLocation
+                    .Where(p => p.CustomerId == aFENumber.CustomerId
+                             && aFENumber.LeaseLocationIds.Contains(p.LeaseLocationId.ToString()))
+                    .ToList();
+
+                if (leaseLocationUpdate.Any())
                 {
-                    db.Entry(leaseLocationUpdate).State = EntityState.Modified;
-                    leaseLocationUpdate.AFENumber = aFENumber.AFENumberOrAFEProperty;
-                    leaseLocationUpdate.UpdatedDate = DateTime.Now;
-                    leaseLocationUpdate.UpdatedBy = request.AFENumberId == Guid.Empty ? aFENumber.CreatedBy : aFENumber.UpdatedBy;
+                    foreach (var leaseLocation in leaseLocationUpdate)
+                    {
+                        leaseLocation.AFENumber = aFENumber.AFENumberOrAFEProperty;
+                        leaseLocation.UpdatedDate = DateTime.Now;
+                        leaseLocation.UpdatedBy = request.AFENumberId == Guid.Empty
+                                                    ? aFENumber.CreatedBy
+                                                    : aFENumber.UpdatedBy;
+
+                        db.Entry(leaseLocation).State = EntityState.Modified;
+                    }
+
                     db.SaveChanges();
                 }
                 #endregion
@@ -1045,15 +1091,23 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var ListOfLeaselocations = (from a in db.AFENumber
-                                            join r in db.LeaseLocation on a.LeaseLocationId equals r.LeaseLocationId
-                                            where a.Status != (int)StatusEnum.Deleted
-                                            orderby r.LeaseLocationName ascending
-                                            select new SelectListItem()
-                                            {
-                                                Text = r.LeaseLocationName,
-                                                Value = r.LeaseLocationId.ToString(),
-                                            }).Distinct().ToList();
+                var ListOfLeaselocations = db.LeaseLocation
+                    .AsEnumerable()
+                    .Where(r => db.AFENumber
+                        .Where(a => a.Status != (int)StatusEnum.Deleted && a.LeaseLocationIds != null)
+                        .AsEnumerable()
+                        .Any(a => a.LeaseLocationIds
+                            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                            .Any(id => id.Equals(r.LeaseLocationId.ToString(), StringComparison.OrdinalIgnoreCase))))
+                    .OrderBy(r => r.LeaseLocationName)
+                    .Select(r => new SelectListItem
+                    {
+                        Text = r.LeaseLocationName,
+                        Value = r.LeaseLocationId.ToString()
+                    })
+                    .Distinct()
+                    .ToList();
+                ;
 
                 if (ListOfLeaselocations == null)
                 {

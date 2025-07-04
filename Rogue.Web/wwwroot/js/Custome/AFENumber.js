@@ -7,7 +7,11 @@
 }
 
 $(document).ready(function () {
-
+    $("#LeaseLocationIds").select2({
+        placeholder: "Select Lease Locations",
+        allowClear: true,
+        width: '100'
+    });
     if ($("#IsViewOnly").val() == 'True') {
         var f = document.forms['formAFENumber'];
         for (var i = 0, fLen = f.length; i < fLen; i++) {
@@ -802,7 +806,7 @@ function CommonGridRefresh() {
 //    // Reset fields
 //    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
 //    $("#BranchIds").empty().trigger("chosen:updated");
-//    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+//    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
 
 //    if (!customerId) return;
 
@@ -845,7 +849,7 @@ $(document).on("change", "#CustomerId", function () {
     const customerId = $(this).val();
 
     $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
-    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
 
     if (!customerId) return;
 
@@ -869,7 +873,7 @@ $(document).on("change", "#BranchIds", function () {
 
     $("#CustomerId").empty().append("<option value=''>-- Select Customer --</option>");
     $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
-    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
+    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
 
     if (!selectedBranchIds || selectedBranchIds.length === 0) return;
 
@@ -898,7 +902,6 @@ $(document).on("change", "#BranchIds", function () {
 
 $(document).on("change", "#SubCustomerId", function () {
     const subCustomerId = $(this).val();
-    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
     $("#JobClassTypeId").empty().append("<option value=''>-- Select Job Type --</option>");
     //$("#BillingTypeId").empty().append("<option value=''>-- Select Billing Type --</option>");
 
@@ -912,7 +915,7 @@ $(document).on("change", "#SubCustomerId", function () {
         success: function (response) {
             const leases = response.Data || [];
             $.each(leases, function (i, item) {
-                $("#LeaseLocationId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                $("#LeaseLocationIds").append(`<option value="${item.Value}">${item.Text}</option>`);
             });
         },
         error: function () {
