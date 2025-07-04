@@ -2602,6 +2602,13 @@ function EditItemCode(id) {
             else {
                 $('#AddMoreItem .AttachItemToEmployeeTitle').show();
             }
+            let itemName = $('#ItemCodesGridChild td[data-field="ItemName"]').first().text().trim();
+
+            if (itemName !== undefined && itemName !== "") {
+                $("#formItemCodesChild #ItemCodeName")
+                    .val(itemName)
+                    .prop("readonly", true);
+            }
         },
         error: function (jqXHR) {
         },
