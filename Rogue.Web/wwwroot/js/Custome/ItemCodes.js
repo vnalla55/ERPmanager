@@ -2590,7 +2590,8 @@ function EditItemCode(id) {
                     return $option;
                 },
                 templateSelection: function (option) {
-                    return option.text;
+                    var label = $(option.element).data('selected-label') || '';
+                    return $('<span>' + label + '</span>');
                 }
             });
 
