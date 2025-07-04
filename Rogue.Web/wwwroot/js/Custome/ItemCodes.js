@@ -2509,7 +2509,7 @@ $(document).on("click", "#btnAddMoreItem", function (e) {
             if (itemName !== undefined && itemName !== "") {
                 $("#formItemCodesChild #ItemCodeName")
                     .val(itemName)
-                    .prop("disabled", true);
+                    .prop("readonly", true);
             }
         },
         error: function (jqXHR) {
