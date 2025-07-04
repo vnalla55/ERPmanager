@@ -761,7 +761,6 @@ $(document).ready(function () {
     const JobTicketDocumentsViewModels = []; // Track uploaded images with RowId + ItemCodeId
     var fdata = new FormData();
     $(document).on('click', '.previewImage', function () {
-        debugger;
         const fullPreview = document.getElementById('fullPreview');
         const coords = document.getElementById('fullPreviewCoords');
         const imgDiv = document.getElementById('forImg');
@@ -1104,7 +1103,7 @@ $(document).ready(function () {
                             const $imgBox = $(`#images-container-${index} .img-box`).eq(imgIdx + indexz);
 
                             const displayName = $imgBox.find(".DisplayName").val() || file.name;
-                            debugger;
+                            
                             const isTimestamp = $imgBox.find(".isTimestamp").val();
                             arr.push({
                                 name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].file`,
@@ -6494,7 +6493,6 @@ $(function () {
 });
 
 function GetAfeNumber() {
-    debugger;
     var cusId = $("#CustomerId").val();
     if (cusId == undefined || cusId == "") {
         /*toastr.error("Please select Customer", "error");*/
