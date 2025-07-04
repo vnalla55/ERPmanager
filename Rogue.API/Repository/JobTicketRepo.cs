@@ -1654,6 +1654,7 @@ namespace Rogue.API.Repository
                                                 PurchaseOrderId = image.PurchaseOrderId,
                                                 ItemCodeId = image.ItemCodeId,
                                                 RowId = image.RowId != 0 ? image.RowId : service.Id == 0 ? rowId : service.Id,
+                                                IsTimestamp = image.IsTimestamp,
                                                 Country = image.Country,
                                                 Street = image.Street,
                                                 CityStateZip = image.CityStateZip,

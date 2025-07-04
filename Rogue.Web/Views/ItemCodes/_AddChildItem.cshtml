@@ -3,27 +3,27 @@
 @model Rogue.Common.Models.ItemCodeViewModel
 <style>
     table #itemCodeHistory th {
-        display: block !important;
+    display: block !important;
     }
 
     #parentGLCodeContainer .select2-container {
-        display: block !important;
-        width: 100% !important;
+    display: block !important;
+    width: 100% !important;
     }
 
     #parentCategoryContainer .select2-container {
-        display: block !important;
-        width: 100% !important;
+    display: block !important;
+    width: 100% !important;
     }
 
     .option-text {
-        display: flex;
-        justify-content: space-between;
-        width: 100%;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
     }
 
     .parent-label {
-        color: #666; /* Optional: change color for clarity */
+    color: #666; /* Optional: change color for clarity */
     }
 </style>
 @using (Html.BeginForm("SaveOrUpdate", "ItemCodes", FormMethod.Post, new { @id = "formItemCodesChild", enctype = "multipart/form-data" }))
@@ -63,36 +63,49 @@
                     <samp class="text-danger">*</samp>
                     <div class="form-group">
                         @functions {
-                        async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null)
+                        async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null, string grandParentName = null)
                         {
                             foreach (var item in categories)
                             {
-                                // Indentation for each level using non-breaking spaces
-                                string indent = new string('\u00A0', level * 4); // 4 spaces per level for indentation
-                                string currentParentLabel = parentName == null ? /* item.CategoryName */ string.Empty : $"Sub of {parentName}";
-                                //string selectedAttribute = selectedId == item.Id ? "selected=\"selected\"" : "";
+                                string indent = new string('\u00A0', level * 4);
 
-                                // Render the option element with data attributes for self and parent labels
+                                string currentParentLabel;
+                                string selectedParentLabel;
+                                if (!string.IsNullOrEmpty(grandParentName))
+                                {
+                                    selectedParentLabel = $"{grandParentName} : {parentName} : {item.CategoryName}";
+                                    currentParentLabel = $"Sub of {parentName}  ({grandParentName})";
+                                }
+                                else if (!string.IsNullOrEmpty(parentName))
+                                {
+                                    selectedParentLabel = $"{parentName} : {item.CategoryName}";
+                                    currentParentLabel = $"Sub of {parentName}";
+                                }
+                                else
+                                {
+                                    selectedParentLabel = $"{item.CategoryName}";
+                                    currentParentLabel = item.CategoryName;
+                                }
+
                                 <text>
                                     @if (Convert.ToString(Model.ItemCategoryId).ToLower() == Convert.ToString(item.Id))
                                     {
-                                        <option value="@item.Id" selected data-parent-label="@currentParentLabel">
+                                        <option value="@item.Id" selected data-parent-label="@currentParentLabel" data-selected-label="@selectedParentLabel">
                                             @Html.Raw(indent)@item.CategoryName
                                         </option>
                                     }
                                     else
                                     {
-                                        <option value="@item.Id" data-parent-label="@currentParentLabel">
+                                        <option value="@item.Id" data-parent-label="@currentParentLabel" data-selected-label="@selectedParentLabel">
                                             @Html.Raw(indent)@item.CategoryName
                                         </option>
                                     }
                                 </text>
 
-                                // Recursively render child items
                                 var childItems = Model.ListOfCategories.Where(x => x.ParentId == item.Id);
                                 if (childItems.Any())
                                 {
-                                    await RenderOptions(childItems, selectedId, level + 1, item.CategoryName);
+                                    await RenderOptions(childItems, selectedId, level + 1, item.CategoryName, parentName);
                                 }
                             }
                             await Task.CompletedTask;

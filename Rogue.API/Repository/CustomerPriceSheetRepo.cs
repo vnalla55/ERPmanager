@@ -2527,7 +2527,7 @@ namespace Rogue.API.Repository
 
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    combinedList = combinedList.Where(dt => dt.ItemName.Contains(searchTerm));
+                    combinedList = combinedList.Where(dt => dt.ItemName.Contains(searchTerm) || dt.text.Contains(searchTerm));
                 }
 
                 var totalRecords = combinedList.Count();
