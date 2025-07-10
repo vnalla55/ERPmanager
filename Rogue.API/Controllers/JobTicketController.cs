@@ -169,6 +169,7 @@ namespace Rogue.API.Controllers
                 var jobTicketViewModelRequest = new JobTicketViewModel();
 
                 jobTicketViewModelRequest.JobTicketId = Guid.Parse(request.JobTicketId);
+                jobTicketViewModelRequest.TotalJobTicketAmount = decimal.Parse(request.TotalJobTicketAmount);
                 jobTicketViewModelRequest.JobTicketNo = request.JobTicketNo;
                 jobTicketViewModelRequest.IsSaveAsDraft = request.IsSaveAsDraft == "True" ? true : false;
                 jobTicketViewModelRequest.JobDate = Convert.ToDateTime(request.JobDate);

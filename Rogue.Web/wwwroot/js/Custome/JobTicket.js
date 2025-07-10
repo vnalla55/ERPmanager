@@ -1011,6 +1011,10 @@ $(document).ready(function () {
                         return false;
                     }
 
+                    PrepareSummary();
+                    var grandTotalText = $("#lblGrandTotal").text();
+                    var grandTotal = parseFloat(grandTotalText) || 0; 
+                    arr.push({ name: "TotalJobTicketAmount", value: grandTotal, type: "decimal" });
                     arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
 
                     var saveArrayIndex = 0;
@@ -2720,11 +2724,12 @@ $(document).ready(function () {
             $("#lblTaxTotal").text((+TotalTax).toFixed(3));
             $("#lblSubTotal").text((+SubTotal).toFixed(2));
             $("#lblGrandTotal").text((TotalTax + SubTotal).toFixed(2));
+            $("#TicketTotalHidden").val((TotalTax + SubTotal).toFixed(2));
         } else {
             $(".summaryHideWhenUser").hide();
         }
     }
-
+    
     $(document).on("change", "#BillingTypeId", function (e) {
         projectList();
 
@@ -9248,6 +9253,7 @@ function SetServiceRate(that) {
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
                 $(that).closest('tr').find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
+                $(that).closest('tr').find("input[name$='.Rate']").val(parseFloat(res.data.Rate).toFixed(2));
                 $(that).closest('tr').find(".itemId").val(itemId);
                 if (res.data.IsTaxApply == true) {
                     $(that).closest('tr').find(".IsTaxApply").prop("checked", true);
@@ -9996,6 +10002,30 @@ function ReadyToInvoiceJobTicketNoFilter(element) {
         optionLabel: "--Select--"
     });
 }
+
+function updateJobTicketGridTotal(jobTicketId, grandTotal) {
+    // Find the Kendo Grid
+    var grid = $("#JobTicketGrid").data("kendoGrid");
+    if (grid) {
+        // Find the row by JobTicketId
+        var row = grid.tbody.find("tr").filter(function () {
+            return grid.dataItem(this).JobTicketId === jobTicketId;
+        });
+
+        if (row.length > 0) {
+            // Get the data item
+            var dataItem = grid.dataItem(row);
+            if (dataItem) {
+                // Override the InvoiceTotal with GrandTotal
+                dataItem.set("InvoiceTotal", grandTotal);
+
+                // Refresh the row to update UI
+                grid.refresh();
+            }
+        }
+    }
+}
+
 function ReadyToInvoiceJobTicketCustomerFilter(element) {
     var form = element.closest("form");
     form.find("select").remove();
