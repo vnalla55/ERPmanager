@@ -57,13 +57,14 @@ namespace Rogue.Common.Models
 
         public List<SelectListItem> ListOfCustomer { get; set; }
         public List<SelectListItem> ListOfSubCustomer { get; set; }
-
+        public List<LeaseLocationServiceItemViewModel> LeaseLocationServiceItems { get; set; } = new List<LeaseLocationServiceItemViewModel>();
         public List<SelectListItem> ListOfleaselocations { get; set; }
 
         public List<SelectListItem> ListOfBranch { get; set; }
         public List<SelectListJTItemOption> ListOfJobClassType { get; set; }
         public List<SelectListItem> ListOfBilingType { get; set; }
         public string BranchNames { get; set; }
+        public string LeaseLocationNames { get; set; }
         public string JobClassTypeName { get; set; }
         public string BilingTypeName { get; set; }
         public DateTime? UpdatedDate { get; set; }
@@ -95,6 +96,7 @@ namespace Rogue.Common.Models
         public Guid? JobClassTypeId { get; set; }
         public string LeaseLocationIds { get; set; }
         public string LeaseLocationName { get; set; }
+        public string LeaseLocationNames { get; set; }
         public string Note { get; set; }
         public int ApprovedStatus { get; set; }
         public string ApprovedBy { get; set; }
@@ -151,7 +153,7 @@ namespace Rogue.Common.Models
         public int? ItemsRequired { get; set; }
         public decimal? CurrentItemsTotal { get; set; }
         public decimal? ProjectedItemsTotal { get; set; }
-        public int? ItemsUploaded { get; set; }     
+        public int? ItemsUploaded { get; set; }
         public int? ImagesUploaded { get; set; }
         public DateTime? ReceivedDate { get; set; }
         public DateTime? StartDate { get; set; }
@@ -165,17 +167,25 @@ namespace Rogue.Common.Models
         public Guid AfeNumberId { get; set; }
         [JsonProperty("items")]
         public List<ImageCountUpdateViewModel> Items { get; set; }
+        [JsonProperty("leaseLocationId")]
+        public Guid LeaseLocationId { get; set; }
     }
 
-	public class MinimumRequiredImagesUpdateModel
-	{
-		public bool MinimumRequiredImages { get; set; }
-		public string AfeNumberId { get; set; }
-	}
+    public class MinimumRequiredImagesUpdateModel
+    {
+        public bool MinimumRequiredImages { get; set; }
+        public string AfeNumberId { get; set; }
+    }
     public class DeleteAfeLineItem
     {
         public string afeNumber { get; set; }
         public string itemCodeId { get; set; }
 
-	}
+    }
+    public class LeaseLocationServiceItemViewModel
+    {
+        public Guid LeaseLocationId { get; set; }
+        public string LeaseLocationName { get; set; }
+        public List<ImageCountUpdateViewModel> ServiceItems { get; set; } = new List<ImageCountUpdateViewModel>();
+    }
 }

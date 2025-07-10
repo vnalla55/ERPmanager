@@ -15,7 +15,7 @@ namespace Rogue.Common.DBModels
         public Guid AFENumberId { get; set; }
 
         //public Guid JobTicketId { get; set; }
-
+        public Guid? LeaseLocationId { get; set; }
         public Guid ItemCodeId { get; set; }
 
         public int ImageCount { get; set; }

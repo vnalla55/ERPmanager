@@ -572,7 +572,15 @@ namespace Rogue.API.Controllers
                     return StatusCode(response.Code, response);
                 }
 
-                response = _afeNumberRepo.SaveManualServiceItems(model.AfeNumberId, model.Items);
+                if (model.LeaseLocationId == Guid.Empty)
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "Lease Location ID is required.";
+                    return StatusCode(response.Code, response);
+                }
+
+                // Updated: pass LeaseLocationId to repo
+                response = _afeNumberRepo.SaveManualServiceItems(model.AfeNumberId, model.Items, model.LeaseLocationId);
             }
             catch (Exception ex)
             {

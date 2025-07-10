@@ -59,6 +59,7 @@ namespace Rogue.API.Controllers
                 }
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
                 response = _commonRepo.GetGridViewColumnDynamic(gridName, Guid.Parse(userId));
+
             }
             catch (Exception ex)
             {

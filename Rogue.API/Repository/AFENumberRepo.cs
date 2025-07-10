@@ -132,7 +132,7 @@ namespace Rogue.API.Repository
 
         ApiResponseModel ImportExcelSave(List<AFENumberViewModel> request, Guid adminUserId);
         List<object> GetActiveItemCodesWithImageCount(long subCustomerId);
-        ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items);
+        ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items, Guid leaseLocationId);
         ApiResponseModel MinimumRequiredImages(bool isMinimumRequiredimages, string AfeNumberId);
 
         ApiResponseModel DeleteImageCountItem(string AfeNumberId, string itemCodeId);
@@ -189,7 +189,7 @@ namespace Rogue.API.Repository
                            LeaseLocationIds = !string.IsNullOrWhiteSpace(t.LeaseLocationIds)
                                ? t.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
                                : new List<string>(),
-                           LeaseLocationName = t.LeaseLocationName,
+                           LeaseLocationNames = t.LeaseLocationNames,
                            Note = t.Note,
                            ApprovedStatus = t.ApprovedStatus,
                            ApprovedBy = t.ApprovedBy,
@@ -285,217 +285,226 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                AFENumberViewModel aFENumberViewModel = (from a in db.AFENumber
-                                                         where a.Status != (int)StatusEnum.Deleted
-                                                               && a.AFENumberId.ToString() == aFENumberId
-                                                         select new AFENumberViewModel()
-                                                         {
-                                                             AFENumberId = a.AFENumberId,
-                                                             AFENumberOrAFEProperty = a.AFENumberOrAFEProperty,
-                                                             CustomerId = a.CustomerId,
-                                                             SubCustomerId = a.SubCustomerId,
-                                                             JobClassTypeId = a.JobClassTypeId,
-                                                             BillingTypeId = a.BillingTypeId,
-                                                             LeaseLocationIds = a.LeaseLocationIds != null
-                                                                 ? a.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
-                                                                 : new List<string>(),
-                                                             Note = a.Note,
-                                                             ApprovedStatus = a.ApprovedStatus,
-                                                             ApprovedBy = a.ApprovedBy,
-                                                             RejectReason = a.RejectReason,
-                                                             CreatedBy = a.CreatedBy,
-                                                             CreatedDate = a.CreatedDate,
-                                                             UpdatedBy = a.UpdatedBy,
-                                                             UpdatedDate = a.UpdatedDate,
-                                                             Status = a.Status,
-                                                             MinimumRequiredImages = (bool)a.MinimumRequiredImages,
-                                                             EnableServiceItems = (bool)a.EnableServiceItems,
-                                                             ReceivedDate = a.ReceivedDate,
-                                                             StartDate = a.StartDate,
-                                                             DueDate = a.DueDate,
-                                                             EndDate = a.EndDate,
-                                                         }).FirstOrDefault();
+                // Fetch AFE entity
+                var afeEntity = db.AFENumber
+                    .FirstOrDefault(a => a.Status != (int)StatusEnum.Deleted
+                                      && a.AFENumberId.ToString() == aFENumberId);
 
-
-                if (aFENumberViewModel != null)
-                {
-                    //Get ParentCustomerId from the selected Customer
-                    long? parentCustomerId = db.Customer
-                        .Where(c => c.CustomerId == aFENumberViewModel.CustomerId)
-                        .Select(c => c.CustomerId)
-                        .FirstOrDefault();
-
-                    aFENumberViewModel.ListOfCustomer = db.Customer
-                        .Where(r => r.Status == (int)StatusEnum.Active
-                                    && !r.IsSubCustomer
-                                    && r.ParentCustomerId == null)
-                        .OrderBy(r => r.CustomerName)
-                        .Select(r => new SelectListItem
-                        {
-                            Text = r.CustomerName,
-                            Value = r.CustomerId.ToString()
-                        }).ToList();
-
-                    //Filter subcustomers only for that parent
-                    aFENumberViewModel.ListOfSubCustomer = db.Customer
-                        .Where(c => c.Status == (int)StatusEnum.Active
-                                    && c.IsSubCustomer == true
-                                    && c.ParentCustomerId == parentCustomerId)
-                        .OrderBy(c => c.CustomerName)
-                        .Select(c => new SelectListItem
-                        {
-                            Text = c.CustomerName,
-                            Value = c.CustomerId.ToString()
-                        }).ToList();
-
-                    aFENumberViewModel.ListOfleaselocations = aFENumberViewModel.SubCustomerId.HasValue
-                    ? db.LeaseLocation
-                    .Where(r => r.Status == (int)StatusEnum.Active
-                    && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                    && r.SubCustomerId == aFENumberViewModel.SubCustomerId)
-                    .OrderBy(r => r.LeaseLocationName)
-                    .Select(r => new SelectListItem
-                    {
-                        Text = r.LeaseLocationName,
-                        Value = r.LeaseLocationId.ToString()
-                    }).ToList()
-                    : new List<SelectListItem>();
-
-
-                    aFENumberViewModel.BranchIds = db.AFEBranchLocationMapping
-                        .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
-                        .Select(x => x.BranchLocationId)
-                        .ToList();
-
-                    aFENumberViewModel.ListOfBranch = (from blm in db.BranchLocationCustomerMapping
-                                                       join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
-                                                       where blm.CustomerId == aFENumberViewModel.CustomerId
-                                                             && bl.Status == (int)StatusEnum.Active
-                                                       orderby bl.BranchLocationName
-                                                       select new SelectListItem
-                                                       {
-                                                           Text = bl.BranchLocationName,
-                                                           Value = blm.BranchId.ToString()
-                                                       }).ToList();
-                    var itemClassIds = (from cps in db.CustomerPriceSheet
-                                        join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
-                                        where cps.CustomerId == aFENumberViewModel.SubCustomerId
-                                              && cps.Status == (int)StatusEnum.Active
-                                        select cpsd.ItemClassId).Distinct();
-
-                    aFENumberViewModel.ListOfJobClassType = (from jct in db.JobClassType
-                                                             join map in db.ItemClassJobClassTypeMappings on jct.JobClassTypeId equals map.JobClassTypeId
-                                                             where itemClassIds.Contains(map.ItemClassId) && jct.Status == (int)StatusEnum.Active
-                                                             orderby jct.JobClassTypeName
-                                                             select new SelectListJTItemOption
-                                                             {
-                                                                 Text = jct.JobClassTypeName,
-                                                                 Value = jct.JobClassTypeId.ToString(),
-                                                                 IsTaxable = jct.TaxApplicable
-                                                             }).Distinct().ToList();
-
-                    // 5. Load billing types based on selected job type
-                    aFENumberViewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
-                                                           join map in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals map.BillingTypeId
-                                                           where map.JobClassTypeId == aFENumberViewModel.JobClassTypeId
-                                                                 && bt.Status == (int)StatusEnum.Active
-                                                           orderby bt.BilingTypeName
-                                                           select new SelectListItem
-                                                           {
-                                                               Text = bt.BilingTypeName,
-                                                               Value = bt.BilingTypeId.ToString()
-                                                           }).ToList();
-                    // Load manual image counts
-                    aFENumberViewModel.ImageCounts = db.AFEJobTicketItemImageCounts
-                        .Where(x => x.AFENumberId == aFENumberViewModel.AFENumberId)
-                        .Select(x => new ImageCountUpdateViewModel
-                        {
-                            ItemCodeId = x.ItemCodeId,
-                            ItemCodeName = db.ItemCode.Where(c => c.ItemCodeId == x.ItemCodeId).Select(c => c.ItemCodeName).FirstOrDefault(),
-                            ImageCount = x.ImageCount,
-                            ItemsRequired = x.ItemsRequired
-                        }).ToList();
-
-                    // Fetch AFENumber string for matching with JobTicket.AFENumber
-                    string afeNumberString = aFENumberViewModel.AFENumberOrAFEProperty;
-
-                    //Sum of Quantity per ItemCodeId from JobTicketServiceDetail
-                    var itemUploadMap = (from detail in db.JobTicketServiceDetail
-                                         join jt in db.JobTicket on detail.JobTicketId equals jt.JobTicketId
-                                         where jt.AFENumber.Trim().ToLower() == afeNumberString.Trim().ToLower()
-                                               && jt.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                               && detail.ServiceId != Guid.Empty
-                                         group detail by detail.ServiceId into g
-                                         where g.Key != null
-                                         select new
-                                         {
-                                             ItemCodeId = g.Key,
-                                             ItemsUploaded = g.Sum(x => x.Quantity)
-                                         }).ToDictionary(x => x.ItemCodeId, x => x.ItemsUploaded);
-
-                    //Count of uploaded images per ItemCodeId (if stored in a doc table)
-                    var imageUploadMap = (from doc in db.JobTicketDocuments
-                                          join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
-                                          where jt.AFENumber.Trim().ToLower() == afeNumberString.Trim().ToLower()
-                                                && jt.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                                && doc.ItemCodeId != null
-                                          group doc by doc.ItemCodeId into g
-                                          where g.Key != null
-                                          select new
-                                          {
-                                              ItemCodeId = g.Key,
-                                              ImagesUploaded = g.Count()
-                                          }).ToDictionary(x => x.ItemCodeId.Value, x => x.ImagesUploaded);
-
-                    //Assign values to the model
-                    foreach (var item in aFENumberViewModel.ImageCounts)
-                    {
-                        item.ItemsUploaded = itemUploadMap.ContainsKey(item.ItemCodeId) ? (int?)itemUploadMap[item.ItemCodeId] : 0;
-                        item.ImagesUploaded = imageUploadMap.ContainsKey(item.ItemCodeId) ? imageUploadMap[item.ItemCodeId] : 0;
-                    }
-
-                    //Load price per item from CustomerPriceSheet
-                    var priceMap = (from cps in db.CustomerPriceSheet
-                                    join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
-                                    where cps.CustomerId == aFENumberViewModel.SubCustomerId
-                                          && cps.Status == (int)StatusEnum.Active
-                                          && cpsd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                    select new
-                                    {
-                                        ItemCodeId = cpsd.ItemCodeId,
-                                        Price = cpsd.Price
-                                    })
-                .AsEnumerable()
-                .GroupBy(x => x.ItemCodeId)
-                .ToDictionary(g => g.Key, g => g.First().Price); // or g.Max(x => x.Price)
-
-
-                    //Assign price-based totals to each item
-                    foreach (var item in aFENumberViewModel.ImageCounts)
-                    {
-                        item.ItemsUploaded = itemUploadMap.ContainsKey(item.ItemCodeId) ? (int?)itemUploadMap[item.ItemCodeId] : 0;
-                        item.ImagesUploaded = imageUploadMap.ContainsKey(item.ItemCodeId) ? imageUploadMap[item.ItemCodeId] : 0;
-
-                        if (priceMap.TryGetValue(item.ItemCodeId, out decimal rate))
-                        {
-                            item.CurrentItemsTotal = Math.Round(rate * (item.ItemsUploaded ?? 0), 2);
-                            item.ProjectedItemsTotal = Math.Round(rate * (item.ItemsRequired ?? 0), 2);
-                        }
-                        else
-                        {
-                            item.CurrentItemsTotal = 0;
-                            item.ProjectedItemsTotal = 0;
-                        }
-                    }
-
-
-                    response.Data = aFENumberViewModel;
-                }
-                else
+                if (afeEntity == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
                     response.Message = CommonString.NoRecordFound;
+                    return response;
                 }
+
+                // Initialize ViewModel
+                var viewModel = new AFENumberViewModel
+                {
+                    AFENumberId = afeEntity.AFENumberId,
+                    AFENumberOrAFEProperty = afeEntity.AFENumberOrAFEProperty,
+                    CustomerId = afeEntity.CustomerId,
+                    SubCustomerId = afeEntity.SubCustomerId,
+                    JobClassTypeId = afeEntity.JobClassTypeId,
+                    BillingTypeId = afeEntity.BillingTypeId,
+                    LeaseLocationIds = !string.IsNullOrWhiteSpace(afeEntity.LeaseLocationIds)
+                        ? afeEntity.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+                        : new List<string>(),
+                    Note = afeEntity.Note,
+                    ApprovedStatus = afeEntity.ApprovedStatus,
+                    ApprovedBy = afeEntity.ApprovedBy,
+                    RejectReason = afeEntity.RejectReason,
+                    CreatedBy = afeEntity.CreatedBy,
+                    CreatedDate = afeEntity.CreatedDate,
+                    UpdatedBy = afeEntity.UpdatedBy,
+                    UpdatedDate = afeEntity.UpdatedDate,
+                    Status = afeEntity.Status,
+                    MinimumRequiredImages = afeEntity.MinimumRequiredImages ?? false,
+                    EnableServiceItems = afeEntity.EnableServiceItems ?? false,
+                    ReceivedDate = afeEntity.ReceivedDate,
+                    StartDate = afeEntity.StartDate,
+                    DueDate = afeEntity.DueDate,
+                    EndDate = afeEntity.EndDate
+                };
+
+                // Dropdowns
+                long? parentCustomerId = db.Customer
+                    .Where(c => c.CustomerId == viewModel.CustomerId)
+                    .Select(c => c.CustomerId)
+                    .FirstOrDefault();
+
+                viewModel.ListOfCustomer = db.Customer
+                    .Where(c => c.Status == (int)StatusEnum.Active && !c.IsSubCustomer && c.ParentCustomerId == null)
+                    .OrderBy(c => c.CustomerName)
+                    .Select(c => new SelectListItem
+                    {
+                        Text = c.CustomerName,
+                        Value = c.CustomerId.ToString()
+                    }).ToList();
+
+                viewModel.ListOfSubCustomer = db.Customer
+                    .Where(c => c.Status == (int)StatusEnum.Active
+                             && c.IsSubCustomer
+                             && c.ParentCustomerId == parentCustomerId)
+                    .OrderBy(c => c.CustomerName)
+                    .Select(c => new SelectListItem
+                    {
+                        Text = c.CustomerName,
+                        Value = c.CustomerId.ToString()
+                    }).ToList();
+
+                viewModel.ListOfleaselocations = viewModel.SubCustomerId.HasValue
+                    ? db.LeaseLocation
+                        .Where(l => l.Status == (int)StatusEnum.Active
+                                 && l.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                 && l.SubCustomerId == viewModel.SubCustomerId)
+                        .OrderBy(l => l.LeaseLocationName)
+                        .Select(l => new SelectListItem
+                        {
+                            Text = l.LeaseLocationName,
+                            Value = l.LeaseLocationId.ToString()
+                        }).ToList()
+                    : new List<SelectListItem>();
+
+                viewModel.BranchIds = db.AFEBranchLocationMapping
+                    .Where(x => x.AFENumberId == viewModel.AFENumberId)
+                    .Select(x => x.BranchLocationId)
+                    .ToList();
+
+                viewModel.ListOfBranch = (from blm in db.BranchLocationCustomerMapping
+                                          join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
+                                          where blm.CustomerId == viewModel.CustomerId
+                                             && bl.Status == (int)StatusEnum.Active
+                                          orderby bl.BranchLocationName
+                                          select new SelectListItem
+                                          {
+                                              Text = bl.BranchLocationName,
+                                              Value = blm.BranchId.ToString()
+                                          }).ToList();
+
+                var itemClassIds = (from cps in db.CustomerPriceSheet
+                                    join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
+                                    where cps.CustomerId == viewModel.SubCustomerId
+                                       && cps.Status == (int)StatusEnum.Active
+                                    select cpsd.ItemClassId).Distinct();
+
+                viewModel.ListOfJobClassType = (from jct in db.JobClassType
+                                                join map in db.ItemClassJobClassTypeMappings on jct.JobClassTypeId equals map.JobClassTypeId
+                                                where itemClassIds.Contains(map.ItemClassId)
+                                                   && jct.Status == (int)StatusEnum.Active
+                                                orderby jct.JobClassTypeName
+                                                select new SelectListJTItemOption
+                                                {
+                                                    Text = jct.JobClassTypeName,
+                                                    Value = jct.JobClassTypeId.ToString(),
+                                                    IsTaxable = jct.TaxApplicable
+                                                }).Distinct().ToList();
+
+                viewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
+                                              join map in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals map.BillingTypeId
+                                              where map.JobClassTypeId == viewModel.JobClassTypeId
+                                                 && bt.Status == (int)StatusEnum.Active
+                                              orderby bt.BilingTypeName
+                                              select new SelectListItem
+                                              {
+                                                  Text = bt.BilingTypeName,
+                                                  Value = bt.BilingTypeId.ToString()
+                                              }).ToList();
+
+                // Preload related maps for totals
+                string afeNumberStr = viewModel.AFENumberOrAFEProperty ?? string.Empty;
+
+                var itemUploadMap = (from detail in db.JobTicketServiceDetail
+                                     join jt in db.JobTicket on detail.JobTicketId equals jt.JobTicketId
+                                     where jt.AFENumber.Trim().ToLower() == afeNumberStr.Trim().ToLower()
+                                        && jt.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                        && detail.ServiceId != Guid.Empty
+                                     group detail by detail.ServiceId into g
+                                     select new
+                                     {
+                                         ItemCodeId = g.Key,
+                                         ItemsUploaded = g.Sum(x => x.Quantity)
+                                     }).ToList() // materialize first
+                      .ToDictionary(x => x.ItemCodeId, x => x.ItemsUploaded);
+
+                var imageUploadMap = (from doc in db.JobTicketDocuments
+                                      join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
+                                      where jt.AFENumber.Trim().ToLower() == afeNumberStr.Trim().ToLower()
+                                         && jt.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                         && doc.ItemCodeId != null
+                                      group doc by doc.ItemCodeId into g
+                                      select new
+                                      {
+                                          ItemCodeId = g.Key,
+                                          ImagesUploaded = g.Count()
+                                      }).ToList() // materialize first
+                       .ToDictionary(x => x.ItemCodeId.Value, x => x.ImagesUploaded);
+
+                var priceMap = db.CustomerPriceSheet
+    .Where(cps => cps.CustomerId == viewModel.SubCustomerId
+               && cps.Status == (int)StatusEnum.Active)
+    .Join(db.CustomerPriceSheetDetail,
+          cps => cps.CustomerPriceSheetId,
+          cpsd => cpsd.CustomerPriceSheetId,
+          (cps, cpsd) => new { cpsd.ItemCodeId, cpsd.Price, cpsd.ApprovedStatus })
+    .Where(x => x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
+    .AsEnumerable()
+    .GroupBy(x => x.ItemCodeId)
+    .ToDictionary(g => g.Key, g => g.First().Price);
+
+
+                // Flat service items (ImageCounts)
+                viewModel.ImageCounts = db.AFEJobTicketItemImageCounts
+     .Where(x => x.AFENumberId == viewModel.AFENumberId)
+     .AsEnumerable() // <-- bring data into memory
+     .Select(x => new ImageCountUpdateViewModel
+     {
+         ItemCodeId = x.ItemCodeId,
+         ItemCodeName = db.ItemCode
+             .Where(c => c.ItemCodeId == x.ItemCodeId)
+             .Select(c => c.ItemCodeName)
+             .FirstOrDefault(),
+         ImageCount = x.ImageCount,
+         ItemsRequired = x.ItemsRequired,
+         ItemsUploaded = itemUploadMap.TryGetValue(x.ItemCodeId, out var uploaded) ? (int?)uploaded : 0,
+         ImagesUploaded = imageUploadMap.TryGetValue(x.ItemCodeId, out var images) ? images : 0,
+         CurrentItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price)
+             ? Math.Round(price * uploaded, 2) : 0,
+         ProjectedItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price2)
+             ? Math.Round(price2 * (x.ItemsRequired ?? 0), 2) : 0
+     }).ToList();
+
+                // Grouped service items (LeaseLocationServiceItems)
+                viewModel.LeaseLocationServiceItems = viewModel.LeaseLocationIds
+    .Select(leaseId => new LeaseLocationServiceItemViewModel
+    {
+        LeaseLocationId = Guid.Parse(leaseId),
+        LeaseLocationName = db.LeaseLocation
+            .Where(l => l.LeaseLocationId.ToString() == leaseId)
+            .Select(l => l.LeaseLocationName)
+            .FirstOrDefault(),
+        ServiceItems = db.AFEJobTicketItemImageCounts
+            .Where(x => x.AFENumberId == viewModel.AFENumberId
+                     && x.LeaseLocationId.ToString() == leaseId)
+            .AsEnumerable()
+            .Select(x => new ImageCountUpdateViewModel
+            {
+                ItemCodeId = x.ItemCodeId,
+                ItemCodeName = db.ItemCode
+                    .Where(c => c.ItemCodeId == x.ItemCodeId)
+                    .Select(c => c.ItemCodeName)
+                    .FirstOrDefault(),
+                ImageCount = x.ImageCount,
+                ItemsRequired = x.ItemsRequired,
+                ItemsUploaded = itemUploadMap.TryGetValue(x.ItemCodeId, out var uploaded) ? (int?)uploaded : 0,
+                ImagesUploaded = imageUploadMap.TryGetValue(x.ItemCodeId, out var images) ? images : 0,
+                CurrentItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price)
+                    ? Math.Round(price * uploaded, 2) : 0,
+                ProjectedItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price2)
+                    ? Math.Round(price2 * (x.ItemsRequired ?? 0), 2) : 0
+            }).ToList()
+    }).ToList();
+
+                response.Data = viewModel;
             }
             catch (Exception ex)
             {
@@ -612,27 +621,32 @@ namespace Rogue.API.Repository
 
                 _commonRepo.CheckApprovalRequestRulesAppliedOrNot(CommonString.AFENumerApproval, aFENumber.AFENumberId.ToString(), request.AFENumberId != Guid.Empty ? request.UpdatedBy.Value : request.CreatedBy, currentUserName, request.AFENumberId == Guid.Empty ? false : true);
 
-                if (request.ImageCounts != null && request.ImageCounts.Any())
+                if (request.LeaseLocationServiceItems != null && request.LeaseLocationServiceItems.Any())
                 {
+                    // Remove existing service items for this AFE
                     var existingItems = db.AFEJobTicketItemImageCounts
                         .Where(x => x.AFENumberId == aFENumber.AFENumberId)
                         .ToList();
 
                     db.AFEJobTicketItemImageCounts.RemoveRange(existingItems);
 
-                    var newItems = request.ImageCounts.Select(x => new AFEJobTicketItemImageCount
-                    {
-                        Id = Guid.NewGuid(),
-                        AFENumberId = aFENumber.AFENumberId,
-                        ItemCodeId = x.ItemCodeId,
-                        ImageCount = x.ImageCount,
-                        ItemsRequired = x.ItemsRequired,
-                        CreatedDate = DateTime.Now
-                    }).ToList();
+                    var newItems = request.LeaseLocationServiceItems
+                        .SelectMany(lease => lease.ServiceItems.Select(item => new AFEJobTicketItemImageCount
+                        {
+                            Id = Guid.NewGuid(),
+                            AFENumberId = aFENumber.AFENumberId,
+                            LeaseLocationId = lease.LeaseLocationId,
+                            ItemCodeId = item.ItemCodeId,
+                            ImageCount = item.ImageCount,
+                            ItemsRequired = item.ItemsRequired,
+                            CreatedDate = DateTime.Now
+                        }))
+                        .ToList();
 
                     db.AFEJobTicketItemImageCounts.AddRange(newItems);
                     db.SaveChanges();
                 }
+
             }
             catch (Exception ex)
             {
@@ -1222,14 +1236,25 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items)
+        public ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items, Guid leaseLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                // Remove existing items for this AFE & LeaseLocation
+                var existingItems = db.AFEJobTicketItemImageCounts
+                    .Where(x => x.AFENumberId == afeNumberId && x.LeaseLocationId == leaseLocationId)
+                    .ToList();
+
+                if (existingItems.Any())
+                {
+                    db.AFEJobTicketItemImageCounts.RemoveRange(existingItems);
+                }
+
+                // Insert new items
                 foreach (var item in items)
                 {
-                    //Get ItemCodeName of the current ItemCodeId
+                    // Get ItemCodeName of the current ItemCodeId
                     var itemCodeName = db.ItemCode
                         .Where(ic => ic.ItemCodeId == item.ItemCodeId)
                         .Select(ic => ic.ItemCodeName)
@@ -1238,29 +1263,32 @@ namespace Rogue.API.Repository
                     if (string.IsNullOrEmpty(itemCodeName))
                         continue;
 
-                    //Get all ItemCodeIds that match this ItemCodeName
+                    // Get all ItemCodeIds that match this ItemCodeName
                     var matchingItemCodes = db.ItemCode
                         .Where(ic => ic.ItemCodeName.ToLower() == itemCodeName.ToLower() && ic.Status == (int)StatusEnum.Active)
                         .Select(ic => ic.ItemCodeId)
                         .ToList();
 
-                    //Insert all matching ItemCodeIds
+                    // Insert all matching ItemCodeIds for this LeaseLocation
                     foreach (var itemCodeId in matchingItemCodes)
                     {
                         db.AFEJobTicketItemImageCounts.Add(new AFEJobTicketItemImageCount
                         {
                             Id = Guid.NewGuid(),
                             AFENumberId = afeNumberId,
+                            LeaseLocationId = leaseLocationId,
                             ItemCodeId = itemCodeId,
                             ImageCount = item.ImageCount,
+                            ItemsRequired = item.ItemsRequired,
                             CreatedDate = DateTime.Now
                         });
                     }
                 }
 
                 db.SaveChanges();
+
                 response.Code = (int)HttpStatusCode.OK;
-                response.Message = "Manual service items saved successfully.";
+                response.Message = "Manual service items saved successfully for the selected Lease Location.";
             }
             catch (Exception ex)
             {
