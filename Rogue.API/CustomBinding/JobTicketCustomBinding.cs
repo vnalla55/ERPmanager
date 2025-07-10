@@ -507,6 +507,9 @@ namespace Rogue.API.CustomBinding
                     case JobTicketFields.CreatedByName:
                         data = data.OrderBy(order => order.CreatedByName);
                         break;
+                    case JobTicketFields.CreatedDate:
+                        data = data.OrderBy(order => order.CreatedDate);
+                        break;
                     case JobTicketFields.UpdatedByName:
                         data = data.OrderBy(order => order.UpdatedByName);
                         break;
@@ -553,6 +556,9 @@ namespace Rogue.API.CustomBinding
                         break;
                     case JobTicketFields.CreatedByName:
                         data = data.OrderByDescending(order => order.CreatedByName);
+                        break;
+                    case JobTicketFields.CreatedDate:
+                        data = data.OrderByDescending(order => order.CreatedDate);
                         break;
                     case JobTicketFields.UpdatedByName:
                         data = data.OrderByDescending(order => order.UpdatedByName);

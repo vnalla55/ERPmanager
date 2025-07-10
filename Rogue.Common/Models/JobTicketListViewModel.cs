@@ -18,6 +18,7 @@ namespace Rogue.Common.Models
         public string UpdatedByName { get; set; }
 
         public string SupervisorName { get; set; }
+        public string CustomerRepresentativeName { get; set; }
 
         public string LeaseLocationName { get; set; }
 

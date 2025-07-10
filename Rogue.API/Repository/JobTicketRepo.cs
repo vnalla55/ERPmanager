@@ -15103,12 +15103,6 @@ namespace Rogue.API.Repository
                     <img src='{jobTicketDocument.FileName}' style='width:100%; height:auto; border:none;max-height: 600px' />
                 </td>
             </tr>
-            <tr>
-                <td>
-                    Address: {jobTicketDocument.Street}, {jobTicketDocument.CityStateZip}, {jobTicketDocument.Country} <br />
-{jobTicketDocument.FormattedDate}
-                </td>
-</tr>
         </table>");
                     }
                 }
