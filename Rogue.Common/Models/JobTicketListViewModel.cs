@@ -26,7 +26,7 @@ namespace Rogue.Common.Models
         public string BilingTypeName { get; set; }
 
         public string JobClassTypeName { get; set; }
-
+        public decimal GrandTotal { get; set; }
         public int ApprovedStatus { get; set; }
 
         public string ApprovedBy { get; set; }
