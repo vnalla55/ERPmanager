@@ -583,7 +583,7 @@ namespace Rogue.API.Repository
                                 }
                             }
                             #endregion
-
+                            jobTicket.TotalJobTicketAmount = request.TotalJobTicketAmount;
                             db.SaveChanges();
                             db.Entry(jobTicket).State = EntityState.Modified;
                             #endregion
@@ -606,7 +606,8 @@ namespace Rogue.API.Repository
                             JobTicketId = Guid.NewGuid(),
                             CreatedBy = request.CreatedBy,
                             CreatedDate = request.CreatedDate,
-                            JobTicketNo = request.JobTicketNo
+                            JobTicketNo = request.JobTicketNo,
+                            TotalJobTicketAmount = request.TotalJobTicketAmount
                         };
                         db.JobTicket.Add(jobTicket);
 
@@ -2034,7 +2035,8 @@ namespace Rogue.API.Repository
 
                     jobTicketTotalAmount = updateValue.EmployeeDetailTotalAmount + updateValue.ContractEmployeeTotalAmount + +updateValue.FleetDetailTotalAmount + updateValue.EquipmentsDetailTotalAmount +
                                            updateValue.HaulDetailTotalAmount + updateValue.ServiceDetailTotalAmount + updateValue.MaterialDetailTotalAmount + updateValue.PerDiemRequestTotalAmount;
-                    updateValue.TotalJobTicketAmount = jobTicketTotalAmount;
+                    //updateValue.TotalJobTicketAmount = jobTicketTotalAmount;
+                    updateValue.TotalJobTicketAmount = request.TotalJobTicketAmount;
                     db.Entry(updateValue).State = EntityState.Modified;
                     db.SaveChanges();
                     #endregion

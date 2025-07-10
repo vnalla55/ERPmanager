@@ -1011,6 +1011,10 @@ $(document).ready(function () {
                         return false;
                     }
 
+                    PrepareSummary();
+                    var grandTotalText = $("#lblGrandTotal").text();
+                    var grandTotal = parseFloat(grandTotalText) || 0; 
+                    arr.push({ name: "TotalJobTicketAmount", value: grandTotal, type: "decimal" });
                     arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
 
                     var saveArrayIndex = 0;
@@ -1131,21 +1135,6 @@ $(document).ready(function () {
                 success: function (res) {
                     if (res.Code == 200) {
                         $('#divLoading').hide();
-
-                        // ✅ Grab GrandTotal from DOM
-                        var grandTotal = parseFloat($("#lblGrandTotal").text()) || 0;
-
-                        // ✅ Find the row in Kendo Grid and update InvoiceTotal
-                        var grid = $("#JobTicketGrid").data("kendoGrid");
-                        var grid = $("#JobTicketGrid").data("kendoGrid");
-                        if (grid) {
-                            var dataItem = grid.dataSource.get(res.Data.JobTicketId);
-                            if (dataItem) {
-                                dataItem.set("InvoiceTotal", grandTotal);
-                            }
-                        } else {
-                            console.warn("JobTicketGrid not found in DOM.");
-                        }
                         window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
                         toastr.success(res.Message, "Success");
                     } else {
@@ -2740,7 +2729,7 @@ $(document).ready(function () {
             $(".summaryHideWhenUser").hide();
         }
     }
-
+    
     $(document).on("change", "#BillingTypeId", function (e) {
         projectList();
 

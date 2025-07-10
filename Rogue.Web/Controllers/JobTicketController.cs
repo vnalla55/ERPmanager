@@ -489,6 +489,7 @@ namespace Rogue.Web.Controllers
 
                 MultipartFormDataContent multiContent = new MultipartFormDataContent();
                 multiContent.Add(new StringContent(request.AFENumber ?? ""), "AFENumber");
+                multiContent.Add(new StringContent(request.TotalJobTicketAmount.ToString()), "TotalJobTicketAmount");
                 multiContent.Add(new StringContent(request.ApprovedBy ?? ""), "ApprovedBy");
                 multiContent.Add(new StringContent(request.ApprovedStatus.ToString()), "ApprovedStatus");
                 multiContent.Add(new StringContent(request.BillingTypeId?.ToString() ?? ""), "BillingTypeId");
