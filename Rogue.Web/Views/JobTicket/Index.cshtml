@@ -1220,51 +1220,45 @@
 
 	<script>
 		function onDataBound(e) {
-			let totalInvoiceAmount = 0;
+			let totalTicketAmount = 0;
 			let grid = $("#JobTicketGrid").data("kendoGrid");
 
-			// Iterate through the grid data to sum up InvoiceTotal
+			// Iterate through visible page rows and sum GrandTotal
 			grid.dataSource.view().forEach(function (dataItem) {
-				totalInvoiceAmount += dataItem.InvoiceTotal || 0; // Add only if InvoiceTotal is defined
+				totalTicketAmount += dataItem.GrandTotal || 0;
 			});
-			// Display the total in the specified element
-			$("#pageWiseTicketTotal").text("$ " + kendo.toString(totalInvoiceAmount, "n2"));
-			 storeGridSortState(grid, "JobTicketGrid");
 
-			  highlightSortedColumn(grid, '@ViewBag.JobTicketHighlightedColumn', '@ViewBag.JobTicketSortDirection');
+			// Display total
+			$("#pageWiseTicketTotal").text("$ " + kendo.toString(totalTicketAmount, "n2"));
+			storeGridSortState(grid, "JobTicketGrid");
+			highlightSortedColumn(grid, '@ViewBag.JobTicketHighlightedColumn', '@ViewBag.JobTicketSortDirection');
 		}
 
 		function onDataBoundTI(e) {
-			let totalInvoiceAmount = 0;
+			let totalTicketAmount = 0;
 			let grid = $("#ApprovedJobTicketGrid").data("kendoGrid");
 
-			// Iterate through the grid data to sum up InvoiceTotal
 			grid.dataSource.view().forEach(function (dataItem) {
-				totalInvoiceAmount += dataItem.InvoiceTotal || 0; // Add only if InvoiceTotal is defined
+				totalTicketAmount += dataItem.GrandTotal || 0;
 			});
 
-			// Display the total in the specified element
-			$("#pageWiseRITicketTotal").text("$ " + kendo.toString(totalInvoiceAmount, "n2"));
-			  storeGridSortState(grid, "ApprovedJobTicketGrid");
-
-			  highlightSortedColumn(grid, '@ViewBag.JobTicketApprovedHighlightedColumn', '@ViewBag.JobTicketApprovedSortDirection');
+			$("#pageWiseRITicketTotal").text("$ " + kendo.toString(totalTicketAmount, "n2"));
+			storeGridSortState(grid, "ApprovedJobTicketGrid");
+			highlightSortedColumn(grid, '@ViewBag.JobTicketApprovedHighlightedColumn', '@ViewBag.JobTicketApprovedSortDirection');
 		}
+
 		function onDataBoundI(e) {
 			let totalInvoiceAmount = 0;
 			let grid = $("#InvoiceTrackerGrid").data("kendoGrid");
 
-			// Iterate through the grid data to sum up InvoiceTotal
 			grid.dataSource.view().forEach(function (dataItem) {
-				totalInvoiceAmount += dataItem.Total || 0; // Add only if InvoiceTotal is defined
+				totalInvoiceAmount += dataItem.Total || 0;
 			});
 
-			// Display the total in the specified element
 			$("#pageWiseITicketTotal").text("$ " + kendo.toString(totalInvoiceAmount, "n2"));
-			  storeGridSortState(grid, "InvoiceTrackerGrid");
-
-			  highlightSortedColumn(grid, '@ViewBag.InvoiceTrackerHighlightedColumn', '@ViewBag.InvoiceTrackerSortDirection');
+			storeGridSortState(grid, "InvoiceTrackerGrid");
+			highlightSortedColumn(grid, '@ViewBag.InvoiceTrackerHighlightedColumn', '@ViewBag.InvoiceTrackerSortDirection');
 		}
-
 	</script>
 }
 

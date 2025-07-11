@@ -107,17 +107,17 @@
             <td width="10%">
                 @if (Model.Id > 0)
                 {
-                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number", @disabled = "disabled" })
+                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number",  @readonly = "readonly" })
                 }
                 else
                 {
-                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @disabled = "disabled" })
+                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number",  @readonly = "readonly" })
                 }
             </td>
             <td width="6%">
                 @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
                 {
-                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @disabled = "disabled" })
+                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @readonly = "readonly"})
                 }
                 else
                 {
@@ -130,18 +130,18 @@
             <td width="10%" style="display:none;">
                 @if (Model.Id > 0)
                 {
-                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number", @disabled = "disabled" })
+                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @type = "number",  @readonly = "readonly" })
                 }
                 else
                 {
-                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @disabled = "disabled" })
+                    @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @step = "any", @onchange = "CalculationTaxesPOS(this,true,6);", @type = "number", @readonly = "readonly" })
                 }
             </td>
 
             <td width="6%" style="display:none;">
                 @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
                 {
-                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @disabled = "disabled" })
+                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply",  @readonly = "readonly"})
                 }
                 else
                 {
