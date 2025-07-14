@@ -151,6 +151,7 @@ namespace Rogue.Common.Models
         public string ItemCodeName { get; set; }
         public int ImageCount { get; set; }
         public int? ItemsRequired { get; set; }
+        public string Notes { get; set; }
         public decimal? CurrentItemsTotal { get; set; }
         public decimal? ProjectedItemsTotal { get; set; }
         public int? ItemsUploaded { get; set; }

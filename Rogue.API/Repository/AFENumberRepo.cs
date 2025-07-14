@@ -495,6 +495,7 @@ namespace Rogue.API.Repository
                     .FirstOrDefault(),
                 ImageCount = x.ImageCount,
                 ItemsRequired = x.ItemsRequired,
+                Notes = x.Notes,
                 ItemsUploaded = itemUploadMap.TryGetValue(x.ItemCodeId, out var uploaded) ? (int?)uploaded : 0,
                 ImagesUploaded = imageUploadMap.TryGetValue(x.ItemCodeId, out var images) ? images : 0,
                 CurrentItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price)
@@ -630,23 +631,33 @@ namespace Rogue.API.Repository
 
                     db.AFEJobTicketItemImageCounts.RemoveRange(existingItems);
 
-                    var newItems = request.LeaseLocationServiceItems
-                        .SelectMany(lease => lease.ServiceItems.Select(item => new AFEJobTicketItemImageCount
+                    // Add new items but prevent duplicates
+                    var distinctNewItems = request.LeaseLocationServiceItems
+                        .SelectMany(lease => lease.ServiceItems
+                            .GroupBy(item => new { lease.LeaseLocationId, item.ItemCodeId }) // group by Lease + ItemCode
+                            .Select(group => new
+                            {
+                                LeaseLocationId = group.Key.LeaseLocationId,
+                                ItemCodeId = group.Key.ItemCodeId,
+                                FirstItem = group.First() // get first item from the group
+                            })
+                        )
+                        .Select(x => new AFEJobTicketItemImageCount
                         {
                             Id = Guid.NewGuid(),
                             AFENumberId = aFENumber.AFENumberId,
-                            LeaseLocationId = lease.LeaseLocationId,
-                            ItemCodeId = item.ItemCodeId,
-                            ImageCount = item.ImageCount,
-                            ItemsRequired = item.ItemsRequired,
+                            LeaseLocationId = x.LeaseLocationId,
+                            ItemCodeId = x.ItemCodeId,
+                            Notes = x.FirstItem.Notes,
+                            ImageCount = x.FirstItem.ImageCount,
+                            ItemsRequired = x.FirstItem.ItemsRequired,
                             CreatedDate = DateTime.Now
-                        }))
+                        })
                         .ToList();
 
-                    db.AFEJobTicketItemImageCounts.AddRange(newItems);
+                    db.AFEJobTicketItemImageCounts.AddRange(distinctNewItems);
                     db.SaveChanges();
                 }
-
             }
             catch (Exception ex)
             {

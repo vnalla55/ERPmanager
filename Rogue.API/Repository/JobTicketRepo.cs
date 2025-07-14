@@ -3858,13 +3858,14 @@ namespace Rogue.API.Repository
                     .Select(p => p.PurchaseOrderId)
                     .ToHashSet();
 
+                var afe = (AFENumber)null;
                 var isAFEItemRestricted = false;
                 HashSet<Guid> afeItemCodeIds = null;
 
                 if (!string.IsNullOrEmpty(request.AFENumber))
                 {
-                    var afe = db.AFENumber.FirstOrDefault(x =>
-                        x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
+                    afe = db.AFENumber.FirstOrDefault(x =>
+                       x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
 
                     if (afe != null && afe.MinimumRequiredImages == true)
                     {
@@ -3914,9 +3915,15 @@ namespace Rogue.API.Repository
 
                 if (isAFEItemRestricted)
                 {
-                    // Only fetch item codes that are in the AFE list
+                    var leaseLocationId = request.LeaseLocationId;
+                    var filteredAFEItemIds = db.AFEJobTicketItemImageCounts
+                        .Where(x => x.AFENumberId == afe.AFENumberId
+                                    && x.LeaseLocationId == leaseLocationId)
+                        .Select(x => x.ItemCodeId)
+                        .ToHashSet();
+
                     var afeItems = db.ItemCode
-                        .Where(x => afeItemCodeIds.Contains(x.ItemCodeId)
+                        .Where(x => filteredAFEItemIds.Contains(x.ItemCodeId)
                                     && x.Status == (int)StatusEnum.Active
                                     && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
                         .Select(x => new SelectListItemCustome

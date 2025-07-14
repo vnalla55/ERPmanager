@@ -10517,6 +10517,11 @@ $(document).on('change', '.item-class-dropdown', function () {
     const subCustomerId = $("#SubCustomerId").val();
     const afeNumber = $("input[name='AFENumber']").val()?.trim();
 
+    let leaseLocationId = null;
+    if (jtCategory === 'Service') {
+        leaseLocationId = $("#LeaseLocationId").val();
+    }
+
     if (!itemClassId) {
         $row.find(".po-dropdown").empty().append('<option value="">-- Select --</option>');
         return;
@@ -10538,7 +10543,8 @@ $(document).on('change', '.item-class-dropdown', function () {
             jobClassTypeId: jobTypeId,
             itemClassId: itemClassId,
             subCustomerId: subCustomerId,
-            afeNumber: afeNumber
+            afeNumber: afeNumber,
+            leaseLocationId: leaseLocationId 
         },
         beforeSend: function () {
             showLoader();

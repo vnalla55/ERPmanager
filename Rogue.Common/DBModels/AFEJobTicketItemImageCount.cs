@@ -24,6 +24,6 @@ namespace Rogue.Common.DBModels
         public DateTime CreatedDate { get; set; } = DateTime.Now;
 
         public DateTime? UpdatedDate { get; set; }
-
+        public string Notes { get; set; }
     }
 }

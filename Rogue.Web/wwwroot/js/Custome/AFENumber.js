@@ -1081,45 +1081,45 @@ function AllDelete() {
         idSArr.push(dataItem.id);
     });
 
-if (idSArr.length > 0) {
-    if (!confirm('Are you sure, you want to Delete ?')) {
-        return;
+    if (idSArr.length > 0) {
+        if (!confirm('Are you sure, you want to Delete ?')) {
+            return;
+        }
+        else {
+            $.ajax({
+                type: "POST",
+                url: '/AFENumber/AllDelete',
+                data: { ids: idSArr },
+                dataType: "json",
+                success: function (res) {
+                    if (res.Code == 200) {
+                        CommonGridRefresh();
+                        toastr.success(res.Message, "Success");
+
+                    } else if (res.Code == 300) {
+                        CommonGridRefresh();
+                        toastr.info(res.Message, "Info");
+
+                    } else if (res.Code == 424) {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
+                    }
+                    else {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
+                    }
+                    $('.checkAllJTList').prop('checked', false);
+
+                },
+                error: function () {
+                }
+            });
+            return false;
+        }
     }
     else {
-        $.ajax({
-            type: "POST",
-            url: '/AFENumber/AllDelete',
-            data: { ids: idSArr },
-            dataType: "json",
-            success: function (res) {
-                if (res.Code == 200) {
-                    CommonGridRefresh();
-                    toastr.success(res.Message, "Success");
-
-                } else if (res.Code == 300) {
-                    CommonGridRefresh();
-                    toastr.info(res.Message, "Info");
-
-                } else if (res.Code == 424) {
-                    CommonGridRefresh();
-                    toastr.error(res.Message, "Error");
-                }
-                else {
-                    CommonGridRefresh();
-                    toastr.error(res.Message, "Error");
-                }
-                $('.checkAllJTList').prop('checked', false);
-
-            },
-            error: function () {
-            }
-        });
-        return false;
+        toastr.info("Please select at least one AFE.", "Validation");
     }
-}
-else {
-    toastr.info("Please select at least one AFE.", "Validation");
-}
 }
 function LoadClosedAFEs() {
     $.ajax({
