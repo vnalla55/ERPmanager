@@ -63,62 +63,64 @@
                     <samp class="text-danger">*</samp>
                     <div class="form-group">
                         @functions {
-                        async Task RenderOptions(IEnumerable<CategorySelectListItem> categories, long? selectedId, int level = 0, string parentName = null, string grandParentName = null)
+                        async Task RenderOptions(
+                        IEnumerable<CategorySelectListItem> categories,
+                        long? selectedId,
+                        IReadOnlyList<string> ancestors = null,
+                        int level = 0
+                        )
                         {
+                            ancestors ??= Array.Empty<string>();
+
                             foreach (var item in categories)
                             {
                                 string indent = new string('\u00A0', level * 4);
+                                var chain = ancestors.Concat(new[] { item.CategoryName });
+                                string selectedLabel = string.Join(" : ", chain);
+                                string parentLabel = ancestors.Any()
+                                ? $"Sub of {ancestors.Last()}"
+                                : item.CategoryName;
+                                bool isSelected = selectedId.HasValue && item.Id == selectedId.Value;
 
-                                string currentParentLabel;
-                                string selectedParentLabel;
-                                if (!string.IsNullOrEmpty(grandParentName))
+                                if (isSelected)
                                 {
-                                    selectedParentLabel = $"{grandParentName} : {parentName} : {item.CategoryName}";
-                                    currentParentLabel = $"Sub of {parentName}  ({grandParentName})";
-                                }
-                                else if (!string.IsNullOrEmpty(parentName))
-                                {
-                                    selectedParentLabel = $"{parentName} : {item.CategoryName}";
-                                    currentParentLabel = $"Sub of {parentName}";
+                                    <option value="@item.Id"
+                                            data-parent-label="@parentLabel"
+                                            data-selected-label="@selectedLabel"
+                                            selected="selected">
+                                        @Html.Raw(indent)@item.CategoryName
+                                    </option>
                                 }
                                 else
                                 {
-                                    selectedParentLabel = $"{item.CategoryName}";
-                                    currentParentLabel = item.CategoryName;
+                                    <option value="@item.Id"
+                                            data-parent-label="@parentLabel"
+                                            data-selected-label="@selectedLabel">
+                                        @Html.Raw(indent)@item.CategoryName
+                                    </option>
                                 }
-
-                                <text>
-                                    @if (Convert.ToString(Model.ItemCategoryId).ToLower() == Convert.ToString(item.Id))
-                                    {
-                                        <option value="@item.Id" selected data-parent-label="@currentParentLabel" data-selected-label="@selectedParentLabel">
-                                            @Html.Raw(indent)@item.CategoryName
-                                        </option>
-                                    }
-                                    else
-                                    {
-                                        <option value="@item.Id" data-parent-label="@currentParentLabel" data-selected-label="@selectedParentLabel">
-                                            @Html.Raw(indent)@item.CategoryName
-                                        </option>
-                                    }
-                                </text>
-
-                                var childItems = Model.ListOfCategories.Where(x => x.ParentId == item.Id);
-                                if (childItems.Any())
+                                var children = Model.ListOfCategories
+                                .Where(x => x.ParentId == item.Id);
+                                if (children.Any())
                                 {
-                                    await RenderOptions(childItems, selectedId, level + 1, item.CategoryName, parentName);
+                                    var nextAncestors = ancestors.Concat(new[] { item.CategoryName }).ToList();
+                                    await RenderOptions(children, selectedId, nextAncestors, level + 1);
                                 }
                             }
+
                             await Task.CompletedTask;
                         }
                     }
-
-                    <select id="ItemCategoryId" class="form-control ItemCategoryId" name="ItemCategoryId">
-                        <option value="">-- Select --</option>
+                    <select asp-for="ItemCategoryId" class="form-control">
+                        <option value="">-- Select category --</option>
                         @{
-                                var rootItemscat = Model.ListOfCategories.Where(x => x.ParentId == null || x.ParentId <= 0);
-                                await RenderOptions(rootItemscat, Model.ItemCategoryId);
+                                var roots = Model.ListOfCategories
+                                .Where(x => x.ParentId == null)
+                                .OrderBy(x => x.CategoryName);
+                                await RenderOptions(roots, Model.ItemCategoryId);
                             }
                         </select>
+
                     </div>
 
                 </div>

@@ -2590,7 +2590,8 @@ function EditItemCode(id) {
                     return $option;
                 },
                 templateSelection: function (option) {
-                    return option.text;
+                    var label = $(option.element).data('selected-label') || '';
+                    return $('<span>' + label + '</span>');
                 }
             });
 
@@ -2600,6 +2601,13 @@ function EditItemCode(id) {
             }
             else {
                 $('#AddMoreItem .AttachItemToEmployeeTitle').show();
+            }
+            let itemName = $('#ItemCodesGridChild td[data-field="ItemName"]').first().text().trim();
+
+            if (itemName !== undefined && itemName !== "") {
+                $("#formItemCodesChild #ItemCodeName")
+                    .val(itemName)
+                    .prop("readonly", true);
             }
         },
         error: function (jqXHR) {
