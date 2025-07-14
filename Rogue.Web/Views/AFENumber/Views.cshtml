@@ -93,10 +93,12 @@
                                     </div>
                                     <div class="col-sm-6 col-md-4">
                                         <div class="form-group position-relative">
-                                            <label for="">Select Lease Location<span class="text-danger">*</span></label>
+                                            <label for="LeaseLocationIds">Select Lease Locations<span class="text-danger">*</span></label>
                                             <div class="form-group">
-                                                @Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfleaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                @Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
+                                                @Html.ListBoxFor(m => m.LeaseLocationIds,
+                                                         new MultiSelectList(Model.ListOfleaselocations, "Value", "Text", Model.LeaseLocationIds),
+                                                         new { @class = "form-control", multiple = "multiple" })
+                                                @Html.ValidationMessageFor(a => a.LeaseLocationIds, "", new { @style = "color:red" })
                                             </div>
                                         </div>
                                     </div>

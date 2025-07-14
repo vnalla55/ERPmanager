@@ -1260,7 +1260,12 @@ namespace Rogue.API.Repository
                 var body = "";
                 string replaceReason = Regex.Replace(readdata, "@AFE_Review", approvedStatusText);
                 string customerName = db.Customer.Where(p => p.CustomerId == aFENumber.CustomerId).Select(p => p.CustomerName).FirstOrDefault();
-                string leaseLocationName = db.LeaseLocation.Where(p => p.LeaseLocationId == aFENumber.LeaseLocationId).Select(p => p.LeaseLocationName).FirstOrDefault();
+                var leaseLocationNames = db.LeaseLocation
+                    .Where(p => aFENumber.LeaseLocationIds.Contains(p.LeaseLocationId.ToString()))
+                    .Select(p => p.LeaseLocationName)
+                    .ToList();
+
+                string leaseLocationName = string.Join(", ", leaseLocationNames);
                 string approverejectMessage = "";
                 if ((int)ApprovedStatusEnum.Approved == request.ApprovedStatus)
                 {

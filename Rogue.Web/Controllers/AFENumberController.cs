@@ -351,6 +351,13 @@ namespace Rogue.Web.Controllers
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
                 response = _apiHelper.PostAsync("AFENumber/Save", requestBody, tokenValue);
+
+                if (response == null)
+                {
+                    // API call failed completely
+                    return StatusCode(500, "Failed to call API");
+                }
+
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
