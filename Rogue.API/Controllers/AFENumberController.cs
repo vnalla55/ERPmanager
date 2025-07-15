@@ -116,12 +116,7 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                if (request == null
-                    || string.IsNullOrEmpty(request.AFENumberOrAFEProperty)
-                    || request.CustomerId <= 0
-                    || request.LeaseLocationIds == null
-                    || !request.LeaseLocationIds.Any()
-                    || request.LeaseLocationIds.Contains(Guid.Empty.ToString()))
+                if (request == null || string.IsNullOrEmpty(request.AFENumberOrAFEProperty) || request.CustomerId <= 0 || request.LeaseLocationId == Guid.Empty)
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.InvalidInputValues;
@@ -572,15 +567,7 @@ namespace Rogue.API.Controllers
                     return StatusCode(response.Code, response);
                 }
 
-                if (model.LeaseLocationId == Guid.Empty)
-                {
-                    response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = "Lease Location ID is required.";
-                    return StatusCode(response.Code, response);
-                }
-
-                // Updated: pass LeaseLocationId to repo
-                response = _afeNumberRepo.SaveManualServiceItems(model.AfeNumberId, model.Items, model.LeaseLocationId);
+                response = _afeNumberRepo.SaveManualServiceItems(model.AfeNumberId, model.Items);
             }
             catch (Exception ex)
             {

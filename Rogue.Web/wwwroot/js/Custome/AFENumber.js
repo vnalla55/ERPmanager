@@ -7,11 +7,7 @@
 }
 
 $(document).ready(function () {
-    $("#LeaseLocationIds").select2({
-        placeholder: "Select Lease Locations",
-        allowClear: true,
-        width: '100'
-    });
+
     if ($("#IsViewOnly").val() == 'True') {
         var f = document.forms['formAFENumber'];
         for (var i = 0, fLen = f.length; i < fLen; i++) {
@@ -588,6 +584,19 @@ $(document).on("submit", "#formAFENumber", function (e) {
             }
 
             console.log("DEBUG: Submitting form with data:");
+            $("input[name^='ImageCounts']").each(function () {
+                formData.push({
+                    name: $(this).attr("name"),
+                    value: $(this).val()
+                });
+            });
+
+            $("select[name^='ImageCounts']").each(function () {
+                formData.push({
+                    name: $(this).attr("name"),
+                    value: $(this).val()
+                });
+            });
 
             formData.forEach(function (entry) {
                 console.log(`${entry.name} = ${entry.value}`);
@@ -793,7 +802,7 @@ function CommonGridRefresh() {
 //    // Reset fields
 //    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
 //    $("#BranchIds").empty().trigger("chosen:updated");
-//    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+//    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
 
 //    if (!customerId) return;
 
@@ -836,7 +845,7 @@ $(document).on("change", "#CustomerId", function () {
     const customerId = $(this).val();
 
     $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
-    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
 
     if (!customerId) return;
 
@@ -860,7 +869,7 @@ $(document).on("change", "#BranchIds", function () {
 
     $("#CustomerId").empty().append("<option value=''>-- Select Customer --</option>");
     $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
-    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
 
     if (!selectedBranchIds || selectedBranchIds.length === 0) return;
 
@@ -889,6 +898,7 @@ $(document).on("change", "#BranchIds", function () {
 
 $(document).on("change", "#SubCustomerId", function () {
     const subCustomerId = $(this).val();
+    $("#LeaseLocationId").empty().append("<option value=''>-- Select Lease Location --</option>");
     $("#JobClassTypeId").empty().append("<option value=''>-- Select Job Type --</option>");
     //$("#BillingTypeId").empty().append("<option value=''>-- Select Billing Type --</option>");
 
@@ -902,7 +912,7 @@ $(document).on("change", "#SubCustomerId", function () {
         success: function (response) {
             const leases = response.Data || [];
             $.each(leases, function (i, item) {
-                $("#LeaseLocationIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+                $("#LeaseLocationId").append(`<option value="${item.Value}">${item.Text}</option>`);
             });
         },
         error: function () {
@@ -1081,45 +1091,45 @@ function AllDelete() {
         idSArr.push(dataItem.id);
     });
 
-    if (idSArr.length > 0) {
-        if (!confirm('Are you sure, you want to Delete ?')) {
-            return;
-        }
-        else {
-            $.ajax({
-                type: "POST",
-                url: '/AFENumber/AllDelete',
-                data: { ids: idSArr },
-                dataType: "json",
-                success: function (res) {
-                    if (res.Code == 200) {
-                        CommonGridRefresh();
-                        toastr.success(res.Message, "Success");
-
-                    } else if (res.Code == 300) {
-                        CommonGridRefresh();
-                        toastr.info(res.Message, "Info");
-
-                    } else if (res.Code == 424) {
-                        CommonGridRefresh();
-                        toastr.error(res.Message, "Error");
-                    }
-                    else {
-                        CommonGridRefresh();
-                        toastr.error(res.Message, "Error");
-                    }
-                    $('.checkAllJTList').prop('checked', false);
-
-                },
-                error: function () {
-                }
-            });
-            return false;
-        }
+if (idSArr.length > 0) {
+    if (!confirm('Are you sure, you want to Delete ?')) {
+        return;
     }
     else {
-        toastr.info("Please select at least one AFE.", "Validation");
+        $.ajax({
+            type: "POST",
+            url: '/AFENumber/AllDelete',
+            data: { ids: idSArr },
+            dataType: "json",
+            success: function (res) {
+                if (res.Code == 200) {
+                    CommonGridRefresh();
+                    toastr.success(res.Message, "Success");
+
+                } else if (res.Code == 300) {
+                    CommonGridRefresh();
+                    toastr.info(res.Message, "Info");
+
+                } else if (res.Code == 424) {
+                    CommonGridRefresh();
+                    toastr.error(res.Message, "Error");
+                }
+                else {
+                    CommonGridRefresh();
+                    toastr.error(res.Message, "Error");
+                }
+                $('.checkAllJTList').prop('checked', false);
+
+            },
+            error: function () {
+            }
+        });
+        return false;
     }
+}
+else {
+    toastr.info("Please select at least one AFE.", "Validation");
+}
 }
 function LoadClosedAFEs() {
     $.ajax({

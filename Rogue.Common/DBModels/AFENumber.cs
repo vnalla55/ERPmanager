@@ -14,7 +14,8 @@ namespace Rogue.Common.DBModels
         public long? SubCustomerId { get; set; }
         public Guid? JobClassTypeId { get; set; }
         public Guid? BillingTypeId { get; set; }
-        public string LeaseLocationIds { get; set; }
+        public Guid LeaseLocationId { get; set; }
+
         public string Note { get; set; }
 
         public int ApprovedStatus { get; set; }
