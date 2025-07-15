@@ -5576,16 +5576,15 @@ $("#AFENumber").autocomplete({
             url: _url,
             global: false,
             success: function (data) {
-                if (data && data.length > 0) {
-                    let counter = 1;
+                if (data != undefined && data.length > 0) {
                     response($.map(data, function (item) {
                         return {
-                            label: counter++ + ". " + item.AFENumber,
+                            label: item.AFENumber,
                             value: item.AFENumber,
                             LeaseLocationId: item.LeaseLocationId,
                             LeaseLocationName: item.LeaseLocationName
                         };
-                    }));
+                    }))
                 }
             },
             error: function (XMLHttpRequest, textStatus, errorThrown) {
@@ -10517,11 +10516,6 @@ $(document).on('change', '.item-class-dropdown', function () {
     const subCustomerId = $("#SubCustomerId").val();
     const afeNumber = $("input[name='AFENumber']").val()?.trim();
 
-    let leaseLocationId = null;
-    if (jtCategory === 'Service') {
-        leaseLocationId = $("#LeaseLocationId").val();
-    }
-
     if (!itemClassId) {
         $row.find(".po-dropdown").empty().append('<option value="">-- Select --</option>');
         return;
@@ -10543,8 +10537,7 @@ $(document).on('change', '.item-class-dropdown', function () {
             jobClassTypeId: jobTypeId,
             itemClassId: itemClassId,
             subCustomerId: subCustomerId,
-            afeNumber: afeNumber,
-            leaseLocationId: leaseLocationId 
+            afeNumber: afeNumber
         },
         beforeSend: function () {
             showLoader();

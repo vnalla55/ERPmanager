@@ -795,12 +795,7 @@ namespace Rogue.API.Repository
             {
                 int usedCount = 0;
                 string message = "";
-                usedCount = db.AFENumber
-                    .Where(p => p.Status != (int)StatusEnum.Deleted && p.LeaseLocationIds != null)
-                    .ToList()
-                    .Count(p => p.LeaseLocationIds
-                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                        .Contains(leaseLocationId));
+                usedCount = db.AFENumber.Count(p => p.Status != (int)StatusEnum.Deleted && p.LeaseLocationId.ToString() == leaseLocationId);
                 if (usedCount > 0)
                     message = "AFE Number";
                 else if (usedCount <= 0)
@@ -859,12 +854,7 @@ namespace Rogue.API.Repository
 
                     int usedCount = 0;
                     string message = "";
-                    usedCount = db.AFENumber
-                        .Where(p => p.Status != (int)StatusEnum.Deleted && p.LeaseLocationIds != null)
-                        .ToList()
-                        .Count(p => p.LeaseLocationIds
-                            .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                            .Contains(leaseLocationId));
+                    usedCount = db.AFENumber.Count(p => p.Status != (int)StatusEnum.Deleted && p.LeaseLocationId.ToString() == leaseLocationId);
                     if (usedCount > 0)
                         message = "AFE Number";
                     else if (usedCount <= 0)

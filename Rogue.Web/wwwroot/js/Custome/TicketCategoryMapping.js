@@ -151,7 +151,6 @@ function ClearAllFilters(gridName) {
 
 $(document).ready(function () {
     $(document).on("submit", "#formPriceSheet", function (e) {
-        debugger;
         if ($('input[type="checkbox"]:checked').length <= 0) {
             toastr.info("Please select at least one category.", "Validation");
         }
