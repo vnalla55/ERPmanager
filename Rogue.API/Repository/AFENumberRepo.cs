@@ -468,7 +468,7 @@ namespace Rogue.API.Repository
     .GroupBy(x => x.ItemCodeId)
     .ToDictionary(g => g.Key, g => g.First().Price);
 
-  
+
                 // Grouped service items (LeaseLocationServiceItems)
                 viewModel.LeaseLocationServiceItems = viewModel.LeaseLocationIds
                .Select(leaseId => new LeaseLocationServiceItemViewModel

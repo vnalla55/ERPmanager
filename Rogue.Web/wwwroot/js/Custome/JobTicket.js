@@ -1013,7 +1013,7 @@ $(document).ready(function () {
 
                     PrepareSummary();
                     var grandTotalText = $("#lblGrandTotal").text();
-                    var grandTotal = parseFloat(grandTotalText) || 0; 
+                    var grandTotal = parseFloat(grandTotalText) || 0;
                     arr.push({ name: "TotalJobTicketAmount", value: grandTotal, type: "decimal" });
                     arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
 
@@ -1107,7 +1107,7 @@ $(document).ready(function () {
                             const $imgBox = $(`#images-container-${index} .img-box`).eq(imgIdx + indexz);
 
                             const displayName = $imgBox.find(".DisplayName").val() || file.name;
-                            
+
                             const isTimestamp = $imgBox.find(".isTimestamp").val();
                             arr.push({
                                 name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].file`,
@@ -2729,7 +2729,7 @@ $(document).ready(function () {
             $(".summaryHideWhenUser").hide();
         }
     }
-    
+
     $(document).on("change", "#BillingTypeId", function (e) {
         projectList();
 
@@ -10544,7 +10544,7 @@ $(document).on('change', '.item-class-dropdown', function () {
             itemClassId: itemClassId,
             subCustomerId: subCustomerId,
             afeNumber: afeNumber,
-            leaseLocationId: leaseLocationId 
+            leaseLocationId: leaseLocationId
         },
         beforeSend: function () {
             showLoader();
