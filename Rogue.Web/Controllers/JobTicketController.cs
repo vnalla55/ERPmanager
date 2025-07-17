@@ -2961,7 +2961,7 @@ namespace Rogue.Web.Controllers
         /// an exception occurs, it logs the error and returns a JSON response with an internal server error status. The method is designed to handle potential errors by catching exceptions 
         /// and providing appropriate feedback.
         /// </remarks>
-        public IActionResult FillServicePurchaseOrderNo(long custId, long branchId, Guid leaseLocId, Guid projectId, long? itemClassId, Guid jobClassTypeId, long? subCustomerId, string afeNumber)
+        public IActionResult FillServicePurchaseOrderNo(long custId, long branchId, Guid? leaseLocationId, Guid projectId, long? itemClassId, Guid jobClassTypeId, long? subCustomerId, string afeNumber)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2974,7 +2974,8 @@ namespace Rogue.Web.Controllers
                     JobClassTypeId = jobClassTypeId,
                     SubCustomerId = subCustomerId,
                     Categories = itemClassId.HasValue ? new List<long> { itemClassId.Value } : new List<long>(),
-                    AFENumber = afeNumber
+                    AFENumber = afeNumber,
+                    LeaseLocationId = leaseLocationId
                 };
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);

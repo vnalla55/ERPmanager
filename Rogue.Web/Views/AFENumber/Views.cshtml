@@ -13,7 +13,7 @@
                     <div class="col-sm-7 headNavigation">
                         <h1 class="font-size20 text-danger d-inline-block">
                             <a href="@Url.Action("Index", "Receivables")" class="text-danger">Receivables</a>  &gt;
-                            <a href="@Url.Action("Index", "Afenumber",new { isListlocation="Yes" })" class="text-danger">AFEs</a>  &gt;
+                            <a href="@Url.Action("Index", "Afenumber", new { isListlocation = "Yes" })" class="text-danger">AFEs</a>  &gt;
                             View AFE
                         </h1>
                         <span>&nbsp;&nbsp; : @Model.AFENumberOrAFEProperty </span>
@@ -93,18 +93,19 @@
                                     </div>
                                     <div class="col-sm-6 col-md-4">
                                         <div class="form-group position-relative">
-                                            <label for="">Select Lease Location<span class="text-danger">*</span></label>
+                                            <label for="LeaseLocationIds">Select Lease Locations<span class="text-danger">*</span></label>
                                             <div class="form-group">
-                                                @Html.DropDownListFor(m => m.LeaseLocationId, new SelectList(Model.ListOfleaselocations, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                @Html.ValidationMessageFor(a => a.LeaseLocationId, "", new { @style = "color:red" })
-                                            </div>
+                                                @Html.ListBoxFor(m => m.LeaseLocationIds,
+                                                new MultiSelectList(Model.ListOfleaselocations, "Value", "Text", Model.LeaseLocationIds),
+                                                                                        new { @class = "form-control", multiple = "multiple" })
+                                            @Html.ValidationMessageFor(a => a.LeaseLocationIds, "", new { @style = "color:red" })
                                         </div>
                                     </div>
-                                    <div class="col-sm-12">
-                                        <div class="form-group position-relative">
-                                            <label for="exampleInputEmail1">Description / Note</label>
-                                            @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
-                                        </div>
+                                </div>
+                                <div class="col-sm-12">
+                                    <div class="form-group position-relative">
+                                        <label for="exampleInputEmail1">Description / Note</label>
+                                        @Html.TextAreaFor(m => m.Note, new { @rows = "4", @class = "form-control" })
                                     </div>
                                 </div>
                             </div>
@@ -112,8 +113,9 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-12 mt-3 text-right">
-                @if (isListLocation.ToString() == "No")
+        </div>
+        <div class="col-md-12 mt-3 text-right">
+            @if (isListLocation.ToString() == "No")
                 {
                     <button type="button" class="btn btn-primary btn-dark" onclick="location.href='/AFENumber/Index'">Cancel</button>
                 }
