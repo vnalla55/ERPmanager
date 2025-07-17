@@ -187,8 +187,10 @@ namespace Rogue.API.Repository
                            BillingTypeId = t.BillingTypeId,
                            JobClassTypeId = t.JobClassTypeId,
                            LeaseLocationIds = !string.IsNullOrWhiteSpace(t.LeaseLocationIds)
-                               ? t.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
-                               : new List<string>(),
+    ? t.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+    : (t.LeaseLocationId != null && t.LeaseLocationId != Guid.Empty
+        ? new List<string> { t.LeaseLocationId.ToString() }
+        : new List<string>()),
                            LeaseLocationNames = t.LeaseLocationNames,
                            Note = t.Note,
                            ApprovedStatus = t.ApprovedStatus,
@@ -297,6 +299,23 @@ namespace Rogue.API.Repository
                     return response;
                 }
 
+                // Step 1: Extract list from comma-separated LeaseLocationIds
+                var combinedLeaseLocationIds = !string.IsNullOrWhiteSpace(afeEntity.LeaseLocationIds)
+                    ? afeEntity.LeaseLocationIds.ToLower().Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+                    : new List<string>();
+
+                // Step 2: Extract single LeaseLocationId (if exists)
+                var singleId = afeEntity.LeaseLocationId?.ToString()?.ToLower();
+
+                // Step 3: Merge both into a final list
+                var finalLeaseLocationIds = new List<string>(combinedLeaseLocationIds);
+
+                // Add singleId if it's not null or already present
+                if (!string.IsNullOrWhiteSpace(singleId) && !finalLeaseLocationIds.Contains(singleId))
+                {
+                    finalLeaseLocationIds.Add(singleId);
+                }
+
                 // Initialize ViewModel
                 var viewModel = new AFENumberViewModel
                 {
@@ -306,9 +325,7 @@ namespace Rogue.API.Repository
                     SubCustomerId = afeEntity.SubCustomerId,
                     JobClassTypeId = afeEntity.JobClassTypeId,
                     BillingTypeId = afeEntity.BillingTypeId,
-                    LeaseLocationIds = !string.IsNullOrWhiteSpace(afeEntity.LeaseLocationIds)
-                        ? afeEntity.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
-                        : new List<string>(),
+                    LeaseLocationIds = finalLeaseLocationIds,
                     Note = afeEntity.Note,
                     ApprovedStatus = afeEntity.ApprovedStatus,
                     ApprovedBy = afeEntity.ApprovedBy,
@@ -451,59 +468,75 @@ namespace Rogue.API.Repository
     .GroupBy(x => x.ItemCodeId)
     .ToDictionary(g => g.Key, g => g.First().Price);
 
-
-                // Flat service items (ImageCounts)
-                viewModel.ImageCounts = db.AFEJobTicketItemImageCounts
-     .Where(x => x.AFENumberId == viewModel.AFENumberId)
-     .AsEnumerable() // <-- bring data into memory
-     .Select(x => new ImageCountUpdateViewModel
-     {
-         ItemCodeId = x.ItemCodeId,
-         ItemCodeName = db.ItemCode
-             .Where(c => c.ItemCodeId == x.ItemCodeId)
-             .Select(c => c.ItemCodeName)
-             .FirstOrDefault(),
-         ImageCount = x.ImageCount,
-         ItemsRequired = x.ItemsRequired,
-         ItemsUploaded = itemUploadMap.TryGetValue(x.ItemCodeId, out var uploaded) ? (int?)uploaded : 0,
-         ImagesUploaded = imageUploadMap.TryGetValue(x.ItemCodeId, out var images) ? images : 0,
-         CurrentItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price)
-             ? Math.Round(price * uploaded, 2) : 0,
-         ProjectedItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price2)
-             ? Math.Round(price2 * (x.ItemsRequired ?? 0), 2) : 0
-     }).ToList();
-
+                var validItemCodeIds = db.ItemCode.Where(ic => ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved).Select(ic => ic.ItemCodeId).ToList();
+                var matchingItemCodeIds = db.ItemCode.Where(ic => ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved && db.AFEJobTicketItemImageCounts
+        .Where(j => j.AFENumberId == viewModel.AFENumberId)
+        .Select(j => j.ItemCodeId)
+        .Contains(ic.ItemCodeId))
+    .Select(ic => ic.ItemCodeId)
+    .ToList();
+                var validItemCodeAndJobTickets = db.ItemCode
+    .Where(ic => ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
+    .Join(
+        db.AFEJobTicketItemImageCounts.Where(j => j.AFENumberId == viewModel.AFENumberId),
+        ic => ic.ItemCodeId,
+        j => j.ItemCodeId,
+        (ic, j) => new
+        {
+            ItemCode = ic,
+            JobTicketItem = j
+        }
+    )
+    .ToList();
                 // Grouped service items (LeaseLocationServiceItems)
                 viewModel.LeaseLocationServiceItems = viewModel.LeaseLocationIds
-    .Select(leaseId => new LeaseLocationServiceItemViewModel
-    {
-        LeaseLocationId = Guid.Parse(leaseId),
-        LeaseLocationName = db.LeaseLocation
-            .Where(l => l.LeaseLocationId.ToString() == leaseId)
-            .Select(l => l.LeaseLocationName)
-            .FirstOrDefault(),
-        ServiceItems = db.AFEJobTicketItemImageCounts
-            .Where(x => x.AFENumberId == viewModel.AFENumberId
-                     && x.LeaseLocationId.ToString() == leaseId)
-            .AsEnumerable()
-            .Select(x => new ImageCountUpdateViewModel
-            {
-                ItemCodeId = x.ItemCodeId,
-                ItemCodeName = db.ItemCode
-                    .Where(c => c.ItemCodeId == x.ItemCodeId)
-                    .Select(c => c.ItemCodeName)
-                    .FirstOrDefault(),
-                ImageCount = x.ImageCount,
-                ItemsRequired = x.ItemsRequired,
-                Notes = x.Notes,
-                ItemsUploaded = itemUploadMap.TryGetValue(x.ItemCodeId, out var uploaded) ? (int?)uploaded : 0,
-                ImagesUploaded = imageUploadMap.TryGetValue(x.ItemCodeId, out var images) ? images : 0,
-                CurrentItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price)
-                    ? Math.Round(price * uploaded, 2) : 0,
-                ProjectedItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price2)
-                    ? Math.Round(price2 * (x.ItemsRequired ?? 0), 2) : 0
-            }).ToList()
-    }).ToList();
+               .Select(leaseId => new LeaseLocationServiceItemViewModel
+               {
+                   LeaseLocationId = Guid.Parse(leaseId),
+                   LeaseLocationName = db.LeaseLocation
+                       .Where(l => l.LeaseLocationId.ToString() == leaseId)
+                       .Select(l => l.LeaseLocationName)
+                       .FirstOrDefault(),
+                   ServiceItems = db.AFEJobTicketItemImageCounts
+               //.Where(x => x.AFENumberId == viewModel.AFENumberId
+               //         && x.LeaseLocationId.ToString() == leaseId
+               //         )
+               //        .Where(x => x.AFENumberId == viewModel.AFENumberId &&
+               //(string.IsNullOrWhiteSpace(singleId) || leaseId != singleId || combinedLeaseLocationIds.Contains(singleId)
+               //    ? x.LeaseLocationId.ToString() == leaseId
+               //    : true))
+               .Where(x => x.AFENumberId == viewModel.AFENumberId && matchingItemCodeIds.Contains(x.ItemCodeId) &&
+    (
+        (combinedLeaseLocationIds.Count == 1 && combinedLeaseLocationIds.First() == singleId)
+        ||
+        (
+            string.IsNullOrWhiteSpace(singleId)
+            || leaseId != singleId
+            || combinedLeaseLocationIds.Contains(singleId)
+                ? x.LeaseLocationId.ToString() == leaseId
+                : true
+        )
+    )
+)
+                       .ToList()
+                       .Select(x => new ImageCountUpdateViewModel
+                       {
+                           ItemCodeId = x.ItemCodeId,
+                           ItemCodeName = db.ItemCode
+                               .Where(c => c.ItemCodeId == x.ItemCodeId)
+                               .Select(c => c.ItemCodeName)
+                               .FirstOrDefault(),
+                           ImageCount = x.ImageCount,
+                           ItemsRequired = x.ItemsRequired,
+                           Notes = x.Notes,
+                           ItemsUploaded = itemUploadMap.TryGetValue(x.ItemCodeId, out var uploaded) ? (int?)uploaded : 0,
+                           ImagesUploaded = imageUploadMap.TryGetValue(x.ItemCodeId, out var images) ? images : 0,
+                           CurrentItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price)
+                               ? Math.Round(price * uploaded, 2) : 0,
+                           ProjectedItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price2)
+                               ? Math.Round(price2 * (x.ItemsRequired ?? 0), 2) : 0
+                       }).ToList()
+               }).ToList();
 
                 response.Data = viewModel;
             }
@@ -545,7 +578,10 @@ namespace Rogue.API.Repository
                 aFENumber.SubCustomerId = request.SubCustomerId;
                 aFENumber.JobClassTypeId = request.JobClassTypeId;
                 aFENumber.BillingTypeId = request.BillingTypeId;
+                //if (string.IsNullOrEmpty(aFENumber.LeaseLocationId.ToString()))
+
                 aFENumber.LeaseLocationIds = string.Join(",", request.LeaseLocationIds);
+
                 aFENumber.Note = request.Note;
                 aFENumber.EnableServiceItems = request.EnableServiceItems;
                 aFENumber.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
@@ -553,6 +589,7 @@ namespace Rogue.API.Repository
                 aFENumber.StartDate = request.StartDate;
                 aFENumber.DueDate = request.DueDate;
                 aFENumber.EndDate = request.EndDate;
+                aFENumber.MinimumRequiredImages = request.MinimumRequiredImages;
                 db.SaveChanges();
 
                 #region Update Lease Location AFE
@@ -624,38 +661,76 @@ namespace Rogue.API.Repository
 
                 if (request.LeaseLocationServiceItems != null && request.LeaseLocationServiceItems.Any())
                 {
-                    // Remove existing service items for this AFE
+                    // Get existing service items for this AFE
                     var existingItems = db.AFEJobTicketItemImageCounts
                         .Where(x => x.AFENumberId == aFENumber.AFENumberId)
                         .ToList();
 
-                    db.AFEJobTicketItemImageCounts.RemoveRange(existingItems);
-
-                    // Add new items but prevent duplicates
-                    var distinctNewItems = request.LeaseLocationServiceItems
-                        .SelectMany(lease => lease.ServiceItems
-                            .GroupBy(item => new { lease.LeaseLocationId, item.ItemCodeId }) // group by Lease + ItemCode
-                            .Select(group => new
-                            {
-                                LeaseLocationId = group.Key.LeaseLocationId,
-                                ItemCodeId = group.Key.ItemCodeId,
-                                FirstItem = group.First() // get first item from the group
-                            })
-                        )
-                        .Select(x => new AFEJobTicketItemImageCount
-                        {
-                            Id = Guid.NewGuid(),
-                            AFENumberId = aFENumber.AFENumberId,
-                            LeaseLocationId = x.LeaseLocationId,
-                            ItemCodeId = x.ItemCodeId,
-                            Notes = x.FirstItem.Notes,
-                            ImageCount = x.FirstItem.ImageCount,
-                            ItemsRequired = x.FirstItem.ItemsRequired,
-                            CreatedDate = DateTime.Now
-                        })
+                    // Determine which lease locations are still selected
+                    var selectedLeaseLocationIds = request.LeaseLocationServiceItems
+                        .Select(x => x.LeaseLocationId)
+                        .Distinct()
                         .ToList();
 
-                    db.AFEJobTicketItemImageCounts.AddRange(distinctNewItems);
+                    var selectedLeaseLocationItemCodePairs = request.LeaseLocationServiceItems
+                    .SelectMany(x => x.ServiceItems.Select(item => new
+                    {
+                        LeaseLocationId = x.LeaseLocationId,
+                        ItemCodeId = item.ItemCodeId
+                    }))
+                    .Distinct()
+                    .ToList();
+
+                    var itemsToRemove = existingItems
+                    .Where(x => x.LeaseLocationId.HasValue &&
+                !selectedLeaseLocationItemCodePairs.Any(p =>
+                    p.LeaseLocationId == x.LeaseLocationId.Value &&
+                    p.ItemCodeId == x.ItemCodeId))
+                 .ToList();
+
+                    if (itemsToRemove.Any())
+                    {
+                        db.AFEJobTicketItemImageCounts.RemoveRange(itemsToRemove);
+                    }
+
+                    // Update or insert service items for selected lease locations
+                    foreach (var lease in request.LeaseLocationServiceItems)
+                    {
+                        foreach (var item in lease.ServiceItems
+                            .GroupBy(i => i.ItemCodeId)
+                            .Select(g => g.First())) // ensure no duplicates for ItemCodeId
+                        {
+                            var existingItem = existingItems.FirstOrDefault(x =>
+                                x.LeaseLocationId == lease.LeaseLocationId &&
+                                x.ItemCodeId == item.ItemCodeId);
+
+                            if (existingItem != null)
+                            {
+                                // Update existing item
+                                existingItem.Notes = item.Notes;
+                                existingItem.ImageCount = item.ImageCount;
+                                existingItem.ItemsRequired = item.ItemsRequired;
+                                existingItem.UpdatedDate = DateTime.Now;
+                                db.Entry(existingItem).State = EntityState.Modified;
+                            }
+                            else
+                            {
+                                // Insert new item
+                                db.AFEJobTicketItemImageCounts.Add(new AFEJobTicketItemImageCount
+                                {
+                                    Id = Guid.NewGuid(),
+                                    AFENumberId = aFENumber.AFENumberId,
+                                    LeaseLocationId = lease.LeaseLocationId,
+                                    ItemCodeId = item.ItemCodeId,
+                                    Notes = item.Notes,
+                                    ImageCount = item.ImageCount,
+                                    ItemsRequired = item.ItemsRequired,
+                                    CreatedDate = DateTime.Now
+                                });
+                            }
+                        }
+                    }
+
                     db.SaveChanges();
                 }
             }

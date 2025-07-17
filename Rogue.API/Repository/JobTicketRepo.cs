@@ -3867,7 +3867,7 @@ namespace Rogue.API.Repository
                     afe = db.AFENumber.FirstOrDefault(x =>
                        x.AFENumberOrAFEProperty == request.AFENumber && x.Status != (int)StatusEnum.Deleted);
 
-                    if (afe != null && afe.MinimumRequiredImages == true)
+                    if (afe != null && afe.EnableServiceItems == true)
                     {
                         afeItemCodeIds = db.AFEJobTicketItemImageCounts
                             .Where(x => x.AFENumberId == afe.AFENumberId)
@@ -3917,10 +3917,10 @@ namespace Rogue.API.Repository
                 {
                     var leaseLocationId = request.LeaseLocationId;
                     var filteredAFEItemIds = db.AFEJobTicketItemImageCounts
-                        .Where(x => x.AFENumberId == afe.AFENumberId
-                                    && x.LeaseLocationId == leaseLocationId)
-                        .Select(x => x.ItemCodeId)
-                        .ToHashSet();
+    .Where(x => x.AFENumberId == afe.AFENumberId
+                && (x.LeaseLocationId == null || x.LeaseLocationId == leaseLocationId)) // handle NULL
+    .Select(x => x.ItemCodeId)
+    .ToHashSet();
 
                     var afeItems = db.ItemCode
                         .Where(x => filteredAFEItemIds.Contains(x.ItemCodeId)
@@ -5566,6 +5566,15 @@ namespace Rogue.API.Repository
                 var effectiveCustomerId = subCustomerId ?? custId;
                 JobTicketServiceDetailViewModel jobTicketServiceDetailViewModel = new JobTicketServiceDetailViewModel();
 
+                // Check if AFE exists and fetch EnableServiceItems flag
+                bool enableServiceItems = false;
+                if (!string.IsNullOrEmpty(afeNumber))
+                {
+                    var afe = db.AFENumber
+                        .FirstOrDefault(x => x.AFENumberOrAFEProperty == afeNumber && x.Status == (int)StatusEnum.Active);
+                    enableServiceItems = afe?.EnableServiceItems ?? false;
+                }
+
                 if (purchaseId != Guid.Empty && !isAsset)
                 {
                     jobTicketServiceDetailViewModel = (from pod in db.PurchaseOrderDetail
@@ -5678,35 +5687,56 @@ namespace Rogue.API.Repository
                 }
                     }
                         };
-                        if (!string.IsNullOrEmpty(afeNumber))
+                        //if (!string.IsNullOrEmpty(afeNumber))
+                        //{
+                        //    var afe = db.AFENumber
+                        //        .FirstOrDefault(x => x.AFENumberOrAFEProperty == afeNumber && x.Status == (int)StatusEnum.Active);
+
+                        //    if (afe != null && afe.MinimumRequiredImages == true)
+                        //    {
+                        //        int originalRequired = GetEffectiveItemRequiredCount(serviceId, afeNumber);
+
+                        //        if (originalRequired > 0)
+                        //        {
+                        //            //Get all job tickets with AFENumber
+                        //            var jobTicketIds = db.JobTicket
+                        //                .Where(x => x.AFENumber == afeNumber && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
+                        //                .Select(x => x.JobTicketId)
+                        //                .ToList();
+
+                        //            //Sum how many of this serviceId is already used
+                        //            int alreadyUsed = db.JobTicketServiceDetail
+                        //                .Where(x => jobTicketIds.Contains(x.JobTicketId) && x.ServiceId == serviceId)
+                        //                .Sum(x => (int?)x.Quantity) ?? 0;
+
+                        //            int remainingRequired = Math.Max(originalRequired - alreadyUsed, 0);
+
+                        //            jobTicketServiceDetailViewModel.RequiredItemCount = remainingRequired;
+                        //            jobTicketServiceDetailViewModel.OriginalItemCount = originalRequired;
+                        //        }
+                        //        //jobTicketServiceDetailViewModel.RequiredItemCount = originalRequired;
+                        //        //jobTicketServiceDetailViewModel.OriginalItemCount = originalRequired;
+                        //    }
+                        //}
+                        if (enableServiceItems && !string.IsNullOrEmpty(afeNumber))
                         {
-                            var afe = db.AFENumber
-                                .FirstOrDefault(x => x.AFENumberOrAFEProperty == afeNumber && x.Status == (int)StatusEnum.Active);
+                            int originalRequired = GetEffectiveItemRequiredCount(serviceId, afeNumber);
 
-                            if (afe != null && afe.MinimumRequiredImages == true)
+                            if (originalRequired > 0)
                             {
-                                int originalRequired = GetEffectiveItemRequiredCount(serviceId, afeNumber);
+                                var jobTicketIds = db.JobTicket
+                                    .Where(x => x.AFENumber == afeNumber && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
+                                    .Select(x => x.JobTicketId)
+                                    .ToList();
 
-                                if (originalRequired > 0)
-                                {
-                                    //Get all job tickets with AFENumber
-                                    var jobTicketIds = db.JobTicket
-                                        .Where(x => x.AFENumber == afeNumber && x.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
-                                        .Select(x => x.JobTicketId)
-                                        .ToList();
+                                int alreadyUsed = db.JobTicketServiceDetail
+                                    .Where(x => jobTicketIds.Contains(x.JobTicketId) && x.ServiceId == serviceId)
+                                    .Sum(x => (int?)x.Quantity) ?? 0;
 
-                                    //Sum how many of this serviceId is already used
-                                    int alreadyUsed = db.JobTicketServiceDetail
-                                        .Where(x => jobTicketIds.Contains(x.JobTicketId) && x.ServiceId == serviceId)
-                                        .Sum(x => (int?)x.Quantity) ?? 0;
+                                int remainingRequired = Math.Max(originalRequired - alreadyUsed, 0);
 
-                                    int remainingRequired = Math.Max(originalRequired - alreadyUsed, 0);
-
-                                    jobTicketServiceDetailViewModel.RequiredItemCount = remainingRequired;
-                                    jobTicketServiceDetailViewModel.OriginalItemCount = originalRequired;
-                                }
-                                //jobTicketServiceDetailViewModel.RequiredItemCount = originalRequired;
-                                //jobTicketServiceDetailViewModel.OriginalItemCount = originalRequired;
+                                jobTicketServiceDetailViewModel.RequiredItemCount = remainingRequired;
+                                jobTicketServiceDetailViewModel.OriginalItemCount = originalRequired;
                             }
                         }
                         response.Data = jobTicketServiceDetailViewModel;
@@ -16288,31 +16318,34 @@ namespace Rogue.API.Repository
                 if (afe == null)
                     return new EffectiveImageCountDto();
 
-                itemMinRequired = db.ItemCode
-                    .Where(x => x.ItemCodeId == itemCodeId)
-                    .Select(x => x.RequiredImageCount)
-                    .FirstOrDefault();
+                // Get the global minimum required for the item
+                //itemMinRequired = db.ItemCode
+                //    .Where(x => x.ItemCodeId == itemCodeId)
+                //    .Select(x => x.RequiredImageCount)
+                //    .FirstOrDefault();
 
-                // Get AFE override value if exists and service items enabled
-                var afeOverride = db.AFEJobTicketItemImageCounts
-                    .FirstOrDefault(x => x.AFENumberId == afe.AFENumberId && x.ItemCodeId == itemCodeId);
+                // Check AFE override if Service Items are enabled
+                if (afe.EnableServiceItems == true)
+                {
+                    var afeOverride = db.AFEJobTicketItemImageCounts
+                        .FirstOrDefault(x => x.AFENumberId == afe.AFENumberId && x.ItemCodeId == itemCodeId);
 
-                //if ((afe.EnableServiceItems ?? false) && afeOverride != null)
-                //{
-                if (afeOverride != null)
-                {
-                    afeImageCount = afeOverride.ImageCount;
+                    if (afeOverride != null)
+                    {
+                        afeImageCount = afeOverride.ImageCount;
+                        isAfeOverrideActive = true;
+                    }
                 }
-                else
-                {
-                    afeImageCount = 0;
-                }
-                isAfeOverrideActive = true;
-                //}
+
+                // If MinimumRequiredImages is disabled, set counts to 0
                 if (afe.MinimumRequiredImages == false)
                 {
                     afeImageCount = 0;
+                    itemMinRequired = 0;
+                    isAfeOverrideActive = false;
                 }
+
+                // Calculate uploaded images for this item + AFE
                 uploadedCount = (
                     from doc in db.JobTicketDocuments
                     join jt in db.JobTicket on doc.JobTicketId equals jt.JobTicketId
@@ -16320,8 +16353,8 @@ namespace Rogue.API.Repository
                     select doc
                 ).Count();
 
-                int required = (isAfeOverrideActive) ? afeImageCount : itemMinRequired;
-
+                // Determine final required count
+                int required = (isAfeOverrideActive && afeImageCount > 0) ? afeImageCount : itemMinRequired;
                 bool isAfeTargetMet = (isAfeOverrideActive && uploadedCount >= afeImageCount);
 
                 return new EffectiveImageCountDto
@@ -16437,27 +16470,68 @@ namespace Rogue.API.Repository
                                {
                                    c.AFENumberId,
                                    c.AFENumberOrAFEProperty,
-                                   c.LeaseLocationIds
+                                   c.LeaseLocationIds,
+                                   c.LeaseLocationId // <-- ADD THIS
                                }).ToList();
+
 
                 var leaseLocations = db.LeaseLocation
                     .Select(x => new { x.LeaseLocationId, x.LeaseLocationName })
                     .ToList();
 
-                var ListOfMenus = (from c in afeList
-                                   where !string.IsNullOrEmpty(c.LeaseLocationIds)
-                                   from leaseLocationId in c.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                                   let leaseLocationGuid = Guid.Parse(leaseLocationId)
-                                   join ll in leaseLocations on leaseLocationGuid equals ll.LeaseLocationId
-                                   select new SelectListAFENumber
-                                   {
-                                       AFENumberId = c.AFENumberId,
-                                       AFENumber = c.AFENumberOrAFEProperty,
-                                       LeaseLocationId = ll.LeaseLocationId,
-                                       LeaseLocationName = ll.LeaseLocationName
-                                   })
-                                   .Distinct()
-                                   .ToList();
+                //var ListOfMenus = (from c in afeList
+                //                   where !string.IsNullOrEmpty(c.LeaseLocationIds)
+                //                   from leaseLocationId in c.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                //                   let leaseLocationGuid = Guid.Parse(leaseLocationId)
+                //                   join ll in leaseLocations on leaseLocationGuid equals ll.LeaseLocationId
+                //                   select new SelectListAFENumber
+                //                   {
+                //                       AFENumberId = c.AFENumberId,
+                //                       AFENumber = c.AFENumberOrAFEProperty,
+                //                       LeaseLocationId = ll.LeaseLocationId,
+                //                       LeaseLocationName = ll.LeaseLocationName
+                //                   })
+                //                   .Distinct()
+                //                   .ToList();
+                var ListOfMenus = (
+    from c in afeList
+    from leaseLocationId in
+        (!string.IsNullOrEmpty(c.LeaseLocationIds)
+            ? c.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            : (c.LeaseLocationId != null
+                ? new[] { c.LeaseLocationId.ToString() }
+                : Array.Empty<string>()))
+    let leaseLocationGuid = Guid.TryParse(leaseLocationId, out Guid parsedGuid) ? parsedGuid : Guid.Empty
+    where leaseLocationGuid != Guid.Empty
+    join ll in leaseLocations on leaseLocationGuid equals ll.LeaseLocationId
+    select new SelectListAFENumber
+    {
+        AFENumberId = c.AFENumberId,
+        AFENumber = c.AFENumberOrAFEProperty,
+        LeaseLocationId = ll.LeaseLocationId,
+        LeaseLocationName = ll.LeaseLocationName
+    })
+    .Distinct()
+    .ToList();
+
+                //            var ListOfMenus = (
+                //            from c in afeList
+                //            from leaseLocationId in
+                //            (!string.IsNullOrEmpty(c.LeaseLocationIds)
+                //        ? c.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                //        : new[] { c.LeaseLocationId.ToString() })
+                //            let leaseLocationGuid = Guid.Parse(leaseLocationId)
+                //            join ll in leaseLocations on leaseLocationGuid equals ll.LeaseLocationId
+                //            select new SelectListAFENumber
+                //            {
+                //                AFENumberId = c.AFENumberId,
+                //                AFENumber = c.AFENumberOrAFEProperty,
+                //                LeaseLocationId = ll.LeaseLocationId,
+                //                LeaseLocationName = ll.LeaseLocationName
+                //            })
+                //.Distinct()
+                //.ToList();
+
 
 
 

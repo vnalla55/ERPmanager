@@ -5571,7 +5571,7 @@ $("#AFENumber").autocomplete({
         //var leaseId = $("#LeaseLocationId").val();
         var jobTypeId = $("#JobClassTypeId").val();
         var billingTypeId = $("#BillingTypeId").val();
-        var _url = "/JobTicket/GetAFEs?afeName=" + $('#AFENumber').val() + "&customerId=" + customer + "&subcustomerId=" + subcustomer + "&branchLocationId=" + branchId + "&jobClassTypeId=" + jobTypeId + "&billingTypeId=" + billingTypeId;
+        var _url = "/JobTicket/GetAFEs?afeName=" + encodeURIComponent(request.term) + "&customerId=" + customer + "&subcustomerId=" + subcustomer + "&branchLocationId=" + branchId + "&jobClassTypeId=" + jobTypeId + "&billingTypeId=" + billingTypeId;
         $.ajax({
             url: _url,
             global: false,

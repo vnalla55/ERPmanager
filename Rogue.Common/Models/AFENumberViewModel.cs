@@ -90,6 +90,7 @@ namespace Rogue.Common.Models
         public Guid AFENumberId { get; set; }
         public string AFENumberOrAFEProperty { get; set; }
         public long CustomerId { get; set; }
+        public Guid? LeaseLocationId { get; set; }
         public long? SubCustomerId { get; set; }
         public string CustomerName { get; set; }
         public Guid? BillingTypeId { get; set; }
@@ -148,6 +149,7 @@ namespace Rogue.Common.Models
     public class ImageCountUpdateViewModel
     {
         public Guid ItemCodeId { get; set; }
+        public Guid LeaseLocationId { get; set; }
         public string ItemCodeName { get; set; }
         public int ImageCount { get; set; }
         public int? ItemsRequired { get; set; }

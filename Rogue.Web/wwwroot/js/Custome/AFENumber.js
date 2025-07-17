@@ -577,12 +577,15 @@ function ClearAllFilters(gridName) {
 }
 
 $(document).on("submit", "#formAFENumber", function (e) {
+    //reindexLeaseLocationServiceItems();
     AFENumberValidation();
+    $('#formAFENumber').find(':input:disabled').prop('disabled', false);
     e.preventDefault();
     var form = $(this);
 
     form.ajaxSubmit({
         beforeSubmit: function (formData, jqForm, options) {
+            form.find(':input:disabled').prop('disabled', false);
             if (!form.valid()) {
                 return false;
             }

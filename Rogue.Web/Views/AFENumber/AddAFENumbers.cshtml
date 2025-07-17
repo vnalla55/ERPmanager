@@ -82,6 +82,17 @@
     th.items_total_col {
         width: 150px;
     }
+
+    .progress {
+        background-color: #e9ecef;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        font-size: 12px;
+        text-align: center;
+    }
 </style>
 <div class="container-fluid">
     <div class="row align-items-center">
@@ -252,9 +263,11 @@
                                             <label for="LeaseLocationIds">Select Lease Locations</label>
                                             <samp class="text-danger">*</samp>
                                             <div class="form-group">
+
                                                 @Html.ListBoxFor(m => m.LeaseLocationIds,
                                                 new MultiSelectList(Model.ListOfleaselocations, "Value", "Text", Model.LeaseLocationIds),
-                                                                                        new { @class = "form-control", multiple = "multiple" })
+                                                                                        new { @class = "form-control", multiple = "multiple", id = "LeaseLocationIds" })
+
                                             @Html.ValidationMessageFor(a => a.LeaseLocationIds, "", new { @style = "color:red" })
                                         </div>
                                     </div>
@@ -318,7 +331,8 @@
                                                                                                         {
                                                             id = "MinimumRequiredImages_Yes",
                                                                                                         autocomplete = "off",
-                                                                                                        onchange = "onMinimumRequiredImagesChanged(this)"
+                                                                                                        onchange = "onMinimumRequiredImagesChanged(this)",
+                                                                                                        @checked = Model.MinimumRequiredImages ? "checked" : null
                                                                                                         }) Yes
                                                 </label>
                                                 <label class="btn btn-outline-dark @(!Model.MinimumRequiredImages ? "active" : "")">
@@ -326,14 +340,13 @@
                                                                                                         {
                                                             id = "MinimumRequiredImages_No",
                                                                                                         autocomplete = "off",
-                                                                                                        onchange = "onMinimumRequiredImagesChanged(this)"
+                                                                                                        onchange = "onMinimumRequiredImagesChanged(this)",
+                                                                                                        @checked = !Model.MinimumRequiredImages ? "checked" : null
                                                                                                         }) No
                                                 </label>
-
                                             </div>
                                         </div>
                                     </div>
-
                                 </div>
 
                                 <div id="leaseLocationServiceSections" class="col-12" style="display:@(Model.EnableServiceItems ? "block" : "none")">
@@ -348,7 +361,21 @@
                                                            value="@lease.LeaseLocationId" />
                                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                                         <h5 class="text-primary mb-0">@lease.LeaseLocationName</h5>
+                                                        @{
+                                                            var uploaded = lease.ServiceItems.Sum(x => x.ItemsUploaded);
+                                                            var required = lease.ServiceItems.Sum(x => x.ItemsRequired);
+                                                            var percentage = required > 0 ? (int)((uploaded * 100) / required) : 0;
+                                                        }
+                                                   
                                                         <div class="d-flex align-items-center gap-2">
+                                                            <div class="d-flex align-items-center gap-1 mr-3">
+                                                                <span class="font-weight-bold text-dark mr-2" style="white-space:nowrap;">Project Tracker:</span>
+                                                                <div class="progress" style="width: 230px; height: 20px;">
+                                                                    <div class="progress-bar bg-success" role="progressbar" style="width:@percentage%" aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100">
+                                                                        @percentage%
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                             <div class="text-right">
                                                                 <span class="font-weight-bold text-dark">Current Total:</span>
                                                                 <span class="text-muted lease-current-total">
@@ -359,6 +386,7 @@
                                                                 <span class="text-muted lease-projected-total">
                                                                     $@lease.ServiceItems.Sum(x => x.ProjectedItemsTotal ?? 0).ToString("0.00")
                                                                 </span>
+                                                                &nbsp;&nbsp;
                                                             </div>
                                                             <button type="button" class="btn btn-sm btn-outline-primary add-service-item" data-lease-id="@lease.LeaseLocationId">
                                                                 <i class="fas fa-plus"></i> Add Service Item
@@ -493,235 +521,271 @@
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
         <script>
-            function toggleManualSection() {
-                const isServiceItemsEnabled = $('input[name="EnableServiceItems"]:checked').val() === "True";
+                function toggleManualSection() {
+                    const isServiceItemsEnabled = $('input[name="EnableServiceItems"]:checked').val() === "True";
 
-                if (isServiceItemsEnabled) {
-                    $("#manualServiceItemSection").slideDown();
-                } else {
-                    $("#manualServiceItemSection").slideUp();
-                }
-            }
-
-            function onMinimumRequiredImagesChanged(radio) {
-                const selectedValue = $(radio).val() === "True";
-
-                $('.items-required-field, .image-count-input').prop('disabled', !selectedValue);
-
-                const afenumberId = $('#AFENumberId').val() || $('#AFENumberOrAFEProperty').val();
-                if (!afenumberId || afenumberId.trim() === "") {
-                    alert("AFE Number is required.");
-                    return;
-                }
-
-                $('input[name="MinimumRequiredImages"]').prop('disabled', true);
-
-                $.ajax({
-                    url: '/AFENumber/UpdateMinimumRequiredImages',
-                    type: 'POST',
-                    contentType: 'application/json',
-                    data: JSON.stringify({
-                        MinimumRequiredImages: selectedValue,
-                        AfeNumberId: afenumberId
-                    }),
-                    success: function (res) {
-                        console.log("API success:", res);
-                    },
-                    error: function (err) {
-                        console.error("API error:", err);
-                        alert("Failed to update setting.");
-                    },
-                    complete: function () {
-                        $('input[name="MinimumRequiredImages"]').prop('disabled', false);
+                    if (isServiceItemsEnabled) {
+                        $("#manualServiceItemSection").slideDown();
+                    } else {
+                        $("#manualServiceItemSection").slideUp();
                     }
-                });
-            }
+                }
 
-            function addServiceItemRow(leaseIndex, serviceIndex, container) {
-                const row = `
-                            <tr class="service-item-row">
-                                <td>
-                                    <select class="form-control service-item-dropdown"
-                                            name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemCodeId"
-                                            required></select>
-                                </td>
-                                <td>
-                                    <textarea class="form-control"
+                            function toggleImageColumns(isVisible) {
+                    const displayValue = isVisible ? "" : "none";
+
+                    // Toggle table headers
+                    $(".service_table th:nth-child(7), .service_table th:nth-child(8)").css("display", displayValue);
+
+                    // Toggle table cells
+                    $(".service_table td:nth-child(7), .service_table td:nth-child(8)").css("display", displayValue);
+                }
+
+                            function onMinimumRequiredImagesChanged(radio) {
+                    const selectedValue = $(radio).val() === "True";
+
+                    $('.image-count-input').prop('disabled', !selectedValue);
+
+                    // Toggle columns visibility
+                    toggleImageColumns(selectedValue);
+
+                    const afenumberId = $('#AFENumberId').val() || $('#AFENumberOrAFEProperty').val();
+                    if (!afenumberId || afenumberId.trim() === "") {
+                        alert("AFE Number is required.");
+                        return;
+                    }
+
+                    $('input[name="MinimumRequiredImages"]').prop('disabled', true);
+
+                    $.ajax({
+                        url: '/AFENumber/UpdateMinimumRequiredImages',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({
+                            MinimumRequiredImages: selectedValue,
+                            AfeNumberId: afenumberId
+                        }),
+                        success: function (res) {
+                            console.log("API success:", res);
+                        },
+                        error: function (err) {
+                            console.error("API error:", err);
+                            alert("Failed to update setting.");
+                        },
+                        complete: function () {
+                            $('input[name="MinimumRequiredImages"]').prop('disabled', false);
+                        }
+                    });
+                }
+
+
+                function addServiceItemRow(leaseIndex, leaseId, serviceIndex, container) {
+                    const isMinRequired = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
+
+                    let row = `
+                        <tr class="service-item-row">
+                            <td>
+                                <select class="form-control service-item-dropdown"
+                                        name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemCodeId"
+                                        required></select>
+                            </td>
+                            <td>
+                                <textarea class="form-control"
                                           name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].Notes"
                                           rows="2" placeholder="Enter notes"></textarea>
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control"
-                                           name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].CurrentItemsTotal"
-                                           value="0.00" readonly />
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control"
-                                           name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemsUploaded"
-                                           value="0" readonly />
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control"
-                                           name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ProjectedItemsTotal"
-                                           value="0.00" readonly />
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control items-required-field"
-                                           name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemsRequired"
-                                           min="0" value="0" />
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control"
-                                           name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ImagesUploaded"
-                                           value="0" readonly />
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control image-count-input"
-                                           name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ImageCount"
-                                           min="0" value="0" />
-                                </td>
-                                <td class="text-center">
-                                    <button type="button" class="btn btn-sm btn-danger remove-service-item">
-                                        <i class="fas fa-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>`;
-                container.append(row);
-                bindItemDropdown(leaseIndex, serviceIndex, container);
-            }
+                            </td>
+                            <td>
+                                <input type="number" class="form-control"
+                                       name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].CurrentItemsTotal"
+                                       value="0.00" readonly />
+                            </td>
+                            <td>
+                                <input type="number" class="form-control"
+                                       name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemsUploaded"
+                                       value="0" readonly />
+                            </td>
+                            <td>
+                                <input type="number" class="form-control"
+                                       name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ProjectedItemsTotal"
+                                       value="0.00" readonly />
+                            </td>
+                            <td>
+                                <input type="number" class="form-control items-required-field"
+                                       name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemsRequired"
+                                       min="0" value="0" />
+                            </td>`;
 
+                    if (isMinRequired) {
+                        row += `
+                            <td>
+                                <input type="number" class="form-control"
+                                       name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ImagesUploaded"
+                                       value="0" readonly />
+                            </td>
+                            <td>
+                                <input type="number" class="form-control image-count-input"
+                                       name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ImageCount"
+                                       min="0" value="0" />
+                            </td>`;
+                    }
 
-            function bindItemDropdown(leaseIndex, serviceIndex, container, preselectedId = null) {
-                const subCustomerId = $('#SubCustomerId').val();
+                    row += `
+                            <td class="text-center">
+                                <button type="button" class="btn btn-sm btn-danger remove-service-item">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>`;
 
-                if (!subCustomerId || subCustomerId === "0") {
-                    console.warn("SubCustomerId not selected, skipping item binding.");
-                    return;
+                    container.append(row);
+                    bindItemDropdown(leaseIndex, leaseId, serviceIndex, container);
                 }
 
-                $.ajax({
-                    url: `/AFENumber/GetItemCodeList?subCustomerId=${subCustomerId}`,
-                    type: 'GET',
-                    success: function (data) {
-                        const $dropdown = container.find(`select[name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemCodeId"]`);
-                        const selectedId = preselectedId || $dropdown.data("initial");
+                function bindItemDropdown(leaseIndex, leaseId, serviceIndex, container, preselectedId = null) {
+                    const subCustomerId = $('#SubCustomerId').val();
 
-                        // Clear and rebind dropdown options
-                        $dropdown.empty().append('<option value="">-- Select --</option>');
-
-                        if (data?.Data?.length) {
-                            data.Data.forEach(item => {
-                                const isSelected = item.ItemCodeId === selectedId;
-                                const option = new Option(item.ItemCodeName, item.ItemCodeId, isSelected, isSelected);
-                                $(option).attr("data-description", item.ItemDescription || '');
-                                $dropdown.append(option);
-                            });
-                        }
-
-                        // Initialize select2
-                        $dropdown.select2({
-                            width: '100%',
-                            placeholder: "-- Select Service Item --",
-                            allowClear: true,
-                            templateResult: function (data) {
-                                if (!data.id) return data.text;
-                                const desc = $(data.element).data("description") || '';
-                                return `<div class="d-flex justify-content-between">
-                                <span class="text-muted small">${desc}</span>
-                                <span class="fw-bold small">${data.text}</span>
-                        </div>`;
-                            },
-                            templateSelection: function (data) {
-                                if (!data.id) return data.text;
-                                const desc = $(data.element).data("description") || '';
-                                return `<div class="d-flex justify-content-between align-items-center">
-                                <span class="text-muted small">${desc}</span>
-                                <span class="fw-bold small">${data.text}</span>
-                        </div>`;
-                            },
-                            escapeMarkup: function (markup) {
-                                return markup;
-                            }
-                        });
-
-                        if (selectedId) {
-                            $dropdown.val(selectedId);
-                        }
-                    },
-                    error: function () {
-                        console.error("Failed to fetch item codes.");
+                    if (!subCustomerId || subCustomerId === "0") {
+                        console.warn("SubCustomerId not selected, skipping item binding.");
+                        return;
                     }
-                });
-            }
+
+                    $.ajax({
+                        url: `/AFENumber/GetItemCodeList?subCustomerId=${subCustomerId}`,
+                        type: 'GET',
+                        success: function (data) {
+                        const $dropdown = container.find(`select[name$=".ItemCodeId"]`).eq(serviceIndex);
+                                        const selectedId = preselectedId || $dropdown.data("initial");
+
+                            // Clear and rebind dropdown options
+                            $dropdown.empty().append('<option value="">-- Select --</option>');
+                            console.log(data);
+                            if (data?.Data?.length) {
+                                data.Data.forEach(item => {
+                                    const isSelected = item.ItemCodeId === selectedId;
+                                    const option = new Option(item.ItemCodeName, item.ItemCodeId, isSelected, isSelected);
+                                    $(option).attr("data-description", item.ItemDescription || '');
+                                    $dropdown.append(option);
+                                });
+                            }
+
+                            // Initialize select2
+                            $dropdown.select2({
+                                width: '100%',
+                                placeholder: "-- Select Service Item --",
+                                allowClear: true,
+                                templateResult: function (data) {
+                                    if (!data.id) return data.text;
+                                    const desc = $(data.element).data("description") || '';
+                                    return `<div class="d-flex justify-content-between">
+                                    <span class="text-muted small">${desc}</span>
+                                    <span class="fw-bold small">${data.text}</span>
+                            </div>`;
+                                },
+                                templateSelection: function (data) {
+                                    if (!data.id) return data.text;
+                                    const desc = $(data.element).data("description") || '';
+                                    return `<div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted small">${desc}</span>
+                                    <span class="fw-bold small">${data.text}</span>
+                            </div>`;
+                                },
+                                escapeMarkup: function (markup) {
+                                    return markup;
+                                }
+                            });
+
+                            if (selectedId) {
+                                $dropdown.val(selectedId);
+                            }
+                        },
+                        error: function () {
+                            console.error("Failed to fetch item codes.");
+                        }
+                    });
+                }
 
 
-            // Global cache for service item data
-            let serviceItemDataCache = {};
+                // Global cache for service item data
+                let serviceItemDataCache = {};
 
-            function cacheCurrentServiceItemData() {
-                $(".lease-location-section").each(function () {
-                    const leaseId = $(this).data("lease-id").toString();
-                    const items = [];
+                function cacheCurrentServiceItemData() {
+                    $(".lease-location-section").each(function () {
+                        const leaseId = $(this).data("lease-id").toString();
+                        const items = [];
 
-                    $(this).find(".service-item-row").each(function () {
-                        const $row = $(this);
-                        items.push({
-                            ItemCodeId: $row.find("select[name$='.ItemCodeId']").val(),
-                            Notes: $row.find("input[name$='.Notes']").val(),
-                            CurrentItemsTotal: $row.find("input[name$='.CurrentItemsTotal']").val(),
-                            ItemsUploaded: $row.find("input[name$='.ItemsUploaded']").val(),
-                            ProjectedItemsTotal: $row.find("input[name$='.ProjectedItemsTotal']").val(),
-                            ItemsRequired: $row.find("input[name$='.ItemsRequired']").val(),
-                            ImagesUploaded: $row.find("input[name$='.ImagesUploaded']").val(),
-                            ImageCount: $row.find("input[name$='.ImageCount']").val()
+                        $(this).find(".service-item-row").each(function () {
+                            const $row = $(this);
+                            items.push({
+                                ItemCodeId: $row.find("select[name$='.ItemCodeId']").val(),
+                                Notes: $row.find("input[name$='.Notes']").val(),
+                                CurrentItemsTotal: $row.find("input[name$='.CurrentItemsTotal']").val(),
+                                ItemsUploaded: $row.find("input[name$='.ItemsUploaded']").val(),
+                                ProjectedItemsTotal: $row.find("input[name$='.ProjectedItemsTotal']").val(),
+                                ItemsRequired: $row.find("input[name$='.ItemsRequired']").val(),
+                                ImagesUploaded: $row.find("input[name$='.ImagesUploaded']").val(),
+                                ImageCount: $row.find("input[name$='.ImageCount']").val()
+                            });
                         });
+
+                        serviceItemDataCache[leaseId] = items;
+                    });
+                }
+
+                const leaseIdToIndexMap = {};
+                let currentLeaseIndex = 0;
+                function renderServiceSectionsForSelectedLeaseLocations() {
+                    const $container = $("#leaseLocationServiceSections");
+
+                    // Cache current data
+                    cacheCurrentServiceItemData();
+
+                    // Track lease IDs already rendered in the DOM
+                    const existingLeaseIds = [];
+                    $container.find(".lease-location-section").each(function () {
+                        existingLeaseIds.push($(this).data("lease-id").toString().toUpperCase());
                     });
 
-                    serviceItemDataCache[leaseId] = items;
-                });
+                    // Get selected Lease Locations
+                    const selectedLeasesRaw = $("#LeaseLocationIds").val() || [];
+                    const selectedLeases = selectedLeasesRaw.map(id => id.toString().toUpperCase());
+                                // Clean up leaseIdToIndexMap for unselected leases
+                const currentLeaseSet = new Set(selectedLeases);
+                for (const leaseId in leaseIdToIndexMap) {
+                    if (!currentLeaseSet.has(leaseId)) {
+                        // delete leaseIdToIndexMap[leaseId];
+                    }
+                }
+
+                    // Hide or show lease sections instead of removing
+                    $container.find(".lease-location-section").each(function () {
+                        const leaseId = $(this).data("lease-id").toString().toUpperCase();
+                        if (selectedLeases.includes(leaseId)) {
+                            $(this).show(); // Keep it visible
+                        } else {
+                            $(this).hide(); // Hide it but keep data intact
+                        }
+                    });
+
+                    // Add only new Lease Locations (not yet rendered)
+                    selectedLeases.forEach(function (leaseId, _leaseIndex) {
+                        if (existingLeaseIds.includes(leaseId)) {
+                            return; // Already exists in DOM, skip rendering
+                        }
+                        // Assign a stable index
+            if (!(leaseId in leaseIdToIndexMap)) {
+                leaseIdToIndexMap[leaseId] = currentLeaseIndex++;
             }
 
-            function renderServiceSectionsForSelectedLeaseLocations() {
-                const $container = $("#leaseLocationServiceSections");
+            const leaseIndex = leaseIdToIndexMap[leaseId];
+                        const leaseName = $("#LeaseLocationIds option[value='" + leaseId + "']").text();
 
-                //Cache current data
-                cacheCurrentServiceItemData();
-
-                //Track lease IDs already rendered in the DOM
-                const existingLeaseIds = [];
-                $container.find(".lease-location-section").each(function () {
-                    existingLeaseIds.push($(this).data("lease-id").toString().toUpperCase());
-                });
-
-                //Get selected Lease Locations
-                const selectedLeasesRaw = $("#LeaseLocationIds").val() || [];
-                const selectedLeases = selectedLeasesRaw.map(id => id.toString().toUpperCase());
-
-                //Hide or show lease sections instead of removing
-                $container.find(".lease-location-section").each(function () {
-                    const leaseId = $(this).data("lease-id").toString().toUpperCase();
-                    if (selectedLeases.includes(leaseId)) {
-                        $(this).show(); // Keep it visible
-                    } else {
-                        $(this).hide(); // Hide it but keep data intact
-                    }
-                });
-
-                //Add only new Lease Locations (not yet rendered)
-                selectedLeases.forEach(function (leaseId, leaseIndex) {
-                    if (existingLeaseIds.includes(leaseId.toString().toUpperCase())) {
-                        return; // Already exists in DOM, skip rendering
-                    }
-
-                    const leaseName = $("#LeaseLocationIds option[value='" + leaseId + "']").text();
-
-                    // Create new section for this lease location
-                    let sectionHtml = `
+                        // Create new section for this lease location
+                        let sectionHtml = `
                             <div class="lease-location-section border rounded p-3 mb-3" data-lease-id="${leaseId}">
                                 <input type="hidden" name="LeaseLocationServiceItems[${leaseIndex}].LeaseLocationId" value="${leaseId}" />
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <h5 class="text-primary mb-0">${leaseName}</h5>
-                                    <button type="button" class="btn btn-sm btn-outline-primary add-service-item" data-lease-index="${leaseIndex}">
+                                    <button type="button" class="btn btn-sm btn-outline-primary add-service-item" data-lease-id="${leaseId}" data-lease-index="${leaseIndex}">
                                         <i class="fas fa-plus"></i> Add Service Item
                                     </button>
                                 </div>
@@ -744,230 +808,251 @@
                                     </table>
                                 </div>
                             </div>`;
-                    $container.append(sectionHtml);
+                        $container.append(sectionHtml);
+                            toggleImageColumns($('input[name="MinimumRequiredImages"]:checked').val() === "True");
+                        const $leaseSection = $container.find(`.lease-location-section[data-lease-id='${leaseId}']`);
+                        const $serviceContainer = $leaseSection.find(".service-items-container");
 
-                    const $leaseSection = $container.find(`.lease-location-section[data-lease-id='${leaseId}']`);
-                    const $serviceContainer = $leaseSection.find(".service-items-container");
+                        // Restore cached data if it exists
+                        if (serviceItemDataCache[leaseId]) {
+                            const cachedItems = serviceItemDataCache[leaseId];
+                            cachedItems.forEach((item, serviceIndex) => {
+                                addServiceItemRow(leaseIndex, leaseId, serviceIndex, $serviceContainer);
 
-                    // Restore cached data if it exists
-                    if (serviceItemDataCache[leaseId]) {
-                        const cachedItems = serviceItemDataCache[leaseId];
-                        cachedItems.forEach((item, serviceIndex) => {
-                            addServiceItemRow(leaseIndex, serviceIndex, $serviceContainer);
+                                const $row = $serviceContainer.find(".service-item-row").eq(serviceIndex);
 
-                            const $row = $serviceContainer.find(".service-item-row").eq(serviceIndex);
-
-                            // Restore field values
-                            $row.find(`select[name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemCodeId"]`).val(item.ItemCodeId).trigger('change');
-                            $row.find(`input[name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].Notes"]`).val(item.Notes);
-                            $row.find(`input[name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].CurrentItemsTotal"]`).val(item.CurrentItemsTotal);
-                            $row.find(`input[name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemsUploaded"]`).val(item.ItemsUploaded);
-                            $row.find(`input[name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ProjectedItemsTotal"]`).val(item.ProjectedItemsTotal);
-                            $row.find(`input[name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ItemsRequired"]`).val(item.ItemsRequired);
-                            $row.find(`input[name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ImagesUploaded"]`).val(item.ImagesUploaded);
-                            $row.find(`input[name="LeaseLocationServiceItems[${leaseIndex}].ServiceItems[${serviceIndex}].ImageCount"]`).val(item.ImageCount);
-                        });
-                    } else {
-                        // Add one empty row if no cached data
-                        addServiceItemRow(leaseIndex, 0, $serviceContainer);
-                    }
-                });
-            }
-
-            // Dynamically bind for Add mode
-            $("#LeaseLocationIds").change(function () {
-                if ($('input[name="EnableServiceItems"]:checked').val() === "True") {
-                    renderServiceSectionsForSelectedLeaseLocations();
-                }
-            });
-
-            $(document).ready(function () {
-                const isEditMode = $("#AFENumberId").val() && $("#AFENumberId").val() !== "00000000-0000-0000-0000-000000000000";
-                const enableServiceItems = $('input[name="EnableServiceItems"]:checked').val() === "True";
-
-                //On page load, set initial visibility of service items & totals
-                if (enableServiceItems) {
-                    $("#leaseLocationServiceSections").show();
-                    $("#serviceItemsTotals").show();
-                } else {
-                    $("#leaseLocationServiceSections").hide();
-                    $("#serviceItemsTotals").hide();
-                }
-
-                if (isEditMode) {
-                    // Edit Mode: Bind dropdowns for preloaded rows
-                    $(".lease-location-section").each(function (leaseIndex) {
-                        const $leaseSection = $(this);
-                        const $rows = $leaseSection.find(".service-item-row");
-
-                        $rows.each(function (serviceIndex) {
-                            const $container = $leaseSection.find('.service-items-container');
-                            bindItemDropdown(leaseIndex, serviceIndex, $container);
-                        });
-                    });
-
-                    // Delay totals update to ensure dropdown AJAX completes
-                    setTimeout(function () {
-                        $(".service-item-row").each(function () {
-                            const $row = $(this);
-                            const currentTotal = $row.find("input[name$='.CurrentItemsTotal']").val();
-                            const projectedTotal = $row.find("input[name$='.ProjectedItemsTotal']").val();
-
-                            if (currentTotal && projectedTotal) {
-                                $row.find("input[name$='.CurrentItemsTotal']").val(parseFloat(currentTotal).toFixed(2));
-                                $row.find("input[name$='.ProjectedItemsTotal']").val(parseFloat(projectedTotal).toFixed(2));
-                            }
-                        });
-
-                        updateTotals(); // Update global totals display
-                    }, 500);
-                } else {
-                    // Add Mode: Render service sections dynamically on lease location change
-                    $("#LeaseLocationIds").change(function () {
-                        if ($('input[name="EnableServiceItems"]:checked').val() === "True") {
-                            renderServiceSectionsForSelectedLeaseLocations();
+                                // Restore field values
+                                $row.find(`select[name$=".ItemCodeId"]`).val(item.ItemCodeId).trigger('change');
+                                $row.find(`textarea[name$=".Notes"]`).val(item.Notes);
+                                $row.find(`input[name$=".CurrentItemsTotal"]`).val(item.CurrentItemsTotal);
+                                $row.find(`input[name$=".ItemsUploaded"]`).val(item.ItemsUploaded);
+                                $row.find(`input[name$=".ProjectedItemsTotal"]`).val(item.ProjectedItemsTotal);
+                                $row.find(`input[name$=".ItemsRequired"]`).val(item.ItemsRequired);
+                                $row.find(`input[name$=".ImagesUploaded"]`).val(item.ImagesUploaded);
+                                $row.find(`input[name$=".ImageCount"]`).val(item.ImageCount);
+                            });
+                        } else {
+                            // Add one empty row if no cached data
+                            addServiceItemRow(leaseIndex, leaseId, 0, $serviceContainer);
                         }
                     });
                 }
 
-                toggleManualSection();
-
-                $('input[name="MinimumRequiredImages"]').on('change', toggleManualSection);
-
-                var isMinRequired = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
-                $('.image-count-input').prop('disabled', !isMinRequired);
-                $('input[name$=".ItemsRequired"]').prop('disabled', !isMinRequired);
-
-                $(document).on('mousedown', '.image-count-input:disabled', function (e) {
-                    e.preventDefault();
-                    toastr.warning("You cannot edit image count unless 'Minimum Required Images' is set to Yes.");
+                // Dynamically bind for Add mode
+                $("#LeaseLocationIds").change(function () {
+                    if ($('input[name="EnableServiceItems"]:checked').val() === "True") {
+                        renderServiceSectionsForSelectedLeaseLocations();
+                    }
                 });
 
+                $(document).ready(function () {
+                    const isEditMode = $("#AFENumberId").val() && $("#AFENumberId").val() !== "00000000-0000-0000-0000-000000000000";
+                    const enableServiceItems = $('input[name="EnableServiceItems"]:checked').val() === "True";
+                    var isMinRequired = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
+                    toggleImageColumns(isMinRequired);
+                    //On page load, set initial visibility of service items & totals
+                    if (enableServiceItems) {
+                        $("#leaseLocationServiceSections").show();
+                        $("#serviceItemsTotals").show();
+                    } else {
+                        $("#leaseLocationServiceSections").hide();
+                        $("#serviceItemsTotals").hide();
+                    }
 
-                            $(document).on("click", "#btnCloseThisAFE", function () {
-                const afeId = $("#AFENumberId").val();
-
-                if (!afeId || afeId === "00000000-0000-0000-0000-000000000000") {
-                    toastr.error("Invalid AFE ID.");
-                    return;
+                    if (isEditMode) {
+                        // Edit Mode: Bind dropdowns for preloaded rows
+                        $(".lease-location-section").each(function (_leaseIndex) {
+                            const $leaseSection = $(this);
+                            const $rows = $leaseSection.find(".service-item-row");
+                            const leaseId = $(this).data('lease-id').toString().toUpperCase();
+                                    if (!(leaseId in leaseIdToIndexMap)) {
+                    leaseIdToIndexMap[leaseId] = currentLeaseIndex++;
                 }
+                const leaseIndex = leaseIdToIndexMap[leaseId];
+                            console.log(leaseId);
+                            $rows.each(function (serviceIndex) {
+                                const $container = $leaseSection.find('.service-items-container');
+                                bindItemDropdown(leaseIndex,leaseId, serviceIndex, $container);
+                            });
+                        });
 
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: "Do you really want to close this AFE?",
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Yes, close it!'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: "/AFENumber/CloseAFENumber",
-                            type: "POST",
-                            data: { id: afeId },
-                            success: function (res) {
-                                if (res.Code === 200) {
-                                    Swal.fire(
-                                        'Closed!',
-                                        res.Message,
-                                        'success'
-                                    ).then(() => {
-                                        window.location.href = "/AFENumber/Index";
-                                    });
-                                } else {
-                                    Swal.fire(
-                                        'Error!',
-                                        res.Message,
-                                        'error'
-                                    );
+                        // Delay totals update to ensure dropdown AJAX completes
+                        setTimeout(function () {
+                            $(".service-item-row").each(function () {
+                                const $row = $(this);
+                                const currentTotal = $row.find("input[name$='.CurrentItemsTotal']").val();
+                                const projectedTotal = $row.find("input[name$='.ProjectedItemsTotal']").val();
+
+                                if (currentTotal && projectedTotal) {
+                                    $row.find("input[name$='.CurrentItemsTotal']").val(parseFloat(currentTotal).toFixed(2));
+                                    $row.find("input[name$='.ProjectedItemsTotal']").val(parseFloat(projectedTotal).toFixed(2));
                                 }
-                            },
-                            error: function () {
-                                Swal.fire(
-                                    'Error!',
-                                    'Server error while closing AFE.',
-                                    'error'
-                                );
+                            });
+
+                            updateTotals(); // Update global totals display
+                        }, 500);
+                    } else {
+                        // Add Mode: Render service sections dynamically on lease location change
+                        $("#LeaseLocationIds").change(function () {
+                            if ($('input[name="EnableServiceItems"]:checked').val() === "True") {
+                                renderServiceSectionsForSelectedLeaseLocations();
                             }
                         });
                     }
-                });
-            });
-            });
 
+                    toggleManualSection();
 
+                    $('input[name="MinimumRequiredImages"]').on('change', toggleManualSection);
 
-                function onEnableServiceItemsChanged(elem) {
-                const isEnabled = $('input[name="EnableServiceItems"]:checked').val() === "True";
+                    var isMinRequired = $('input[name="MinimumRequiredImages"]:checked').val() === "True";
+                    $('.image-count-input').prop('disabled', !isMinRequired);
+                    // $('input[name$=".ItemsRequired"]').prop('disabled', !isMinRequired);
 
-                if (isEnabled) {
-                    $("#leaseLocationServiceSections").css({
-                        display: 'block',
-                        position: 'relative',
-                        zIndex: 10
-                    }).hide().fadeIn(300);
-                    $("#serviceItemsTotals").stop().slideDown();
-
-                    // Render sections only if not already rendered
-                    if ($("#leaseLocationServiceSections .lease-location-section").length === 0) {
-                        renderServiceSectionsForSelectedLeaseLocations();
-                    }
-                } else {
-                    $("#leaseLocationServiceSections").stop().fadeOut(200, function () {
-                        $(this).css({
-                            zIndex: '',
-                            position: ''
-                        });
+                    $(document).on('mousedown', '.image-count-input:disabled', function (e) {
+                        e.preventDefault();
+                        toastr.warning("You cannot edit image count unless 'Minimum Required Images' is set to Yes.");
                     });
-                    $("#serviceItemsTotals").stop().slideUp();
-                }
-            }
 
 
-            function updateLeaseTotals(leaseSection) {
-                let currentTotal = 0;
-                let projectedTotal = 0;
+                                $(document).on("click", "#btnCloseThisAFE", function () {
+                    const afeId = $("#AFENumberId").val();
 
-                leaseSection.find(".service-item-row").each(function () {
-                    const $row = $(this);
-                    const current = parseFloat($row.find("input[name$='.CurrentItemsTotal']").val()) || 0;
-                    const projected = parseFloat($row.find("input[name$='.ProjectedItemsTotal']").val()) || 0;
+                    if (!afeId || afeId === "00000000-0000-0000-0000-000000000000") {
+                        toastr.error("Invalid AFE ID.");
+                        return;
+                    }
 
-                    currentTotal += current;
-                    projectedTotal += projected;
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: "Do you really want to close this AFE?",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Yes, close it!'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $.ajax({
+                                url: "/AFENumber/CloseAFENumber",
+                                type: "POST",
+                                data: { id: afeId },
+                                success: function (res) {
+                                    if (res.Code === 200) {
+                                        Swal.fire(
+                                            'Closed!',
+                                            res.Message,
+                                            'success'
+                                        ).then(() => {
+                                            window.location.href = "/AFENumber/Index";
+                                        });
+                                    } else {
+                                        Swal.fire(
+                                            'Error!',
+                                            res.Message,
+                                            'error'
+                                        );
+                                    }
+                                },
+                                error: function () {
+                                    Swal.fire(
+                                        'Error!',
+                                        'Server error while closing AFE.',
+                                        'error'
+                                    );
+                                }
+                            });
+                        }
+                    });
+                });
                 });
 
-                leaseSection.find(".lease-current-total").text(`$${currentTotal.toFixed(2)}`);
-                leaseSection.find(".lease-projected-total").text(`$${projectedTotal.toFixed(2)}`);
-            }
 
-            // Update totals when a value changes
-            $(document).on('input change', '.service-item-row input', function () {
-                const leaseSection = $(this).closest('.lease-location-section');
-                updateLeaseTotals(leaseSection);
-            });
 
-            // Update totals when adding/removing service items
-            $(document).on('click', '.add-service-item', function () {
-                const leaseSection = $(this).closest('.lease-location-section');
-                const leaseIndex = leaseSection.index(".lease-location-section");
-                const container = leaseSection.find('.service-items-container');
-                const serviceIndex = container.find('.service-item-row').length;
+                    function onEnableServiceItemsChanged(elem) {
+                    const isEnabled = $('input[name="EnableServiceItems"]:checked').val() === "True";
 
-                addServiceItemRow(leaseIndex, serviceIndex, container);
-                updateLeaseTotals(leaseSection);
-            });
+                    if (isEnabled) {
+                        $("#leaseLocationServiceSections").css({
+                            display: 'block',
+                            position: 'relative',
+                            zIndex: 10
+                        }).hide().fadeIn(300);
+                        $("#serviceItemsTotals").stop().slideDown();
 
-            $(document).on('click', '.remove-service-item', function () {
-                const leaseSection = $(this).closest('.lease-location-section');
-                $(this).closest('.service-item-row').remove();
-                updateLeaseTotals(leaseSection);
-            });
+                        // Render sections only if not already rendered
+                        if ($("#leaseLocationServiceSections .lease-location-section").length === 0) {
+                            renderServiceSectionsForSelectedLeaseLocations();
+                        }
+                    } else {
+                        $("#leaseLocationServiceSections").stop().fadeOut(200, function () {
+                            $(this).css({
+                                zIndex: '',
+                                position: ''
+                            });
+                        });
+                        $("#serviceItemsTotals").stop().slideUp();
+                    }
+                }
 
-            // Initialize totals on page load
-            $(".lease-location-section").each(function () {
-                updateLeaseTotals($(this));
-            });
+
+                    function updateLeaseTotals(leaseSection) {
+                    let currentTotal = 0;
+                    let projectedTotal = 0;
+                    let totalUploaded = 0;
+                    let totalRequired = 0;
+
+                    leaseSection.find(".service-item-row").each(function () {
+                        const $row = $(this);
+                        const current = parseFloat($row.find("input[name$='.CurrentItemsTotal']").val()) || 0;
+                        const projected = parseFloat($row.find("input[name$='.ProjectedItemsTotal']").val()) || 0;
+                        const uploaded = parseInt($row.find("input[name$='.ItemsUploaded']").val()) || 0;
+                        const required = parseInt($row.find("input[name$='.ItemsRequired']").val()) || 0;
+
+                        currentTotal += current;
+                        projectedTotal += projected;
+                        totalUploaded += uploaded;
+                        totalRequired += required;
+                    });
+
+                    leaseSection.find(".lease-current-total").text(`$${currentTotal.toFixed(2)}`);
+                    leaseSection.find(".lease-projected-total").text(`$${projectedTotal.toFixed(2)}`);
+
+                    const percentage = totalRequired > 0 ? Math.round((totalUploaded * 100) / totalRequired) : 0;
+                    leaseSection.find(".progress-bar")
+                        .css("width", `${percentage}%`)
+                        .attr("aria-valuenow", percentage)
+                        .text(`${percentage}%`);
+                }
+
+
+                // Update totals when a value changes
+                $(document).on('input change', '.service-item-row input', function () {
+                    const leaseSection = $(this).closest('.lease-location-section');
+                    updateLeaseTotals(leaseSection);
+                });
+
+                // Update totals when adding/removing service items
+                $(document).on('click', '.add-service-item', function () {
+                    const leaseSection = $(this).closest('.lease-location-section');
+                    const leaseIndex = leaseSection.index(".lease-location-section");
+                    const container = leaseSection.find('.service-items-container');
+                    const serviceIndex = container.find('.service-item-row').length;
+                    const leaseId = $(this).data('lease-id');
+
+                    addServiceItemRow(leaseIndex, leaseId, serviceIndex, container);
+                    updateLeaseTotals(leaseSection);
+                });
+
+                $(document).on('click', '.remove-service-item', function () {
+                    const leaseSection = $(this).closest('.lease-location-section');
+                    $(this).closest('.service-item-row').remove();
+                    updateLeaseTotals(leaseSection);
+                });
+
+                // Initialize totals on page load
+                $(".lease-location-section").each(function () {
+                    updateLeaseTotals($(this));
+                });
+
         </script>
 }
