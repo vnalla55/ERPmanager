@@ -468,26 +468,7 @@ namespace Rogue.API.Repository
     .GroupBy(x => x.ItemCodeId)
     .ToDictionary(g => g.Key, g => g.First().Price);
 
-                var validItemCodeIds = db.ItemCode.Where(ic => ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved).Select(ic => ic.ItemCodeId).ToList();
-                var matchingItemCodeIds = db.ItemCode.Where(ic => ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved && db.AFEJobTicketItemImageCounts
-        .Where(j => j.AFENumberId == viewModel.AFENumberId)
-        .Select(j => j.ItemCodeId)
-        .Contains(ic.ItemCodeId))
-    .Select(ic => ic.ItemCodeId)
-    .ToList();
-                var validItemCodeAndJobTickets = db.ItemCode
-    .Where(ic => ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved)
-    .Join(
-        db.AFEJobTicketItemImageCounts.Where(j => j.AFENumberId == viewModel.AFENumberId),
-        ic => ic.ItemCodeId,
-        j => j.ItemCodeId,
-        (ic, j) => new
-        {
-            ItemCode = ic,
-            JobTicketItem = j
-        }
-    )
-    .ToList();
+  
                 // Grouped service items (LeaseLocationServiceItems)
                 viewModel.LeaseLocationServiceItems = viewModel.LeaseLocationIds
                .Select(leaseId => new LeaseLocationServiceItemViewModel
@@ -498,43 +479,46 @@ namespace Rogue.API.Repository
                        .Select(l => l.LeaseLocationName)
                        .FirstOrDefault(),
                    ServiceItems = db.AFEJobTicketItemImageCounts
-               //.Where(x => x.AFENumberId == viewModel.AFENumberId
-               //         && x.LeaseLocationId.ToString() == leaseId
-               //         )
-               //        .Where(x => x.AFENumberId == viewModel.AFENumberId &&
-               //(string.IsNullOrWhiteSpace(singleId) || leaseId != singleId || combinedLeaseLocationIds.Contains(singleId)
-               //    ? x.LeaseLocationId.ToString() == leaseId
-               //    : true))
-               .Where(x => x.AFENumberId == viewModel.AFENumberId && matchingItemCodeIds.Contains(x.ItemCodeId) &&
-    (
+     .Where(j => j.AFENumberId == viewModel.AFENumberId && (
         (combinedLeaseLocationIds.Count == 1 && combinedLeaseLocationIds.First() == singleId)
         ||
         (
             string.IsNullOrWhiteSpace(singleId)
             || leaseId != singleId
             || combinedLeaseLocationIds.Contains(singleId)
-                ? x.LeaseLocationId.ToString() == leaseId
+                ? j.LeaseLocationId.ToString() == leaseId
                 : true
         )
-    )
-)
-                       .ToList()
+    ))
+     .Join(
+         db.ItemCode.Where(ic => ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved),
+         j => j.ItemCodeId,
+         ic => ic.ItemCodeId,
+         (j, ic) => new
+         {
+             JobTicketItem = j,
+             ItemCode = ic
+         }
+     ).AsEnumerable()
+     .GroupBy(x => x.JobTicketItem.ItemCodeId)
+     .Select(g => g
+         .OrderByDescending(x => x.JobTicketItem.CreatedDate)
+         .FirstOrDefault()
+     )
+     .ToList()
                        .Select(x => new ImageCountUpdateViewModel
                        {
-                           ItemCodeId = x.ItemCodeId,
-                           ItemCodeName = db.ItemCode
-                               .Where(c => c.ItemCodeId == x.ItemCodeId)
-                               .Select(c => c.ItemCodeName)
-                               .FirstOrDefault(),
-                           ImageCount = x.ImageCount,
-                           ItemsRequired = x.ItemsRequired,
-                           Notes = x.Notes,
-                           ItemsUploaded = itemUploadMap.TryGetValue(x.ItemCodeId, out var uploaded) ? (int?)uploaded : 0,
-                           ImagesUploaded = imageUploadMap.TryGetValue(x.ItemCodeId, out var images) ? images : 0,
-                           CurrentItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price)
+                           ItemCodeId = x.JobTicketItem.ItemCodeId,
+                           ItemCodeName = x.ItemCode.ItemCodeName,
+                           ImageCount = x.JobTicketItem.ImageCount,
+                           ItemsRequired = x.JobTicketItem.ItemsRequired,
+                           Notes = x.JobTicketItem.Notes,
+                           ItemsUploaded = itemUploadMap.TryGetValue(x.JobTicketItem.ItemCodeId, out var uploaded) ? (int?)uploaded : 0,
+                           ImagesUploaded = imageUploadMap.TryGetValue(x.JobTicketItem.ItemCodeId, out var images) ? images : 0,
+                           CurrentItemsTotal = priceMap.TryGetValue(x.JobTicketItem.ItemCodeId, out var price)
                                ? Math.Round(price * uploaded, 2) : 0,
-                           ProjectedItemsTotal = priceMap.TryGetValue(x.ItemCodeId, out var price2)
-                               ? Math.Round(price2 * (x.ItemsRequired ?? 0), 2) : 0
+                           ProjectedItemsTotal = priceMap.TryGetValue(x.JobTicketItem.ItemCodeId, out var price2)
+                               ? Math.Round(price2 * (x.JobTicketItem.ItemsRequired ?? 0), 2) : 0
                        }).ToList()
                }).ToList();
 
