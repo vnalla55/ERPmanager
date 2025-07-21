@@ -17167,6 +17167,7 @@ namespace Rogue.API.Repository
                         BranchLocationId = branchId,
                         JobClassTypeId = jobClassTypeId,
                         SubCustomerId = jobTicket.SubCustomerId,
+                        LeaseLocationId = jobTicket.LeaseLocationId,
                         AFENumber = jobTicket.AFENumber,
                         Categories = new List<long> { Convert.ToInt64(jts.ItemClassId) }
                     }, currentUserId)?.ListOfServicePurchaseOrder,
