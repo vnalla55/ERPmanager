@@ -3936,6 +3936,30 @@ namespace Rogue.API.Repository
                         .ToList();
 
                     fillPurchaseOrderNo.ListOfServicePurchaseOrder = afeItems;
+
+                    // Add Price Sheet
+                    if (request.ItemCodeId != null)
+                    {
+                        var existingItemCodeIds = fillPurchaseOrderNo.ListOfServicePurchaseOrder?
+                        .Select(x => Guid.Parse(x.Value.Split(',')[1]))
+                        .ToList() ?? new List<Guid>();
+                        var customerPriceSheetItems = (from cpsd in db.CustomerPriceSheetDetail
+                                                       join ic in db.ItemCode on cpsd.ItemCodeId equals ic.ItemCodeId
+                                                       where cpsd.CustomerPriceSheetId == latestCustomerPriceSheetId
+                                                             && ic.Status == (int)StatusEnum.Active
+                                                             && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                                       && ic.ItemCodeId == request.ItemCodeId
+                                                       && !existingItemCodeIds.Contains(ic.ItemCodeId)
+                                                       select new SelectListItemCustome
+                                                       {
+                                                           Text = ic.ItemCodeName,
+                                                           Value = Guid.Empty + "," + ic.ItemCodeId.ToString(),
+                                                           IsAsset = false,
+                                                           ItemDescription = ic.ItemDescription ?? ""
+                                                       }).ToList();
+
+                        fillPurchaseOrderNo.ListOfServicePurchaseOrder.AddRange(customerPriceSheetItems);
+                    }
                 }
                 else
                 {
@@ -17030,7 +17054,7 @@ namespace Rogue.API.Repository
             var serviceDetails = db.JobTicketServiceDetail.Where(x => x.JobTicketId == jobTicketId).ToList();
             if (!serviceDetails.Any()) return new List<JobTicketServiceDetailViewModel>();
 
-            var serviceIds = serviceDetails.Select(x => x.ServiceId).Distinct().ToList();
+            var serviceIds = serviceDetails.Select(x => x.ServiceId).Distinct().ToList(); 
             var poIds = serviceDetails.Where(x => x.PurchaseOrderId != Guid.Empty).Select(x => x.PurchaseOrderId.Value).Distinct().ToList();
             var assignIds = serviceDetails.Where(x => x.AssignAssetId.HasValue).Select(x => x.AssignAssetId.Value).Distinct().ToList();
             var uomIds = serviceDetails.Where(x => x.UOMforCustomerAndVendorId.HasValue).Select(x => x.UOMforCustomerAndVendorId.Value).Distinct().ToList();
@@ -17169,7 +17193,8 @@ namespace Rogue.API.Repository
                         SubCustomerId = jobTicket.SubCustomerId,
                         LeaseLocationId = jobTicket.LeaseLocationId,
                         AFENumber = jobTicket.AFENumber,
-                        Categories = new List<long> { Convert.ToInt64(jts.ItemClassId) }
+                        Categories = new List<long> { Convert.ToInt64(jts.ItemClassId) },
+                        ItemCodeId = jts.ServiceId
                     }, currentUserId)?.ListOfServicePurchaseOrder,
                     POUOMforCustomerAndVendorId = pod?.UOMforCustomerAndVendorId ?? Guid.Empty,
                     POUOMforCustomerAndVendorName = finalUomName,
