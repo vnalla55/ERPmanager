@@ -20,6 +20,8 @@ namespace Rogue.Common.Models
         public List<long> Categories { get; set; }
         public string AFENumber { get; set; }
         public Guid? LeaseLocationId { get; set; }
+        public Guid? ItemCodeId { get; set; }
+
     }
 
     public class AssignAssetJobTicketResponseModel
