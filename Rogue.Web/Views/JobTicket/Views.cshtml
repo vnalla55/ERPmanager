@@ -513,9 +513,18 @@
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                @foreach (var item in Model.JobTicketServiceDetailViewModels)
+                                           @*      @foreach (var item in Model.JobTicketServiceDetailViewModels)
                                                 {
                                                     { await Html.RenderPartialAsync("_AddService", item); }
+                                                } *@
+                                                @for (int i = 0; i < Model.JobTicketServiceDetailViewModels.Count; i++)
+                                                {
+                                                    var viewData = new ViewDataDictionary(ViewData)
+                                            {
+                                            { "Index", i }
+                                            };
+
+                                                    await Html.RenderPartialAsync("_AddService", Model.JobTicketServiceDetailViewModels[i], viewData);
                                                 }
                                             </tbody>
                                         </table>
