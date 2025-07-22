@@ -6855,6 +6855,41 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        public IActionResult TranslateDescription(string description, string targetLanguage)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (string.IsNullOrWhiteSpace(description))
+                {
+                    return Json(new { success = false, message = "Description cannot be empty." });
+                }
+
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                response = _apiHelper.GetAsync(
+                    $"JobTicket/TranslateDescription?description={Uri.EscapeDataString(description)}&targetLanguage={targetLanguage}",
+                    tokenValue
+                );
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    string translatedText = response.Data.ToString();
+                    return Json(new { success = true, translatedText });
+                }
+                else
+                {
+                    return Json(new { success = false, message = response.Message });
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                _logger.LogError($"JobTicketController - TranslateDescription {ex.Message}");
+                return Json(response);
+            }
+        }
     }
 }
 

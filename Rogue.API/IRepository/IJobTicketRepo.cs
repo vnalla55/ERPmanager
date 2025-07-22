@@ -481,11 +481,8 @@ namespace Rogue.API.IRepository
         ///The <see cref="JobTicketViewModel"/> object.
         /// </returns>
         JobTicketViewModel FillBranchMappingData(long branchLocationId);
-
         List<SelectListJTItemOption> GetJobClassTypesByItemClass(List<long> itemClassIds);
-
         List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
-
         ApiResponseModel FillBillingTypeBasedOnJobType(Guid jobClassTypeId);
 
         /// <summary>
@@ -533,7 +530,6 @@ namespace Rogue.API.IRepository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetCombineAndGenerateInvoice(GenerateInvoice request);
-
         ApiResponseModel GetMultipleCombineAndGenerateInvoice(GenerateInvoice request);
 
         /// <summary>
@@ -552,12 +548,9 @@ namespace Rogue.API.IRepository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         Task<ApiResponseModel> CombineAndGenerateInvoiceSave(JobTicketInvoiceViewModel request, string changesMadeBy);
-
         Task<ApiResponseModel> CombineAndGenerateMultiInvoiceSave(MultiplJobTicketInvoiceViewModel model, string changesMadeBy);
-
         ApiResponseModel GetItems(string searchTerm = "", int page = 1, int pageSize = 25);
         string DownloadInvoiceDocument(long documentId);
-
         Task<ApiResponseModel> GenerateInvoiceFile(Guid jobTicketInvoiceId);
         Task<ApiResponseModel> GenerateJobTicketPdf(Guid jobTicketId);
         ApiResponseModel SendInvoiceToCustomer(Guid invoiceId);
@@ -811,7 +804,6 @@ namespace Rogue.API.IRepository
         /// </returns>
         ApiResponseModel ReadyToInvoiceJobTicketClassTypeFilter();
 
-
         /// <summary>
         /// Check job ticket no duplicate exist or not in database
         /// </summary>
@@ -820,11 +812,9 @@ namespace Rogue.API.IRepository
         /// <returns>if exist then return true else false</returns>
         bool IsDuplicateJobTicketNo(string jobTicketNo, Guid jobTicketId);
         //List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId);
-
         List<SelectListItem> GetEmployeesByTitleId(Guid employeeTitleId, Guid userId, Guid supervisorId, long branchId);
-
         ApiResponseModel GetAFEs(string menuName, long customerId, long subcustomerId, long branchLocationId, Guid jobClassTypeId, Guid billingTypeId);
-
         EffectiveImageCountDto GetEffectiveImageCount(Guid itemCodeId, string afeNumber);
+        ApiResponseModel TranslateDescription(string description, string targetLanguage);
     }
 }

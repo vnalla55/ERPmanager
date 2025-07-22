@@ -9,8 +9,11 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.JSInterop;
+using Newtonsoft.Json;
 using PdfSharp.Drawing;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.Advanced;
@@ -32,15 +35,14 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Mail;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Hosting;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 using static Rogue.Common.Enums.PayrollEnums;
-using Microsoft.Extensions.Options;
 
 namespace Rogue.API.Repository
 {
@@ -17592,5 +17594,48 @@ namespace Rogue.API.Repository
 
         #endregion
 
+        public ApiResponseModel TranslateDescription(string description, string targetLanguage)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                using (var client = new HttpClient())
+                {
+                    // Set headers
+                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+                    // Prepare JSON payload
+                    var payload = new
+                    {
+                        q = description,
+                        source = "en", // source language
+                        target = targetLanguage,
+                        format = "text"
+                    };
+
+                    var jsonContent = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
+
+                    // Post to API
+                    var httpResponse = client.PostAsync("https://libretranslate.de/translate", jsonContent).Result;
+                    httpResponse.EnsureSuccessStatusCode();
+
+                    var jsonResult = httpResponse.Content.ReadAsStringAsync().Result;
+
+                    // Deserialize JSON
+                    dynamic result = JsonConvert.DeserializeObject(jsonResult);
+
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Message = "Translation successful.";
+                    response.Data = result.translatedText;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo TranslateDescription - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Translation failed.";
+            }
+            return response;
+        }
     }
 }

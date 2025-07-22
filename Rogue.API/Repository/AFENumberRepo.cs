@@ -187,10 +187,10 @@ namespace Rogue.API.Repository
                            BillingTypeId = t.BillingTypeId,
                            JobClassTypeId = t.JobClassTypeId,
                            LeaseLocationIds = !string.IsNullOrWhiteSpace(t.LeaseLocationIds)
-    ? t.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
-    : (t.LeaseLocationId != null && t.LeaseLocationId != Guid.Empty
-        ? new List<string> { t.LeaseLocationId.ToString() }
-        : new List<string>()),
+                           ? t.LeaseLocationIds.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+                           : (t.LeaseLocationId != null && t.LeaseLocationId != Guid.Empty
+                           ? new List<string> { t.LeaseLocationId.ToString() }
+                           : new List<string>()),
                            LeaseLocationNames = t.LeaseLocationNames,
                            Note = t.Note,
                            ApprovedStatus = t.ApprovedStatus,
@@ -207,7 +207,9 @@ namespace Rogue.API.Repository
                            BranchNames = t.BranchNames,
                            JobClassTypeName = t.JobClassTypeName,
                            BilingTypeName = t.BilingTypeName,
-                           UpdatedDate = t.UpdatedDate
+                           UpdatedDate = t.UpdatedDate,
+                           TotalItemsUploaded = t.TotalItemsUploaded,
+                           TotalItemsRequired = t.TotalItemsRequired
                        }).ToList();
                    });
 
