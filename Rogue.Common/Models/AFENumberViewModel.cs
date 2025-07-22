@@ -75,6 +75,9 @@ namespace Rogue.Common.Models
         public List<ImageCountUpdateViewModel> ImageCounts { get; set; } = new List<ImageCountUpdateViewModel>();
         public bool MinimumRequiredImages { get; set; }
         public bool EnableServiceItems { get; set; }
+        public int TotalItemsUploaded { get; set; }
+        public int TotalItemsRequired { get; set; }
+
 
         public AFENumberViewModel()
         {
@@ -114,6 +117,8 @@ namespace Rogue.Common.Models
         public string JobClassTypeName { get; set; }
         public string BilingTypeName { get; set; }
         public DateTime? UpdatedDate { get; set; }
+        public int TotalItemsUploaded { get; set; }
+        public int TotalItemsRequired { get; set; }
     }
 
     public class AFENumberViewModelData

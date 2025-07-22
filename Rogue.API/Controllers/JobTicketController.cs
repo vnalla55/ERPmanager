@@ -1,11 +1,14 @@
-﻿using Hangfire;
+﻿using Google.Cloud.Translation.V2;
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Newtonsoft.Json;
 using Rogue.API.Helpers;
 using Rogue.API.IRepository;
 using Rogue.API.Repository;
@@ -19,11 +22,9 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
-using System.Net.Http.Headers;
-using Newtonsoft.Json;
 namespace Rogue.API.Controllers
 {
     [Route("[controller]")]
@@ -3828,6 +3829,46 @@ namespace Rogue.API.Controllers
                 _logger.LogError($"JobTicketController GetAFEs - {ex}");
             }
             return StatusCode(response.Code, response);
+        }
+
+        /// <summary>
+        /// Translate a description to the target language
+        /// </summary>
+        /// <param name="description">Text to translate</param>
+        /// <param name="targetLanguage">Target language code (e.g., 'es')</param>
+        /// <returns>Translated text</returns>
+        [HttpGet]
+        [Route("TranslateDescription")]
+
+        public ApiResponseModel TranslateDescription(string description, string targetLanguage)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var clientBuilder = new TranslationClientBuilder
+                {
+                    ApiKey = "AIzaSyACiBr3miAIhntEazaFjL6A3puwXqALpbs"
+                };
+
+                var client = clientBuilder.Build();
+
+                var result = client.TranslateText(
+                    text: description,
+                    targetLanguage: targetLanguage,
+                    sourceLanguage: "en"
+                );
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Message = "Translation successful.";
+                response.Data = result.TranslatedText;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo TranslateDescription - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Translation failed.";
+            }
+            return response;
         }
 
     }

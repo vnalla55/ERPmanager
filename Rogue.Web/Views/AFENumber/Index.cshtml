@@ -151,11 +151,26 @@
     <div class="row mt-3 mt-xl-3 mb-2">
         <div class="col-md-12">
             <div class="bg-white boxshadow h-100 table-bordered">
+                <div class="row mt-3">
+                    <div class="col-sm-12">
+                        <div id="overallProgressBarContainer" class="d-flex align-items-center mb-3" style="display:none;">
+                            <span class="font-weight-bold text-dark mr-2">Overall Project Tracker:</span>
+                            <div class="progress flex-grow-1" style="height: 24px;">
+                                <div id="overallProgressBar" class="progress-bar bg-success" role="progressbar"
+                                     style="width:0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                    0%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 @(Html.Kendo().Grid<Rogue.Common.Models.AFENumberViewModel>
                                 ()
                                 .Name("AFENumberGrid")
                                 .Columns(columns =>
                                 {
+                                    columns.Bound(c => c.TotalItemsUploaded).Hidden(true);
+                                    columns.Bound(c => c.TotalItemsRequired).Hidden(true);
                                     columns.Bound(c => c.AFENumberId).Hidden();
                                     if (isAdmin)
                                     {
@@ -272,6 +287,7 @@
                                 .IsEqualTo("Is Equal To")
                                 .IsNotEqualTo("Is Not Equal To")
                                 )))
+                                .Events(events => events.DataBound("updateOverallProgress"))
                                 .DataSource(dataSource => dataSource.Ajax()
                                 .Model(model => model.Id(p => p.AFENumberId))
                                 .Read(read => read.Action("GetAllAFENumber", "AFENumber").Data("ReadParamTransport"))
@@ -366,6 +382,42 @@
                     toastr.error("Server error while closing AFE.", "Error");
                 }
             });
+        }
+
+                    function updateOverallProgress(e) {
+                        debugger;
+            var grid = $("#AFENumberGrid").data("kendoGrid");
+            var viewData = grid.dataSource.view(); // current page rows
+
+            var totalUploaded = 0;
+            var totalRequired = 0;
+
+            // Calculate totals for current page
+            viewData.forEach(function (row) {
+                if (row.TotalItemsRequired && row.TotalItemsRequired > 0) {
+                    totalUploaded += row.TotalItemsUploaded || 0;
+                    totalRequired += row.TotalItemsRequired || 0;
+                }
+            });
+
+            var percent = 0;
+            if (totalRequired > 0) {
+                percent = Math.floor((totalUploaded * 100) / totalRequired);
+            }
+
+            var $container = $("#overallProgressBarContainer");
+            var $bar = $("#overallProgressBar");
+
+            if (totalRequired === 0) {
+                // No items to track
+                $bar.css("width", "0%").attr("aria-valuenow", 0).text("0%");
+                $container.hide(); // hide progress bar
+            } else {
+                $container.show();
+                $bar.css("width", percent + "%")
+                    .attr("aria-valuenow", percent)
+                    .text(percent + "%");
+            }
         }
     </script>
 }
