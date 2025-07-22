@@ -77,6 +77,7 @@ namespace Rogue.Common.Models
         public bool EnableServiceItems { get; set; }
         public int TotalItemsUploaded { get; set; }
         public int TotalItemsRequired { get; set; }
+        public int ProjectTracker { get; set; }
 
 
         public AFENumberViewModel()
@@ -119,6 +120,8 @@ namespace Rogue.Common.Models
         public DateTime? UpdatedDate { get; set; }
         public int TotalItemsUploaded { get; set; }
         public int TotalItemsRequired { get; set; }
+        public int ProjectTracker { get; set; }
+
     }
 
     public class AFENumberViewModelData
