@@ -6855,7 +6855,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult TranslateDescription(string description, string targetLanguage)
+        public IActionResult TranslateDescription(string description, string targetLanguage = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try

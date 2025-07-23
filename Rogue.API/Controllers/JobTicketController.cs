@@ -3832,43 +3832,34 @@ namespace Rogue.API.Controllers
         }
 
         /// <summary>
-        /// Translate a description to the target language
+        /// Translate a description to the target language.
         /// </summary>
         /// <param name="description">Text to translate</param>
-        /// <param name="targetLanguage">Target language code (e.g., 'es')</param>
-        /// <returns>Translated text</returns>
+        /// <param name="targetLanguage">Target language code (e.g., 'es' for Spanish)</param>
+        /// <returns>
+        /// An <see cref="ApiResponseModel"/> containing:
+        /// - A 200 status code if translation is successful.
+        /// - A 500 status code if an exception occurs.
+        /// </returns>
         [HttpGet]
         [Route("TranslateDescription")]
-
-        public ApiResponseModel TranslateDescription(string description, string targetLanguage)
+        public IActionResult TranslateDescription(string description, string targetLanguage)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var clientBuilder = new TranslationClientBuilder
-                {
-                    ApiKey = "AIzaSyACiBr3miAIhntEazaFjL6A3puwXqALpbs"
-                };
-
-                var client = clientBuilder.Build();
-
-                var result = client.TranslateText(
-                    text: description,
-                    targetLanguage: targetLanguage,
-                    sourceLanguage: "en"
-                );
-
-                response.Code = (int)HttpStatusCode.OK;
-                response.Message = "Translation successful.";
-                response.Data = result.TranslatedText;
+                // Call repo function
+                response = _jobTicketRepo.TranslateDescription(description, targetLanguage);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"JobTicketRepo TranslateDescription - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = "Translation failed.";
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"JobTicketController TranslateDescription - {ex}");
             }
-            return response;
+
+            return StatusCode(response.Code, response);
         }
 
     }
