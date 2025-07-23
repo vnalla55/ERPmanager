@@ -29,9 +29,11 @@ namespace Rogue.API
         public Startup(IWebHostEnvironment env)
         {
             Configuration = new ConfigurationBuilder()
-                .SetBasePath(env.ContentRootPath)
-                .AddJsonFile("appsettings.json")
-                .Build();
+            .SetBasePath(env.ContentRootPath)
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true) // Always load base
+            .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true) // Load env-specific
+            .AddEnvironmentVariables()
+            .Build();
         }
 
         public IConfiguration Configuration { get; }
@@ -41,6 +43,8 @@ namespace Rogue.API
             services.AddControllers();
 
             //services.Configure<QuickBookSettings>(Configuration.GetSection("QuickBookSettings"));
+
+            services.Configure<AppSettingsModel>(Configuration.GetSection("APIURL"));
 
             services.Configure<AppSettingsModel>(Configuration.GetSection("APIURL"));
 
@@ -149,7 +153,7 @@ namespace Rogue.API
                     .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
                     .UseSimpleAssemblyNameTypeSerializer()
                     .UseRecommendedSerializerSettings()
-                    .UseSqlServerStorage("Server=209.41.161.208\\\\sql2012,1456;Database=Rogue;User Id=rogue;Password=Q6HGX@y6kxR#YrE; MultipleActiveResultSets=True;", new SqlServerStorageOptions
+                    .UseSqlServerStorage("Server=4.151.208.93,1433;Database=SoloManager_Staging;User Id=solodevuser;Password=1careStar; MultipleActiveResultSets=True;", new SqlServerStorageOptions
                     {
                         CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
                         SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
@@ -265,6 +269,20 @@ namespace Rogue.API
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
+
+                // Enable Swagger in development only
+                app.UseSwagger();
+                app.UseSwaggerUI(c =>
+                {
+                    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Rogue.API");
+                    c.RoutePrefix = string.Empty; // Serve Swagger UI at root
+                });
+            }
+            else
+            {
+                // Production error handling
+                app.UseExceptionHandler("/Error");
+                app.UseHsts(); // Enforce HTTPS in production
             }
 
             var gb = new CultureInfo("en-US");
@@ -282,7 +300,7 @@ namespace Rogue.API
 
             //app.UseCors("AllowLocalhost");
 
-            schedulingHelper.RunCronJobs();
+            //schedulingHelper.RunCronJobs();
 
             app.UseHttpsRedirection();
 

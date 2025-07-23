@@ -28,9 +28,11 @@ namespace Rogue.Web
         public Startup(IWebHostEnvironment env)
         {
             Configuration = new ConfigurationBuilder()
-                .SetBasePath(env.ContentRootPath)
-                .AddJsonFile("appsettings.json")
-                .Build();
+            .SetBasePath(env.ContentRootPath)
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+            .AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: true, reloadOnChange: true)
+            .AddEnvironmentVariables()
+            .Build();
         }
 
         public IConfiguration Configuration { get; }
@@ -82,12 +84,12 @@ namespace Rogue.Web
                      .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme,
                      options =>
                      {
-                         
+
                          options.Cookie.Name = "rogue.web";
                          options.SlidingExpiration = true;
                          options.Cookie.HttpOnly = true;
                          options.ExpireTimeSpan = sessionTimeout; // Total session timeout duration
-                        
+
                      });
             services.AddSession(options =>
             {
@@ -113,8 +115,8 @@ namespace Rogue.Web
             services.AddRouting(options => options.LowercaseUrls = true);
             services.Configure<FormOptions>(options =>
             {
-                options.ValueCountLimit = int.MaxValue; 
-                options.ValueLengthLimit = int.MaxValue; 
+                options.ValueCountLimit = int.MaxValue;
+                options.ValueLengthLimit = int.MaxValue;
                 options.MultipartBodyLengthLimit = long.MaxValue;
             });
             services.AddControllersWithViews(options =>
@@ -158,7 +160,7 @@ namespace Rogue.Web
             });
 
             app.UseNotyf();
-           
+
             app.UseHttpsRedirection();
 
             //Resources - If Resources Folder Inside files Exists then delete it.
@@ -182,7 +184,7 @@ namespace Rogue.Web
             app.UseAuthentication();
 
             app.UseAuthorization();
-            
+
 
             app.UseEndpoints(endpoints =>
             {
@@ -193,39 +195,39 @@ namespace Rogue.Web
                 endpoints.MapHub<NotificationHub>("/notificationHub");
 
 
-               
-                    // Custom route for Save action
-                    endpoints.MapControllerRoute(
-                        name: "customSaveRoute",
-                        pattern: "JobTypes/Index",
-                        defaults: new { controller = "JobClassTypes", action = "Index" }
-                    );
 
-                    // Custom route for Edit action
-                    endpoints.MapControllerRoute(
-                        name: "customEditRoute",
-                        pattern: "JobTypes/Edit/{id?}",
-                        defaults: new { controller = "JobClassTypes", action = "Edit" }
-                    );
+                // Custom route for Save action
+                endpoints.MapControllerRoute(
+                    name: "customSaveRoute",
+                    pattern: "JobTypes/Index",
+                    defaults: new { controller = "JobClassTypes", action = "Index" }
+                );
 
-                    // Custom route for Delete action
-                    endpoints.MapControllerRoute(
-                        name: "customDeleteRoute",
-                        pattern: "JobTypes/Delete/{id?}",
-                        defaults: new { controller = "JobClassTypes", action = "Delete" }
-                    );
+                // Custom route for Edit action
+                endpoints.MapControllerRoute(
+                    name: "customEditRoute",
+                    pattern: "JobTypes/Edit/{id?}",
+                    defaults: new { controller = "JobClassTypes", action = "Edit" }
+                );
 
-                    endpoints.MapControllerRoute(
-                       name: "customAddJobTypeRoute",
-                       pattern: "Add",
-                       defaults: new { controller = "JobClassTypes", action = "AddJobClassTypes" }
-                   );
+                // Custom route for Delete action
+                endpoints.MapControllerRoute(
+                    name: "customDeleteRoute",
+                    pattern: "JobTypes/Delete/{id?}",
+                    defaults: new { controller = "JobClassTypes", action = "Delete" }
+                );
 
-                    endpoints.MapControllerRoute(
-                        name: "customDetailViewRoute",
-                        pattern: "JobTypes/DetailView/{id?}",
-                        defaults: new { controller = "JobClassTypes", action = "DetailView" }
-                    );
+                endpoints.MapControllerRoute(
+                   name: "customAddJobTypeRoute",
+                   pattern: "Add",
+                   defaults: new { controller = "JobClassTypes", action = "AddJobClassTypes" }
+               );
+
+                endpoints.MapControllerRoute(
+                    name: "customDetailViewRoute",
+                    pattern: "JobTypes/DetailView/{id?}",
+                    defaults: new { controller = "JobClassTypes", action = "DetailView" }
+                );
 
 
             });
