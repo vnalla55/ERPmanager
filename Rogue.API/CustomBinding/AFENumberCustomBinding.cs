@@ -18,7 +18,8 @@ namespace Rogue.API.CustomBinding
             CreatedByName,
             UpdatedByName,
             UpdatedDate,
-            BranchNames
+            BranchNames,
+            ProjectTracker
         }
 
         public static IQueryable<AFENumberViewModel> ApplyFiltering(this IQueryable<AFENumberViewModel> data, IList<FilterDescriptorModel> filterDescriptors)
@@ -281,6 +282,9 @@ namespace Rogue.API.CustomBinding
                     case AFENumberFields.UpdatedDate:
                         data = data.OrderBy(order => order.UpdatedDate);
                         break;
+                    case AFENumberFields.ProjectTracker:
+                        data = data.OrderBy(order => order.ProjectTracker);
+                        break;
                     case AFENumberFields.BranchNames:
                         data = data.OrderByDescending(order => order.BranchNames);
                         break;
@@ -316,6 +320,9 @@ namespace Rogue.API.CustomBinding
                         break;
                     case AFENumberFields.BranchNames:
                         data = data.OrderByDescending(order => order.BranchNames);
+                        break;
+                    case AFENumberFields.ProjectTracker:
+                        data = data.OrderByDescending(order => order.ProjectTracker);
                         break;
                 }
             }
