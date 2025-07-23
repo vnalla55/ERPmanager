@@ -690,7 +690,7 @@
 													@Html.TextAreaFor(m => m.Description, new { @rows = "4", @class = "form-control", @id = "Description" })
 
 													<button type="button" id="btnTranslateDescription" class="btn btn-sm btn-outline-primary mt-2">
-													<i class="fas fa-language"></i> Translate to Spanish
+													<i class="fas fa-language"></i> Translate
 													</button>
 													<div id="translatedDescription" class="text-muted small mt-2" style="display:none;"></div>
 												</div>
@@ -1777,31 +1777,30 @@ templateSelection: function (data) {
 	var currentUserRoles = @Html.Raw(Json.Serialize(UserSession.UserRoles));
 
 
-	$(document).on("click", "#btnTranslateDescription", function () {
-		debugger;
-    var descriptionText = $("#Description").val();
+			$(document).on("click", "#btnTranslateDescription", function () {
+			var descriptionText = $("#Description").val();
 
-    if (!descriptionText) {
-        alert("Please enter a description to translate.");
-        return;
-    }
+			if (!descriptionText) {
+				alert("Please enter a description to translate.");
+				return;
+			}
 
-    $.ajax({
-        url: "/JobTicket/TranslateDescription",
-        type: "POST",
-        data: { description: descriptionText, targetLanguage: "es" },
-        success: function (response) {
-            if (response.success) {
-                $("#Description").val(response.translatedText);
-            } else {
-                alert("Translation failed: " + response.message);
-            }
-        },
-        error: function () {
-            alert("Translation failed. Please try again.");
-        }
-    });
-});
+			$.ajax({
+				url: "/JobTicket/TranslateDescription",
+				type: "POST",
+				data: { description: descriptionText }, // no need to pass targetLanguage
+				success: function (response) {
+					if (response.success) {
+							$("#Description").val(response.translatedText);
+					} else {
+						alert("Translation failed: " + response.message);
+					}
+				},
+				error: function () {
+					alert("Translation failed. Please try again.");
+				}
+			});
+		});
 </script>
 }
 

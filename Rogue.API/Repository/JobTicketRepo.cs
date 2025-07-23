@@ -1,4 +1,5 @@
-﻿using Hangfire;
+﻿using Google.Cloud.Translation.V2;
+using Hangfire;
 using iTextSharp.text.pdf;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -17594,40 +17595,52 @@ namespace Rogue.API.Repository
 
         #endregion
 
-        public ApiResponseModel TranslateDescription(string description, string targetLanguage)
+        /// <summary>
+        /// Translate a description to the target language
+        /// </summary>
+        /// <param name="description">Text to translate</param>
+        /// <param name="targetLanguage">Target language code (e.g., 'es')</param>
+        /// <returns>Translated text</returns>
+
+        public ApiResponseModel TranslateDescription(string description, string targetLanguage = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                using (var client = new HttpClient())
+                var clientBuilder = new TranslationClientBuilder
                 {
-                    // Set headers
-                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    ApiKey = "AIzaSyACiBr3miAIhntEazaFjL6A3puwXqALpbs"
+                };
 
-                    // Prepare JSON payload
-                    var payload = new
-                    {
-                        q = description,
-                        source = "en", // source language
-                        target = targetLanguage,
-                        format = "text"
-                    };
+                var client = clientBuilder.Build();
 
-                    var jsonContent = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
+                // Step 1: Detect language
+                var detection = client.DetectLanguage(description);
+                var detectedLanguage = detection.Language;
 
-                    // Post to API
-                    var httpResponse = client.PostAsync("https://libretranslate.de/translate", jsonContent).Result;
-                    httpResponse.EnsureSuccessStatusCode();
-
-                    var jsonResult = httpResponse.Content.ReadAsStringAsync().Result;
-
-                    // Deserialize JSON
-                    dynamic result = JsonConvert.DeserializeObject(jsonResult);
-
-                    response.Code = (int)HttpStatusCode.OK;
-                    response.Message = "Translation successful.";
-                    response.Data = result.translatedText;
+                // Step 2: Decide target language based on detection
+                if (detectedLanguage == "en")
+                    targetLanguage = "es";
+                else if (detectedLanguage == "es")
+                    targetLanguage = "en";
+                else
+                {
+                    // Optional: Handle other languages
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = $"Unsupported language: {detectedLanguage}";
+                    return response;
                 }
+
+                // Step 3: Translate
+                var result = client.TranslateText(
+                    text: description,
+                    targetLanguage: targetLanguage,
+                    sourceLanguage: detectedLanguage
+                );
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Message = "Translation successful.";
+                response.Data = result.TranslatedText;
             }
             catch (Exception ex)
             {
@@ -17637,5 +17650,6 @@ namespace Rogue.API.Repository
             }
             return response;
         }
+
     }
 }
