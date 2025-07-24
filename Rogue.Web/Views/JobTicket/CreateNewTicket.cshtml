@@ -693,6 +693,9 @@
 													<i class="fas fa-language"></i> Translate
 													</button>
 													<div id="translatedDescription" class="text-muted small mt-2" style="display:none;"></div>
+													<button type="button" id="btnRephraseDescription" class="btn btn-sm btn-outline-info mt-2 ml-2">
+													<i class="fas fa-magic"></i> Polish
+													</button>
 												</div>
 											</div>
 										</div>
@@ -1776,7 +1779,6 @@ templateSelection: function (data) {
 	<script>
 	var currentUserRoles = @Html.Raw(Json.Serialize(UserSession.UserRoles));
 
-
 			$(document).on("click", "#btnTranslateDescription", function () {
 			var descriptionText = $("#Description").val();
 
@@ -1788,7 +1790,7 @@ templateSelection: function (data) {
 			$.ajax({
 				url: "/JobTicket/TranslateDescription",
 				type: "POST",
-				data: { description: descriptionText }, // no need to pass targetLanguage
+				data: { description: descriptionText },
 				success: function (response) {
 					if (response.success) {
 							$("#Description").val(response.translatedText);
@@ -1801,6 +1803,30 @@ templateSelection: function (data) {
 				}
 			});
 		});
+
+		$(document).on("click", "#btnRephraseDescription", function () {
+    var description = $("#Description").val();
+    if (!description) {
+        alert("Please enter a description.");
+        return;
+    }
+
+    $.ajax({
+        type: "POST",
+        url: "/JobTicket/RephraseDescription",
+        data: { description: description },
+        success: function (res) {
+            if (res.success) {
+                $("#Description").val(res.rephrasedText);
+            } else {
+                alert("Rephrasing failed: " + res.message);
+            }
+        },
+        error: function () {
+            alert("An error occurred while rephrasing.");
+        }
+    });
+});
 </script>
 }
 

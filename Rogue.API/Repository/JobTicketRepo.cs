@@ -17057,7 +17057,7 @@ namespace Rogue.API.Repository
             var serviceDetails = db.JobTicketServiceDetail.Where(x => x.JobTicketId == jobTicketId).ToList();
             if (!serviceDetails.Any()) return new List<JobTicketServiceDetailViewModel>();
 
-            var serviceIds = serviceDetails.Select(x => x.ServiceId).Distinct().ToList(); 
+            var serviceIds = serviceDetails.Select(x => x.ServiceId).Distinct().ToList();
             var poIds = serviceDetails.Where(x => x.PurchaseOrderId != Guid.Empty).Select(x => x.PurchaseOrderId.Value).Distinct().ToList();
             var assignIds = serviceDetails.Where(x => x.AssignAssetId.HasValue).Select(x => x.AssignAssetId.Value).Distinct().ToList();
             var uomIds = serviceDetails.Where(x => x.UOMforCustomerAndVendorId.HasValue).Select(x => x.UOMforCustomerAndVendorId.Value).Distinct().ToList();
@@ -17651,5 +17651,55 @@ namespace Rogue.API.Repository
             return response;
         }
 
+        [HttpPost]
+        public ApiResponseModel RephraseDescription(string description)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                var requestBody = new
+                {
+                    model = "command",
+                    prompt = $"Paraphrase this: {description}",
+                    max_tokens = 100,
+                    temperature = 0.7
+                };
+
+                using (var client = new HttpClient())
+                {
+                    string apiKey = "5SncW95H6z1DXkRrmmf0wGbCeBNot4DSQsYrz9f7";
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+                    client.DefaultRequestHeaders.Add("Cohere-Version", "2022-12-06");
+
+                    var content = new StringContent(JsonConvert.SerializeObject(requestBody), Encoding.UTF8, "application/json");
+                    var result = client.PostAsync("https://api.cohere.ai/generate", content).Result;
+                    string json = result.Content.ReadAsStringAsync().Result;
+
+                    if (result.IsSuccessStatusCode)
+                    {
+                        dynamic parsed = JsonConvert.DeserializeObject(json);
+                        string rephrased = parsed.generations[0].text.ToString().Trim();
+
+                        response.Code = (int)HttpStatusCode.OK;
+                        response.Message = "Rephrased successfully.";
+                        response.Data = rephrased;
+                    }
+                    else
+                    {
+                        response.Code = (int)HttpStatusCode.BadRequest;
+                        response.Message = "Cohere API error: " + json;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo RephraseDescription - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Rephrasing failed.";
+            }
+
+            return response;
+        }
     }
 }
