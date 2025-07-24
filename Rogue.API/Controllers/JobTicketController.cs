@@ -3848,7 +3848,7 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                // Call repo function
+               
                 response = _jobTicketRepo.TranslateDescription(description, targetLanguage);
             }
             catch (Exception ex)
@@ -3862,5 +3862,23 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
 
+        [HttpGet]
+        [Route("RephraseDescription")]
+        public IActionResult RephraseDescription(string description)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _jobTicketRepo.RephraseDescription(description);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController RephraseDescription - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+
+            return StatusCode(response.Code, response);
+        }
     }
 }
