@@ -51,6 +51,7 @@ namespace Rogue.Web.Controllers
         [ValidateUserPermission("View")]
         public IActionResult Index(string isListlocation)
         {
+            ViewBag.Tab = "Open";
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AFENumber", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -64,6 +65,28 @@ namespace Rogue.Web.Controllers
                 ViewBag.CloumnList = null;
             }
             return View();
+        }
+
+        [ValidateUserPermission("View")]
+        public IActionResult ClosedAFENumbers(string isListlocation)
+        {
+            ViewBag.Tab = "Closed"; // this activates the "Closed AFEs" tab
+            var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+            var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=AFENumber", tokenValue);
+            if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+            {
+                List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(
+                    response.Data.ToString(),
+                    new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All }
+                );
+                ViewBag.CloumnList = gcdv;
+            }
+            else
+            {
+                ViewBag.CloumnList = null;
+            }
+
+            return View("ClosedAFENumbers"); // reuse the same Index.cshtml view
         }
 
         /// <summary>
@@ -175,6 +198,7 @@ namespace Rogue.Web.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                ViewBag.Tab = "Open";
                 Rogue.Common.Models.SearchRequestModel searchRequest = new Rogue.Common.Models.SearchRequestModel
                 {
                     searchText = string.IsNullOrWhiteSpace(SearchText) ? string.Empty : SearchText.Trim(),
@@ -205,6 +229,43 @@ namespace Rogue.Web.Controllers
             }
         }
 
+        [HttpPost]
+        public IActionResult GetAllClosedAFENumbers([DataSourceRequest] DataSourceRequest request, string SearchText)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                ViewBag.Tab = "Closed";
+                Rogue.Common.Models.SearchRequestModel searchRequest = new Rogue.Common.Models.SearchRequestModel
+                {
+                    searchText = string.IsNullOrWhiteSpace(SearchText) ? string.Empty : SearchText.Trim(),
+                    request = Rogue.Web.Common.CommonHelper.GetDataSourceRequestModel(request)
+                };
+
+                string requestBody = JsonConvert.SerializeObject(searchRequest, Newtonsoft.Json.Formatting.Indented);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                response = _apiHelper.PostAsync("AFENumber/GetAllClosedAFENumbers", requestBody, tokenValue);
+                if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    AFENumberViewModelData objDataResponse = JsonConvert.DeserializeObject<AFENumberViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    var result = new DataSourceResult() { Data = objDataResponse.Data, Total = objDataResponse.Total };
+                    return Json(result);
+                }
+                else
+                {
+                    return Json(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+                _logger.LogError($"AFENumberController - GetAllClosedAFENumbers  {ex.Message}");
+                return Json(response);
+            }
+        }
+
         /// <summary>
         /// Displays the view for adding a new AFENumber. If the view is requested from a list location, it is indicated in the TempData.
         /// </summary>
@@ -226,24 +287,45 @@ namespace Rogue.Web.Controllers
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 response = _apiHelper.GetAsync("AFENumber/Add", tokenValue);
+
+                AFENumberViewModel AFENumberViewModel;
+
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    AFENumberViewModel AFENumberViewModel = JsonConvert.DeserializeObject<AFENumberViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    ViewBag.IsViewOnly = false;
-                    ViewBag.IsAddUpdateText = "Add";
-                    return View(AFENumberViewModel);
+                    AFENumberViewModel = JsonConvert.DeserializeObject<AFENumberViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+
+                    // Inject defaults for Add Mode
+                    if (AFENumberViewModel.AFENumberId == Guid.Empty)
+                    {
+                        AFENumberViewModel.EnableServiceItems = true;
+                        AFENumberViewModel.MinimumRequiredImages = true;
+                    }
                 }
                 else
                 {
-                    ViewBag.IsViewOnly = false;
-                    return View(new AFENumberViewModel());
+                    AFENumberViewModel = new AFENumberViewModel
+                    {
+                        EnableServiceItems = true,
+                        MinimumRequiredImages = true
+                    };
                 }
+
+                ViewBag.IsViewOnly = false;
+                ViewBag.IsAddUpdateText = "Add";
+                return View(AFENumberViewModel);
             }
             catch (Exception ex)
             {
                 _logger.LogError($"AFENumberController - AddAFENumbers  {ex.Message}");
+
+                var fallbackModel = new AFENumberViewModel
+                {
+                    EnableServiceItems = true,
+                    MinimumRequiredImages = true
+                };
+
                 ViewBag.IsViewOnly = false;
-                return View(new AFENumberViewModel());
+                return View(fallbackModel);
             }
         }
 
@@ -633,6 +715,8 @@ namespace Rogue.Web.Controllers
         /// A JSON response containing a list of customers as `SelectListItem` objects.
         /// If an error occurs, it returns a JSON response with an error code and message.
         /// </returns>
+        /// 
+
         [HttpGet]
         public IActionResult CustomerFilter()
         {
@@ -1021,5 +1105,185 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
+        //[HttpGet]
+        //public IActionResult GetItemCodeList()
+        //{
+        //    ApiResponseModel response = new ApiResponseModel();
+        //    try
+        //    {
+        //        var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+        //        response = _apiHelper.GetAsync("AFENumber/GetItemCodeList", tokenValue);
+
+        //        if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+        //        {
+        //            return Json(response);
+        //        }
+        //        else
+        //        {
+        //            return Json(new ApiResponseModel
+        //            {
+        //                Code = (int)HttpStatusCode.NoContent,
+        //                Message = "No item codes found."
+        //            });
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"AFENumberController - GetItemCodeList  {ex.Message}");
+        //        return Json(new ApiResponseModel
+        //        {
+        //            Code = (int)HttpStatusCode.InternalServerError,
+        //            Message = "An error occurred while fetching item codes."
+        //        });
+        //    }
+        //}
+        [HttpGet]
+        public IActionResult GetItemCodeList(long subCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync($"AFENumber/GetItemCodeList?subCustomerId={subCustomerId}", tokenValue);
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(new ApiResponseModel
+                    {
+                        Code = (int)HttpStatusCode.NoContent,
+                        Message = "No item codes found."
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController - GetItemCodeList  {ex.Message}");
+                return Json(new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = "An error occurred while fetching item codes."
+                });
+            }
+        }
+
+
+        [HttpPost]
+        public IActionResult SaveManualServiceItems([FromBody] SaveManualImageRequest model)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var payload = JsonConvert.SerializeObject(model);
+
+                
+                response = _apiHelper.PostAsync("AFENumber/SaveManualServiceItems", payload, token);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController SaveManualServiceItems - {ex.Message}");
+                response = new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = "An error occurred while saving."
+                };
+            }
+
+            return Json(response);
+        }
+
+		[HttpPost]
+		public IActionResult UpdateMinimumRequiredImages([FromBody] MinimumRequiredImagesUpdateModel minimumRequiredImagesUpdateModel)
+        {
+			ApiResponseModel response = new ApiResponseModel();
+			try
+			{
+				var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+				var payload = JsonConvert.SerializeObject(minimumRequiredImagesUpdateModel);
+
+
+				response = _apiHelper.PostAsync("AFENumber/minimumRequiredImages", payload, token);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"AFENumberController minimumRequiredImages - {ex.Message}");
+				response = new ApiResponseModel
+				{
+					Code = (int)HttpStatusCode.InternalServerError,
+					Message = "An error occurred while saving."
+				};
+			}
+
+			return Json(response);
+		}
+
+		[HttpPost]
+		public IActionResult DeleteImageCountItem(string afeNumber, string itemCodeId)
+		{
+			ApiResponseModel response = new ApiResponseModel();
+			try
+			{
+				var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                DeleteAfeLineItem deleteAfeLineItem = new DeleteAfeLineItem();
+                deleteAfeLineItem.afeNumber = afeNumber;
+                deleteAfeLineItem.itemCodeId = itemCodeId;
+                var payload = JsonConvert.SerializeObject(deleteAfeLineItem);
+				response = _apiHelper.PostAsync("AFENumber/DeleteImageCountItem",payload ,token);
+			}
+			catch (Exception ex)
+			{
+				_logger.LogError($"AFENumberController DeleteImageCountItem - {ex.Message}");
+				response = new ApiResponseModel
+				{
+					Code = (int)HttpStatusCode.InternalServerError,
+					Message = "An error occurred while deleting."
+				};
+			}
+
+			return Json(response);
+		}
+
+        [HttpPost]
+        public IActionResult CloseAFENumber(Guid id)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("AFENumber/CloseAFENumber?afeNumberId=" + id, null, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("AFENumber - CloseAFENumber " + ex.Message);
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+            }
+            return Json(response);
+        }
+        [HttpGet]
+        public IActionResult GetJobTypesBySubCustomer(long subCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var payload = JsonConvert.SerializeObject(subCustomerId);
+
+                response = _apiHelper.PostAsync("AFEnumber/GetJobTypesBySubCustomer", payload, tokenValue);
+                return Json(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFEnumber - GetJobTypesBySubCustomer {ex.Message}");
+                return Json(response);
+            }
+        }
+
     }
 }

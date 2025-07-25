@@ -358,7 +358,6 @@ function gridSaveColumnDynamic(gridName,kendoGridName) {
 }
 
 function ExportGrossProjAllPages() {
-    debugger
     var request = GetGridDataSourceRequest("GrossProfitByProjectGrid");
     var dataSource = $("#GrossProfitByProjectGrid").data("kendoGrid").dataSource;
     var totalRecords = dataSource.total();

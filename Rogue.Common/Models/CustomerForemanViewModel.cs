@@ -13,7 +13,7 @@ namespace Rogue.Common.Models
         public Guid CustomerForemanId { get; set; }
 
         public long CustomerId { get; set; }
-
+        public long? SubCustomerId { get; set; }
         public string FirstName { get; set; }
 
         public string LastName { get; set; }
@@ -45,6 +45,7 @@ namespace Rogue.Common.Models
         //public List<SelectListItem> ListOfCountries { get; set; }
 
         public List<SelectListItem> ListOfCustomer { get; set; }
+        public List<SelectListItem> ListOfSubCustomers { get; set; }
         public List<long> BranchsIds { get; set; }
         public string BranchesName { get; set; }
         public List<SelectListItem> ListOfBranchs { get; set; }
@@ -88,7 +89,7 @@ namespace Rogue.Common.Models
             ListOfCounty = new List<SelectListItem>();
             ListOfCity = new List<SelectListItem>();
             ListOfBranchs = new List<SelectListItem>();
-
+            ListOfSubCustomers = new List<SelectListItem>();
         }
 
     }

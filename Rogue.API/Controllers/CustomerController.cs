@@ -23,11 +23,20 @@ namespace Rogue.API.Controllers
         private readonly ILogger<CustomerController> _logger;
         private readonly ICustomerRepo _customerRepo;
         private readonly IClaimsHelper _claimsHelper;
+        private readonly ICustomerForemanRepo _customerForemanRepo;
+        private readonly IAFENumberRepo _afeNumberRepo;
+        private readonly ILeaseLocationRepo _leaseLocationRepo;
+        private readonly ICustomerPriceSheetRepo _customerPriceSheetRepo;
+    
 
-        public CustomerController(ILogger<CustomerController> logger, ICustomerRepo customerRepo, IClaimsHelper claimsHelper)
+        public CustomerController(ILogger<CustomerController> logger, ICustomerPriceSheetRepo customerPriceSheetRepo, ICustomerRepo customerRepo, ILeaseLocationRepo leaseLocationRepo, IAFENumberRepo afeNumberRepo, ICustomerForemanRepo customerForemanRepo, IClaimsHelper claimsHelper)
         {
             _logger = logger;
             _customerRepo = customerRepo;
+            _customerForemanRepo = customerForemanRepo;
+            _afeNumberRepo = afeNumberRepo;
+            _leaseLocationRepo = leaseLocationRepo;
+            _customerPriceSheetRepo = customerPriceSheetRepo;
             _claimsHelper = claimsHelper;
         }
         #endregion
@@ -72,6 +81,44 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+        #endregion
+
+        #region GetAllCustomerTree
+
+        /// <summary>
+        /// Get all customers with parent-child hierarchy for TreeList.
+        /// </summary>
+        /// <param name="request">SearchRequestModel containing filter/search parameters.</param>
+        /// <returns>Flat list of customers for TreeList with parent-child linkage.</returns>
+        [HttpPost]
+        [Route("GetAllCustomerTree")]
+        public IActionResult GetAllCustomerTree()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _customerRepo.GetAllCustomerTree(); // overload without parameters
+                if (result != null)
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result.Data;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                _logger.LogError($"CustomerController GetAllCustomerTree - {ex}");
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
         #endregion
 
         #region Save & Update
@@ -178,7 +225,89 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
+                var cust = _customerRepo.GetCustomerNameByCustomerId(customerId);
+                var customerName = "";
+                if (cust != null) 
+                {
+                    customerName = cust.Data;
+                }
+                SearchRequestModel searchRequestForCustRep = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>(),
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForAFE = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>
+                        {
+                            new FilterDescriptorModel
+                            {
+                                Field = "CustomerName",
+                                OperatorType = 8,
+                                Value = customerName
+                            }
+                        },
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForLease = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>
+                        {
+                            new FilterDescriptorModel
+                            {
+                                Field = "CustomerName",
+                                OperatorType = 8,
+                                Value = customerName
+                            }
+                        },
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForPriceSheet = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>
+                        {
+                            new FilterDescriptorModel
+                            {
+                                Field = "CustomerName",
+                                OperatorType = 8,
+                                Value = customerName
+                            }
+                        },
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
                 response = _customerRepo.GetCustomer(customerId);
+                var custRep = _customerForemanRepo.GetAllCustomerForeman(searchRequestForCustRep);
+                var afe = _afeNumberRepo.GetAllAFENumbers(searchRequestForAFE);
+                var lease = _leaseLocationRepo.GetAllLeaseLocation(searchRequestForLease);
+                var pricesheet = _customerPriceSheetRepo.GetCustomerPriceSheet(customerId);
+                response.Data.CustomerForeman = custRep.Data;
+                response.Data.AFENumber = afe.Data;
+                response.Data.LeaseLocation = lease.Data;
+                response.Data.CustomerPriceSheetDetail = pricesheet.Data;
             }
             catch (Exception ex)
             {
@@ -274,7 +403,47 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                SearchRequestModel searchRequestForCustRep = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>(),
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForAFE = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>(),
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
+                SearchRequestModel searchRequestForLease = new SearchRequestModel
+                {
+                    searchText = "",
+                    request = new DataSourceRequestModel
+                    {
+                        Page = 1,
+                        PageSize = 10,
+                        Filters = new List<FilterDescriptorModel>(),
+                        Sorts = new List<SortDescriptorModel>()
+                    }
+                };
                 var result = _customerRepo.Add();
+                var custRep = _customerForemanRepo.GetAllCustomerForeman(searchRequestForCustRep);
+                var afe = _afeNumberRepo.GetAllAFENumbers(searchRequestForAFE);
+                var lease = _leaseLocationRepo.GetAllLeaseLocation(searchRequestForLease);
+                result.CustomerForeman = custRep.Data;
+                result.AFENumber = afe.Data;
+                result.LeaseLocation = lease.Data;
+                //result.CustomerPriceSheetDetail = _customerPriceSheetRepo.AddCustomerPriceSheetDetail(customerId);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;

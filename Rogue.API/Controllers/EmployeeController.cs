@@ -135,7 +135,7 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                if (request == null || string.IsNullOrEmpty(request.FirstName) || string.IsNullOrEmpty(request.LastName) || request.BranchLocationId == 0)
+                if (request == null || string.IsNullOrEmpty(request.FirstName) || string.IsNullOrEmpty(request.LastName) || request.BranchLocationIds.Count == 0)
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.InvalidInputValues;
@@ -311,13 +311,13 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("FillBranchMappingData")]
-        public IActionResult FillBranchMappingData(long branchLocationId)
+        public IActionResult FillBranchMappingData(string branchLocationIds)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                var result = _employeeRepo.FillBranchMappingData(Guid.Parse(userId), branchLocationId);
+                var result = _employeeRepo.FillBranchMappingData(Guid.Parse(userId), branchLocationIds);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;

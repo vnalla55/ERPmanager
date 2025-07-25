@@ -1,0 +1,176 @@
+﻿@using Rogue.Common.Models
+@model Rogue.Common.Models.CustomerPriceSheetDetailViewModel
+
+@using (Html.BeginForm("SaveOrUpdateCustomerPriceSheet", "Customer", FormMethod.Post, new { @id = "formCustProceSheet", enctype = "multipart/form-data" }))
+{
+    <div class="row mt-3 mb-2">
+        <div class="col-md-12">
+            <div class="bg-white boxshadow h-100">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="p-3">
+                            <div class="row gutter-20">
+
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="form-group position-relative">
+                                        @Html.HiddenFor(p => p.Id)
+                                        @Html.HiddenFor(p => p.CustomerPriceSheetId)
+                                        @Html.HiddenFor(p => p.CustomerId)
+                                        <label for="">Item Name</label> <samp class="text-danger">*</samp>
+                                        <div class="form-group" id="dropdown-container">
+                                            @*@Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItem, "Value", "Text"), "-- Select --", new { @class = "form-control" })*@
+                                            @Html.DropDownListFor(m => m.ItemCodeId, new SelectList(Model.ListOfItem, "id", "text"), "-- Select --", new { @class = "form-control lstItem ItemId ItemIdSelect2", @style = "width:100%" })
+                                            @Html.ValidationMessageFor(a => a.ItemCodeId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="form-group posi tion-relative">
+                                        <label for="">Unit of Measure</label> <samp class="text-danger">*</samp>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.UOMForCustomerAndVendorId, new SelectList(Model.ListOfUOMForCustomerAndVendor, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.UOMForCustomerAndVendorId, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="form-group position-relative">
+                                        @Html.LabelFor(p => p.Price, "Price")
+                                        @Html.TextBoxFor(p => p.Price, "{0:0.00}", new { @class = "form-control DecimalsTwoFixed", @type = "number", @step = "any" })
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="form-group position-relative">
+                                        <label for="">Taxable</label> <samp class="text-danger">*</samp>
+                                        <div class="form-group">
+                                            @Html.DropDownListFor(m => m.Taxable, new SelectList(Model.ListOfTaxable, "Value", "Text"), new { @class = "form-control" })
+                                            @Html.ValidationMessageFor(a => a.Taxable, "", new { @style = "color:red" })
+                                        </div>
+                                    </div>
+                                </div>
+                                @*<div class="col-sm-6 col-md-4">
+                                <div class="form-group position-relative">
+                                <label for="">Status</label> <samp class="text-danger">*</samp>
+                                <div class="form-group">
+                                @Html.DropDownListFor(m => m.ApprovedStatus, new SelectList(Model.ListOfApprovedStatus, "Value", "Text"),  new { @class = "form-control" })
+                                @Html.ValidationMessageFor(a => a.ApprovedStatus, "", new { @style = "color:red" })
+                                </div>
+                                </div>
+                                </div>*@
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12 mt-3 text-right">
+            <button type="button" class="btn btn-primary btn-dark btnReturnLst">Back</button>
+            <button type="submit" class="ml-2 btn btn-danger">@ViewBag.IsAddUpdateText</button>
+        </div>
+    </div>
+}
+@section Scripts {
+    <script src="~/js/easyResponsiveTabs.js"></script>
+    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+<script>
+                    $(document).ready(function () {
+            $(".ItemIdSelect2").select2({
+                placeholder: "-- Select --",
+                ajax: {
+                    url: '/Customer/GetItems',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return {
+                            searchTerm: params.term,
+                            page: params.page || 1,
+                            customerId: $('#CustomerId').val()
+                        };
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.pagination.more
+                            }
+                        };
+                    }
+                },
+                minimumInputLength: 0,
+                width: 'resolve',
+                dropdownParent: $('#dropdown-container'),
+                templateResult: function (item) {
+                    if (!item.id) return item.text;
+                    const description = item.category || '';
+            // return $(`<div style="display: flex; justify-content: space-between;"><span>${item.text}</span><small class="text-muted">${description}</small></div>`);
+            return $(`<div style="display: flex; justify-content: space-between;"><span>${item.text}</span><small class="text-muted">${item.ItemName}</small></div>`);
+                },
+                templateSelection: function (item) {
+                    if (!item.id) return item.text;
+                    const description = item.category ? ` (${item.category})` : '';
+                    return `${item.text}${description}`;
+                }
+            });
+        });
+
+                $(document).on("submit", "#formCustProceSheet", function (e) {
+            CustomerPriceSheetValidation();
+            e.preventDefault();
+            var form = $(this);
+            form.ajaxSubmit({
+                beforeSubmit: function () {
+                    if (!form.valid()) {
+                        return false;
+                    }
+                    else {
+                        return true;
+                    }
+                },
+                success: function (res) {
+                    if (res.Code == 200) {
+                        window.location.href = "/Customer/CustomerPriceSheet?customerId=" + res.Data;
+                        toastr.success(res.Message, "Success");
+                    } else {
+                        toastr.error(res.Message, "Error");
+                    }
+                },
+                Errors: function () {
+                    toastr.success("Server get error response.", "Success");
+                }
+            });
+            return false;
+        });
+
+                function CustomerPriceSheetValidation() {
+            $("#formCustProceSheet").validate({
+                rules: {
+                    ItemCategoryId: { required: true },
+                    ItemClassId: { required: true },
+                    ItemCodeId: { required: true },
+                    UOMForCustomerAndVendorId: { required: true },
+                    Taxable: { required: true },
+                    ApprovedStatus: { required: true }
+                },
+                highlight: function (element) {
+                    $(element).closest('.form-group').addClass('has-error');
+                },
+                unhighlight: function (element) {
+                    $(element).closest('.form-group').removeClass('has-error');
+                },
+                errorPlacement: function (error, element) {
+                    if (element.parent('.input-group').length) {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+        }
+        $(".btnReturnLst").click(function (event) {
+            window.history.back();
+        });
+</script>
+}

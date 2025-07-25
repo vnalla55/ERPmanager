@@ -14,7 +14,7 @@ namespace Rogue.Common.Models
 
         public string DepartmentNumber { get; set; }
 
-        public long BranchLocationId { get; set; }
+        public List<long> BranchLocationIds { get; set; }
 
         public Guid DepartmentManagerId { get; set; }
 

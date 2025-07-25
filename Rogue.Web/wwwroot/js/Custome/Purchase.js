@@ -1418,88 +1418,65 @@ $(document).ready(function () {
 
     var isAddOnFlyItem = false;
 
-    $(document).on("focus", "#formPurchaseOrder .ItemDescription", function (e) {
-        if (!isAddOnFlyItem) {
-            var $this = $(this);
-            $(this).removeAttr('aria-hidden');
-            var vendorId = $("#VendorId").val();
-            if (vendorId == '') return;
+    $(document).on("mouseenter", "#formPurchaseOrder .ItemDescription", function () {
+        var $this = $(this);
+        var vendorId = $("#VendorId").val();
+        if (!vendorId) return;
 
-            // Check if Select2 is already initialized
-            if (!$this.data("select2")) {
-                // Temporarily disable the global ajaxStart and ajaxComplete handlers
-                //$(document).off('ajaxStart');
-                //$(document).off('ajaxComplete');
+        if ($this.hasClass("select2-hidden-accessible")) return;
 
-                // Initialize Select2 with AJAX
-                $(this).select2({
-                    placeholder: "-- Select --",
-                    ajax: {
-                        url: '/PurchaseOrder/GetPODetailItems',
-                        dataType: 'json',
-                        delay: 250,
-                        data: function (params) {
-                            return {
-                                searchTerm: params.term,
-                                page: params.page || 1,
-                                vendorId: vendorId
-                            };
-                        },
-                        // Show the loader before the request is sent
-                        beforeSend: function () {
-                            $('#divLoading').hide();
-                        },
-                        // Hide the loader after the request completes
-                        complete: function (xhr) {
-                            if (xhr.status == 401) {
-                                location.reload(true);
-                            }
-                            hideLoader();  // Hide the loader after the request completes
-                        },
-                        processResults: function (data) {
-                            return {
-                                results: data.results,
-                                pagination: {
-                                    more: data.pagination ? data.pagination.more : false
-                                }
-                            };
-                        }
-                    },
+        setTimeout(function () {
+            const selectedId = $this.data("id");
+            const selectedText = $this.data("text");
 
-                    minimumInputLength: 0,
-                    width: 'resolve',
-                    dropdownParent: $('#dropdown-container'),
-                    templateResult: function (item) {
-                        // Customize how results appear in the dropdown
-                        if (!item.id) {
-                            return item.text; // For the placeholder
-                        }
-                        const category = item.category ? item.category : ''; // Show blank if category is null
-                        const bundle = item.isbundle;
-                        return $(` 
-                        <div style="display: flex; justify-content: space-between;">
-                            <span data-bundle="${bundle}">${item.text}</span>
-                            <small class="text-muted">${category}</small>
-                        </div>
-                    `);
-                    },
-                    templateSelection: function (item) {
-                        // Customize how selected item appears
-                        if (!item.id) {
-                            return item.text; // For the placeholder
-                        }
-                        return `${item.text}`;
-                    }
-                });
-
-                // Open the Select2 dropdown only after the initialization
-                setTimeout(function () {
-                    $this.select2("open");
-                }, 10);
+            if (selectedId && selectedText) {
+                const option = new Option(selectedText, selectedId, true, true);
+                $this.append(option).trigger('change');
             }
-        }
-    });
 
+            $this.select2({
+                placeholder: "-- Select --",
+                ajax: {
+                    url: '/PurchaseOrder/GetPODetailItems',
+                    dataType: 'json',
+                    delay: 250,
+                    data: function (params) {
+                        return {
+                            searchTerm: params.term,
+                            page: params.page || 1,
+                            vendorId: vendorId
+                        };
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data.results,
+                            pagination: {
+                                more: data.pagination?.more || false
+                            }
+                        };
+                    }
+                },
+                minimumInputLength: 0,
+                //width: '100%',
+                dropdownAutoWidth: true,
+                dropdownParent: $this.closest('td'),
+                templateResult: function (item) {
+                    if (!item.id) return item.text;
+                    const itemCodeName = item.text || '';
+                    const itemName = item.ItemName || '';
+                    //<div style="width: 45%; font-weight: 600;">${itemCodeName}</div>
+                    return $(`
+                    <div style="display: flex; justify-content: space-between; width: 450px;">
+            
+            <div style="width: 100%; font-size: 12px; color: #666;">${itemName}</div>
+        </div>`);
+                },
+                templateSelection: function (item) {
+                    return item.text || '';
+                }
+            });
+        }, 50);
+    });
 
 
     $('.datetimepickerReceivedDate').datetimepicker({
@@ -4059,31 +4036,53 @@ function updateEmbedSrc(url) {
 //}
 
 $(document).on("change", "#CustomerId", function (e) {
-    var _url = '/PurchaseOrder/LeaseLocationDdl?customerId=' + $(this).val();
+    const customerId = $(this).val();
+
+    // Reset sub-customer dropdown
+    $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
+    $("#SubCustomerList").hide();
+
+    // Reset lease location dropdown
+    $("#LeaseLocationId").empty().append('<option value="">-- Select --</option>');
+
+    if (!customerId) return;
+
+    // Load Lease Locations
     $.ajax({
-        url: _url,
-        type: "Get",
+        url: '/PurchaseOrder/LeaseLocationDdl',
+        type: "POST",
+        data: { customerId: customerId },
         dataType: "json",
-        traditional: true,
-        contentType: "application/json; charset=utf-8",
-        success: function (response, Status, xhr) {
-            if (response.Code == 200 && response.Data != undefined) {
-                $("#LeaseLocationId").empty();
-                $("#LeaseLocationId").append("<option value>-- Select --</option>");
-                if (response.Data.length > 0) {
-                    for (var i = 0; i < response.Data.length; i++) {
-                        $("#LeaseLocationId").append("<option value='" + response.Data[i].Value + "'>" + response.Data[i].Text + "</option>");
-                    }
-                    /*$("#ItemClassId").val(response.Data[0].Value);*/
-                }
+        success: function (response) {
+            if (response.Code === 200 && response.Data?.length > 0) {
+                $.each(response.Data, function (i, item) {
+                    $("#LeaseLocationId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+            }
+        }
+    });
+
+    // Load Sub Customers
+    $.ajax({
+        url: '/JobTicket/GetSubCustomersByParent',
+        type: "POST",
+        data: { parentCustomerId: customerId },
+        dataType: "json",
+        success: function (response) {
+            if (response.Code === 200 && response.Data?.length > 0) {
+                $.each(response.Data, function (i, item) {
+                    $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+                $("#SubCustomerList").removeClass("d-none").show();
+            } else {
+                $("#SubCustomerList").hide();
             }
         },
         error: function () {
-            //NotifyMsg("An error has occured!!!", "danger");
+            $("#SubCustomerList").hide();
         }
     });
 });
-
 // PO Transfer 
 //function Transfer(id) {
 //    var PurchaseOrderId = id;
@@ -4724,7 +4723,7 @@ function SavePOClosedListGrid(e) {
         }
 
         var gridName = "POClosedList";
-      
+
 
         $.ajax({
             url: '/Common/SaveGridColumnWidth',
@@ -4738,7 +4737,7 @@ function SavePOClosedListGrid(e) {
             },
             success: function (response) {
                 if (response.Code == 200) {
-                 //   toastr.success("Grid changes saved successfully.", "Success");
+                    //   toastr.success("Grid changes saved successfully.", "Success");
                 } else {
                     toastr.error("Internal Server Error", "Error");
                 }

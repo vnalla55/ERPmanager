@@ -464,7 +464,8 @@ namespace Rogue.API.Repository
                                                            ItemDescriptionTitle = a.ItemDescription,
                                                            ItemName = a.ItemName,
                                                            GLCodeIdExpenseNonBillable = a.GLCodeIdExpenseNonBillable,
-                                                           ParentItemCodeId = a.ParentItemCodeId
+                                                           ParentItemCodeId = a.ParentItemCodeId,
+                                                           RequiredImageCount = a.RequiredImageCount
                                                        }).FirstOrDefault();
                 if (itemCodeViewModel != null)
                 {
@@ -557,14 +558,14 @@ namespace Rogue.API.Repository
                                                           Text = s.Description,
                                                           Value = s.StatusID.ToString(),
                                                       }).ToList();
-                    //itemCodeViewModel.ListOfCategory = (from cat in db.ItemCategory
-                    //                                    where cat.Status == (int)StatusEnum.Active
-                    //                                    orderby cat.ItemCategoryName ascending
-                    //                                    select new SelectListItem()
-                    //                                    {
-                    //                                        Text = cat.ItemCategoryName,
-                    //                                        Value = cat.ItemCategoryId.ToString(),
-                    //                                    }).ToList();
+                    itemCodeViewModel.ListOfCategory = (from cat in db.ItemCategory
+                                                        where cat.Status == (int)StatusEnum.Active
+                                                        orderby cat.ItemCategoryName ascending
+                                                        select new SelectListItem()
+                                                        {
+                                                            Text = cat.ItemCategoryName,
+                                                            Value = cat.ItemCategoryId.ToString(),
+                                                        }).ToList();
                     //itemCodeViewModel.ListOfItemClass = (from ic in db.ItemClass
                     //                                     where ic.Status == (int)StatusEnum.Active
                     //                                     && ic.ItemCategoryId == itemCodeViewModel.ItemCategoryId
@@ -843,6 +844,8 @@ namespace Rogue.API.Repository
                         itemCode.UpdatedDate = request.UpdatedDate;
                         itemCode.ItemName = request.ItemName;
                         itemCode.ItemDescription = request.ItemDescription;
+                        itemCode.ItemClassId = request.ItemClassId;
+                        itemCode.ItemCodeName = request.ItemCodeName;
                         if (request.GLCodeIdExpenseNonBillable != Guid.Empty && request.GLCodeIdExpenseNonBillable != null)
                             itemCode.GLCodeIdExpenseNonBillable = request.GLCodeIdExpenseNonBillable;
                         if (request.GLCodeIdExpense != Guid.Empty && request.GLCodeIdExpense != null)
@@ -851,9 +854,8 @@ namespace Rogue.API.Repository
                             itemCode.GLCodeIdIncome = request.GLCodeIdIncome;
                         if (request.ItemCategoryId != 0)
                             itemCode.ItemCategoryId = request.ItemCategoryId;
-                        if (request.ItemClassId != 0)
-                            itemCode.ItemClassId = request.ItemClassId;
                         itemCode.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
+                        itemCode.RequiredImageCount = request.RequiredImageCount;
 
                         db.Entry(itemCode).State = EntityState.Modified;
 

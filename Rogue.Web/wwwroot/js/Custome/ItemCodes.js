@@ -476,9 +476,11 @@ $(document).on("submit", "#formVendorTaxRate", function (e) {
             }
             $("#StatusModel #UniqueId").val('');
             $("#StatusModel").modal('hide');
+            $("#divLoading").hide();
         },
         Errors: function () {
             toastr.success("Server get error response.", "Success");
+            $("#divLoading").hide();
         }
     });
     return false;
@@ -2475,7 +2477,6 @@ $(document).on("click", "#btnAddMoreItem", function (e) {
                     if (!option.id) {
                         return option.text;
                     }
-                    // Get the parent label from the data attribute
                     var parentLabel = $(option.element).data('parent-label');
                     var $option = $(
                         '<div style="display: flex; justify-content: space-between;">' +
@@ -2486,7 +2487,8 @@ $(document).on("click", "#btnAddMoreItem", function (e) {
                     return $option;
                 },
                 templateSelection: function (option) {
-                    return option.text;
+                    var label = $(option.element).data('selected-label') || '';
+                    return $('<span>' + label + '</span>');
                 }
             });
 
@@ -2502,6 +2504,13 @@ $(document).on("click", "#btnAddMoreItem", function (e) {
             $("#formItemCodesChild #ItemDescription").val($("#formItemCodes #ItemDescription").val());
             $("#formItemCodesChild #GLCodeIdExpenseNonBillable").val($("#formItemCodes #GLCodeIdExpenseNonBillable").val());
             $("#formItemCodesChild #ParentItemCodeId").val($("#formItemCodes #ItemCodeId").val());
+            let itemName = $('#ItemCodesGridChild td[data-field="ItemName"]').first().text().trim();
+
+            if (itemName !== undefined && itemName !== "") {
+                $("#formItemCodesChild #ItemCodeName")
+                    .val(itemName)
+                    .prop("readonly", true);
+            }
         },
         error: function (jqXHR) {
         },
@@ -2581,7 +2590,8 @@ function EditItemCode(id) {
                     return $option;
                 },
                 templateSelection: function (option) {
-                    return option.text;
+                    var label = $(option.element).data('selected-label') || '';
+                    return $('<span>' + label + '</span>');
                 }
             });
 
@@ -2591,6 +2601,13 @@ function EditItemCode(id) {
             }
             else {
                 $('#AddMoreItem .AttachItemToEmployeeTitle').show();
+            }
+            let itemName = $('#ItemCodesGridChild td[data-field="ItemName"]').first().text().trim();
+
+            if (itemName !== undefined && itemName !== "") {
+                $("#formItemCodesChild #ItemCodeName")
+                    .val(itemName)
+                    .prop("readonly", true);
             }
         },
         error: function (jqXHR) {

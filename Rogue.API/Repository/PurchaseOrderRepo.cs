@@ -1488,12 +1488,111 @@ namespace Rogue.API.Repository
             }
         }
 
+        //public ApiResponseModel GetPurchaseOrderList(SearchRequestModel searchRequest, Guid currentUserId)
+        //{
+        //    try
+        //    {
+        //        // Load default sort from saved grid state if none provided
+        //        var sortInfo = db.GridViewColumnDynamic
+        //            .FirstOrDefault(x => x.UserId == currentUserId && x.GridName == GridNamesEnum.POList.ToString() && x.IsSortApplicable == true);
+
+        //        if (sortInfo != null && (searchRequest.request.Sorts?.Count() ?? 0) == 0)
+        //        {
+        //            searchRequest.request.Sorts = new List<SortDescriptorModel>
+        //    {
+        //        new SortDescriptorModel
+        //        {
+        //            Field = sortInfo.ColumnName,
+        //            Direction = sortInfo.SortDirection
+        //        }
+        //    };
+        //        }
+
+        //        ApiResponseModel response = new ApiResponseModel();
+        //        POListViewModelData poListViewModelData = new POListViewModelData();
+        //        List<POListViewModel> model = new List<POListViewModel>();
+
+        //        db.LoadStoredProc("dbo.SP_Datatable_POList")
+        //          .WithSqlParam("UserId", currentUserId)
+        //          .WithSqlParam("SearchText", searchRequest.searchText ?? string.Empty)
+        //          .WithSqlParam("PageNumber", searchRequest.request.Page)
+        //          .WithSqlParam("PageSize", searchRequest.request.PageSize)
+        //          .ExecuteStoredProc(handler =>
+        //          {
+        //              model = handler.ReadToList<POListViewModel>().ToList();
+
+        //              if (handler.NextResult())
+        //              {
+        //                  var totalResult = handler.ReadToList<TotalCountResult>();
+        //                  poListViewModelData.Total = totalResult.FirstOrDefault()?.TotalCount ?? 0;
+        //              }
+        //          });
+
+        //        // Apply Net Profit Margin to each item
+        //        decimal netProfit = db.POMinNetProfitMarginMaster.FirstOrDefault()?.POProfitMargin ?? 0;
+        //        model.ForEach(p => p.NetProfitMargine = netProfit);
+
+        //        // Apply LINQ filters (searchText, filters, sort, pending-first, paging)
+        //        IQueryable<POListViewModel> filteredList = model.AsQueryable();
+
+        //        //Global SearchText Filtering
+        //        if (!string.IsNullOrEmpty(searchRequest.searchText))
+        //        {
+        //            string searchTextLower = searchRequest.searchText.ToLower();
+
+        //            filteredList = filteredList.Where(e =>
+        //                (e.PurchaseOrderNo != null && e.PurchaseOrderNo.ToLower().Contains(searchTextLower)) ||
+        //                (e.RequestorName != null && e.RequestorName.ToLower().Contains(searchTextLower)) ||
+        //                (e.BillableTypeName != null && e.BillableTypeName.ToLower().Contains(searchTextLower)) ||
+        //                (e.Billed != null && e.Billed.ToLower().Contains(searchTextLower)) ||
+        //                (e.VendorName != null && e.VendorName.ToLower().Contains(searchTextLower)) ||
+        //                e.DaysOpened.ToString().Contains(searchTextLower) ||
+        //                e.PurchasePrice.ToString().Contains(searchTextLower) ||
+        //                (e.SupervisorName != null && e.SupervisorName.ToLower().Contains(searchTextLower)) ||
+        //                (e.LeaseLocationName != null && e.LeaseLocationName.ToLower().Contains(searchTextLower)) ||
+        //                (e.InvoiceNo != null && e.InvoiceNo.ToLower().Contains(searchTextLower)) ||
+        //                (e.BatchNo != null && e.BatchNo.ToLower().Contains(searchTextLower)) ||
+        //                (e.POStatusText != null && e.POStatusText.ToLower().Contains(searchTextLower)) ||
+        //                e.InvoiceAmount.ToString().Contains(searchTextLower) ||
+        //                (e.AssignToName != null && e.AssignToName.ToLower().Contains(searchTextLower)) ||
+        //                (e.POName != null && e.POName.ToLower().Contains(searchTextLower))
+        //            );
+        //        }
+
+        //        //Apply column filters
+        //        filteredList = filteredList.ApplyFiltering(searchRequest.request.Filters);
+
+
+        //        //Sorting
+        //        filteredList = filteredList.ApplySorting(searchRequest.request.Sorts);
+
+        //        //Prioritize Pending status
+        //        filteredList = filteredList.OrderBy(x => x.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
+
+
+        //        //Final data assignment
+        //        poListViewModelData.Data = filteredList.ToList();
+
+        //        response.Data = poListViewModelData;
+        //        return response;
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"PurchaseOrderRepo GetPurchaseOrderList - {ex}");
+        //        return new ApiResponseModel
+        //        {
+        //            Code = (int)HttpStatusCode.InternalServerError,
+        //            Message = CommonString.InternalServerError
+        //        };
+        //    }
+        //}
+
         public ApiResponseModel GetPurchaseOrderList(SearchRequestModel searchRequest, Guid currentUserId)
         {
             try
             {
                 var sortInfo = db.GridViewColumnDynamic.FirstOrDefault(x => x.UserId == currentUserId && x.GridName == GridNamesEnum.POList.ToString() && x.IsSortApplicable == true);
-                if(sortInfo != null && searchRequest.request.Sorts?.Count() == 0)
+                if (sortInfo != null && searchRequest.request.Sorts?.Count() == 0)
                 {
                     searchRequest.request.Sorts.Add(new SortDescriptorModel
                     {
@@ -1555,7 +1654,11 @@ namespace Rogue.API.Repository
             catch (Exception ex)
             {
                 _logger.LogError($"PurchaseOrderRepo GetPurchaseOrderList - {ex}");
-                return null;
+                return new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = CommonString.InternalServerError
+                };
             }
         }
 
@@ -1714,6 +1817,76 @@ namespace Rogue.API.Repository
                 return null;
             }
         }
+
+        //    public ApiResponseModel GetOpenPurchaseOrderList(SearchRequestModel searchRequest, Guid currentUserId)
+        //    {
+        //        try
+        //        {
+        //            ApiResponseModel response = new ApiResponseModel();
+        //            POOpenListViewModelData poOpenListViewModelData = new POOpenListViewModelData();
+        //            List<POOpenListViewModel> model = new List<POOpenListViewModel>();
+        //            db.LoadStoredProc("dbo.SP_Datatable_POOpenList")
+        //                .WithSqlParam("UserId", currentUserId)
+        //                .WithSqlParam("POStatus", (int)POStatusEnum.Open)
+        //                .WithSqlParam("PageNumber", searchRequest.request.Page)
+        //    .WithSqlParam("PageSize", searchRequest.request.PageSize)
+        //   .ExecuteStoredProc((handler) =>
+        //               {
+        //                   model = handler.ReadToList<POOpenListViewModel>().ToList();
+        //                   if (handler.NextResult())
+        //                   {
+        //                       var totalResult = handler.ReadToList<TotalCountResult>();
+        //                       poOpenListViewModelData.Total = totalResult.FirstOrDefault()?.TotalCount ?? 0;
+
+        //	   }
+        //               });
+        //IQueryable<POOpenListViewModel> purchaseOrderListViewModel = model.AsQueryable<POOpenListViewModel>();
+        //string searchText = searchRequest.searchText;
+        //            StringComparison letterEqual = StringComparison.CurrentCultureIgnoreCase;
+        //            if (!string.IsNullOrEmpty(searchRequest.searchText))
+        //            {
+        //                purchaseOrderListViewModel = purchaseOrderListViewModel.Where(e => e.PurchaseOrderNo.Contains(searchText, letterEqual) ||
+        //                 (e.PORecurringTypeName != null && e.PORecurringTypeName.Contains(searchText, letterEqual)) ||
+        //                 (e.Action != null && e.Action.Contains(searchText, letterEqual)) ||
+        //                e.RequestorName.Contains(searchText, letterEqual) ||
+        //               (e.BillableTypeName != null && e.BillableTypeName.Contains(searchText, letterEqual)) ||
+        //               (e.Item != null && e.Item.Contains(searchText, letterEqual)) ||
+        //               //(e.ItemClass != null && e.ItemClass.Contains(searchText, letterEqual)) ||
+        //               (e.VendorName != null && e.VendorName.Contains(searchText, letterEqual)) ||
+        //               (e.SupervisorName != null && e.SupervisorName.Contains(searchText, letterEqual)) ||
+        //               (e.AssignedTo != null && e.AssignedTo.Contains(searchText, letterEqual)) ||
+        //               (e.LeaseLocationName != null && e.LeaseLocationName.Contains(searchText, letterEqual)) ||
+        //               (e.ReceivedItems != null && e.ReceivedItems.Contains(searchText, letterEqual)) ||
+        //               (e.TicketsBilledOut.ToString().Contains(searchText, letterEqual)) ||
+        //               (e.MarkUpPercentage.ToString().Contains(searchText, letterEqual)) ||
+        //               (e.ReceivedStatus != null && e.ReceivedStatus.Contains(searchText, letterEqual)) ||
+        //               (e.Reason != null && e.Reason.Contains(searchText, letterEqual)) ||
+        //                e.ApprovedStatusText.Contains(searchText, letterEqual) ||
+        //               (e.ApprovedBy != null && e.ApprovedBy.Contains(searchText, letterEqual)) ||
+        //               (e.RejectReason != null && e.RejectReason.Contains(searchText, letterEqual)) ||
+        //               e.InvoiceAmount.ToString().Contains(searchText) ||
+        //               (e.POName != null && e.POName.Contains(searchText, letterEqual))
+        //               );
+        //            }
+        //            purchaseOrderListViewModel = purchaseOrderListViewModel.ApplyFiltering(searchRequest.request.Filters);
+        //            purchaseOrderListViewModel = purchaseOrderListViewModel.ApplySorting(searchRequest.request.Sorts);
+        //            //Maintaining the POs with Approved Status as Pending at the top.
+        //            purchaseOrderListViewModel = purchaseOrderListViewModel
+        //.OrderBy(order => order.ApprovedStatus != (int)ApprovedStatusEnum.Pending);
+        //            poOpenListViewModelData.Data = purchaseOrderListViewModel.ToList();
+
+        //            decimal NetProfit = db.POMinNetProfitMarginMaster.FirstOrDefault().POProfitMargin;
+        //            poOpenListViewModelData.Data.ForEach(p => p.NetProfitMargine = NetProfit);
+
+        //            response.Data = poOpenListViewModelData;
+        //            return response;
+        //        }
+        //        catch (Exception ex)
+        //        {
+        //            _logger.LogError($"PurchaseOrderRepo GetOpenPurchaseOrderList - {ex}");
+        //            return null;
+        //        }
+        //    }
 
         public ApiResponseModel GetOpenPurchaseOrderList(SearchRequestModel searchRequest, Guid currentUserId)
         {
@@ -1981,6 +2154,7 @@ namespace Rogue.API.Repository
                                                                      RequestDate = po.RequestDate,
                                                                      PORecurringTypeId = po.PORecurringTypeId,
                                                                      CustomerId = po.CustomerId,
+                                                                     SubCustomerId = po.SubCustomerId,
                                                                      //BillableId = po.BillableId,
                                                                      //ItemCategoryId = po.ItemCategoryId,
                                                                      //ItemClassId = po.ItemClassId,
@@ -2088,9 +2262,34 @@ namespace Rogue.API.Repository
                     if (purchaseOrderViewModel.PurchaseOrderDetailViewModels != null && purchaseOrderViewModel.PurchaseOrderDetailViewModels.Count > 0)
                     {
                         //purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription = listOfItemCode);
+                        var fullItemList = (from ic in db.ItemCode
+                                            where ic.Status == (int)StatusEnum.Active
+                                               && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                               && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
+                                               && ic.ParentItemCodeId == null
+                                            orderby ic.ItemName
+                                            select new ItemCodeSelectListData
+                                            {
+                                                id = ic.ItemCodeId.ToString(),
+                                                text = string.IsNullOrWhiteSpace(ic.ItemCodeName) ? ic.ItemName : ic.ItemCodeName,
+                                                ItemName = ic.ItemName
+                                            }).ToList();
 
-                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p => p.ListOfItemDescription.Add(new ItemCodeSelectListData() { id = p.ItemCodeId.ToString(), text = p.ItemName })
-                                                                                             );
+                        purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(p =>
+                        {
+                            p.ListOfItemDescription = new List<ItemCodeSelectListData>(fullItemList);
+
+
+                            if (!p.ListOfItemDescription.Any(x => x.id == p.ItemCodeId.ToString()))
+                            {
+                                p.ListOfItemDescription.Insert(0, new ItemCodeSelectListData
+                                {
+                                    id = p.ItemCodeId.ToString(),
+                                    text = string.IsNullOrWhiteSpace(p.ItemCodeName) ? p.ItemName : p.ItemCodeName,
+                                    ItemName = p.ItemName
+                                });
+                            }
+                        });
 
                         purchaseOrderViewModel.PurchaseOrderDetailViewModels.ForEach(x => x.IsTaxApply = (from itd in db.ItemTaxRatesDetail
                                                                                                           join itm in db.ItemCode on itd.ItemCodeId equals itm.ItemCodeId
@@ -2176,13 +2375,22 @@ namespace Rogue.API.Repository
                                                                }).ToList();
                     purchaseOrderViewModel.ListOfCustomer = (from c in db.Customer
                                                              join jctbm in db.BranchLocationCustomerMapping on c.CustomerId equals jctbm.CustomerId
-                                                             where c.Status == (int)StatusEnum.Active && jctbm.BranchId == purchaseOrderViewModel.BranchLocationId && (c.ISExceptional == true || c.QuickBookId != null)
+                                                             where c.Status == (int)StatusEnum.Active && jctbm.BranchId == purchaseOrderViewModel.BranchLocationId && (c.ISExceptional == true || c.QuickBookId != null) && c.ParentCustomerId == null
                                                              orderby c.CustomerName ascending
                                                              select new SelectListItem()
                                                              {
                                                                  Text = c.CustomerName,
                                                                  Value = c.CustomerId.ToString(),
                                                              }).ToList();
+                    purchaseOrderViewModel.ListOfSubCustomer = (from sub in db.Customer
+                                                                where sub.Status == (int)StatusEnum.Active
+                                                                      && sub.ParentCustomerId == purchaseOrderViewModel.CustomerId
+                                                                orderby sub.CustomerName
+                                                                select new SelectListItem()
+                                                                {
+                                                                    Text = sub.CustomerName,
+                                                                    Value = sub.CustomerId.ToString()
+                                                                }).ToList();
                     purchaseOrderViewModel.ListOfProjects = (from p in db.Project
                                                              where p.CustomerApprovedSatus == (int)ApprovedStatusEnum.Approved
                                                              && p.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
@@ -2229,7 +2437,7 @@ namespace Rogue.API.Repository
                                                                    //where r.Status == (int)StatusEnum.Active
                                                                where u.Status == (int)StatusEnum.Active
                                                                //&& r.RoleName == "Employee"
-                                                               && u.BranchLocationId == purchaseOrderViewModel.BranchLocationId
+                                                               && ("," + u.BranchLocationIds + ",").Contains("," + purchaseOrderViewModel.BranchLocationId.ToString() + ",")
                                                                orderby u.FirstName + ' ' + u.LastName ascending
                                                                select new SelectListItem()
                                                                {
@@ -2250,6 +2458,8 @@ namespace Rogue.API.Repository
 
                     purchaseOrderViewModel.ListOfBranchLocation = (from bl in db.BranchLocation
                                                                    where bl.Status == (int)StatusEnum.Active
+                                                                         && (bl.BranchLocationName.ToLower() == "midland, tx"
+                                                                             || bl.BranchLocationName.ToLower() == "haltom city, tx")
                                                                    orderby bl.BranchLocationName ascending
                                                                    select new SelectListItem()
                                                                    {
@@ -2732,6 +2942,7 @@ namespace Rogue.API.Repository
                     purchaseOrder.RequestDate = request.RequestDate;
                     purchaseOrder.PORecurringTypeId = request.PORecurringTypeId;
                     purchaseOrder.CustomerId = request.CustomerId;
+                    purchaseOrder.SubCustomerId = request.SubCustomerId;
                     //purchaseOrder.BillableId = request.BillableId;
                     //purchaseOrder.ItemCategoryId = request.ItemCategoryId;
                     //purchaseOrder.ItemClassId = request.ItemClassId;
@@ -3492,8 +3703,18 @@ namespace Rogue.API.Repository
                     //                        Text = u.FirstName + ' ' + u.LastName,
                     //                        Value = u.ID.ToString(),
                     //                    }).ToList(),
+                    //ListOfBranchLocation = (from bl in db.BranchLocation
+                    //                        where bl.Status == (int)StatusEnum.Active
+                    //                        orderby bl.BranchLocationName ascending
+                    //                        select new SelectListItem()
+                    //                        {
+                    //                            Text = bl.BranchLocationName,
+                    //                            Value = bl.BranchId.ToString(),
+                    //                        }).ToList(),
                     ListOfBranchLocation = (from bl in db.BranchLocation
                                             where bl.Status == (int)StatusEnum.Active
+                                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
+                                                      || bl.BranchLocationName.ToLower() == "haltom city, tx")
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {
@@ -6205,7 +6426,8 @@ namespace Rogue.API.Repository
                                                        .Select(dt => new ItemCodeSelectListData
                                                        {
                                                            id = dt.ItemCodeId.ToString(), // Convert GUID to string
-                                                           text = dt.ItemCodeName
+                                                           text = dt.ItemCodeName,
+                                                           ItemName = dt.ItemName
                                                        }).ToList();
 
                     purchaseOrderInvoiceViewModel.PurchaseOrderInvoiceDetailViewModels.ForEach(p => p.ListOfItemDescription = ListOfItemDescription);
@@ -7272,7 +7494,8 @@ namespace Rogue.API.Repository
                                                    .Select(dt => new ItemCodeSelectListData
                                                    {
                                                        id = dt.ItemCodeId.ToString(), // Convert GUID to string
-                                                       text = dt.ItemCodeName
+                                                       text = dt.ItemCodeName,
+                                                       ItemName = dt.ItemName
                                                    }).ToList();
 
                 var vendorId = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == purchaseId).VendorId;
@@ -11167,7 +11390,8 @@ namespace Rogue.API.Repository
                                                                           .Select(dt => new ItemCodeSelectListData
                                                                           {
                                                                               id = dt.ItemCodeId.ToString(), // Convert GUID to string
-                                                                              text = dt.ItemCodeName
+                                                                              text = dt.ItemCodeName,
+                                                                              ItemName = dt.ItemName
                                                                           }).ToList();
                 purchaseOrderInvoiceDetailViewModel.ListOfUOMVendor = (from uomcv in db.UOMforCustomerAndVendor
                                                                            //join b in db.UnitOfMeasureTypeMaster on uomcv.MeasureTypeId equals b.MeasureTypeId into bb
@@ -13779,9 +14003,9 @@ namespace Rogue.API.Repository
                                         join mi in db.MenuItem on rp.MenuItemId equals mi.MenuItemId
                                         join miv in db.MenuItemAction on mi.MenuItemId equals miv.MenuItemId
                                         //where r.Status == (int)StatusEnum.Active
-                                        where u.Status == (int)StatusEnum.Active && mi.MenuItemName == "Purchase Orders" && miv.ActionName == "View"
+                                        where u.Status == (int)StatusEnum.Active/* && mi.MenuItemName == "Purchase Orders" && miv.ActionName == "View"*/
                                         //&& r.RoleName == "Employee"
-                                        && u.BranchLocationId == branchLocationId
+                                        //&& u.BranchLocationId == branchLocationId
                                         orderby u.FirstName + ' ' + u.LastName
                                         select new SelectListItem()
                                         {
@@ -13791,6 +14015,7 @@ namespace Rogue.API.Repository
                     ListOfCustomer = (from c in db.Customer
                                       join jctbm in db.BranchLocationCustomerMapping on c.CustomerId equals jctbm.CustomerId
                                       where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId && (c.ISExceptional == true || c.QuickBookId != null)
+                                      && c.ParentCustomerId == null
                                       orderby c.CustomerName ascending
                                       select new SelectListItem()
                                       {
@@ -13819,12 +14044,13 @@ namespace Rogue.API.Repository
                     .Where(ic => ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                               && ic.Status == (int)StatusEnum.Active
                               && ic.Type == (int)Intuit.Ipp.Data.ItemTypeEnum.Service
-                              && ic.QuickBookId != null
+                              //&& ic.QuickBookId != null
                               && ic.ParentItemCodeId == null)
                     .Select(ic => new
                     {
                         ic.ItemCodeId,
-                        ic.ItemName
+                        ic.ItemName,
+                        ic.ItemCodeName
                     });
 
                 // Apply search filtering using EF.Functions.Like (optimized for SQL)
@@ -13856,15 +14082,16 @@ namespace Rogue.API.Repository
                 var results = itemCodes.Select(ic => new ItemCodeSelectListData
                 {
                     id = ic.ItemCodeId.ToString(),
-                    text = ic.ItemName,
+                    text = string.IsNullOrWhiteSpace(ic.ItemCodeName) ? ic.ItemName : ic.ItemCodeName,
+                    ItemName = ic.ItemName,
                     isbundle = false
                 }).ToList();
 
                 // Check if more pages exist
                 bool hasMore = baseQuery.Skip(page * pageSize).Any();
-                if(page == 1)
+                if (page == 1)
                 {
-                    results.Insert(0, new ItemCodeSelectListData { text = "+ Add New Item", id = "-1" });
+                    results.Insert(0, new ItemCodeSelectListData { ItemName = "+ Add New Item", id = "-1" });
 
                 }
                 response.Data = new ItemCodePaginationModel

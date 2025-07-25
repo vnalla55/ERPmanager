@@ -218,7 +218,20 @@
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
                                                     <label>Branch Location<samp class="text-danger">*</samp></label>
-                                                    @Html.DropDownListFor(p => p.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                    @{
+                                                        var selectedJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.BranchLocationIds);
+                                                    }
+
+                                                    <select id="BranchLocationIds"
+                                                            name="BranchLocationIds"
+                                                            multiple="multiple"
+                                                            class="form-control"
+                                                            data-selected-values='@Html.Raw(selectedJson)'>
+                                                        @foreach (var item in Model.ListOfBranchLocation)
+                                                        {
+                                                            <option value="@item.Value">@item.Text</option>
+                                                        }
+                                                    </select>
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">
@@ -229,8 +242,20 @@
                                             </div>
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
-                                                    @Html.LabelFor(p => p.DepartmentId, "Department")
-                                                    @Html.DropDownListFor(p => p.DepartmentId, new SelectList(Model.ListOfDepartment, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                    @{
+                                                        var selectedDepartmentsJson = Newtonsoft.Json.JsonConvert.SerializeObject(Model.DepartmentIds);
+                                                    }
+
+                                                    <select id="DepartmentIds"
+                                                            name="DepartmentIds"
+                                                            multiple="multiple"
+                                                            class="form-control"
+                                                            data-selected-values='@Html.Raw(selectedDepartmentsJson)'>
+                                                        @foreach (var item in Model.ListOfDepartment)
+                                                        {
+                                                            <option value="@item.Value">@item.Text</option>
+                                                        }
+                                                    </select>
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">

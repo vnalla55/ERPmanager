@@ -56,8 +56,12 @@
                                         <div class="form-group position-relative">
                                             <label for="exampleInputEmail1">Select Branch Location <samp class="text-danger">*</samp></label>
                                             <div class="form-group">
-                                                @Html.DropDownListFor(m => m.BranchLocationId, new SelectList(Model.ListOfBranchLocation, "Value", "Text"), "-- Select --", new { @class = "form-control" })
-                                                @Html.ValidationMessageFor(a => a.BranchLocationId, "", new { @style = "color:red" })
+                                                @Html.DropDownListFor(
+                                                         m => m.BranchLocationIds,
+                                                         new MultiSelectList(Model.ListOfBranchLocation, "Value", "Text"),
+                                                         new { @class = "form-control", multiple = "multiple" }
+                                                         )
+                                                @Html.ValidationMessageFor(a => a.BranchLocationIds, "", new { @style = "color:red" })
                                             </div>
                                         </div>
                                     </div>

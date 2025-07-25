@@ -69,8 +69,8 @@ function AssociatedJobTicketCategory(data) {
     return ItemCategoryName;
 }
 
-function ShowAssociatedJobTicketCategory(id,name) {
-    
+function ShowAssociatedJobTicketCategory(id, name) {
+
     $("#ViewNote .modal-title .modal-title").text(name + " -Associated Job Ticket Category");
     const tableBody = $('#categoryTable tbody');
     tableBody.empty();
@@ -93,8 +93,7 @@ function ShowAssociatedJobTicketCategory(id,name) {
                     tableBody.append(row);
                 });
                 $("#ViewNote").modal('show');
-            } else
-            {
+            } else {
                 toastr.error(res.Message, "Error");
             }
         },
@@ -102,9 +101,9 @@ function ShowAssociatedJobTicketCategory(id,name) {
         },
         complete: function (jqXHR, status) {
         }
- 
 
-    
+
+
     });
 }
 function Edit(Id) {
@@ -158,19 +157,29 @@ $(document).ready(function () {
         PriceSheetValidation();
         e.preventDefault();
         var form = $(this);
+        console.log("Form data:");
+        $('input.category-checkbox:checked').each(function () {
+            console.log($(this).val(), $(this).attr("name"));
+        });
         form.ajaxSubmit({
             beforeSubmit: function (arr, $form, options) {
                 if (!form.valid()) {
                     return false;
                 }
-                else {
-                    let i = 0;
-                    $('input[type="checkbox"]:checked').each(function () {
-                        arr.push({ name: `CategoryIds[${i}]`, value: $(this).val() });
-                        i++;
-                    });
-                    return true;
-                }
+
+                // Push standard form inputs
+                arr.push({ name: "Id", value: $("#Id").val() });
+                arr.push({ name: "JobTicketCategoryId", value: $("#JobTicketCategoryId").val() });
+
+                // Push selected checkboxes
+                $('input.category-checkbox:checked').each(function () {
+                    const val = $(this).val();
+                    if (val) {
+                        arr.push({ name: "CategoryIds", value: val });
+                    }
+                });
+
+                return true;
             },
             success: function (res) {
                 if (res.Code == 200) {
@@ -206,8 +215,7 @@ $(document).ready(function () {
     $(".dropdown-toggle").on("click", function () {
         $(".inner").sortable();
     });
-    $(".viewModelClose").click(function ()
-    {
+    $(".viewModelClose").click(function () {
         $('#PriceSheetGrid').data('kendoGrid').dataSource.read();
     })
     $(document).on("change", "#columname", function (e) {
@@ -545,7 +553,7 @@ function initializeCategoryTreeDropdown() {
             document.querySelectorAll(".dropdown-menu li").forEach(function (li) {
                 const label = li.innerText.toLowerCase();
                 const childUl = li.querySelector('ul');
-                const toggle = li.querySelector('.toggle-icon');
+                const toggle = li.querySelector('.toggle-icon');    
 
                 if (label.includes(query)) {
                     li.style.display = "";
@@ -595,4 +603,3 @@ function initializeCategoryTreeDropdown() {
         }
     }
 }
-

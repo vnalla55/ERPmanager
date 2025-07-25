@@ -1053,5 +1053,30 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
+        //[HttpPost]
+        //public IActionResult AssignEmployeesToBranch(long branchId, List<Guid> employeeIds)
+        //{
+        //    var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+        //    var payload = JsonConvert.SerializeObject(new
+        //    {
+        //        BranchId = branchId,
+        //        EmployeeIds = employeeIds
+        //    });
+
+        //    var response = _apiHelper.PostAsync("BranchLocation/AssignEmployeesToBranch", payload, tokenValue);
+        //    return Json(response);
+        //}
+        [HttpPost]
+        public IActionResult AssignEmployeesToBranch([FromBody] AssignBranchUsersRequest request)
+        {
+            var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+            var payload = JsonConvert.SerializeObject(request);
+
+            var response = _apiHelper.PostAsync("BranchLocation/AssignEmployeesToBranch", payload, tokenValue);
+            return Json(response);
+        }
+
+
     }
 }

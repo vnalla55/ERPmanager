@@ -1,5 +1,7 @@
-﻿using Hangfire;
+﻿using Google.Cloud.Translation.V2;
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
@@ -16,11 +18,13 @@ using Rogue.Common.Models;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
+using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Threading.Tasks;
-
 namespace Rogue.API.Controllers
 {
     [Route("[controller]")]
@@ -166,15 +170,20 @@ namespace Rogue.API.Controllers
                 var jobTicketViewModelRequest = new JobTicketViewModel();
 
                 jobTicketViewModelRequest.JobTicketId = Guid.Parse(request.JobTicketId);
+                jobTicketViewModelRequest.TotalJobTicketAmount = decimal.Parse(request.TotalJobTicketAmount);
                 jobTicketViewModelRequest.JobTicketNo = request.JobTicketNo;
+                jobTicketViewModelRequest.IsSaveAsDraft = request.IsSaveAsDraft == "True" ? true : false;
                 jobTicketViewModelRequest.JobDate = Convert.ToDateTime(request.JobDate);
                 jobTicketViewModelRequest.CustomerId = Convert.ToInt64(request.CustomerId);
+                jobTicketViewModelRequest.SubCustomerId = Convert.ToInt64(request.SubCustomerId);
                 jobTicketViewModelRequest.BillingTypeId = string.IsNullOrEmpty(request.BillingTypeId) ? (Guid?)null : Guid.Parse(request.BillingTypeId);
                 jobTicketViewModelRequest.AFENumber = request.AFENumber;
                 jobTicketViewModelRequest.SupervisorId = string.IsNullOrEmpty(request.SupervisorId) ? (Guid?)null : Guid.Parse(request.SupervisorId);
                 jobTicketViewModelRequest.CustomerForemanId = Guid.Parse(request.CustomerForemanId);
                 jobTicketViewModelRequest.JobClassTypeId = string.IsNullOrEmpty(request.JobClassTypeId) ? (Guid?)null : Guid.Parse(request.JobClassTypeId);
                 jobTicketViewModelRequest.LeaseLocationId = Guid.Parse(request.LeaseLocationId);
+                jobTicketViewModelRequest.ItemClassIdsHeader = request.ItemClassIdsHeader;
+                jobTicketViewModelRequest.ItemClassIds = jobTicketViewModelRequest.GetItemclassIdsByItemClassIdsHeader();
                 jobTicketViewModelRequest.BranchLocationId = Convert.ToInt64(request.BranchLocationId);
                 jobTicketViewModelRequest.Description = request.Description;
                 jobTicketViewModelRequest.ApprovedBy = request.ApprovedBy;
@@ -192,10 +201,89 @@ namespace Rogue.API.Controllers
                 jobTicketViewModelRequest.JobTicketFleetDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketFleetDetailViewModel>>(request.JobTicketFleetDetailViewModels);
                 jobTicketViewModelRequest.JobTicketEquipmentsDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketEquipmentsDetailViewModel>>(request.JobTicketEquipmentsDetailViewModels);
                 jobTicketViewModelRequest.JobTicketHaulDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketHaulDetailViewModel>>(request.JobTicketHaulDetailViewModels);
-                jobTicketViewModelRequest.JobTicketServiceDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketServiceDetailViewModel>>(request.JobTicketServiceDetailViewModels);
+                //jobTicketViewModelRequest.JobTicketServiceDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketServiceDetailViewModel>>(request.JobTicketServiceDetailViewModels);
+                var serviceDTOs = JsonConvert.DeserializeObject<List<JobTicketServiceDetailDTO>>(request.JobTicketServiceDetailViewModels);
+                jobTicketViewModelRequest.JobTicketServiceDetailViewModels = new List<JobTicketServiceDetailViewModel>();
+
+                for (int i = 0; i < serviceDTOs.Count; i++)
+                {
+                    var dto = serviceDTOs[i];
+                    if ((dto.ItemCodeId == null || dto.ItemCodeId == Guid.Empty)
+                        && dto.UploadedImages?.Any() == true
+                        && dto.UploadedImages.First().ItemCodeId != null
+                        && dto.UploadedImages.First().ItemCodeId != Guid.Empty)
+                    {
+                        dto.ItemCodeId = dto.UploadedImages.First().ItemCodeId;
+                    }
+
+                    var model = new JobTicketServiceDetailViewModel
+                    {
+                        Id = dto.Id,
+                        JobTicketId = dto.JobTicketId,
+                        PurchaseOrderId = dto.PurchaseOrderId,
+                        PurchaseOrderDetailId = dto.PurchaseOrderDetailId,
+                        ServiceId = dto.ServiceId,
+                        ServiceName = dto.ServiceName,
+                        Quantity = dto.Quantity,
+                        Rate = dto.Rate,
+                        Amount = dto.Amount,
+                        IsAsset = dto.IsAsset,
+                        ItemCodeId = dto.ItemCodeId,
+                        ItemClassId = dto.ItemClassId,
+                        UploadedImages = new List<JobTicketDocumentsViewModel>()
+                    };
+
+                    if (dto.UploadedImages != null)
+                    {
+                        foreach (var img in dto.UploadedImages)
+                        {
+                            var prefix = $"JobTicketServiceDetailViewModels[{i}].UploadedImages[{dto.UploadedImages.IndexOf(img)}]";
+                            var formFile = Request.Form.Files
+                                .FirstOrDefault(f => f.Name == $"{prefix}.file");
+
+                            model.UploadedImages.Add(new JobTicketDocumentsViewModel
+                            {
+                                DisplayName = img.DisplayName,
+                                Latitude = img.Latitude,
+                                Longitude = img.Longitude,
+                                ItemCodeId = img.ItemCodeId,
+                                PurchaseOrderId = img.PurchaseOrderId,
+                                RowId = img.RowId,
+                                IsTimestamp = img.IsTimestamp,
+                                file = formFile,
+                                CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity),
+                                CreatedOn = DateTime.UtcNow,
+                                DocumentId = img.DocumentId,
+                                Country = img.Country,
+                                Street = img.Street,
+                                CityStateZip = img.CityStateZip,
+                                FormattedDate = img.FormattedDate
+                            });
+                        }
+                    }
+
+                    jobTicketViewModelRequest.JobTicketServiceDetailViewModels.Add(model);
+                }
                 jobTicketViewModelRequest.JobTicketMaterialDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketMaterialDetailViewModel>>(request.JobTicketMaterialDetailViewModels);
                 jobTicketViewModelRequest.JobTicketEmployeeDetailViewModels = JsonConvert.DeserializeObject<List<JobTicketEmployeeDetailViewModel>>(request.JobTicketEmployeeDetailViewModels);
                 jobTicketViewModelRequest.JobTicketDocumentsViewModels = request.JobTicketDocumentsViewModels;
+                if (jobTicketViewModelRequest.JobTicketServiceDetailViewModels != null)
+                {
+                    foreach (var service in jobTicketViewModelRequest.JobTicketServiceDetailViewModels)
+                    {
+                        if (service.UploadedImages != null && service.UploadedImages.Count > 0)
+                        {
+                            foreach (var doc in service.UploadedImages)
+                            {
+                                if (doc.file != null)
+                                {
+                                    doc.CreatedBy = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
+                                    doc.CreatedOn = DateTime.UtcNow;
+                                }
+                            }
+                        }
+                    }
+                }
                 if (jobTicketViewModelRequest.JobTicketDocumentsViewModels != null)
                 {
                     foreach (var item in jobTicketViewModelRequest.JobTicketDocumentsViewModels)
@@ -331,7 +419,7 @@ namespace Rogue.API.Controllers
         /// </remarks>
         [HttpGet]
         [Route("Edit")]
-        public  IActionResult Edit(string jobTicketId)
+        public IActionResult Edit(string jobTicketId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -344,7 +432,7 @@ namespace Rogue.API.Controllers
                     return StatusCode(response.Code, response);
                 }
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                response =  _jobTicketRepo.GetJobTicket(jobTicketId, Guid.Parse(userId));
+                response = _jobTicketRepo.GetJobTicket(jobTicketId, Guid.Parse(userId));
             }
             catch (Exception ex)
             {
@@ -653,13 +741,13 @@ namespace Rogue.API.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("GetEmployeesByTitleId")]
-        public IActionResult GetEmployeesByTitleId(Guid employeTitleId)
+        public IActionResult GetEmployeesByTitleId(Guid employeTitleId, Guid supervisorId, long branchId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                var result = _jobTicketRepo.GetEmployeesByTitleId(employeTitleId, Guid.Parse(userId));
+                var result = _jobTicketRepo.GetEmployeesByTitleId(employeTitleId, Guid.Parse(userId), supervisorId, branchId);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.InternalServerError;
@@ -679,6 +767,26 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+
+        [HttpGet]
+        [Route("GetEffectiveImageCount")]
+        public IActionResult GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var countData = _jobTicketRepo.GetEffectiveImageCount(itemCodeId, afeNumber);
+                response.Data = countData;
+                response.Code = (int)HttpStatusCode.OK;
+                return StatusCode(response.Code, response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetEffectiveImageCount - {ex}");
+                return StatusCode(500, 0);
+            }
+        }
+
         /// <summary>
         /// Adds overtime details for an employee to a job ticket based on the provided customer ID, employee ID, and other parameters.
         /// </summary>
@@ -1184,7 +1292,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetJobticketService")]
-        public IActionResult GetJobticketService(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, bool isAsset, bool IsCheckInProject)
+        public IActionResult GetJobticketService(Guid serviceId, Guid purchaseId, Guid? projectId, long custId, long? subCustomerId, bool isAsset, bool IsCheckInProject, string afeNumber)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1196,7 +1304,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                var result = _jobTicketRepo.GetServicePOItem(serviceId, purchaseId, projectId, custId, isAsset, IsCheckInProject);
+                var result = _jobTicketRepo.GetServicePOItem(serviceId, purchaseId, projectId, custId, subCustomerId, isAsset, IsCheckInProject, afeNumber);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
@@ -1587,7 +1695,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetCustomerData")]
-        public IActionResult GetCustomerData(long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId)
+        public IActionResult GetCustomerData(long branchId, long customerId, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, long? subcustomer, Guid? billingTypeId, string currentAFENumber = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1599,7 +1707,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                response = _jobTicketRepo.GetCustomerData(customerId, jobClassTypeId, leaseLocationId, branchLocationId);
+                response = _jobTicketRepo.GetCustomerData(branchId, customerId, jobClassTypeId, leaseLocationId, branchLocationId, subcustomer, billingTypeId, currentAFENumber);
             }
             catch (Exception ex)
             {
@@ -2128,6 +2236,69 @@ namespace Rogue.API.Controllers
 
         #endregion
 
+        #region Itemclassids mapping Data
+        [HttpPost]
+        [Route("GetJobClassTypesByItemClass")]
+        public IActionResult GetJobClassTypesByItemClass([FromBody] List<long> itemClassIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _jobTicketRepo.GetJobClassTypesByItemClass(itemClassIds);
+                if (result == null || !result.Any())
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = null;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetJobClassTypesByItemClass - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        #endregion
+
+        #region Customers mapping Data
+        [HttpPost]
+        [Route("GetSubCustomersByParent")]
+        public IActionResult GetSubCustomersByParent([FromBody] long parentCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _jobTicketRepo.GetSubCustomersByParent(parentCustomerId);
+                if (result == null || !result.Any())
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = null;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetSubCustomersByParent - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        #endregion
         #region ViewHistoryDetail
         /// <summary>
         /// Retrieves the details of a specific history entry based on the provided history ID.
@@ -3642,12 +3813,12 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetAFEs")]
-        public IActionResult GetAFEs(string afeName, long customerId)
+        public IActionResult GetAFEs(string afeName, long customerId, long subcustomerId, long branchLocationId, Guid jobClassTypeId, Guid billingTypeId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _jobTicketRepo.GetAFEs(afeName, customerId);
+                response = _jobTicketRepo.GetAFEs(afeName, customerId, subcustomerId, branchLocationId, jobClassTypeId, billingTypeId);
             }
             catch (Exception ex)
             {
@@ -3659,5 +3830,54 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
 
+        /// <summary>
+        /// Translate a description to the target language.
+        /// </summary>
+        /// <param name="description">Text to translate</param>
+        /// <param name="targetLanguage">Target language code (e.g., 'es' for Spanish)</param>
+        /// <returns>
+        /// An <see cref="ApiResponseModel"/> containing:
+        /// - A 200 status code if translation is successful.
+        /// - A 500 status code if an exception occurs.
+        /// </returns>
+        [HttpGet]
+        [Route("TranslateDescription")]
+        public IActionResult TranslateDescription(string description, string targetLanguage)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+               
+                response = _jobTicketRepo.TranslateDescription(description, targetLanguage);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"JobTicketController TranslateDescription - {ex}");
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpGet]
+        [Route("RephraseDescription")]
+        public IActionResult RephraseDescription(string description)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _jobTicketRepo.RephraseDescription(description);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController RephraseDescription - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+
+            return StatusCode(response.Code, response);
+        }
     }
 }

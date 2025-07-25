@@ -47,5 +47,6 @@ namespace Rogue.Common.DBModels
         public int ApprovedStatus { get; set; }
         public string ApprovedBy { get; set; }
         public string RejectReason { get; set; }
+        public long? SubCustomerId { get; set; }
     }
 }

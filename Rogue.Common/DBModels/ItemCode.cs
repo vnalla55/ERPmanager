@@ -58,5 +58,6 @@ namespace Rogue.Common.DBModels
         public string ItemFullName { get; set; }
         public Nullable<Guid> GLCodeIdExpenseNonBillable { get; set; }
         public Nullable<Guid> ParentItemCodeId { get; set; }
+        public int RequiredImageCount { get; set; } = 3;
     }
 }

@@ -210,11 +210,29 @@ $(document).ready(function () {
         else {
             grid.hideColumn("JobClassTypeName");
         }
+        if (findValueInArray("GL Code Income", ColumnName)) {
+            grid.showColumn("ListOfGLCodeIncome");
+        }
+        else {
+            grid.hideColumn("ListOfGLCodeIncome");
+        }
         if (findValueInArray("Branches Name", ColumnName)) {
             grid.showColumn("BranchesName");
         }
         else {
             grid.hideColumn("BranchesName");
+        }
+        if (findValueInArray("Billing Type", ColumnName)) {
+            grid.showColumn("BilligTypeName");
+        }
+        else {
+            grid.hideColumn("BilligTypeName");
+        }
+        if (findValueInArray("Item Category", ColumnName)) {
+            grid.showColumn("ItemCategoryName");
+        }
+        else {
+            grid.hideColumn("ItemCategoryName");
         }
         if (findValueInArray("Tax Applicable", ColumnName)) {
             grid.showColumn("TaxApplicable");
@@ -227,6 +245,12 @@ $(document).ready(function () {
         }
         else {
             grid.hideColumn("CreatedDate");
+        }
+        if (findValueInArray("Status", ColumnName)) {
+            grid.showColumn("ApprovedStatus");
+        }
+        else {
+            grid.hideColumn("ApprovedStatus");
         }
 
     });

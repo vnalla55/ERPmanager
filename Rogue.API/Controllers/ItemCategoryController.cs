@@ -98,7 +98,8 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                var isDuplicate = _itemCategoryRepo.IsDuplicateItemCategory(request.ItemCategoryName, request.ItemCategoryId);
+                //var isDuplicate = _itemCategoryRepo.IsDuplicateItemCategory(request.ItemCategoryName, request.ItemCategoryId);
+                var isDuplicate = _itemCategoryRepo.IsDuplicateItemCategoryHierarchyLevel(request.ItemCategoryName?.Trim(), request.ItemCategoryId, request.IsSubCategory ? request.ParentCategoryId : null);
                 if (isDuplicate)
                 {
                     response.Code = (int)HttpStatusCode.AlreadyReported;
@@ -379,7 +380,25 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+
+        [HttpGet]
+        [Route("GetCategoryHierarchyFlat")]
+        public IActionResult GetCategoryHierarchyFlat()
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var flatList = _itemCategoryRepo.GetAllCategoriesFlat();
+                response.Data = flatList;
+                response.Code = (int)HttpStatusCode.OK;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"ItemCategoryController GetCategoryHierarchyFlat - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
     }
-
-
 }

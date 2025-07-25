@@ -230,6 +230,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 TempData["IsListLocation"] = isListlocation;
+
                 ApiResponseModel response = new ApiResponseModel();
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 response = _apiHelper.GetAsync("LeaseLocation/Add", tokenValue);
@@ -250,7 +251,7 @@ namespace Rogue.Web.Controllers
             {
                 _logger.LogError($"LeaseLocation - AddLeaseLocation  {ex.Message}");
                 ViewBag.IsViewOnly = false;
-                return View(new EmployeeTitleViewModel());
+                return View(new LeaseLocationViewModel());
             }
         }
 
@@ -274,7 +275,10 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-
+                if (!string.IsNullOrEmpty(request.BranchsIdsJson))
+                {
+                    request.BranchsIds = JsonConvert.DeserializeObject<List<long>>(request.BranchsIdsJson);
+                }
                 string requestBody = JsonConvert.SerializeObject(request, Newtonsoft.Json.Formatting.Indented);
                 response = _apiHelper.PostAsync("LeaseLocation/Save", requestBody, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -361,11 +365,13 @@ namespace Rogue.Web.Controllers
         [ValidateUserPermission("Delete")]
         public IActionResult Delete(Guid Id)
         {
+            var leaseLocationId = Id.ToString();
             ApiResponseModel response = new ApiResponseModel();
+            var tokenValue = "";
             try
             {
-                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.DeleteAsync("LeaseLocation/Delete?leaselocationId=" + Id, tokenValue);
+                tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.DeleteAsync("LeaseLocation/Delete?leaselocationId=" + leaseLocationId, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     return Json(response);
@@ -378,7 +384,7 @@ namespace Rogue.Web.Controllers
             catch (Exception ex)
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = ex.Message;
+                response.Message = $"{ex.Message}";
 
                 _logger.LogError($"LeaseLocation - Delete  {ex.Message}");
                 return Json(response);
@@ -782,6 +788,46 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"AFENumber - CustomerFilter  {ex.Message}");
                 return Json(response);
             }
+        }
+
+
+        /// <summary>
+        /// Retrieves a list of sub customers.
+        /// </summary>
+        /// <remarks>
+        /// This method sends a GET request to the "LeaseLocation/GetSubCustomersByCustomerId" endpoint to fetch all available sub customers.
+        /// It deserializes the response data into a list of `SelectListItem` objects and returns it as a JSON response.
+        /// </remarks>
+        /// <returns>
+        /// A JSON response containing a list of sub customers as `SelectListItem` objects.
+        /// If an error occurs, it returns a JSON response with an error code and message.
+        /// </returns>
+        [HttpGet]
+        public IActionResult GetSubCustomers(long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var token = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("LeaseLocation/GetSubCustomersByCustomerId?customerId=" + customerId, token);
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(
+                        response.Data.ToString(),
+                        new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All }
+                    );
+                    response.Data = data;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController - GetSubCustomers  {ex.Message}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to fetch subcustomers.";
+            }
+
+            return Json(response);
         }
 
         /// <summary>
@@ -1229,6 +1275,32 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
+        public IActionResult FillLeaseLocationsBySubCustomer(long subCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=" + subCustomerId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    CustomerBranchsLocationsModel data = JsonConvert.DeserializeObject<CustomerBranchsLocationsModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+                    response.Data = data;
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"LeaseLocationController - GetBranchLocation  {ex}");
+                return Json(response);
+            }
+        }
+
 
         [ValidateUserPermission("Delete")]
         public IActionResult AllDelete(List<Guid> ids)

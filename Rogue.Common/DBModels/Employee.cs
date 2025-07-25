@@ -36,7 +36,7 @@ namespace Rogue.Common.DBModels
 
         public string TruckAssociated { get; set; }
 
-        public long BranchLocationId { get; set; }
+        public string BranchLocationIds { get; set; }
 
         public string Location { get; set; }
 
@@ -50,7 +50,7 @@ namespace Rogue.Common.DBModels
 
         public int? Status { get; set; }
 
-        public Guid? DepartmentId { get; set; }
+        public string DepartmentIds { get; set; }
 
         public bool IsDriver { get; set; }
 

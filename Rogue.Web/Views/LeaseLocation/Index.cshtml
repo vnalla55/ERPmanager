@@ -65,13 +65,13 @@
                         <option data-icon="fas fa-ellipsis-v" selected="">Lease Location Name</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Customer Name</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Branch Name</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">AFE # / Property #</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">AFE # / Project #</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Address</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">State</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">County</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">City</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">Latitude</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">Longitude</option>
+                   @*      <option data-icon="fas fa-ellipsis-v" selected="">Latitude</option>
+                        <option data-icon="fas fa-ellipsis-v" selected="">Longitude</option> *@
                         <option data-icon="fas fa-ellipsis-v" selected="">Submitted by</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Updated Date</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
@@ -158,13 +158,13 @@
                         }
                         columns.Bound(c => c.CustomerName).Width(150).Title("Customer Name");//.Filterable(f => f.UI("CustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.BranchName).Width(160).Title("Branch Name").ClientTemplate("#=ShowLeaseLocation(data)#").Filterable(false);
-                        columns.Bound(c => c.AFENumber).Width(160);//.Title("AFE # / Property #").Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                        columns.Bound(c => c.AFENumber).Width(160).Title("AFE # / Project #");//.Filterable(f => f.UI("AFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.Address).Width(280).Title("Address");
                         columns.Bound(c => c.State).Width(120);//.Title("State").Filterable(f => f.UI("StateFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.County).Width(120);//.Title("County").Filterable(f => f.UI("CountryFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.City).Width(120).Title("City");//.Filterable(f => f.UI("CityFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(c => c.Latitude).Width(120).Title("Latitude");
-                        columns.Bound(c => c.Longitude).Width(120).Title("Longitude");
+                      @*   columns.Bound(c => c.Latitude).Width(120).Title("Latitude");
+                        columns.Bound(c => c.Longitude).Width(120).Title("Longitude"); *@
                         columns.Bound(c => c.CreatedByName).Width(150).Title("Submitted by");//.Filterable(f => f.UI("ByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                         columns.Bound(c => c.UpdatedDate).Width(150).Title("Updated Date").ClientTemplate("#= UpdatedDate ? kendo.toString(kendo.parseDate(UpdatedDate), 'MM-dd-yyyy') : '' #");
                         columns.Bound(c => c.ApprovedStatus).Width(120).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);

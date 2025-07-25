@@ -75,6 +75,10 @@ namespace Rogue.Common.Models
         public List<long> BranchIds { get; set; }
 
         public List<string> BranchNameList { get; set; }
+        public CustomerPriceSheetViewModel CustomerPriceSheetDetail { get; set; } = new CustomerPriceSheetViewModel();
+        public AFENumberViewModelData AFENumber { get; set; } = new AFENumberViewModelData();
+        public LeaseLocationViewModelData LeaseLocation { get; set; } = new LeaseLocationViewModelData();
+        public CustomerForemanViewModelData CustomerForeman { get; set; } = new CustomerForemanViewModelData();
 
         public string BranchNames
         {
@@ -177,5 +181,14 @@ namespace Rogue.Common.Models
         public string IsShowUOMStartEndDateInInvoice { get; set; }
         public string PaymentCycle { get; set; }
         public string RejectReason { get; set; }
+    }
+    public class CustomerTreeViewModel
+    {
+        public long CustomerId { get; set; }
+        public long? ParentCustomerId { get; set; }
+        public string CustomerName { get; set; }
+        public string Email { get; set; }
+        public string Address { get; set; }
+        public DateTime? CreatedDate { get; set; }
     }
 }

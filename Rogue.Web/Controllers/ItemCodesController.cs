@@ -59,7 +59,6 @@ namespace Rogue.Web.Controllers
         public IActionResult Index(string isListlocation)
         {
             TempData["IsListLocation"] = isListlocation;
-
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=ItemCodes", tokenValue);
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
@@ -291,6 +290,10 @@ namespace Rogue.Web.Controllers
                     ItemCodeViewModel itemCodeViewModel = new ItemCodeViewModel();
                     itemCodeViewModel.IsCustomerRate = true; //new code Added
                     //itemCodeViewModel.IsAttachItemToEmployeeTitle = true; //new code Added
+                    if (!string.IsNullOrEmpty(name))
+                    {
+                        itemCodeViewModel.ItemName = name;
+                    }
                     return View(itemCodeViewModel);
                 }
             }
@@ -343,6 +346,7 @@ namespace Rogue.Web.Controllers
                 return PartialView("_AddItemCodePartial", new ItemCodeViewModel());
             }
         }
+
 
         /// <summary>
         /// Saves or updates an item code based on the provided view model.

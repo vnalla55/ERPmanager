@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.Serialization;
 
 namespace Rogue.Common.Models
@@ -27,6 +28,7 @@ namespace Rogue.Common.Models
 
         public Guid LeaseLocationId { get; set; }
         public long ItemClassId { get; set; } = 0;
+        public long? SubCustomerId { get; set; }
 
         public long BranchLocationId { get; set; }
 
@@ -97,6 +99,7 @@ namespace Rogue.Common.Models
         public List<JobTicketHaulDetailViewModel> JobTicketHaulDetailViewModels { get; set; }
 
         public JobTicketServiceDetailViewModel JTServiceDetailViewModels { get; set; }
+
         public List<JobTicketServiceDetailViewModel> JobTicketServiceDetailViewModels { get; set; }
 
         public JobTicketMaterialDetailViewModel JTMaterialDetailViewModels { get; set; }
@@ -113,7 +116,10 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfSupervisor { get; set; }
         public long? SelectedItemClassId { get; set; }
         public List<long> ItemClassIds { get; set; }
+        public string ItemClassIdsHeader { get; set; }
+
         public List<SelectListItem> ListOfClass { get; set; }
+        public List<SelectListItem> ListOfSubCustomer { get; set; }
 
         public List<SelectListItem> ListOfBilingType { get; set; }
 
@@ -136,6 +142,44 @@ namespace Rogue.Common.Models
 
         [IgnoreDataMember]
         public string IsViewOnly { get; set; }
+        public Dictionary<string, int> RequiredImageCountPerItemCode { get; set; } = new Dictionary<string, int>();
+
+        public List<LineItemOption> AllLineItems
+        {
+            get
+            {
+                var all = new List<LineItemOption>();
+
+                all.AddRange(JobTicketServiceDetailViewModels?.Select(x => new LineItemOption
+                {
+                    UniqueId = x.Id,
+                    TabName = "Service",
+                    POName = x.POName ?? "No PO",
+                    PurchaseOrderId = x.PurchaseOrderId.ToString() ?? "",
+                    ItemCodeId = x.ServiceId.ToString()
+                }) ?? new List<LineItemOption>());
+
+                all.AddRange(JobTicketEquipmentsDetailViewModels?.Select(x => new LineItemOption
+                {
+                    UniqueId = x.Id,
+                    TabName = "Equipment",
+                    POName = x.POName ?? "No PO",
+                    PurchaseOrderId = x.PurchaseOrderId.ToString() ?? "",
+                    ItemCodeId = x.EquipmentId.ToString()
+                }) ?? new List<LineItemOption>());
+
+                return all;
+            }
+        }
+        public class LineItemOption
+        {
+            public long UniqueId { get; set; }
+            public string TabName { get; set; }
+            public string POName { get; set; }
+            public string PurchaseOrderId { get; set; }
+            public string ItemCodeId { get; set; }
+        }
+
 
         public JobTicketViewModel()
         {
@@ -168,8 +212,32 @@ namespace Rogue.Common.Models
             ListOfCustomTaxRates = new List<CustomTaxRatesListViewModel>();
             ListChangeOrderRequest = new List<SelectListItem>();
             ListOfClass = new List<SelectListItem>();
+            ListOfSubCustomer = new List<SelectListItem>();
             JobTicketDocumentsViewModels = new List<JobTicketDocumentsViewModel>();
 
+        }
+
+        public List<long> GetItemclassIdsByItemClassIdsHeader()
+        {
+            List<long> itemClassIds = new List<long>();
+            if (!string.IsNullOrEmpty(ItemClassIdsHeader))
+            {
+                string[] itemClassIdArray = ItemClassIdsHeader.Split(',');
+                foreach (var item in itemClassIdArray)
+                {
+                    if (long.TryParse(item, out long itemClassId))
+                    {
+                        itemClassIds.Add(itemClassId);
+                    }
+                }
+            }
+            return itemClassIds;
+        }
+
+        public string GetItemClassIdsHeaderByItemclassIds(List<long> itemClassIds)
+        {
+            string itemClassIdsHeader = string.Join(",", itemClassIds);
+            return itemClassIdsHeader;
         }
     }
     public class SelectListJTItemOption
@@ -186,4 +254,5 @@ namespace Rogue.Common.Models
         public Guid LeaseLocationId { get; set; }
         public string LeaseLocationName { get; set; }
     }
+
 }

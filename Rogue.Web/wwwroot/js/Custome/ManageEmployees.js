@@ -115,12 +115,15 @@ $(document).ready(function () {
                 if (res.Code == 200) {
                     window.location.href = "Index";
                     toastr.success(res.Message, "Success");
+                    $("#divLoading").hide();
                 } else {
                     toastr.error(res.Message, "Error");
+                    $("#divLoading").hide();
                 }
             },
             Errors: function () {
                 toastr.success("Server get error response.", "Success");
+                $("#divLoading").hide();
             }
         });
         return false;

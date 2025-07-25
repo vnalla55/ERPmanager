@@ -1,4 +1,134 @@
 ﻿var fileCollection = new Array;
+var latitude = 0;
+var longitude = 0;
+var addre;
+
+async function reverseGeocode(lat, lng) {
+    const url = `https://maps.googleapis.com/maps/api/geocode/json?latlng=${lat},${lng}&key=${googleMapsApiKey}`;
+    try {
+        if (lat == 0 && lng == 0) {
+            return { country: "", state: "", city: "", streetAddress: "" };
+        }
+        const addressData = localStorage.getItem('addressData');
+        if (addressData != null) {
+            const { formattedDate, streetAddress, cityStateZip, country } = JSON.parse(addressData);
+            return { formattedDate, streetAddress, cityStateZip, country };
+        }
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.status !== "OK" || !data.results || data.results.length === 0) {
+            throw new Error("No results found");
+        }
+
+        const result = data.results[0];
+
+        //const result = {
+        //    address_components: [
+        //        {
+        //            long_name: "1600",
+        //            short_name: "1600",
+        //            types: ["street_number"]
+        //        },
+        //        {
+        //            long_name: "Amphitheatre Parkway",
+        //            short_name: "Amphitheatre Pkwy",
+        //            types: ["route"]
+        //        },
+        //        {
+        //            long_name: "Mountain View",
+        //            short_name: "Mountain View",
+        //            types: ["locality", "political"]
+        //        },
+        //        {
+        //            long_name: "Santa Clara County",
+        //            short_name: "Santa Clara County",
+        //            types: ["administrative_area_level_2", "political"]
+        //        },
+        //        {
+        //            long_name: "California",
+        //            short_name: "CA",
+        //            types: ["administrative_area_level_1", "political"]
+        //        },
+        //        {
+        //            long_name: "United States",
+        //            short_name: "US",
+        //            types: ["country", "political"]
+        //        },
+        //        {
+        //            long_name: "94043",
+        //            short_name: "94043",
+        //            types: ["postal_code"]
+        //        }
+        //    ],
+        //    formatted_address: "1600 Amphitheatre Parkway, Mountain View, CA 94043, USA",
+        //    geometry: {
+        //        location: {
+        //            lat: 37.4224764,
+        //            lng: -122.0842499
+        //        },
+        //        location_type: "ROOFTOP",
+        //        viewport: {
+        //            northeast: {
+        //                lat: 37.4238253802915,
+        //                lng: -122.0829009197085
+        //            },
+        //            southwest: {
+        //                lat: 37.4211274197085,
+        //                lng: -122.0855988802915
+        //            }
+        //        }
+        //    },
+        //    place_id: "ChIJ2eUgeAK6j4ARbn5u_wAGqWA",
+        //    types: ["street_address"]
+        //};
+
+        const components = result.address_components;
+
+        let country = "", state = "", city = "", postalCode = "", streetNumber = "", route = "";
+
+        components.forEach(component => {
+            const { types, long_name } = component;
+
+            if (types.includes("country")) {
+                country = long_name;
+            } else if (types.includes("administrative_area_level_1")) {
+                state = long_name;
+            } else if (types.includes("locality")) {
+                city = long_name;
+            } else if (types.includes("postal_code")) {
+                postalCode = long_name;
+            } else if (types.includes("street_number")) {
+                streetNumber = long_name;
+            } else if (types.includes("route")) {
+                route = long_name;
+            }
+        });
+
+        const streetAddress = `${streetNumber} ${route}`.trim();
+        const cityStateZip = `${city} ${state} ${postalCode}`.trim();
+
+        const now = new Date();
+        const formattedDate = now.toLocaleString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            second: "2-digit",
+            hour12: true
+        }).replace(",", "")
+            .replace(" AM", "AM").replace(" PM", "PM").replace(",", " at ");
+        const finalOutput = `${formattedDate}\n${streetAddress}\n${cityStateZip}\n${country}`;
+        console.log(finalOutput);
+        const addre = { formattedDate, streetAddress, cityStateZip, country };
+        localStorage.setItem('addressData', JSON.stringify(addre));
+        return { formattedDate, streetAddress, cityStateZip, country };
+    } catch (error) {
+        console.error("Geocoding failed:", error);
+        return { formattedDate: "", streetAddress: "", cityStateZip: "", country: "" };
+    }
+}
 
 $('#parentHorizontalTab').easyResponsiveTabs({
     type: 'default', //Types: default, vertical, accordion
@@ -41,7 +171,7 @@ function ClearSearchApprovedTicket() {
 
 function fetchJobTicketPrintFilePdf(jobTicketId) {
     console.log("Triggered fetchJobTicketPrintFilePdf for:", jobTicketId); // Debug log
-    debugger; // So you can verify it hits
+    // So you can verify it hits
     $.ajax({
         url: '/JobTicket/GenerateJobTicketPdf',
         type: 'POST',
@@ -126,12 +256,42 @@ function formatTime(timeString) {
 
 
 $(document).ready(function () {
+    $('.ServicesPOListIds').select2();
+    $('#ItemClassIds').select2({
+        placeholder: "--Select--",
+        allowClear: true,
+        width: '100%'
+    });
+    $(".po-dropdown").select2();
+    var selectedArr = [];
+    $('.ServicesPOListIds').each(function () {
+        var selectedval = $(this).val();
+        if (selectedval) {
+            selectedArr.push(selectedval);
+        }
+    });
+    $('.ServicesPOListIds').each(function () {
+        const $select = $(this);
+        $select.find('option').each(function () {
+            const optionVal = $(this).attr('value');
+            if (optionVal && selectedArr.includes(optionVal) && !$select.val()?.includes(optionVal)) {
+                $(this).remove();
+            }
+        });
+    });
 
     $("#CustomerId").select2();
     $("#CustomerForemanId").select2();
+    if (typeof initializeServiceSelect2 === "function") {
+        initializeServiceSelect2('#tblServices');
+        initializeServiceSelect2('.container-fluid');
+    }
     $("#LeaseLocationId").select2();
-    $("#SupervisorId").select2();
 
+    $("#SupervisorId").select2();
+    GetAfeNumber();
+    //initializeServiceSelect2();
+    //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
     PrepareSummary();
 
     var locationOfTab = $("#locationTab").val();
@@ -598,21 +758,68 @@ $(document).ready(function () {
         $('[data-toggle="tooltip"]').tooltip()
     })
 
+    const JobTicketDocumentsViewModels = []; // Track uploaded images with RowId + ItemCodeId
     var fdata = new FormData();
     $(document).on('click', '.previewImage', function () {
-        const fullPreviewImage = document.getElementById('fullPreviewImage');
         const fullPreview = document.getElementById('fullPreview');
         const coords = document.getElementById('fullPreviewCoords');
+        const imgDiv = document.getElementById('forImg');
 
+        // Clear previous image/address
+        imgDiv.innerHTML = "";
+
+        // Get data attributes from clicked image
         const lat = this.getAttribute('data-lat') || 'N/A';
         const lng = this.getAttribute('data-lng') || 'N/A';
         const crby = this.getAttribute('data-crby') || 'N/A';
         const cron = this.getAttribute('data-cron') || 'N/A';
+        const country = this.getAttribute('data-country') || 'N/A';
+        const cityStateZip = this.getAttribute('data-city-state-zip') || 'N/A';
+        const streetAddress = this.getAttribute('data-street') || '';
+        const timestamp = this.getAttribute('data-timestamp') || '';
+        const isTimestamp = this.getAttribute('data-istimestamp') || '';
 
-        fullPreviewImage.src = this.src;
-        coords.innerHTML = `Latitude: ${lat}&nbsp;&nbsp;Longitude: ${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
+        // Create the image element with the original ID
+        const img = document.createElement('img');
+        img.id = "fullPreviewImage";
+        img.src = this.src;
+        img.style.width = "100%";
+        img.style.height = "620px";
+        img.style.display = "block";
+
+        // Create address overlay
+        const addressDiv = document.createElement('div');
+        addressDiv.id = "addressPreview";
+        addressDiv.style.position = "absolute";
+        addressDiv.style.top = "10px";
+        addressDiv.style.right = "10px";
+        addressDiv.style.padding = "5px 10px";
+        addressDiv.style.fontSize = "14px";
+        addressDiv.style.zIndex = "2";
+        addressDiv.style.color = "#ffffff";
+        addressDiv.style.textShadow = "0 0 4px black";
+        addressDiv.style.lineHeight = "1.5";
+        addressDiv.style.whiteSpace = "pre-line";
+        addressDiv.style.fontFamily = `"SF Pro Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+
+        if (country !== 'N/A') {
+            if (isTimestamp == "Yes" || isTimestamp == "") {
+                addressDiv.innerHTML = `${timestamp}<br/>` +
+                    (streetAddress ? `${streetAddress}<br/>` : '') +
+                    `${cityStateZip}<br/>${country}`;
+                imgDiv.appendChild(addressDiv);
+            }
+        }
+
+        imgDiv.appendChild(img);
+        if (isTimestamp == "No") {
+            coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;`
+        } else {
+            coords.innerHTML = `Lat/Long: ${lat}/${lng}&nbsp;&nbsp;CreatedBy: ${crby}&nbsp;&nbsp;CreatedOn: ${cron}`;
+        }
         fullPreview.style.display = 'flex';
     });
+
 
     $(document).on('click', '#closePreview', function () {
         document.getElementById('fullPreview').style.display = 'none';
@@ -653,22 +860,44 @@ $(document).ready(function () {
                 fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
 
                 const previewURL = URL.createObjectURL(file);
+                const index = fileCollection.length - 1;
+                const createdBy = "N/A";
                 const thumbHtml = `
-                <div class="img-box mtp5">
-                    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
-                        <i class="fas fa-times"></i>
-                    </a>
-                    <div class="file-img align-items-center d-table text-center w-100">
-                        <div class="d-table-cell align-middle">
-                            <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                    <div class="img-box mtp5">
+                        <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                            <i class="fas fa-times"></i>
+                        </a>
+                        <div class="file-img align-items-center d-flex text-center w-100">
+                            <div>
+                                <img class="previewImage" 
+                                     src="${previewURL}" 
+                                     alt="${file.name}" 
+                                     style="max-width: 100%; max-height: 100%;" 
+                                     loading="lazy"
+                                     data-lat="${latitude}"
+                                     data-lng="${longitude}"
+                                     data-crby="${createdBy || 'N/A'}" 
+                                     data-cron="${new Date().toLocaleString()}"
+                                     data-street="${addre.streetAddress}"
+                                     data-city-state-zip="${addre.cityStateZip}"
+                                     data-country="${addre.country}"
+                                     data-timestamp="${addre.formattedDate}" />
+                            </div>
                         </div>
-                    </div>
-                    <div class="img-name">${file.name}</div>
-                    <div class="mt-2 text-muted small">
-                        Lat: <br />
-                        Long: 
-                    </div>
-                </div>`;
+                        <div class="img-name">
+                            <input type="text"
+                                   name="JobTicketDocumentsViewModels[${index}].DisplayName"
+                                   class="form-control DisplayName"
+                                   value="${file.name}"
+                                   placeholder="Enter display name" />
+                        </div>
+                        <input type="hidden" name="JobTicketDocumentsViewModels[${index}].FileName" value="${file.name}" class="FileName" />
+                        <div class="pb-1 text-muted small px-2">
+                            Lat/Long: ${latitude} / ${longitude}<br />
+                            CreatedBy: ${createdBy}<br />
+                            CreatedOn: ${new Date().toLocaleString()}
+                        </div>
+                    </div>`;
                 $('#documents .browsebtn').before(thumbHtml);
             }
         })();
@@ -708,38 +937,61 @@ $(document).ready(function () {
             fdata.append(`JobTicketDocumentsViewModels[${fileCollection.length - 1}].file`, file);
 
             const previewURL = URL.createObjectURL(file);
+            const index = fileCollection.length - 1;
+            const createdBy = "N/A";
             const thumbHtml = `
-            <div class="img-box mtp5">
-                <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
-                    <i class="fas fa-times"></i>
-                </a>
-                <div class="file-img align-items-center d-table text-center w-100">
-                    <div class="d-table-cell align-middle">
-                        <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
-                    </div>
-                </div>
-                <div class="img-name">${file.name}</div>
-                <div class="mt-2 text-muted small">
-                    Lat: <br />
-                    Long: 
-                </div>
-            </div>`;
+<div class="img-box mtp5">
+    <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+        <i class="fas fa-times"></i>
+    </a>
+    <div class="file-img align-items-center d-flex text-center w-100">
+        <div>
+            <img class="previewImage" 
+                 src="${previewURL}" 
+                 alt="${file.name}" 
+                 style="max-width: 100%; max-height: 100%;" 
+                 loading="lazy"
+                 data-lat="${latitude}"
+                 data-lng="${longitude}"
+                 data-crby="${createdBy}" 
+                 data-cron="${new Date().toLocaleString()}"
+                 data-street="${addre.streetAddress}"
+                 data-city-state-zip="${addre.cityStateZip}"
+                 data-country="${addre.country}"
+                 data-timestamp="${addre.formattedDate}" />
+        </div>
+    </div>
+    <div class="img-name">
+        <input type="text"
+               name="JobTicketDocumentsViewModels[${index}].DisplayName"
+               class="form-control DisplayName"
+               value="${file.name}"
+               placeholder="Enter display name" />
+    </div>
+    <input type="hidden" name="JobTicketDocumentsViewModels[${index}].FileName" value="${file.name}" class="FileName" />
+    <div class="pb-1 text-muted small px-2">
+        Lat/Long: ${latitude} / ${longitude}<br />
+        CreatedBy: ${createdBy}<br />
+        CreatedOn: ${new Date().toLocaleString()}
+    </div>
+</div>`;
+
             $('#documents .browsebtn').before(thumbHtml);
         })();
     });
     var issaveAsDraft = false;
     var fdata = new FormData();
-    function removeDiv(that, Id) {
-        if (Id !== undefined || Id === '0') {
-            var fileNameToRemove = that.id;
-            fileCollection = fileCollection.filter(function (file) {
-                return file.name !== fileNameToRemove;
-            });
+    //function removeDiv(that, Id) {
+    //    if (Id !== undefined || Id === '0') {
+    //        var fileNameToRemove = that.id;
+    //        fileCollection = fileCollection.filter(function (file) {
+    //            return file.name !== fileNameToRemove;
+    //        });
 
-            $(that).parent('div').remove();
-            return;
-        }
-    }
+    //        $(that).parent('div').remove();
+    //        return;
+    //    }
+    //}
 
     $(document).on("click", "#IsSaveAsDraft", function () {
         issaveAsDraft = true;
@@ -749,71 +1001,168 @@ $(document).ready(function () {
         JobTicketValidation();
         e.preventDefault();
         var form = $(this);
-        var latitude = 0;
-        var longitude = 0;
+        submitFormWithLocation(latitude, longitude);
 
         function submitFormWithLocation(lat, long) {
+
             form.ajaxSubmit({
                 beforeSubmit: function (arr, $form, options) {
                     if (!form.valid()) {
                         return false;
                     }
 
+                    PrepareSummary();
+                    var grandTotalText = $("#lblGrandTotal").text();
+                    var grandTotal = parseFloat(grandTotalText) || 0;
+                    arr.push({ name: "TotalJobTicketAmount", value: grandTotal, type: "decimal" });
                     arr.push({ name: "IsSaveAsDraft", value: issaveAsDraft, type: "bool" });
 
                     var saveArrayIndex = 0;
+
                     $("#documents .img-box").each(function () {
                         if ($(this).find(".IsEdit").length > 0) {
                             var docid = $(this).find(".DocumentId").val();
                             var filename = $(this).find(".FileName").val();
+                            var displayName = $(this).find(".DisplayName").val();
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DocumentId", value: docid });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FileName", value: filename });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                             arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].CityStateZip", value: addre.cityStateZip ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FormattedDate", value: addre.formattedDate ?? '' });
+                            arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                             saveArrayIndex++;
                         }
                     });
 
+                    //var indexz = 0;
+
+                    //$(".uploaded-images-list").each(function () {
+                    //    var $container = $(this);
+                    //    var containerId = $container.attr("id");
+                    //    var match = containerId.match(/^images-container-(\d+)$/);
+                    //    var svcIndex = match ? parseInt(match[1], 10) : null;
+
+                    //    if (svcIndex === null) return;
+
+                    //    if (!serviceImageIndexMap[svcIndex]) {
+                    //        serviceImageIndexMap[svcIndex] = 0;
+                    //    }
+                    //    indexz=$container.find(".uploaded-img-box.IsEdit").length;
+                    //    $container.find(".uploaded-img-box.IsEdit").each(function () {
+                    //        var $box = $(this);
+                    //        var imgIndex = serviceImageIndexMap[svcIndex];
+
+                    //        var fullPath = $box.find("input[name$='.FileName']").val();
+                    //        var fileName = fullPath ? fullPath.split('/').pop() : "";
+                    //        var displayName = $box.find("input[name$='.DisplayName']").val();
+                    //        var latitude = $box.find("input[name$='.Latitude']").val();
+                    //        var longitude = $box.find("input[name$='.Longitude']").val();
+                    //        var itemCodeId = $box.find("input[name$='.ItemCodeId']").val();
+                    //        var purchaseOrderId = $box.find("input[name$='.PurchaseOrderId']").val();
+                    //        var rowId = $box.find("input[name$='.RowId']").val();
+                    //        var documentId = $box.find("input[name$='.DocumentId']").val();
+
+                    //        arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].DocumentId`, value: documentId });
+                    //        arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].FileName`, value: fileName });
+                    //        arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].DisplayName`, value: displayName });
+                    //        arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].Latitude`, value: latitude });
+                    //        arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].Longitude`, value: longitude });
+                    //        arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].ItemCodeId`, value: itemCodeId });
+                    //        arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].PurchaseOrderId`, value: purchaseOrderId });
+                    //        arr.push({ name: `JobTicketServiceDetailViewModels[${svcIndex}].UploadedImages[${imgIndex}].RowId`, value: rowId });
+
+                    //        serviceImageIndexMap[svcIndex]++;
+                    //    });
+                    //});
+
+                    var existingDocsCount = $("#documents .img-box").filter(function () {
+                        return $(this).find(".IsEdit").length > 0;
+                    }).length;
+
                     for (var i = 0; i < fileCollection.length; i++) {
+                        var displayName = $("#documents .img-box").eq(i + existingDocsCount).find(".DisplayName").val();
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Latitude", value: lat });
                         arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Longitude", value: long });
+
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Street", value: addre.streetAddress ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].CityStateZip", value: addre.cityStateZip ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].Country", value: addre.country ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].FormattedDate", value: addre.formattedDate ?? '' });
+                        arr.push({ name: "JobTicketDocumentsViewModels[" + saveArrayIndex + "].DisplayName", value: displayName });
                         saveArrayIndex++;
                     }
+                    //Inject UploadedImages for each Service line item
+                    Object.keys(serviceFiles).forEach((index) => {
+                        const files = serviceFiles[index];
+                        const rowId = $(`#file-input-${index}`).data("rowid");
+                        const poId = $(`#file-input-${index}`).data("poid");
+                        const itemCodeId = getItemCodeIdByIndex(index);
+                        const indexz = $(`#images-container-${index} .uploaded-img-box.IsEdit`).length;
 
+                        files.forEach((file, imgIdx) => {
+                            const $imgBox = $(`#images-container-${index} .img-box`).eq(imgIdx + indexz);
+
+                            const displayName = $imgBox.find(".DisplayName").val() || file.name;
+
+                            const isTimestamp = $imgBox.find(".isTimestamp").val();
+                            arr.push({
+                                name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].file`,
+                                value: file,
+                                type: "file"
+                            });
+
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].DisplayName`, value: displayName });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].ItemCodeId`, value: itemCodeId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].PurchaseOrderId`, value: poId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].RowId`, value: rowId });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].IsTimestamp`, value: isTimestamp });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Latitude`, value: lat });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Longitude`, value: long });
+
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Street`, value: addre.streetAddress ?? '' });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].CityStreetZip`, value: addre.cityStateZip ?? '' });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].Country`, value: addre.country ?? '' });
+                            arr.push({ name: `JobTicketServiceDetailViewModels[${index}].UploadedImages[${imgIdx + indexz}].FormattedDate`, value: addre.formattedDate ?? '' });
+                        });
+                    });
+                    $('#divLoading').show();
                     return true;
                 },
                 success: function (res) {
                     if (res.Code == 200) {
-                        if (issaveAsDraft) {
-                            window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
-                        } else {
-                            window.location.href = "InvoiceTracker?location=JobTicket";
-                        }
+                        $('#divLoading').hide();
+                        window.location.href = "Index?isListlocation=Yes&isApprovedTickets=-1";
                         toastr.success(res.Message, "Success");
                     } else {
+                        $('#divLoading').hide();
                         toastr.error(res.Message, "Error");
                     }
                 },
                 Errors: function () {
+                    $('#divLoading').hide();
                     toastr.error("Server get error response.", "Error");
+
                 }
             });
         }
+        let isValid = true;
 
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                function (position) {
-                    latitude = position.coords.latitude;
-                    longitude = position.coords.longitude;
-                    submitFormWithLocation(latitude, longitude);
-                },
-                function (error) {
-                    submitFormWithLocation(0, 0);
-                }
-            );
-        } else {
-            submitFormWithLocation(0, 0);
+        $('.image-upload-section').each(function () {
+            const min = parseInt($(this).find('input[type="file"]').data("min")) || 0;
+            const uploaded = $(this).find('img.thumbnail').length;
+
+            if (uploaded < min) {
+                isValid = false;
+                //toastr.error(`Each line item must have at least ${min} image(s) uploaded.`);
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
         }
     });
 
@@ -821,16 +1170,32 @@ $(document).ready(function () {
     $(".projectDetail").hide();
 
     $(document).on("click", "#tabSummary", function (e) {
-        //PrepareSummary();
+        PrepareSummary();
     });
 
     $(document).on("click", ".resp-tab-active", function (e) {
         if ($(this).text() == 'Summary') {
-            //PrepareSummary();
+            PrepareSummary();
         }
     });
 
     function PrepareSummary() {
+
+        let isRateVisible = $("th:contains('Rate ($)')").is(":visible");
+        if (!isRateVisible) {
+            isRateVisible = $("input.employeeRate").is(":visible");
+        }
+        let isTaxVisible = isRateVisible
+        //if (!isTaxVisible) {
+        //    isTaxVisible = $("input.IsTaxApply.chkMarkUpMV").is(":visible");
+        //}
+        let isTotalVisible = isRateVisible
+        //if (!isTotalVisible) {
+        //    isTotalVisible = $("input.ttlItem").is(":visible");
+        //}
+
+        console.log(isRateVisible, isTaxVisible, isTotalVisible);
+
         $('#tblEmployeesSumary tbody tr').html("");
         $(".mvempsummryrow").remove();
         var TotalTax = 0;
@@ -886,7 +1251,6 @@ $(document).ready(function () {
                 Employee.Tax = '';
             Employee.StartTime = row.find("td .startTime").attr("style").includes("display: none;") == true ? "" : row.find("td .startTime").val();
             Employee.EndTime = row.find("td .endTime").attr("style").includes("display: none;") == true ? "" : row.find("td .endTime").val();// row.find("td .endTime").val();
-
             Employee.Total = row.find("td .ttlItem").val();
             if (Employee.Total == "" || Employee.Total == undefined) {
                 Employee.Total = row.find("td").eq(7).html();
@@ -909,79 +1273,87 @@ $(document).ready(function () {
                     '<td>' + Employee.StartTime + '</td>' +
                     '<td>' + Employee.EndTime + '</td>' +
                     '<td class="text-right">' + Employee.Hours + '</td>' +
-                    '<td class="text-right">' + parseFloat(Employee.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Employee.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Employee.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Employee.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Employee.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Employee.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Employee.Note + '</td>' +
                     '</tr>';
                 $('#tblEmployeesSumary').append(html);
 
-                var mvhtml = `<div class="row mvempsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
-                <div class="table-column-head">Item Class</div>
-                     ${Employee.ItemClass}
-                         </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    ${Employee.Employee}</div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                                <div class="table-column-head">Title Name</div>
-                                                        ${Employee.TitleName}
-                                                  </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                    ${Employee.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Start Time</div>
-                                        <div class="table-column-content">
-                                           ${Employee.StartTime}
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">End Time</div>
-                                        <div class="table-column-content">
-                                            ${Employee.EndTime}
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Employee.Hours}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Employee.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Employee.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Employee.Total).toFixed(2)}
-                                        </div>
-                                    </div>
+                let mvhtml = `<div class="row mvempsummryrow">
+                        <div class="col-12 col-sm-6 pt-2 mb-3">
+                            <div class="table-column-head">Item Class</div>
+                            <div class="table-column-content">${Employee.ItemClass}</div>
+                        </div>
+                        <div class="col-12 col-sm-6 pt-2 mb-3">
+                            <div class="table-column-head">Employee</div>
+                            <div class="table-column-content">${Employee.Employee}</div>
+                        </div>
+                        <div class="col-12 col-sm-6 pt-2 mb-3">
+                            <div class="table-column-head">Title Name</div>
+                            <div class="table-column-content">${Employee.TitleName}</div>
+                        </div>
+                        <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+                            <div class="table-column-head">UOM</div>
+                            <div class="table-column-content">${Employee.RateType}</div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <div class="table-column-head">Start Time</div>
+                            <div class="table-column-content">${Employee.StartTime}</div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <div class="table-column-head">End Time</div>
+                            <div class="table-column-content">${Employee.EndTime}</div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <div class="table-column-head">Quantity</div>
+                            <div class="table-column-content">${Employee.Hours}</div>
+                        </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+                        <div class="col">
+                            <div class="table-column-head">Rate ($)</div>
+                            <div class="table-column-content">
+                                ${parseFloat(Employee.Rate).toFixed(2)}
                             </div>
-                            <div class="row mvempsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Employee.Note}
+                        </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+                        <div class="col-auto d-flex align-items-center">
+                            <div class="table-single-line">
+                                <div class="row gutter-0">
+                                    <div class="col-auto pt-1">Tax</div>
+                                    <div class="col-auto text-left d-flex align-items-center ml-2">
+                                        <label class="mb-0 ml-2">$ ${Employee.Tax}</label>
                                     </div>
                                 </div>
-                            </div>`;
+                            </div>
+                        </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+                        <div class="col-12 col-sm-12">
+                            <div class="table-column-head">Total ($)</div>
+                            <div class="table-column-content">
+                                ${parseFloat(Employee.Total).toFixed(2)}
+                            </div>
+                        </div>`;
+                }
+
+                mvhtml += `</div>
+                    <div class="row mvempsummryrow">
+                        <div class="col">
+                            <div class="table-column-head">Note</div>
+                            <div class="table-column-content mb-0">
+                                ${Employee.Note}
+                            </div>
+                        </div>
+                    </div>`;
+
                 $(".mvempsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -997,9 +1369,14 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtemp .container-fluid").each(function () {
-            debugger;
+        $("#mobileviewjtemp .container-fluid").each(function (index, element) {
             var row = $(this);
+
+            var totalRows = $("#mobileviewjtemp .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                //return true;
+            }
+
             var Employee = {};
             var skillsSelect = row.find(".listEmployee");
             var skillsETSelect = row.find(".employeeTitle");
@@ -1011,6 +1388,12 @@ $(document).ready(function () {
                 }
                 else
                     Employee.Employee = row.find(".EmployeeName").val();
+            }
+            var itemClassCell = row.find("td").eq(0);
+            if (itemClassCell.find("select").length > 0) {
+                Employee.ItemClass = itemClassCell.find("select option:selected").text();
+            } else {
+                Employee.ItemClass = itemClassCell.text().trim();
             }
             Employee.TitleName = skillsETSelect.find(':selected').text() == '-- Select --' ? "" : skillsETSelect.find(':selected').text();
             if (Employee.TitleName == "" || Employee.TitleName == undefined) {
@@ -1033,24 +1416,29 @@ $(document).ready(function () {
                     Employee.RateType = "";
                 }
             }
-            Employee.Rate = row.find(".employeeRate").val();
-            if (Employee.Rate == "" || Employee.Rate == undefined) {
-                Employee.Rate = row.find("td").eq(4).html();
+            if (isRateVisible) {
+                Employee.Rate = row.find(".employeeRate").val();
+                if (Employee.Rate == "" || Employee.Rate == undefined) {
+                    Employee.Rate = row.find("td").eq(4).html();
+                }
             }
-            if (row.find(".IsTaxApply").is(":checked")) {
-                Employee.Tax = row.find(".lblTaxAmount").text();
-                Employee.Tax = parseFloat(Employee.Tax.replace('$', '')).toFixed(3);
+            if (isTaxVisible) {
+                if (row.find(".IsTaxApply").is(":checked")) {
+                    Employee.Tax = row.find(".lblTaxAmount").text();
+                    Employee.Tax = parseFloat(Employee.Tax.replace('$', '')).toFixed(3);
+                }
+
+                else
+                    Employee.Tax = '';
             }
-            else
-                Employee.Tax = '';
             Employee.StartTime = row.find(".startTime").attr("style").includes("display: none;") == true ? "" : row.find(".startTime").val();
             Employee.EndTime = row.find(".endTime").attr("style").includes("display: none;") == true ? "" : row.find(".endTime").val();// row.find("td .endTime").val();
-
-            Employee.Total = row.find(".ttlItem").val();
-            if (Employee.Total == "" || Employee.Total == undefined) {
-                Employee.Total = row.find("td").eq(6).html();
+            if (isTotalVisible) {
+                Employee.Total = row.find(".ttlItem").val();
+                if (Employee.Total == "" || Employee.Total == undefined) {
+                    Employee.Total = row.find("td").eq(6).html();
+                }
             }
-
             Employee.Note = row.find(".note").val();
             if (Employee.Note == "" || Employee.Note == undefined) {
                 Employee.Note = row.find("td").eq(7).html();
@@ -1058,74 +1446,77 @@ $(document).ready(function () {
                     Employee.Note = "";
                 }
             }
+
             if (Employee.Employee != '' && Employee.Employee != undefined) {
 
                 var mvhtml = `<div class="row mvempsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
-                    <div class="table-column-head">Item Class</div>
-                     ${Employee.ItemClass}
-                         </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                    ${Employee.Employee}</div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                                <div class="table-column-head">Title Name</div>
-                                                        ${Employee.TitleName}
-                                                  </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                    ${Employee.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Start Time</div>
-                                        <div class="table-column-content">
-                                           ${Employee.StartTime}
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">End Time</div>
-                                        <div class="table-column-content">
-                                            ${Employee.EndTime}
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Employee.Hours}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Employee.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Employee.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Employee.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvempsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Employee.Note}
-                                    </div>
-                                </div>
-                            </div>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        <div class="table-column-content">${Employee.ItemClass}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Employee</div>
+        <div class="table-column-content">${Employee.Employee}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Title Name</div>
+        <div class="table-column-content">${Employee.TitleName}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Employee.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Start Time</div>
+        <div class="table-column-content">${Employee.StartTime}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">End Time</div>
+        <div class="table-column-content">${Employee.EndTime}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Employee.Hours}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Employee.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Employee.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Employee.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvempsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Employee.Note}</div>
+    </div>
+</div>`;
                 $(".mvempsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1141,107 +1532,6 @@ $(document).ready(function () {
             }
         });
 
-        //$('#tblContractEmployeesSumary tbody tr').html("");
-        //$("#tblContractEmployee tbody tr").each(function () {
-        //    var row = $(this);
-        //    var ContractEmployee = {};
-        //    var skillsSelect = row.find("td .listConEmployee");
-        //    var skillsCETSelect = row.find("td .employeeTitle");
-        //    var RateSelectText = row.find("td .listConEmpCharges")
-        //    ContractEmployee.Employee = skillsSelect.find(':selected').text();
-        //    if (ContractEmployee.Employee == "" || ContractEmployee.Employee == undefined || ContractEmployee.Employee == "-- Select --") {
-        //        ContractEmployee.Employee = row.find("td").eq(0).html();
-        //        if (ContractEmployee.Employee.length > 1000) {
-        //            ContractEmployee.Employee = "";
-        //        }
-        //    }
-        //    ContractEmployee.TitleName = skillsCETSelect.find(':selected').text();
-        //    if (ContractEmployee.TitleName == "" || ContractEmployee.TitleName == undefined) {
-        //        ContractEmployee.TitleName = row.find("td").eq(1).html();
-        //        if (ContractEmployee.TitleName.length > 250) {
-        //            ContractEmployee.TitleName = "";
-        //        }
-        //    }
-        //    ContractEmployee.Hours = row.find("td .empHours").val();
-        //    if (ContractEmployee.Hours == "" || ContractEmployee.Hours == undefined) {
-        //        ContractEmployee.Hours = row.find("td").eq(2).html();
-        //    }
-        //    ContractEmployee.RateType = RateSelectText.find(':selected').text(); /*$("td .listConEmpCharges option:selected").text();*/
-        //    if (ContractEmployee.RateType == "" || ContractEmployee.RateType == undefined || ContractEmployee.RateType == "-- Select --") {
-        //        ContractEmployee.RateType = row.find("td").eq(3).html();
-        //        if (ContractEmployee.RateType.length > 1000) {
-        //            ContractEmployee.RateType = "";
-        //        }
-        //    }
-        //    ContractEmployee.Rate = row.find("td .employeeRate").val();
-        //    if (ContractEmployee.Rate == "" || ContractEmployee.Rate == undefined) {
-        //        ContractEmployee.Rate = row.find("td").eq(4).html();
-        //    }
-
-        //    ContractEmployee.Tax = row.find("td .lblTaxAmount").text();
-
-        //    ContractEmployee.Note = row.find("td .note").val();
-        //    if (ContractEmployee.Note == "" || ContractEmployee.Note == undefined) {
-        //        ContractEmployee.Note = row.find("td").eq(6).html();
-        //        if (ContractEmployee.Note.length > 210) {
-        //            ContractEmployee.Note = "";
-        //        }
-        //    }
-        //    var html = '';
-        //    html = '<tr>' +
-        //        '<td>' + ContractEmployee.Employee + '</td>' +
-        //        '<td>' + ContractEmployee.TitleName + '</td>' +
-        //        '<td class="text-right">' + ContractEmployee.Hours + '</td>' +
-        //        '<td>' + ContractEmployee.RateType + '</td>' +
-        //        '<td class="text-right">' + ContractEmployee.Rate + '</td>' +
-        //        '<td class="text-right">' + ContractEmployee.Tax + '</td>' +
-        //        '<td>' + ContractEmployee.Note + '</td>' +
-        //        '</tr>';
-        //    $('#tblContractEmployeesSumary').append(html);
-        //});
-
-        //$('#tblPerDiemRequestsSumary tbody tr').html("");
-        //$("#tblPerDiemRequest tbody tr").each(function () {
-        //    var row = $(this);
-        //    var PerDiemRequest = {};
-        //    var skillsSelect = row.find("td .PerDiemRequestEmployee");
-        //    var skillsCETSelect = row.find("td .Date");
-        //    PerDiemRequest.Employee = skillsSelect.find(':selected').text();
-        //    if (PerDiemRequest.Employee == "" || PerDiemRequest.Employee == undefined || PerDiemRequest.Employee == "-- Select --") {
-        //        PerDiemRequest.Employee = row.find("td").eq(0).html();
-        //        if (PerDiemRequest.Employee.length > 1000) {
-        //            PerDiemRequest.Employee = "";
-        //        }
-        //    }
-        //    PerDiemRequest.TitleName = skillsCETSelect.find(':selected').text();
-        //    if (PerDiemRequest.TitleName == "" || PerDiemRequest.TitleName == undefined) {
-        //        PerDiemRequest.TitleName = row.find("td").eq(1).html();
-        //        if (PerDiemRequest.TitleName.length > 250) {
-        //            PerDiemRequest.TitleName = "";
-        //        }
-        //    }
-        //    PerDiemRequest.PerDiemName = row.find("td .PerDiemName").val();
-        //    if (PerDiemRequest.PerDiemName == "" || PerDiemRequest.PerDiemName == undefined) {
-        //        PerDiemRequest.PerDiemName = row.find("td").eq(2).html();
-        //    }
-
-        //    PerDiemRequest.PayDiemRate = row.find("td .PayDiemRate").text();
-
-        //    PerDiemRequest.BillableRate = row.find("td .BillableRate").text();
-
-        //    PerDiemRequest.UOM = row.find("td .UOM").text();
-
-        //    var html = '';
-        //    html = '<tr>' +
-        //        '<td>' + PerDiemRequest.Employee + '</td>' +
-        //        '<td>' + PerDiemRequest.TitleName + '</td>' +
-        //        '<td>' + PerDiemRequest.PerDiemName + '</td>' +
-        //        '<td class="text-right">' + PerDiemRequest.PayDiemRate + '</td>' +
-        //        '<td class="text-right">' + PerDiemRequest.BillableRate + '</td>' +
-        //        '<td>' + PerDiemRequest.UOM + '</td>' +
-        //        '</tr>';
-        //    $('#tblPerDiemRequestsSumary').append(html);
-        //});
 
         $('#tblEquipmentsSumary tbody tr').html("");
         $(".mvequipsummryrow").remove();
@@ -1255,7 +1545,7 @@ $(document).ready(function () {
             } else {
                 Equipments.ItemClass = itemClassCell.text().trim();
             }
-            var skillsSelect = row.find("td #EquipmentsPOListIds");
+            var skillsSelect = row.find("td .EquipmentsPOListIds");
             Equipments.POName = skillsSelect.find(':selected').text();
             if (Equipments.POName == "" || Equipments.POName == undefined || Equipments.POName == "-- Select --") {
                 if (Equipments.POName == "-- Select --" || Equipments.POName.length > 1000) {
@@ -1290,69 +1580,75 @@ $(document).ready(function () {
                     '<td>' + Equipments.IsMarkUp + '</td>' +
                     '<td>' + Equipments.RateType + '</td>' +
                     '<td class="text-right">' + Equipments.Quantity + '</td>' +
-                    '<td class="text-right">' + parseFloat(Equipments.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Equipments.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Equipments.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Equipments.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Equipments.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Equipments.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Equipments.Note + '</td>' +
                     '</tr>';
+
                 $('#tblEquipmentsSumary').append(html);
 
 
                 var mvhtml = `<div class="row mvequipsummryrow">
-                <div class="col-12 col-sm-6 pt-2 mb-3">
-                <div class="table-column-head">Item Class</div>
-                    ${Equipments.ItemClass}
-                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Equipments.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Equipments.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Equipments.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Equipments.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Equipments.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Equipments.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Equipments.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvequipsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Equipments.Note}
-                                    </div>
-                                </div>
-                            </div>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        <div class="table-column-content">${Equipments.ItemClass}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Equipment</div>
+        <div class="table-column-content">${Equipments.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Equipments.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Equipments.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Equipments.Quantity}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Equipments.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Equipments.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Equipments.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvequipsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Equipments.Note}</div>
+    </div>
+</div>`;
                 $(".mvequipsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1368,8 +1664,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtequip .container-fluid").each(function () {
+        $("#mobileviewjtequip .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtequip .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Equipments = {};
             var skillsSelect = row.find("#EquipmentsPOListIdsMV");
             Equipments.POName = skillsSelect.find(':selected').text();
@@ -1399,60 +1699,67 @@ $(document).ready(function () {
             Equipments.Total = row.find(".ttlItem").val();
             if (Equipments.POName != '' && Equipments.POName != undefined) {
                 var mvhtml = `<div class="row mvequipsummryrow">
-                <div class="col-12 col-sm-6 pt-2 mb-3">
-                 <div class="table-column-head">Item Class</div>
-                 ${Equipments.ItemClass}
-                 </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Equipments.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Equipments.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Equipments.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Equipments.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Equipments.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Equipments.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Equipments.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvequipsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Equipments.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        <div class="table-column-content">${Equipments.ItemClass}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Equipment</div>
+        <div class="table-column-content">${Equipments.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Equipments.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Equipments.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Equipments.Quantity}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Equipments.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Equipments.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Equipments.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvequipsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Equipments.Note}</div>
+    </div>
+</div>
+<hr>`;
+
                 $(".mvequipsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1539,69 +1846,73 @@ $(document).ready(function () {
                     '<td>' + Fleet.IsMarkUp + '</td>' +
                     '<td>' + Fleet.RateType + '</td>' +
                     '<td class="text-right">' + Fleet.Hours + '</td>' +
-                    '<td class="text-right">' + parseFloat(Fleet.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Fleet.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Fleet.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Fleet.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Fleet.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Fleet.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Fleet.Note + '</td>' +
                     '</tr>';
                 $('#tblFleetSumary').append(html);
 
-
                 var mvhtml = `<div class="row mvfleetsummryrow">
-                <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
-        ${Fleet.ItemClass}
+        <div class="table-column-content">${Fleet.ItemClass}</div>
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Fleet.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Fleet.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Fleet.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Fleet.Hours}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Fleet.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Fleet.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Fleet.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvfleetsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Fleet.Note}
-                                    </div>
-                                </div>
-                            </div>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Fleet</div>
+        <div class="table-column-content">${Fleet.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Fleet.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Fleet.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Fleet.Hours}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Fleet.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Fleet.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Fleet.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvfleetsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Fleet.Note}</div>
+    </div>
+</div>`;
                 $(".mvfleetsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1616,11 +1927,19 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtfleet .container-fluid").each(function () {
+        $("#mobileviewjtfleet .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtfleet .container-fluid").length;
+            if (!isMobileView) {
+                if (index < (totalRows / 2) + 1) {
+                    return true;
+                }
+            }
             var Fleet = {};
             var skillsSelect = row.find("#FleetPOListIds");
             Fleet.POName = skillsSelect.find(':selected').text();
+            Fleet.ItemClass = row.find(".item-class-dropdown option:selected").text();
+
             if (Fleet.POName == "" || Fleet.POName == undefined || Fleet.POName == "-- Select --") {
                 if (Fleet.POName == "-- Select --" || Fleet.POName.length > 1000) {
                     Fleet.POName = "";
@@ -1672,60 +1991,66 @@ $(document).ready(function () {
 
             if (Fleet.POName != '' && Fleet.POName != undefined) {
                 var mvhtml = `<div class="row mvfleetsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
-        ${Fleet.ItemClass}
+        <div class="table-column-content">${Fleet.ItemClass}</div>
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Fleet.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Fleet.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Fleet.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Fleet.Hours}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Fleet.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Fleet.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Fleet.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvfleetsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Fleet.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Fleet</div>
+        <div class="table-column-content">${Fleet.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Fleet.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Fleet.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Fleet.Hours}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Fleet.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Fleet.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Fleet.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvfleetsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Fleet.Note}</div>
+    </div>
+</div>
+<hr>`;
                 $(".mvfleetsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1786,69 +2111,74 @@ $(document).ready(function () {
                     '<td>' + Haul.IsMarkUp + '</td>' +
                     '<td>' + Haul.RateType + '</td>' +
                     '<td class="text-right">' + Haul.Quantity + '</td>' +
-                    '<td class="text-right">' + parseFloat(Haul.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Haul.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Haul.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Haul.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Haul.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Haul.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Haul.Note + '</td>' +
                     '</tr>';
                 $('#tblHaulSumary').append(html);
 
 
                 var mvhtml = `<div class="row mvhaulsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
-        ${Haul.ItemClass}
+        <div class="table-column-content">${Haul.ItemClass}</div>
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Haul.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Haul.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Haul.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Haul.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Haul.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Haul.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Haul.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvhaulsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Haul.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Haul</div>
+        <div class="table-column-content">${Haul.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Haul.IsMarkUp === true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Haul.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Haul.Quantity}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Haul.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Haul.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Haul.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvhaulsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Haul.Note}</div>
+    </div>
+</div><hr>`;
                 $(".mvhaulsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1863,8 +2193,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjthaul .container-fluid").each(function () {
+        $("#mobileviewjthaul .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjthaul .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Haul = {};
             var skillsSelect = row.find("#HaulPOListIds");
             Haul.POName = skillsSelect.find(':selected').text();
@@ -1894,60 +2228,66 @@ $(document).ready(function () {
             Haul.Total = row.find(".ttlItem").val();
             if (Haul.POName != '' && Haul.POName != undefined) {
                 var mvhtml = `<div class="row mvhaulsummryrow">
-                        <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
-        ${Haul.ItemClass}
+        <div class="table-column-content">${Haul.ItemClass}</div>
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Haul.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Haul.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Haul.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Haul.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Haul.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Haul.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Haul.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvhaulsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Haul.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Haul</div>
+        <div class="table-column-content">${Haul.POName}</div>
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        <div class="table-column-content">${Haul.IsMarkUp == true ? "Yes" : "No"}</div>
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Haul.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Haul.Quantity}</div>
+    </div>`;
+
+                if (isRateVisible) {
+                    mvhtml += `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Haul.Rate).toFixed(2)}</div>
+    </div>`;
+                }
+
+                if (isTaxVisible) {
+                    mvhtml += `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Haul.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>`;
+                }
+
+                if (isTotalVisible) {
+                    mvhtml += `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Haul.Total).toFixed(2)}</div>
+    </div>`;
+                }
+
+                mvhtml += `
+</div>
+<div class="row mvhaulsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Haul.Note}</div>
+    </div>
+</div><hr>`;
+
                 $(".mvhaulsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -1974,7 +2314,8 @@ $(document).ready(function () {
             } else {
                 Service.ItemClass = itemClassCell.text().trim();
             }
-            var skillsSelect = row.find("td #ServicesPOListIds");
+
+            var skillsSelect = row.find("td .ServicesPOListIds");
             Service.POName = skillsSelect.find(':selected').text();
             if (Service.POName == "" || Service.POName == undefined || Service.POName == "-- Select --") {
                 if (Service.POName == "-- Select --" || Service.POName.length > 1000) {
@@ -2000,95 +2341,52 @@ $(document).ready(function () {
             Service.Rate = row.find("td .employeeRate").val();
             Service.Note = row.find("td .note").val();
             Service.Total = row.find("td .ttlItem").val();
+            var Serviceindex = row.data('index');
             if (Service.POName != '' && Service.POName != undefined) {
                 var html = '';
+                var imageshtml = '';
+                $(`#images-container-${Serviceindex} img`).each(function () {
+                    imageshtml += `<div>${$(this).prop('outerHTML')}</div>`;
+                });
                 html = '<tr>' +
+                    '<td>' + Service.ItemClass + '</td>' +
                     '<td>' + Service.POName + '</td>' +
                     //'<td>' + Service.Services + '</td>' +
-                    '<td>' + Service.IsMarkUp + '</td>' +
+                    //'<td>' + Service.IsMarkUp + '</td>' +
                     '<td>' + Service.RateType + '</td>' +
                     '<td class="text-right">' + Service.Quantity + '</td>' +
-                    '<td class="text-right">' + Service.Rate + '</td>' +
-                    '<td class="text-right">' + Service.Tax + '</td>' +
-                    '<td class="text-right">' + Service.Total + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Service.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Service.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Service.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Service.Note + '</td>' +
+                    '</tr>' +
+                    '<tr>' +
+                    '<td colspan="8" style="padding:5px;">' +
+                    '<div class="table-column-head mb-2">Images</div>' +
+                    `<div style="display:flex; gap:5px; flex-wrap:wrap;">${imageshtml}</div>` +
+                    '</td>' +
                     '</tr>';
+
                 $('#tblServicesSumary').append(html);
-
-
-                var mvhtml = `<div class="row mvservicesummryrow">
-                        <div class="col-12 col-sm-6 pt-2 mb-3">
-        <div class="table-column-head">Item Class</div>
-        ${Service.ItemClass}
-    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Service.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Service.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Service.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Service.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Service.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Service.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Service.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvservicesummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Service.Note}
-                                    </div>
-                                </div>
-                            </div>`;
-                $(".mvhaulsummryrow").each(function () {
-                    if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
-                        $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
-                    }
-                });
-                $("#mobileviewjtservicesummaryhead").after(mvhtml);
-
-                if (row.find(".IsTaxApply").is(":checked")) {
-                    TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
-                }
-                SubTotal = SubTotal + (parseFloat(Service.Quantity) * parseFloat(Service.Rate));
+                SubTotal += parseFloat(Service.Total);
             }
         });
 
-        $("#mobileviewjtservice .container-fluid").each(function () {
+        $("#mobileviewjtservice .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtservice .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                //return true;
+            }
             var Service = {};
-            var skillsSelect = row.find("#ServicesPOListIds");
+            var skillsSelect = row.find(".ServicesPOListIds");
+            var itemClassSelect = row.find(".item-class-dropdown");
+            var Serviceindex = row.data('index');
+            if (itemClassSelect.length > 0) {
+                Service.ItemClass = itemClassSelect.find("option:selected").text();
+            } else {
+                Service.ItemClass = "";
+            }
             Service.POName = skillsSelect.find(':selected').text();
             if (Service.POName == "" || Service.POName == undefined || Service.POName == "-- Select --") {
                 if (Service.POName == "-- Select --" || Service.POName.length > 1000) {
@@ -2115,61 +2413,66 @@ $(document).ready(function () {
             Service.Note = row.find(".note").val();
             Service.Total = row.find(".ttlItem").val();
             if (Service.POName != '' && Service.POName != undefined) {
+                var imageshtml = '';
+                $(`#images-container-${Serviceindex} img`).each(function () {
+                    imageshtml += `<div class="mr-2 mb-2" style="display:inline-block;">${$(this).prop('outerHTML')}</div>`;
+                });
                 var mvhtml = `<div class="row mvservicesummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
-                    <div class="table-column-head">Item Class</div>
-                 ${Service.ItemClass}
-                 </div>
-                                     <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Service.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Service.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Service.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Service.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Service.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Service.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Service.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvservicesummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Service.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Item Class</div>
+        ${Service.ItemClass}
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Service</div>
+        ${Service.POName}
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">${Service.RateType}</div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">${Service.Quantity}</div>
+    </div>`
+                mvhtml += `    ${isRateVisible ? `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">${parseFloat(Service.Rate).toFixed(2)}</div>
+    </div>` : ''}
+    ${isTaxVisible ? `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Service.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>` : ''}
+    ${isTotalVisible ? `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">${parseFloat(Service.Total).toFixed(2)}</div>
+    </div>` : ''}`
+
+
+                mvhtml += `
+</div>
+<div class="row mvservicesummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">${Service.Note}</div>
+    </div>
+</div>
+<div class="row mt-3 mvservicesummryrow">
+    <div class="col">
+        <div class="table-column-head mb-2">Images</div>
+        <div class="d-flex flex-wrap align-items-center">
+            ${imageshtml}
+        </div>
+    </div>
+</div><hr>`;
                 $(".mvhaulsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -2180,7 +2483,7 @@ $(document).ready(function () {
                 if (row.find(".IsTaxApply").is(":checked")) {
                     TotalTax = TotalTax + parseFloat(row.find(".txtTaxAmount").val())
                 }
-                SubTotal = SubTotal + (parseFloat(Service.Quantity) * parseFloat(Service.Rate));
+                SubTotal += parseFloat(Service.Total);
             }
         });
 
@@ -2192,9 +2495,9 @@ $(document).ready(function () {
             // Get Item Class name for display
             var itemClassCell = row.find("td").eq(0);
             if (itemClassCell.find("select").length > 0) {
-                Equipments.ItemClass = itemClassCell.find("select option:selected").text();
+                Material.ItemClass = itemClassCell.find("select option:selected").text();
             } else {
-                Equipments.ItemClass = itemClassCell.text().trim();
+                Material.ItemClass = itemClassCell.text().trim();
             }
             var skillsSelect = row.find("td #MaterialPOListIds");
             Material.POName = skillsSelect.find(':selected').text();
@@ -2230,68 +2533,72 @@ $(document).ready(function () {
                     '<td>' + Material.IsMarkUp + '</td>' +
                     '<td>' + Material.RateType + '</td>' +
                     '<td class="text-right">' + Material.Quantity + '</td>' +
-                    '<td class="text-right">' + parseFloat(Material.Rate).toFixed(2) + '</td>' +
-                    '<td class="text-right">' + Material.Tax + '</td>' +
-                    '<td class="text-right">' + parseFloat(Material.Total).toFixed(2) + '</td>' +
+                    (isRateVisible ? '<td class="text-right">' + parseFloat(Material.Rate).toFixed(2) + '</td>' : '') +
+                    (isTaxVisible ? '<td class="text-right">' + Material.Tax + '</td>' : '') +
+                    (isTotalVisible ? '<td class="text-right">' + parseFloat(Material.Total).toFixed(2) + '</td>' : '') +
                     '<td>' + Material.Note + '</td>' +
                     '</tr>';
                 $('#tblMaterialsSumary').append(html);
 
                 var mvhtml = `<div class="row mvmaterialsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
         ${Material.ItemClass}
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Material.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Material.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Material.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Material.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Material.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Material.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Material.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvmaterialsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Material.Note}
-                                    </div>
-                                </div>
-                            </div>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Material</div>
+        ${Material.POName}
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        ${Material.IsMarkUp == true ? "Yes" : "No"} 
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">
+            ${Material.RateType}
+        </div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">
+            ${Material.Quantity}
+        </div>
+    </div>` +
+                    (isRateVisible ? `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">
+            ${parseFloat(Material.Rate).toFixed(2)}
+        </div>
+    </div>` : '') +
+                    (isTaxVisible ? `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Material.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>` : '') +
+                    (isTotalVisible ? `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">
+            ${parseFloat(Material.Total).toFixed(2)}
+        </div>
+    </div>` : '') + `
+</div>
+<div class="row mvmaterialsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">
+            ${Material.Note}
+        </div>
+    </div>
+</div><hr>`;
                 $(".mvmaterialsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -2306,8 +2613,12 @@ $(document).ready(function () {
             }
         });
 
-        $("#mobileviewjtmaterial .container-fluid").each(function () {
+        $("#mobileviewjtmaterial .container-fluid").each(function (index, element) {
             var row = $(this);
+            var totalRows = $("#mobileviewjtmaterial .container-fluid").length;
+            if (index < (totalRows / 2) + 1) {
+                return true;
+            }
             var Material = {};
             var skillsSelect = row.find("#MaterialPOListIds");
             Material.POName = skillsSelect.find(':selected').text();
@@ -2337,60 +2648,64 @@ $(document).ready(function () {
             Material.Total = row.find(".ttlItem").val();
             if (Material.POName != '' && Material.POName != undefined) {
                 var mvhtml = `<div class="row mvmaterialsummryrow">
-                 <div class="col-12 col-sm-6 pt-2 mb-3">
+    <div class="col-12 col-sm-6 pt-2 mb-3">
         <div class="table-column-head">Item Class</div>
         ${Material.ItemClass}
     </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                            ${Material.POName}
-                                    </div>
-                                    <div class="col-12 col-sm-6 pt-2 mb-3">
-                                         <div class="table-column-head">Mark Up</div>
-                                                ${Material.IsMarkUp == true ? "Yes" : "No"} 
-                                         </div>
-                                    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
-                                        <div class="table-column-head">UOM</div>
-                                            <div class="table-column-content">
-                                                ${Material.RateType}
-                                            </div>
-                                    </div>
-                                    <div class="col-12 col-sm-6">
-                                        <div class="table-column-head">Quantity</div>
-                                        <div class="table-column-content">
-                                            ${Material.Quantity}
-                                        </div>
-                                    </div>
-                                    <div class="col">
-                                        <div class="table-column-head">Rate ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Material.Rate).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto d-flex align-items-center">
-                                        <div class="table-single-line">
-                                            <div class="row gutter-0">
-                                                <div class="col-auto pt-1">Tax</div>
-                                                <div class="col-auto text-left d-flex align-items-center ml-2">
-                                                    <label class="mb-0 ml-2">$ ${Material.Tax}</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-12 col-sm-12">
-                                        <div class="table-column-head">Total ($)</div>
-                                        <div class="table-column-content">
-                                            ${parseFloat(Material.Total).toFixed(2)}
-                                        </div>
-                                    </div>
-                            </div>
-                            <div class="row mvmaterialsummryrow">
-                                <div class="col">
-                                    <div class="table-column-head">Note</div>
-                                    <div class="table-column-content mb-0">
-                                        ${Material.Note}
-                                    </div>
-                                </div>
-                            </div><hr>`;
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Material</div>
+        ${Material.POName}
+    </div>
+    <div class="col-12 col-sm-6 pt-2 mb-3">
+        <div class="table-column-head">Mark Up</div>
+        ${Material.IsMarkUp == true ? "Yes" : "No"} 
+    </div>
+    <div class="col-12 col-sm-6 mt-3 mt-sm-0">
+        <div class="table-column-head">UOM</div>
+        <div class="table-column-content">
+            ${Material.RateType}
+        </div>
+    </div>
+    <div class="col-12 col-sm-6">
+        <div class="table-column-head">Quantity</div>
+        <div class="table-column-content">
+            ${Material.Quantity}
+        </div>
+    </div>` +
+                    (isRateVisible ? `
+    <div class="col">
+        <div class="table-column-head">Rate ($)</div>
+        <div class="table-column-content">
+            ${parseFloat(Material.Rate).toFixed(2)}
+        </div>
+    </div>` : '') +
+                    (isTaxVisible ? `
+    <div class="col-auto d-flex align-items-center">
+        <div class="table-single-line">
+            <div class="row gutter-0">
+                <div class="col-auto pt-1">Tax</div>
+                <div class="col-auto text-left d-flex align-items-center ml-2">
+                    <label class="mb-0 ml-2">$ ${Material.Tax}</label>
+                </div>
+            </div>
+        </div>
+    </div>` : '') +
+                    (isTotalVisible ? `
+    <div class="col-12 col-sm-12">
+        <div class="table-column-head">Total ($)</div>
+        <div class="table-column-content">
+            ${parseFloat(Material.Total).toFixed(2)}
+        </div>
+    </div>` : '') + `
+</div>
+<div class="row mvmaterialsummryrow">
+    <div class="col">
+        <div class="table-column-head">Note</div>
+        <div class="table-column-content mb-0">
+            ${Material.Note}
+        </div>
+    </div>
+</div><hr>`;
                 $(".mvmaterialsummryrow").each(function () {
                     if ($(this).next().is("hr") && $(this).is(":last-of-type")) {
                         $(this).next().remove(); // Remove the <hr> after the last .mvempsummryrow
@@ -2404,10 +2719,15 @@ $(document).ready(function () {
                 SubTotal = SubTotal + (parseFloat(Material.Quantity) * parseFloat(Material.Rate));
             }
         });
-
-        $("#lblTaxTotal").text(TotalTax.toFixed(3));
-        $("#lblSubTotal").text(SubTotal.toFixed(2));
-        $("#lblGrandTotal").text((TotalTax + SubTotal).toFixed(2));
+        if (isTotalVisible) {
+            console.log(typeof SubTotal, SubTotal);
+            $("#lblTaxTotal").text((+TotalTax).toFixed(3));
+            $("#lblSubTotal").text((+SubTotal).toFixed(2));
+            $("#lblGrandTotal").text((TotalTax + SubTotal).toFixed(2));
+            $("#TicketTotalHidden").val((TotalTax + SubTotal).toFixed(2));
+        } else {
+            $(".summaryHideWhenUser").hide();
+        }
     }
 
     $(document).on("change", "#BillingTypeId", function (e) {
@@ -3126,6 +3446,12 @@ function ReadParamTransport() {
 }
 
 $(document).ready(function () {
+    $('.listFleetCharges').each(function () {
+        var uomVal = $(this).val();
+        if (uomVal && uomVal !== '' && uomVal !== '-- Select --') {
+            SetFleetRate(this); // Manually trigger rate assignment
+        }
+    });
 
     $("#tblFleet tbody tr").each(function () {
         var row = $(this);
@@ -3144,6 +3470,13 @@ $(document).ready(function () {
             else {
                 row.find('.listFleetCharges').select2('enable', true);
             }
+        }
+    });
+
+    $('.listFleetCharges').each(function () {
+        var uomVal = $(this).val();
+        if (uomVal && uomVal !== '' && uomVal !== '-- Select --') {
+            SetFleetRate(this); // Trigger rate calculation
         }
     });
 
@@ -3736,8 +4069,6 @@ $(document).ready(function () {
         $(".inner").sortable();
     });
     $(".item-class-dropdown").select2();
-
-
     $('.itemClassDropdown').each(function () {
         if ($(this).val()) {
             $(this).trigger('change');
@@ -3746,7 +4077,6 @@ $(document).ready(function () {
 });
 
 function generateInvoice(e) {
-    debugger;
     if ($('#ddlInvType').val() != "0") {
         var _url = '/JobTicket/GenertaeInvoice';
         var IsMulti = $('#IsMultiple').val();
@@ -4283,18 +4613,60 @@ function ClearAllFilters(gridName) {
         }
     }
 }
+async function getLocationAndGeocode() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            async function (position) {
+                latitude = position.coords.latitude;
+                longitude = position.coords.longitude;
+                addre = await reverseGeocode(latitude, longitude);
+            },
+            async function (error) {
+                latitude = 0;
+                longitude = 0;
+                addre = await reverseGeocode(latitude, longitude);
+            }
+        );
+    } else {
+        latitude = 0;
+        longitude = 0;
+        addre = await reverseGeocode(latitude, longitude);
+    }
+}
 
 $(document).ready(function () {
+    localStorage.clear();
+    // Event logger
+    window.triggeredEvents = [];
 
-    GetAfeNumber();
+    const eventTypes = [
+        'click', 'change', 'input', 'submit',
+        'keydown', 'keyup', 'keypress',
+        'mousedown', 'mouseup', 'mousemove',
+        'touchstart', 'touchend', 'touchmove',
+        'focus', 'blur'
+    ];
+
+    eventTypes.forEach(function (type) {
+        $(document).on(type, '*', function (e) {
+            window.triggeredEvents.push({
+                type: e.type,
+                target: e.target.tagName,
+                id: e.target.id || null,
+                class: e.target.className || null,
+                timestamp: new Date().toISOString()
+            });
+        });
+    });
+
+    getLocationAndGeocode();
+    //GetAfeNumber();
     GetTaxes();
-
+    TriggerUOMRateCalculationOnLoad();
     $("#ItemClassId").change(function () {
         dvHidetblclearAll();
         dvHidetblclearAllCard();
     });
-
-
 
     $("#SupervisorId").change(function () {
         $('#tblEmployee tbody').html("");
@@ -4352,27 +4724,54 @@ $(document).ready(function () {
         $('#tblEmployee tbody').html("");
         $('#mobileviewjtemp').html("");
         dvHidetblclearAllCard();
-
+        GetAfeNumber();
     });
 
+    $("#BillingTypeId").change(function () {
+        GetAfeNumber();
+    });
     $("#btnAddEmployee").click(function () {
         var supId = $("#SupervisorId").val();
-        //if (supId == undefined || supId == "") {
-        //    toastr.info("Please select Supervisor", "Validation");
-        //    return;
-        //}
-
+        var isMobileView = window.innerWidth < 768;
+        var branchId = $("#BranchLocationId").val();
         var cusId = $("#CustomerId").val();
+        var subCusId = $("#SubCustomerId").val();
+        var itemClassIds = $("#ItemClassIds").val();
+        var JobClassTypeId = $("#JobClassTypeId").val();
+        var BillingTypeId = $("#BillingTypeId").val();
+        var CustomerForemanId = $("#CustomerForemanId").val();
+        if (branchId == undefined || branchId == "") {
+            toastr.info("Please select Branch Location", "Validation");
+            return;
+        }
+        if (supId == undefined || supId == "") {
+            toastr.info("Please select Supervisor", "Validation");
+            return;
+        }
         if (cusId == undefined || cusId == "") {
             toastr.info("Please select Customer", "Validation");
             return;
         }
-        var JobClassTypeId = $("#JobClassTypeId").val();
+        if (subCusId == undefined || subCusId == "") {
+            toastr.info("Please select SubCustomer", "Validation");
+            return;
+        }
+        if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+            toastr.info("Please select Item Class", "Validation");
+            return;
+        }
         if (JobClassTypeId == undefined || JobClassTypeId == "") {
             toastr.info("Please select Job Type", "Validation");
             return;
         }
-
+        if (BillingTypeId == undefined || BillingTypeId == "") {
+            toastr.info("Please select Billing Type", "Validation");
+            return;
+        }
+        if (CustomerForemanId == undefined || CustomerForemanId == "") {
+            toastr.info("Please select Customer Representative", "Validation");
+            return;
+        }
         if ($("#tblEmployee tr:last .listEmployee").val() == '') {
             toastr.info("Please select employee.", "Validation");
             return;
@@ -4382,29 +4781,27 @@ $(document).ready(function () {
             return;
         }
 
-
         if ($("#tblEmployee tr:last .listEmpCharges").val() == '') {
             toastr.info("Please select UOM.", "Validation");
             return;
         }
 
-        var branchId = $("#BranchLocationId").val();
-        if (branchId == undefined || branchId == "") {
-            toastr.info("Please select Branch", "Validation");
+        var ItemCategories = $("#ItemClassIds").val();
+        if (ItemCategories == undefined || ItemCategories == "") {
+            toastr.info("Please select Item Class", "Validation");
             return;
-        }
-
-        var _url = '/JobTicket/AddEmployee';
+        } var _url = '/JobTicket/AddEmployee';
         $.ajax({
             url: _url,
             type: 'POST',
-            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, branchId: branchId, isMobileUI: false },
+            data: { jobTicketDetailId: 0, customerId: cusId, supervisorId: supId, itemCategories: ItemCategories, branchId: branchId, isMobileUI: isMobileView },
             success: function (result) {
-                $('#tblEmployee').append(result);
-                var that = $("#tblEmployee tbody tr:last");
-                var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
-                JobClassTaxable(that, JobClassType);
-
+                console.log("Employee Add Result:", result);
+                if (isMobileView) {
+                    $('#tblEmployeeMobile').append(result);
+                } else {
+                    $('#tblEmployee').append(result);
+                }
                 $(".listEmployee").select2();
                 $(".listEmpCharges").select2();
                 $(".item-class-dropdown-employee").select2();
@@ -4415,6 +4812,7 @@ $(document).ready(function () {
             }
         });
     });
+
 
     //$("#btnAddContractEmployee").click(function () {
     //    var cusId = $("#CustomerId").val();
@@ -4612,7 +5010,7 @@ $(document).ready(function () {
     //});
 
     // OLD Code 26-5-2023
-    //$(document).on("change", "#EquipmentsPOListIds", function (e) {
+    //$(document).on("change", ".EquipmentsPOListIds", function (e) {
     //    SetEqupmentPoItemToGrid();
     //});
     //$("#btnAddEquipments").click(function () {
@@ -4674,7 +5072,7 @@ $(document).ready(function () {
     //    //    }
     //    //});
     //});
-    //$(document).on("change", "#ServicesPOListIds", function (e) {
+    //$(document).on("change", ".ServicesPOListIds", function (e) {
     //    SetServicesPoItemToGrid();
     //});
     //$("#btnAddMaterial").click(function () {
@@ -4889,6 +5287,7 @@ function GetEmployeeRate(that) {
     var JobClassTypeId = $("#JobClassTypeId").val();
     var LeaseLocationId = $("#LeaseLocationId").val();
     var BranchLocationId = $("#BranchLocationId").val();
+    var SubCustomerId = $("#SubCustomerId").val();
     var EmpId = $(that).val();
     if (supId == "" || EmpId == "") {
         return;
@@ -5056,6 +5455,7 @@ function SetEmployeeRate(that) {
     var LeaseLocationId = $("#LeaseLocationId").val();
     var BranchLocationId = $("#BranchLocationId").val();
     var employeeId = $(that).closest('tr').find(".listEmployee ").val();
+    var SubCustomerId = $("#SubCustomerId").val();
     if (employeeId == undefined) {
         employeeId = $(that).closest('tr').find(".employeeId").val();
     }
@@ -5071,7 +5471,7 @@ function SetEmployeeRate(that) {
         type: "GET",
         traditional: true,
         async: true,
-        data: { customerId: supId, employeeId: EmpId, rateId: rateId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, UserId: employeeId, IsProjectMarkup: IsProjectMarkup },
+        data: { customerId: supId, subCustomerId: SubCustomerId, employeeId: EmpId, rateId: rateId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, UserId: employeeId, IsProjectMarkup: IsProjectMarkup },
         url: '/JobTicket/GetEmployeeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
@@ -5121,70 +5521,71 @@ function SetEmployeeRate(that) {
 
 
 
-function GetEmployeesByTitleId(employeeTitleId, row) {
-    debugger;
-    if (employeeTitleId) {
+function GetEmployeesByTitleId(employeeTitleId, row, supervisorId, branchId) {
+    setTimeout(function () {
+
+        if (!employeeTitleId) {
+            alert("Please select Employee Title");
+            return;
+        }
+
+        if (!supervisorId || supervisorId === "00000000-0000-0000-0000-000000000000") {
+            alert("Please select Supervisor");
+            return;
+        }
+
+        if (!branchId || branchId === "0") {
+            alert("Please select Branch Location");
+            return;
+        }
+
         $.ajax({
             url: "/JobTicket/GetEmployeesByTitleId",
             type: 'GET',
-            data: { employeeTitleId: employeeTitleId },
+            data: {
+                employeeTitleId: employeeTitleId,
+                supervisorId: supervisorId,
+                branchId: branchId
+            },
             success: function (data) {
-                // Find the employee dropdown in the given row
                 var dropdown = row.find('.listEmployee');
-
-                // Store the currently selected value before clearing the options
-                var currentSelection = dropdown.val();
-
-                // Get the existing options
-                var existingOptions = dropdown.find('option').map(function () {
-                    return $(this).val();
-                }).get();
-
-                // Check if the new options are different from the existing ones
-                var isSameOptions = data.length === existingOptions.length && data.every(emp => existingOptions.includes(emp.Value));
-
-                if (!isSameOptions) {
-                    // Clear the dropdown and append new options
-                    dropdown.empty();
-                    dropdown.append('<option value="">-- Select --</option>');
-
-                    // Add new employee options
-                    $.each(data, function (index, employee) {
-                        dropdown.append('<option value="' + employee.Value + '">' + employee.Text + '</option>');
-                    });
-
-                    // If the previous selection is still valid, keep it selected
-                    if (currentSelection && dropdown.find('option[value="' + currentSelection + '"]').length > 0) {
-                        dropdown.val(currentSelection);
-                    }
-                }
+                dropdown.empty().append('<option value="">-- Select --</option>');
+                $.each(data, function (index, employee) {
+                    dropdown.append('<option value="' + employee.Value + '">' + employee.Text + '</option>');
+                });
             },
             error: function (xhr, status, error) {
-                alert('Error fetching employees: ' + error);
+                console.error("Error fetching employees:", error);
+                alert("Could not load employee list.");
             }
         });
-    } else {
-        alert('Please select a valid employee title.');
-    }
+    }, 200); // Let the DOM settle
 }
 
 
 $("#AFENumber").autocomplete({
     source: function (request, response) {
-        var _url = "/JobTicket/GetAFEs?afeName=" + $('#AFENumber').val() + "&customerId=" + $("#CustomerId").val();
+        var branchId = $("#BranchLocationId").val();
+        var customer = $("#CustomerId").val();
+        var subcustomer = $("#SubCustomerId").val();
+        //var leaseId = $("#LeaseLocationId").val();
+        var jobTypeId = $("#JobClassTypeId").val();
+        var billingTypeId = $("#BillingTypeId").val();
+        var _url = "/JobTicket/GetAFEs?afeName=" + encodeURIComponent(request.term) + "&customerId=" + customer + "&subcustomerId=" + subcustomer + "&branchLocationId=" + branchId + "&jobClassTypeId=" + jobTypeId + "&billingTypeId=" + billingTypeId;
         $.ajax({
             url: _url,
             global: false,
             success: function (data) {
-                if (data != undefined && data.length > 0) {
+                if (data && data.length > 0) {
+                    let counter = 1;
                     response($.map(data, function (item) {
                         return {
-                            label: item.AFENumber,
+                            label: counter++ + ". " + item.AFENumber,
                             value: item.AFENumber,
                             LeaseLocationId: item.LeaseLocationId,
                             LeaseLocationName: item.LeaseLocationName
                         };
-                    }))
+                    }));
                 }
             },
             error: function (XMLHttpRequest, textStatus, errorThrown) {
@@ -5197,7 +5598,7 @@ $("#AFENumber").autocomplete({
     },
     select: function (event, ui) {
         $("#LeaseLocationId").val(ui.item.LeaseLocationId.toUpperCase()).trigger('change.select2');
-    },
+    }
     //minLength: 3
 }).autocomplete("instance")._renderItem = function (ul, item) {
     return $("<li>")
@@ -5205,17 +5606,19 @@ $("#AFENumber").autocomplete({
             + item.LeaseLocationName + "</em></div>")
         .appendTo(ul);
 };
-
 function GetPrediemData(element) {
-
     var employeeTitleId = $(element).val();
     var that = $(element).closest('tr');
 
-
-
     var empId = $(that).closest('tr').find(".listEmployee").val();
     if (employeeTitleId && (empId == '' || empId == undefined)) {
-        GetEmployeesByTitleId(employeeTitleId, that);
+        var supervisorId = $('#SupervisorId').val();
+        var branchId = $('#BranchLocationId').val();
+        console.log('supid', supervisorId);
+        console.log('branchid', branchId);
+        if (supervisorId && branchId) {
+            GetEmployeesByTitleId(employeeTitleId, that, supervisorId, branchId);
+        }
     }
     $(that).closest('tr').find(".empHours").val(0);
     $(that).closest('tr').find(".employeeRate").val(0.00);
@@ -5334,6 +5737,9 @@ function GetPrediemData(element) {
         var ProjectId = $("#ProjectId").val();
         var cusId = $("#CustomerId").val();
         var employeeTitleId = $(that).closest('tr').find(".employeeTitle").val();
+        var subCusId = $("#SubCustomerId").val();
+        if (subCusId != undefined && subCusId > 0)
+            cusId = subCusId;
 
         var _url = '/JobTicket/GetEmployeeUOM';
         $.ajax({
@@ -5632,6 +6038,18 @@ function GetEquipmentRate(that) {
             }
         },
         error: function (e) {
+        }
+    });
+}
+function TriggerUOMRateCalculationOnLoad() {
+    $('#tblEquipments tbody tr').each(function () {
+        const $row = $(this);
+        const selectedUOM = $row.find('.listEquipCharges').val();
+        const isUOMSelected = selectedUOM !== "" && selectedUOM !== null && selectedUOM !== undefined;
+
+        if (isUOMSelected) {
+            // Manually trigger onchange
+            $row.find('.listEquipCharges').trigger('change');
         }
     });
 }
@@ -6032,6 +6450,7 @@ function EditService(that) {
                 $('#tblServices > tbody > tr').eq(index).before(result);
             else
                 $('#tblServices > tbody > tr').eq(index - 1).after(result);
+
             $(".listService").select2();
             $(".listEquipCharges").select2();
         },
@@ -6040,7 +6459,7 @@ function EditService(that) {
         complete: function (jqXHR, status) {
         }
     });
-};
+}
 
 function EditMaterial(that) {
     var POId = $("#PurchaseOrderId").val();
@@ -6085,7 +6504,13 @@ function GetAfeNumber() {
         /*toastr.error("Please select Customer", "error");*/
         return;
     }
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
     var leaseId = $("#LeaseLocationId").val();
+    var jobTypeId = $("#JobClassTypeId").val();
+    var billingTypeId = $("#BillingTypeId").val();
+    var currentAFENumber = $("#AFENumber").val();
+    //if(leaseId != null)
     //if (leaseId == undefined || leaseId == "") {
     //    /*toastr.error("Please select Lease Location", "error");*/
     //    return;
@@ -6095,9 +6520,12 @@ function GetAfeNumber() {
         url: _url,
         type: 'POST',
         dataType: 'json',
-        data: { custId: cusId, leaseLocId: leaseId },
+        data: {
+            branchId: branchId, custId: cusId, leaseLocId: leaseId, subcustomer: subCusId, jobClassTypeId: jobTypeId, billingTypeId: billingTypeId, currentAFENumber: currentAFENumber
+        },
         success: function (res) {
-            if (res.Code == 200) {
+            if (res.Code == 200 && res.Data) {
+
                 if (res.Data.AFENumber != null) {
                     $("#AFENumber").val(res.Data.AFENumber);
                 }
@@ -6122,30 +6550,67 @@ function GetAfeNumber() {
                     $("#CustomTaxName").val('');
                 }
                 if (res.Data.ListOfCustomerForeman != undefined && res.Data.ListOfCustomerForeman != null) {
-                    $("#CustomerForemanId").empty();
-                    $("#CustomerForemanId").append("<option value>-- Select --</option>");
-                    if (res.Data.ListOfCustomerForeman.length > 0) {
-                        for (var i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
-                            $("#CustomerForemanId").append("<option value='" + res.Data.ListOfCustomerForeman[i].Value + "'>" + res.Data.ListOfCustomerForeman[i].Text + "</option>");
+                    const existingValues = new Set();
+                    $("#CustomerForemanId option").each(function () {
+                        const val = $(this).attr("value");
+                        if (val) existingValues.add(val.toUpperCase());
+                    });
+
+                    const newValues = new Set();
+                    const newOptions = ["<option value>-- Select --</option>"];
+
+                    for (let i = 0; i < res.Data.ListOfCustomerForeman.length; i++) {
+                        const item = res.Data.ListOfCustomerForeman[i];
+                        newOptions.push(`<option value='${item.Value}'>${item.Text}</option>`);
+                        newValues.add(item.Value.toUpperCase());
+                    }
+
+                    const setsAreDifferent = existingValues.size !== newValues.size ||
+                        [...newValues].some(val => !existingValues.has(val));
+
+                    if (setsAreDifferent) {
+                        $("#CustomerForemanId").empty().html(newOptions.join(''));
+
+                        const custForemanId = $('.hdnCustomerForemanId').val();
+                        if (custForemanId && custForemanId !== "00000000-0000-0000-0000-000000000000") {
+                            $("#CustomerForemanId").val(custForemanId.toUpperCase()).trigger('change');
                         }
-                        var custForemanId = $('.hdnCustomerForemanId').val();
-                        if (custForemanId != undefined && custForemanId != "00000000-0000-0000-0000-000000000000")
-                            $("#CustomerForemanId").val(custForemanId.toUpperCase());
                     }
                 }
+
+
                 if (res.Data.ListOfLeaseLocation != undefined && res.Data.ListOfLeaseLocation != null) {
-                    $("#LeaseLocationId").empty();
-                    $("#LeaseLocationId").append("<option value>-- Select --</option>");
-                    var isLeaseLocationExist = false;
-                    if (res.Data.ListOfLeaseLocation.length > 0) {
-                        for (var i = 0; i < res.Data.ListOfLeaseLocation.length; i++) {
-                            if (res.Data.LeaseLocationId.toUpperCase() == res.Data.ListOfLeaseLocation[i].Value.toUpperCase()) {
-                                var isLeaseLocationExist = true;
-                            }
-                            $("#LeaseLocationId").append("<option value='" + res.Data.ListOfLeaseLocation[i].Value + "'>" + res.Data.ListOfLeaseLocation[i].Text + "</option>");
+                    const existingValues = new Set();
+                    $("#LeaseLocationId option").each(function () {
+                        const val = $(this).attr("value");
+                        if (val) existingValues.add(val.toLowerCase());
+                    });
+
+                    const newValues = new Set();
+                    const newOptions = ["<option value>-- Select --</option>"];
+                    let isLeaseLocationExist = false;
+
+                    for (let i = 0; i < res.Data.ListOfLeaseLocation.length; i++) {
+                        const item = res.Data.ListOfLeaseLocation[i];
+                        newOptions.push(`<option value='${item.Value}'>${item.Text}</option>`);
+                        newValues.add(item.Value.toLowerCase());
+
+                        if (res.Data.LeaseLocationId && res.Data.LeaseLocationId.toLowerCase() === item.Value.toLowerCase()) {
+                            isLeaseLocationExist = true;
                         }
-                        if (isLeaseLocationExist)
-                            $("#LeaseLocationId").val(res.Data.LeaseLocationId.toUpperCase());
+                    }
+
+                    const setsAreDifferent = existingValues.size !== newValues.size ||
+                        [...newValues].some(val => !existingValues.has(val));
+
+                    if (setsAreDifferent) {
+                        $("#LeaseLocationId").empty().html(newOptions.join(''));
+
+                        if (isLeaseLocationExist) {
+                            $("#LeaseLocationId").val(res.Data.LeaseLocationId.toUpperCase()).trigger('change');
+                        } else {
+                            $("#LeaseLocationId").val(null).trigger('change');
+                        }
                     }
                 }
             } else {
@@ -6154,18 +6619,34 @@ function GetAfeNumber() {
         },
         error: function () {
             /*toastr.error("Error while inserting data");*/
-        }
+        },
+        complete: function () {
+            const seenOptionValues = new Set();
+            $("#LeaseLocationId option").each(function () {
+                const val = $(this).attr("value")?.toLowerCase();
+                if (val) {
+                    if (seenOptionValues.has(val)) {
+                        $(this).remove();
+                    } else {
+                        seenOptionValues.add(val);
+                    }
+                }
+            });
+            $("#LeaseLocationId").val(leaseId).trigger("change.select2");
+        },
     });
 }
 
 $(document).on("change", "#BranchLocationId", function () {
     var branchLocationId = $(this).val();
-
     if (!branchLocationId) {
         $("#ItemClassIds").empty().trigger("chosen:updated");
         $("#SupervisorId").empty().append("<option value>-- Select --</option>");
         $("#JobClassTypeId").empty().append("<option value>-- Select --</option>");
         $("#CustomerId").empty().append("<option value>-- Select --</option>");
+        $("#SubCustomerId").empty().append("<option value>-- Select --</option>");
+        $("#BillingTypeId").empty().append("<option value>-- Select --</option>");
+        $("#CustomerForemanId").empty().append("<option value>-- Select --</option>");
         return;
     }
 
@@ -6205,7 +6686,43 @@ $(document).on("change", "#BranchLocationId", function () {
     });
 
     GetTaxes();
+
 });
+$(document).on("change", "#SubCustomerId", function () {
+
+    $(this).closest('.accordion').find('.ItemClassIds').val(null).trigger('change');
+    $(this).closest('.accordion').find('#BillingTypeId').val(null).trigger('change');
+    GetAfeNumber();
+});
+
+$(document).on("change", "#CustomerId", function () {
+    const customerId = $(this).val();
+
+    if (!customerId) {
+        $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
+        return;
+    }
+
+    $.ajax({
+        url: '/JobTicket/GetSubCustomersByParent',
+        type: 'POST',
+        data: { parentCustomerId: customerId },
+        success: function (response) {
+            if (response.Code === 200 && response.Data) {
+                $("#SubCustomerList").show();
+                $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
+                $.each(response.Data, function (i, item) {
+                    $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+            }
+            else if (response.Code === 404) {
+                $("#SubCustomerList").hide();
+                //$("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
+            }
+        }
+    });
+});
+
 
 $(document).on("change", "#ItemClassIds", function () {
     var selectedItemClassIds = $(this).val();
@@ -6231,6 +6748,7 @@ $(document).on("change", "#ItemClassIds", function () {
         }
     });
 });
+
 
 $(document).on("change", "#JobClassTypeId", function (e) {
 
@@ -6322,12 +6840,112 @@ function GetTaxes() {
         }
     });
 }
+function LineItemsValidation() {
+    var emp = 0;
+    var flt = 0;
+    var equ = 0;
+    var hau = 0;
+    var ser = 0;
+    var mat = 0;
+    if (!isMobileView()) {
+        $('tr.data-item').each(function () {
+            if ($(this).find('div.has-error').length > 0) {
+                var tableId = $(this).closest('table').attr('id');
+                if (tableId == 'tblEmployee') {
+                    emp++;
+                }
+                else if (tableId == 'tblFleet') {
+                    flt++;
+                }
+                else if (tableId == 'tblEquipments') {
+                    equ++;
+                }
+                else if (tableId == 'tblHaul') {
+                    hau++;
+                }
+                else if (tableId == 'tblServices') {
+                    ser++;
+                }
+                else if (tableId == 'tblMaterial') {
+                    mat++;
+                }
+            }
+            else {
+                $('.TableTabs').css({
+                    color: "#212529"
+                });
+            }
+        });
+
+        if (emp > 0) {
+            $('#EmployeeTab').css({
+                color: "red",
+            });
+        }
+        else if (emp == 0) {
+            $('#EmployeeTab').css({
+                color: "#212529"
+            });
+        }
+        if (flt > 0) {
+            $('#FleetTab').css({
+                color: "red",
+            });
+        }
+        else if (flt == 0) {
+            $('#FleetTab').css({
+                color: "#212529"
+            });
+        }
+        if (equ > 0) {
+            $('#EquipmentTab').css({
+                color: "red",
+            });
+        }
+        else if (equ == 0) {
+            $('#EquipmentTab').css({
+                color: "#212529"
+            });
+        }
+        if (hau > 0) {
+            $('#HaulTab').css({
+                color: "red",
+            });
+        }
+        else if (hau == 0) {
+            $('#HaulTab').css({
+                color: "#212529"
+            });
+        }
+        if (ser > 0) {
+            $('#ServiceTab').css({
+                color: "red",
+            });
+        }
+        else if (ser == 0) {
+            $('#ServiceTab').css({
+                color: "#212529"
+            });
+        }
+        if (mat > 0) {
+            $('#MaterialTab').css({
+                color: "red",
+            });
+        }
+        else if (mat == 0) {
+            $('#MaterialTab').css({
+                color: "#212529"
+            });
+        }
+    }
+}
 
 function JobTicketValidation() {
     $("#formJobTicket").validate({
         ignore: ".ignore",
         rules: {
             CustomerId: { required: true },
+            SubCustomerId: { required: true },
             JobDate: { required: true },
             BillingTypeId: { required: true },
             SupervisorId: { required: true },
@@ -6336,36 +6954,73 @@ function JobTicketValidation() {
             LeaseLocationId: { required: true },
             BranchLocationId: { required: true },
             PurchaseOrderId: { required: true },
-            //ItemClassId: { required: true },
+            ItemClassIds: { required: true },
             AFENumber: { required: true, maxlength: 100 },
             JobTicketNo: { required: true }
         },
         highlight: function (element) {
             $(element).closest('.form-group').addClass('has-error');
+            if (!isMobileView())
+                LineItemsValidation();
         },
         unhighlight: function (element) {
             $(element).closest('.form-group').removeClass('has-error');
+            $(element).next('br').remove();
+            if (!isMobileView())
+                LineItemsValidation();
         },
         errorPlacement: function (error, element) {
-            if (element.parent('.input-group').length) {
-                error.insertAfter(element.parent());
+            if (element.hasClass("select2-hidden-accessible")) {
+                error.insertBefore(element);
+                $('<br/>').insertAfter(error);
+            } else if (element.parent('.input-group').length) {
+                error.insertBefore(element.parent());
+                $('<br/>').insertAfter(error);
             } else {
-                error.insertAfter(element);
+                error.insertBefore(element);
+                $('<br/>').insertAfter(error);
+            }
+            if (!isMobileView())
+                LineItemsValidation();
+        },
+        invalidHandler: function (event, validator) {
+            if (!isMobileView()) {
+                if (validator.errorList.length) {
+                    const fieldName = validator.errorList[0].element.name;
+                    let message = `Please Select ${fieldName}`;
+                    if (fieldName.includes("JobTicketEmployeeDetailViewModels")) {
+                        message = "Please Select the required fields in employee tab";
+                    } else if (fieldName.includes("JobTicketFleetDetailViewModels")) {
+                        message = "Please Select the required fields in fleet tab";
+                    } else if (fieldName.includes("JobTicketEquipmentsDetailViewModels")) {
+                        message = "Please Select the required fields in equipment tab";
+                    } else if (fieldName.includes("JobTicketHaulDetailViewModels")) {
+                        message = "Please Select the required fields in haul tab";
+                    } else if (fieldName.includes("JobTicketServiceDetailViewModels")) {
+                        message = "Please Select the required fields in service tab";
+                    } else if (fieldName.includes("JobTicketMaterialDetailViewModels")) {
+                        message = "Please Select the required fields in material tab";
+                    }
+                    toastr.info(message, "Validation");
+                }
+                LineItemsValidation();
             }
         }
     });
-    var selectedText = $(".listEmpCharges option:selected").text();
-    if (selectedText.toLowerCase().startsWith("hourly") || selectedText.toLowerCase().startsWith("daily")) {
-        jQuery.validator.addClassRules('startTime', {
-            required: true
-        });
-        jQuery.validator.addClassRules('endTime', {
-            required: true
-        });
+    if (!isMobileView()) {
+        var selectedText = $(".listEmpCharges option:selected").text();
+        if (selectedText.toLowerCase().startsWith("hourly") || selectedText.toLowerCase().startsWith("daily")) {
+            jQuery.validator.addClassRules('startTime', {
+                required: true
+            });
+            jQuery.validator.addClassRules('endTime', {
+                required: true
+            });
+        }
     }
-    jQuery.validator.addClassRules('listConEmployee', {
-        required: true
-    });
+    //jQuery.validator.addClassRules('listConEmployee', {
+    //    required: true
+    //});
     jQuery.validator.addClassRules('empHours', {
         min: 0
     });
@@ -6378,28 +7033,46 @@ function JobTicketValidation() {
     jQuery.validator.addClassRules('listEmployee', {
         required: true
     });
-    jQuery.validator.addClassRules('listEquipment', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listService', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listHaul', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listFleet', {
-        required: true
-    });
-    jQuery.validator.addClassRules('listMEmployee', {
-        required: true
-    });
-    jQuery.validator.addClassRules('PerDiemRequestEmployee', {
-        required: true
-    });
-    jQuery.validator.addClassRules('Date', {
-        required: true
-    });
+    //jQuery.validator.addClassRules('listEquipment', {
+    //    required: true
+    //});
+    //jQuery.validator.addClassRules('listService', {
+    //    required: true
+    //});
+    //jQuery.validator.addClassRules('listHaul', {
+    //    required: true
+    //});
+    //jQuery.validator.addClassRules('listFleet', {
+    //    required: true
+    //});
+    //jQuery.validator.addClassRules('listMEmployee', {
+    //    required: true
+    //});
+    //jQuery.validator.addClassRules('PerDiemRequestEmployee', {
+    //    required: true
+    //});
+    //jQuery.validator.addClassRules('Date', {
+    //    required: true
+    //});
     jQuery.validator.addClassRules('listEmpCharges', {
+        required: true
+    });
+    jQuery.validator.addClassRules('item-class-dropdown', {
+        required: true
+    });
+    jQuery.validator.addClassRules('po-dropdown', {
+        required: true
+    });
+    jQuery.validator.addClassRules('listFleetCharges', {
+        required: true
+    });
+    jQuery.validator.addClassRules('listEquipCharges', {
+        required: true
+    });
+    jQuery.validator.addClassRules('employeeTitle', {
+        required: true
+    });
+    jQuery.validator.addClassRules('item-class-dropdown-employee', {
         required: true
     });
 }
@@ -6715,19 +7388,19 @@ $(document).ready(function () {
             return;
         }
 
-        if ($("#tblEquipments tr:last #EquipmentsPOListIds").val() == '') {
+        if ($("#tblEquipments tr:last .EquipmentsPOListIds").val() == '') {
             $('#btnAddNewEquipments').css('pointer-events', 'unset');
             /*$("#divLoading").hide();*/
             toastr.info("Please select purchase order and equipment.", "Validation");
             return;
         }
 
-        $("#tblEquipments tr:last #EquipmentsPOListIds").css("pointer-events", "none");
-        $("#tblEquipments tr:last #EquipmentsPOListIds").attr('readonly', true);
+        $("#tblEquipments tr:last .EquipmentsPOListIds").css("pointer-events", "none");
+        $("#tblEquipments tr:last .EquipmentsPOListIds").attr('readonly', true);
         //$('#tblEquipments tr:last .ddllistEquipment').select2('enable', false);
         //$('#tblEquipments tr:last .ddllistEquipment').css('pointer-events', 'none');
 
-        //if (equipmentPoList.length <= 0 && $("#tblEquipments tr:last #EquipmentsPOListIds").val() == undefined) {
+        //if (equipmentPoList.length <= 0 && $("#tblEquipments tr:last .EquipmentsPOListIds").val() == undefined) {
         //    GetPOListEquipment();
         //}
 
@@ -6789,7 +7462,7 @@ $(document).ready(function () {
             return;
         }
 
-        //$("#tblEquipments tr:last #EquipmentsPOListIds").empty();
+        //$("#tblEquipments tr:last .EquipmentsPOListIds").empty();
         if ($("#tblHaul tr:last #HaulPOListIds").val() == '' || $("#tblHaul tr:last .ddllistHaul ").val() == '') {
             $('#btnAddNewHaul').css('pointer-events', 'unset');
             /*$("#divLoading").hide();*/
@@ -6863,20 +7536,20 @@ $(document).ready(function () {
             return;
         }
 
-        //$("#tblEquipments tr:last #EquipmentsPOListIds").empty();
-        if ($("#tblServices tr:last #ServicesPOListIds").val() == '' || $("#tblServices tr:last .ddllistService ").val() == '') {
+        //$("#tblEquipments tr:last .EquipmentsPOListIds").empty();
+        if ($("#tblServices tr:last .ServicesPOListIds").val() == '' || $("#tblServices tr:last .ddllistService ").val() == '') {
             $('#btnAddNewService').css('pointer-events', 'unset');
             /*$("#divLoading").hide();*/
             toastr.info("Please select purchase order and Service.", "Validation");
             return;
         }
 
-        $("#tblServices tr:last #ServicesPOListIds").css("pointer-events", "none");
-        $("#tblServices tr:last #ServicesPOListIds").attr('readonly', true);
+        $("#tblServices tr:last .ServicesPOListIds").css("pointer-events", "none");
+        $("#tblServices tr:last .ServicesPOListIds").attr('readonly', true);
         //$('#tblServices tr:last .ddllistService').select2('enable', false);
         //$('#tblServices tr:last .ddllistService').css('pointer-events', 'none');
 
-        //if (servicePoList.length <= 0 && $("#tblServices tr:last #ServicesPOListIds").val() == undefined) {
+        //if (servicePoList.length <= 0 && $("#tblServices tr:last .ServicesPOListIds").val() == undefined) {
         //    GetPOListService();
         //}
 
@@ -6937,7 +7610,7 @@ $(document).ready(function () {
             return;
         }
 
-        //$("#tblEquipments tr:last #EquipmentsPOListIds").empty();
+        //$("#tblEquipments tr:last .EquipmentsPOListIds").empty();
         if ($("#tblMaterial tr:last #MaterialPOListIds").val() == '' || $("#tblMaterial tr:last .ddllistMaterial ").val() == '') {
             $('#btnAddNewMaterial').css('pointer-events', 'unset');
             /*$("#divLoading").hide();*/
@@ -7002,13 +7675,48 @@ function GetPOListFleet() {
 }
 
 function SetFleetPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassId").val();
+    var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
     if (cusId == undefined || cusId == "") {
-        /*toastr.error("Please select Customer", "error");*/
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
         return;
     }
     var _url = '/JobTicket/AddBlankFleetList';
@@ -7045,6 +7753,7 @@ function SetFleetPoBlankItemToGrid() {
             /*$("#tblFleet tr:last .listFleetCharges").val('');*/
 
             $(".listFleetCharges").select2();
+            $("#tblFleet tr:last .item-class-dropdown").select2();
         },
         error: function (jqXHR) {
         },
@@ -7078,7 +7787,7 @@ function GetFleetPOItemData(that) {
 
 
     var FleetId = $(that).val().split(',')[1];
-    var cusId = $("#CustomerId").val();
+    var cusId = $("#SubCustomerId").val();
 
     var _url = '/JobTicket/GetFleetPOItemDetails';
     $.ajax({
@@ -7086,6 +7795,7 @@ function GetFleetPOItemData(that) {
         type: 'POST',
         data: { equipmentId: FleetId, purchaseId: POId, projectId: ProjectId, custId: cusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
         success: function (result) {
+            console.log("result", result);
             if (result == "") {
                 POFleetUOMId = '';
                 POFleetUOMName = '';
@@ -7184,7 +7894,7 @@ function SetFleetRate(that) {
 
     var itemId;
     var purchaseOrderId;
-    if ($(that).closest('tr').find("#FleetPOListIds") != undefined && $(that).closest('tr').find("#EquipmentsPOListIds") == '') {
+    if ($(that).closest('tr').find("#FleetPOListIds") != undefined && $(that).closest('tr').find(".EquipmentsPOListIds") == '') {
         itemId = $(that).closest('tr').find("#FleetPOListIds").val().split(',')[1];
         purchaseOrderId = $(that).closest('tr').find("#FleetPOListIds").val().split(',')[0];
     }
@@ -7200,9 +7910,10 @@ function SetFleetRate(that) {
         $(that).closest('tr').find(".txtTaxAmount").val(0);
         return;
     }
+    var subCus = $("#SubCustomerId").val();
     $.ajax({
         type: "GET",
-        data: { customerId: supId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
+        data: { customerId: subCus, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
         url: '/JobTicket/GetEquipmentItemCodeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
@@ -7299,11 +8010,50 @@ function GetPOListEquipment() {
 //}
 
 function SetEqupmentPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassId").val();
+    var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val()
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
+    if (cusId == undefined || cusId == "") {
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
+        return;
+    }
     var _url = '/JobTicket/AddBlankEquipmentList';
     $.ajax({
         url: _url,
@@ -7316,19 +8066,19 @@ function SetEqupmentPoBlankItemToGrid() {
             $('#btnAddNewEquipments').css('pointer-events', 'unset');
             $('#tblEquipments tbody').append(result);
 
-            //$("#tblEquipments tr:last #EquipmentsPOListIds").empty();
-            //$("#tblEquipments tr:last #EquipmentsPOListIds").append("<option value='' selected>-- Select --</option>");
+            //$("#tblEquipments tr:last .EquipmentsPOListIds").empty();
+            //$("#tblEquipments tr:last .EquipmentsPOListIds").append("<option value='' selected>-- Select --</option>");
             //$.each(equipmentPoList, function (key, value) {
-            //    $("#tblEquipments tr:last #EquipmentsPOListIds").append("<option data-isasset=" + value.IsAsset + " value=" + value.value + " selected>" + value.Text + "</option>");
+            //    $("#tblEquipments tr:last .EquipmentsPOListIds").append("<option data-isasset=" + value.IsAsset + " value=" + value.value + " selected>" + value.Text + "</option>");
             //});
             $('#tblEquipments tbody tr').each(function () {
-                var value = $(this).find('#EquipmentsPOListIds').val();
+                var value = $(this).find('.EquipmentsPOListIds').val();
                 var isLastRow = $(this).is(':last-child');
                 if (!isLastRow)
                     if (value != undefined && value != '')
-                        $("#tblEquipments tr:last #EquipmentsPOListIds").find('option[value="' + value + '"]').remove();
+                        $("#tblEquipments tr:last .EquipmentsPOListIds").find('option[value="' + value + '"]').remove();
             });
-            $("#tblEquipments tr:last #EquipmentsPOListIds").val('');
+            $("#tblEquipments tr:last .EquipmentsPOListIds").val('');
 
             //$("#tblEquipments tr:last .listEquipCharges").empty();
             //$("#tblEquipments tr:last .listEquipCharges").append("<option value='' selected>-- Select --</option>");
@@ -7339,6 +8089,7 @@ function SetEqupmentPoBlankItemToGrid() {
 
             $(".listEquipCharges").select2();
             $("#tblEquipments tr:last .item-class-dropdown").select2();
+            // $("#tblEquipments tr:last .po-dropdown").select2();
         },
         error: function (jqXHR) {
         },
@@ -7351,7 +8102,7 @@ function SetEqupmentPoBlankItemToGrid() {
 var POEquipmentUOMId;
 var POEquipmentUOMName;
 function GetEquipmentPOItemData(that) {
-
+    //$("#tblEquipments tr:last .po-dropdown").select2();
     $(that).closest('tr').find('.listEquipCharges').empty();
     $(that).closest('tr').find('.listEquipCharges').append("<option value>-- Select --</option>");
     var BillType = $('#BillingTypeId').find(":selected").text();
@@ -7377,11 +8128,12 @@ function GetEquipmentPOItemData(that) {
         $(that).closest('tr').find('.IsTaxApply').attr('checked', false);
     }
 
+    var subCusId = $('#SubCustomerId').val();
     var _url = '/JobTicket/GetEquipmentPOItemDetails';
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { equipmentId: EquipmentId, purchaseId: POId, projectId: ProjectId, custId: cusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
+        data: { equipmentId: EquipmentId, purchaseId: POId, projectId: ProjectId, custId: subCusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
         success: function (result) {
             if (result == "") {
                 POEquipmentUOMId = '';
@@ -7483,9 +8235,9 @@ function SetEquipmentRate(that) {
     var supId = $("#CustomerId").val();
     var itemId;
     var purchaseOrderId;
-    if ($(that).closest('tr').find("#EquipmentsPOListIds") != undefined && $(that).closest('tr').find("#EquipmentsPOListIds") == '') {
-        itemId = $(that).closest('tr').find("#EquipmentsPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).closest('tr').find("#EquipmentsPOListIds").val().split(',')[0];
+    if ($(that).closest('tr').find(".EquipmentsPOListIds") != undefined && $(that).closest('tr').find(".EquipmentsPOListIds") == '') {
+        itemId = $(that).closest('tr').find(".EquipmentsPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('tr').find(".EquipmentsPOListIds").val().split(',')[0];
     }
     else {
         itemId = $(that).closest('tr').find(".itemId").val();
@@ -7499,9 +8251,10 @@ function SetEquipmentRate(that) {
         $(that).closest('tr').find(".txtTaxAmount").val(0);
         return;
     }
+    var subCustId = $("#SubCustomerId").val();
     $.ajax({
         type: "GET",
-        data: { customerId: supId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
+        data: { customerId: subCustId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
         url: '/JobTicket/GetEquipmentItemCodeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
@@ -7578,11 +8331,51 @@ function GetPOListHaul() {
 }
 
 function SetHaulPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassId").val();
+    var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var JobClassTypeId = $("#JobClassTypeId").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
+    if (cusId == undefined || cusId == "") {
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
+        return;
+    }
     var _url = '/JobTicket/AddBlankHaulList';
     $.ajax({
         url: _url,
@@ -7852,11 +8645,50 @@ function GetPOListMaterial() {
 }
 
 function SetMaterialPoBlankItemToGrid() {
-    var ItemCategories = $("#ItemClassId").val();
+    var ItemCategories = $("#ItemClassIds").val();
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
+    if (cusId == undefined || cusId == "") {
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
+        return;
+    }
     var _url = '/JobTicket/AddBlankMaterialList';
     $.ajax({
         url: _url,
@@ -8117,21 +8949,82 @@ function GetPOListService() {
         },
         error: function () {
             /*toastr.error("Error while inserting data");*/
+        },
+        complete: function () {
+            var selectedArr = [];
+            $('.ServicesPOListIds').each(function () {
+                var selectedval = $(this).val();
+                if (selectedval) {
+                    selectedArr.push(selectedval);
+                }
+            });
+            $('.ServicesPOListIds').each(function () {
+                const $select = $(this);
+                $select.find('option').each(function () {
+                    const optionVal = $(this).attr('value');
+                    if (optionVal && selectedArr.includes(optionVal) && !$select.val()?.includes(optionVal)) {
+                        $(this).remove();
+                    }
+                });
+            });
         }
     });
 }
 
 function SetServicePoBlankItemToGrid() {
+
     var ItemCategories = $("#ItemClassIds").val();
-    console.log($("#ItemClassIds").val());
     var JobClassTypeId = $("#JobClassTypeId").val();
     var ProjectId = $('#ProjectId').val();
     var cusId = $("#CustomerId").val();
     var branId = $("#BranchLocationId").val();
+    var afeNumber = $("#AFENumberString").val();
+    var supId = $("#SupervisorId").val();
+    var isMobileView = window.innerWidth < 768;
+    var branchId = $("#BranchLocationId").val();
+    var subCusId = $("#SubCustomerId").val();
+    var itemClassIds = $("#ItemClassIds").val();
+    var BillingTypeId = $("#BillingTypeId").val();
+    var CustomerForemanId = $("#CustomerForemanId").val();
+    if (branchId == undefined || branchId == "") {
+        toastr.info("Please select Branch Location", "Validation");
+        return;
+    }
+    if (supId == undefined || supId == "") {
+        toastr.info("Please select Supervisor", "Validation");
+        return;
+    }
+    if (cusId == undefined || cusId == "") {
+        toastr.info("Please select Customer", "Validation");
+        return;
+    }
+    if (subCusId == undefined || subCusId == "") {
+        toastr.info("Please select SubCustomer", "Validation");
+        return;
+    }
+    if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
+        toastr.info("Please select Item Class", "Validation");
+        return;
+    }
+    if (JobClassTypeId == undefined || JobClassTypeId == "") {
+        toastr.info("Please select Job Type", "Validation");
+        return;
+    }
+    if (BillingTypeId == undefined || BillingTypeId == "") {
+        toastr.info("Please select Billing Type", "Validation");
+        return;
+    }
+    if (CustomerForemanId == undefined || CustomerForemanId == "") {
+        toastr.info("Please select Customer Representative", "Validation");
+        return;
+    }
+
+    var index = parseInt($('#tblServices tr.data-item').last().attr('data-index'));
+    index = index + 1;
     var _url = '/JobTicket/AddBlankServiceList';
     $.ajax({
         url: _url,
-        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId },
+        data: { custId: cusId, branchId: branId, projectId: ProjectId, itemCategories: ItemCategories, jobTypeId: JobClassTypeId, afeNumber: afeNumber, index: index },
         type: 'POST',
         beforeSend: function () {
             showLoader();  // Show loader before the request starts
@@ -8139,21 +9032,23 @@ function SetServicePoBlankItemToGrid() {
         success: function (result) {
             $('#btnAddNewService').css('pointer-events', 'unset');
             $('#tblServices tbody').append(result);
-
-            //$("#tblServices tr:last #ServicesPOListIds").empty();
-            //$("#tblServices tr:last #ServicesPOListIds").append("<option value='' selected>-- Select --</option>");
+            initializeServiceSelect2('#tblServices');
+            //initializeServiceSelect2();
+            //initializeServiceSelect2('#tblServices, #mobileviewjtservice');
+            //$("#tblServices tr:last .ServicesPOListIds").empty();
+            //$("#tblServices tr:last .ServicesPOListIds").append("<option value='' selected>-- Select --</option>");
             //$.each(servicePoList, function (key, value) {
-            //    $("#tblServices tr:last #ServicesPOListIds").append("<option data-isasset=" + value.IsAsset + " value=" + value.value + " selected>" + value.Text + "</option>");
+            //    $("#tblServices tr:last .ServicesPOListIds").append("<option data-isasset=" + value.IsAsset + " value=" + value.value + " selected>" + value.Text + "</option>");
             //});
             $('#tblServices tbody tr').each(function () {
-                var value = $(this).find('#ServicesPOListIds').val();
+                var value = $(this).find('.ServicesPOListIds').val();
                 var isLastRow = $(this).is(':last-child');
                 if (!isLastRow)
                     if (value != undefined && value != '')
-                        $("#tblServices tr:last #ServicesPOListIds").find('option[value="' + value + '"]').remove();
+                        $("#tblServices tr:last .ServicesPOListIds").find('option[value="' + value + '"]').remove();
             });
-            $("#tblServices tr:last #ServicesPOListIds").val('');
-
+            $("#tblServices tr:last .ServicesPOListIds").val('');
+            /*PrepareSummary();*/
             //$("#tblServices tr:last .listEquipCharges").empty();
             //$("#tblServices tr:last .listEquipCharges").append("<option value='' selected>-- Select --</option>");
             //$.each(customerserviceUOMList, function (key, value) {
@@ -8163,6 +9058,10 @@ function SetServicePoBlankItemToGrid() {
 
             //$(".ddllistService").select2();
             $(".listEquipCharges").select2();
+            $(".item-class-dropdown").select2();
+            const $lastRow = $('#tblServices tbody tr:last');
+            $lastRow.attr('data-poid', '');
+            $lastRow.attr('data-itemcodeid', '');
         },
         error: function (jqXHR) {
         },
@@ -8175,9 +9074,13 @@ function SetServicePoBlankItemToGrid() {
 var POServiceUOMId;
 var POServiceUOMName;
 function GetServicePOItemData(that) {
+    //var $row = $(that).closest('tr').length > 0 ? $(that).closest('tr') : $(that).closest('.container-fluid');
+    var $row = $(that).closest('.data-item');
+    var ItemCategories = $("#ItemClassIds").val();
+    var afeNumber = $("#AFENumber").val();
 
-    $(that).closest('tr').find('.listEquipCharges').empty();
-    $(that).closest('tr').find('.listEquipCharges').append("<option value>-- Select --</option>");
+    $row.find('.listEquipCharges').empty();
+    $row.find('.listEquipCharges').append("<option value>-- Select --</option>");
 
     var BillType = $('#BillingTypeId').find(":selected").text();
     var ProjectId = $("#ProjectId").val();
@@ -8191,18 +9094,21 @@ function GetServicePOItemData(that) {
     var POId = $(that).val().split(',')[0];
 
     var isAsset = false;
-    if ($(that).closest('tr').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('tr').find('option:selected').attr("data-isasset") == 'True') {
+    if ($(that).find('option:selected').attr("data-isasset") == 'true' || $(that).find('option:selected').attr("data-isasset") == 'True') {
         isAsset = true;
     }
+
     var ServicesId = $(that).val().split(',')[1];
-
     var cusId = $("#CustomerId").val();
-
+    var subCustomerId = $("#SubCustomerId").val();
+    var jobticketId = $("#JobTicketId").val();
+    var quantity = $row.find('.qty').val();
     var _url = '/JobTicket/GetServicePOItemDetails';
+
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
+        data: { jobticketId: jobticketId, itemCategories: ItemCategories, serviceId: ServicesId, purchaseId: POId, projectId: ProjectId, custId: cusId, subCustomerId: subCustomerId, isAsset: isAsset, IsCheckInProject: IsCheckInProject, afeNumber: afeNumber },
         success: function (result) {
             if (result == "") {
                 POServiceUOMId = '';
@@ -8210,63 +9116,83 @@ function GetServicePOItemData(that) {
                 toastr.info("No data found.", "Info");
                 return;
             }
+
             if (result.Data == undefined) {
                 POServiceUOMId = '';
                 POServiceUOMName = '';
-                $(that).closest('tr').find('.qty').val(0);
-                $(that).closest('tr').find('.employeeRate').val(0.00);
-                $(that).closest('tr').find('#hdnMarkup').val('');
-            }
-            else {
+                $row.find('.qty').val(0);
+                $row.find('.employeeRate').val(0.00);
+                $row.find('#hdnMarkup').val('');
+            } else {
                 clearTRValue(that);
 
                 if (result.Data.ListOfEquipmentChargesType.length > 0) {
                     for (var i = 0; i < result.Data.ListOfEquipmentChargesType.length; i++) {
-                        $(that).closest('tr').find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
+                        $row.find('.listEquipCharges').append("<option value='" + result.Data.ListOfEquipmentChargesType[i].Value + "'>" + result.Data.ListOfEquipmentChargesType[i].Text + "</option>");
                     }
                 }
 
-                $(that).closest('tr').find('.qty').val(result.Data.Quantity);
+                //$row.find('.qty').val(result.Data.Quantity);
+                $row.find('.qty').val(quantity);
+                var max = result.Data.RequiredItemCount;
+                $row.find('.qty-wrapper').attr('data-max', max);
+                console.log("Resolved max:", max);
+                console.log("qty-wrapper found in row:", $row.find('.qty-wrapper'));
                 POServiceUOMId = result.Data.UOMforCustomerAndVendorId;
                 POServiceUOMName = result.Data.UOMforCustomerAndVendorName;
-                // Bill Type = Bid Or ChangeOrder
-                if (BillType != undefined && (BillType.toLowerCase() == "bid" || BillType.toLowerCase() == "changeorder")) {
-                    if (result.Data.IsRateFromMarkup == true) { // Project Rate = MarkUp
-                        $(that).closest('tr').find('.IsMarkUp').attr("disabled", "disabled");
-                        $(that).closest('tr').find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
 
-                        if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
-                            $(that).closest('tr').find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
-                            $(that).closest('tr').find('.listEquipCharges').val(POServiceUOMId);
-                            $(that).closest('tr').find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
-                            $(that).closest('tr').find('.listEquipCharges').select2('enable', true);
-                        }
+                $row.find('.IsMarkUp').attr("disabled", "disabled");
+                $row.find('.employeeRate').val(parseFloat(result.Data.Rate).toFixed(2));
+
+                if (result.Data.UOMforCustomerAndVendorId != undefined && result.Data.UOMforCustomerAndVendorId != '') {
+                    if ($row.find(".listEquipCharges option[value='" + POServiceUOMId + "']").length === 0) {
+                        $row.find('.listEquipCharges').append("<option data-IsPoUOM='true' value='" + POServiceUOMId + "'>" + POServiceUOMName + "</option>");
                     }
+                    $row.find('.listEquipCharges').val(POServiceUOMId);
+                    $row.find('.UOMforCustomerAndVendorId').val(POServiceUOMId);
+                    $row.find('.listEquipCharges').prop('disabled', false).trigger('change');
                 }
 
-                $(that).closest('tr').find('#hdnMarkup').val(result.Data.Rate);
-                $(that).closest('tr').find('.MarkUpAmount').val(result.Data.Rate);
+                $row.find('#hdnMarkup').val(result.Data.Rate);
+                $row.find('.MarkUpAmount').val(result.Data.Rate);
 
-                //remove bind po item in list.
                 servicePoList = servicePoList.filter(function (elem) {
                     return elem.value != POId + ',' + ServicesId.toUpperCase();
                 });
 
-                $(that).closest('tr').find('#hdnServicesId').val(ServicesId);
-                $(that).closest('tr').find('#hdnPOId').val(POId);
-
-                $(that).closest('tr').find('.itemId').val(ServicesId);
-                $(that).closest('tr').find('.PoId').val(POId);
-                $(that).closest('tr').find('.IsAsset').val(isAsset);
+                $row.find('#hdnServicesId').val(ServicesId);
+                $row.find('#hdnPOId').val(POId);
+                $row.find('.itemId').val(ServicesId);
+                $row.find('.PoId').val(POId);
+                $row.find('.IsAsset').val(isAsset);
+                $row.attr('data-poid', POId);
+                $row.attr('data-itemcodeid', ServicesId);
             }
+
             var JobClassType = $('#JobClassTypeId option:selected').attr("data-tax");
             JobClassTaxable(that, JobClassType);
-
             ItemTotalEqupment(that);
         },
         error: function (jqXHR) {
+            console.error("Error in GetServicePOItemData:", jqXHR);
         },
         complete: function (jqXHR, status) {
+            var selectedArr = [];
+            $('.ServicesPOListIds').each(function () {
+                var selectedval = $(this).val();
+                if (selectedval) {
+                    selectedArr.push(selectedval);
+                }
+            });
+            $('.ServicesPOListIds').each(function () {
+                const $select = $(this);
+                $select.find('option').each(function () {
+                    const optionVal = $(this).attr('value');
+                    if (optionVal && selectedArr.includes(optionVal) && !$select.val()?.includes(optionVal)) {
+                        $(this).remove();
+                    }
+                });
+            });
         }
     });
 }
@@ -8305,9 +9231,9 @@ function SetServiceRate(that) {
 
     var itemId;
     var purchaseOrderId;
-    if ($(that).closest('tr').find("#ServicesPOListIds") != undefined && $(that).closest('tr').find("#ServicesPOListIds") == '') {
-        itemId = $(that).closest('tr').find("#ServicesPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).closest('tr').find("#ServicesPOListIds").val().split(',')[0];
+    if ($(that).closest('tr').find(".ServicesPOListIds") != undefined && $(that).closest('tr').find(".ServicesPOListIds") == '') {
+        itemId = $(that).closest('tr').find(".ServicesPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('tr').find(".ServicesPOListIds").val().split(',')[0];
     }
     else {
         itemId = $(that).closest('tr').find(".itemId").val();
@@ -8328,6 +9254,7 @@ function SetServiceRate(that) {
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
                 $(that).closest('tr').find('.employeeRate').val(parseFloat(res.data.Rate).toFixed(2));
+                $(that).closest('tr').find("input[name$='.Rate']").val(parseFloat(res.data.Rate).toFixed(2));
                 $(that).closest('tr').find(".itemId").val(itemId);
                 if (res.data.IsTaxApply == true) {
                     $(that).closest('tr').find(".IsTaxApply").prop("checked", true);
@@ -8366,17 +9293,17 @@ function JobClassTaxable(that, JobClassType) {
 ////////////////////   Remove PO //////////////////////////
 deletedItems = [];
 function RemovePoItemRow(that, id) {
-    var poId = $(that).closest('tr').find('.PoId').val();
+    //var poId = $(that).closest('tr').find('.PoId').val();
 
     //if ($(that).closest('tr').find('option:selected').attr("data-isasset") == 'true' || $(that).closest('tr').find('option:selected').attr("data-isasset") == 'True') {
     //    $(that).closest('tr').remove();
     //    return;
     //}
 
-    if (poId == '00000000-0000-0000-0000-000000000000') {
-        $(that).closest('tr').remove();
-        return;
-    }
+    //if (poId == '00000000-0000-0000-0000-000000000000') {
+    //    $(that).closest('tr').remove();
+    //    return;
+    //}
 
     if (id != undefined) {
         if (id == 'EquipmentsPOListIds') {
@@ -8384,8 +9311,8 @@ function RemovePoItemRow(that, id) {
             var purchaseId = $(that).closest('tr').find("#hdnPOId").val();
             var quantity = $(that).closest('tr').find(".usedQty").val();
 
-            var ponID = $(that).closest('tr').find('#EquipmentsPOListIds').val();
-            var poName = $(that).closest('tr').find('#EquipmentsPOListIds option:selected').text();
+            var ponID = $(that).closest('tr').find('.EquipmentsPOListIds').val();
+            var poName = $(that).closest('tr').find('.EquipmentsPOListIds option:selected').text();
             var isasset = $(that).closest('tr').find('option:selected').attr("data-isasset");
             if (ponID == undefined && poName == "" && isasset == undefined) {
                 ponID = $(that).closest('tr').find('#hdnPOId').val() + ',' + $(that).closest('tr').find('#hdnEquipmentId').val();
@@ -8443,25 +9370,37 @@ function RemovePoItemRow(that, id) {
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Haul', qty: quantity });
         }
         else if (id == 'ServicesPOListIds') {
-            var itemId = $(that).closest('tr').find(".itemId").val();
-            var purchaseId = $(that).closest('tr').find("#hdnPOId").val();
-            var quantity = $(that).closest('tr').find(".usedQty").val();
-            var ponID = $(that).closest('tr').find('#ServicesPOListIds').val();
-            var poName = $(that).closest('tr').find('#ServicesPOListIds option:selected').text();
-            var isasset = $(that).closest('tr').find('option:selected').attr("data-isasset");
+            var $row = $(that).closest('tr');
+            var itemId = $row.find(".itemId").val();
+            var purchaseId = $row.find("#hdnPOId").val();
+            var quantity = $row.find(".usedQty").val();
+            var ponID = $row.find('.ServicesPOListIds').val();
+            var poName = $row.find('.ServicesPOListIds option:selected').text();
+            var isasset = $row.find('option:selected').attr("data-isasset");
+
             if (ponID == undefined && poName == "" && isasset == undefined) {
-                ponID = $(that).closest('tr').find('#hdnPOId').val() + ',' + $(that).closest('tr').find('#hdnServicesId').val();
-                poName = $(that).closest('tr').find('td').eq(0).text();
-                isasset = $(that).closest('tr').find('.IsAsset').val().toLowerCase();
+                ponID = $row.find('#hdnPOId').val() + ',' + $row.find('#hdnServicesId').val();
+                poName = $row.find('td').eq(0).text();
+                isasset = $row.find('.IsAsset').val().toLowerCase();
             }
+
             servicePoList = servicePoList.filter(function (elem) {
                 return elem.value != ponID;
             });
             servicePoList.push({ value: ponID, Text: poName, IsAsset: isasset });
 
-            var detailid = $(that).closest('tr').find(".jobticketDetailId").val();
+            var detailid = $row.find(".jobticketDetailId").val();
             if (detailid != undefined && detailid > 0)
                 deletedItems.push({ poId: purchaseId, itemId: itemId, type: 'Service', qty: quantity });
+
+            var index = $row.attr('data-index');
+            if (serviceFiles[index] != null)
+                serviceFiles[index] = [];
+            $row.remove();
+            $(`#tblServices`)
+                .find(`.image-row[data-index="${index}"]`)
+                .remove();
+            return;
         }
         else if (id == 'MaterialPOListIds') {
             var itemId = $(that).closest('tr').find(".itemId").val();
@@ -9064,6 +10003,30 @@ function ReadyToInvoiceJobTicketNoFilter(element) {
         optionLabel: "--Select--"
     });
 }
+
+function updateJobTicketGridTotal(jobTicketId, grandTotal) {
+    // Find the Kendo Grid
+    var grid = $("#JobTicketGrid").data("kendoGrid");
+    if (grid) {
+        // Find the row by JobTicketId
+        var row = grid.tbody.find("tr").filter(function () {
+            return grid.dataItem(this).JobTicketId === jobTicketId;
+        });
+
+        if (row.length > 0) {
+            // Get the data item
+            var dataItem = grid.dataItem(row);
+            if (dataItem) {
+                // Override the InvoiceTotal with GrandTotal
+                dataItem.set("InvoiceTotal", grandTotal);
+
+                // Refresh the row to update UI
+                grid.refresh();
+            }
+        }
+    }
+}
+
 function ReadyToInvoiceJobTicketCustomerFilter(element) {
     var form = element.closest("form");
     form.find("select").remove();
@@ -9535,21 +10498,35 @@ window.addEventListener("resize", function () {
 });
 
 $(document).on('change', '.item-class-dropdown', function () {
-    const $row = $(this).closest('tr');
-    const itemClassId = $(this).val();
-    const jtCategory = $row.data('category');
+    let $row = $(this).closest('.data-item');
+    let jtCategory = '';
 
+    if ($row.length > 0) {
+        jtCategory = $row.data('category'); // For Web view
+    } else {
+        // Mobile UI case
+        $row = $(this).closest('.container-fluid');
+        jtCategory = $row.find('.table-column').data('category');
+    }
+
+    const itemClassId = $(this).val();
     const custId = $("#CustomerId").val();
     const projectId = $("#ProjectId").val();
     const branchId = $("#BranchLocationId").val();
     const jobTypeId = $("#JobClassTypeId").val();
+    const subCustomerId = $("#SubCustomerId").val();
+    const afeNumber = $("input[name='AFENumber']").val()?.trim();
+
+    let leaseLocationId = null;
+    if (jtCategory === 'Service') {
+        leaseLocationId = $("#LeaseLocationId").val();
+    }
 
     if (!itemClassId) {
         $row.find(".po-dropdown").empty().append('<option value="">-- Select --</option>');
         return;
     }
 
-    // Map JT category to controller URL
     let url = '/JobTicket/FillEquipmentPurchaseOrderNo';
     if (jtCategory === 'Fleet') url = '/JobTicket/FillFleetPurchaseOrderNo';
     else if (jtCategory === 'Haul') url = '/JobTicket/FillHaulPurchaseOrderNo';
@@ -9564,13 +10541,17 @@ $(document).on('change', '.item-class-dropdown', function () {
             projectId: projectId,
             branchId: branchId,
             jobClassTypeId: jobTypeId,
-            itemClassId: itemClassId
+            itemClassId: itemClassId,
+            subCustomerId: subCustomerId,
+            afeNumber: afeNumber,
+            leaseLocationId: leaseLocationId
         },
         beforeSend: function () {
             showLoader();
         },
         success: function (res) {
             const $poDropdown = $row.find(".po-dropdown");
+            $poDropdown.removeClass('select2-services'); // Clean old class
             $poDropdown.empty().append('<option value="">-- Select --</option>');
 
             let poList = [];
@@ -9578,20 +10559,369 @@ $(document).on('change', '.item-class-dropdown', function () {
                 case 'Fleet':
                     poList = res.Data?.ListOfFleetPurchaseOrder ?? [];
                     break;
-                default:
+                case 'Haul':
+                    poList = res.Data?.ListOfHaulPurchaseOrder ?? [];
+                    break;
+                case 'Material':
+                    poList = res.Data?.ListOfMaterialPurchaseOrder ?? [];
+                    break;
+                case 'Service':
+                    poList = res.Data?.ListOfServicePurchaseOrder ?? [];
+                    $poDropdown.addClass('select2-services');
+                    break;
+                case 'Equipment':
                     poList = res.Data?.ListOfEquipmentTypePurchaseOrder ?? [];
+                    break;
             }
 
             $.each(poList, function (i, item) {
+                const itemDescription = item.ItemDescription || '';
+                const isAsset = item.IsAsset || false;
+
                 $poDropdown.append(
-                    `<option value="${item.Value}" data-isasset="${item.IsAsset}">${item.Text}</option>`
+                    `<option value="${item.Value}" data-isasset="${isAsset}" data-description="${itemDescription}">${item.Text}</option>`
                 );
             });
+
+            if (jtCategory === 'Service') {
+                // Re-init only the dropdown we updated
+                initializeServiceSelect2($row);
+            }
+
+            $poDropdown.trigger('change.select2');
         },
         complete: function () {
+            var selectedArr = [];
+            $('.ServicesPOListIds').each(function () {
+                var selectedval = $(this).val();
+                if (selectedval) {
+                    selectedArr.push(selectedval);
+                }
+            });
+            $('.ServicesPOListIds').each(function () {
+                const $select = $(this);
+                $select.find('option').each(function () {
+                    const optionVal = $(this).attr('value');
+                    if (optionVal && selectedArr.includes(optionVal) && !$select.val()?.includes(optionVal)) {
+                        $(this).remove();
+                    }
+                });
+            });
             hideLoader();
         }
     });
 });
+// Helper: Always returns a consistent object
+async function getRemainingImageCount(itemCodeId, afeNumber) {
+    try {
+        const response = await $.ajax({
+            url: `/JobTicket/GetEffectiveImageCount?itemCodeId=${itemCodeId}&afeNumber=${encodeURIComponent(afeNumber)}`,
+            method: 'GET'
+        });
+
+        // Handles different casing/data wrap styles from your backend
+        const payload = response.data || response.Data || response;
+        return payload || {
+            Required: 0, Uploaded: 0, Remaining: 0, MinRequired: 0,
+            IsAfeOverrideActive: false, IsAfeTargetMet: false
+        };
+    } catch (err) {
+        console.error("Error fetching RemainingImageCount:", err);
+        return {
+            Required: 0, Uploaded: 0, Remaining: 0, MinRequired: 0,
+            IsAfeOverrideActive: false, IsAfeTargetMet: false
+        };
+    }
+}
 
 
+
+
+// --- File Upload Handler ---
+async function handleFileUpload(file, rowId, poId, itemCodeId) {
+    let fileType = file.type.toLowerCase();
+
+    if (!fileType && file.name.toLowerCase().endsWith('.heic')) fileType = 'image/heic';
+    if (!fileType && file.name.toLowerCase().endsWith('.heif')) fileType = 'image/heif';
+    if (!['image/png', 'image/jpeg', 'image/heic', 'image/heif'].includes(fileType)) {
+        alert("Only image files are allowed.");
+        return;
+    }
+
+    if (fileType === 'image/heic' || fileType === 'image/heif') {
+        try {
+            const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+            file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: "image/jpeg" });
+        } catch (err) {
+            alert("Failed to convert HEIC/HEIF: " + err.message);
+            return;
+        }
+    }
+
+    fileCollection.push(file);
+    const fileIndex = fileCollection.length - 1;
+
+    fdata.append(`JobTicketServiceDetailViewmodels[${index}].UploadedImages[${imageIndex}].file`, file);
+    //fdata.append(`JobTicketServiceDetailViewModels[${index}].ImageFiles`, file);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].DisplayName`, file.name);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].`, file.name);
+    // optionally:
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].Latitude`, latitude);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].Longitude`, longitude);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].ItemCodeId`, itemCodeId);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].PurchaseOrderId`, poId);
+    fdata.append(`JobTicketServiceDetailViewModels[${index}].UploadedImages[${imageIndex}].RowId`, rowId);
+
+    const previewURL = URL.createObjectURL(file);
+    const thumbHtml = `
+        <div class="img-box mtp5">
+            <a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg">
+                <i class="fas fa-times"></i>
+            </a>
+            <div class="file-img align-items-center d-flex text-center w-100">
+                <div class="d-table-cell align-middle">
+                    <img class="previewImage" src="${previewURL}" alt="${file.name}" style="max-width: 100%; max-height: 100%;"/>
+                </div>
+            </div>
+            <div class="img-name">
+                <input type="text" name="JobTicketDocumentsViewModels[${fileIndex}].DisplayName" class="form-control DisplayName" value="${file.name}" placeholder="Enter display name" />
+            </div>
+            <div class="mt-2 text-muted small">Lat/Long: ${latitude} / ${longitude}</div>
+        </div>`;
+
+    $('#documents .browsebtn').before(thumbHtml);
+}
+let fdata = new FormData(); // Declare globally
+let JobTicketDocumentsViewModels = [];
+let serviceFiles = {}; // Track files per service row (index)
+
+function getItemCodeIdByIndex(index) {
+    // Step 1: Get row using index
+    const $row = $(`tr.data-item[data-index="${index}"]`);
+    let itemCodeId = $row.data('itemcodeid');
+
+    // Step 2: Check for empty/empty-GUID fallback
+    if (!itemCodeId || itemCodeId === "00000000-0000-0000-0000-000000000000") {
+        const $select = $(`select[name="ServicesPOListIds"][data-index="${index}"]`);
+        const selectedVal = $select.val();
+
+        if (selectedVal && selectedVal.includes(",")) {
+            itemCodeId = selectedVal.split(',')[1]; // Get second part after comma
+        }
+    }
+
+    return itemCodeId;
+}
+
+async function handleImageUpload(fileInput, index, timestamp) {
+    var isMobileView = window.innerWidth < 768;
+
+    const $input = $(fileInput);
+    const files = fileInput.files;
+    const fallbackItemCodeId = $input.closest('tr').find('.ServicesPOListIds').val();
+    const fallbackPOId = $input.closest('tr.data-item').data('poid');
+    const fallbackRowId = $input.closest('tr.data-item').data('rowid');
+
+    var $row = $(`tr.data-item[data-index="${index}"]`);
+    if (isMobileView) {
+        $row = $input.closest(`.container-fluid`);
+    }
+    const itemCodeId = getItemCodeIdByIndex(index);
+    const poId = $row.data('poid');
+    const rowId = $row.data('rowid');
+
+    const afeNumber = $('#AFENumber').val();
+    const container = $(`#images-container-${index}`);
+    const countSpan = $(`#image-count-${index}`);
+
+    if (!serviceFiles[index]) serviceFiles[index] = [];
+
+    // Loop and preview files, update local session count
+    let addedThisSession = 0;
+    for (let i = 0; i < files.length; i++) {
+        let file = files[i];
+        if (!file) continue;
+        let fileType = file.type.toLowerCase() || (file.name.endsWith('.heic') ? 'image/heic' : '');
+        if (!['image/png', 'image/jpeg', 'image/heic', 'image/heif'].includes(fileType)) {
+            toastr.error("Only PNG, JPG, JPEG, HEIC images are allowed.");
+            continue;
+        }
+        if (fileType === 'image/heic' || fileType === 'image/heif') {
+            try {
+                const convertedBlob = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.9 });
+                file = new File([convertedBlob], file.name.replace(/\.\w+$/, '.jpg'), { type: "image/jpeg" });
+            } catch (err) {
+                toastr.error("HEIC/HEIF conversion failed: " + err.message);
+                continue;
+            }
+        }
+        serviceFiles[index].push(file);
+        addedThisSession++;
+
+        // Preview UI
+        const previewURL = URL.createObjectURL(file);
+        const createdBy = "N/A";
+
+        const thumb = `
+			<div class="img-box ${isMobileView ? 'mtp10' : 'uploaded-img-box'}" style="width: 75px; margin-top:5px;">
+				<a href="#" onClick="removeDiv(this, '0')" id="${file.name}" class="closeimg"><i class="fas fa-times"></i></a>
+				<div class="file-img" style="min-height: 60px;">
+					<div class="d-table-cell align-middle">
+						<img class="thumbnail previewImage" src="${previewURL}" alt="${file.name}" style="width: 73px; height: 60px;" 
+							data-lat="${latitude || ''}"
+							data-lng="${longitude || ''}"
+							data-crby="${createdBy}"
+							data-cron="${new Date().toLocaleString()}"
+							data-street="${addre?.streetAddress || ''}"
+							data-city-state-zip="${addre?.cityStateZip || ''}"
+							data-country="${addre?.country || ''}"
+							data-timestamp="${addre?.formattedDate || ''}"
+                            data-istimestamp="${timestamp}"/>
+					</div>
+				</div>
+				<input type="text" class="DisplayName" value="${file.name}" placeholder="Enter display name" />
+				<input type="text" class="isTimestamp" value="${timestamp}" style="display:none"/>                
+			</div>`;
+
+        container.append(thumb);
+    }
+
+    // Local uploaded (previewed, not yet saved this session)
+    let localPendingUploads = container.find("img.thumbnail").length;
+
+    // Now get the global info and update label
+    const imageInfo = await getRemainingImageCount(itemCodeId, afeNumber);
+    countSpan.text(renderImageCountDisplay(imageInfo, localPendingUploads));
+}
+
+async function onImagesSelected(fileInput, index) {
+    $("#timestampModal").show();
+    $("#yesBtn, #noBtn").off('click');
+    $('#yesBtn').on("click", function () {
+        handleImageUpload(fileInput, index, "Yes");
+        $("#timestampModal").hide();
+    });
+    $('#noBtn').on("click", function () {
+        handleImageUpload(fileInput, index, "No");
+        $("#timestampModal").hide();
+    });
+}
+function validateMinImageCountsBeforeSubmit() {
+    let isValid = true;
+    $('.image-upload-section').each(function () {
+        const index = $(this).find('input[type="file"]').attr('id').split('-')[2];
+        const min = parseInt($(this).find('input[type="file"]').data('min')) || 0;
+        const currentCount = $(this).find("img.thumbnail").length;
+
+        if (currentCount < min) {
+            toastr.error(`Line item #${parseInt(index) + 1} requires at least ${min} image(s).`);
+            isValid = false;
+        }
+    });
+    return isValid;
+}
+
+// PO dropdown or initial load: show correct count
+$(document).on('change', '.ServicesPOListIds', async function () {
+    const $dropdown = $(this);
+    const selectedVal = $dropdown.val(); // "POID,ServiceID"
+    const index = $dropdown.data("index");
+
+    if (!selectedVal || index === undefined) return;
+    const itemCodeId = selectedVal.split(',')[1];
+    const afeNumber = $('#AFENumber').val();
+
+    // Fetch from API and set label
+    const imageInfo = await getRemainingImageCount(itemCodeId, afeNumber);
+    const localPendingUploads = $(`#images-container-${index} img.thumbnail`).length;
+    $(`#image-count-${index}`).text(renderImageCountDisplay(imageInfo, localPendingUploads));
+});
+
+// The key UI update function for your display label
+function renderImageCountDisplay(imageInfo, pendingUploads) {
+    if (!imageInfo) return '0 / 0 images uploaded';
+    //if (imageInfo.IsAfeOverrideActive && !imageInfo.IsAfeTargetMet) {
+    //    // Max you can upload in this ticket:
+    //    let remainingToUpload = imageInfo.Required - imageInfo.Uploaded;
+    //    remainingToUpload = remainingToUpload - pendingUploads;
+    //    // Clamp for safety
+    //    if (remainingToUpload < 0) remainingToUpload = 0;
+    //    // Show: (your session uploads) / (remaining AFE slots)
+    //    return `${pendingUploads} / ${remainingToUpload} images uploaded`;
+    //}
+    // Once AFE is fulfilled, or not active, only show local/new uploads
+    if (imageInfo.Required == 0) {
+        return ``;
+    }
+    return `${pendingUploads || 0} / ${imageInfo.Required = 0 ? imageInfo.MinRequired : imageInfo.Required} images uploaded`;
+}
+
+// Removes a preview and updates count
+function removeDiv(that, Id) {
+    const $imgBox = $(that).closest('.img-box');
+    const container = $imgBox.closest('.uploaded-images-list');
+    const index = container.attr('id').replace('images-container-', '');
+    const countSpan = $(`#image-count-${index}`);
+    // Remove file from session
+    const fileNameToRemove = that.id;
+    serviceFiles[index] = (serviceFiles[index] || []).filter(f => f.name !== fileNameToRemove);
+    $imgBox.remove();
+
+    // Recompute pending uploads
+    const localPendingUploads = container.find("img.thumbnail").length;
+    // It's safe to fetch last-used itemCodeId for row
+    const itemCodeId = $(`#file-input-${index}`).data('itemcodeid');
+    const afeNumber = $('#AFENumber').val();
+
+    // Recompute image info (async, so update UI after promise)
+    getRemainingImageCount(itemCodeId, afeNumber).then(imageInfo => {
+        countSpan.text(renderImageCountDisplay(imageInfo, localPendingUploads));
+    });
+}
+
+
+
+//$(document).on('focus', '.select2-services', function () {
+//    const $this = $(this);
+//    if (!$this.data('select2')) {
+//        $this.select2({
+//            width: '100%',
+//            placeholder: "-- Select --",
+//            allowClear: true,
+//            dropdownParent: $('body'),
+//            templateResult: formatServiceDropdown,
+//            templateSelection: formatServiceSelection,
+//            escapeMarkup: function (markup) {
+//                return markup;
+//            }
+//        });
+//    }
+//});
+
+// Trigger FeetIsMarkUp() if markup is checked on load for each Fleet row
+$("#tblFleet tbody tr").each(function () {
+    var $row = $(this);
+    var $markupCheckbox = $row.find(".IsMarkUp");
+
+    if ($markupCheckbox.prop("checked")) {
+        FeetIsMarkUp($markupCheckbox.get(0));
+    }
+});
+
+// Trigger EquipIsMarkUp if markup is checked on load for Equipment rows
+$("#tblEquipments tbody tr").each(function () {
+    var $row = $(this);
+    var $markupCheckbox = $row.find(".IsMarkUp");
+
+    if ($markupCheckbox.prop("checked")) {
+        EquipIsMarkUp($markupCheckbox.get(0), 'Equpment');
+
+        // Also trigger tax calculation if Quantity > 0
+        var $qtyInput = $row.find(".qty");
+        var quantity = parseFloat($qtyInput.val()) || 0;
+
+        if (quantity > 0) {
+            CalculationTaxesPOS($qtyInput.get(0), true, 3); // 3 = Equipment
+        }
+    }
+});

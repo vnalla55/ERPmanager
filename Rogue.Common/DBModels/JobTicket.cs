@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
 
 namespace Rogue.Common.DBModels
 {
@@ -34,7 +36,7 @@ namespace Rogue.Common.DBModels
         public string ApprovedBy { get; set; }
 
         public int ApprovedStatus { get; set; }
-
+        public string ItemClassIds { get; set; }
         public string RejectReason { get; set; }
 
         [Column(TypeName = "decimal(18,3)")]
@@ -112,5 +114,20 @@ namespace Rogue.Common.DBModels
         public Nullable<Guid> ParentId { get; set; }
         public Nullable<Guid> ChangeOrderRequestId { get; set; }
         public string JobTicketPdf { get; set; }
+        public long? SubCustomerId { get; set; }
+        [NotMapped]
+        public List<long> ItemClassIdList
+        {
+            get
+            {
+                return string.IsNullOrEmpty(ItemClassIds)
+                    ? new List<long>()
+                    : ItemClassIds.Split(',').Select(long.Parse).ToList();
+            }
+            set
+            {
+                ItemClassIds = value != null ? string.Join(",", value) : null;
+            }
+        }
     }
 }

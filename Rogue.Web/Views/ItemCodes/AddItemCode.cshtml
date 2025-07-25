@@ -187,7 +187,7 @@
                             <div class="col-sm-6 col-md-3">
                                 <div class="form-group position-relative">
                                     <label for=@Model.ItemName>Item Name <samp class="text-danger">*</samp></label>
-                                    @Html.TextBoxFor(p => p.ItemName, "", new { @class = "form-control", @maxlength = "50" })
+                                    @Html.TextBoxFor(p => p.ItemName, "", new { @class = "form-control", @maxlength = "50"})
                                 </div>
                             </div>
                             @if (Model.ItemCodeId == Guid.Empty)
@@ -424,6 +424,11 @@
                                 </div>
                             </div>
 
+                            <div class="form-group col-md-3">
+                                <label for="RequiredImageCount">Min. Required Image Count</label>
+                                <input type="number" min="3" class="form-control" name="RequiredImageCount" id="RequiredImageCount" value="@Model.RequiredImageCount" />
+                            </div>
+
 
                         </div>
                         @if (Model.ItemCodeId != Guid.Empty)
@@ -495,7 +500,7 @@
                                                                 columns.Bound(c => c.ItemCodeName).Width("10%").Title("Item Name").Filterable(true); //.Filterable(f => f.UI("ItemCodeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                                             }
                                                             columns.Bound(c => c.ItemName).Width("16%").Title("Item Code ").Filterable(true);
-                                                            columns.Bound(c => c.ItemCategoryName).Width("16%").Title("Item Code Category").Filterable(true); //.Filterable(f => f.UI("ItemCatFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                                            columns.Bound(c => c.ItemCategoryFullQualifiedName).Width("16%").Title("Item Code Category").Filterable(true); //.Filterable(f => f.UI("ItemCatFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                                             columns.Bound(c => c.ItemClassName).Width("10%").Title("Item Code Class").Filterable(true); //.Filterable(f => f.UI("ItemClassFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                                             columns.Bound(c => c.GLCodeIncome).Width("12%").Title("Item Code GL Code-Income").Filterable(true); //.Filterable(f => f.UI("GLCodeIncomeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
                                                             columns.Bound(c => c.GLCodeExpense).Width("12%").Title("Item Code GL Code-Expense").Filterable(true); //.Filterable(f => f.UI("GLCodeExpenseFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);

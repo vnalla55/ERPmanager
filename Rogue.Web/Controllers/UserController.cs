@@ -303,7 +303,8 @@ namespace Rogue.Web.Controllers
             using HttpClient client = new HttpClient(); //for mocking commenting this line
             ApiResponseModel response = new ApiResponseModel();
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-            response = _apiHelper.GetAsync("User/Add", tokenValue);
+            response = _apiHelper.GetAsync($"User/Add?branchId={branchId}", tokenValue);
+            TempData["BranchName"] = response.Data.BranchName;
 
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
@@ -443,53 +444,141 @@ namespace Rogue.Web.Controllers
         /// <returns>
         /// JSON response indicating the success or failure of the operation.
         /// </returns>
+        //[HttpPost]
+        //public IActionResult SaveOrUpdate(UserModel request)
+        //{
+        //    ApiResponseModel response = new ApiResponseModel();
+        //    try
+        //    {
+        //        List<UserRoleMappingViewModel> roleMappings = new List<UserRoleMappingViewModel>();
+        //        foreach (var roleId in request.userRoles)
+        //        {
+        //            UserRoleMappingViewModel userRoleMapping = new UserRoleMappingViewModel
+        //            {
+        //                RoleId = Convert.ToInt64(roleId)
+        //            };
+        //            roleMappings.Add(userRoleMapping);
+        //        }
+        //        request.UserRoleMappings = roleMappings;
+
+        //        ////foreach (var cbItem in request.UserCommisionBonusModel)
+        //        ////{
+        //        ////    if (request.IsCommission == true)
+        //        ////    { cbItem.Flag = 1; }
+        //        ////    else if (request.IsBonus == true)
+        //        ////    { cbItem.Flag = 2; }
+        //        ////    else
+        //        ////    { cbItem.Flag = 0; }
+        //        ////}
+
+        //        var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+        //        string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
+        //        response = _apiHelper.PostAsync("User/Save", requestBody, tokenValue);
+        //        if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+        //        {
+        //            //_notyf.Success(response.Message);
+        //            if (request.ID == Guid.Empty)
+        //                TempData["Message"] = response.Message;
+        //            else
+        //                TempData["Message"] = "";
+        //            return Json(response);
+        //        }
+        //        else
+        //        {
+        //            //_notyf.Error(response.Message);
+        //            if (request.ID == Guid.Empty)
+        //                TempData["Message"] = response.Message;
+        //            else
+        //                TempData["Message"] = "";
+        //            return Json(response);
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        response.Code = (int)HttpStatusCode.InternalServerError;
+        //        response.Message = ex.Message;
+
+        //        _logger.LogError($"UserController - SaveOrUpdate  {ex.Message}");
+        //        return Json(response);
+        //    }
+        //}
+
         [HttpPost]
         public IActionResult SaveOrUpdate(UserModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                List<UserRoleMappingViewModel> roleMappings = new List<UserRoleMappingViewModel>();
-                foreach (var roleId in request.userRoles)
-                {
-                    UserRoleMappingViewModel userRoleMapping = new UserRoleMappingViewModel
-                    {
-                        RoleId = Convert.ToInt64(roleId)
-                    };
-                    roleMappings.Add(userRoleMapping);
-                }
-                request.UserRoleMappings = roleMappings;
-
-                ////foreach (var cbItem in request.UserCommisionBonusModel)
-                ////{
-                ////    if (request.IsCommission == true)
-                ////    { cbItem.Flag = 1; }
-                ////    else if (request.IsBonus == true)
-                ////    { cbItem.Flag = 2; }
-                ////    else
-                ////    { cbItem.Flag = 0; }
-                ////}
-
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                // PATCH: Ensure BranchLocationId gets set even if model binding fails
+                if (request.BranchLocationId == 0 && long.TryParse(Request.Form["BranchLocationId"], out var parsedBranchId))
+                {
+                    request.BranchLocationId = parsedBranchId;
+                    _logger.LogInformation("BranchLocationId manually set from Request.Form: " + parsedBranchId);
+                }
+
+                // CASE 1: Assigning employees to a branch directly
+                if ((request.ID == Guid.Empty || string.IsNullOrEmpty(request.EmailId)) &&
+                    request.SelectedEmployeeIds != null &&
+                    request.SelectedEmployeeIds.Any() &&
+                    request.BranchLocationId > 0)
+                {
+                    var assignRequest = new
+                    {
+                        BranchId = request.BranchLocationId,
+                        EmployeeIds = request.SelectedEmployeeIds
+                    };
+
+                    string assignPayload = JsonConvert.SerializeObject(assignRequest);
+                    _logger.LogInformation("Calling AssignEmployeesToBranch with payload: " + assignPayload);
+
+                    var assignResponse = _apiHelper.PostAsync("BranchLocation/AssignEmployeesToBranch", assignPayload, tokenValue);
+
+                    TempData["Message"] = assignResponse.Message;
+                    return Json(assignResponse);
+                }
+
+                // CASE 2: Full User Save + optional employee assignment
+                if (request.userRoles != null)
+                {
+                    request.UserRoleMappings = request.userRoles
+                        .Select(roleId => new UserRoleMappingViewModel
+                        {
+                            RoleId = Convert.ToInt64(roleId)
+                        }).ToList();
+                }
 
                 string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
                 response = _apiHelper.PostAsync("User/Save", requestBody, tokenValue);
-                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+
+                if (response.Code == (int)HttpStatusCode.OK)
                 {
-                    //_notyf.Success(response.Message);
-                    if (request.ID == Guid.Empty)
-                        TempData["Message"] = response.Message;
-                    else
-                        TempData["Message"] = "";
+                    // Optional Assign
+                    if (request.SelectedEmployeeIds != null && request.SelectedEmployeeIds.Any() && request.BranchLocationId > 0)
+                    {
+                        var assignRequest = new
+                        {
+                            BranchId = request.BranchLocationId,
+                            EmployeeIds = request.SelectedEmployeeIds
+                        };
+
+                        string assignPayload = JsonConvert.SerializeObject(assignRequest);
+                        var assignResponse = _apiHelper.PostAsync("BranchLocation/AssignEmployeesToBranch", assignPayload, tokenValue);
+
+                        if (assignResponse.Code != (int)HttpStatusCode.OK)
+                        {
+                            _logger.LogWarning("AssignEmployeesToBranch failed: " + assignResponse.Message);
+                        }
+                    }
+
+                    TempData["Message"] = request.ID == Guid.Empty ? response.Message : "";
                     return Json(response);
                 }
                 else
                 {
-                    //_notyf.Error(response.Message);
-                    if (request.ID == Guid.Empty)
-                        TempData["Message"] = response.Message;
-                    else
-                        TempData["Message"] = "";
+                    TempData["Message"] = request.ID == Guid.Empty ? response.Message : "";
                     return Json(response);
                 }
             }
@@ -498,7 +587,7 @@ namespace Rogue.Web.Controllers
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
 
-                _logger.LogError($"UserController - SaveOrUpdate  {ex.Message}");
+                _logger.LogError($"UserController - SaveOrUpdate exception: {ex.Message}", ex);
                 return Json(response);
             }
         }

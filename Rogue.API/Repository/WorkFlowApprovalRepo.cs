@@ -176,22 +176,28 @@ namespace Rogue.API.Repository
                                                }).ToList(),
                     ListOfAssetBillable = yesNoList,
                     WorkFlowExemptedUsersMappingViewModels = (from d in db.Department
-                                                              where d.Status == (int)StatusEnum.Active
-                                                              orderby d.DepartmentName ascending
-                                                              select new WorkFlowExemptedUsersMappingViewModel
-                                                              {
-                                                                  DepartmentName = d.DepartmentName,
-                                                                  DepartmentId = d.DepartmentId,
-                                                                  ExempUserList = (from u in db.Employee
-                                                                                   where u.Status == (int)StatusEnum.Active /*&& u.IsEnable == true*/
-                                                                                   && u.DepartmentId == d.DepartmentId
-                                                                                   select new ExemptedUserViewModel
-                                                                                   {
-                                                                                       UserId = u.ID,
-                                                                                       UserName = u.FirstName + " " + u.LastName,
-                                                                                       DepartmentId = d.DepartmentId,
-                                                                                   }).OrderBy(r=>r.UserName).ToList()
-                                                              }).AsEnumerable().Where(wf => wf.ExempUserList.Any()).ToList(),
+                                                                  where d.Status == (int)StatusEnum.Active
+                                                                  orderby d.DepartmentName ascending
+                                                                  select new WorkFlowExemptedUsersMappingViewModel
+                                                                  {
+                                                                      DepartmentName = d.DepartmentName,
+                                                                      DepartmentId = d.DepartmentId,
+                                                                      ExempUserList = db.Employee
+                                                                          .Where(u => u.Status == (int)StatusEnum.Active &&
+                                                                                      !string.IsNullOrEmpty(u.DepartmentIds) &&
+                                                                                      ("," + u.DepartmentIds + ",").Contains("," + d.DepartmentId + ","))
+                                                                          .AsEnumerable()
+                                                                          .Select(u => new ExemptedUserViewModel
+                                                                          {
+                                                                              UserId = u.ID,
+                                                                              UserName = u.FirstName + " " + u.LastName,
+                                                                              DepartmentId = d.DepartmentId
+                                                                          })
+                                                                          .OrderBy(r => r.UserName)
+                                                                          .ToList()
+                                                                  }).AsEnumerable()
+                                              .Where(wf => wf.ExempUserList.Any())
+                                              .ToList(),
                     ListOfApprover = (from u in db.Users
                                       join ur in db.UserRoleMapping on u.ID equals ur.UserId
                                       join r in db.Role on ur.RoleId equals r.RoleId
@@ -1664,17 +1670,23 @@ namespace Rogue.API.Repository
                                                                                    {
                                                                                        DepartmentName = d.DepartmentName,
                                                                                        DepartmentId = d.DepartmentId,
-                                                                                       ExempUserList = (from u in db.Employee
-                                                                                                        where u.Status == (int)StatusEnum.Active /*&& u.IsEnable == true*/
-                                                                                                        && u.DepartmentId == d.DepartmentId
-                                                                                                        select new ExemptedUserViewModel
-                                                                                                        {
-                                                                                                            UserId = u.ID,
-                                                                                                            UserName = u.FirstName + " " + u.LastName,
-                                                                                                            DepartmentId = d.DepartmentId
-                                                                                                        }).OrderBy(r=>r.UserName).ToList()
-
-                                                                                   }).AsEnumerable().Where(wf => wf.ExempUserList.Any()).ToList();
+                                                                                       ExempUserList = db.Employee
+                                                                                           .Where(u => u.Status == (int)StatusEnum.Active &&
+                                                                                                       !string.IsNullOrEmpty(u.DepartmentIds) &&
+                                                                                                       ("," + u.DepartmentIds + ",").Contains("," + d.DepartmentId + ","))
+                                                                                           .AsEnumerable()
+                                                                                           .Select(u => new ExemptedUserViewModel
+                                                                                           {
+                                                                                               UserId = u.ID,
+                                                                                               UserName = u.FirstName + " " + u.LastName,
+                                                                                               DepartmentId = d.DepartmentId
+                                                                                           })
+                                                                                           .OrderBy(r => r.UserName)
+                                                                                           .ToList()
+                                                                                   })
+                                                                                   .AsEnumerable()
+                                                                                   .Where(wf => wf.ExempUserList.Any())
+                                                                                   .ToList();
                 }
                 else
                 {
@@ -1685,17 +1697,23 @@ namespace Rogue.API.Repository
                                                                                    {
                                                                                        DepartmentName = d.DepartmentName,
                                                                                        DepartmentId = d.DepartmentId,
-                                                                                       ExempUserList = (from u in db.Employee
-                                                                                                        where u.Status == (int)StatusEnum.Active /*&& u.IsEnable == true*/
-                                                                                                        && u.DepartmentId == d.DepartmentId
-                                                                                                        select new ExemptedUserViewModel
-                                                                                                        {
-                                                                                                            UserId = u.ID,
-                                                                                                            UserName = u.FirstName + " " + u.LastName,
-                                                                                                            DepartmentId = d.DepartmentId
-                                                                                                        }).OrderBy(r => r.UserName).ToList()
-
-                                                                                   }).AsEnumerable().Where(wf => wf.ExempUserList.Any()).ToList();
+                                                                                       ExempUserList = db.Employee
+                                                                                           .Where(u => u.Status == (int)StatusEnum.Active &&
+                                                                                                       !string.IsNullOrEmpty(u.DepartmentIds) &&
+                                                                                                       ("," + u.DepartmentIds + ",").Contains("," + d.DepartmentId + ","))
+                                                                                           .AsEnumerable()
+                                                                                           .Select(u => new ExemptedUserViewModel
+                                                                                           {
+                                                                                               UserId = u.ID,
+                                                                                               UserName = u.FirstName + " " + u.LastName,
+                                                                                               DepartmentId = d.DepartmentId
+                                                                                           })
+                                                                                           .OrderBy(r => r.UserName)
+                                                                                           .ToList()
+                                                                                   })
+                                                                                   .AsEnumerable()
+                                                                                   .Where(wf => wf.ExempUserList.Any())
+                                                                                   .ToList();
                 }
 
 
@@ -1770,16 +1788,21 @@ namespace Rogue.API.Repository
                                                           Text = cst.BidItemName,
                                                           Value = cst.BidItemId.ToString(),
                                                       }).ToList();
-                WorkFlowApprovaldata.ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
-                                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
-                                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
-                                                          && u.BranchLocationId == WorkFlowApprovaldata.MainBranchLocationId
-                                                         orderby u.FirstName + ' ' + u.LastName ascending
-                                                         select new SelectListItem()
-                                                         {
-                                                             Text = u.FirstName + ' ' + u.LastName,
-                                                             Value = u.ID.ToString(),
-                                                         }).ToList();
+                var branchIdStr = WorkFlowApprovaldata.MainBranchLocationId.ToString();
+
+                WorkFlowApprovaldata.ListOfSupervisor = db.Employee
+                    .Where(u => u.Status == (int)StatusEnum.Active)
+                    .Join(db.EmployeeTitle, u => u.EmployeeTitleId, et => et.EmployeeTitleId, (u, et) => new { u, et })
+                    .AsEnumerable()
+                    .Where(x => x.et.IsSupervisor &&
+                                x.u.BranchLocationIds.Split(',').Contains(branchIdStr))
+                    .OrderBy(x => x.u.FirstName + " " + x.u.LastName)
+                    .Select(x => new SelectListItem
+                    {
+                        Text = x.u.FirstName + " " + x.u.LastName,
+                        Value = x.u.ID.ToString()
+                    })
+                    .ToList();
                 WorkFlowApprovaldata.ListOfItemCategory = (from sm in db.ItemCategory
                                                            where sm.Status == (int)StatusEnum.Active
                                                            orderby sm.ItemCategoryName ascending
@@ -2247,14 +2270,33 @@ namespace Rogue.API.Repository
             {
                 WorkFlowApprovalRequestViewModel jobTicketViewModel = new WorkFlowApprovalRequestViewModel
                 {
-                    ListOfDepartment = (from dpt in db.Department
-                                        where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
-                                        orderby dpt.DepartmentName ascending
-                                        select new SelectListItem()
-                                        {
-                                            Text = dpt.DepartmentName,
-                                            Value = dpt.DepartmentId.ToString(),
-                                        }).ToList(),
+                    //ListOfDepartment = (from dpt in db.Department
+                    //                    where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
+                    //                    orderby dpt.DepartmentName ascending
+                    //                    select new SelectListItem()
+                    //                    {
+                    //                        Text = dpt.DepartmentName,
+                    //                        Value = dpt.DepartmentId.ToString(),
+                    //                    }).ToList(),
+
+                    ListOfDepartment = db.Department
+                    .Where(dpt => dpt.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(dpt =>
+                        !string.IsNullOrWhiteSpace(dpt.BranchLocationIds) &&
+                        dpt.BranchLocationIds
+                            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                            .Select(id => long.TryParse(id, out var val) ? val : 0)
+                            .Contains(branchLocationId)
+                    )
+                    .OrderBy(dpt => dpt.DepartmentName)
+                    .Select(dpt => new SelectListItem
+                    {
+                        Text = dpt.DepartmentName,
+                        Value = dpt.DepartmentId.ToString()
+                    })
+                    .ToList(),
+
 
                     ListOfBillType = (from bt in db.FieldTicketBilingType
                                       join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
@@ -2268,7 +2310,7 @@ namespace Rogue.API.Repository
                     ListOfSupervisor = (from u in db.Employee // Emp title is supervisour then get user.
                                         join et in db.EmployeeTitle on u.EmployeeTitleId equals et.EmployeeTitleId
                                         where u.Status == (int)StatusEnum.Active && et.IsSupervisor == true
-                                         && u.BranchLocationId == branchLocationId
+                                         && ("," + u.BranchLocationIds + ",").Contains("," + branchLocationId + ",")
                                         orderby u.FirstName + ' ' + u.LastName ascending
                                         select new SelectListItem()
                                         {
@@ -2335,18 +2377,22 @@ namespace Rogue.API.Repository
                                                               {
                                                                   DepartmentName = d.DepartmentName,
                                                                   DepartmentId = d.DepartmentId,
-                                                                  ExempUserList = (from u in db.Employee
-                                                                                   where u.Status == (int)StatusEnum.Active /*&& u.IsEnable == true*/
-                                                                                   && u.DepartmentId == d.DepartmentId
-                                                                                   select new ExemptedUserViewModel
-                                                                                   {
-                                                                                       UserId = u.ID,
-                                                                                       UserName = u.FirstName + " " + u.LastName,
-                                                                                       DepartmentId = d.DepartmentId,
-                                                                                   }).ToList()
-                                                              }).AsEnumerable().Where(wf => wf.ExempUserList.Any())
-                                                              .ToList(),
-
+                                                                  ExempUserList = db.Employee
+                                                                      .Where(u => u.Status == (int)StatusEnum.Active &&
+                                                                                  !string.IsNullOrEmpty(u.DepartmentIds) &&
+                                                                                  ("," + u.DepartmentIds + ",").Contains("," + d.DepartmentId + ","))
+                                                                      .AsEnumerable()
+                                                                      .Select(u => new ExemptedUserViewModel
+                                                                      {
+                                                                          UserId = u.ID,
+                                                                          UserName = u.FirstName + " " + u.LastName,
+                                                                          DepartmentId = d.DepartmentId
+                                                                      })
+                                                                      .ToList()
+                                                              })
+                                          .AsEnumerable()
+                                          .Where(wf => wf.ExempUserList.Any())
+                                          .ToList()
                 };
                 return jobTicketViewModel;
             }

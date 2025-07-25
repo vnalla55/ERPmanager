@@ -1,4 +1,5 @@
 ﻿@*@{ var UserType = Convert.ToInt32(Rogue.Web.Models.IClaimsHelper. ClaimHelper.GetUserType(User)); }*@
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     List<string> budgetMenuControllerList = new List<string> { "report", "budgets" };
     bool isBudgets = (UserSession.MenuPermissions != null && UserSession.MenuPermissions.Where(m => (budgetMenuControllerList.Contains(m.MenuItemController.ToLower())) && m.MenuItemActionName == "View" && m.IsAccess).Any()) ? true : false;
@@ -129,9 +130,11 @@
             #divLoading > p {
                 position: absolute;
                 color: White;
-                top: 40%;
-                left: 40%;
+                top: 50%;
+                left: 50%;
                 text-align: center;
+                transform: translate(-50%, -50%);
+                min-width: 280px;
             }
 
         ul.ui-autocomplete {
@@ -245,6 +248,9 @@
     <link href="@Url.Content("~/css/bootstrap-select.css")" rel="stylesheet" />
     <!-- Datetimepicker plugin -->
     <link href="@Url.Content("~/css/bootstrap-datetimepicker.css")" rel="stylesheet" />
+    <script>
+        const googleMapsApiKey = '@Configuration["GoogleAPI:ApiKey"]';
+    </script>
 
     <script src="@Url.Content("~/js/jquery-1.11.1.min.js")" asp-append-version="true"></script>
     <script src="@Url.Content("~/js/popper.min.js")" asp-append-version="true" type="text/javascript"></script>
@@ -352,9 +358,9 @@
     <div class="vhin"><img src="~/images/loading.gif"></div>
     </div>
     </div>*@
-    <div id="divLoading" style="display:none;">
+    <div id="divLoading" style="display:none;vertical-align:middle;text-align:center;">
         <p>
-            <img src='@Url.Content("~/images/ajax-loader.gif")' style="margin-bottom:5px;"> <br />
+            <img src='@Url.Content("~/images/ajax-loader.gif")' style="margin-bottom:5px;text-align:center;"> <br />
             <span>Please wait while we process your request...</span>
         </p>
     </div>

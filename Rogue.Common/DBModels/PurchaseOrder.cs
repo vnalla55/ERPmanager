@@ -16,6 +16,7 @@ namespace Rogue.Common.DBModels
         public long PORecurringTypeId { get; set; }
 
         public long CustomerId { get; set; }
+        public long? SubCustomerId { get; set; }
 
         //public long BillableId { get; set; }
 
