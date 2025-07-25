@@ -80,28 +80,28 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var jtNo = db.JobTicket.AsEnumerable().OrderByDescending(i => CommonMethods.ExtractNumbers(i.JobTicketNo)).FirstOrDefault().JobTicketNo;
+                var jtNo = db.JobTicket.AsEnumerable().OrderByDescending(i => CommonMethods.ExtractNumbers(i.JobTicketNo)).FirstOrDefault()?.JobTicketNo;
                 if (CommonMethods.ExtractNumbers(request.JobTicketNo) < CommonMethods.ExtractNumbers(jtNo))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = "Please enter a Field Ticket No. greater than the existing one.";
                     return response;
                 }
-                var poNo = db.PurchaseOrder.AsEnumerable().OrderByDescending(i => CommonMethods.ExtractNumbers(i.PurchaseOrderNo)).FirstOrDefault().PurchaseOrderNo;
+                var poNo = db.PurchaseOrder.AsEnumerable().OrderByDescending(i => CommonMethods.ExtractNumbers(i.PurchaseOrderNo)).FirstOrDefault()?.PurchaseOrderNo;
                 if (CommonMethods.ExtractNumbers(request.PurchaseOrderNo) < CommonMethods.ExtractNumbers(poNo))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = "Please enter a Purchase Order No. greater than the existing one.";
                     return response;
                 }
-                var jtInvoiceNo = db.JobTicketInvoice.AsEnumerable().OrderByDescending(i => CommonMethods.ExtractNumbers(i.InvoiceNo)).FirstOrDefault().InvoiceNo;
+                var jtInvoiceNo = db.JobTicketInvoice.AsEnumerable().OrderByDescending(i => CommonMethods.ExtractNumbers(i.InvoiceNo)).FirstOrDefault()?.InvoiceNo;
                 if (CommonMethods.ExtractNumbers(request.CustomerInvoiceNo) < CommonMethods.ExtractNumbers(jtInvoiceNo))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = "Please enter a Customer Invoice No. greater than the existing one.";
                     return response;
                 }
-                var billNo = db.PurchaseOrderInvoices.AsEnumerable().OrderByDescending(i => CommonMethods.ExtractNumbers(i.BillNo)).FirstOrDefault().BillNo;
+                var billNo = db.PurchaseOrderInvoices.AsEnumerable().OrderByDescending(i => CommonMethods.ExtractNumbers(i.BillNo)).FirstOrDefault()?.BillNo;
                 if (CommonMethods.ExtractNumbers(request.BillNo) < CommonMethods.ExtractNumbers(billNo))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;

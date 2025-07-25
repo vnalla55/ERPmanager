@@ -2,7 +2,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Rogue.API.Helpers;
+using Rogue.API.IRepository;
 using Rogue.API.Repository;
+using Rogue.Common.DBModels;
 using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using Rogue.Common.Models;
@@ -74,6 +76,25 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
+        [HttpPost]
+        [Route("GetAllClosedAFENumbers")]
+        public IActionResult GetAllClosedAFENumbers([FromBody] SearchRequestModel searchRequest)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _afeNumberRepo.GetAllClosedAFENumbers(searchRequest);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController GetAllClosedAFENumbers - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Internal Server Error";
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
         #region Save & Update
 
         /// <summary>
@@ -95,7 +116,12 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                if (request == null || string.IsNullOrEmpty(request.AFENumberOrAFEProperty) || request.CustomerId <= 0 || request.LeaseLocationId == Guid.Empty)
+                if (request == null
+                    || string.IsNullOrEmpty(request.AFENumberOrAFEProperty)
+                    || request.CustomerId <= 0
+                    || request.LeaseLocationIds == null
+                    || !request.LeaseLocationIds.Any()
+                    || request.LeaseLocationIds.Contains(Guid.Empty.ToString()))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.InvalidInputValues;
@@ -121,9 +147,9 @@ namespace Rogue.API.Controllers
                     request.CreatedBy = Guid.Parse(userId);
                     request.CreatedDate = DateTime.UtcNow;
                 }
-                 var firstName = _claimsHelper.GetFirstNameFromClaims(User.Identity as ClaimsIdentity);
-                 var lastName = _claimsHelper.GetLastNameFromClaims(User.Identity as ClaimsIdentity);
-                response = _afeNumberRepo.SaveAFENumber(request, firstName+" "+ lastName);
+                var firstName = _claimsHelper.GetFirstNameFromClaims(User.Identity as ClaimsIdentity);
+                var lastName = _claimsHelper.GetLastNameFromClaims(User.Identity as ClaimsIdentity);
+                response = _afeNumberRepo.SaveAFENumber(request, firstName + " " + lastName);
             }
             catch (Exception ex)
             {
@@ -509,5 +535,153 @@ namespace Rogue.API.Controllers
         }
 
         #endregion
+
+        #region GetItemCodes
+        [HttpGet]
+        [Route("GetItemCodeList")]
+        public IActionResult GetItemCodeList(long subCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var data = _afeNumberRepo.GetActiveItemCodesWithImageCount(subCustomerId);
+                response.Code = (int)HttpStatusCode.OK;
+                response.Data = data;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController GetItemCodeList - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Failed to fetch item codes.";
+            }
+            return Ok(response);
+        }
+        #endregion
+
+        [HttpPost]
+        [Route("SaveManualServiceItems")]
+        public IActionResult SaveManualServiceItems([FromBody] SaveManualImageRequest model)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (model == null || model.AfeNumberId == Guid.Empty || model.Items == null || !model.Items.Any())
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+                    return StatusCode(response.Code, response);
+                }
+
+                if (model.LeaseLocationId == Guid.Empty)
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = "Lease Location ID is required.";
+                    return StatusCode(response.Code, response);
+                }
+
+                // Updated: pass LeaseLocationId to repo
+                response = _afeNumberRepo.SaveManualServiceItems(model.AfeNumberId, model.Items, model.LeaseLocationId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController SaveManualServiceItems - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpPost]
+        [Route("minimumRequiredImages")]
+        public IActionResult minimumRequiredImages([FromBody] MinimumRequiredImagesUpdateModel minimumRequiredImagesUpdateModel)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                bool isMinimumRequiredimages = minimumRequiredImagesUpdateModel.MinimumRequiredImages;
+                string AfeNumberId = minimumRequiredImagesUpdateModel.AfeNumberId;
+                response = _afeNumberRepo.MinimumRequiredImages(isMinimumRequiredimages, AfeNumberId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController minimumRequiredImages - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpPost]
+        [Route("DeleteImageCountItem")]
+        public IActionResult DeleteImageCountItem([FromBody] DeleteAfeLineItem deleteAfeLineItem)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                string itemCodeId = deleteAfeLineItem.itemCodeId;
+                string AfeNumberId = deleteAfeLineItem.afeNumber;
+                response = _afeNumberRepo.DeleteImageCountItem(AfeNumberId, itemCodeId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController DeleteImageCountItem - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpPost]
+        [Route("CloseAFENumber")]
+        public IActionResult CloseAFENumber([FromQuery] Guid afeNumberId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _afeNumberRepo.CloseAFENumber(afeNumberId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController CloseAFENumber - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        #region SubCustomerId - JobType mapping
+        [HttpPost]
+        [Route("GetJobTypesBySubCustomer")]
+        public IActionResult GetJobTypesBySubCustomer([FromBody] long subCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _afeNumberRepo.GetJobTypesBySubCustomer(subCustomerId);
+                if (result == null || !result.Any())
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = null;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetJobTypesBySubCustomer - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+        #endregion
+
     }
 }

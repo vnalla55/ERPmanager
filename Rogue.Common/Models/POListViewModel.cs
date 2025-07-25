@@ -218,4 +218,10 @@ namespace Rogue.Common.Models
         public List<POListViewModel> Data { get; set; }
         public int Total { get; set; }
     }
+
+    public class TotalCountResult
+    {
+        public int TotalCount { get; set; }
+    }
+
 }

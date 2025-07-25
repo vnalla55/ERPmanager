@@ -15,8 +15,13 @@ namespace Rogue.Common.Models
         public Guid JobClassTypeId { get; set; }    // New Field
         public long BranchLocationId { get; set; }  // New Field
         public long? ItemClassId { get; set; }  // New Field
+        public long? SubCustomerId { get; set; }
         public Guid ProjectId { get; set; }  // New Field
         public List<long> Categories { get; set; }
+        public string AFENumber { get; set; }
+        public Guid? LeaseLocationId { get; set; }
+        public Guid? ItemCodeId { get; set; }
+
     }
 
     public class AssignAssetJobTicketResponseModel

@@ -36,6 +36,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetAllCustomer(SearchRequestModel searchRequest);
+        ApiResponseModel GetAllCustomerTree();
 
         /// <summary>
         /// Get customer by perticular customer id from database.
@@ -94,6 +95,7 @@ namespace Rogue.API.Repository
         ApiResponseModel GetCustomerUOMOnly(long customerId);
 
         Task<ApiResponseModel> ImportExcelSave(List<CustomerViewModelExcelViewModel> request, Guid adminUserId);
+        ApiResponseModel GetCustomerNameByCustomerId(long customerId);
     }
 
     public class CustomerRepo : ICustomerRepo
@@ -189,7 +191,75 @@ namespace Rogue.API.Repository
                 return null;
             }
         }
+        public ApiResponseModel GetAllCustomerTree()
+        {
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                CustomerViewModelData customerViewModelData = new CustomerViewModelData();
 
+                var customerViewModels = (from cst in db.Customer
+                                          join a in db.StateMaster on cst.StateId equals a.StateId into aa
+                                          from sm in aa.DefaultIfEmpty()
+                                          join b in db.CountyMaster on cst.CountyId equals b.CountyId into bb
+                                          from counm in bb.DefaultIfEmpty()
+                                          join c in db.CityMaster on cst.CityId equals c.CityId into cc
+                                          from cm in cc.DefaultIfEmpty()
+                                          join ctrm in db.CustomTaxRatesMaster on cst.CustomTaxRatesId equals ctrm.Id into ctr
+                                          from ct in ctr.DefaultIfEmpty()
+                                          join pmts in db.PaymentTerms on cst.PaymentCycleId equals pmts.id into pts
+                                          from pc in pts.DefaultIfEmpty()
+                                          join g in db.Customer on cst.ParentCustomerId equals g.CustomerId into gg
+                                          from pcst in gg.DefaultIfEmpty()
+                                          where cst.Status != (int)StatusEnum.Deleted
+                                          orderby cst.CustomerName
+                                          select new CustomerViewModel
+                                          {
+                                              CustomerId = cst.CustomerId,
+                                              CustomerName = cst.CustomerName,
+                                              Phone = cst.Phone,
+                                              Email = cst.Email.ToLower(),
+                                              Description = cst.Description,
+                                              Address = cst.Address,
+                                              City = cm.CityName,
+                                              State = sm.StateName,
+                                              County = counm.CountyName,
+                                              ZipCode = cst.ZipCode,
+                                              OvertimeRateEnabled = cst.OvertimeRateEnabled,
+                                              OvertimeRate = cst.OvertimeRate,
+                                              CreatedBy = cst.CreatedBy,
+                                              CreatedDate = cst.CreatedDate,
+                                              UpdatedBy = cst.UpdatedBy,
+                                              UpdatedDate = cst.UpdatedDate,
+                                              Status = cst.Status,
+                                              CustomTaxRate = ct == null ? "" : ct.CustomTaxName,
+                                              PaymentCycle = pc == null ? "" : pc.name,
+                                              CustomerSalesTaxTypeId = cst.CustomerSalesTaxTypeId,
+                                              ParentCustomerId = cst.ParentCustomerId,
+                                              ParentCustomerName = pcst == null ? "" : pcst.CustomerName,
+                                              BranchNameList = (from blm in db.BranchLocationCustomerMapping
+                                                                join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
+                                                                where blm.CustomerId == cst.CustomerId
+                                                                select bl.BranchLocationName).ToList()
+                                          }).ToList();
+
+                customerViewModelData.Total = customerViewModels.Count;
+                customerViewModelData.Data = customerViewModels;
+                response.Data = customerViewModelData;
+                response.Code = (int)HttpStatusCode.OK;
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CustomerRepo GetAllCustomerTree - {ex}");
+                return new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = "Internal server error"
+                };
+            }
+        }
         public ApiResponseModel GetCustomer(long customerId)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -230,7 +300,7 @@ namespace Rogue.API.Repository
                 if (customerViewModel != null)
                 {
                     SaveDoc doc = new SaveDoc();
-                   
+
                     customerViewModel.Attachments = (from x in db.CustomerAttachment
                                                      where x.CustomerId == customerViewModel.CustomerId
                                                      select new CustomerAttachmentViewModel
@@ -316,8 +386,10 @@ namespace Rogue.API.Repository
                                                    select am.BranchId).ToList();
                     customerViewModel.ListOfBranches = (from p in db.BranchLocation
                                                         where p.Status == (int)StatusEnum.Active
+                                                              && (p.BranchLocationName.ToLower() == "midland, tx"
+                                                                  || p.BranchLocationName.ToLower() == "haltom city, tx")
                                                         orderby p.BranchLocationName ascending
-                                                        select new SelectListItem()
+                                                        select new SelectListItem
                                                         {
                                                             Text = p.BranchLocationName,
                                                             Value = p.BranchId.ToString(),
@@ -440,7 +512,7 @@ namespace Rogue.API.Repository
                 customer.PaymentCycleId = request.PaymentCycleId;
                 customer.IsSubCustomer = request.IsSubCustomer;
                 customer.ParentCustomerId = request.ParentCustomerId;
-                customer.ISExceptional = false;
+                customer.ISExceptional = true;
                 db.SaveChanges();
 
                 if (request.CustomerId == 0)
@@ -732,19 +804,19 @@ namespace Rogue.API.Repository
                         customer.Status = (int)StatusEnum.Deleted;
                         db.Entry(customer).State = EntityState.Modified;
                         db.SaveChanges();
-                       
+
                         if (IsSyncWithQuickbook)
                         {
                             _quickbookRepository.DeleteQuickBookCustomer(customer.QuickBookId);
                         }
 
-                       
+
                         if (isSyncWithBillCom)
                         {
                             _billDotComRepository.DeleteCustomerSoloToBillCom(customer.BillComId).GetAwaiter().GetResult();
                         }
 
-                        
+
                     }
                     else
                     {
@@ -810,8 +882,10 @@ namespace Rogue.API.Repository
                                           }).ToList(),
                     ListOfBranches = (from p in db.BranchLocation
                                       where p.Status == (int)StatusEnum.Active
+                                            && (p.BranchLocationName.ToLower() == "midland, tx"
+                                                || p.BranchLocationName.ToLower() == "haltom city, tx")
                                       orderby p.BranchLocationName ascending
-                                      select new SelectListItem()
+                                      select new SelectListItem
                                       {
                                           Text = p.BranchLocationName,
                                           Value = p.BranchId.ToString(),
@@ -959,6 +1033,34 @@ namespace Rogue.API.Repository
                 _logger.LogError($"CustomerRepo ImportExcelSave - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = $"CustomerRepo Import Excel {CommonString.SaveFailedMsg}";
+            }
+            return response;
+        }
+        public ApiResponseModel GetCustomerNameByCustomerId(long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var customerName = db.Customer.Where(c => c.CustomerId == customerId).Select(c => c.CustomerName).FirstOrDefault();
+                if (customerName != "")
+                {
+                    response.Message = "Success.";
+                    response.Data = customerName;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = "";
+                }
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CustomerRepo GetCustomerNameByCustomerId - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                response.Data = "";
             }
             return response;
         }

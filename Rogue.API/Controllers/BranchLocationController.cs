@@ -6,6 +6,7 @@ using Rogue.API.Repository;
 using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Security.Claims;
@@ -460,5 +461,25 @@ namespace Rogue.API.Controllers
         }
 
         #endregion 
+
+        [HttpPost]
+        [Route("AssignEmployeesToBranch")]
+        public IActionResult AssignEmployeesToBranch([FromBody] AssignBranchUsersRequest request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _branchLocationRepo.AssignEmployeesToBranch(request);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+                _logger.LogError($"BranchLocationController AssignEmployeesToBranch - {ex}");
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
     }
 }

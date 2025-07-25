@@ -127,7 +127,7 @@ namespace Rogue.Common.Models
         public string FullyQualifiedCategoryName { get; set; } //Disply only
 
         public string ItemClassName { get; set; } //Disply only
-
+        public string ItemCode { get; set; } // added to display item code in customer price sheet detail
         public string ItemCodeName { get; set; }  //Disply only
         public Nullable<Guid> ItemCodeId { get; set; }  //Disply only
 

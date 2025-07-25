@@ -17,7 +17,7 @@ $(document).ready(function () {
     $(".checkAllJTList").on("click", function () {
         var ele = this;
         var state = $(ele).is(':checked');
-        var grid = $('#ItemCategoryGrid').data('kendoGrid');
+        var grid = $("#CategoryTreeList").data("kendoTreeList");
         if (state == true) {
             $('.check-box-inner').prop('checked', true).closest('tr').addClass('k-state-selected');
         }
@@ -58,8 +58,17 @@ $(function () {
 });
 
 function SearchItemCategory() {
-    if (document.getElementById('SearchText').value != null && document.getElementById('SearchText').value.trim() != '') {
-        $("#ItemCategoryGrid").data("kendoGrid").dataSource.page(1);
+    if ($("#SearchText").val()?.trim() != '') {
+        var treeGrid = $("#CategoryTreeList").data("kendoTreeList");
+        if (treeGrid) {
+            treeGrid.dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "ItemCategoryName", operator: "contains", value: $("#SearchText").val() },
+                    { field: "CategoryDescription", operator: "contains", value: $("#SearchText").val() }
+                ]
+            });
+        }
     }
 }
 
@@ -71,30 +80,12 @@ $("#SearchText").keypress(function (event) {
 
 function ClearSearch() {
     $("#SearchText").val('');
-    ClearAllFilters("ItemCategoryGrid");
-}
-
-function deleteItemCategoryRecord(id) {
-    if (confirm('Are you sure, you want to delete ?')) {
-        var _url = "/ItemCategory/Delete?Id=" + id;
-        $.ajax({
-            url: _url,
-            success: function (response) {
-                if (response.Code == 200) {
-                    toastr.success(response.Message, "Success");
-                    $('#ItemCategoryGrid').data('kendoGrid').dataSource.read();
-                } else {
-                    toastr.error(response.Message, "Error");
-                }
-            },
-            error: function (jqXHR) {
-                toastr.error("Internal server error", "Error");
-            },
-            complete: function (jqXHR, status) {
-            }
-        });
+    var treeGrid = $("#CategoryTreeList").data("kendoTreeList");
+    if (treeGrid) {
+        treeGrid.dataSource.filter([]);
     }
 }
+
 
 function ClearAllFilters(gridName) {
     if ($("form.k-filter-menu button[type='reset']").length > 0) {
@@ -194,22 +185,35 @@ $(document).ready(function () {
     $(".dropdown-toggle").on("click", function () {
         $(".inner").sortable();
     });
-    $(document).on("change", "#columname", function (e) {
-        var grid = $("#ItemCategoryGrid").data("kendoGrid");
-        var ColumnName = $("#columname").val();
-        if (findValueInArray("Item Category Name", ColumnName)) {
-            grid.showColumn("ItemCategoryName");
-        }
-        else {
-            grid.hideColumn("ItemCategoryName");
-        }
-        if (findValueInArray("Description", ColumnName)) {
-            grid.showColumn("CategoryDescription");
-        }
-        else {
-            grid.hideColumn("CategoryDescription");
-        }
-    });
+$(document).on("change", "#columname", function (e) {
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
+    var ColumnName = $("#columname").val();
+
+    if (findValueInArray("Item Category Name", ColumnName)) {
+        grid.showColumn("ItemCategoryName");
+    } else {
+        grid.hideColumn("ItemCategoryName");
+    }
+
+    if (findValueInArray("Description", ColumnName)) {
+        grid.showColumn("CategoryDescription");
+    } else {
+        grid.hideColumn("CategoryDescription");
+    }
+
+    if (findValueInArray("Status", ColumnName)) {
+        grid.showColumn("ApprovedStatus");
+    } else {
+        grid.hideColumn("ApprovedStatus");
+    }
+
+    if (findValueInArray("Approved By", ColumnName)) {
+        grid.showColumn("ApprovedBy");
+    } else {
+        grid.hideColumn("ApprovedBy");
+    }
+});
+
     gridLoadHideColumn();
 });
 
@@ -223,7 +227,7 @@ function gridLoadHideColumn() {
         traditional: true,
         contentType: "application/json; charset=utf-8",
         success: function (response, Status, xhr) {
-            var grid = $("#ItemCategoryGrid").data("kendoGrid");
+            var grid = $("#CategoryTreeList").data("kendoTreeList");
             if (response.Code == 200 && response.Data != null) {
                 response.Data.forEach(function (item) {
                     if (grid != undefined) {
@@ -263,7 +267,7 @@ function gridLoadHideColumn() {
 
 function gridSaveColumn() {
 
-    var grid = $("#ItemCategoryGrid").data("kendoGrid");
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
     var columns = grid.columns;
 
     var arr = new Array();
@@ -332,10 +336,46 @@ $(function () {
 });
 
 function ItemCategoryValidation() {
+    // Hierarchy duplicate check
+    const categoryName = $("#ItemCategoryName").val()?.trim().toLowerCase();
+    const isSubCategory = $("#IsSubCategory").is(":checked");
+    const parentCategoryId = isSubCategory ? $("#ParentCategoryId").val() : null;
+
+    const duplicateExists = existingCategories.some(c => {
+        const matchParent = (parentCategoryId == null || parentCategoryId === "")
+            ? (c.parentId == null || c.parentId === 0)
+            : c.parentId == parentCategoryId;
+
+        return matchParent && !c.isDeleted && c.name.toLowerCase() === categoryName;
+    });
+
+    if (duplicateExists) {
+        $("#name-duplicate-error").text("A category with the same name already exists under this parent. Please enter a unique name.").show();
+        $("#ItemCategoryName").focus();
+        return false;
+    } else {
+        $("#name-duplicate-error").hide();
+    }
+
+    // Initialize jQuery validation
     $("#formItemCategory").validate({
         rules: {
-            ItemCategoryName: { required: true, maxlength: 100 },
-            GLCodeId: { required: true }
+            ItemCategoryName: {
+                required: true,
+                maxlength: 100
+            },
+            GLCodeId: {
+                required: true
+            }
+        },
+        messages: {
+            ItemCategoryName: {
+                required: "Please enter a category name.",
+                maxlength: "Category name cannot exceed 100 characters."
+            },
+            GLCodeId: {
+                required: "Please select a GL Code."
+            }
         },
         highlight: function (element) {
             $(element).closest('.form-group').addClass('has-error');
@@ -404,142 +444,44 @@ function ApproveByFilter(element) {
 
 // SuperAdmin only Grid approve /reject
 function ApproveOrReject(id, status) {
-    var statusText = "";
     if (status == "2") {
-        if (!confirm('Are you sure, you want to Approve ?')) {
-            return;
-        }
-        else {
-            $.ajax({
-                type: "POST",
-                url: '/ItemCategory/ChangeApprovedStatus',
-                data: { ids: id, approvedStatus: status },
-                dataType: "json",
-                success: function (res) {
-                    if (res.Code == 200) {
-                        CommonGridRefresh();
-                        toastr.success(res.Message, "Success");
+        if (!confirm('Are you sure, you want to Approve?')) return;
 
-                    } else if (res.Code == 300) {
-                        CommonGridRefresh();
-                        toastr.info(res.Message, "Info");
-
-                    } else if (res.Code == 424) {
-                        CommonGridRefresh();
-                        toastr.error(res.Message, "Error");
-                    } else {
-                        toastr.error(res.Message, "Error");
-                    }
-                },
-                error: function () {
-                    /*toastr.error("Error while inserting data", "Error");*/
-                }
-            });
-            return false;
-        }
-    }
-    else if (status == "1") {
-        if (!confirm('Are you sure, you want to Unapprove this Item Category?')) {
-            return;
-        }
-        else {
-            $("#modal-common").modal('show');
-            $("#id").val(EquipmentGLCodeId);
-            $("#statusCode").val(1);
-            $("#lblReason").text("Unapprove Reason ")
-            $("#modal-common .modal-title").text("Unapprove Reason");
-            return;
-        }
-        status = 1;
-        statusText = "Unapprove";
-    }
-    else {
-        if (!confirm('Are you sure, you want to Reject ?')) {
-            return;
-        }
-        else {
-            $("#modal-common").modal('show');
-            $("#id").val(id);
-            $("#statusCode").val(3)
-            $("#lblReason").text("Reject Reason ")
-            $("#modal-common .modal-title").text("Reject Reason");
-            return;
-        }
-    }
-
-}
-
-function AllJTApproveOrReject(status) {
-    var idSArr = [];
-    var grid = $("#ItemCategoryGrid").data("kendoGrid");
-
-    grid.tbody.find("input:checked").each(function () {
-        var row = $(this).closest("tr");
-        var approvedStatus = $(this).attr("data-approvedstatus");
-        if (approvedStatus == "1") {
-            var dataItem = grid.dataItem(row);
-            idSArr.push(dataItem.id);
-        }
-    });
-
-    if (idSArr.length > 0) {
-
-        var statusText = "";
-        if (status == "2") {
-            if (!confirm('Are you sure, you want to Approve ?')) {
-                return;
+        $.ajax({
+            type: "POST",
+            url: '/ItemCategory/ChangeApprovedStatus',
+            data: { ids: id, approvedStatus: status },
+            dataType: "json",
+            success: function (res) {
+                CommonGridRefresh();
+                if (res.Code == 200) toastr.success(res.Message, "Success");
+                else if (res.Code == 300) toastr.info(res.Message, "Info");
+                else toastr.error(res.Message, "Error");
+            },
+            error: function () {
+                toastr.error("Failed to update status", "Error");
             }
-            else {
-                $.ajax({
-                    type: "POST",
-                    url: '/ItemCategory/ChangeApprovedStatus',
-                    data: { ids: idSArr, approvedStatus: status },
-                    dataType: "json",
-                    success: function (res) {
-                        if (res.Code == 200) {
-                            CommonGridRefresh();
-                            toastr.success(res.Message, "Success");
+        });
 
-                        } else if (res.Code == 300) {
-                            CommonGridRefresh();
-                            toastr.info(res.Message, "Info");
+    } else if (status == "1") {
+        if (!confirm('Are you sure, you want to Unapprove this Item Category?')) return;
 
-                        } else if (res.Code == 424) {
-                            CommonGridRefresh();
-                            toastr.error(res.Message, "Error");
-                        }
-                        else {
-                            toastr.error(res.Msg, "Error");
-                        }
-                        $('.checkAllJTList').prop('checked', false);
+        $("#modal-common").modal('show');
+        $("#id").val(id);
+        $("#statusCode").val(1);
+        $("#lblReason").text("Unapprove Reason");
+        $("#modal-common .modal-title").text("Unapprove Reason");
 
-                    },
-                    error: function () {
-                        /*toastr.error("Error while inserting data", "Error");*/
-                    }
-                });
-                return false;
-            }
-        }
-        else {
-            if (!confirm('Are you sure, you want to Reject ?')) {
-                return;
-            }
-            else {
-                $("#modal-common").modal('show');
-                $("#idsList").val(idSArr);
-                $("#statusCode").val(3)
-                $("#lblReason").text("Reject Reason ")
-                $("#modal-common .modal-title").text("Reject Reason");
-                return;
-            }
-        }
-    }
-    else {
-        toastr.info("Please select at least one Item Category when the status is pending.", "Validation");
+    } else if (status == "3") {
+        if (!confirm('Are you sure, you want to Reject?')) return;
+
+        $("#modal-common").modal('show');
+        $("#id").val(id);
+        $("#statusCode").val(3);
+        $("#lblReason").text("Reject Reason");
+        $("#modal-common .modal-title").text("Reject Reason");
     }
 }
-
 $(document).on("click", "#btnOk", function (e) {
     var txtReason = $("#txtReason").val();
     var status = parseInt($("#statusCode").val());
@@ -601,8 +543,59 @@ function ClearCommonModal() {
 }
 
 function CommonGridRefresh() {
-    $('#ItemCategoryGrid').data('kendoGrid').dataSource.read();
+    var gridTree = $("#CategoryTreeList").data("kendoTreeList");
+
+    if (gridTree) {
+        // Collect parent IDs that are expanded
+        const expandedIds = [];
+        gridTree.tbody.find("tr.k-treelist-group").each(function () {
+            if ($(this).hasClass("k-expanded")) {
+                const dataItem = gridTree.dataItem(this);
+                if (dataItem) {
+                    expandedIds.push(dataItem.ItemCategoryId);
+                }
+            }
+        });
+
+        // Reload fresh data
+        $.ajax({
+            url: '/ItemCategory/GetCategoryHierarchy',
+            type: 'GET',
+            success: function (response) {
+                let flatList = [];
+
+                if (Array.isArray(response)) {
+                    flatList = response;
+                } else if (response?.data && Array.isArray(response.data)) {
+                    flatList = response.data;
+                } else {
+                    console.error("Unexpected API response structure", response);
+                    return;
+                }
+
+                gridTree.dataSource.data(flatList);
+
+                // Re-expand after slight delay
+                setTimeout(function () {
+                    gridTree.dataSource.view().forEach(function (item) {
+                        if (expandedIds.includes(item.ItemCategoryId)) {
+                            const row = gridTree.tbody.find(`tr[data-uid="${item.uid}"]`);
+                            if (row.length) {
+                                gridTree.expand(row);
+                            }
+                        }
+                    });
+                }, 300);
+            },
+            error: function () {
+                toastr.error("Failed to reload updated item categories.", "Error");
+            }
+        });
+    } else {
+        console.warn("No TreeList found to refresh.");
+    }
 }
+
 $('#btnImportCustomer').click(function () {
     if ($('#FileUpload')[0].files[0] == undefined || $('#FileUpload')[0].files[0].length <= 0) {
         toastr.info("Please choose file.", "Validation");
@@ -700,55 +693,268 @@ function GetGridDataSourceRequest(gridName) {
 
 function AllDelete() {
     var idSArr = [];
-    var grid = $("#ItemCategoryGrid").data("kendoGrid");
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
 
-    grid.tbody.find("input:checked").each(function () {
+    grid.tbody.find("input.row-check:checked").each(function () {
         var row = $(this).closest("tr");
         var dataItem = grid.dataItem(row);
-        idSArr.push(dataItem.id);
+        if (dataItem) {
+            idSArr.push(dataItem.ItemCategoryId); // Use correct ID field
+        }
     });
 
     if (idSArr.length > 0) {
+        if (!confirm('Are you sure, you want to Delete ?')) return;
 
-     
-            if (!confirm('Are you sure, you want to Delete ?')) {
-                return;
+        $.ajax({
+            type: "POST",
+            url: '/ItemCategory/AllDelete',
+            data: { ids: idSArr },
+            dataType: "json",
+            success: function (res) {
+                CommonGridRefresh();
+                if (res.Code == 200) toastr.success(res.Message, "Success");
+                else if (res.Code == 300) toastr.info(res.Message, "Info");
+                else toastr.error(res.Message || res.Msg, "Error");
+
+                $('.checkAllJTList').prop('checked', false);
+            },
+            error: function () {
+                toastr.error("Failed to delete category.", "Error");
             }
-            else {
-                $.ajax({
-                    type: "POST",
-                    url: '/ItemCategory/AllDelete',
-                    data: { ids: idSArr},
-                    dataType: "json",
-                    success: function (res) {
-                        if (res.Code == 200) {
-                            CommonGridRefresh();
-                            toastr.success(res.Message, "Success");
-
-                        } else if (res.Code == 300) {
-                            CommonGridRefresh();
-                            toastr.info(res.Message, "Info");
-
-                        } else if (res.Code == 424) {
-                            CommonGridRefresh();
-                            toastr.error(res.Message, "Error");
-                        }
-                        else {
-                            CommonGridRefresh();
-                            toastr.error(res.Message, "Error");
-                        }
-                        $('.checkAllJTList').prop('checked', false);
-
-                    },
-                    error: function () {
-                        /*toastr.error("Error while inserting data", "Error");*/
-                    }
-                });
-                return false;
-            }
-       
-    }
-    else {
+        });
+    } else {
         toastr.info("Please select at least one Item Category.", "Validation");
     }
+}
+
+function deleteItemCategoryRecord(id) {
+    if (confirm('Are you sure, you want to delete ?')) {
+        var _url = "/ItemCategory/Delete?Id=" + id;
+        $.ajax({
+            url: _url,
+            success: function (response) {
+                if (response.Code == 200) {
+                    toastr.success(response.Message, "Success");
+                    $('#CategoryTreeList').data('kendoTreeList').dataSource.read();
+                } else {
+                    toastr.error(response.Message, "Error");
+                }
+            },
+            error: function (jqXHR) {
+                toastr.error("Internal server error", "Error");
+            },
+            complete: function (jqXHR, status) {
+            }
+        });
+    }
+}
+
+// SuperAdmin only Grid approve /reject
+function AllJTApproveOrReject(status) {
+    var idSArr = [];
+    var grid = $("#CategoryTreeList").data("kendoTreeList");
+
+    grid.tbody.find("input.row-check:checked").each(function () {
+        var row = $(this).closest("tr");
+        var dataItem = grid.dataItem(row);
+        if (dataItem && dataItem.ApprovedStatus == 1) {
+            idSArr.push(dataItem.ItemCategoryId); // Use correct ID field
+        }
+    });
+
+    if (idSArr.length > 0) {
+        if (status == "2") {
+            if (!confirm('Are you sure, you want to Approve ?')) return;
+
+            $.ajax({
+                type: "POST",
+                url: '/ItemCategory/ChangeApprovedStatus',
+                data: { ids: idSArr, approvedStatus: status },
+                dataType: "json",
+                success: function (res) {
+                    CommonGridRefresh();
+                    if (res.Code == 200) toastr.success(res.Message, "Success");
+                    else if (res.Code == 300) toastr.info(res.Message, "Info");
+                    else toastr.error(res.Message || res.Msg, "Error");
+                    $('.checkAllJTList').prop('checked', false);
+                },
+                error: function () {
+                    toastr.error("Failed to update status.", "Error");
+                }
+            });
+        } else {
+            if (!confirm('Are you sure, you want to Reject ?')) return;
+
+            $("#modal-common").modal('show');
+            $("#idsList").val(idSArr);
+            $("#statusCode").val(3);
+            $("#lblReason").text("Reject Reason");
+            $("#modal-common .modal-title").text("Reject Reason");
+        }
+    } else {
+        toastr.info("Please select at least one Item Category with Pending status.", "Validation");
+    }
+}
+function initializeTreeList() {
+    $("#CategoryTreeList").kendoTreeList({
+        dataSource: {
+            transport: {
+                read: {
+                    url: "/ItemCategory/GetCategoryHierarchy",
+                    dataType: "json"
+                }
+            },
+            schema: {
+                data: "data", // very important if using ApiResponseModel
+                model: {
+                    id: "ItemCategoryId",
+                    parentId: "ParentCategoryId",
+                    fields: {
+                        ItemCategoryId: { type: "number" },
+                        ParentCategoryId: { type: "number", nullable: true },
+                        ItemCategoryName: { type: "string" },
+                        CategoryDescription: { type: "string" },
+                        ApprovedStatus: { type: "number" },
+                        ApprovedBy: { type: "string" },
+                        RejectReason: { type: "string" }
+                    },
+                    expanded: true
+                }
+            }
+        },
+        columns: [
+            {
+                field: "ItemCategoryName",
+                title: "Item Category Name",
+                expandable: true,
+                width: 300
+            },
+            {
+                field: "CategoryDescription",
+                title: "Description"
+            },
+            {
+                field: "ApprovedStatus",
+                title: "Status",
+                template: function (d) {
+                    if (d.ApprovedStatus == 1) return "<span class='badge badge-warning'>Pending</span>";
+                    if (d.ApprovedStatus == 2) return "<span class='badge badge-success'>Approved</span>";
+                    if (d.ApprovedStatus == 3) return "<span class='badge badge-danger'>Rejected</span>";
+                    return "";
+                },
+                width: 150
+            },
+            {
+                title: "Action",
+                width: 200,
+                template: function (dataItem) {
+                    return "<a href='/ItemCategory/Edit?categoryId=" + dataItem.ItemCategoryId + "' class='grid-icon'><i class='far fa-edit'></i></a>";
+                }
+            }
+        ]
+    });
+}
+
+$(document).ready(function () {
+    $.ajax({
+        url: '/ItemCategory/GetCategoryHierarchy',
+        type: 'GET',
+        success: function (response) {
+            let flatList = [];
+
+            if (Array.isArray(response)) {
+                flatList = response;
+            } else if (response?.data && Array.isArray(response.data)) {
+                flatList = response.data;
+            } else {
+                console.error("Unexpected API response structure", response);
+                return;
+            }
+
+            $("#CategoryTreeList").kendoTreeList({
+                dataSource: {
+                    data: flatList,
+                    schema: {
+                        model: {
+                            id: "ItemCategoryId",
+                            parentId: "ParentCategoryId",
+                            fields: {
+                                ItemCategoryId: { type: "number" },
+                                ParentCategoryId: { type: "number", nullable: true },
+                                ItemCategoryName: { type: "string" },
+                                CategoryDescription: { type: "string" },
+                                ApprovedStatus: { type: "number" }
+                            },
+                        //    expanded: true
+                        }
+                    }
+                },
+                height: 540,
+                columns: [
+                    {
+                        headerTemplate: "<input type='checkbox' id='selectAllCategories' />",
+                        template: function (dataItem) {
+                            return "<input type='checkbox' class='row-check' data-id='" + dataItem.ItemCategoryId + "' />";
+                        },
+                        width: 50
+                    },
+                    { field: "ItemCategoryName", title: "Item Category Name", expandable: true, width: 300 },
+                    { field: "CategoryDescription", title: "Description" },
+                    {
+                        field: "ApprovedStatus", title: "Status", width: 150,
+                        template: function (dataItem) {
+                            if (dataItem.ApprovedStatus === 1) return "<span class='badge badge-warning'>Pending</span>";
+                            if (dataItem.ApprovedStatus === 2) return "<span class='badge badge-success'>Approved</span>";
+                            if (dataItem.ApprovedStatus === 3) return "<span class='badge badge-danger'>Rejected</span>";
+                            return "";
+                        }
+                    },
+                    {
+                        title: "Action", width: 240,
+                        template: function (dataItem) {
+                            let html = "";
+
+                            // Show Approve/Reject first if status is Pending
+                            if (dataItem.ApprovedStatus === 1) {
+                                html += `
+                <a class='grid-icon text-success mr-1' href='javascript:void(0);' title='Approve' onclick='ApproveOrReject(${dataItem.ItemCategoryId}, 2)'><i class='fas fa-check'></i></a>
+                <a class='grid-icon text-danger mr-2' href='javascript:void(0);' title='Reject' onclick='ApproveOrReject(${dataItem.ItemCategoryId}, 3)'><i class='fas fa-times'></i></a>
+            `;
+                            }
+
+                            // Then show Edit/View/Delete
+                            html += `
+            <a class='grid-icon' href='/ItemCategory/Edit?categoryId=${dataItem.ItemCategoryId}' title='Edit'><i class='far fa-edit'></i></a>
+            <a class='grid-icon' href='/ItemCategory/DetailView?categoryId=${dataItem.ItemCategoryId}' title='View'><i class='far fa-eye'></i></a>
+            <a class='grid-icon text-danger' href='javascript:void(0);' title='Delete' onclick='deleteItemCategoryRecord(${dataItem.ItemCategoryId})'><i class='fas fa-trash-alt'></i></a>
+        `;
+
+                            return html;
+                        }
+                    }
+                ]
+            });
+        },
+        error: function () {
+            alert("Failed to load category hierarchy.");
+        }
+    });
+
+    // Handle select all checkbox
+    $(document).on("change", "#selectAllCategories", function () {
+        var checked = this.checked;
+        $(".row-check").prop("checked", checked);
+    });
+
+});
+
+// Tree builder from flat list
+function buildTree(data, parentId) {
+    if (!data) return [];
+    return data.filter(item => item.ParentCategoryId === parentId)
+        .map(item => ({
+            ...item,
+            items: buildTree(data, item.ItemCategoryId)
+        }));
 }

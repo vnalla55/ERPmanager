@@ -43,7 +43,7 @@ namespace Rogue.API.Repository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        UserModel Add(Guid currentUserId);
+        UserModel Add(Guid currentUserId, long branchId);
 
         UserViewModel AddUser();
 
@@ -854,6 +854,9 @@ namespace Rogue.API.Repository
                                            Text = r.RoleName,
                                            Value = r.RoleId.ToString(),
                                        }).ToList();
+                    if (userModel.Roles == null)
+                        userModel.Roles = new List<SelectListItem>();
+
                     userModel.ListOfState = (from lm in db.StateMaster
                                              orderby lm.StateName
                                              select new SelectListItem
@@ -931,14 +934,32 @@ namespace Rogue.API.Repository
                                                           Text = bl.BranchLocationName,
                                                           Value = bl.BranchId.ToString(),
                                                       }).ToList();
-                    userModel.ListOfDepartment = (from bl in db.Department
-                                                  where bl.Status == (int)StatusEnum.Active && bl.BranchLocationId == userModel.BranchLocationId
-                                                  orderby bl.DepartmentName ascending
-                                                  select new SelectListItem()
-                                                  {
-                                                      Text = bl.DepartmentName,
-                                                      Value = bl.DepartmentId.ToString(),
-                                                  }).ToList();
+                    //userModel.ListOfDepartment = (from bl in db.Department
+                    //                              where bl.Status == (int)StatusEnum.Active && bl.BranchLocationId == userModel.BranchLocationId
+                    //                              orderby bl.DepartmentName ascending
+                    //                              select new SelectListItem()
+                    //                              {
+                    //                                  Text = bl.DepartmentName,
+                    //                                  Value = bl.DepartmentId.ToString(),
+                    //                              }).ToList();
+                    userModel.ListOfDepartment = db.Department
+                        .Where(bl => bl.Status == (int)StatusEnum.Active)
+                        .AsEnumerable()
+                        .Where(bl =>
+                            !string.IsNullOrWhiteSpace(bl.BranchLocationIds) &&
+                            bl.BranchLocationIds
+                                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                .Select(id => long.TryParse(id, out var val) ? val : 0)
+                                .Contains(userModel.BranchLocationId)
+                        )
+                        .OrderBy(bl => bl.DepartmentName)
+                        .Select(bl => new SelectListItem
+                        {
+                            Text = bl.DepartmentName,
+                            Value = bl.DepartmentId.ToString()
+                        })
+                        .ToList();
+
                     userModel.PayScheduleTypes = (from bl in db.PaySchedule
                                                   where bl.Status == (int)StatusEnum.Active
                                                   orderby bl.PayScheduleName ascending
@@ -2155,8 +2176,11 @@ namespace Rogue.API.Repository
                     user.UserName = request.UserName;
                     user.EmailId = request.EmailId;
                     user.PhoneNumber = request.PhoneNumber;
-                    user.Status = request.Status;
                     user.IsEnable = request.IsEnable;
+                    if (request.IsEnable)
+                    {
+                        user.Status = (int)StatusEnum.Active;
+                    }
                     user.ApprovedStatus = (int)ApprovedStatusEnum.Pending;
                     #endregion
 
@@ -2532,7 +2556,7 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        public UserModel Add(Guid currentUserId)
+        public UserModel Add(Guid currentUserId, long branchId)
         {
             try
             {
@@ -2629,6 +2653,14 @@ namespace Rogue.API.Repository
                                                   Text = dpt.PayScheduleName,
                                                   Value = dpt.PayScheduleId.ToString(),
                                               }).ToList();
+                userModel.ListOfBranchEmployees = (from e in db.Employee
+                                                   where e.Status == (int)StatusEnum.Active
+                                                   orderby e.FirstName + " " + e.LastName
+                                                   select new SelectListItem
+                                                   {
+                                                       Text = e.FirstName + " " + e.LastName,
+                                                       Value = e.ID.ToString()
+                                                   }).ToList();
                 userModel.PayScheduleId = db.PaySchedule.FirstOrDefault(p => p.IsDefaultPaySchedule && p.Status == (int)StatusEnum.Active).PayScheduleId;
                 userModel.ListOfEmployeeType = employeeTypeList;
                 userModel.ListOfTicketBillingAccess = yesNoList;
@@ -2686,6 +2718,7 @@ namespace Rogue.API.Repository
                                                 Text = r.CustomerName,
                                                 Value = r.CustomerId.ToString(),
                                             }).ToList();
+                userModel.BranchName = db.BranchLocation.Where(c => c.BranchId == branchId).Select(c => c.BranchLocationName).FirstOrDefault();
                 return userModel;
             }
             catch (Exception ex)
@@ -2747,14 +2780,32 @@ namespace Rogue.API.Repository
                                                       Text = u.FirstName + ' ' + u.LastName,
                                                       Value = u.ID.ToString(),
                                                   }).ToList();
-                userViewModel.ListOfDepartment = (from dpt in db.Department
-                                                  where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
-                                                  orderby dpt.DepartmentName ascending
-                                                  select new SelectListItem()
-                                                  {
-                                                      Text = dpt.DepartmentName,
-                                                      Value = dpt.DepartmentId.ToString(),
-                                                  }).ToList();
+                //userViewModel.ListOfDepartment = (from dpt in db.Department
+                //                                  where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
+                //                                  orderby dpt.DepartmentName ascending
+                //                                  select new SelectListItem()
+                //                                  {
+                //                                      Text = dpt.DepartmentName,
+                //                                      Value = dpt.DepartmentId.ToString(),
+                //                                  }).ToList();
+
+                userViewModel.ListOfDepartment = db.Department
+                    .Where(dpt => dpt.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(dpt =>
+                        !string.IsNullOrWhiteSpace(dpt.BranchLocationIds) &&
+                        dpt.BranchLocationIds
+                            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                            .Select(id => long.TryParse(id, out var val) ? val : 0)
+                            .Contains(branchLocationId)
+                    )
+                    .OrderBy(dpt => dpt.DepartmentName)
+                    .Select(dpt => new SelectListItem
+                    {
+                        Text = dpt.DepartmentName,
+                        Value = dpt.DepartmentId.ToString()
+                    })
+                    .ToList();
                 return userViewModel;
             }
             catch (Exception ex)
@@ -2821,6 +2872,7 @@ namespace Rogue.API.Repository
                     user.Password = CommonMethods.Encrypt(request.NewPassword);
                     user.UpdatedBy = user.ID;
                     user.UpdatedDate = DateTime.Now;
+                    user.Status = (int)StatusEnum.Active;
                     db.Entry(user).State = EntityState.Modified;
                     db.SaveChanges();
                     response.Data = user.ID;

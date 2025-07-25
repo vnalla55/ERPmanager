@@ -81,11 +81,14 @@ namespace Rogue.Web.Common
         /// </remarks>
         public static List<FilterDescriptorModel> GetFilterDescriptors(List<FilterDescriptorModel> output, IEnumerable<IFilterDescriptor> filters)
         {
+            if (filters == null)
+                return output;
+
             foreach (var filterDescriptor in filters)
             {
-                if (filterDescriptor is CompositeFilterDescriptor)
+                if (filterDescriptor is CompositeFilterDescriptor composite)
                 {
-                    output = GetFilterDescriptors(output, ((CompositeFilterDescriptor)filterDescriptor).FilterDescriptors);
+                    output = GetFilterDescriptors(output, composite.FilterDescriptors);
                 }
                 else
                 {
@@ -98,6 +101,7 @@ namespace Rogue.Web.Common
                     });
                 }
             }
+
             return output;
         }
 

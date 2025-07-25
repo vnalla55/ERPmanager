@@ -7,6 +7,7 @@ using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
+using System.Linq;
 using System.Net;
 using System.Security.Claims;
 
@@ -93,7 +94,7 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                if (request == null || string.IsNullOrEmpty(request.DepartmentName) || request.BranchLocationId <= 0 || request.AlternateApproverId == Guid.Empty)
+                if (request == null || string.IsNullOrEmpty(request.DepartmentName) || request.BranchLocationIds.Count <= 0 || request.AlternateApproverId == Guid.Empty)
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.InvalidInputValues;
@@ -262,12 +263,12 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("FillAlternateApprover")]
-        public IActionResult FillAlternateApprover(long branchLocationId)
+        public IActionResult FillAlternateApprover(string branchLocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                if (branchLocationId <= 0)
+                if (branchLocationId==null)
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.InvalidInputValues;

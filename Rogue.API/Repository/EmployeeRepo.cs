@@ -47,7 +47,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetEmployee(Guid Id);
-        EmployeesViewModel FillBranchMappingData(Guid currentUserId, long branchLocationId);
+        EmployeesViewModel FillBranchMappingData(Guid currentUserId, string branchLocationIds);
 
         /// <summary>
         /// Get available all assign asset list.
@@ -271,87 +271,111 @@ namespace Rogue.API.Repository
             {
                 ApiResponseModel response = new ApiResponseModel();
                 EmployeesModelData userModelData = new EmployeesModelData();
-                IQueryable<EmployeesViewModel> employeesViewModels = (from u in db.Employee
-                                                                      join r in db.EmployeeTitle on u.EmployeeTitleId equals r.EmployeeTitleId into aa
-                                                                      from title in aa.DefaultIfEmpty()
-                                                                      join b in db.BranchLocation on u.BranchLocationId equals b.BranchId into bb
-                                                                      from bra in bb.DefaultIfEmpty()
-                                                                      join c in db.Department on u.DepartmentId equals c.DepartmentId into cc
-                                                                      from dep in cc.DefaultIfEmpty()
-                                                                      join d in db.Employee on u.SupervisorId equals d.ID into dd
-                                                                      from sup in dd.DefaultIfEmpty()
-                                                                      join e in db.EmployeePayrollSetting on u.ID equals e.EmployeeId into ee
-                                                                      from prt in ee.DefaultIfEmpty()
-                                                                      join f in db.PaySchedule on prt.PayScheduleId equals f.PayScheduleId into ff
-                                                                      from pay in ff.DefaultIfEmpty()
-                                                                      where u.Status != (int)StatusEnum.Deleted
-                                                                      orderby u.FirstName + ' ' + u.LastName
-                                                                      select new EmployeesViewModel()
-                                                                      {
-                                                                          ID = u.ID,
-                                                                          FirstName = u.FirstName,
-                                                                          LastName = u.LastName,
-                                                                          FullName = u.FirstName + " " + u.LastName,
-                                                                          EmployeeTitle = title.EmployeeTitleName,
-                                                                          BranchName = bra.BranchLocationName,
-                                                                          Department = dep.DepartmentName,
-                                                                          SupervisorName = sup.FirstName + " " + sup.LastName,
-                                                                          EmailId = u.EmailId,
-                                                                          BillingAccess = u.TicketBillingAccess,
-                                                                          PayScheduleType = pay.PayScheduleName,
-                                                                          PhoneNumber = u.PhoneNumber,
-                                                                          IsContractor = u.IsContractor,
-                                                                          HireDate = u.HireDate,
-                                                                          HourlyPayRate = prt.HourlyPayRate,
-                                                                          TerminationDate = u.TerminationDate,
-                                                                          IsRehireable = u.IsRehireable,
-                                                                          Note = u.Note,
-                                                                          TruckAssociated = u.TruckAssociated,
-                                                                          Status = u.Status != null ? u.Status.Value : 0,
-                                                                          Address = u.Address,
-                                                                          StateId = u.StateId,
-                                                                          CountyId = u.CountyId,
-                                                                          CityId = u.CityId,
-                                                                          ZipCode = u.ZipCode,
-                                                                          Location = u.Location,
-                                                                          CreatedBy = u.CreatedBy,
-                                                                          CreatedDate = u.CreatedDate,
-                                                                          UpdatedBy = u.UpdatedBy,
-                                                                          UpdatedDate = u.UpdatedDate,
-                                                                          IsDriver = u.IsDriver,
-                                                                          ApprovedStatus = u.ApprovedStatus,
-                                                                          ApprovedBy = u.ApprovedBy,
-                                                                          RejectReason = u.RejectReason,
-                                                                          AssignedToList = (from eam in db.EmployeeAssignToMapping
-                                                                                            join e in db.Employee on eam.EmployeeId equals e.ID
-                                                                                            join a in db.EmployeeTitle on e.EmployeeTitleId equals a.EmployeeTitleId into aa
-                                                                                            from et in aa.DefaultIfEmpty()
-                                                                                            join b in db.Employee on e.SupervisorId equals b.ID into bb
-                                                                                            from spr in bb.DefaultIfEmpty()
-                                                                                            where eam.AssignedToId == u.ID
-                                                                                            select e.FirstName + " " + e.LastName
-                                                                                           ).ToList(),
-                                                                      });
+                var allBranches = db.BranchLocation.ToList();
+                var allDepartments = db.Department.ToList(); // New
+
+                var rawEmployeeList = (from u in db.Employee
+                                       join r in db.EmployeeTitle on u.EmployeeTitleId equals r.EmployeeTitleId into aa
+                                       from title in aa.DefaultIfEmpty()
+                                       join d in db.Employee on u.SupervisorId equals d.ID into dd
+                                       from sup in dd.DefaultIfEmpty()
+                                       join e in db.EmployeePayrollSetting on u.ID equals e.EmployeeId into ee
+                                       from prt in ee.DefaultIfEmpty()
+                                       join f in db.PaySchedule on prt.PayScheduleId equals f.PayScheduleId into ff
+                                       from pay in ff.DefaultIfEmpty()
+                                       where u.Status != (int)StatusEnum.Deleted
+                                       orderby u.FirstName + " " + u.LastName
+                                       select new { u, title, sup, prt, pay }).ToList();
+
+                var employeesViewModels = rawEmployeeList.Select(data =>
+                {
+                    var branchIds = !string.IsNullOrEmpty(data.u.BranchLocationIds)
+                        ? data.u.BranchLocationIds.Split(',').Select(long.Parse).ToList()
+                        : new List<long>();
+
+                    var branchNames = allBranches
+                        .Where(b => branchIds.Contains(b.BranchId))
+                        .Select(b => b.BranchLocationName)
+                        .ToList();
+
+                    var departmentIds = !string.IsNullOrEmpty(data.u.DepartmentIds)
+                        ? data.u.DepartmentIds.Split(',').Select(Guid.Parse).ToList()
+                        : new List<Guid>();
+
+                    var departmentNames = allDepartments
+                        .Where(d => departmentIds.Contains(d.DepartmentId))
+                        .Select(d => d.DepartmentName)
+                        .ToList();
+
+                    return new EmployeesViewModel
+                    {
+                        ID = data.u.ID,
+                        FirstName = data.u.FirstName,
+                        LastName = data.u.LastName,
+                        FullName = data.u.FirstName + " " + data.u.LastName,
+                        EmployeeTitle = data.title?.EmployeeTitleName,
+                        BranchName = string.Join(", ", branchNames),
+                        Department = string.Join(", ", departmentNames),
+                        SupervisorName = data.sup != null ? data.sup.FirstName + " " + data.sup.LastName : null,
+                        EmailId = data.u.EmailId,
+                        BillingAccess = data.u.TicketBillingAccess,
+                        PayScheduleType = data.pay?.PayScheduleName,
+                        PhoneNumber = data.u.PhoneNumber,
+                        IsContractor = data.u.IsContractor,
+                        HireDate = data.u.HireDate,
+                        HourlyPayRate = data.prt?.HourlyPayRate,
+                        TerminationDate = data.u.TerminationDate,
+                        IsRehireable = data.u.IsRehireable,
+                        Note = data.u.Note,
+                        TruckAssociated = data.u.TruckAssociated,
+                        Status = data.u.Status ?? 0,
+                        Address = data.u.Address,
+                        StateId = data.u.StateId,
+                        CountyId = data.u.CountyId,
+                        CityId = data.u.CityId,
+                        ZipCode = data.u.ZipCode,
+                        Location = data.u.Location,
+                        CreatedBy = data.u.CreatedBy,
+                        CreatedDate = data.u.CreatedDate,
+                        UpdatedBy = data.u.UpdatedBy,
+                        UpdatedDate = data.u.UpdatedDate,
+                        IsDriver = data.u.IsDriver,
+                        ApprovedStatus = data.u.ApprovedStatus,
+                        ApprovedBy = data.u.ApprovedBy,
+                        RejectReason = data.u.RejectReason,
+                        AssignedToList = (from eam in db.EmployeeAssignToMapping
+                                          join e in db.Employee on eam.EmployeeId equals e.ID
+                                          join a in db.EmployeeTitle on e.EmployeeTitleId equals a.EmployeeTitleId into aa
+                                          from et in aa.DefaultIfEmpty()
+                                          join b in db.Employee on e.SupervisorId equals b.ID into bb
+                                          from spr in bb.DefaultIfEmpty()
+                                          where eam.AssignedToId == data.u.ID
+                                          select e.FirstName + " " + e.LastName).ToList()
+                    };
+                }).AsQueryable();
 
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {
                     string searchTextLower = searchRequest.searchText.ToLower();
-                    List<EmployeesViewModel> usermodellist = employeesViewModels.ToList();
-                    employeesViewModels = usermodellist.AsQueryable<EmployeesViewModel>().Where(p => (p.UserName != null && p.UserName.ToLower().Contains(searchTextLower)) || (p.FullName != null && p.FullName.ToLower().Contains(searchTextLower)) ||
-                                    (p.PhoneNumber != null && p.PhoneNumber.ToLower().Contains(searchTextLower)) || (p.EmailId != null && p.EmailId.ToLower().Contains(searchTextLower))
-                                    || (p.EmployeeTitle != null && p.EmployeeTitle.ToLower().Contains(searchTextLower))
-                                    || (p.BranchName != null && p.BranchName.ToLower().Contains(searchTextLower))
-                                    || (p.Department != null && p.Department.ToLower().Contains(searchTextLower))
-                                    || (p.SupervisorName != null && p.SupervisorName.ToLower().Contains(searchTextLower))
-                                    || (p.TicketBillingAccess != null && p.TicketBillingAccess.ToLower().Contains(searchTextLower))
-                                    || (p.ApprovedStatusText != null && p.ApprovedStatusText.ToLower().Contains(searchTextLower)));
+                    employeesViewModels = employeesViewModels.Where(p =>
+                        (p.UserName != null && p.UserName.ToLower().Contains(searchTextLower)) ||
+                        (p.FullName != null && p.FullName.ToLower().Contains(searchTextLower)) ||
+                        (p.PhoneNumber != null && p.PhoneNumber.ToLower().Contains(searchTextLower)) ||
+                        (p.EmailId != null && p.EmailId.ToLower().Contains(searchTextLower)) ||
+                        (p.EmployeeTitle != null && p.EmployeeTitle.ToLower().Contains(searchTextLower)) ||
+                        (p.BranchName != null && p.BranchName.ToLower().Contains(searchTextLower)) ||
+                        (p.Department != null && p.Department.ToLower().Contains(searchTextLower)) ||
+                        (p.SupervisorName != null && p.SupervisorName.ToLower().Contains(searchTextLower)) ||
+                        (p.TicketBillingAccess != null && p.TicketBillingAccess.ToLower().Contains(searchTextLower)) ||
+                        (p.ApprovedStatusText != null && p.ApprovedStatusText.ToLower().Contains(searchTextLower)));
                 }
+
                 employeesViewModels = employeesViewModels.ApplyFiltering(searchRequest.request.Filters);
                 userModelData.Total = employeesViewModels.Count();
                 employeesViewModels = employeesViewModels.ApplySorting(searchRequest.request.Sorts);
                 employeesViewModels = employeesViewModels.ApplyPaging(searchRequest.request.Page, searchRequest.request.PageSize);
                 userModelData.Data = employeesViewModels.ToList();
-                //userListModel.UserModels = userModelData.Data;
+
                 response.Data = userModelData;
                 return response;
             }
@@ -378,94 +402,114 @@ namespace Rogue.API.Repository
                     new SelectListItem{ Text="Non-Contracted", Value = "No" },
                 };
                 SaveDoc doc = new SaveDoc();
-                EmployeesViewModel employeesViewModel = (from u in db.Employee
-                                                         join a in db.EmployeePayrollSetting on u.ID equals a.EmployeeId into aa
-                                                         from ps in aa.DefaultIfEmpty()
-                                                         join b in db.Users on u.EmailId equals b.EmailId into bb
-                                                         from use in bb.DefaultIfEmpty()
-                                                         where u.ID == Id
-                                                         select new EmployeesViewModel()
-                                                         {
-                                                             ID = u.ID,
-                                                             FirstName = u.FirstName,
-                                                             LastName = u.LastName,
-                                                             //UserName = u.UserName,
-                                                             EmailId = u.EmailId.ToLower(),
-                                                             PhoneNumber = u.PhoneNumber,
-                                                             SupervisorId = u.SupervisorId,
-                                                             //Status = u.Status,
-                                                             IsContractor = u.IsContractor,
-                                                             EmployeeTitleId = u.EmployeeTitleId,
-                                                             AssignedToId = u.AssignedToId,
-                                                             HireDate = u.HireDate,
-                                                             TerminationDate = u.TerminationDate,
-                                                             IsRehireable = u.IsRehireable,
-                                                             Note = u.Note,
-                                                             TruckAssociated = u.TruckAssociated,
-                                                             BranchLocationId = u.BranchLocationId,
-                                                             Address = u.Address,
-                                                             StateId = u.StateId,
-                                                             CountyId = u.CountyId,
-                                                             CityId = u.CityId,
-                                                             ZipCode = u.ZipCode,
-                                                             Location = u.Location,
-                                                             DepartmentId = u.DepartmentId,
-                                                             CreatedBy = u.CreatedBy,
-                                                             CreatedDate = u.CreatedDate,
-                                                             UpdatedBy = u.UpdatedBy,
-                                                             UpdatedDate = u.UpdatedDate,
-                                                             IsDriver = u.IsDriver,
-                                                             ApprovedStatus = u.ApprovedStatus,
-                                                             ApprovedBy = u.ApprovedBy,
-                                                             RejectReason = u.RejectReason,
-                                                             DateOfBirth = u.DateOfBirth,
-                                                             SocialSecurityNo = u.SocialSecurityNo,
-                                                             EmployeeID = u.EmployeeID,
-                                                             TicketBillingAccess = u.TicketBillingAccess,
-                                                             PayScheduleId = ps.PayScheduleId,
-                                                             RegularPayType = ps.RegularPayType,
-                                                             SalaryPayRate = ps.SalaryPayRate,
-                                                             SalaryPayRateHiden = ps.SalaryPayRate,
-                                                             HourlyPayRateHiden = ps.HourlyPayRate,
-                                                             DayRatePayRateHiden = ps.DayRatePayRate,
-                                                             HourlyPayRate = ps.HourlyPayRate,
-                                                             DayRatePayRate = ps.DayRatePayRate,
-                                                             HourlyContractPayRate = ps.HourlyContractPayRate,
-                                                             HourlyContractPayRateHiden = ps.HourlyContractPayRate,
-                                                             NoOfHoursDay = ps.NoOfHoursDay,
-                                                             NoOfHoursWeek = ps.NoOfHoursWeek,
-                                                             SupplementalWagesPayRate = ps.SupplementalWagesPayRate.HasValue ? ps.SupplementalWagesPayRate.Value : 0,
-                                                             OTRate = ps.OTRate,
-                                                             Status = u.Status != null ? u.Status.Value : 0,
-                                                             UserDetails = use != null ? new List<UserDetail>
-                                                             {
-                                                                  new UserDetail
-                                                                  {
-                                                                      FullName = use.FirstName +" "+ use.LastName,
-                                                                      PhoneNumber = use.PhoneNumber,
-                                                                      Role = string.Join(",", (from ua in db.UserRoleMapping
-                                                                             join r in db.Role on ua.RoleId equals r.RoleId
-                                                                             where ua.UserId == use.ID
-                                                                             select r.RoleName).ToList()),
-                                                                     AccountStatus = use.IsEnable ? "Enable":"Disable"
-                                                                  }
-                                                             } : new List<UserDetail>(),
-                                                             AssignedUserDetails = (from eam in db.EmployeeAssignToMapping
-                                                                                    join e in db.Employee on eam.EmployeeId equals e.ID
-                                                                                    join a in db.EmployeeTitle on e.EmployeeTitleId equals a.EmployeeTitleId into aa
-                                                                                    from et in aa.DefaultIfEmpty()
-                                                                                    join b in db.Employee on e.SupervisorId equals b.ID into bb
-                                                                                    from spr in bb.DefaultIfEmpty()
-                                                                                    where eam.AssignedToId == u.ID
-                                                                                    orderby e.FirstName + " " + e.LastName
-                                                                                    select new AssignedUserDetail
-                                                                                    {
-                                                                                        FullName = e.FirstName + " " + e.LastName,
-                                                                                        Email = e.EmailId,
-                                                                                        EmployeeTitle = et.EmployeeTitleName,
-                                                                                        SupervisorName = spr.FirstName + " " + spr.LastName,
-                                                                                    }).ToList(),
-                                                         }).FirstOrDefault();
+                var rawEmployee = (from u in db.Employee
+                                   join a in db.EmployeePayrollSetting on u.ID equals a.EmployeeId into aa
+                                   from ps in aa.DefaultIfEmpty()
+                                   join b in db.Users on u.EmailId equals b.EmailId into bb
+                                   from use in bb.DefaultIfEmpty()
+                                   where u.ID == Id
+                                   select new
+                                   {
+                                       u,
+                                       ps,
+                                       use
+                                   }).FirstOrDefault();
+
+                EmployeesViewModel employeesViewModel = null;
+
+                if (rawEmployee != null)
+                {
+                    employeesViewModel = new EmployeesViewModel
+                    {
+                        ID = rawEmployee.u.ID,
+                        FirstName = rawEmployee.u.FirstName,
+                        LastName = rawEmployee.u.LastName,
+                        EmailId = rawEmployee.u.EmailId.ToLower(),
+                        PhoneNumber = rawEmployee.u.PhoneNumber,
+                        SupervisorId = rawEmployee.u.SupervisorId,
+                        IsContractor = rawEmployee.u.IsContractor,
+                        EmployeeTitleId = rawEmployee.u.EmployeeTitleId,
+                        AssignedToId = rawEmployee.u.AssignedToId,
+                        HireDate = rawEmployee.u.HireDate,
+                        TerminationDate = rawEmployee.u.TerminationDate,
+                        IsRehireable = rawEmployee.u.IsRehireable,
+                        Note = rawEmployee.u.Note,
+                        TruckAssociated = rawEmployee.u.TruckAssociated,
+                        // Proper parsing of BranchLocationIds from string
+                        BranchLocationIds = !string.IsNullOrEmpty(rawEmployee.u.BranchLocationIds)
+                            ? rawEmployee.u.BranchLocationIds.Split(',').Select(long.Parse).ToList()
+                            : new List<long>(),
+
+                        Address = rawEmployee.u.Address,
+                        StateId = rawEmployee.u.StateId,
+                        CountyId = rawEmployee.u.CountyId,
+                        CityId = rawEmployee.u.CityId,
+                        ZipCode = rawEmployee.u.ZipCode,
+                        Location = rawEmployee.u.Location,
+                        DepartmentIds = !string.IsNullOrEmpty(rawEmployee.u.DepartmentIds)
+                        ? rawEmployee.u.DepartmentIds.Split(',').Select(Guid.Parse).ToList()
+                        : new List<Guid>(),
+                        CreatedBy = rawEmployee.u.CreatedBy,
+                        CreatedDate = rawEmployee.u.CreatedDate,
+                        UpdatedBy = rawEmployee.u.UpdatedBy,
+                        UpdatedDate = rawEmployee.u.UpdatedDate,
+                        IsDriver = rawEmployee.u.IsDriver,
+                        ApprovedStatus = rawEmployee.u.ApprovedStatus,
+                        ApprovedBy = rawEmployee.u.ApprovedBy,
+                        RejectReason = rawEmployee.u.RejectReason,
+                        DateOfBirth = rawEmployee.u.DateOfBirth,
+                        SocialSecurityNo = rawEmployee.u.SocialSecurityNo,
+                        EmployeeID = rawEmployee.u.EmployeeID,
+                        TicketBillingAccess = rawEmployee.u.TicketBillingAccess,
+                        PayScheduleId = rawEmployee.ps?.PayScheduleId ?? Guid.Empty,
+                        RegularPayType = rawEmployee.ps.RegularPayType,
+                        SalaryPayRate = rawEmployee.ps?.SalaryPayRate,
+                        SalaryPayRateHiden = rawEmployee.ps?.SalaryPayRate,
+                        HourlyPayRateHiden = rawEmployee.ps?.HourlyPayRate,
+                        DayRatePayRateHiden = rawEmployee.ps?.DayRatePayRate,
+                        HourlyPayRate = rawEmployee.ps?.HourlyPayRate,
+                        DayRatePayRate = rawEmployee.ps?.DayRatePayRate,
+                        HourlyContractPayRate = rawEmployee.ps?.HourlyContractPayRate,
+                        HourlyContractPayRateHiden = rawEmployee.ps?.HourlyContractPayRate,
+                        NoOfHoursDay = rawEmployee.ps?.NoOfHoursDay,
+                        NoOfHoursWeek = rawEmployee.ps?.NoOfHoursWeek,
+                        SupplementalWagesPayRate = rawEmployee.ps?.SupplementalWagesPayRate ?? 0,
+                        OTRate = rawEmployee.ps.OTRate,
+                        Status = rawEmployee.u.Status ?? 0,
+
+                        UserDetails = rawEmployee.use != null ? new List<UserDetail>
+        {
+            new UserDetail
+            {
+                FullName = rawEmployee.use.FirstName + " " + rawEmployee.use.LastName,
+                PhoneNumber = rawEmployee.use.PhoneNumber,
+                Role = string.Join(",", (from ua in db.UserRoleMapping
+                                         join r in db.Role on ua.RoleId equals r.RoleId
+                                         where ua.UserId == rawEmployee.use.ID
+                                         select r.RoleName).ToList()),
+                AccountStatus = rawEmployee.use.IsEnable ? "Enable" : "Disable"
+            }
+        } : new List<UserDetail>()
+                    };
+
+                    // ✅ AssignedUserDetails (this is still safe to execute inline)
+                    employeesViewModel.AssignedUserDetails = (from eam in db.EmployeeAssignToMapping
+                                                              join e in db.Employee on eam.EmployeeId equals e.ID
+                                                              join a in db.EmployeeTitle on e.EmployeeTitleId equals a.EmployeeTitleId into aa
+                                                              from et in aa.DefaultIfEmpty()
+                                                              join b in db.Employee on e.SupervisorId equals b.ID into bb
+                                                              from spr in bb.DefaultIfEmpty()
+                                                              where eam.AssignedToId == rawEmployee.u.ID
+                                                              orderby e.FirstName + " " + e.LastName
+                                                              select new AssignedUserDetail
+                                                              {
+                                                                  FullName = e.FirstName + " " + e.LastName,
+                                                                  Email = e.EmailId,
+                                                                  EmployeeTitle = et.EmployeeTitleName,
+                                                                  SupervisorName = spr.FirstName + " " + spr.LastName,
+                                                              }).ToList();
+                }
+
                 if (employeesViewModel != null)
                 {
                     employeesViewModel.UserCertificatesMappings = (from usm in db.EmployeeCertificatesMapping
@@ -587,7 +631,7 @@ namespace Rogue.API.Repository
                                                                }).ToList();
                     employeesViewModel.ListOfAssignedTo = (from u in db.Employee
                                                            where u.Status == (int)StatusEnum.Active
-                                                           && u.ID != Id && u.BranchLocationId == employeesViewModel.BranchLocationId
+                                                           && u.ID != Id && u.BranchLocationIds == string.Join(",", employeesViewModel.BranchLocationIds)
                                                            orderby u.FirstName + ' ' + u.LastName ascending
                                                            select new SelectListItem()
                                                            {
@@ -595,7 +639,7 @@ namespace Rogue.API.Repository
                                                                Value = u.ID.ToString(),
                                                            }).ToList();
                     employeesViewModel.ListOfSupervisor = (from m in db.Employee
-                                                           where m.Status == (int)StatusEnum.Active && m.ID != Id && m.BranchLocationId == employeesViewModel.BranchLocationId
+                                                           where m.Status == (int)StatusEnum.Active && m.ID != Id && m.BranchLocationIds == string.Join(",", employeesViewModel.BranchLocationIds)
                                                            orderby m.FirstName + ' ' + m.LastName ascending
                                                            select new SelectListItem()
                                                            {
@@ -608,21 +652,31 @@ namespace Rogue.API.Repository
                                                     where ur.UserId == employeesViewModel.ID
                                                     select ur.RoleId.ToString()).ToList();
                     employeesViewModel.ListOfBranchLocation = (from bl in db.BranchLocation
-                                                               where bl.Status == (int)StatusEnum.Active
+                                                               where bl.Status == (int)StatusEnum.Active && bl.BranchId == 4 || bl.BranchId == 32
                                                                orderby bl.BranchLocationName ascending
                                                                select new SelectListItem()
                                                                {
                                                                    Text = bl.BranchLocationName,
                                                                    Value = bl.BranchId.ToString(),
                                                                }).ToList();
-                    employeesViewModel.ListOfDepartment = (from bl in db.Department
-                                                           where bl.Status == (int)StatusEnum.Active && bl.BranchLocationId == employeesViewModel.BranchLocationId
-                                                           orderby bl.DepartmentName ascending
-                                                           select new SelectListItem()
-                                                           {
-                                                               Text = bl.DepartmentName,
-                                                               Value = bl.DepartmentId.ToString(),
-                                                           }).ToList();
+                    employeesViewModel.ListOfDepartment = db.Department
+                        .Where(bl => bl.Status == (int)StatusEnum.Active)
+                        .AsEnumerable()
+                        .Where(bl =>
+                            !string.IsNullOrEmpty(bl.BranchLocationIds) &&
+                            bl.BranchLocationIds
+                                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                .Select(long.Parse)
+                                .Any(id => employeesViewModel.BranchLocationIds.Contains(id))
+                        )
+                        .OrderBy(bl => bl.DepartmentName)
+                        .Select(bl => new SelectListItem
+                        {
+                            Text = bl.DepartmentName,
+                            Value = bl.DepartmentId.ToString(),
+                        })
+                        .ToList();
+
                     employeesViewModel.PayScheduleTypes = (from bl in db.PaySchedule
                                                            where bl.Status == (int)StatusEnum.Active
                                                            orderby bl.PayScheduleName ascending
@@ -1208,13 +1262,17 @@ namespace Rogue.API.Repository
                     employee.IsRehireable = request.IsRehireable;
                     employee.Note = request.Note;
                     employee.TruckAssociated = request.TruckAssociated;
-                    employee.BranchLocationId = request.BranchLocationId;
+                    employee.BranchLocationIds = request.BranchLocationIds != null
+                        ? string.Join(",", request.BranchLocationIds)
+                        : null;
                     employee.Address = request.Address;
                     employee.CityId = request.CityId;
                     employee.StateId = request.StateId;
                     employee.CountyId = request.CountyId;
                     employee.ZipCode = request.ZipCode;
-                    employee.DepartmentId = request.DepartmentId;
+                    employee.DepartmentIds = request.DepartmentIds != null
+                        ? string.Join(",", request.DepartmentIds).ToUpper()
+                        : null;
                     employee.IsDriver = request.IsDriver;
                     employee.DateOfBirth = request.DateOfBirth;
                     employee.SocialSecurityNo = request.SocialSecurityNo;
@@ -1442,7 +1500,7 @@ namespace Rogue.API.Repository
                                                                Value = r.EmployeeTitleId.ToString(),
                                                            }).ToList();
                 employeesViewModel.ListOfBranchLocation = (from bl in db.BranchLocation
-                                                           where bl.Status == (int)StatusEnum.Active
+                                                           where bl.Status == (int)StatusEnum.Active && bl.BranchId == 4 || bl.BranchId == 32
                                                            orderby bl.BranchLocationName ascending
                                                            select new SelectListItem()
                                                            {
@@ -1505,38 +1563,49 @@ namespace Rogue.API.Repository
             }
         }
 
-        public EmployeesViewModel FillBranchMappingData(Guid currentUserId, long branchLocationId)
+        public EmployeesViewModel FillBranchMappingData(Guid currentUserId, string branchLocationIds)
         {
             try
             {
                 EmployeesViewModel userViewModel = new EmployeesViewModel();
-                userViewModel.ListOfSupervisor = (from u in db.Employee
-                                                      //join ur in db.UserRoleMapping on u.ID equals ur.UserId
-                                                      //join r in db.Role on ur.RoleId equals r.RoleId
-                                                      //where r.Status == (int)StatusEnum.Active
-                                                  where u.Status == (int)StatusEnum.Active && u.BranchLocationId == branchLocationId
-                                                  orderby u.FirstName + ' ' + u.LastName ascending
-                                                  select new SelectListItem()
-                                                  {
-                                                      Text = u.FirstName + ' ' + u.LastName,
-                                                      Value = u.ID.ToString(),
-                                                  }).ToList();
-                userViewModel.ListOfAssignedTo = (from u in db.Employee
-                                                  where u.Status == (int)StatusEnum.Active && u.BranchLocationId == branchLocationId
-                                                  orderby u.FirstName + ' ' + u.LastName ascending
-                                                  select new SelectListItem()
-                                                  {
-                                                      Text = u.FirstName + ' ' + u.LastName,
-                                                      Value = u.ID.ToString(),
-                                                  }).ToList();
-                userViewModel.ListOfDepartment = (from dpt in db.Department
-                                                  where dpt.Status == (int)StatusEnum.Active && dpt.BranchLocationId == branchLocationId
-                                                  orderby dpt.DepartmentName ascending
-                                                  select new SelectListItem()
-                                                  {
-                                                      Text = dpt.DepartmentName,
-                                                      Value = dpt.DepartmentId.ToString(),
-                                                  }).ToList();
+                var branchIds = branchLocationIds.Split(',').Select(x => x.Trim()).ToList();
+                userViewModel.ListOfSupervisor = db.Employee
+                    .Where(u => u.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(u => branchIds.Any(id =>
+                        ("," + u.BranchLocationIds + ",").Contains("," + id + ",")))
+                    .OrderBy(u => u.FirstName + " " + u.LastName)
+                    .Select(u => new SelectListItem
+                    {
+                        Text = u.FirstName + " " + u.LastName,
+                        Value = u.ID.ToString()
+                    }).ToList();
+
+
+                userViewModel.ListOfAssignedTo = db.Employee
+                    .Where(u => u.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(u => branchIds.Any(id =>
+                        ("," + u.BranchLocationIds + ",").Contains("," + id + ",")))
+                    .OrderBy(u => u.FirstName + " " + u.LastName)
+                    .Select(u => new SelectListItem
+                    {
+                        Text = u.FirstName + " " + u.LastName,
+                        Value = u.ID.ToString()
+                    }).ToList();
+
+                userViewModel.ListOfDepartment = db.Department
+                    .Where(dpt => dpt.Status == (int)StatusEnum.Active)
+                    .AsEnumerable()
+                    .Where(dpt => branchIds.Any(id =>
+                        ("," + dpt.BranchLocationIds + ",").Contains("," + id + ",")))
+                    .OrderBy(dpt => dpt.DepartmentName)
+                    .Select(dpt => new SelectListItem
+                    {
+                        Text = dpt.DepartmentName,
+                        Value = dpt.DepartmentId.ToString()
+                    }).ToList();
+
                 return userViewModel;
             }
             catch (Exception ex)
@@ -1878,21 +1947,45 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                var allDepartments = db.Department.ToList();
+
                 UserPerformanceReviewViewModel user = (from u in db.Employee
                                                        join a in db.Employee on u.SupervisorId equals a.ID into aa
                                                        from sup in aa.DefaultIfEmpty()
-                                                       join b in db.Department on u.DepartmentId equals b.DepartmentId into bb
-                                                       from dept in bb.DefaultIfEmpty()
                                                        join c in db.EmployeeTitle on u.EmployeeTitleId equals c.EmployeeTitleId into cc
                                                        from emptitle in cc.DefaultIfEmpty()
                                                        where u.ID == userId
-                                                       select new UserPerformanceReviewViewModel
+                                                       select new
                                                        {
-                                                           EmployeeName = u.FirstName + ' ' + u.LastName,
-                                                           SupervisorName = sup.FirstName + ' ' + sup.LastName,
-                                                           DepartmentName = dept.DepartmentName,
-                                                           Position = emptitle.EmployeeTitleName
+                                                           u,
+                                                           sup,
+                                                           emptitle
+                                                       }).AsEnumerable()
+                                                       .Select(data =>
+                                                       {
+                                                           var departmentNames = new List<string>();
+
+                                                           if (!string.IsNullOrEmpty(data.u.DepartmentIds))
+                                                           {
+                                                               var deptIds = data.u.DepartmentIds.Split(',')
+                                                                   .Select(long.Parse)
+                                                                   .ToList();
+
+                                                               departmentNames = allDepartments
+                                                                   .Where(d => deptIds.Contains(Convert.ToInt64(d.DepartmentId.ToString())))
+                                                                   .Select(d => d.DepartmentName)
+                                                                   .ToList();
+                                                           }
+
+                                                           return new UserPerformanceReviewViewModel
+                                                           {
+                                                               EmployeeName = data.u.FirstName + " " + data.u.LastName,
+                                                               SupervisorName = data.sup != null ? data.sup.FirstName + " " + data.sup.LastName : null,
+                                                               DepartmentName = string.Join(", ", departmentNames),
+                                                               Position = data.emptitle?.EmployeeTitleName
+                                                           };
                                                        }).FirstOrDefault();
+
                 if (user != null)
                 {
                     user.UserPerformanceReviews = (from m in db.PerformanceReviewCriteria
@@ -2078,43 +2171,68 @@ namespace Rogue.API.Repository
             try
             {
                 SaveDoc doc = new SaveDoc();
+                var allDepartments = db.Department.ToList();
+
                 UserPerformanceReviewViewModel userPerformanceReview = (from pr in db.EmployeePerformanceReview
                                                                         join a in db.Employee on pr.EmployeeId equals a.ID into aa
                                                                         from emp in aa.DefaultIfEmpty()
                                                                         join b in db.Employee on emp.SupervisorId equals b.ID into bb
                                                                         from sup in bb.DefaultIfEmpty()
-                                                                        join c in db.Department on emp.DepartmentId equals c.DepartmentId into cc
-                                                                        from dept in cc.DefaultIfEmpty()
                                                                         join d in db.EmployeeTitle on emp.EmployeeTitleId equals d.EmployeeTitleId into dd
                                                                         from emptitle in dd.DefaultIfEmpty()
                                                                         where pr.Status == (int)StatusEnum.Active && pr.Id == id
-                                                                        select new UserPerformanceReviewViewModel
+                                                                        select new
                                                                         {
-                                                                            Id = pr.Id,
-                                                                            UserId = pr.EmployeeId,
-                                                                            EmployeeName = emp.FirstName + ' ' + emp.LastName,
-                                                                            SupervisorName = sup.FirstName + ' ' + sup.LastName,
-                                                                            DepartmentName = dept.DepartmentName,
-                                                                            Position = emptitle.EmployeeTitleName,
-                                                                            StartsFromDate = pr.StartsFromDate,
-                                                                            EndToDate = pr.EndToDate,
-                                                                            AccomplishmentsDuringPeriod = pr.AccomplishmentsDuringPeriod,
-                                                                            RequiringImprovement = pr.RequiringImprovement,
-                                                                            ActionsTakenToImprovePerformance = pr.ActionsTakenToImprovePerformance,
-                                                                            ProfessionalDevelopmentGoal = pr.ProfessionalDevelopmentGoal,
-                                                                            OverallPerformanceRating = pr.OverallPerformanceRating,
-                                                                            EmployeeComments = pr.EmployeeComments,
-                                                                            EmployeeSignDate = pr.EmployeeSignDate,
-                                                                            EmployeeSignaturePath = pr.EmployeeSignaturePath,
-                                                                            SupervisorSignDate = pr.SupervisorSignDate,
-                                                                            SupervisorSignaturePath = pr.SupervisorSignaturePath,
-                                                                            EmployeeSignatureFullPath = string.IsNullOrEmpty(pr.EmployeeSignaturePath) ? "" : _configuration.GetSection("BaseAPIURL").Value + doc.GetImageURL(pr.EmployeeSignaturePath, ImageTypeEnum.UserPerformanceReview),
-                                                                            SupervisorSignatureFullPath = string.IsNullOrEmpty(pr.SupervisorSignaturePath) ? "" : _configuration.GetSection("BaseAPIURL").Value + doc.GetImageURL(pr.SupervisorSignaturePath, ImageTypeEnum.UserPerformanceReview),
-                                                                            CreatedBy = pr.CreatedBy,
-                                                                            CreatedDate = pr.CreatedDate,
-                                                                            UpdatedBy = pr.UpdatedBy,
-                                                                            UpdatedDate = pr.UpdatedDate,
-                                                                            Status = pr.Status
+                                                                            pr,
+                                                                            emp,
+                                                                            sup,
+                                                                            emptitle
+                                                                        }).AsEnumerable()
+                                                                        .Select(data =>
+                                                                        {
+                                                                            var departmentNames = new List<string>();
+                                                                            if (!string.IsNullOrEmpty(data.emp?.DepartmentIds))
+                                                                            {
+                                                                                var deptIds = data.emp.DepartmentIds.Split(',')
+                                                                                    .Select(long.Parse)
+                                                                                    .ToList();
+
+                                                                                departmentNames = allDepartments
+                                                                                    .Where(d => deptIds.Contains(Convert.ToInt64(d.DepartmentId.ToString())))
+                                                                                    .Select(d => d.DepartmentName)
+                                                                                    .ToList();
+                                                                            }
+
+                                                                            return new UserPerformanceReviewViewModel
+                                                                            {
+                                                                                Id = data.pr.Id,
+                                                                                UserId = data.pr.EmployeeId,
+                                                                                EmployeeName = data.emp?.FirstName + " " + data.emp?.LastName,
+                                                                                SupervisorName = data.sup?.FirstName + " " + data.sup?.LastName,
+                                                                                DepartmentName = string.Join(", ", departmentNames),
+                                                                                Position = data.emptitle?.EmployeeTitleName,
+                                                                                StartsFromDate = data.pr.StartsFromDate,
+                                                                                EndToDate = data.pr.EndToDate,
+                                                                                AccomplishmentsDuringPeriod = data.pr.AccomplishmentsDuringPeriod,
+                                                                                RequiringImprovement = data.pr.RequiringImprovement,
+                                                                                ActionsTakenToImprovePerformance = data.pr.ActionsTakenToImprovePerformance,
+                                                                                ProfessionalDevelopmentGoal = data.pr.ProfessionalDevelopmentGoal,
+                                                                                OverallPerformanceRating = data.pr.OverallPerformanceRating,
+                                                                                EmployeeComments = data.pr.EmployeeComments,
+                                                                                EmployeeSignDate = data.pr.EmployeeSignDate,
+                                                                                EmployeeSignaturePath = data.pr.EmployeeSignaturePath,
+                                                                                SupervisorSignDate = data.pr.SupervisorSignDate,
+                                                                                SupervisorSignaturePath = data.pr.SupervisorSignaturePath,
+                                                                                EmployeeSignatureFullPath = string.IsNullOrEmpty(data.pr.EmployeeSignaturePath) ? "" :
+                                                                                    _configuration.GetSection("BaseAPIURL").Value + doc.GetImageURL(data.pr.EmployeeSignaturePath, ImageTypeEnum.UserPerformanceReview),
+                                                                                SupervisorSignatureFullPath = string.IsNullOrEmpty(data.pr.SupervisorSignaturePath) ? "" :
+                                                                                    _configuration.GetSection("BaseAPIURL").Value + doc.GetImageURL(data.pr.SupervisorSignaturePath, ImageTypeEnum.UserPerformanceReview),
+                                                                                CreatedBy = data.pr.CreatedBy,
+                                                                                CreatedDate = data.pr.CreatedDate,
+                                                                                UpdatedBy = data.pr.UpdatedBy,
+                                                                                UpdatedDate = data.pr.UpdatedDate,
+                                                                                Status = data.pr.Status
+                                                                            };
                                                                         }).FirstOrDefault();
                 if (userPerformanceReview != null)
                 {

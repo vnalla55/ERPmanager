@@ -6,6 +6,7 @@ using Rogue.API.Repository;
 using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Security.Claims;
 
@@ -2173,5 +2174,47 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+        [HttpGet]
+        [Route("GetCustomersListByBranch")]
+        public IActionResult GetCustomersListByBranch([FromQuery] List<long> branchIds)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _commonRepo.GetCustomersByBranchIds(branchIds);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"AFENumberController GetAllCustomersList - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpGet]
+        [Route("GetSubCustomersByCustomerId")]
+        public IActionResult GetSubCustomersByCustomerId(long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var subCustomers = _commonRepo.GetSubCustomersByParent(customerId);
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Data = subCustomers;
+                response.Message = "SubCustomers loaded successfully.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController GetSubCustomersByCustomerId - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Error while fetching subcustomers.";
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
     }
 }

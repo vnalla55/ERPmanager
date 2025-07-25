@@ -57,7 +57,7 @@
                         <option data-icon="fas fa-ellipsis-v" selected="">Item Category Name</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Description</option>
                         <option data-icon="fas fa-ellipsis-v" selected="">Status</option>
-                        <option data-icon="fas fa-ellipsis-v" selected="">Approved By</option>
+                        @* <option data-icon="fas fa-ellipsis-v" selected="">Approved By</option> *@
                     }
                 </select>
                 <a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
@@ -117,59 +117,8 @@
     </div>
     <div class="row mt-3 mt-xl-3 mb-2">
         <div class="col-md-12">
-            <div class="bg-white boxshadow h-100">
-                @(Html.Kendo().Grid<Rogue.Common.Models.ItemCategoryViewModel>
-                    ()
-                    .Name("ItemCategoryGrid")
-                    .Columns(columns =>
-                    {
-                        columns.Bound(c => c.ItemCategoryId).Hidden();
-                        if (IsAdmin)
-                        {
-                            columns.Bound(c => c.ItemCategoryId).Width("3%").Title("Select").Filterable(false).Sortable(false).ClientTemplate("<input type='checkbox'  data-approvedstatus='#= ApprovedStatus #' class='k-checkbox checkbox check-box-inner' />").ClientHeaderTemplate("<input type='checkbox' class='k-checkbox checkbox checkAllJTList' />");
-                        }
-
-                        //columns.Bound(c => c.ItemCategoryName).Title("Item Category Name");
-                        if (isUpdatePerm)
-                        {
-                            columns.Bound(c => c.ItemCategoryName).Width("20%").Title("Item Category Name").HeaderHtmlAttributes((new { @class = "text-left" }))
-                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "ItemCategory", new { categoryId = "#= ItemCategoryId #" }) + "' " + "" +
-                            "" +
-                            "> #= ItemCategoryName #</a>" + "#} #"); //.Filterable(f => f.UI("ItemCatFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        }
-                        else
-                        {
-                            columns.Bound(c => c.ItemCategoryName).Width("20%").Title("Item Category Name"); //.Filterable(f => f.UI("ItemCatFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        }
-
-                        columns.Bound(c => c.CategoryDescription).Width("60%").Title("Description").HtmlAttributes(new { style = "white-space: normal" });
-                        columns.Bound(c => c.ApprovedStatus).Width("15%").Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("StatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false);
-                        ////columns.Bound(c => c.ApprovedBy).Width("15%").Title("Approved By").Filterable(f => f.UI("ApproveByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-                        columns.Bound(u => u.ItemCategoryId).Width("20%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + "#if(" + @isUpdatePermInt + "==1){# <a class='grid-icon' href='" + Url.Action("Edit", "ItemCategory", new { categoryId = "#= ItemCategoryId #" }) + "' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a> #}#" + "<a class='grid-icon' href='" + Url.Action("DetailView", "ItemCategory", new { categoryId = "#= ItemCategoryId #" }) + "' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "#if(ApprovedStatus==1){#  #if(" + IsAdminPermInt + "== 1){#<a class='grid-icon text-danger' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ ItemCategoryId }\",2)' title='Approve'><i class='fas fa-check'></i></a>" + "<a class='grid-icon' " + " class='k-button k-button-icontext' href='javascript:void(0);' onclick='ApproveOrReject(\"${ ItemCategoryId }\",3)' class='ml-1' title='Reject'><i class='far fa-times-circle'></i></a> #}#" + "#}#" + "#if(" + @isDeletePermInt + "==1){#<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteItemCategoryRecord(\"${ ItemCategoryId }\");'><i class='fas fa-trash-alt'></i></span>#}#  ##").Filterable(false).Sortable(false);
-                    })
-                    .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
-                    .Sortable()
-                    .Scrollable()
-                    .Pageable(pageable =>
-                    {
-                        pageable.Refresh(true);
-                        pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
-                    })
-                    .Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
-                    .Contains("Contains")
-                    .DoesNotContain("Does Not Contain")
-                    .StartsWith("Starts With")
-                    .EndsWith("Ends With")
-                    .IsEqualTo("Is Equal To")
-                    .IsNotEqualTo("Is Not Equal To")
-                    )))
-                    .DataSource(dataSource => dataSource.Ajax()
-                    .Model(model => model.Id(p => p.ItemCategoryId))
-                    .Read(read => read.Action("GetAllItemCategory", "ItemCategory").Data("ReadParamTransport"))
-                    .PageSize(Rogue.Web.Common.CommonHelper.PageSize)
-                    .ServerOperation(true)
-                    ).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
-                    )
+            <div class="bg-white boxshadow h-100 p-3">
+                <div id="CategoryTreeList"></div>
             </div>
         </div>
     </div>

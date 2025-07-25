@@ -370,7 +370,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetItemRatesForEmployee")]
-        public IActionResult GetItemRatesForEmployee(long customerId, Guid itemCodeId, Guid rateTypeId, int qty, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, Guid UserId, bool IsProjectMarkup)
+        public IActionResult GetItemRatesForEmployee(long customerId, long? subCustomerId, Guid itemCodeId, Guid rateTypeId, int qty, Guid jobClassTypeId, Guid leaseLocationId, long branchLocationId, Guid UserId, bool IsProjectMarkup)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -382,7 +382,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                response = _customerPriceSheetRepo.GetItemRatesForEmployee(customerId, itemCodeId, rateTypeId, qty, jobClassTypeId, leaseLocationId, branchLocationId, UserId, IsProjectMarkup);
+                response = _customerPriceSheetRepo.GetItemRatesForEmployee(customerId, subCustomerId, itemCodeId, rateTypeId, qty, jobClassTypeId, leaseLocationId, branchLocationId, UserId, IsProjectMarkup);
             }
             catch (Exception ex)
             {
@@ -787,14 +787,15 @@ namespace Rogue.API.Controllers
 
         #endregion
 
+
         [HttpGet]
         [Route("GetItems")]
-        public ActionResult GetItems(string searchTerm = "", int page = 1, int pageSize = 25)
+        public ActionResult GetItems(long customerId, string searchTerm = "", int page = 1, int pageSize = 25)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _customerPriceSheetRepo.GetItems(searchTerm, page, pageSize);
+                response = _customerPriceSheetRepo.GetItems(customerId, searchTerm, page, pageSize);
             }
             catch (Exception ex)
             {
@@ -803,7 +804,6 @@ namespace Rogue.API.Controllers
                 response.Message = CommonString.InternalServerError;
             }
             return StatusCode(response.Code, response);
-
         }
 
         [HttpGet]

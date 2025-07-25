@@ -1,4 +1,5 @@
-﻿$(document).ready(function () {
+﻿var suppressGlobalHideLoader = false;
+$(document).ready(function () {
    
 
     $("#main-nav").mCustomScrollbar({

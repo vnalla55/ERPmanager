@@ -46,6 +46,7 @@ namespace Rogue.API
             services.AddDbContext<RogueDbContext>(options =>
                      options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
             services.AddScoped<IUserRepo, UserRepo>();
+            services.AddScoped<IJobTicketCategoryRepo, JobTicketCategoryRepo>();
             services.AddScoped<IJwtHelper, JwtHelper>();
             services.AddScoped<IClaimsHelper, ClaimsHelper>();
             services.AddScoped<IUserRolePermisssionRepo, UserRolePermisssionRepo>();
@@ -222,7 +223,34 @@ namespace Rogue.API
                 o.ValueCountLimit = int.MaxValue;
             });
 
-            services.AddSwaggerGen(c => { c.SwaggerDoc("v1", new OpenApiInfo { Title = "Rogue API", Version = "v1" }); });
+            services.AddSwaggerGen(c =>
+            {
+                c.SwaggerDoc("v1", new OpenApiInfo { Title = "Rogue API", Version = "v1" });
+                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    Scheme = "Bearer",
+                    BearerFormat = "JWT",
+                    In = ParameterLocation.Header,
+                    Description = "Enter 'Bearer' [space] and then your token.\nExample: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+                });
+
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+            });
             services.AddSwaggerGenNewtonsoftSupport();
         }
 
@@ -275,6 +303,11 @@ namespace Rogue.API
 
             app.UseAuthorization();
 
+            app.UseHangfireDashboard("/hangfire", new DashboardOptions
+            {
+                Authorization = new[] { new AllowAllDashboardAuthFilter() }
+            });
+
             if (Configuration.GetSection("Env").Value != "PROD")
             {
                 app.UseSwagger();
@@ -283,6 +316,7 @@ namespace Rogue.API
                     c.SwaggerEndpoint("swagger/v1/swagger.json", "Rogue.API");
                     c.RoutePrefix = string.Empty;
                     c.DefaultModelsExpandDepth(-1); // To hide schema from the swagger UI for production
+                    c.ConfigObject.AdditionalItems["persistAuthorization"] = true;
                 });
             }
 

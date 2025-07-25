@@ -18,7 +18,8 @@ namespace Rogue.API.CustomBinding
             CreatedByName,
             UpdatedByName,
             UpdatedDate,
-            BranchNames
+            BranchNames,
+            ProjectTracker
         }
 
         public static IQueryable<AFENumberViewModel> ApplyFiltering(this IQueryable<AFENumberViewModel> data, IList<FilterDescriptorModel> filterDescriptors)
@@ -39,74 +40,74 @@ namespace Rogue.API.CustomBinding
             switch (FilterEnum)
             {
                 case AFENumberFields.AFENumberOrAFEProperty:
-                    string afenumber = Convert.ToString(filterDescriptor.Value);
+                    string afenumber = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && o.AFENumberOrAFEProperty.Contains(afenumber));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && o.AFENumberOrAFEProperty.ToLower().Contains(afenumber));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && !o.AFENumberOrAFEProperty.Contains(afenumber));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && !o.AFENumberOrAFEProperty.ToLower().Contains(afenumber));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && Equals(o.AFENumberOrAFEProperty, afenumber) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && o.AFENumberOrAFEProperty.ToLower() == afenumber);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && Equals(o.AFENumberOrAFEProperty, afenumber) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && o.AFENumberOrAFEProperty.ToLower() == afenumber);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && o.AFENumberOrAFEProperty.StartsWith(afenumber) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && o.AFENumberOrAFEProperty.ToLower().StartsWith(afenumber));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && o.AFENumberOrAFEProperty.EndsWith(afenumber) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.AFENumberOrAFEProperty) && o.AFENumberOrAFEProperty.ToLower().EndsWith(afenumber));
                             break;
                     }
                     break;
                 case AFENumberFields.CustomerName:
-                    string customerName = Convert.ToString(filterDescriptor.Value);
+                    string customerName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.Contains(customerName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().Contains(customerName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.Contains(customerName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && !o.CustomerName.ToLower().Contains(customerName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower() == customerName);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && Equals(o.CustomerName, customerName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower() == customerName);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.StartsWith(customerName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().StartsWith(customerName));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.EndsWith(customerName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CustomerName) && o.CustomerName.ToLower().EndsWith(customerName));
                             break;
                     }
                     break;
                 case AFENumberFields.LeaseLocationName:
-                    string leaseLocationName = Convert.ToString(filterDescriptor.Value);
+                    string leaseLocationName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.Contains(leaseLocationName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().Contains(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && !o.LeaseLocationName.Contains(leaseLocationName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && !o.LeaseLocationName.ToLower().Contains(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName, leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower() == leaseLocationName);
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && Equals(o.LeaseLocationName, leaseLocationName) == false);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower() == leaseLocationName);
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.StartsWith(leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().StartsWith(leaseLocationName));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.EndsWith(leaseLocationName) == true);
+                            source = source.Where(o => !string.IsNullOrEmpty(o.LeaseLocationName) && o.LeaseLocationName.ToLower().EndsWith(leaseLocationName));
                             break;
                     }
                     break;
@@ -153,74 +154,74 @@ namespace Rogue.API.CustomBinding
                         }
                     break;
                 case AFENumberFields.CreatedByName:
-                    string createdByName = Convert.ToString(filterDescriptor.Value);
+                    string createdByName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.Contains(createdByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower().Contains(createdByName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && !o.CreatedByName.Contains(createdByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.CreatedByName) && !o.CreatedByName.ToLower().Contains(createdByName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.CreatedByName) && Equals(o.CreatedByName, createdByName) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower() == createdByName));
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.CreatedByName) && Equals(o.CreatedByName, createdByName) == false));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower() == createdByName));
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.StartsWith(createdByName) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower().StartsWith(createdByName)));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.EndsWith(createdByName) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.CreatedByName) && o.CreatedByName.ToLower().EndsWith(createdByName)));
                             break;
                     }
                     break;
                 case AFENumberFields.UpdatedByName:
-                    string updatedByName = Convert.ToString(filterDescriptor.Value);
+                    string updatedByName = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.Contains(updatedByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.ToLower().Contains(updatedByName));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && !o.UpdatedByName.Contains(updatedByName));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.UpdatedByName) && !o.UpdatedByName.ToLower().Contains(updatedByName));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.UpdatedByName) && Equals(o.UpdatedByName, updatedByName) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.ToLower() == updatedByName));
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.UpdatedByName) && Equals(o.UpdatedByName, updatedByName) == false));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.ToLower() == updatedByName));
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.StartsWith(updatedByName) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.ToLower().StartsWith(updatedByName)));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.EndsWith(updatedByName) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.UpdatedByName) && o.UpdatedByName.ToLower().EndsWith(updatedByName)));
                             break;
                     }
                     break;
                 case AFENumberFields.ApprovedBy:
-                    string approvedBy = Convert.ToString(filterDescriptor.Value);
+                    string approvedBy = Convert.ToString(filterDescriptor.Value).ToLower();
                     switch (filterDescriptor.OperatorType)
                     {
                         case (int)FilterOperatorType.Contains:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.Contains(approvedBy));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.ToLower().Contains(approvedBy));
                             break;
                         case (int)FilterOperatorType.DoesNotContain:
-                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && !o.ApprovedBy.Contains(approvedBy));
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ApprovedBy) && !o.ApprovedBy.ToLower().Contains(approvedBy));
                             break;
                         case (int)FilterOperatorType.IsEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.ApprovedBy) && Equals(o.ApprovedBy, approvedBy) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.ToLower() == approvedBy));
                             break;
                         case (int)FilterOperatorType.IsNotEqualTo:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.ApprovedBy) && Equals(o.ApprovedBy, approvedBy) == false));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.ToLower() == approvedBy));
                             break;
                         case (int)FilterOperatorType.StartsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.StartsWith(approvedBy) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.ToLower().StartsWith(approvedBy)));
                             break;
                         case (int)FilterOperatorType.EndsWith:
-                            source = source.Where(o => (!string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.EndsWith(approvedBy) == true));
+                            source = source.Where(o => (!string.IsNullOrEmpty(o.ApprovedBy) && o.ApprovedBy.ToLower().EndsWith(approvedBy)));
                             break;
                     }
                     break;
@@ -281,6 +282,9 @@ namespace Rogue.API.CustomBinding
                     case AFENumberFields.UpdatedDate:
                         data = data.OrderBy(order => order.UpdatedDate);
                         break;
+                    case AFENumberFields.ProjectTracker:
+                        data = data.OrderBy(order => order.ProjectTracker);
+                        break;
                     case AFENumberFields.BranchNames:
                         data = data.OrderByDescending(order => order.BranchNames);
                         break;
@@ -316,6 +320,9 @@ namespace Rogue.API.CustomBinding
                         break;
                     case AFENumberFields.BranchNames:
                         data = data.OrderByDescending(order => order.BranchNames);
+                        break;
+                    case AFENumberFields.ProjectTracker:
+                        data = data.OrderByDescending(order => order.ProjectTracker);
                         break;
                 }
             }

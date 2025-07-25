@@ -29,6 +29,8 @@ namespace Rogue.API.CustomBinding
             CreatedDate,
             UpdatedDate,
             InvoiceNos,
+            CustomerRepresentativeName,
+            GrandTotal
 
         }
 
@@ -507,6 +509,9 @@ namespace Rogue.API.CustomBinding
                     case JobTicketFields.CreatedByName:
                         data = data.OrderBy(order => order.CreatedByName);
                         break;
+                    case JobTicketFields.CreatedDate:
+                        data = data.OrderBy(order => order.CreatedDate);
+                        break;
                     case JobTicketFields.UpdatedByName:
                         data = data.OrderBy(order => order.UpdatedByName);
                         break;
@@ -537,6 +542,12 @@ namespace Rogue.API.CustomBinding
                     case JobTicketFields.ApprovedStatusText:
                         data = data.OrderBy(order => order.ApprovedStatusText);
                         break;
+                    case JobTicketFields.CustomerRepresentativeName:
+                        data = data.OrderBy(order => order.CustomerRepresentativeName);
+                        break;
+                    case JobTicketFields.GrandTotal:
+                        data = data.OrderBy(order => order.GrandTotal);
+                        break;
                 }
             }
             else
@@ -553,6 +564,9 @@ namespace Rogue.API.CustomBinding
                         break;
                     case JobTicketFields.CreatedByName:
                         data = data.OrderByDescending(order => order.CreatedByName);
+                        break;
+                    case JobTicketFields.CreatedDate:
+                        data = data.OrderByDescending(order => order.CreatedDate);
                         break;
                     case JobTicketFields.UpdatedByName:
                         data = data.OrderByDescending(order => order.UpdatedByName);
@@ -577,6 +591,12 @@ namespace Rogue.API.CustomBinding
                         break;
                     case JobTicketFields.InvoiceNos:
                         data = data.OrderByDescending(order => order.InvoiceNos);
+                        break;
+                    case JobTicketFields.CustomerRepresentativeName:
+                        data = data.OrderByDescending(order => order.CustomerRepresentativeName);
+                        break;
+                    case JobTicketFields.GrandTotal:
+                        data = data.OrderByDescending(order => order.GrandTotal);
                         break;
                     //case JobTicketFields.ApprovedStatus:
                     //    data = data.OrderBy(order => order.ApprovedStatus);

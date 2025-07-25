@@ -15,7 +15,7 @@ namespace Rogue.Common.Models
         public long PORecurringTypeId { get; set; }
 
         public long CustomerId { get; set; }
-
+        public long? SubCustomerId { get; set; }
         public long BillableId { get; set; }
 
         //public Nullable<long> ItemCategoryId { get; set; }
@@ -83,6 +83,7 @@ namespace Rogue.Common.Models
         public List<SelectListItem> ListOfLeaseLocation { get; set; }
 
         public List<SelectListItem> ListOfBranchLocation { get; set; }
+        public List<SelectListItem> ListOfSubCustomer { get; set; }
 
         public List<PurchaseOrderDetailViewModel> PurchaseOrderDetailViewModels { get; set; }
 

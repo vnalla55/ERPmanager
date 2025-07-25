@@ -143,6 +143,42 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+        [HttpPost]
+        public IActionResult GetAllCustomerTree()
+        {
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                // No body, no payload
+                var response = _apiHelper.PostAsync("Customer/GetAllCustomerTree", "{}", tokenValue); // empty JSON
+
+                if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    var obj = JsonConvert.DeserializeObject<CustomerViewModelData>(
+                        response.Data.ToString(), new JsonSerializerSettings { TypeNameHandling = TypeNameHandling.All });
+
+                    return Json(new DataSourceResult
+                    {
+                        Data = obj.Data,
+                        Total = obj.Total
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Customer - GetAllCustomerTree {ex.Message}");
+            }
+
+            return Json(new DataSourceResult
+            {
+                Data = Enumerable.Empty<CustomerViewModel>(),
+                Total = 0
+            });
+        }
+
+
+
 
         /// <summary>
         /// Handles the request to add a new customer. 
@@ -170,7 +206,7 @@ namespace Rogue.Web.Controllers
                     ViewBag.IsViewOnly = false;
                     ViewBag.IsAddUpdateText = "Add";
                     FillCustomerSalesTaxTypeList();
-                    return View(customerForemanViewModel);
+                    return View("CustomerTabs", customerForemanViewModel);
                 }
                 else
                 {
@@ -319,7 +355,7 @@ namespace Rogue.Web.Controllers
                         ViewBag.IsViewOnly = false;
                     ViewBag.IsAddUpdateText = "Update";
                     FillCustomerSalesTaxTypeList();
-                    return View("AddCustomer", customerViewModel);
+                    return View("CustomerTabs", customerViewModel);
                 }
                 return null;
             }
@@ -686,7 +722,7 @@ namespace Rogue.Web.Controllers
                     CustomerPriceSheetDetailViewModel customerPriceSheetDetailViewModel = JsonConvert.DeserializeObject<CustomerPriceSheetDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
                     ViewBag.IsAddUpdateText = "Add";
                     ViewBag.CustId = customerId;
-                    return View(customerPriceSheetDetailViewModel);
+                    return View("_AddCustomerPriceSheet", customerPriceSheetDetailViewModel);
                 }
                 else
                 {
@@ -1811,17 +1847,22 @@ namespace Rogue.Web.Controllers
             return errorMessages.Any() ? string.Join(". ", errorMessages) : string.Empty;
         }
 
-        public IActionResult GetItems(string searchTerm = "", int page = 1, int pageSize = 25)
+
+
+        public IActionResult GetItems(long customerId, string searchTerm = "", int page = 1, int pageSize = 25)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("CustomerPriceSheet/GetItems?searchTerm=" + searchTerm + "&page=" + page + "&pageSize=" + pageSize, tokenValue);
+                response = _apiHelper.GetAsync($"CustomerPriceSheet/GetItems?customerId={customerId}&searchTerm={searchTerm}&page={page}&pageSize={pageSize}", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
-                    ItemCodePaginationModel jobTicketInvoiceFileViewModel = JsonConvert.DeserializeObject<ItemCodePaginationModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    return Json(jobTicketInvoiceFileViewModel);
+                    ItemCodePaginationModel itemList = JsonConvert.DeserializeObject<ItemCodePaginationModel>(
+                        response.Data.ToString(),
+                        new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+
+                    return Json(itemList);
                 }
                 else
                 {
@@ -1837,6 +1878,7 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+
 
         public byte[] FileContents { get; set; }
 

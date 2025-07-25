@@ -5,8 +5,20 @@
         "__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
     }
 }
+$(window).on('beforeunload', function () {
+    var EquipmentClassGrid = $("#EquipmentClassGrid").data("kendoGrid");
+    if (EquipmentClassGrid) {
+        var EquipmentClassGridState = EquipmentClassGrid.getOptions();
+        localStorage.setItem("EquipmentClassGrid", kendo.stringify(EquipmentClassGridState));
+    }
+});
 
 $(document).ready(function () {
+    var EquipmentClassGridState = localStorage.getItem("EquipmentClassGrid");
+    if (EquipmentClassGridState) {
+        var grid = $("#EquipmentClassGrid").data("kendoGrid");
+        grid.setOptions(JSON.parse(EquipmentClassGridState));
+    }
 
     $(".filter").click(function () {
         $(this).toggleClass("active");

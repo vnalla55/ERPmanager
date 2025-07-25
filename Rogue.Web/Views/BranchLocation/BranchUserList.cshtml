@@ -17,7 +17,7 @@
                         <h1 class="font-size20 text-danger d-inline-block">
                             <a href="@Url.Action("Index", "HR")" class="text-danger">HR</a>  &gt;
                             <a href=@Url.Action("Index","BranchLocation") class="text-danger">Branch Profiles</a> &gt;
-                            Branch Users
+                            Branch Employees
                         </h1>
                     </div>
                 </div>
@@ -102,7 +102,7 @@
         columns.Bound(c => c.RoleName).Width("20%").Title("Role");
         columns.Bound(c => c.DepartmentName).Width("20%").Title("Department(s)").Filterable(f => f.UI("BranchUserDepartmentNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
         columns.Bound(c => c.BranchName).Width("20%").Title("Branch Name").Filterable(f => f.UI("BranchUserBranchNameFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-        columns.Bound(u => u.UserId).Width("15%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' onclick='EditRecord(\"${ UserId }\");' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' onclick='ViewUserRecord(\"${ UserId }\");' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "<span class='grid-icon text-danger' onclick='deleteUserRecord(\"${ UserId }\");'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
+        columns.Bound(c => c.UserId).Width("15%").Title("Action").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("##" + " <a class='grid-icon' onclick='EditRecord(\"${ UserId }\");' " + " class='k-button k-button-icontext' title='Edit'><i class='far fa-edit'></i></a>" + "<a class='grid-icon' onclick='ViewUserRecord(\"${ UserId }\");' " + " class='k-button k-button-icontext' title='View'><i class='far fa-eye'></i></a>" + "<span class='grid-icon text-danger' onclick='deleteUserRecord(\"${ UserId }\");'><i class='fas fa-trash-alt'></i></span>##").Filterable(false).Sortable(false);
     })
     .HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
     .Sortable()

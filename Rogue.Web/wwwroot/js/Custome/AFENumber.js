@@ -6,9 +6,12 @@
     }
 }
 
-
 $(document).ready(function () {
-
+    $("#LeaseLocationIds").select2({
+        placeholder: "Select Lease Locations",
+        allowClear: true,
+        width: '100'
+    });
     if ($("#IsViewOnly").val() == 'True') {
         var f = document.forms['formAFENumber'];
         for (var i = 0, fLen = f.length; i < fLen; i++) {
@@ -66,12 +69,16 @@ $(document).ready(function () {
     });
 
     $(document).on("change", "#columname", function (e) {
-        var grid = $("#AFENumberGrid").data("kendoGrid");
+        if ($('#AFENumberGrid').length > 0)
+            var grid = $("#AFENumberGrid").data("kendoGrid");
+        else
+            var grid = $("#ClosedAFENumberGrid").data("kendoGrid");
+
         var ColumnName = $("#columname").val();
-        if (findValueInArray("AFE # / Property #", ColumnName)) {
+        if (findValueInArray("AFE # / Project #", ColumnName)) {
             grid.showColumn("AFENumberOrAFEProperty");
-        }
-        else {
+            grid.dataSource.read();
+        } else {
             grid.hideColumn("AFENumberOrAFEProperty");
         }
         if (findValueInArray("Customer Name", ColumnName)) {
@@ -98,6 +105,30 @@ $(document).ready(function () {
         else {
             grid.hideColumn("UpdatedByName");
         }
+        if (findValueInArray("Received Date", ColumnName)) {
+            grid.showColumn("ReceivedDate");
+        }
+        else {
+            grid.hideColumn("ReceivedDate");
+        }
+        if (findValueInArray("Start Date", ColumnName)) {
+            grid.showColumn("StartDate");
+        }
+        else {
+            grid.hideColumn("StartDate");
+        }
+        if (findValueInArray("Due Date", ColumnName)) {
+            grid.showColumn("DueDate");
+        }
+        else {
+            grid.hideColumn("DueDate");
+        }
+        if (findValueInArray("End Date", ColumnName)) {
+            grid.showColumn("EndDate");
+        }
+        else {
+            grid.hideColumn("EndDate");
+        }
         if (findValueInArray("Status", ColumnName)) {
             grid.showColumn("ApprovedStatus");
         }
@@ -115,6 +146,18 @@ $(document).ready(function () {
         }
         else {
             grid.hideColumn("BranchNames");
+        }
+        if (findValueInArray("Job Type", ColumnName)) {
+            grid.showColumn("JobClassTypeName");
+        }
+        else {
+            grid.hideColumn("JobClassTypeName");
+        }
+        if (findValueInArray("Billing Type", ColumnName)) {
+            grid.showColumn("BilingTypeName");
+        }
+        else {
+            grid.hideColumn("BilingTypeName");
         }
     });
     gridLoadHideColumn();
@@ -256,8 +299,10 @@ function gridLoadHideColumn() {
 
 
 function gridSaveColumn() {
-
-    var grid = $("#AFENumberGrid").data("kendoGrid");
+    if ($('#AFENumberGrid').length > 0)
+        var grid = $("#AFENumberGrid").data("kendoGrid");
+    else
+        var grid = $("#ClosedAFENumberGrid").data("kendoGrid");
     var columns = grid.columns;
 
     var arr = new Array();
@@ -532,21 +577,36 @@ function ClearAllFilters(gridName) {
 }
 
 $(document).on("submit", "#formAFENumber", function (e) {
+    //reindexLeaseLocationServiceItems();
     AFENumberValidation();
+    $('#formAFENumber').find(':input:disabled').prop('disabled', false);
     e.preventDefault();
     var form = $(this);
+
     form.ajaxSubmit({
-        beforeSubmit: function () {
+        beforeSubmit: function (formData, jqForm, options) {
+            form.find(':input:disabled').prop('disabled', false);
             if (!form.valid()) {
                 return false;
             }
-            else {
-                return true;
-            }
+
+            console.log("DEBUG: Submitting form with data:");
+
+            formData.forEach(function (entry) {
+                console.log(`${entry.name} = ${entry.value}`);
+            });
+
+            return true;
         },
         success: function (res) {
             if (res.Code == 200) {
-                window.location.href = "Index";
+                var customerIdTabs = localStorage.getItem('CustomerIdTabs');
+                if (customerIdTabs && parseInt(customerIdTabs) > 0) {
+                    localStorage.removeItem('CustomerIdTabs');
+                    window.location.href = `/customer/edit?eqCusid=${customerIdTabs}&isListlocation=No&IsViewOnly=False`;
+                } else {
+                    window.location.href = "Index";
+                }
                 toastr.success(res.Message, "Success");
             }
             else if (res.Code == 400) {
@@ -556,10 +616,11 @@ $(document).on("submit", "#formAFENumber", function (e) {
                 toastr.error(res.Message, "Error");
             }
         },
-        Errors: function () {
+        error: function () {
             toastr.error("Server get error response.", "Error");
         }
     });
+
     return false;
 });
 
@@ -728,48 +789,184 @@ function CommonGridRefresh() {
     $('#AFENumberGrid').data('kendoGrid').dataSource.read();
 }
 
-$(document).on("change", "#CustomerId", function (e) {
-    if ($(this).val() == undefined || $(this).val() == '') {
-        $("#LeaseLocationId").empty();
-        $("#LeaseLocationId").append("<option value>-- Select --</option>");
-        $("#BranchIds").empty();
-        $("#BranchIds").trigger("chosen:updated");
-        return;
-    }
 
-    var _url = '/LeaseLocation/FillBranchsLocations?CustomerId=' + $(this).val();
+//$(document).on("change", "#CustomerId", function () {
+//    const customerId = $(this).val();
+
+//    // Reset fields
+//    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+//    $("#BranchIds").empty().trigger("chosen:updated");
+//    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+//    if (!customerId) return;
+
+//    // 1. Get Sub Customers
+//    $.ajax({
+//        url: '/AFENumber/GetSubCustomers?customerId=' + customerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            const data = response.Data || [];
+//            $.each(data, function (i, item) {
+//                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//        },
+//        error: function () {
+//            toastr.error("Failed to load sub customers.");
+//        }
+//    });
+
+//    // 2. Get Branches
+//    $.ajax({
+//        url: '/LeaseLocation/FillBranchsLocations?CustomerId=' + customerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            const branches = response.Data?.ListOfBranch || [];
+//            $.each(branches, function (i, item) {
+//                $("#BranchIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//            $("#BranchIds").trigger("chosen:updated");
+//        },
+//        error: function () {
+//            toastr.error("Failed to load branch locations.");
+//        }
+//    });
+//});
+
+// On Customer change: populate Sub Customers
+$(document).on("change", "#CustomerId", function () {
+    const customerId = $(this).val();
+
+    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+    if (!customerId) return;
+
     $.ajax({
-        url: _url,
-        type: "Get",
+        url: '/Common/GetSubCustomers?customerId=' + customerId,
+        type: "GET",
         dataType: "json",
-        traditional: true,
-        contentType: "application/json; charset=utf-8",
-        success: function (response, Status, xhr) {
-            $("#BranchIds").empty();
-            if (response.Code == 200 && response.Data != undefined && response.Data != null) {
-                $("#LeaseLocationId").empty();
-                $("#LeaseLocationId").append("<option value>-- Select --</option>");
-                var leases = response.Data.ListOfLeaseLocation;
-                if (leases.length > 0) {
-                    for (var i = 0; i < leases.length; i++) {
-                        $("#LeaseLocationId").append("<option value='" + leases[i].Value + "'>" + leases[i].Text + "</option>");
-                    }
-                }
-
-                var branches = response.Data.ListOfBranch;
-                if (branches.length > 0) {
-                    for (var i = 0; i < branches.length; i++) {
-                        $("#BranchIds").append("<option value='" + branches[i].Value + "'>" + branches[i].Text + "</option>");
-                    }
-                }
-            }
-            $("#BranchIds").trigger("chosen:updated");
+        success: function (response) {
+            $.each(response.Data || [], function (i, item) {
+                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+            });
         },
         error: function () {
+            toastr.error("Failed to load sub customers.");
+        }
+    });
+});
+
+$(document).on("change", "#BranchIds", function () {
+    const selectedBranchIds = $("#BranchIds").val(); // This will be an array since it's multi-select
+
+    $("#CustomerId").empty().append("<option value=''>-- Select Customer --</option>");
+    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+    if (!selectedBranchIds || selectedBranchIds.length === 0) return;
+
+    $.ajax({
+        url: '/Common/CustomerFilterByBranch',
+        type: "GET",
+        data: { branchIds: selectedBranchIds },
+        traditional: true,
+        dataType: "json",
+        success: function (response) {
+            if (response && response.length > 0) {
+                response.forEach(function (item) {
+                    $("#CustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+            } else {
+                toastr.warning("No customers found for the selected branch.");
+            }
+        },
+        error: function () {
+            toastr.error("Failed to load customers.");
+        }
+    });
+});
+
+
+
+$(document).on("change", "#SubCustomerId", function () {
+    const subCustomerId = $(this).val();
+    $("#JobClassTypeId").empty().append("<option value=''>-- Select Job Type --</option>");
+    //$("#BillingTypeId").empty().append("<option value=''>-- Select Billing Type --</option>");
+
+    if (!subCustomerId) return;
+
+    // Load Lease Locations
+    $.ajax({
+        url: '/LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=' + subCustomerId,
+        type: "GET",
+        dataType: "json",
+        success: function (response) {
+            const leases = response.Data || [];
+            $.each(leases, function (i, item) {
+                $("#LeaseLocationIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+            });
+        },
+        error: function () {
+            toastr.error("Failed to load lease locations.");
         }
     });
 
+    // Load Job Types
+    $.ajax({
+        url: '/AFENumber/GetJobTypesBySubCustomer?subCustomerId=' + subCustomerId,
+        type: "GET",
+        dataType: "json",
+        success: function (response) {
+            const jobTypes = response.Data || [];
+            $.each(jobTypes, function (i, item) {
+                $("#JobClassTypeId").append(
+                    `<option value="${item.Value}" data-tax="${item.IsTaxable}">${item.Text}</option>`
+                );
+            });
+        },
+        error: function () {
+            toastr.error("Failed to load job types.");
+        }
+    });
 });
+
+$(document).on("change", "#JobClassTypeId", function (e) {
+    if ($("#JobClassTypeId").val() == '' || $("#JobClassTypeId").val() == undefined) {
+        $("#BillingTypeId").empty();
+        $("#BillingTypeId").append("<option value>-- Select --</option>");
+        return;
+    }
+
+    var JobClassTypeId = $("#JobClassTypeId").val();
+    var _url = '/JobTicket/FillBillingTypeBasedOnJobType';
+    $.ajax({
+        url: _url,
+        type: 'POST',
+        dataType: 'json',
+        data: { jobClassTypeId: JobClassTypeId },
+        success: function (response) {
+            if (response.Code == 200) {
+                $("#BillingTypeId").empty().append("<option value>-- Select --</option>");
+                if (response.Data.length > 0) {
+                    for (var i = 0; i < response.Data.length; i++) {
+                        $("#BillingTypeId").append(
+                            `<option value="${response.Data[i].Value}">${response.Data[i].Text}</option>`
+                        );
+                    }
+                }
+            } else {
+                toastr.warning("No billing types found for the selected job type.");
+            }
+        },
+        error: function () {
+            toastr.error("Failed to load billing types.");
+        }
+    });
+});
+
+
 
 $('#btnImportAFE').click(function () {
     if ($('#FileUpload')[0].files[0] == undefined || $('#FileUpload')[0].files[0].length <= 0) {
@@ -887,43 +1084,62 @@ function AllDelete() {
         idSArr.push(dataItem.id);
     });
 
-if (idSArr.length > 0) {
-    if (!confirm('Are you sure, you want to Delete ?')) {
-        return;
+    if (idSArr.length > 0) {
+        if (!confirm('Are you sure, you want to Delete ?')) {
+            return;
+        }
+        else {
+            $.ajax({
+                type: "POST",
+                url: '/AFENumber/AllDelete',
+                data: { ids: idSArr },
+                dataType: "json",
+                success: function (res) {
+                    if (res.Code == 200) {
+                        CommonGridRefresh();
+                        toastr.success(res.Message, "Success");
+
+                    } else if (res.Code == 300) {
+                        CommonGridRefresh();
+                        toastr.info(res.Message, "Info");
+
+                    } else if (res.Code == 424) {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
+                    }
+                    else {
+                        CommonGridRefresh();
+                        toastr.error(res.Message, "Error");
+                    }
+                    $('.checkAllJTList').prop('checked', false);
+
+                },
+                error: function () {
+                }
+            });
+            return false;
+        }
     }
     else {
-        $.ajax({
-            type: "POST",
-            url: '/AFENumber/AllDelete',
-            data: { ids: idSArr },
-            dataType: "json",
-            success: function (res) {
-                if (res.Code == 200) {
-                    CommonGridRefresh();
-                    toastr.success(res.Message, "Success");
-
-                } else if (res.Code == 300) {
-                    CommonGridRefresh();
-                    toastr.info(res.Message, "Info");
-
-                } else if (res.Code == 424) {
-                    CommonGridRefresh();
-                    toastr.error(res.Message, "Error");
-                }
-                else {
-                    CommonGridRefresh();
-                    toastr.error(res.Message, "Error");
-                }
-                $('.checkAllJTList').prop('checked', false);
-
-            },
-            error: function () {
-            }
-        });
-        return false;
+        toastr.info("Please select at least one AFE.", "Validation");
     }
 }
-else {
-    toastr.info("Please select at least one AFE.", "Validation");
-}
+function LoadClosedAFEs() {
+    $.ajax({
+        url: '/AFENumber/GetAllClosedAFENumbers',
+        type: 'GET',
+        dataType: 'json',
+        success: function (res) {
+            if (res.Code === 200 && res.Data && res.Data.length > 0) {
+                let grid = $("#AFENumberGrid").data("kendoGrid");
+                grid.dataSource.data(res.Data); // Replace existing data
+                toastr.success("Closed AFEs loaded successfully.", "Success");
+            } else {
+                toastr.info("No closed AFEs found.", "Info");
+            }
+        },
+        error: function () {
+            toastr.error("Failed to load closed AFEs.", "Error");
+        }
+    });
 }

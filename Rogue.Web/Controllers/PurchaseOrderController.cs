@@ -1074,6 +1074,7 @@ namespace Rogue.Web.Controllers
                     { new StringContent(request.RequestDate.ToString()), "RequestDate" },
                     { new StringContent(request.PORecurringTypeId.ToString()), "PORecurringTypeId" },
                     { new StringContent(request.CustomerId.ToString()), "CustomerId" },
+                    { new StringContent(request.SubCustomerId.ToString()), "SubCustomerId" },
                      { new StringContent(request.CustomerForemanId.ToString()), "CustomerForemanId" },
                     //{ new StringContent(request.BillableId.ToString()), "BillableId" },
                     { new StringContent(request.VendorId.ToString()), "VendorId" },

@@ -361,11 +361,11 @@
 																				columns.Bound(c => c.CustomerName).Width(jobTicketColumnWidths.ContainsKey("CustomerName") && jobTicketColumnWidths["CustomerName"] != 0 ? jobTicketColumnWidths["CustomerName"] : 150).Title("Customer Name").Filterable(true); //.Filterable(f => f.UI("JobTicketCustomerFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
 																				//columns.Bound(c => c.ApprovedStatus).Width(110).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==4) { #" + "<span class='badge badge-info' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>UnApproved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' title='Approved By: #= ApprovedBy #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("JobTicketStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false).Filterable(true);
 																				columns.Bound(c => c.ApprovedStatusText).Width(jobTicketColumnWidths.ContainsKey("ApprovedStatusText") && jobTicketColumnWidths["ApprovedStatusText"] != 0 ? jobTicketColumnWidths["ApprovedStatusText"] : 110).Title("Status").HtmlAttributes((new { @class = "text-center" })).HeaderHtmlAttributes(new { @style = "text-align:center;", @class = "text-center" }).ClientTemplate("#if(ApprovedStatus==1) { #" + "<span class='badge badge-warning'>Pending</span>" + "#} else if(ApprovedStatus==0) { #" + "<span class='badge badge-dark'>Draft</span>" + "#} else if(ApprovedStatus==2) { #" + "<span class='badge badge-success' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>Approved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==4) { #" + "<span class='badge badge-info' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'>UnApproved</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Approved By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",1)'><i class='fas fa-info-circle'></i></span>" + "#} else if(ApprovedStatus==3) { #" + "<span class='badge badge-danger' title='Approved By: #= ApprovedBy #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'>Rejected</span>" + "<span data-toggle='tooltip' data-placement='top' class='ml-1' title='Rejected By: #= ApprovedBy # &#013;Reason: #= RejectReason #' onclick='AproveRejectReason(\"${ ApprovedBy }\",\"${ RejectReason }\",0)'><i class='fas fa-info-circle'></i></span>" + "#} #").Filterable(f => f.UI("JobTicketStatusFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Sortable(false).Filterable(true);
-																				columns.Bound(c => c.CreatedByName).Width(jobTicketColumnWidths.ContainsKey("CreatedByName") && jobTicketColumnWidths["CreatedByName"] != 0 ? jobTicketColumnWidths["CreatedByName"] : 150).Title("Ordered By").Filterable(true); //.Filterable(f => f.UI("JTOrderByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+																			columns.Bound(c => c.CustomerRepresentativeName).Width(jobTicketColumnWidths.ContainsKey("CreatedByName") && jobTicketColumnWidths["CreatedByName"] != 0 ? jobTicketColumnWidths["CreatedByName"] : 150).Title("Ordered By").Filterable(true); //.Filterable(f => f.UI("JTOrderByFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
 																				columns.Bound(c => c.SupervisorName).Width(jobTicketColumnWidths.ContainsKey("SupervisorName") && jobTicketColumnWidths["SupervisorName"] != 0 ? jobTicketColumnWidths["SupervisorName"] : 150).Title("Supervisor").Filterable(true); //.Filterable(f => f.UI("JobTicketSupervisorFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
 																				columns.Bound(c => c.LeaseLocationName).Width(jobTicketColumnWidths.ContainsKey("LeaseLocationName") && jobTicketColumnWidths["LeaseLocationName"] != 0 ? jobTicketColumnWidths["LeaseLocationName"] : 130).Title("Lease").Filterable(true); //.Filterable(f => f.UI("JobTicketLeaseLocFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
 																				columns.Bound(c => c.AFENumber).Width(jobTicketColumnWidths.ContainsKey("AFENumber") && jobTicketColumnWidths["AFENumber"] != 0 ? jobTicketColumnWidths["AFENumber"] : 100).Title("AFE").Filterable(true);//.Filterable(f => f.UI("JTAFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-																				columns.Bound(c => c.InvoiceTotal).Width(jobTicketColumnWidths.ContainsKey("InvoiceTotal") && jobTicketColumnWidths["InvoiceTotal"] != 0 ? jobTicketColumnWidths["InvoiceTotal"] : 140).Title("Ticket Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+																				columns.Bound(c => c.GrandTotal).Width(jobTicketColumnWidths.ContainsKey("InvoiceTotal") && jobTicketColumnWidths["InvoiceTotal"] != 0 ? jobTicketColumnWidths["InvoiceTotal"] : 140).Title("Ticket Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
 																				columns.Bound(c => c.InvoiceNos).Width(jobTicketColumnWidths.ContainsKey("InvoiceNos") && jobTicketColumnWidths["InvoiceNos"] != 0 ? jobTicketColumnWidths["InvoiceNos"] : 110).Title("Invoice #");
 																				columns.Bound(c => c.BilingTypeName).Width(jobTicketColumnWidths.ContainsKey("BilingTypeName") && jobTicketColumnWidths["BilingTypeName"] != 0 ? jobTicketColumnWidths["BilingTypeName"] : 120).Title("Billing Type");//.Filterable(f => f.UI("JobTicketBillTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
 																				columns.Bound(c => c.JobClassTypeName).Width(jobTicketColumnWidths.ContainsKey("JobClassTypeName") && jobTicketColumnWidths["JobClassTypeName"] != 0 ? jobTicketColumnWidths["JobClassTypeName"] : 130).Title("Job Type");//.Filterable(f => f.UI("JobTicketClassTypeFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
@@ -535,8 +535,8 @@
                             } *@
 							@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Generate Invoice" && m.IsAccess).Any())
 							{
-								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoiceMultple" onclick="location.href='#'">Generate Individual invoices</button>
-								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoice" onclick="location.href='#'">Combine & Generate Invoice</button>
+								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoiceMultple">Generate Individual invoices</button>
+								<button type="button" class="btn btn-dark btn-width-md greenbg btn-sm mb-1 mb-md-0" id="btnGenerateInvoice">Combine & Generate Invoice</button>
 							}
 							@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobticket" && m.MenuItemActionName == "Export" && m.IsAccess).Any())
 							{
@@ -611,7 +611,7 @@
 																				columns.Bound(c => c.SupervisorName).Width(approvedJobTicketColumnWidths.ContainsKey("SupervisorName") && approvedJobTicketColumnWidths["SupervisorName"] != 0 ? approvedJobTicketColumnWidths["SupervisorName"] : 140).Title("Supervisor"); //.Filterable(f => f.UI("ReadyToInvoiceJobTicketSupervisorFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
 																				columns.Bound(c => c.LeaseLocationName).Width(approvedJobTicketColumnWidths.ContainsKey("LeaseLocationName") && approvedJobTicketColumnWidths["LeaseLocationName"] != 0 ? approvedJobTicketColumnWidths["LeaseLocationName"] : 130).Title("Lease"); //.Filterable(f => f.UI("ReadyToInvoiceJobTicketLeaseLocFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
 																				columns.Bound(c => c.AFENumber).Width(approvedJobTicketColumnWidths.ContainsKey("AFENumber") && approvedJobTicketColumnWidths["AFENumber"] != 0 ? approvedJobTicketColumnWidths["AFENumber"] : 100).Title("AFE"); //.Filterable(f => f.UI("ReadyToInvoiceJTAFEFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
-																				columns.Bound(c => c.InvoiceTotal).Width(approvedJobTicketColumnWidths.ContainsKey("InvoiceTotal") && approvedJobTicketColumnWidths["InvoiceTotal"] != 0 ? approvedJobTicketColumnWidths["InvoiceTotal"] : 140).Title("Ticket Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
+																				columns.Bound(c => c.GrandTotal).Width(approvedJobTicketColumnWidths.ContainsKey("InvoiceTotal") && approvedJobTicketColumnWidths["InvoiceTotal"] != 0 ? approvedJobTicketColumnWidths["InvoiceTotal"] : 140).Title("Ticket Total ($)").Format("$ {0:0.00}").HtmlAttributes((new { @class = "text-right" })).HeaderHtmlAttributes(new { @style = "text-align:right;", @class = "text-right" });
 																				//columns.Bound(c => c.InvoiceNos).Title("Invoice #").Filterable(f => f.UI("JTInvoiceFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().Contains("Contains")))).Filterable(true);
 																				columns.Bound(c => c.InvoiceNos).Width(approvedJobTicketColumnWidths.ContainsKey("InvoiceNos") && approvedJobTicketColumnWidths["InvoiceNos"] != 0 ? approvedJobTicketColumnWidths["InvoiceNos"] : 110).Title("Invoice #");
 																				//columns.Bound(c => c.InvoiceNo).Title("Invoice #").Filterable(f => f.UI("JTInvoiceFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
@@ -1220,51 +1220,45 @@
 
 	<script>
 		function onDataBound(e) {
-			let totalInvoiceAmount = 0;
+			let totalTicketAmount = 0;
 			let grid = $("#JobTicketGrid").data("kendoGrid");
 
-			// Iterate through the grid data to sum up InvoiceTotal
+			// Iterate through visible page rows and sum GrandTotal
 			grid.dataSource.view().forEach(function (dataItem) {
-				totalInvoiceAmount += dataItem.InvoiceTotal || 0; // Add only if InvoiceTotal is defined
+				totalTicketAmount += dataItem.GrandTotal || 0;
 			});
-			// Display the total in the specified element
-			$("#pageWiseTicketTotal").text("$ " + kendo.toString(totalInvoiceAmount, "n2"));
-			 storeGridSortState(grid, "JobTicketGrid");
 
-			  highlightSortedColumn(grid, '@ViewBag.JobTicketHighlightedColumn', '@ViewBag.JobTicketSortDirection');
+			// Display total
+			$("#pageWiseTicketTotal").text("$ " + kendo.toString(totalTicketAmount, "n2"));
+			storeGridSortState(grid, "JobTicketGrid");
+			highlightSortedColumn(grid, '@ViewBag.JobTicketHighlightedColumn', '@ViewBag.JobTicketSortDirection');
 		}
 
 		function onDataBoundTI(e) {
-			let totalInvoiceAmount = 0;
+			let totalTicketAmount = 0;
 			let grid = $("#ApprovedJobTicketGrid").data("kendoGrid");
 
-			// Iterate through the grid data to sum up InvoiceTotal
 			grid.dataSource.view().forEach(function (dataItem) {
-				totalInvoiceAmount += dataItem.InvoiceTotal || 0; // Add only if InvoiceTotal is defined
+				totalTicketAmount += dataItem.GrandTotal || 0;
 			});
 
-			// Display the total in the specified element
-			$("#pageWiseRITicketTotal").text("$ " + kendo.toString(totalInvoiceAmount, "n2"));
-			  storeGridSortState(grid, "ApprovedJobTicketGrid");
-
-			  highlightSortedColumn(grid, '@ViewBag.JobTicketApprovedHighlightedColumn', '@ViewBag.JobTicketApprovedSortDirection');
+			$("#pageWiseRITicketTotal").text("$ " + kendo.toString(totalTicketAmount, "n2"));
+			storeGridSortState(grid, "ApprovedJobTicketGrid");
+			highlightSortedColumn(grid, '@ViewBag.JobTicketApprovedHighlightedColumn', '@ViewBag.JobTicketApprovedSortDirection');
 		}
+
 		function onDataBoundI(e) {
 			let totalInvoiceAmount = 0;
 			let grid = $("#InvoiceTrackerGrid").data("kendoGrid");
 
-			// Iterate through the grid data to sum up InvoiceTotal
 			grid.dataSource.view().forEach(function (dataItem) {
-				totalInvoiceAmount += dataItem.Total || 0; // Add only if InvoiceTotal is defined
+				totalInvoiceAmount += dataItem.Total || 0;
 			});
 
-			// Display the total in the specified element
 			$("#pageWiseITicketTotal").text("$ " + kendo.toString(totalInvoiceAmount, "n2"));
-			  storeGridSortState(grid, "InvoiceTrackerGrid");
-
-			  highlightSortedColumn(grid, '@ViewBag.InvoiceTrackerHighlightedColumn', '@ViewBag.InvoiceTrackerSortDirection');
+			storeGridSortState(grid, "InvoiceTrackerGrid");
+			highlightSortedColumn(grid, '@ViewBag.InvoiceTrackerHighlightedColumn', '@ViewBag.InvoiceTrackerSortDirection');
 		}
-
 	</script>
 }
 

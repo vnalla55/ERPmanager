@@ -125,10 +125,16 @@
                         //columns.Bound(c => c.EmployeeTitleName);
                         if (isUpdatePerm)
                         {
-                            columns.Bound(c => c.EmployeeTitleName).Width("60%").Title("Employee Title Name").HeaderHtmlAttributes((new { @class = "text-left" }))
-                            .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "ManageEmployees", new { eqEmpid = "#= EmployeeTitleId #", IsViewOnly = false }) + "' " + "" +
-                            "" +
-                            "> #= EmployeeTitleName #</a>" + "#} #").Title("Employee Title Name").Filterable(f => f.UI("EmployeeTitleFilter").Extra(false).Operators(ops => ops.ForString(str => str.Clear().IsEqualTo("Is Equal To")))).Filterable(true);
+                                        columns.Bound(c => c.EmployeeTitleName).Width("60%").Title("Employee Title Name")
+                                        .HeaderHtmlAttributes((new { @class = "text-left" }))
+                                        .ClientTemplate("#{ #" + "<a class='cursor-pointer' href='" + Url.Action("Edit", "ManageEmployees", new { eqEmpid = "#= EmployeeTitleId #", IsViewOnly = false }) + "'> #= EmployeeTitleName #</a>" + "#} #")
+                                        .Filterable(f => f
+                                        .Extra(false)
+                                        .Operators(ops => ops.ForString(str => str
+                                        .Clear()
+                                        .Contains("Contains")
+                                        .StartsWith("Starts With")
+                                        .IsEqualTo("Is Equal To"))));
                         }
                         else
                         {

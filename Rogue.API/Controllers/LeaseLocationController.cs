@@ -185,9 +185,8 @@ namespace Rogue.API.Controllers
         /// <br/>Returns <see cref="HttpStatusCode.InternalServerError"/> if an exception occurs during the operation.
         /// <br/>On successful deletion, returns a status code indicating the result of the deletion operation.
         /// </returns>
-        [HttpDelete]
-        [Route("Delete")]
-        public IActionResult Delete(string leaselocationId)
+        [HttpDelete("Delete")]
+        public IActionResult Delete([FromQuery] string leaselocationId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -643,6 +642,41 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
+        #region GetSubCustomersByCustomerId
+
+        /// <summary>
+        /// Get subcustomers (child customers) based on parent CustomerId.
+        /// </summary>
+        /// <param name="customerId">The parent CustomerId.</param>
+        /// <returns>
+        /// A 200 with list of subcustomers if found.
+        /// A 500 status code if an exception occurs.
+        /// </returns>
+        [HttpGet]
+        [Route("GetSubCustomersByCustomerId")]
+        public IActionResult GetSubCustomersByCustomerId(long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var subCustomers = _leaseLocationRepo.GetSubCustomersByParent(customerId);
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Data = subCustomers;
+                response.Message = "SubCustomers loaded successfully.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFENumberController GetSubCustomersByCustomerId - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Error while fetching subcustomers.";
+            }
+
+            return StatusCode(response.Code, response);
+        }
+
+        #endregion
+
         #region GetAllJTOrderBy
         /// <summary>
         /// Retrieves a list of all JT order by options.
@@ -752,6 +786,32 @@ namespace Rogue.API.Controllers
                 response.Message = CommonString.InternalServerError;
 
                 _logger.LogError($"LeaseLocationController FillBranchsLocations - {ex}");
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpGet]
+        [Route("FillLeaseLocationsBySubCustomer")]
+        public IActionResult FillLeaseLocationsBySubCustomer(long subCustomerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                if (subCustomerId <= 0)
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.InvalidInputValues;
+
+                    return StatusCode(response.Code, response);
+                }
+                response = _leaseLocationRepo.FillLeaseLocationsBySubCustomer(subCustomerId);
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+
+                _logger.LogError($"LeaseLocationController FillLeaseLocationsBySubCustomer - {ex}");
             }
             return StatusCode(response.Code, response);
         }

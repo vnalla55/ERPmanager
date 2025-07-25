@@ -1,40 +1,44 @@
 ﻿@using HtmlHelpers.BeginCollectionItemCore
 @model Rogue.Common.Models.JobTicketServiceDetailViewModel
+@{
+    var index = (int)ViewData["Index"];
+    var roles = UserSession.UserRoles;
+}
 
-<div class="container-fluid py-2" style="padding:0px">
+<div class="container-fluid py-2" style="padding:0px" data-category="Service" data-index="@index" data-rowid="@Model.Id" data-poid="@Model.PurchaseOrderId" data-itemcodeid="@Model.ServiceId">
     @using (Html.BeginCollectionItem("JobTicketServiceDetailViewModels"))
     {
-        <div class="table-column d-lg-none">
+        <div class="table-column d-lg-none" data-category="Service">
             <div class="row align-items-center mb-2" id="mvjthead">
             </div>
             <div class="row">
                 <div class="col-12 col-sm-6 pt-2 mb-3">
+                    <div class="table-column-head">Item Class</div>
                     @Html.DropDownListFor(m => m.ItemClassId, new SelectList(Model.ListOfItemClass, "Value", "Text", Model.ItemClassId), "-- Select Item Class --",
-                             new { @class = "form-control item-class-dropdown", @style = "width:100%" })
-                </div>
-                <div class="col-12 col-sm-6 pt-2 mb-3">
-                    <div class="table-column-head">Select Service</div>
-                    @if (Model.Id != 0)
-                    {
-                        @Model.POName
-                        <input type="hidden" id="hdnServicesId" value="@Model.ServiceId" />
-                        <input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
-                    }
-                    else
-                    {
-                        @*<select id="ServicesPOListIds" onchange="GetServicePOItemData(this);" class="form-control" name="ServicesPOListIds" tabindex="11"></select>*@
-                        <select id="ServicesPOListIds" onchange="GetServicePOItemDataMV(this);" class="form-control select2 mvselect2" name="ServicesPOListIds" tabindex="11">
-                            <option value='' selected>-- Select --</option>
-                            @foreach (var item in Model.ListOfServicePurchaseOrder)
+                    new { @class = "form-control item-class-dropdown", @style = "width:100%" })
+            </div>
+            <div class="col-12 col-sm-6 pt-2 mb-3">
+                <div class="table-column-head">Select Service</div>
+                <td width="22%">
+                    <select onchange="GetServicePOItemDataMV(this);" class="form-control ServicesPOListIds po-dropdown select2-services" name="ServicesPOListIds" tabindex="11" data-index="@index">
+                        <option value=''>-- Select --</option>
+                        @if (Model.ListOfServicePurchaseOrder != null)
                             {
-                                <option data-isasset="@item.IsAsset" value="@item.Value" selected>@item.Text</option>
+                                var selectedValue = $"{Model.PurchaseOrderId},{Model.ServiceId}";
+                                foreach (var item in Model.ListOfServicePurchaseOrder)
+                                {
+                                    var isSelected = item.Value.ToLower() == selectedValue.ToLower() ? "selected" : "";
+                                    var itemDescription = item.ItemDescription ?? "";
+
+                                    @Html.Raw($"<option data-description=\"{itemDescription}\" data-isasset=\"{item.IsAsset}\" value=\"{item.Value}\" {isSelected}>{item.Text}</option>")
+                                }
                             }
                         </select>
-                        <input type="hidden" id="hdnServicesId" />
-                        <input type="hidden" id="hdnPOId" />
-                    }
+                        <input type="hidden" id="hdnServicesId" value="@Model.ServiceId" />
+                        <input type="hidden" id="hdnPOId" value="@Model.PurchaseOrderId" />
+                    </td>
                 </div>
-                <div class="col-12 col-sm-6 d-flex align-items-center">
+                @*     <div class="col-12 col-sm-6 d-flex align-items-center">
                     <div class="table-single-line pt-0 pt-sm-3">
                         <div class="row gutter-0">
                             <div class="col-auto">Markup</div>
@@ -60,56 +64,101 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> *@
                 <div class="col-12 col-sm-6 mt-3 mt-sm-0">
                     <div class="table-column-head">UOM</div>
                     <div class="table-column-content">
                         @if (Model.Id > 0)
                         {
-                                @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetServiceRateMV(this);", @class = "form-control listEquipCharges select2 mvselect2" })
+                            @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetServiceRateMV(this);", @class = "form-control listEquipCharges select2 mvselect2" })
                         }
                         else
                         {
-                                @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetServiceRateMV(this);", @class = "form-control listEquipCharges select2 mvselect2"})
+                            @Html.DropDownListFor(m => m.UOMforCustomerAndVendorId, new SelectList(Model.ListOfEquipmentChargesType, "Value", "Text"), "-- Select --", new { @onchange = "SetServiceRateMV(this);", @class = "form-control listEquipCharges select2 mvselect2" })
                         }
                     </div>
                 </div>
                 <div class="col-12 col-sm-6">
-                    <div class="table-column-head">Quantity</div>
-                    <div class="table-column-content">
-                        @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new { @class = "form-control qty text-right", @onchange = "CalculationTaxesPOSMV(this,true,6);", @type = "number", @step = "any", min = "0", oninput = "this.value = Math.abs(this.value)" })
+    <div class="table-column-head">Quantity</div>
+    <div class="table-column-content">
+        <div class="qty-wrapper" data-max="@Model.RequiredItemCount">
+            @Html.TextBoxFor(p => p.Quantity, "{0:0.00}", new {
+                @class = "form-control qty text-right",
+                @type = "number",
+                @step = "any",
+                min = "0",
+                onchange = "CalculationTaxesServiceMV(this,true,6);",
+                oninput = "this.value = Math.abs(this.value)"
+            })
+        </div>
+    </div>
+</div>
+                @if (roles.Contains("Admin") || roles.Contains("Super Admin"))
+                {
+                    <div class="col" style="display:block;">
+                        <div class="table-column-head">Rate ($)</div>
+                        <div class="table-column-content" style="display:block;">
+                            @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @onchange = "CalculationTaxesServiceMV(this,true,6);", @type = "number", @step = "any" })
+                        </div>
                     </div>
-                </div>
-                <div class="col">
-                    <div class="table-column-head">Rate ($)</div>
-                    <div class="table-column-content">
-                        @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @onchange = "CalculationTaxesPOSMV(this,true,6);", @type = "number", @step = "any" })
-                    </div>
-                </div>
-                <div class="col-auto d-flex align-items-center">
-                    <div class="table-single-line">
-                        <div class="row gutter-0">
-                            <div class="col-auto pt-1">Tax</div>
-                            <div class="col-auto text-left d-flex align-items-center ml-2">
-                                @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
-                                {
-                                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @disabled = "disabled" })
-                                }
-                                else
-                                {
-                                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @onchange = "ItemTotalEqupmentMV(this);" })
-                                }
-                                &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+                    <div class="col-auto d-flex align-items-center" style="display:block;">
+                        <div class="table-single-line">
+                            <div class="row gutter-0">
+                                <div class="col-auto pt-1">Tax</div>
+                                <div class="col-auto text-left d-flex align-items-center ml-2">
+                                    @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @disabled = "disabled" })
+                                    }
+                                    else
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @onchange = "ItemTotalEqupmentMV(this);" })
+                                    }
+                                    &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-                <div class="col-12 col-sm-12">
-                    <div class="table-column-head">Total ($)</div>
-                    <div class="table-column-content">
-                        @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
+                    <div class="col-12 col-sm-12" style="display:block;">
+                        <div class="table-column-head">Total ($)</div>
+                        <div class="table-column-content">
+                            @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
+                        </div>
                     </div>
-                </div>
+                }else{
+                    <div class="col" style="display:none;">
+                        <div class="table-column-head">Rate ($)</div>
+                        <div class="table-column-content">
+                            @Html.TextBoxFor(p => p.Rate, "{0:0.00}", new { @class = "form-control employeeRate text-right", @onchange = "CalculationTaxesServiceMV(this,true,6);", @type = "number", @step = "any" })
+                        </div>
+                    </div>
+
+                    <div class="col-auto d-flex align-items-center" style="display:none;">
+                        <div class="table-single-line" style="display:none;">
+                            <div class="row gutter-0">
+                                <div class="col-auto pt-1">Tax</div>
+                                <div class="col-auto text-left d-flex align-items-center ml-2">
+                                    @if (Model.Id != 0 && Model.JobClassType.ToLower() == "new construction")
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @disabled = "disabled" })
+                                    }
+                                    else
+                                    {
+                                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply chkMarkUpMV", @onchange = "ItemTotalEqupmentMV(this);" })
+                                    }
+                                    &nbsp;&nbsp;  <label class="lblTaxAmount"> $ @Model.TaxAmount</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-12" style="display:none;">
+                        <div class="table-column-head">Total ($)</div>
+                        <div class="table-column-content">
+                            @Html.TextBoxFor(p => p.Amount, "{0:0.00}", new { @class = "form-control text-right ttlItem", @readonly = "readonly", @type = "number", @step = "any" })
+                        </div>
+                    </div>
+                }
             </div>
             <div class="row">
                 <div class="col">
@@ -154,4 +203,70 @@
         </div>
     }
 </div>
+<div class="row mt-3 image-upload-row" data-index="@index">
+    <div class="col-12">
+        <div class="image-upload-section" data-index="@index">
+            <input type="file"
+                   id="file-input-@index"
+                   data-min="@Model.MinImageCount"
+                   data-max="@Model.MaxImageCount"
+                   data-jobticketid="@Model.JobTicketId"
+                   data-poid="@Model.PurchaseOrderId"
+                   data-itemcodeid="@Model.ServiceId"
+                   data-rowid="@Model.Id"
+                   data-index="@index"
+                   style="display:none"
+                   multiple
+                   onchange="onImagesSelected(this, @index)" />
+
+            <button type="button"
+                    class="btn btn-secondary btn-sm mb-2"
+                    id="add-img-btn-@index"
+                    onclick="document.getElementById('file-input-@index').click();"
+                    title="Add Images">
+                <i class="fas fa-camera"></i> Upload Images
+            </button>
+
+            <div id="images-container-@index" class="uploaded-images-list mb-2">
+                @if (Model.UploadedImages != null && Model.UploadedImages.Any())
+                {
+                    for (int i = 0; i < Model.UploadedImages.Count; i++)
+                    {
+                        var img = Model.UploadedImages[i];
+                        <div class="img-box uploaded-img-box IsEdit" data-rowid="@Model.Id" style="width: 75px; margin-top: 5px;">
+                            <a href="#" onClick="removeDiv(this, '0')" id="@img.FileName" class="closeimg"><i class="fas fa-times"></i></a>
+                            <img src="@img.FileName" class="thumbnail previewImage" width="73" height="60"
+                                 loading="lazy"
+                                 data-lat="@img.Latitude"
+                                 data-lng="@img.Longitude"
+                                 data-crby="@img.CreatedBy"
+                                 data-cron="@img.CreatedOn"
+                                 data-street="@img.Street"
+                                 data-city-state-zip="@img.CityStateZip"
+                                 data-timestamp="@img.FormattedDate"
+                                 data-country="@img.Country"
+                                 data-istimestamp="@img.IsTimestamp"/>
+                            @* <div class="img-name">@img.DisplayName</div> *@
+                            <input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].FileName" value="@img.FileName" class="FileName" />
+                            <input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].DocumentId" value="@img.DocumentId" class="DocumentId" />
+                            <input type="text" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].DisplayName" value="@img.DisplayName" class="DisplayName" />
+                            <input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].Latitude" value="@img.Latitude" class="Latitude" />
+                            <input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].Longitude" value="@img.Longitude" class="Longitude" />
+                            <input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].ItemCodeId" value="@Model.ServiceId" class="ItemCodeId" />
+                            <input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].PurchaseOrderId" value="@Model.PurchaseOrderId" class="PurchaseOrderId" />
+                            <input type="hidden" name="JobTicketServiceDetailViewModels[@index].UploadedImages[@i].RowId" value="@Model.Id" class="RowId" />
+                        </div>
+                    }
+                }
+            </div>
+
+            <small class="text-muted">
+                <span id="image-count-@index">
+
+                </span>
+            </small>
+        </div>
+    </div>
+</div>
+
 

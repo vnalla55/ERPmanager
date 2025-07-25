@@ -12,7 +12,7 @@ namespace Rogue.Common.DBModels
 
         public string DepartmentNumber { get; set; }
 
-        public long BranchLocationId { get; set; }
+        public string BranchLocationIds { get; set; }
 
         public Guid DepartmentManagerId { get; set; }
 
