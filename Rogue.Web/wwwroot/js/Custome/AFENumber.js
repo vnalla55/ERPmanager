@@ -834,12 +834,36 @@ function CommonGridRefresh() {
 //    });
 //});
 
-// On Customer change: populate Sub Customers
+//// On Customer change: populate Sub Customers
+//$(document).on("change", "#CustomerId", function () {
+//    const customerId = $(this).val();
+
+//    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+//    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+//    if (!customerId) return;
+
+//    $.ajax({
+//        url: '/Common/GetSubCustomers?customerId=' + customerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            $.each(response.Data || [], function (i, item) {
+//                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//        },
+//        error: function () {
+//            toastr.error("Failed to load sub customers.");
+//        }
+//    });
+//});
+
 $(document).on("change", "#CustomerId", function () {
     const customerId = $(this).val();
 
     $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
     $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+    $("#JobClassTypeId").empty().append("<option value=''>-- Select Job Type --</option>");
 
     if (!customerId) return;
 
@@ -848,15 +872,64 @@ $(document).on("change", "#CustomerId", function () {
         type: "GET",
         dataType: "json",
         success: function (response) {
-            $.each(response.Data || [], function (i, item) {
-                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
-            });
+            const subs = response.Data || [];
+
+            if (subs.length > 0) {
+                // Show subcustomer dropdown and populate
+                $("#SubCustomerId").prop("disabled", false).show();
+                $.each(subs, function (i, item) {
+                    $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                });
+
+                // Clear Job Types and wait for subcustomer selection
+                $("#JobClassTypeId").empty().append("<option value=''>-- Select Job Type --</option>");
+            } else {
+                // No subcustomers: fallback to use CustomerId directly
+                $("#SubCustomerId").prop("disabled", true);
+
+                const payload = JSON.stringify(customerId);
+
+                $.ajax({
+                    url: '/AFENumber/GetJobTypesBySubCustomer?subCustomerId=' + customerId,
+                    type: "GET",
+                    dataType: "json",
+                    success: function (response) {
+                        const jobTypes = response.Data || [];
+                        $.each(jobTypes, function (i, item) {
+                            $("#JobClassTypeId").append(
+                                `<option value="${item.Value}" data-tax="${item.IsTaxable}">${item.Text}</option>`
+                            );
+                        });
+                    },
+                    error: function () {
+                        toastr.error("Failed to load job types.");
+                    }
+                });
+
+
+                // Optional: Also load lease locations based on CustomerId
+                $.ajax({
+                    url: '/LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=' + customerId,
+                    type: "GET",
+                    dataType: "json",
+                    success: function (response) {
+                        const leases = response.Data || [];
+                        $.each(leases, function (i, item) {
+                            $("#LeaseLocationIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+                        });
+                    },
+                    error: function () {
+                        toastr.error("Failed to load lease locations.");
+                    }
+                });
+            }
         },
         error: function () {
             toastr.error("Failed to load sub customers.");
         }
     });
 });
+
 
 $(document).on("change", "#BranchIds", function () {
     const selectedBranchIds = $("#BranchIds").val(); // This will be an array since it's multi-select
