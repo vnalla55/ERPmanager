@@ -1564,7 +1564,7 @@ namespace Rogue.API.Repository
                             db.JobTicketEmployeeDetail.AddRange(jobTicketEmployeeDetails);
                         db.SaveChanges();
 
-                        List<JobTicketFleetDetail> jobTicketFleetDetails = request.JobTicketFleetDetailViewModels.Where(p => /*p.PurchaseOrderId != Guid.Empty*/p.ItemCodeId != Guid.Empty && p.FleetId != Guid.Empty).Select(p => new JobTicketFleetDetail()
+                        List<JobTicketFleetDetail> jobTicketFleetDetails = request.JobTicketFleetDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.ItemCodeId != Guid.Empty && p.FleetId != Guid.Empty).Select(p => new JobTicketFleetDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             FleetId = p.FleetId,
@@ -1587,7 +1587,7 @@ namespace Rogue.API.Repository
                         if (jobTicketFleetDetails != null && jobTicketFleetDetails.Count > 0)
                             db.JobTicketFleetDetail.AddRange(jobTicketFleetDetails);
 
-                        List<JobTicketEquipmentsDetail> jobTicketEquipmentsDetails = request.JobTicketEquipmentsDetailViewModels.Where(p => /*p.PurchaseOrderId != null*/p.ItemCodeId != Guid.Empty && p.EquipmentId != null).Select(p => new JobTicketEquipmentsDetail()
+                        List<JobTicketEquipmentsDetail> jobTicketEquipmentsDetails = request.JobTicketEquipmentsDetailViewModels.Where(p => p.PurchaseOrderId != null && p.ItemCodeId != Guid.Empty && p.EquipmentId != null).Select(p => new JobTicketEquipmentsDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             EquipmentId = p.EquipmentId,
@@ -1631,7 +1631,7 @@ namespace Rogue.API.Repository
                         if (jobTicketHaulDetails != null && jobTicketHaulDetails.Count > 0)
                             db.JobTicketHaulDetail.AddRange(jobTicketHaulDetails);
 
-                        List<JobTicketServiceDetail> jobTicketServiceDetails = request.JobTicketServiceDetailViewModels.Where(p => /*p.PurchaseOrderId != Guid.Empty*/p.ItemCodeId != Guid.Empty && p.ServiceId != Guid.Empty).Select(p => new JobTicketServiceDetail()
+                        List<JobTicketServiceDetail> jobTicketServiceDetails = request.JobTicketServiceDetailViewModels.Where(p => p.PurchaseOrderId != Guid.Empty && p.ItemCodeId != Guid.Empty && p.ServiceId != Guid.Empty).Select(p => new JobTicketServiceDetail()
                         {
                             JobTicketId = jobTicket.JobTicketId,
                             ServiceId = p.ServiceId,
@@ -2407,15 +2407,17 @@ namespace Rogue.API.Repository
                     //                      }).ToList(),
                     JobTicketNo = lastNo,
                     ListOfBranchLocation = (from bl in db.BranchLocation
-                                            where bl.Status == (int)StatusEnum.Active
-                                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
-                                                      || bl.BranchLocationName.ToLower() == "haltom city, tx")
+                                            where bl.Status == (int)StatusEnum.Active && bl.QuickBookId != null
+                                            && (bl.BranchLocationName.ToLower() == CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.SanAngelo).ToLower()
+                                            || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Midland).ToLower()) 
+                                            || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Pecos).ToLower()) 
+                                            || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Carlsbad).ToLower()))
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {
                                                 Text = bl.BranchLocationName,
                                                 Value = bl.BranchId.ToString(),
-                                            }).ToList()
+                                            }).ToList(),
                     //ListOfClass = (from g in db.ItemClass
                     //               where g.Status == (int)StatusEnum.Active && g.Status != (int)StatusEnum.Deleted
                     //               orderby g.ItemClassName ascending
@@ -7440,7 +7442,7 @@ namespace Rogue.API.Repository
                     //                      }).ToList(),
                     ListOfCustomer = (from c in db.Customer
                                       join jctbm in db.BranchLocationCustomerMapping on c.CustomerId equals jctbm.CustomerId
-                                      where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId/* && (c.ISExceptional == true  || c.QuickBookId != null)*/ && c.ParentCustomerId == null
+                                      where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId && (c.ISExceptional == true || c.QuickBookId != null) && c.ParentCustomerId == null
                                       orderby c.CustomerName ascending
                                       select new SelectListItem()
                                       {
@@ -7449,7 +7451,7 @@ namespace Rogue.API.Repository
                                       }).ToList(),
                     ListOfClass = (from c in db.ItemClass
                                    join jctbm in db.ItemClassBranchMapping on c.ItemClassId equals jctbm.ItemClassId
-                                   where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId /*&& c.QuickBookId != null*/
+                                   where c.Status == (int)StatusEnum.Active && jctbm.BranchId == branchLocationId && c.QuickBookId != null
                                    orderby c.ItemClassName ascending
                                    select new SelectListItem()
                                    {
@@ -17433,7 +17435,7 @@ namespace Rogue.API.Repository
         {
             return (from c in db.ItemClass
                     join map in db.ItemClassBranchMapping on c.ItemClassId equals map.ItemClassId
-                    where c.Status == (int)StatusEnum.Active && map.BranchId == branchId /*&& c.QuickBookId != null*/
+                    where c.Status == (int)StatusEnum.Active && map.BranchId == branchId && c.QuickBookId != null
                     orderby c.ItemClassName
                     select new SelectListItem { Text = c.ItemClassName, Value = c.ItemClassId.ToString() }).ToList();
         }
@@ -17529,9 +17531,7 @@ namespace Rogue.API.Repository
         private List<SelectListItem> LoadBranchLocations()
         {
             var a = db.BranchLocation
-                     .Where(bl => bl.Status == (int)StatusEnum.Active
-                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
-                                      || bl.BranchLocationName.ToLower() == "haltom city, tx"))
+                     .Where(bl => bl.Status == (int)StatusEnum.Active && bl.QuickBookId != null)
                      .OrderBy(bl => bl.BranchLocationName)
                      .Select(bl => new SelectListItem
                      {
