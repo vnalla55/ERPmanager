@@ -37,11 +37,11 @@ namespace Rogue.API.Repository
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
 
-        public SeriesNoRepo(ILogger<SeriesNoRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public SeriesNoRepo(ILogger<SeriesNoRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetSeriesNo()

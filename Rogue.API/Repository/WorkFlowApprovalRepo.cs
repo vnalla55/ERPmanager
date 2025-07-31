@@ -116,12 +116,12 @@ namespace Rogue.API.Repository
         public readonly IConfiguration _configuration;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public WorkFlowApprovalRepo(ILogger<WorkFlowApprovalRepo> logger, IConfiguration configuration, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public WorkFlowApprovalRepo(ILogger<WorkFlowApprovalRepo> logger, IConfiguration configuration, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _configuration = configuration;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
 

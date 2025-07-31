@@ -102,11 +102,11 @@ namespace Rogue.API.Repository
         public readonly RogueDbContext db;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public StateAgencyRepo(ILogger<StateAgencyRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public StateAgencyRepo(ILogger<StateAgencyRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllStateAgency(SearchRequestModel searchRequest)
