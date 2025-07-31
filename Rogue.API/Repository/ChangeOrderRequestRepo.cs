@@ -423,7 +423,7 @@ namespace Rogue.API.Repository
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
 
-        public ChangeOrderRequestRepo(ILogger<ChangeOrderRequestRepo> logger, RogueDbContext _db, IEmailHelper emailHelper, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public ChangeOrderRequestRepo(ILogger<ChangeOrderRequestRepo> logger, RogueDbContext _db, IEmailHelper emailHelper, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _emailHelper = emailHelper;
@@ -433,7 +433,7 @@ namespace Rogue.API.Repository
             _commonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
 
         }
 

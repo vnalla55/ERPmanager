@@ -34,11 +34,11 @@ namespace Rogue.API.Repository
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
 
-        public NotificationRepo(ILogger<NotificationRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public NotificationRepo(ILogger<NotificationRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel MarkAsRead(Guid id)

@@ -141,7 +141,7 @@ namespace Rogue.API.Repository
         private readonly IQuickbookRepository _quickbookRepository;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ExpenseRepo(ILogger<ExpenseRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IEmailHelper emailHelper, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public ExpenseRepo(ILogger<ExpenseRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IEmailHelper emailHelper, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _configuration = configuration;
@@ -152,7 +152,7 @@ namespace Rogue.API.Repository
             _ApprovalsRequests = approvalsRequests;
             _quickbookRepository = quickbookRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetExpenseList(SearchRequestModel searchRequest)

@@ -121,13 +121,13 @@ namespace Rogue.API.Repository
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public CustomerForemanRepo(ILogger<CustomerForemanRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public CustomerForemanRepo(ILogger<CustomerForemanRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllCustomerForeman(SearchRequestModel searchRequest)

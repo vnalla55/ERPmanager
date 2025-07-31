@@ -47,11 +47,11 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ProjectOverviewRepo(ILogger<ProjectOverviewRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public ProjectOverviewRepo(ILogger<ProjectOverviewRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetGrossProfitByProject(SearchRequestModel searchRequest)

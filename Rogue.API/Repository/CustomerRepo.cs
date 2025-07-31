@@ -109,7 +109,7 @@ namespace Rogue.API.Repository
         private IWebHostEnvironment _hostEnvironment;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public CustomerRepo(ILogger<CustomerRepo> logger, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, RogueDbContext _db, IQuickbookRepository quickbookRepository, IConfiguration configuration, IBillDotComRepository billDotComRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public CustomerRepo(ILogger<CustomerRepo> logger, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, RogueDbContext _db, IQuickbookRepository quickbookRepository, IConfiguration configuration, IBillDotComRepository billDotComRepository, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _quickbookRepository = quickbookRepository;
@@ -118,7 +118,7 @@ namespace Rogue.API.Repository
             _hostingEnvironment = hostingEnvironment;
             _hostEnvironment = environment;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllCustomer(SearchRequestModel searchRequest)

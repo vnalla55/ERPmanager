@@ -80,14 +80,14 @@ namespace Rogue.API.Repository
         private readonly ICommonRepo _commonRepo;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public PayScheduleRepo(ILogger<PayScheduleRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, ICommonRepo commonRepo, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public PayScheduleRepo(ILogger<PayScheduleRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, ICommonRepo commonRepo, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _emailNoticeRecipientsRepo = emailNoticeRecipientsRepo;
             _hostEnvironment = environment;
             _commonRepo = commonRepo;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllPaySchedule(SearchRequestModel searchRequest)

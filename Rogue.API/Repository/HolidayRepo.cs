@@ -75,11 +75,11 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public HolidayRepo(ILogger<HolidayRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public HolidayRepo(ILogger<HolidayRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllHolidays(SearchRequestModel searchRequest)

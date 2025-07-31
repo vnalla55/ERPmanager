@@ -108,13 +108,13 @@ namespace Rogue.API.Repository
         private IWebHostEnvironment _hostEnvironment;
         private readonly IEmailHelper _emailHelper;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
-        public ClockInClockOutRepo(ILogger<ClockInClockOutRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public ClockInClockOutRepo(ILogger<ClockInClockOutRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllClockInClockOut(SearchRequestModel searchRequest)

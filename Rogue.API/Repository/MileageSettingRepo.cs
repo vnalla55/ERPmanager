@@ -100,13 +100,13 @@ namespace Rogue.API.Repository
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
 
-        public MileageSettingRepo(ILogger<MileageSettingRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailHelper emailHelper, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public MileageSettingRepo(ILogger<MileageSettingRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailHelper emailHelper, TenantDbContextFactory tenantDbContextFactory)
         {
             _emailHelper = emailHelper;
             _logger = logger;
             _hostEnvironment = environment;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
 

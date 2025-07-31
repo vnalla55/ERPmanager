@@ -66,11 +66,11 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public SalesTaxRepo(ILogger<SalesTaxRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public SalesTaxRepo(ILogger<SalesTaxRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllSalesTax(SearchRequestModel searchRequest)

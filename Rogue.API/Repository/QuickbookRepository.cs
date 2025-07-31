@@ -178,7 +178,7 @@ namespace Rogue.API.Repository
         private readonly TimeSpan _tokenBuffer = TimeSpan.FromMinutes(3);
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public QuickbookRepository(ILogger<QuickbookRepository> logger, RogueDbContext _db, QuickBookHelper quickBookHelper, IConfiguration configuration, IHostEnvironment hostingEnvironment, IMemoryCache memoryCache, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public QuickbookRepository(ILogger<QuickbookRepository> logger, RogueDbContext _db, QuickBookHelper quickBookHelper, IConfiguration configuration, IHostEnvironment hostingEnvironment, IMemoryCache memoryCache, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _quickBookHelper = quickBookHelper;
@@ -186,7 +186,7 @@ namespace Rogue.API.Repository
             _hostingEnvironment = hostingEnvironment;
             _cache = memoryCache;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         #region Refresh token

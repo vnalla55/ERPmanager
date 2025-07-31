@@ -118,13 +118,13 @@ namespace Rogue.API.Repository
         public IHostEnvironment _hostingEnvironment;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public BillDotComRepository(ILogger<BillDotComRepository> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public BillDotComRepository(ILogger<BillDotComRepository> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _configuration = configuration;
             _hostingEnvironment = hostingEnvironment;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         private BillDotComSettingModel GetBillDotComSettings()

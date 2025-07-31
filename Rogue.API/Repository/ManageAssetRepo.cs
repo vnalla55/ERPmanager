@@ -670,13 +670,13 @@ namespace Rogue.API.Repository
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ManageAssetRepo(ILogger<ManageAssetRepo> logger, RogueDbContext _db, IHostEnvironment hostingEnvironment, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public ManageAssetRepo(ILogger<ManageAssetRepo> logger, RogueDbContext _db, IHostEnvironment hostingEnvironment, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _hostingEnvironment = hostingEnvironment;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
 
         }
 

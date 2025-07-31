@@ -337,7 +337,7 @@ namespace Rogue.API.Repository
         private readonly IQuickbookRepository _quickbookRepository;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ItemCodeRepo(ILogger<ItemCodeRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, IBackgroundJobClient backgroundJobClient, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public ItemCodeRepo(ILogger<ItemCodeRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, IBackgroundJobClient backgroundJobClient, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _hostEnvironment = environment;
@@ -347,7 +347,7 @@ namespace Rogue.API.Repository
             _ApprovalsRequests = approvalsRequests;
             _quickbookRepository = quickbookRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllItemCode(SearchRequestModel searchRequest)

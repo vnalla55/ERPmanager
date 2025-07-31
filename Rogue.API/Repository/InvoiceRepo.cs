@@ -71,12 +71,12 @@ namespace Rogue.API.Repository
         public readonly IConfiguration _configuration;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public InvoiceRepo(ILogger<InvoiceRepo> logger, RogueDbContext _db, IConfiguration configuration, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public InvoiceRepo(ILogger<InvoiceRepo> logger, RogueDbContext _db, IConfiguration configuration, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _configuration = configuration;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
         private string ExtractTicketNumber(string fileName)
         {

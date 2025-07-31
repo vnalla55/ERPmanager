@@ -57,11 +57,11 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public DocumentLocationRepo(ILogger<DocumentLocationRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public DocumentLocationRepo(ILogger<DocumentLocationRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllDocumentLocation(SearchRequestModel searchRequest)

@@ -136,7 +136,7 @@ namespace Rogue.API.Repository
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public EquipmentGLCodeRepo(ILogger<IEquipmentGLCodeRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IQuickbookRepository quickbookRepository, IBillDotComRepository billDotComRepository, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public EquipmentGLCodeRepo(ILogger<IEquipmentGLCodeRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IQuickbookRepository quickbookRepository, IBillDotComRepository billDotComRepository, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _CommonRepo = commonRepo;
@@ -144,7 +144,7 @@ namespace Rogue.API.Repository
             _BillDotComRepository = billDotComRepository;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllEquipmentGLCode(SearchRequestModel searchRequest)

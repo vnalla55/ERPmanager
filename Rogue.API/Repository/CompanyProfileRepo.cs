@@ -42,13 +42,13 @@ namespace Rogue.API.Repository
         public readonly IConfiguration _configuration;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public CompanyProfileRepo(ILogger<CompanyProfileRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public CompanyProfileRepo(ILogger<CompanyProfileRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _hostingEnvironment = hostingEnvironment;
             _configuration = configuration;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
 
         }
 

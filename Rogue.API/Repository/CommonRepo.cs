@@ -633,17 +633,18 @@ namespace Rogue.API.Repository
         public readonly IConfiguration _configuration;
         private readonly IBillDotComRepository _billDotComRepo;
         private readonly IQuickbookRepository _quickbookRepository;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public CommonRepo(ILogger<CommonRepo> logger, RogueDbContext _db, IHostEnvironment hostingEnvironment, IEmailHelper emailHelper, IConfiguration configuration, IBillDotComRepository billDotComRepo, IQuickbookRepository quickbookRepository)
+        public CommonRepo(ILogger<CommonRepo> logger, RogueDbContext _db, IHostEnvironment hostingEnvironment, IEmailHelper emailHelper, IConfiguration configuration, IBillDotComRepository billDotComRepo, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
-            db = _db;
             _hostingEnvironment = hostingEnvironment;
             _emailHelper = emailHelper;
             _configuration = configuration;
             _billDotComRepo = billDotComRepo;
             _quickbookRepository = quickbookRepository;
-
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create();
         }
 
         public CompanyDataViewModel GetFirstCompanayData()

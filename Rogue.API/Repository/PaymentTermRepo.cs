@@ -85,12 +85,12 @@ namespace Rogue.API.Repository
         private readonly IBillDotComRepository _BillDotComRepository;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public PaymentTermRepo(ILogger<PaymentTermRepo> logger, RogueDbContext _db, IBillDotComRepository billDotComRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public PaymentTermRepo(ILogger<PaymentTermRepo> logger, RogueDbContext _db, IBillDotComRepository billDotComRepository, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _BillDotComRepository = billDotComRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel SavePaymentTerm(PaymentTermViewModel request, Guid currentUserId)

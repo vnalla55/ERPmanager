@@ -106,14 +106,14 @@ namespace Rogue.API.Repository
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public EquipmentPaymentMethodRepo(ILogger<IEquipmentPaymentMethodRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IQuickbookRepository quickbookRepository, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public EquipmentPaymentMethodRepo(ILogger<IEquipmentPaymentMethodRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IQuickbookRepository quickbookRepository, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _CommonRepo = commonRepo;
             _quickbookRepository = quickbookRepository;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllEquipmentPaymentMethod(SearchRequestModel searchRequest)

@@ -116,14 +116,14 @@ namespace Rogue.API.Repository
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
 
-        public PerDiemSettingRepo(ILogger<PerDiemSettingRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailHelper emailHelper, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public PerDiemSettingRepo(ILogger<PerDiemSettingRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailHelper emailHelper, TenantDbContextFactory tenantDbContextFactory)
         {
             _emailHelper = emailHelper;
             _logger = logger;
             db = _db;
             _hostEnvironment = environment;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
 
 

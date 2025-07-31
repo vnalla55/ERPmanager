@@ -88,13 +88,13 @@ namespace Rogue.API.Repository
         private readonly IConfiguration _configuration;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ProjectInvoiceRepo(ILogger<ProjectInvoiceRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IConfiguration configuration, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public ProjectInvoiceRepo(ILogger<ProjectInvoiceRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IConfiguration configuration, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _hostEnvironment = environment;
             _configuration = configuration;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
 
         }
 

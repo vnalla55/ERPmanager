@@ -87,11 +87,11 @@ namespace Rogue.API.Repository
         private readonly TenantDbContextFactory _tenantDbContextFactory;
 
 
-        public PriceSheetMasterRepo(ILogger<PriceSheetMasterRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
+        public PriceSheetMasterRepo(ILogger<PriceSheetMasterRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create(tenantId);
+            db = _tenantDbContextFactory.Create();
         }
         public ApiResponseModel GetPriceSheetsOld(SearchRequestModel searchRequest)
         {
