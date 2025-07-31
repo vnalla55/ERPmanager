@@ -17,19 +17,19 @@ public class TenantDbContextFactory
 
     public RogueDbContext Create()
     {
-        Guid tenantId = Guid.NewGuid();
-        // get info of tenant from master db
+        Guid tenantId = Guid.Parse("59F47DE5-17DF-4F7F-9E78-C4906C4E2692");
+
         var tenant = _masterDb.Tenants.FirstOrDefault(t => t.Id == tenantId);
         if (tenant == null)
-            throw new Exception("Tenant not found");
+            throw new Exception($"Tenant not found for TenantId={tenantId}");
 
-        // get base connection string from appsettings
         var baseConn = _configuration["TenantBaseConnection"];
         if (string.IsNullOrEmpty(baseConn))
             throw new Exception("Base connection string missing in configuration");
 
-        // build final connection string dynamically
         var finalConn = $"{baseConn};Database={tenant.DbName}";
+
+        Console.WriteLine($"[DEBUG] Using connection: {finalConn}");
 
         var optionsBuilder = new DbContextOptionsBuilder<RogueDbContext>();
         optionsBuilder.UseSqlServer(finalConn);

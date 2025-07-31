@@ -52,6 +52,7 @@ namespace Rogue.API
             services.AddDbContext<MasterDbContext>(options =>
                      options.UseSqlServer(Configuration.GetConnectionString("MasterConnection")));
             services.AddScoped<TenantDbContextFactory>();
+            services.AddScoped<RogueDbContext>();
             services.AddScoped<IUserRepo, UserRepo>();
             services.AddScoped<IJobTicketCategoryRepo, JobTicketCategoryRepo>();
             services.AddScoped<IJwtHelper, JwtHelper>();
@@ -148,6 +149,7 @@ namespace Rogue.API
             services.AddScoped<IVendorPaymentRepo, VendorPaymentRepo>();
             services.AddScoped<IAzureEmailServiceRepo, AzureEmailServiceRepo>();
             services.AddScoped<IItemRepo, ItemRepo>();
+            services.AddScoped<IMasterUserRepo, MasterUserRepo>();
 
             if (System.Diagnostics.Debugger.IsAttached)
             {
@@ -330,23 +332,6 @@ namespace Rogue.API
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
-                endpoints.MapGet("/test/{tenantId}", async context =>
-                {
-                    var routeValues = context.Request.RouteValues;
-                    var tenantId = Guid.Parse(routeValues["tenantId"].ToString());
-
-                    // resolve TenantDbContextFactory from DI
-                    var factory = context.RequestServices.GetRequiredService<TenantDbContextFactory>();
-
-                    using var db = factory.Create(tenantId);
-                    var customers = await db.Customer.Take(3).ToListAsync();
-
-                    // serialize manually (Newtonsoft.Json is already added in Startup)
-                    var json = JsonConvert.SerializeObject(customers);
-
-                    context.Response.ContentType = "application/json";
-                    await context.Response.WriteAsync(json, Encoding.UTF8);
-                });
             });
         }
     }

@@ -459,12 +459,12 @@ namespace Rogue.API.Repository
             _configuration = configuration;
             _hostingEnvironment = hostingEnvironment;
             _emailHelper = emailHelper;
-            db = _tenantDbContextFactory.Create();
             _hostEnvironment = environment;
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _quickbookRepository = quickbookRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetEmployeeCertificateList(SearchRequestModel searchRequest)
