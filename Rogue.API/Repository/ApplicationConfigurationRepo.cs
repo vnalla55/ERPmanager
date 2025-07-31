@@ -46,14 +46,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         public IHostEnvironment _hostingEnvironment;
         public readonly IConfiguration _configuration;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ApplicationConfigurationRepo(ILogger<ApplicationConfigurationRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment)
+        public ApplicationConfigurationRepo(ILogger<ApplicationConfigurationRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
-            db = _db;
             _hostingEnvironment = hostingEnvironment;
             _configuration = configuration;
-
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel SaveApplicationConfiguration(ApplicationConfigurationViewModel request)

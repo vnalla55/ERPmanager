@@ -69,13 +69,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly ICommonRepo _CommonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public AssetCategoryRepo(ILogger<AssetCategoryRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
+        public AssetCategoryRepo(ILogger<AssetCategoryRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
-            db = _db;
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllAssetCategory(SearchRequestModel searchRequest)
@@ -123,7 +125,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"AssetCategoryRepo GetAllAssetCategory - {ex }");
+                _logger.LogError($"AssetCategoryRepo GetAllAssetCategory - {ex}");
                 return null;
             }
         }
@@ -176,7 +178,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"AssetCategoryRepo GetAssetCategory - {ex }");
+                _logger.LogError($"AssetCategoryRepo GetAssetCategory - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = "GetAssetCategory failed.";
             }
@@ -231,7 +233,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"AssetCategoryRepo SaveAssetCategory - {ex }");
+                _logger.LogError($"AssetCategoryRepo SaveAssetCategory - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = $"Asset Category {CommonString.SaveFailedMsg}";
             }
@@ -295,7 +297,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"AssetLocationRepo DeleteAssetLocation - {ex }");
+                _logger.LogError($"AssetLocationRepo DeleteAssetLocation - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = $"Asset Category {CommonString.DeleteFailedMsg}";
             }

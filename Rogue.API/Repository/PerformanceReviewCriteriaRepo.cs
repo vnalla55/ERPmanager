@@ -65,11 +65,14 @@ namespace Rogue.API.Repository
     {
         private readonly ILogger<PerformanceReviewCriteriaRepo> _logger;
         public RogueDbContext db;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public PerformanceReviewCriteriaRepo(ILogger<PerformanceReviewCriteriaRepo> logger, RogueDbContext _db)
+
+        public PerformanceReviewCriteriaRepo(ILogger<PerformanceReviewCriteriaRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllPerformanceReviewCriteria(SearchRequestModel searchRequest)

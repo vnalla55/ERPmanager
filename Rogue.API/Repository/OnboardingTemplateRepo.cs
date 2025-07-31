@@ -98,16 +98,18 @@ namespace Rogue.API.Repository
         private IWebHostEnvironment _hostEnvironment;
         private readonly ICommonRepo _CommonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public OnboardingTemplateRepo(ILogger<OnboardingTemplateRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
+        public OnboardingTemplateRepo(ILogger<OnboardingTemplateRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _configuration = configuration;
             _hostingEnvironment = hostingEnvironment;
             _hostEnvironment = environment;
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllOnboardingTemplate(SearchRequestModel searchRequest)

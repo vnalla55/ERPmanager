@@ -213,15 +213,18 @@ namespace Rogue.API.Repository
         private readonly IEmailHelper _emailHelper;
         private readonly ICommonRepo _commonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public LeaseLocationRepo(ILogger<CustomerForemanRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
+
+        public LeaseLocationRepo(ILogger<CustomerForemanRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
             _commonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
 
         }
 

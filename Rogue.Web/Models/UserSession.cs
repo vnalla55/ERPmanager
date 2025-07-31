@@ -48,6 +48,37 @@ namespace Rogue.Web.Models
         }
 
         /// <summary>
+        /// Gets or sets the tenant ID stored in the session.
+        /// </summary>
+        /// <remarks>
+        /// The getter retrieves the tenant ID from the session. If the ID is not present or cannot be parsed as a valid GUID, it returns <see cref="Guid.Empty"/>.
+        /// The setter stores the provided GUID value as a string in the session.
+        /// </remarks>
+        /// <value>
+        /// The user ID as a <see cref="Guid"/>. If the ID is not set or invalid, <see cref="Guid.Empty"/> is returned.
+        /// </value>
+        public static Guid TenantId
+        {
+            get
+            {
+                //if (HttpContext.Session.GetString("UserID") == null || Guid.Parse(HttpContext.Session.GetString("UserID")) == Guid.Empty)
+                //    return Guid.Empty;
+                //else
+                //    return Guid.Parse(Convert.ToString(HttpContext.Session.GetString("UserID")));
+                var id = HttpContext.Session.GetString("TenantId");
+                Guid tenantid = Guid.Empty;
+                var isParsed = Guid.TryParse(id, out tenantid);
+                if (!isParsed)
+                    tenantid = Guid.Empty;
+                return tenantid;
+            }
+            set
+            {
+                HttpContext.Session.SetString("TenantId", Convert.ToString(value));
+            }
+        }
+
+        /// <summary>
         /// Gets or sets the email address stored in the session.
         /// </summary>
         /// <remarks>

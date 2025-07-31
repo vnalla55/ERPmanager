@@ -439,19 +439,22 @@ namespace Rogue.API.Repository
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IQuickbookRepository _quickbookRepository;
         private readonly IBillDotComRepository _billDotComRepository;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
+
         public VendorRepo(ILogger<VendorRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IEmailHelper emailHelper,
-            ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, IBillDotComRepository billDotComRepository)
+            ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, IBillDotComRepository billDotComRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
             _configuration = configuration;
             _hostingEnvironment = hostingEnvironment;
-            db = _db;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _quickbookRepository = quickbookRepository;
             _billDotComRepository = billDotComRepository;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetVendorDetailForItemPriceCostInfo(long Id)

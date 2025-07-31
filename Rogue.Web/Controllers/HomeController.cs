@@ -156,7 +156,7 @@ namespace Rogue.Web.Controllers
                         {
                             Expires = DateTimeOffset.UtcNow.AddMonths(1),
                             HttpOnly = true,
-                            Secure = true 
+                            Secure = true
                         };
                         Response.Cookies.Append("UserName", CommonMethods.Encrypt(usermodel.EmailId), cookie);
                         Response.Cookies.Append("Password", CommonMethods.Encrypt(request.Password), cookie);
@@ -181,7 +181,7 @@ namespace Rogue.Web.Controllers
                     ClaimsIdentity identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
                     ClaimsPrincipal principal = new ClaimsPrincipal(identity);
 
-                   await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, new AuthenticationProperties { IsPersistent = true });
+                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, new AuthenticationProperties { IsPersistent = true });
 
                     if (!string.IsNullOrWhiteSpace(request.ReturnUrl))
                     {
@@ -320,5 +320,6 @@ namespace Rogue.Web.Controllers
                (_configuration.GetSection("SessionTimeOutWarning").Value) : "3";
             return Ok(new { sessionTimeout = sessionTimeout, sessionTimeoutWarning = sessionTimeoutWarning });
         }
+
     }
 }

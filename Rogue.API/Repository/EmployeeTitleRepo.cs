@@ -76,13 +76,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly ICommonRepo _CommonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public EmployeeTitleRepo(ILogger<EmployeeTitleRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
+        public EmployeeTitleRepo(ILogger<EmployeeTitleRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
             _CommonRepo = commonRepo;
-            db = _db;
             _ApprovalsRequests = approvalsRequests;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel DeleteEmployeeTitle(string employeeTitleId)

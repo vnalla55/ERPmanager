@@ -335,17 +335,19 @@ namespace Rogue.API.Repository
         private readonly ICommonRepo _CommonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IQuickbookRepository _quickbookRepository;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ItemCodeRepo(ILogger<ItemCodeRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, IBackgroundJobClient backgroundJobClient, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository)
+        public ItemCodeRepo(ILogger<ItemCodeRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, IBackgroundJobClient backgroundJobClient, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
             _backgroundJobClient = backgroundJobClient;
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _quickbookRepository = quickbookRepository;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllItemCode(SearchRequestModel searchRequest)

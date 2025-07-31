@@ -71,18 +71,19 @@ namespace Rogue.API.Repository
         private readonly ICommonRepo _commonRepo;
         private readonly IBillDotComRepository _billDotComRepo;
         private readonly IQuickbookRepository _quickbookRepository;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ApprovalsRequestsRepo(ILogger<ApprovalsRequestsRepo> logger, IConfiguration configuration, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, ICommonRepo commonRepo, IBillDotComRepository billDotComRepo, IQuickbookRepository quickbookRepository)
+        public ApprovalsRequestsRepo(ILogger<ApprovalsRequestsRepo> logger, IConfiguration configuration, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, ICommonRepo commonRepo, IBillDotComRepository billDotComRepo, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _configuration = configuration;
-            db = _db;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
             _commonRepo = commonRepo;
             _billDotComRepo = billDotComRepo;
             _quickbookRepository = quickbookRepository;
-
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetApprovalsRequestsRepoList(SearchRequestModel searchRequest, Guid currentUserId)
@@ -211,8 +212,7 @@ namespace Rogue.API.Repository
                                                   userRoles = (from ua in db.UserRoleMapping
                                                                join r in db.Role on ua.RoleId equals r.RoleId
                                                                where ua.UserId == adminUserId
-                                                               select r.RoleName
-                                                                                ).ToList(),
+                                                               select r.RoleName).ToList(),
                                                   ID = a.ID
                                               }).FirstOrDefault();
                 if (userRequiredInfo == null || userRequiredInfo.userRoles == null)

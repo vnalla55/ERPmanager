@@ -51,12 +51,14 @@ namespace Rogue.API.Repository
         private readonly ILogger<ReceivePaymentRepo> _logger;
         public RogueDbContext db;
         private readonly IQuickbookRepository _quickbookRepository;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ReceivePaymentRepo(ILogger<ReceivePaymentRepo> logger, RogueDbContext _db, IQuickbookRepository quickbookRepository)
+        public ReceivePaymentRepo(ILogger<ReceivePaymentRepo> logger, RogueDbContext _db, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _quickbookRepository = quickbookRepository;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ReceivePaymentViewModel GetReceivePayment(Guid invoiceId)

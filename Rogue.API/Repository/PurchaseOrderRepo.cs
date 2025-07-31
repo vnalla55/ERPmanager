@@ -1433,11 +1433,12 @@ namespace Rogue.API.Repository
         private readonly ICommonRepo _CommonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IBillDotComRepository _billDotComRepo;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public PurchaseOrderRepo(ILogger<PurchaseOrderRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IBillDotComRepository billDotComRepo)
+
+        public PurchaseOrderRepo(ILogger<PurchaseOrderRepo> logger, RogueDbContext _db, IConfiguration configuration, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, IEmailHelper emailHelper, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IBillDotComRepository billDotComRepo, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _configuration = configuration;
             _hostingEnvironment = hostingEnvironment;
             _emailNoticeRecipientsRepo = emailNoticeRecipientsRepo;
@@ -1446,6 +1447,8 @@ namespace Rogue.API.Repository
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _billDotComRepo = billDotComRepo;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
 
         }
 

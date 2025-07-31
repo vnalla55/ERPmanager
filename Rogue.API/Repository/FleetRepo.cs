@@ -82,11 +82,13 @@ namespace Rogue.API.Repository
     {
         private readonly ILogger<FleetRepo> _logger;
         public RogueDbContext db;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public FleetRepo(ILogger<FleetRepo> logger, RogueDbContext _db)
+        public FleetRepo(ILogger<FleetRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllFleet(SearchRequestModel searchRequest)

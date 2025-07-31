@@ -144,11 +144,14 @@ namespace Rogue.API.Repository
     {
         private readonly ILogger<JobTicketTaxMasterRepo> _logger;
         public RogueDbContext db;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public JobTicketTaxMasterRepo(ILogger<JobTicketTaxMasterRepo> logger, RogueDbContext _db)
+
+        public JobTicketTaxMasterRepo(ILogger<JobTicketTaxMasterRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllJobTicketTax(SearchRequestModel searchRequest)

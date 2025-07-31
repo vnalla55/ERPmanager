@@ -127,12 +127,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly IQuickbookRepository _quickbookRepository;
         private readonly IBillDotComRepository _BillDotComRepository;
-        public BranchLocationRepo(ILogger<BranchLocationRepo> logger, RogueDbContext _db, IQuickbookRepository quickbookRepository, IBillDotComRepository billDotComRepository)
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
+
+        public BranchLocationRepo(ILogger<BranchLocationRepo> logger, RogueDbContext _db, IQuickbookRepository quickbookRepository, IBillDotComRepository billDotComRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _quickbookRepository = quickbookRepository;
             _BillDotComRepository = billDotComRepository;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllBranchLocation(SearchRequestModel searchRequest)

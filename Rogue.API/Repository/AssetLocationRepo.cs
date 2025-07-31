@@ -69,13 +69,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly ICommonRepo _CommonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public AssetLocationRepo(ILogger<AssignmentTypeRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
+        public AssetLocationRepo(ILogger<AssignmentTypeRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
-            db = _db;
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllAssetLocation(SearchRequestModel searchRequest)

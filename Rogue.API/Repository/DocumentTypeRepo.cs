@@ -81,11 +81,13 @@ namespace Rogue.API.Repository
     {
         private readonly ILogger<AssignmentTypeRepo> _logger;
         public RogueDbContext db;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public DocumentTypeRepo(ILogger<AssignmentTypeRepo> logger, RogueDbContext _db)
+        public DocumentTypeRepo(ILogger<AssignmentTypeRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllDocumentType(SearchRequestModel searchRequest)

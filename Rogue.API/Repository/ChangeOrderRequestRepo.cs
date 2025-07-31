@@ -420,18 +420,20 @@ namespace Rogue.API.Repository
         public readonly IConfiguration _configuration;
         public readonly ICommonRepo _commonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ChangeOrderRequestRepo(ILogger<ChangeOrderRequestRepo> logger, RogueDbContext _db, IEmailHelper emailHelper, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
+
+        public ChangeOrderRequestRepo(ILogger<ChangeOrderRequestRepo> logger, RogueDbContext _db, IEmailHelper emailHelper, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IConfiguration configuration, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _emailHelper = emailHelper;
             _hostingEnvironment = hostingEnvironment;
             _hostEnvironment = environment;
             _configuration = configuration;
             _commonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
-
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
 
         }
 

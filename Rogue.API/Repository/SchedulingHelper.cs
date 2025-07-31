@@ -25,15 +25,18 @@ namespace Rogue.API.Repository
         private readonly IAzureEmailServiceRepo _azureEmailServiceRepo;
         private readonly IConfiguration _configuration;
         private readonly IBillDotComRepository _billDotComRepository;
-        public SchedulingHelper(ILogger<SchedulingHelper> logger, RogueDbContext _db, ICommonRepo commonRepo, IQuickbookRepository quickbookRepository, IConfiguration configuration, IBillDotComRepository billDotComRepository, IAzureEmailServiceRepo azureEmailServiceRepo)
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
+
+        public SchedulingHelper(ILogger<SchedulingHelper> logger, RogueDbContext _db, ICommonRepo commonRepo, IQuickbookRepository quickbookRepository, IConfiguration configuration, IBillDotComRepository billDotComRepository, IAzureEmailServiceRepo azureEmailServiceRepo, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _commonRepo = commonRepo;
             _quickbookRepository = quickbookRepository;
             _configuration = configuration;
             _billDotComRepository = billDotComRepository;
             _azureEmailServiceRepo = azureEmailServiceRepo;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public void RunCronJobs()

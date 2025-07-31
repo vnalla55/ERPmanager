@@ -73,11 +73,13 @@ namespace Rogue.API.Repository
     {
         private readonly ILogger<AccountTypeRepo> _logger;
         public RogueDbContext db;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public AccountTypeRepo(ILogger<AccountTypeRepo> logger, RogueDbContext _db)
+        public AccountTypeRepo(ILogger<AccountTypeRepo> logger, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllAccountType(SearchRequestModel searchRequest)

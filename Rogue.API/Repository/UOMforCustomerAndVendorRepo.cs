@@ -133,13 +133,16 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private IWebHostEnvironment _hostEnvironment;
         private readonly IEmailHelper _emailHelper;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public UOMforCustomerAndVendorRepo(ILogger<CustomerForemanRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper)
+
+        public UOMforCustomerAndVendorRepo(ILogger<CustomerForemanRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllUOMforCustomerAndVendor(SearchRequestModel searchRequest)

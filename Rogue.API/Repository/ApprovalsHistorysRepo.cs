@@ -59,16 +59,18 @@ namespace Rogue.API.Repository
         private readonly IEmailHelper _emailHelper;
         private readonly IPurchaseOrderInvoiceRepo _purchaseOrderInvoiceRepo;
         private readonly ICommonRepo _commonRepo;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ApprovalsHistorysRepo(ILogger<ApprovalsHistorysRepo> logger, IConfiguration configuration, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, ICommonRepo commonRepo)
+        public ApprovalsHistorysRepo(ILogger<ApprovalsHistorysRepo> logger, IConfiguration configuration, IWebHostEnvironment environment, IEmailHelper emailHelper, IPurchaseOrderInvoiceRepo purchaseOrderInvoiceRepo, ICommonRepo commonRepo, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _configuration = configuration;
-            db = _db;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
             _purchaseOrderInvoiceRepo = purchaseOrderInvoiceRepo;
             _commonRepo = commonRepo;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetApprovalsHistorysRepoList(SearchRequestModel searchHistory, Guid currentUserId)

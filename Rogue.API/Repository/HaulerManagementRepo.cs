@@ -67,13 +67,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly IEmailNoticeRecipientsRepo _emailNoticeRecipientsRepo;
         private IWebHostEnvironment _hostEnvironment;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public HaulerManagementRepo(ILogger<HaulerManagementRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo)
+        public HaulerManagementRepo(ILogger<HaulerManagementRepo> logger, IWebHostEnvironment environment, RogueDbContext _db, IEmailNoticeRecipientsRepo emailNoticeRecipientsRepo, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _emailNoticeRecipientsRepo = emailNoticeRecipientsRepo;
             _hostEnvironment = environment;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllHauler(SearchRequestModel searchRequest)

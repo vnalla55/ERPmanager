@@ -22,14 +22,17 @@ namespace Rogue.API.Repository
         private IWebHostEnvironment _hostEnvironment;
         private readonly IEmailHelper _emailHelper;
         private readonly ICommonRepo _CommonRepo;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public ItemRepo(ILogger<ItemRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, ICommonRepo commonRepo)
+
+        public ItemRepo(ILogger<ItemRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IEmailHelper emailHelper, ICommonRepo commonRepo, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
             _CommonRepo = commonRepo;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
         public ApiResponseModel GetAllItem(SearchRequestModel searchRequest)
         {

@@ -155,16 +155,19 @@ namespace Rogue.API.Repository
         private readonly IEmailHelper _emailHelper;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IBillDotComRepository _billDotComRepository;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public PurchaseOrderInvoiceRepo(ILogger<PurchaseOrderInvoiceRepo> logger, RogueDbContext _db, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IEmailHelper emailHelper, IApprovalsRequestsRepo approvalsRequests, IBillDotComRepository billDotComRepository)
+
+        public PurchaseOrderInvoiceRepo(ILogger<PurchaseOrderInvoiceRepo> logger, RogueDbContext _db, IHostEnvironment hostingEnvironment, IWebHostEnvironment environment, IEmailHelper emailHelper, IApprovalsRequestsRepo approvalsRequests, IBillDotComRepository billDotComRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _hostingEnvironment = hostingEnvironment;
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
             _ApprovalsRequests = approvalsRequests;
             _billDotComRepository = billDotComRepository;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel UploadPOInvoice(VendorUploadedInvoiceViewModel request, string changesMadebyName, bool isCommentFromAdminPanel)

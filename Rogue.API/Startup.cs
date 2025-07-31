@@ -3,6 +3,7 @@ using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -12,6 +13,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Newtonsoft.Json;
 using Rogue.API.Data;
 using Rogue.API.Helpers;
 using Rogue.API.IRepository;
@@ -20,6 +22,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace Rogue.API
@@ -44,8 +47,11 @@ namespace Rogue.API
 
             services.Configure<AppSettingsModel>(Configuration.GetSection("APIURL"));
 
-            services.AddDbContext<RogueDbContext>(options =>
-                     options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
+            //services.AddDbContext<RogueDbContext>(options =>
+            //         options.UseSqlServer(Configuration.GetConnectionString("DefaultConnection")));
+            services.AddDbContext<MasterDbContext>(options =>
+                     options.UseSqlServer(Configuration.GetConnectionString("MasterConnection")));
+            services.AddScoped<TenantDbContextFactory>();
             services.AddScoped<IUserRepo, UserRepo>();
             services.AddScoped<IJobTicketCategoryRepo, JobTicketCategoryRepo>();
             services.AddScoped<IJwtHelper, JwtHelper>();
@@ -282,7 +288,7 @@ namespace Rogue.API
 
             //app.UseCors("AllowLocalhost");
 
-            schedulingHelper.RunCronJobs();
+            //schedulingHelper.RunCronJobs();
 
             app.UseHttpsRedirection();
 
@@ -324,6 +330,23 @@ namespace Rogue.API
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();
+                endpoints.MapGet("/test/{tenantId}", async context =>
+                {
+                    var routeValues = context.Request.RouteValues;
+                    var tenantId = Guid.Parse(routeValues["tenantId"].ToString());
+
+                    // resolve TenantDbContextFactory from DI
+                    var factory = context.RequestServices.GetRequiredService<TenantDbContextFactory>();
+
+                    using var db = factory.Create(tenantId);
+                    var customers = await db.Customer.Take(3).ToListAsync();
+
+                    // serialize manually (Newtonsoft.Json is already added in Startup)
+                    var json = JsonConvert.SerializeObject(customers);
+
+                    context.Response.ContentType = "application/json";
+                    await context.Response.WriteAsync(json, Encoding.UTF8);
+                });
             });
         }
     }

@@ -65,11 +65,13 @@ namespace Rogue.API.Repository
     {
         private readonly ILogger<VendorUserRolePermisssionRepo> _logger;
         public RogueDbContext db;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public VendorUserRolePermisssionRepo(ILogger<VendorUserRolePermisssionRepo> logger, RogueDbContext _db)
+        public VendorUserRolePermisssionRepo(ILogger<VendorUserRolePermisssionRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllUserRolePermission(SearchRequestModel searchRequest)

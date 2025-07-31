@@ -34,13 +34,16 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly IQuickbookRepository _quickbookRepository;
         private readonly IBillDotComRepository _billDotComRepository;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public VendorPaymentRepo(ILogger<ReceivePaymentRepo> logger, RogueDbContext _db, IQuickbookRepository quickbookRepository, IBillDotComRepository billDotComRepository)
+
+        public VendorPaymentRepo(ILogger<ReceivePaymentRepo> logger, RogueDbContext _db, IQuickbookRepository quickbookRepository, IBillDotComRepository billDotComRepository, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _quickbookRepository = quickbookRepository;
             _billDotComRepository = billDotComRepository;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public async Task<ApiResponseModel> SaveVendorPayment(PaymentInformationViewModel request)

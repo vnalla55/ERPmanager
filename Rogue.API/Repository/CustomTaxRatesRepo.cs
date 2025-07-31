@@ -107,11 +107,14 @@ namespace Rogue.API.Repository
     {
         private readonly ILogger<CustomTaxRatesRepo> _logger;
         public RogueDbContext db;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public CustomTaxRatesRepo(ILogger<CustomTaxRatesRepo> logger, RogueDbContext _db)
+
+        public CustomTaxRatesRepo(ILogger<CustomTaxRatesRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllCustomTaxRates(SearchRequestModel searchRequest)

@@ -35,12 +35,15 @@ namespace Rogue.API.Repository
         public readonly IConfiguration _configuration;
         public RogueDbContext db;
         private IWebHostEnvironment _hostEnvironment;
-        public AzureEmailServiceRepo(ILogger<AzureEmailServiceRepo> logger, RogueDbContext _db, IConfiguration configuration, IWebHostEnvironment environment)
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
+
+        public AzureEmailServiceRepo(ILogger<AzureEmailServiceRepo> logger, RogueDbContext _db, IConfiguration configuration, IWebHostEnvironment environment, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
-            db = _db;
             _configuration = configuration;
             _hostEnvironment = environment;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create();
         }
 
         public void ReadMailAndAddProcessBill()

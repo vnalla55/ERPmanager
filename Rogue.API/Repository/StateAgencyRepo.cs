@@ -100,11 +100,13 @@ namespace Rogue.API.Repository
     {
         private readonly ILogger<StateAgencyRepo> _logger;
         public readonly RogueDbContext db;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public StateAgencyRepo(ILogger<StateAgencyRepo> logger, RogueDbContext _db)
+        public StateAgencyRepo(ILogger<StateAgencyRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetAllStateAgency(SearchRequestModel searchRequest)

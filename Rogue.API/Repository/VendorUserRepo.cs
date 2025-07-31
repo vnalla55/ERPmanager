@@ -69,12 +69,14 @@ namespace Rogue.API.Repository
         private readonly ILogger<VendorUserRepo> _logger;
         public RogueDbContext db;
         public readonly IConfiguration _configuration;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public VendorUserRepo(ILogger<VendorUserRepo> logger, IConfiguration configuration, RogueDbContext _db)
+        public VendorUserRepo(ILogger<VendorUserRepo> logger, IConfiguration configuration, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
             _configuration = configuration;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ApiResponseModel GetVendorsUsers(SearchRequestModel searchRequest,long vendorId)

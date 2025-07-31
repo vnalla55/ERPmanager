@@ -86,12 +86,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private IWebHostEnvironment _hostEnvironment;
         private readonly IConfiguration _configuration;
-        public ChangeOrderInvoiceRepo(ILogger<ChangeOrderInvoiceRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IConfiguration configuration)
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
+
+        public ChangeOrderInvoiceRepo(ILogger<ChangeOrderInvoiceRepo> logger, RogueDbContext _db, IWebHostEnvironment environment, IConfiguration configuration, TenantDbContextFactory tenantDbContextFactory, Guid tenantId)
         {
             _logger = logger;
-            db = _db;
             _hostEnvironment = environment;
             _configuration = configuration;
+            _tenantDbContextFactory = tenantDbContextFactory;
+            db = _tenantDbContextFactory.Create(tenantId);
         }
 
         public ChangeOrderInvoiceViewModel AddChangeOrderInvoice(AddChangeOrderInvoiceViewModel request)
