@@ -1,0 +1,25 @@
+﻿@model List<Rogue.Common.Models.TenantViewModel>
+
+@{
+    Layout = "~/Views/Shared/_LayoutLogin.cshtml";
+}
+
+<div class="vh-main">
+    <div class="vh-in">
+        <div class="loginbox bg-white p-4">
+            <h3 class="text-center mb-3">Select Company</h3>
+            <form asp-action="SetTenant" asp-controller="Tenant" method="post">
+                <div class="form-group">
+                    <label>Select a company</label>
+                    <select name="tenantId" class="form-control">
+                        @foreach (var t in Model)
+                        {
+                            <option value="@t.Id">@t.TenantKey</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="loginbtn btn btn-primary btn-block mt-3">Continue</button>
+            </form>
+        </div>
+    </div>
+</div>
