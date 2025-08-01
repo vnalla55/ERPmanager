@@ -1,0 +1,400 @@
+﻿@using Kendo.Mvc.UI;
+
+@{
+	ViewData["Title"] = "Solo Manager | Company Management";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<head>
+	<style>
+		#grdTenant table {
+			min-width: 100%;
+		}
+	</style>
+</head>
+<div class="container-fluid">
+	<div class="row align-items-center">
+		<div class="col-sm-12">
+			<div class="border-bottom pbp10">
+				<div class="row align-items-center">
+					<div class="col-sm-7 headNavigation">
+						<h1 class="font-size20 text-danger d-inline-block">
+							<a href="@Url.Action("Index", "configuration")" class="text-danger">Configuration</a>  &gt;
+							Company Management
+						</h1>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="row mt-3 mt-xl-3 mb-2">
+		<div class="col-sm-7">
+			<div class="form-inline mb-2">
+				<label class="mr-4" for="inlineFormInputName2">Setup Columns</label>
+				<select id="columname" name="columname" class="form-control selectpicker" required multiple data-selected-text-format="count">
+					@if (ViewBag.CloumnList != null && ViewBag.CloumnList.Count > 0)
+					{
+						@foreach (var item in ViewBag.CloumnList)
+						{
+							if (item.IsVisible == true)
+							{
+								<option data-icon="fas fa-ellipsis-v" selected>@item.DisplayName</option>
+							}
+							else
+							{
+								<option data-icon="fas fa-ellipsis-v">@item.DisplayName</option>
+							}
+						}
+					}
+					else
+					{
+						<option data-icon="fas fa-ellipsis-v" selected="">Tenant Key</option>
+						<option data-icon="fas fa-ellipsis-v" selected="">DB Name</option>
+					}
+				</select>
+				<a class="btn btn-primary btn-dark ml-2" onclick="gridSaveColumn()">Save</a>
+			</div>
+		</div>
+		<div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+			<a class="roundbtn filter" data-toggle="collapse" href="#multiCollapseExample1" role="button" aria-expanded="false" aria-controls="multiCollapseExample1" title="Filter"><i class="fas fa-filter"></i></a>
+			<a class="ml-1 roundbtn" href="@Url.Action("Create", "Tenant")" title="Add New"><i class="fas fa-plus"></i></a>
+			<a class="ml-1 roundbtn" href="@Url.Action("Index","Configuration")" title="Back"><i class="fas fa-arrow-left"></i></a>
+		</div>
+	</div>
+	<div class="multi-collapse collapse pb-2" id="multiCollapseExample1" style="">
+		<div class="row mt-3">
+			<div class="col-sm-12">
+				<div class="bg-white boxshadow p-3">
+					<div class="row gutter-20 align-items-end">
+						<div class="col-sm-4 col-xl-3">
+							<div class="form-group mb-sm-0">
+								<label for="exampleInputEmail1" class="">Search</label>
+								<div class="input-group">
+									<input type="text" class="form-control" id="SearchText" placeholder="Search...">
+									<div class="input-group-prepend">
+										<a href="#" onclick="SearchUser()" class="input-group-text" title="Search"><i class="fas fa-search"></i></a>
+										@*<a href="@Url.Action("Index","User",new { searchText=Model.SearchText,roleId= 0 })"  class="input-group-text"><i class="fas fa-search"></i></a>*@
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="col-sm-4 col-xl-3">
+							@*                          <div class="form-group mb-sm-0">
+                                @Html.LabelFor(p => p.RoleId, "Select User")
+                                @Html.DropDownListFor(p => p.RoleId, new SelectList(ViewBag.Roles, "Value", "Text", Model.RoleId), "All User", new { @class = "form-control" })
+                            </div> *@
+						</div>
+
+						<div class="col-sm-4 col-xl-3">
+							<div class="form-group mb-sm-0 mb-0">
+								@*<button type="submit" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>*@
+								<button id="btnClearFilter" onclick="ClearSearch()" name="btnClearFilter" class="btn btn-dark btn-width-md greenbg">Clear Filter</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="row mt-3 mt-xl-3 mb-2">
+		<div class="col-md-12">
+			<div class="bg-white boxshadow h-100">
+				@(Html.Kendo().Grid<Rogue.Common.Models.TenantViewModel>
+								()
+								.Name("grdTenant")
+								.Columns(columns =>
+								{
+									columns.Bound(c => c.Id).Hidden();
+									columns.Bound(c => c.TenantKey).Width(250).Title("Tenant Key");
+									columns.Bound(c => c.DbName).Width(200).Title("Db Name");
+									columns.Bound(u => u.Id)
+									.Title("Action")
+									.Width(200)
+									.HtmlAttributes(new { @class = "text-center" })
+									.HeaderHtmlAttributes(new { @class = "text-center", @style = "text-align:center;" })
+									.ClientTemplate(@"
+										<a class='k-button k-button-icontext grid-icon' href='/User/EditUser/#= Id #' title='Edit'>
+										<i class='far fa-edit'></i>
+										</a>
+										<a class='k-button k-button-icontext grid-icon' href='/User/Views/#= Id #' title='View'>
+										<i class='far fa-eye'></i>
+										</a>
+										<span class='k-button k-button-icontext grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteUserRecord(""#= Id #"")'>
+										<i class='fas fa-trash-alt'></i>
+										</span>
+										").Filterable(false).Sortable(false);
+								})
+								.HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
+								.Sortable()
+								.Scrollable()
+								.Pageable(pageable =>
+								{
+									pageable.Refresh(true);
+									pageable.PageSizes(Rogue.Web.Common.CommonHelper.RecordPerPageList);
+								})
+								.Filterable(f => f.Extra(false).Operators(ops => ops.ForString(str => str.Clear()
+								.Contains("Contains")
+								.DoesNotContain("Does Not Contain")
+								.StartsWith("Starts With")
+								.EndsWith("Ends With")
+								.IsEqualTo("Is Equal To")
+								.IsNotEqualTo("Is Not Equal To")
+								)))
+								.DataSource(dataSource => dataSource.Ajax()
+								.Model(model => model.Id(p => p.Id))
+								.Read(read => read.Action("GetAllCompany", "Tenant"))
+								.PageSize(Rogue.Web.Common.CommonHelper.PageSize)
+								.ServerOperation(true)
+								).NoRecords(x => x.Template("<div class='empty-grid'>No records available</div>"))
+								)
+
+			</div>
+		</div>
+	</div>
+</div>
+<div class="modal fade" id="ResetPasswordPopUp" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="exampleModalLongTitle">Reset Password</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script src="@Url.Content("~/js/jquery-ui.js")" asp-append-version="true"></script>
+	<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+	<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+	<script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
+	<link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+	<script type="text/javascript">
+				function ReadParamTransport() {
+					var SearchText = document.getElementById('SearchText').value;
+					var RoleId = document.getElementById('RoleId').value;
+					return {
+						SearchText: SearchText,
+						roleId: RoleId,
+						"__RequestVerificationToken": $('input[name=__RequestVerificationToken]').val()
+					}
+				}
+
+				$(document).ready(function () {
+					$(".filter").click(function () {
+						$(this).toggleClass("active");
+					});
+
+					if ('@ViewBag.Message' != 'null' && '@ViewBag.Message' != '') {
+						toastr.success('@ViewBag.Message', "Success");
+					}
+
+				});
+
+				function SearchCompany() {
+					$("#grdCompany").data("kendoGrid").dataSource.page(1);
+				}
+
+				$("#SearchText").keypress(function (event) {
+					if (event.which == 13) {
+						SearchCompany();
+					}
+				});
+
+				function ClearSearch() {
+					$("#SearchText").val('');
+					ClearAllFilters("grdUser");
+				}
+
+				function ClearAllFilters(gridName) {
+					if ($("form.k-filter-menu button[type='reset']").length > 0) {
+						$("form.k-filter-menu button[type='reset']").trigger("click");
+					} else if (gridName != undefined && gridName != null && gridName != '') {
+						//$("#" + gridName).data("kendoGrid").dataSource.read();
+						if ($("#" + gridName).data("kendoGrid").dataSource.pageSize() != undefined && parseInt($("#" + gridName).data("kendoGrid").dataSource.pageSize()) > 0) {
+							$("#" + gridName).data("kendoGrid").dataSource.page(1);
+						} else {
+							$("#" + gridName).data("kendoGrid").dataSource.read();
+						}
+					}
+				}
+
+				// function userStatusFilter(element) {
+				//     var form = element.closest("form");
+				//     form.find("select").remove();
+
+				//     element.kendoDropDownList({
+				//         dataTextField: "Name",
+				//         dataValueField: "Value",
+				//         dataSource: {
+				//             transport: {
+				//                 read: "/User/UserStatusFilter"
+				//             }
+				//         },
+				//         optionLabel: "--Select--"
+				//     });
+				// }
+
+			//     function UserDriverApprove(Id) {
+			//         if (!confirm('Are you sure, you want to Approve ?')) {
+			//             return;
+			//         }
+
+			//         $.ajax({
+			//             url: '@Url.Action("UserDriverApproveReject", "User")',
+			//             type: 'POST',
+			//             dataType: 'json',
+			//             data: { uidS: Id, status: 2 },
+			//             success: function (res) {
+			//                if (res.Code == 200) {
+			//             CommonGridRefresh();
+			//             toastr.success(res.Message, "Success");
+			//         } else if (res.Code == 300) {
+			//             CommonGridRefresh();
+			//             toastr.info(res.Message, "Info");
+
+			//         } else if (res.Code == 424) {
+			//             CommonGridRefresh();
+			//             toastr.error(res.Message, "Error");
+			//         } else {
+			//             toastr.error(res.Message, "Error");
+			//         }
+			//         $('.checkAllJTList').prop('checked', false);
+			//             }, or: function (err) {
+			//                 toastr.error(err, "Error");
+			//             }
+			//         });
+			//     }
+
+			//     function UserDriverReject(Id) {
+			//         if (!confirm('Are you sure, you want to Reject ?')) {
+			//             return;
+			//         }
+			//         else {
+			//             $("#modal-common").modal('show');
+			//             $("#id").val(Id);
+			//             $("#statusCode").val(3)
+			//             $("#lblReason").text("Reject Reason ")
+			//             $("#modal-common .modal-title").text("Reject Reason");
+			//             return;
+			//         }
+			//         var statuscode = 3;
+			//         $.ajax({
+			//             url: '@Url.Action("UserDriverApproveReject", "User")',
+			//             type: 'POST',
+			//             dataType: 'json',
+			//             data: { uidS: Id, status: statuscode },
+			//             success: function (res) {
+			//                 if (res.Code == 200) {
+			//                     $('#grdUser').data('kendoGrid').dataSource.read();
+			//                     toastr.success(res.Message, "Success");
+			//                 } else {
+			//                     toastr.error(res.Message, "Error");
+			//                 }
+			//             }, or: function (err) {
+			//                 toastr.error(err, "Error");
+			//             }
+			//         });
+			//     }
+
+			//     $(document).on("click", "#btnOk", function (e) {
+			//         var txtReason = $("#txtReason").val();
+			//         var status = parseInt($("#statusCode").val());
+			//         if (status == 3) {
+			//             if (txtReason == "" || txtReason == undefined || txtReason == null) {
+			//                 toastr.info("Please enter reject reason.", "Validation");
+			//                 return false;
+			//             }
+			//         }
+			//         var IdS = [];
+
+			// if ($("#id").val() != "" && $("#id").val() != null) {
+			//     IdS.push($("#id").val());
+			// } else if ($("#idsList").val() != "" && $("#idsList").val() != null) {
+			//     IdS = $("#idsList").val().split(',');
+			// } else {
+			//     toastr.error("Somthing went wrong.", "Error");
+			//     return;
+			// }
+			//         $.ajax({
+			//             url: '@Url.Action("UserDriverApproveReject", "User")',
+			//             type: 'POST',
+			//             dataType: 'json',
+			//             data: { uidS: IdS, status: status, reason: txtReason },
+			//             success: function (res) {
+			//                  if (res.Code == 200) {
+			//             CommonGridRefresh();
+			//             toastr.success(res.Message, "Success");
+			//             ClearCommonModal();
+			//         } else if (res.Code == 300) {
+			//             CommonGridRefresh();
+			//             toastr.info(res.Message, "Info");
+			//             ClearCommonModal();
+			//         } else if (res.Code == 424) {
+			//             CommonGridRefresh();
+			//             toastr.error(res.Message, "Error");
+			//             ClearCommonModal();
+			//         }
+			//         else {
+			//             toastr.error(res.Message, "Error");
+			//         }
+			//         $('.checkAllJTList').prop('checked', false);
+
+			//             }, or: function (err) {
+			//                 toastr.error(err, "Error");
+			//             }
+			//         });
+			//         $("#modal-common").modal('hide');
+			//     });
+
+		//         function ClearCommonModal() {
+		//     $("#modal-common").modal('hide');
+		//     $("#txtReason").val("");
+		//     $("#id").val('');
+		//     $("#idsList").val('');
+		// }
+
+		function CommonGridRefresh() {
+		   $('#grdCompany').data('kendoGrid').dataSource.read();
+		}
+
+				// function deleteUserRecord(id) {
+				//     if (confirm('Are you sure, you want to delete ?')) {
+				//         var _url = "/User/Delete?Id=" + id;
+				//         $.ajax({
+				//             url: _url,
+				//             success: function (response) {
+				//                 toastr.success(response.message, "Success");
+				//                 window.location.href = "/User/Index";
+				//             },
+				//             error: function (jqXHR) {
+				//                 toastr.error("Internal server error", "Error");
+				//             },
+				//             complete: function (jqXHR, status) {
+				//             }
+				//         });
+				//     }
+				// }
+
+			//     function ApprovedStatusFilter(element) {
+			// var form = element.closest("form");
+			// form.find("select").remove();
+
+			// element.kendoDropDownList({
+			//     dataTextField: "Name",
+			//     dataValueField: "Value",
+			//     dataSource: {
+			//         transport: {
+			//                     read: "/Common/StatusFilter"
+			//         }
+			//     },
+			//     optionLabel: "--Select--"
+			// });
+		// }
+
+	</script>
+	@*     <script src="~/js/Custome/user.js"></script> *@
+}

@@ -17,7 +17,7 @@ public class TenantDbContextFactory
 
     public RogueDbContext Create()
     {
-        Guid tenantId = Guid.Parse("59F47DE5-17DF-4F7F-9E78-C4906C4E2692");
+        Guid tenantId = Guid.Parse("345F4167-D58B-474F-98FD-09D84C71D928");
 
         var tenant = _masterDb.Tenants.FirstOrDefault(t => t.Id == tenantId);
         if (tenant == null)

@@ -10,6 +10,7 @@ namespace Rogue.API.Data
         public DbSet<MasterUsers> Users { get; set; }
         public DbSet<UserTenant> UserTenants { get; set; }
         public DbSet<Tenant> Tenants { get; set; }
+        public DbSet<MasterGridViewColumnDynamic> MasterGridViewColumnDynamic { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

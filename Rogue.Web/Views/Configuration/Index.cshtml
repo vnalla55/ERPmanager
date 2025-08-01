@@ -1,475 +1,481 @@
-﻿
-@{
-    ViewBag.Title = "Solo Manager | Configuration";
-    Layout = "~/Views/Shared/_Layout.cshtml";
+﻿@{
+	ViewBag.Title = "Solo Manager | Configuration";
+	Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
 <section class="content-topspace">
-    <div class="container-fluid">
+	<div class="container-fluid">
 
-        <div class="row align-items-center">
-            <div class="col-sm-12">
-                <div class="border-bottom pbp10">
-                    <div class="row align-items-center">
-                        <div class="col-sm-7 headNavigation">
-                            <h1 class="font-size20 text-danger d-inline-block">Configuration</h1>
-                        </div>
-                        <div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
-                            @*<a class="ml-1 roundbtn" href="#"><i class="fas fa-cog"></i></a>*@
-                            <a class="ml-1 roundbtn" href="@Url.Action("Index","Dashboard")" title="Back"><i class="fas fa-arrow-left"></i></a>
-                        </div>
-                    </div>
+		<div class="row align-items-center">
+			<div class="col-sm-12">
+				<div class="border-bottom pbp10">
+					<div class="row align-items-center">
+						<div class="col-sm-7 headNavigation">
+							<h1 class="font-size20 text-danger d-inline-block">Configuration</h1>
+						</div>
+						<div class="col-sm-5 text-sm-right text-left mt-1 mt-sm-0">
+							@*<a class="ml-1 roundbtn" href="#"><i class="fas fa-cog"></i></a>*@
+							<a class="ml-1 roundbtn" href="@Url.Action("Index","Dashboard")" title="Back"><i class="fas fa-arrow-left"></i></a>
+						</div>
+					</div>
 
-                </div>
-            </div>
-        </div>
-        <div class="row gutter-20">
-            <div class="col-sm-12 mt-3">
-                @*@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "alerts" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+				</div>
+			</div>
+		</div>
+		<div class="row gutter-20">
+			<div class="col-sm-12 mt-3">
+				@*@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "alerts" && m.MenuItemActionName == "View" && m.IsAccess).Any())
                     {
                         <a href="@Url.Action("Index", "Alert")" class="boxshadow p-2 borderbox font-size14">
                             <i class="fas fa-bell"></i> <span>Alerts</span>
                         </a>
                     }*@
-                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "user" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                {
-                    <a href="@Url.Action("Index", "User")" class="boxshadow p-2 borderbox font-size14">
-                        <i class="fas fa-user-tie"></i> <span>User management</span>
-                    </a>
-                }
+				@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "user" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+				{
+					<a href="@Url.Action("Index", "User")" class="boxshadow p-2 borderbox font-size14">
+						<i class="fas fa-user-tie"></i> <span>User management</span>
+					</a>
+				}
 
-            </div>
-        </div>
-        <div class="row mt-3 mt-xl-3 mb-2 gutter-20">
-            <div class="col-sm-12 mb-4">
-                <div class="bg-white boxshadow h-100 pl-3 -pb-3 pt-1 pb-1">
-                    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5">
-                        <div class="col mt-3 mb-3">
-                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">User Management </div>
-                            <ul class="linklist">
-                                @*@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "alert" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+			</div>
+		</div>
+		<div class="row mt-3 mt-xl-3 mb-2 gutter-20">
+			<div class="col-sm-12 mb-4">
+				<div class="bg-white boxshadow h-100 pl-3 -pb-3 pt-1 pb-1">
+					<div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5">
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black">User Management </div>
+							<ul class="linklist">
+								@*@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "alert" && m.MenuItemActionName == "View" && m.IsAccess).Any())
                                     {
                                         <li><a href="@Url.Action("Index", "Alert")">Alerts</a></li>
                                     }*@
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "user" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "User")">User Management</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "rolepermission" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "RolePermission")">User roles & Permissions</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "authlog" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "AuthLog")">User Authentication Log</a></li>
-                                }
-                                @*<li><a href="@Url.Action("Index", "EmployeeCertificate")">Employee Certificate List</a></li>*@
-                                @*@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "performancereview" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "user" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "User")">User Management</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "rolepermission" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "RolePermission")">User roles & Permissions</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "authlog" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "AuthLog")">User Authentication Log</a></li>
+								}
+								@*<li><a href="@Url.Action("Index", "EmployeeCertificate")">Employee Certificate List</a></li>*@
+								@*@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "performancereview" && m.MenuItemActionName == "View" && m.IsAccess).Any())
                                 {
                                     <li><a href="@Url.Action("Index", "PerformanceReview")">Performance Review</a></li>
                                 }*@
-                            </ul>
-                        </div>
+							</ul>
+						</div>
 
-                        <div class="col mt-3 mb-3">
-                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black"> UOM </div>
-                            <ul class="linklist">
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "unitofmeasuretype" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "UnitOfMeasureType")">Unit Of Measure Type</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "baseunitofmeasure" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "BaseUnitOfMeasure")">Base Unit Of Measure</a></li>
-                                }
-                                @*@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "unitofmeasure" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black">Company Management </div>
+							<ul class="linklist">
+								<li><a href="@Url.Action("Index", "Tenant")">Company Management</a></li>
+							</ul>
+						</div>
+
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black"> UOM </div>
+							<ul class="linklist">
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "unitofmeasuretype" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "UnitOfMeasureType")">Unit Of Measure Type</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "baseunitofmeasure" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "BaseUnitOfMeasure")">Base Unit Of Measure</a></li>
+								}
+								@*@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "unitofmeasure" && m.MenuItemActionName == "View" && m.IsAccess).Any())
                                     {
                                         <li><a href="@Url.Action("Index", "UnitOfMeasure")">Unit Of Measure</a></li>
                                     }*@
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "uomforcustomerandvendor" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    @*<li><a href="@Url.Action("Index", "UOMforCustomerAndVendor")">UOM for Customer & Vendor</a></li>*@
-                                    <li><a href="@Url.Action("Index", "UOMforCustomerAndVendor")">Unit of measure</a></li>
-                                }
-                            </ul>
-                        </div>
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "uomforcustomerandvendor" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									@*<li><a href="@Url.Action("Index", "UOMforCustomerAndVendor")">UOM for Customer & Vendor</a></li>*@
+									<li><a href="@Url.Action("Index", "UOMforCustomerAndVendor")">Unit of measure</a></li>
+								}
+							</ul>
+						</div>
 
-                        <div class="col mt-3 mb-3">
-                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black"> Tax Settings </div>
-                            <ul class="linklist">
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customtaxrates" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li> <a href="@Url.Action("Index", "CustomTaxRates")">Custom Tax Rates</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "stateagency" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li> <a href="@Url.Action("Index", "StateAgency")">State Agency</a></li>
-                                }
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black"> Tax Settings </div>
+							<ul class="linklist">
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "customtaxrates" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li> <a href="@Url.Action("Index", "CustomTaxRates")">Custom Tax Rates</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "stateagency" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li> <a href="@Url.Action("Index", "StateAgency")">State Agency</a></li>
+								}
 
-                                @*TODO*@
-                                @*THIS IS NOT INCUDED INTO TICKETS*@
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "tax" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "Tax")">Vendor Tax Management</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "stateagencytaxreports" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "StateAgencyTaxReports")">State Agency Tax Reports</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobtickettaxmaster" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "JobTicketTaxMaster")">Job Ticket Tax Master Setting</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "salestax" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "SalesTax")">Sales Tax</a></li>
-                                }
-                            </ul>
-                        </div>
-                        <div class="col mt-3 mb-3">
-                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black"> Miscellaneous  </div>
-                            <ul class="linklist">
-                                @*TODO*@
-                                @*THIS IS NOT INCUDED INTO TICKETS*@
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "configuration" && m.MenuItemName.ToLower() == "series master settings" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="#" id="btnService">Series Master Settings</a></li>
-                                }
+								@*TODO*@
+								@*THIS IS NOT INCUDED INTO TICKETS*@
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "tax" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "Tax")">Vendor Tax Management</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "stateagencytaxreports" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "StateAgencyTaxReports")">State Agency Tax Reports</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "jobtickettaxmaster" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "JobTicketTaxMaster")">Job Ticket Tax Master Setting</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "salestax" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "SalesTax")">Sales Tax</a></li>
+								}
+							</ul>
+						</div>
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black"> Miscellaneous  </div>
+							<ul class="linklist">
+								@*TODO*@
+								@*THIS IS NOT INCUDED INTO TICKETS*@
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "configuration" && m.MenuItemName.ToLower() == "series master settings" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="#" id="btnService">Series Master Settings</a></li>
+								}
 
 
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "emailnoticerecipients" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "EmailNoticeRecipients")">Email Notice Recipients</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "documenttype" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li> <a href="@Url.Action("Index", "DocumentType")">Document Type</a></li>
-                                }
-                            </ul>
-                        </div>
-                        <div class="col mt-3 mb-3">
-                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black"> PO Settings </div>
-                            <ul class="linklist">
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "configuration" && m.MenuItemName.ToLower() == "configure min net profit margin" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="#" id="btnPOProfitMargin">Configure Min Net Profit Margin</a></li>
-                                }
-                            </ul>
-                        </div>
-                        <div class="col mt-3 mb-3">
-                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black"> Resources  </div>
-                            <ul class="linklist">
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "holiday" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "Holiday")">Holidays</a></li>
-                                }
-                            </ul>
-                        </div>
-                        <div class="col mt-3 mb-3">
-                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black"> Payments</div>
-                            <ul class="linklist">
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "paymentmethod" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li> <a href="@Url.Action("Index", "PaymentMethod")">Payment Methods</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "paymentterms" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li> <a href="@Url.Action("Index", "PaymentTerms")">Payment Terms</a></li>
-                                }
-                            </ul>
-                        </div>
-                        <div class="col mt-3 mb-3">
-                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Integrations</div>
-                            <ul class="linklist">
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "billdotcom" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li> <a href="@Url.Action("Index", "BillDotCom")">Bill.com</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "quickbook" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li> <a href="@Url.Action("Index", "QuickBook")">Quickbook</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "wex" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="#">wex</a></li>
-                                }
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "fleetio" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="#">fleetio</a></li>
-                                }
-                            </ul>
-                        </div>
-                        <div class="col mt-3 mb-3">
-                            <div class="pt-1 pl-3 pb-1 font-size18 dark-black">Application Config</div>
-                            <ul class="linklist">
-                                @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "applicationconfiguration" && m.MenuItemActionName == "View" && m.IsAccess).Any())
-                                {
-                                    <li><a href="@Url.Action("Index", "ApplicationConfiguration")">Application Configuration</a></li>
-                                }
-                               
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "emailnoticerecipients" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "EmailNoticeRecipients")">Email Notice Recipients</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "documenttype" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li> <a href="@Url.Action("Index", "DocumentType")">Document Type</a></li>
+								}
+							</ul>
+						</div>
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black"> PO Settings </div>
+							<ul class="linklist">
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "configuration" && m.MenuItemName.ToLower() == "configure min net profit margin" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="#" id="btnPOProfitMargin">Configure Min Net Profit Margin</a></li>
+								}
+							</ul>
+						</div>
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black"> Resources  </div>
+							<ul class="linklist">
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "holiday" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "Holiday")">Holidays</a></li>
+								}
+							</ul>
+						</div>
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black"> Payments</div>
+							<ul class="linklist">
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "paymentmethod" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li> <a href="@Url.Action("Index", "PaymentMethod")">Payment Methods</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "paymentterms" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li> <a href="@Url.Action("Index", "PaymentTerms")">Payment Terms</a></li>
+								}
+							</ul>
+						</div>
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black">Integrations</div>
+							<ul class="linklist">
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "billdotcom" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li> <a href="@Url.Action("Index", "BillDotCom")">Bill.com</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "quickbook" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li> <a href="@Url.Action("Index", "QuickBook")">Quickbook</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "wex" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="#">wex</a></li>
+								}
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "fleetio" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="#">fleetio</a></li>
+								}
+							</ul>
+						</div>
+						<div class="col mt-3 mb-3">
+							<div class="pt-1 pl-3 pb-1 font-size18 dark-black">Application Config</div>
+							<ul class="linklist">
+								@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "applicationconfiguration" && m.MenuItemActionName == "View" && m.IsAccess).Any())
+								{
+									<li><a href="@Url.Action("Index", "ApplicationConfiguration")">Application Configuration</a></li>
+								}
+
+							</ul>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
 </section>
 
 <div class="modal fade ml-xl-n3" id="Series" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header" style="background-color:#9cd6e4;">
-                <h5 class="modal-title" id="exampleModalLongTitle">Series Master Settings</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            @using (Html.BeginForm("SaveOrUpdate", "Configuration", FormMethod.Post, new { @id = "formSeries", enctype = "multipart/form-data" }))
-            {
-                <div class="container">
-                    <div class="modal-body">
-                        @*<div class="row">
+	<div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header" style="background-color:#9cd6e4;">
+				<h5 class="modal-title" id="exampleModalLongTitle">Series Master Settings</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			@using (Html.BeginForm("SaveOrUpdate", "Configuration", FormMethod.Post, new { @id = "formSeries", enctype = "multipart/form-data" }))
+			{
+				<div class="container">
+					<div class="modal-body">
+						@*<div class="row">
                                 <div class="col-12">
                                     <input type="hidden" id="InvoiceId" name="InvoiceId" />
                                     <textarea id="Comment" name="Comment"></textarea>
                                 </div>
                             </div>*@
-                        <div class="col-md-12">
-                            <div class="form-group position-relative">
-                                <label for="exampleInputEmail1">Purchase Order No</label>
-                                <samp class="text-danger">*</samp>
-                                <input type="text" class="form-control" id="PurchaseOrderNo" name="PurchaseOrderNo" maxlength="20" />
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group position-relative">
-                                <label for="exampleInputEmail1">Field Ticket No</label>
-                                <samp class="text-danger">*</samp>
-                                <input type="text" class="form-control" id="JobTicketNo" name="JobTicketNo" maxlength="20" />
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group position-relative">
-                                <label for="exampleInputEmail1">Bill No</label>
-                                <samp class="text-danger">*</samp>
-                                <input type="text" class="form-control" id="BillNo" name="BillNo" maxlength="20" />
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group position-relative">
-                                <label for="exampleInputEmail1">Customer Invoice No</label>
-                                <samp class="text-danger">*</samp>
-                                <input type="text" class="form-control" id="CustomerInvoiceNo" name="CustomerInvoiceNo" maxlength="20" />
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="form-group position-relative">
-                                <label for="exampleInputEmail1">Expense Reference No</label>
-                                <samp class="text-danger">*</samp>
-                                <input type="text" class="form-control" id="ExpanseReferenceNo" name="ExpanseReferenceNo" maxlength="20" />
-                            </div>
-                        </div>
-                        
+						<div class="col-md-12">
+							<div class="form-group position-relative">
+								<label for="exampleInputEmail1">Purchase Order No</label>
+								<samp class="text-danger">*</samp>
+								<input type="text" class="form-control" id="PurchaseOrderNo" name="PurchaseOrderNo" maxlength="20" />
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="form-group position-relative">
+								<label for="exampleInputEmail1">Field Ticket No</label>
+								<samp class="text-danger">*</samp>
+								<input type="text" class="form-control" id="JobTicketNo" name="JobTicketNo" maxlength="20" />
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="form-group position-relative">
+								<label for="exampleInputEmail1">Bill No</label>
+								<samp class="text-danger">*</samp>
+								<input type="text" class="form-control" id="BillNo" name="BillNo" maxlength="20" />
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="form-group position-relative">
+								<label for="exampleInputEmail1">Customer Invoice No</label>
+								<samp class="text-danger">*</samp>
+								<input type="text" class="form-control" id="CustomerInvoiceNo" name="CustomerInvoiceNo" maxlength="20" />
+							</div>
+						</div>
+						<div class="col-md-12">
+							<div class="form-group position-relative">
+								<label for="exampleInputEmail1">Expense Reference No</label>
+								<samp class="text-danger">*</samp>
+								<input type="text" class="form-control" id="ExpanseReferenceNo" name="ExpanseReferenceNo" maxlength="20" />
+							</div>
+						</div>
 
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "configuration" && m.MenuItemName.ToLower() == "series master settings" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
-                    {
-                        <button type="submit" class="ml-2 btn btn-danger">Save</button>
-                    }
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                </div>
-            }
-        </div>
-    </div>
+
+					</div>
+				</div>
+				<div class="modal-footer">
+					@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "configuration" && m.MenuItemName.ToLower() == "series master settings" && m.MenuItemActionName == "Add" && m.IsAccess).Any())
+					{
+						<button type="submit" class="ml-2 btn btn-danger">Save</button>
+					}
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				</div>
+			}
+		</div>
+	</div>
 </div>
 
 <div class="modal fade ml-xl-n3" id="POProfitMargin" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header" style="background-color:#9cd6e4;">
-                <h5 class="modal-title" id="exampleModalLongTitle">Min Net Profit Margin</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            @using (Html.BeginForm("SaveOrUpdatePOProfitMargin", "Configuration", FormMethod.Post, new { @id = "formPOProfitMargin", enctype = "multipart/form-data" }))
-            {
-                <div class="container">
-                    <div class="modal-body">
-                        <div class="col-md-12">
-                            <div class="form-group position-relative">
-                                <label for="exampleInputEmail1">Min Net Profit Margin (%)</label>
-                                <samp class="text-danger">*</samp>
-                                <input type="number" step="any" class="form-control" id="txtPOProfitMargin" name="POProfitMargin" maxlength="5" />
-                            </div>
-                        </div>
+	<div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header" style="background-color:#9cd6e4;">
+				<h5 class="modal-title" id="exampleModalLongTitle">Min Net Profit Margin</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			@using (Html.BeginForm("SaveOrUpdatePOProfitMargin", "Configuration", FormMethod.Post, new { @id = "formPOProfitMargin", enctype = "multipart/form-data" }))
+			{
+				<div class="container">
+					<div class="modal-body">
+						<div class="col-md-12">
+							<div class="form-group position-relative">
+								<label for="exampleInputEmail1">Min Net Profit Margin (%)</label>
+								<samp class="text-danger">*</samp>
+								<input type="number" step="any" class="form-control" id="txtPOProfitMargin" name="POProfitMargin" maxlength="5" />
+							</div>
+						</div>
 
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    @if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "configuration" && m.MenuItemName.ToLower() == "configure min net profit margin" && m.MenuItemActionName == "Update" && m.IsAccess).Any())
-                    {
-                        <button type="submit" class="ml-2 btn btn-danger">Save</button>
-                    }
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                </div>
-            }
-        </div>
-    </div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					@if (UserSession.MenuPermissions.Where(m => m.MenuItemController.ToLower() == "configuration" && m.MenuItemName.ToLower() == "configure min net profit margin" && m.MenuItemActionName == "Update" && m.IsAccess).Any())
+					{
+						<button type="submit" class="ml-2 btn btn-danger">Save</button>
+					}
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+				</div>
+			}
+		</div>
+	</div>
 </div>
 
-@section Scripts{
-    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
-    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
-    <script type="text/javascript">
-        $(document).on("click", "#btnService", function (e) {
-            var _url = '/Configuration/SeriesSetting';
-            $.ajax({
-                url: _url,
-                type: 'POST',
-                success: function (result) {
-                    $("#Series").modal('show');
-                    $("#Series .modal-body #PurchaseOrderNo").val(result.data.PurchaseOrderNo);
-                    $("#Series .modal-body #CustomerInvoiceNo").val(result.data.CustomerInvoiceNo);
-                    $("#Series .modal-body #ExpanseReferenceNo").val(result.data.ExpanseReferenceNo);
-                    $("#Series .modal-body #JobTicketNo").val(result.data.JobTicketNo);
-                    $("#Series .modal-body #BillNo").val(result.data.BillNo);
-                },
-                error: function (jqXHR) {
-                },
-                complete: function (jqXHR, status) {
-                }
-            });
-        });
+@section Scripts {
+	<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+	<script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+	<script type="text/javascript">
+		$(document).on("click", "#btnService", function (e) {
+			var _url = '/Configuration/SeriesSetting';
+			$.ajax({
+				url: _url,
+				type: 'POST',
+				success: function (result) {
+					$("#Series").modal('show');
+					$("#Series .modal-body #PurchaseOrderNo").val(result.data.PurchaseOrderNo);
+					$("#Series .modal-body #CustomerInvoiceNo").val(result.data.CustomerInvoiceNo);
+					$("#Series .modal-body #ExpanseReferenceNo").val(result.data.ExpanseReferenceNo);
+					$("#Series .modal-body #JobTicketNo").val(result.data.JobTicketNo);
+					$("#Series .modal-body #BillNo").val(result.data.BillNo);
+				},
+				error: function (jqXHR) {
+				},
+				complete: function (jqXHR, status) {
+				}
+			});
+		});
 
-         $(document).ready(function () {
-            if ('@ViewBag.Message' != 'null' && '@ViewBag.Message' != '') {
-                toastr.success('@ViewBag.Message', "Success");
-            }
-        });
+		 $(document).ready(function () {
+			if ('@ViewBag.Message' != 'null' && '@ViewBag.Message' != '') {
+				toastr.success('@ViewBag.Message', "Success");
+			}
+		});
 
-        $(document).on("submit", "#formSeries", function (e) {
-            SeriesValidation();
-            e.preventDefault();
-            var form = $(this);
-            form.ajaxSubmit({
-                beforeSubmit: function () {
-                    if (!form.valid()) {
-                        return false;
-                    }
-                    else {
-                        return true;
-                    }
-                },
-                success: function (res) {
-                    if (res.Code == 200) {
-                        $("#Series").modal('hide');
-                        window.location.href = "/Configuration/Index";
-                        toastr.success(res.Message, "Success");
-                    } else {
-                        toastr.error(res.Message, "Error");
-                    }
-                },
-                Errors: function () {
-                    toastr.success("Server get error response.", "Success");
-                }
-            });
-            return false;
-        });
+		$(document).on("submit", "#formSeries", function (e) {
+			SeriesValidation();
+			e.preventDefault();
+			var form = $(this);
+			form.ajaxSubmit({
+				beforeSubmit: function () {
+					if (!form.valid()) {
+						return false;
+					}
+					else {
+						return true;
+					}
+				},
+				success: function (res) {
+					if (res.Code == 200) {
+						$("#Series").modal('hide');
+						window.location.href = "/Configuration/Index";
+						toastr.success(res.Message, "Success");
+					} else {
+						toastr.error(res.Message, "Error");
+					}
+				},
+				Errors: function () {
+					toastr.success("Server get error response.", "Success");
+				}
+			});
+			return false;
+		});
 
-        function SeriesValidation() {
-            $("#formSeries").validate({
-                rules: {
-                    PurchaseOrderNo: { required: true, minlength: 1, maxlength: 20 },
-                    ExpanseReferenceNo: { required: true, minlength: 1, maxlength: 20 },
-                    CustomerInvoiceNo: { required: true, minlength: 1, maxlength: 20 }
-                },
-                highlight: function (element) {
-                    $(element).closest('.form-group').addClass('has-error');
-                },
-                unhighlight: function (element) {
-                    $(element).closest('.form-group').removeClass('has-error');
-                },
-                errorPlacement: function (error, element) {
-                    if (element.parent('.input-group').length) {
-                        error.insertAfter(element.parent());
-                    } else {
-                        error.insertAfter(element);
-                    }
-                }
-            });
-        }
+		function SeriesValidation() {
+			$("#formSeries").validate({
+				rules: {
+					PurchaseOrderNo: { required: true, minlength: 1, maxlength: 20 },
+					ExpanseReferenceNo: { required: true, minlength: 1, maxlength: 20 },
+					CustomerInvoiceNo: { required: true, minlength: 1, maxlength: 20 }
+				},
+				highlight: function (element) {
+					$(element).closest('.form-group').addClass('has-error');
+				},
+				unhighlight: function (element) {
+					$(element).closest('.form-group').removeClass('has-error');
+				},
+				errorPlacement: function (error, element) {
+					if (element.parent('.input-group').length) {
+						error.insertAfter(element.parent());
+					} else {
+						error.insertAfter(element);
+					}
+				}
+			});
+		}
 
 
-        $(document).on("click", "#btnPOProfitMargin", function (e) {
-            var _url = '/Configuration/POProfitMarginSetting';
-            $.ajax({
-                url: _url,
-                type: 'POST',
-                success: function (result) {
-                    $("#POProfitMargin").modal('show');
-                    $("#POProfitMargin .modal-body #txtPOProfitMargin").val(parseFloat(result.data.POProfitMargin).toFixed(2));
-                },
-                error: function (jqXHR) {
-                },
-                complete: function (jqXHR, status) {
-                }
-            });
-        });
+		$(document).on("click", "#btnPOProfitMargin", function (e) {
+			var _url = '/Configuration/POProfitMarginSetting';
+			$.ajax({
+				url: _url,
+				type: 'POST',
+				success: function (result) {
+					$("#POProfitMargin").modal('show');
+					$("#POProfitMargin .modal-body #txtPOProfitMargin").val(parseFloat(result.data.POProfitMargin).toFixed(2));
+				},
+				error: function (jqXHR) {
+				},
+				complete: function (jqXHR, status) {
+				}
+			});
+		});
 
-        $(document).on("submit", "#formPOProfitMargin", function (e) {
-            POProfitMarginValidation();
-            e.preventDefault();
-            var form = $(this);
-            form.ajaxSubmit({
-                beforeSubmit: function () {
-                    if (!form.valid()) {
-                        return false;
-                    }
-                    else {
-                        return true;
-                    }
-                },
-                success: function (res) {
-                    if (res.Code == 200) {
-                        $("#POProfitMargin").modal('hide');
-                        window.location.href = "/Configuration/Index";
-                        toastr.success(res.Message, "Success");
-                    } else {
-                        toastr.error(res.Message, "Error");
-                    }
-                },
-                Errors: function () {
-                    toastr.success("Server get error response.", "Success");
-                }
-            });
-            return false;
-        });
+		$(document).on("submit", "#formPOProfitMargin", function (e) {
+			POProfitMarginValidation();
+			e.preventDefault();
+			var form = $(this);
+			form.ajaxSubmit({
+				beforeSubmit: function () {
+					if (!form.valid()) {
+						return false;
+					}
+					else {
+						return true;
+					}
+				},
+				success: function (res) {
+					if (res.Code == 200) {
+						$("#POProfitMargin").modal('hide');
+						window.location.href = "/Configuration/Index";
+						toastr.success(res.Message, "Success");
+					} else {
+						toastr.error(res.Message, "Error");
+					}
+				},
+				Errors: function () {
+					toastr.success("Server get error response.", "Success");
+				}
+			});
+			return false;
+		});
 
-        function POProfitMarginValidation() {
-            $("#formPOProfitMargin").validate({
-                rules: {
-                    POProfitMargin: { required: true, minlength: 1, maxlength: 5 }
-                },
-                highlight: function (element) {
-                    $(element).closest('.form-group').addClass('has-error');
-                },
-                unhighlight: function (element) {
-                    $(element).closest('.form-group').removeClass('has-error');
-                },
-                errorPlacement: function (error, element) {
-                    if (element.parent('.input-group').length) {
-                        error.insertAfter(element.parent());
-                    } else {
-                        error.insertAfter(element);
-                    }
-                }
-            });
-        }
+		function POProfitMarginValidation() {
+			$("#formPOProfitMargin").validate({
+				rules: {
+					POProfitMargin: { required: true, minlength: 1, maxlength: 5 }
+				},
+				highlight: function (element) {
+					$(element).closest('.form-group').addClass('has-error');
+				},
+				unhighlight: function (element) {
+					$(element).closest('.form-group').removeClass('has-error');
+				},
+				errorPlacement: function (error, element) {
+					if (element.parent('.input-group').length) {
+						error.insertAfter(element.parent());
+					} else {
+						error.insertAfter(element);
+					}
+				}
+			});
+		}
 
-    </script>
+	</script>
 }
 
