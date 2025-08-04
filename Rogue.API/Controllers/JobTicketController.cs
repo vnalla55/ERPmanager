@@ -1089,7 +1089,7 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("GetJobticketEquipments")]
-        public IActionResult GetJobticketEquipments(Guid equipmentId, Guid purchaseId, Guid? projectId, long custId, bool isAsset, bool IsCheckInProject)
+        public IActionResult GetJobticketEquipments(Guid equipmentId, Guid purchaseId, Guid? projectId, long custId, long subcusId, bool isAsset, bool IsCheckInProject)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1101,7 +1101,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                var result = _jobTicketRepo.GetEquipmentsPOItem(equipmentId, purchaseId, projectId, custId, isAsset, IsCheckInProject);
+                var result = _jobTicketRepo.GetEquipmentsPOItem(equipmentId, purchaseId, projectId, custId, subcusId, isAsset, IsCheckInProject);
 
                 if (result == null)
                 {
@@ -3847,7 +3847,7 @@ namespace Rogue.API.Controllers
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-               
+
                 response = _jobTicketRepo.TranslateDescription(description, targetLanguage);
             }
             catch (Exception ex)

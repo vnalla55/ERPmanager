@@ -2409,8 +2409,8 @@ namespace Rogue.API.Repository
                     ListOfBranchLocation = (from bl in db.BranchLocation
                                             where bl.Status == (int)StatusEnum.Active && bl.QuickBookId != null
                                             && (bl.BranchLocationName.ToLower() == CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.SanAngelo).ToLower()
-                                            || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Midland).ToLower()) 
-                                            || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Pecos).ToLower()) 
+                                            || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Midland).ToLower())
+                                            || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Pecos).ToLower())
                                             || bl.BranchLocationName.ToLower().StartsWith(CommonMethods.GetEnumDescription<BranchLocationEnum>((int)BranchLocationEnum.Carlsbad).ToLower()))
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
@@ -4747,7 +4747,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel GetEquipmentsPOItem(Guid equipmentId, Guid purchaseId, Guid? projectId, long custId, bool isAsset, bool IsCheckInProject)
+        public ApiResponseModel GetEquipmentsPOItem(Guid equipmentId, Guid purchaseId, Guid? projectId, long custId, long subcusId, bool isAsset, bool IsCheckInProject)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -4843,52 +4843,33 @@ namespace Rogue.API.Repository
                         jobTicketEquipmentsDetailViewModels.Rate = PoAmountWithTax + ((PoAmountWithTax * MarkUpPercentage) / 100);
                     }
 
-                    var customerPriceSheetid = db.CustomerPriceSheet.FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == custId).CustomerPriceSheetId;
-                    //jobTicketEquipmentsDetailViewModels.ListOfEquipmentChargesType = (from cpd in db.CustomerPriceSheetDetail
-                    //                                                                  join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
-                    //                                                                  from uom in aa.DefaultIfEmpty()
-                    //                                                                  where uom.Status == (int)StatusEnum.Active
-                    //                                                                      && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                    //                                                                      && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                    //                                                                       //&& cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                    //                                                                       && cpd.CustomerPriceSheetId == customerPriceSheetid
-                    //                                                                       && cpd.IsDeleted == false && cpd.ItemCodeId == equipmentId
-                    //                                                                  select new SelectListItem()
-                    //                                                                  {
-                    //                                                                      Text = uom.UnitOfMeasureName,
-                    //                                                                      Value = uom.Id.ToString(),
-                    //                                                                  }).ToList();
+                    var customerPriceSheetEntity = db.CustomerPriceSheet
+                    .FirstOrDefault(p => p.Status == (int)StatusEnum.Active && p.CustomerId == custId);
 
-                    // Step 1: Get item name of the requested item
-                    var itemCodeName = db.ItemCode
-                        .Where(x => x.ItemCodeId == equipmentId)
-                        .Select(x => x.ItemCodeName)
-                        .FirstOrDefault();
+                    Guid? customerPriceSheetid = customerPriceSheetEntity?.CustomerPriceSheetId;
 
-                    // Step 2: Find all ItemCodeIds with the same name (handles duplicates)
-                    var allItemCodeIds = db.ItemCode
-                        .Where(x => x.ItemCodeName == itemCodeName)
-                        .Select(x => x.ItemCodeId)
-                        .ToList();
-
-                    // Step 3: Use these in your UOM query
-                    jobTicketEquipmentsDetailViewModels.ListOfEquipmentChargesType = (
-                        from cpd in db.CustomerPriceSheetDetail
-                        join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
-                        from uom in aa.DefaultIfEmpty()
-                        where uom.Status == (int)StatusEnum.Active
-                           && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                           //&& uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
-                           && cpd.CustomerPriceSheetId == customerPriceSheetid
-                           && cpd.IsDeleted == false
-                           && cpd.ItemCodeId.HasValue && allItemCodeIds.Contains(cpd.ItemCodeId.Value)
-                        select new SelectListItem
-                        {
-                            Text = uom != null ? uom.UnitOfMeasureName : "[Unknown UOM]",
-                            Value = uom != null ? uom.Id.ToString() : cpd.UOMForCustomerAndVendorId.ToString()
-                        }
-                    ).ToList();
-
+                    if (customerPriceSheetid != null)
+                    {
+                        jobTicketEquipmentsDetailViewModels.ListOfEquipmentChargesType =
+                            (from cpd in db.CustomerPriceSheetDetail
+                             join uom in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uom.Id into aa
+                             from uom in aa.DefaultIfEmpty()
+                             where uom.Status == (int)StatusEnum.Active
+                                   && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
+                                   && uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer
+                                   && cpd.CustomerPriceSheetId == customerPriceSheetid
+                                   && cpd.IsDeleted == false
+                                   && cpd.ItemCodeId == equipmentId
+                             select new SelectListItem()
+                             {
+                                 Text = uom.UnitOfMeasureName,
+                                 Value = uom.Id.ToString(),
+                             }).ToList();
+                    }
+                    else
+                    {
+                        jobTicketEquipmentsDetailViewModels.ListOfEquipmentChargesType = new List<SelectListItem>();
+                    }
 
                     response.Data = jobTicketEquipmentsDetailViewModels;
                 }
