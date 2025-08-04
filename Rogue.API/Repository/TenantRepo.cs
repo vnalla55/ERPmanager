@@ -26,12 +26,13 @@ namespace Rogue.API.Repository
             TenantModelData tenantData = new TenantModelData();
 
             IQueryable<TenantViewModel> tenantModels = (from t in _db.Tenants
-                                                select new TenantViewModel()
-                                                {
-                                                    DbName = t.DbName,
-                                                    Id = t.Id,
-                                                    TenantKey = t.TenantKey
-                                                });
+                                                        where t.IsDeleted == false || t.IsDeleted == null
+                                                        select new TenantViewModel()
+                                                        {
+                                                            DbName = t.DbName,
+                                                            Id = t.Id,
+                                                            TenantKey = t.TenantKey
+                                                        });
 
             tenantModels = tenantModels.ApplyFiltering(searchRequest.request.Filters);
             tenantModels = tenantModels.ApplySorting(searchRequest.request.Sorts);
@@ -50,13 +51,13 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
 
             TenantViewModel tenantModels = (from t in _db.Tenants
-                where t.Id == Id
-                select new TenantViewModel()
-                {
-                    DbName = t.DbName,
-                    Id = t.Id,
-                    TenantKey = t.TenantKey
-                }).FirstOrDefault();
+                                            where t.Id == Id
+                                            select new TenantViewModel()
+                                            {
+                                                DbName = t.DbName,
+                                                Id = t.Id,
+                                                TenantKey = t.TenantKey
+                                            }).FirstOrDefault();
 
             response.Data = tenantModels;
 
@@ -111,7 +112,7 @@ namespace Rogue.API.Repository
 
             var tenantData = _db.Tenants.Where(t => t.Id == Id).FirstOrDefault();
 
-            if(tenantData != null)
+            if (tenantData != null)
             {
                 tenantData.IsDeleted = true;
 
@@ -122,7 +123,8 @@ namespace Rogue.API.Repository
 
                 response.Message = "Company Details Deleted.";
 
-            } else
+            }
+            else
             {
                 response.Message = "Company details not found!";
             }

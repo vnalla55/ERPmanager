@@ -41,6 +41,7 @@ namespace Rogue.API
 
         public void ConfigureServices(IServiceCollection services)
         {
+
             services.AddControllers();
 
             //services.Configure<QuickBookSettings>(Configuration.GetSection("QuickBookSettings"));
@@ -53,6 +54,8 @@ namespace Rogue.API
                      options.UseSqlServer(Configuration.GetConnectionString("MasterConnection")));
             services.AddScoped<TenantDbContextFactory>();
             services.AddScoped<RogueDbContext>();
+            services.AddScoped<ITenantRepo, TenantRepo>();
+            services.AddScoped<IMasterCommonRepo, MasterCommonRepo>();
             services.AddScoped<IUserRepo, UserRepo>();
             services.AddScoped<IJobTicketCategoryRepo, JobTicketCategoryRepo>();
             services.AddScoped<IJwtHelper, JwtHelper>();

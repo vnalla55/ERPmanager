@@ -112,16 +112,16 @@
 									.HtmlAttributes(new { @class = "text-center" })
 									.HeaderHtmlAttributes(new { @class = "text-center", @style = "text-align:center;" })
 									.ClientTemplate(@"
-										<a class='k-button k-button-icontext grid-icon' href='/User/EditUser/#= Id #' title='Edit'>
-										<i class='far fa-edit'></i>
-										</a>
-										<a class='k-button k-button-icontext grid-icon' href='/User/Views/#= Id #' title='View'>
-										<i class='far fa-eye'></i>
-										</a>
-										<span class='k-button k-button-icontext grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteUserRecord(""#= Id #"")'>
-										<i class='fas fa-trash-alt'></i>
-										</span>
-										").Filterable(false).Sortable(false);
+				<a class='grid-icon' href='/Tenant/Update/#= Id #' title='Edit'>
+				<i class='far fa-edit'></i>
+				</a>
+				<a class='grid-icon' href='/Tenant/Update/#= Id #' title='View'>
+				<i class='far fa-eye'></i>
+				</a>
+				<span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteTenantRecord(""#= Id #"")'>
+				<i class='fas fa-trash-alt'></i>
+				</span>
+				").Filterable(false).Sortable(false);
 								})
 								.HtmlAttributes(new { style = "max-height: 550px;overflow-y:auto;" })
 								.Sortable()
@@ -361,39 +361,90 @@
 		   $('#grdCompany').data('kendoGrid').dataSource.read();
 		}
 
-				// function deleteUserRecord(id) {
-				//     if (confirm('Are you sure, you want to delete ?')) {
-				//         var _url = "/User/Delete?Id=" + id;
-				//         $.ajax({
-				//             url: _url,
-				//             success: function (response) {
-				//                 toastr.success(response.message, "Success");
-				//                 window.location.href = "/User/Index";
-				//             },
-				//             error: function (jqXHR) {
-				//                 toastr.error("Internal server error", "Error");
-				//             },
-				//             complete: function (jqXHR, status) {
-				//             }
-				//         });
-				//     }
-				// }
+		function deleteTenantRecord(id) {
+			if (confirm('Are you sure, you want to delete ?')) {
+				var _url = "/Tenant/Delete?Id=" + id;
+				$.ajax({
+					url: _url,
+					success: function (response) {
+						toastr.success(response.message, "Success");
+						window.location.href = "/Tenant/Index";
+					},
+					error: function (jqXHR) {
+						toastr.error("Internal server error", "Error");
+					},
+					complete: function (jqXHR, status) {
+					}
+				});
+			}
+		}
 
-			//     function ApprovedStatusFilter(element) {
-			// var form = element.closest("form");
-			// form.find("select").remove();
+		function ApprovedStatusFilter(element) {
+			var form = element.closest("form");
+			form.find("select").remove();
 
-			// element.kendoDropDownList({
-			//     dataTextField: "Name",
-			//     dataValueField: "Value",
-			//     dataSource: {
-			//         transport: {
-			//                     read: "/Common/StatusFilter"
-			//         }
-			//     },
-			//     optionLabel: "--Select--"
-			// });
-		// }
+			element.kendoDropDownList({
+				dataTextField: "Name",
+				dataValueField: "Value",
+				dataSource: {
+					transport: {
+								read: "/Common/StatusFilter"
+					}
+				},
+				optionLabel: "--Select--"
+			});
+		}
+
+		function gridSaveColumn() {
+
+			var grid = $("#grdUser").data("kendoGrid");
+			var columns = grid.columns;
+
+			var arr = new Array();
+			var i = 0;
+			$(".inner li").each(function () {
+				var data = {};
+				i++;
+				let obj = columns.find(x => x.title === $(this).find('span').text());
+
+				if ($(this).hasClass('selected')) {
+					data.ColumnName = obj.field;
+					data.DisplayName = $(this).find('span').text();
+					data.IsVisible = true;
+					data.SortOrder = i;
+					arr.push(data);
+				} else {
+					data.ColumnName = obj.field;
+					data.DisplayName = $(this).find('span').text();
+					data.IsVisible = false;
+					data.SortOrder = i;
+					arr.push(data);
+				}
+			});
+
+			// if (arr.length > 0) {
+			// 	var _url = '/User/SaveGridColumnDynamic';
+			// 	$.ajax({
+			// 		url: _url,
+			// 		type: "POST",
+			// 		data: { columnList: arr },
+			// 		success: function (response, Status, xhr) {
+			// 			if (response.Code == 200) {
+			// 				toastr.success("Grid Column save sucessfully.", "Success");
+			// 				location.reload();
+			// 			} else {
+			// 				toastr.error("some error accured.", "Error");
+			// 			}
+			// 		},
+			// 		error: function () {
+			// 		}
+			// 	});
+			// } else {
+			// 	//toastr.info("Please select Setup Columns.", "Info");
+			// 	toastr.success("Grid Column save sucessfully.", "Success");
+			// 	location.reload();
+			// }
+		}
 
 	</script>
 	@*     <script src="~/js/Custome/user.js"></script> *@

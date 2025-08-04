@@ -1,8 +1,10 @@
-﻿using Kendo.Mvc.UI;
+﻿using DocumentFormat.OpenXml.Office2016.Excel;
+using Kendo.Mvc.UI;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.Operations;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Asn1.Ocsp;
@@ -97,13 +99,115 @@ namespace Rogue.Web.Controllers
         {
             try
             {
-                ApiResponseModel response = new ApiResponseModel();
                 return View();
             }
             catch (Exception ex)
             {
                 _logger.LogError($"TenantController - Add  {ex.Message}");
                 return View();
+            }
+        }
+
+        [HttpPost]
+        public IActionResult Create(TenantViewModel Request)
+        {
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                string assignPayload = JsonConvert.SerializeObject(Request);
+
+                var assignResponse = _apiHelper.PostAsync("Tenant/Save", assignPayload, tokenValue);
+
+                if (assignResponse.Code == (int)HttpStatusCode.OK)
+                {
+                    return RedirectToAction("Index");
+                }
+
+                return View();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TenantController - Add  {ex.Message}");
+                return View();
+            }
+        }
+
+        [HttpGet]
+        public IActionResult Update(string Id)
+        {
+            try
+            {
+                ApiResponseModel response = new ApiResponseModel();
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("Tenant/GetByTenantId?Id=" + Id, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    TenantViewModel tenantData = JsonConvert.DeserializeObject<TenantViewModel>(response.Data.ToString());
+
+                    return View("Update", tenantData);
+                }
+                else
+                {
+                    return View("Update", new TenantViewModel());
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TenantController - Add  {ex.Message}");
+                return View("Update", new TenantViewModel());
+            }
+        }
+
+        [HttpPost]
+        public IActionResult Update(TenantViewModel Request)
+        {
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                string assignPayload = JsonConvert.SerializeObject(Request);
+
+                var assignResponse = _apiHelper.PostAsync("Tenant/Save", assignPayload, tokenValue);
+
+                if (assignResponse.Code == (int)HttpStatusCode.OK)
+                {
+                    return RedirectToAction("Index");
+                }
+
+                return View();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TenantController - Add  {ex.Message}");
+                return View();
+            }
+        }
+
+        [HttpGet]
+        public IActionResult Delete(string Id)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.DeleteAsync("Tenant/Delete?Id=" + Id, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    return Json(response);
+                }
+                else
+                {
+                    return Json(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = ex.Message;
+
+                _logger.LogError($"UserController - Delete  {ex.Message}");
+                return Json(response);
             }
         }
 
