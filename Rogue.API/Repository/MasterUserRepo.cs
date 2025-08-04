@@ -8,8 +8,7 @@ namespace Rogue.API.Repository
 {
     public interface IMasterUserRepo
     {
-        ApiResponseModel Login(SignInViewModel model);
-        //List<UserTenantViewModel> GetUserTenants(Guid userId);
+        List<TenantViewModel> GetTenantsForUser(Guid userId);
     }
 
     public class MasterUserRepo : IMasterUserRepo
@@ -21,43 +20,20 @@ namespace Rogue.API.Repository
             _db = db;
         }
 
-        public ApiResponseModel Login(SignInViewModel model)
+        public List<TenantViewModel> GetTenantsForUser(Guid userId)
         {
-            var response = new ApiResponseModel();
+            var tenants = (from ut in _db.UserTenants
+                           join t in _db.Tenants on ut.TenantId equals t.Id
+                           where ut.UserId == userId
+                           select new TenantViewModel
+                           {
+                               Id = t.Id,
+                               TenantKey = t.TenantKey,
+                               DbName = t.DbName
+                           }).ToList();
 
-            var user = _db.Users
-                .FirstOrDefault(u => u.Email == model.EmailId && u.PasswordHash == model.Password);
-
-            if (user == null)
-            {
-                response.Code = 400;
-                response.Message = "Invalid email or password.";
-                return response;
-            }
-
-            response.Code = 200;
-            response.Data = new
-            {
-                User = user,
-                Tenants = _db.UserTenants.Where(x => x.UserId == user.Id).ToList()
-            };
-            return response;
+            return tenants;
         }
-
-        //public List<UserTenantViewModel> GetUserTenants(Guid userId)
-        //{
-        //    return (from ut in _db.UserTenants
-        //            join t in _db.Tenants on ut.TenantId equals t.Id
-        //            where ut.UserId == userId
-        //            select new UserTenantViewModel
-        //            {
-        //                UserTenantId = ut.Id,
-        //                TenantId = t.Id,
-        //                TenantName = t.Name,
-        //                ConnectionString = t.ConnectionString
-        //            }).ToList();
-        //}
-
     }
 
 }

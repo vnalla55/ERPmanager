@@ -113,6 +113,101 @@ namespace Rogue.Web.Controllers
         /// If a return URL is specified, it returns that URL as part of the JSON response.
         /// This method is marked as obsolete and may be subject to deprecation in future versions.
         /// </remarks>
+        //[HttpPost]
+        //[Obsolete]
+        //public async Task<IActionResult> Login(SignInViewModel request)
+        //{
+        //    string IpAddress = string.Empty;
+        //    var host = Dns.GetHostEntry(Dns.GetHostName());
+        //    foreach (var ip in host.AddressList)
+        //    {
+        //        if (ip.AddressFamily == AddressFamily.InterNetwork)
+        //        {
+        //            IpAddress = ip.ToString();
+        //        }
+        //    }
+        //    request.IPAddress = IpAddress;
+        //    _ = new ApiResponseModel();
+        //    //try
+        //    //{
+        //    string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
+        //    ApiResponseModel response = _apiHelper.PostAsync("Login", requestBody, null);
+        //    if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+        //    {
+        //        LoginSuccessResponse loginResponse = JsonConvert.DeserializeObject<LoginSuccessResponse>(response.Data.ToString());
+        //        if (!string.IsNullOrEmpty(loginResponse.Token))
+        //        {
+        //            //var aa= JsonConvert.DeserializeObject<ApiResponseModel>(loginResponse.UserRepoApiResponseModel.ToString());
+        //            UserModel usermodel = JsonConvert.DeserializeObject<UserModel>(loginResponse.UserRepoApiResponseModel.Data.ToString());
+
+        //            var claims = new List<Claim>()
+        //            {
+        //                new Claim("UserId",usermodel.ID.ToString()),
+        //                new Claim("FullName",usermodel.FirstName+" "+usermodel.LastName),
+        //                new Claim("Email",usermodel.EmailId.ToLower().ToString()),
+        //                new Claim("Token",loginResponse.Token),
+        //                new Claim("Profile",usermodel.ProfilePhoto),
+        //                new Claim("Role","RogueUser")
+        //            };
+
+        //            if (request.IsRemember)
+        //            {
+        //                CookieOptions cookie = new CookieOptions
+        //                {
+        //                    Expires = DateTimeOffset.UtcNow.AddMonths(1),
+        //                    HttpOnly = true,
+        //                    Secure = true
+        //                };
+        //                Response.Cookies.Append("UserName", CommonMethods.Encrypt(usermodel.EmailId), cookie);
+        //                Response.Cookies.Append("Password", CommonMethods.Encrypt(request.Password), cookie);
+        //            }
+        //            else
+        //            {
+        //                Response.Cookies.Delete("UserName");
+        //                Response.Cookies.Delete("Password");
+        //            }
+        //            #region Session
+        //            UserSession.UserID = usermodel.ID;
+        //            UserSession.Email = usermodel.EmailId.ToLower().ToString();
+        //            UserSession.Token = loginResponse.Token;
+        //            UserSession.FullName = usermodel.FirstName + " " + usermodel.LastName;
+        //            UserSession.Profile = usermodel.ProfilePhoto;
+        //            UserSession.MenuPermissions = usermodel.MenuPermissions;
+        //            UserSession.UserRoles = usermodel.userRoles;
+        //            UserSession.CompanyProfile = usermodel.AppConfigLogo;
+        //            UserSession.ThemeColor = usermodel.AppConfigThemeColor;
+        //            #endregion
+        //            //var identity = new ClaimsIdentity(claims, DefaultAuthenticationTypes.ApplicationCookie);
+        //            ClaimsIdentity identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        //            ClaimsPrincipal principal = new ClaimsPrincipal(identity);
+
+        //            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, new AuthenticationProperties { IsPersistent = true });
+
+        //            if (!string.IsNullOrWhiteSpace(request.ReturnUrl))
+        //            {
+        //                response.Code = 2000;
+        //                response.Data = request.ReturnUrl;
+        //            }
+
+        //            return Json(response);
+        //        }
+        //        else
+        //        {
+        //            return Json(response);
+        //        }
+        //    }
+        //    else
+        //    {
+        //        return Json(response);
+        //    }
+        //    //}
+        //    //catch (Exception ex)
+        //    //{
+        //    //    response.Code = (int)HttpStatusCode.InternalServerError;
+        //    //    response.Message = ex.Message;
+        //    //    return Json(response);
+        //    //}
+        //}
         [HttpPost]
         [Obsolete]
         public async Task<IActionResult> Login(SignInViewModel request)
@@ -127,29 +222,30 @@ namespace Rogue.Web.Controllers
                 }
             }
             request.IPAddress = IpAddress;
-            _ = new ApiResponseModel();
-            //try
-            //{
+
             string requestBody = JsonConvert.SerializeObject(request, Formatting.Indented);
             ApiResponseModel response = _apiHelper.PostAsync("Login", requestBody, null);
+
             if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
-                LoginSuccessResponse loginResponse = JsonConvert.DeserializeObject<LoginSuccessResponse>(response.Data.ToString());
+                var loginResponse = JsonConvert.DeserializeObject<LoginSuccessResponse>(response.Data.ToString());
+
                 if (!string.IsNullOrEmpty(loginResponse.Token))
                 {
-                    //var aa= JsonConvert.DeserializeObject<ApiResponseModel>(loginResponse.UserRepoApiResponseModel.ToString());
-                    UserModel usermodel = JsonConvert.DeserializeObject<UserModel>(loginResponse.UserRepoApiResponseModel.Data.ToString());
+                    UserModel usermodel = loginResponse.User;
 
-                    var claims = new List<Claim>()
-                    {
-                        new Claim("UserId",usermodel.ID.ToString()),
-                        new Claim("FullName",usermodel.FirstName+" "+usermodel.LastName),
-                        new Claim("Email",usermodel.EmailId.ToLower().ToString()),
-                        new Claim("Token",loginResponse.Token),
-                        new Claim("Profile",usermodel.ProfilePhoto),
-                        new Claim("Role","RogueUser")
-                    };
+                    // Claims
+                    var claims = new List<Claim>
+            {
+                new Claim("UserId", usermodel.ID.ToString()),
+                new Claim("FullName", usermodel.FirstName + " " + usermodel.LastName),
+                new Claim("Email", usermodel.EmailId.ToLower()),
+                new Claim("Token", loginResponse.Token),
+                new Claim("Profile", usermodel.ProfilePhoto),
+                new Claim("Role", "RogueUser")
+            };
 
+                    // Remember Me cookies
                     if (request.IsRemember)
                     {
                         CookieOptions cookie = new CookieOptions
@@ -166,9 +262,10 @@ namespace Rogue.Web.Controllers
                         Response.Cookies.Delete("UserName");
                         Response.Cookies.Delete("Password");
                     }
-                    #region Session
+
+                    // User session (tenant not set yet)
                     UserSession.UserID = usermodel.ID;
-                    UserSession.Email = usermodel.EmailId.ToLower().ToString();
+                    UserSession.Email = usermodel.EmailId.ToLower();
                     UserSession.Token = loginResponse.Token;
                     UserSession.FullName = usermodel.FirstName + " " + usermodel.LastName;
                     UserSession.Profile = usermodel.ProfilePhoto;
@@ -176,37 +273,26 @@ namespace Rogue.Web.Controllers
                     UserSession.UserRoles = usermodel.userRoles;
                     UserSession.CompanyProfile = usermodel.AppConfigLogo;
                     UserSession.ThemeColor = usermodel.AppConfigThemeColor;
-                    #endregion
-                    //var identity = new ClaimsIdentity(claims, DefaultAuthenticationTypes.ApplicationCookie);
-                    ClaimsIdentity identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-                    ClaimsPrincipal principal = new ClaimsPrincipal(identity);
 
-                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, new AuthenticationProperties { IsPersistent = true });
+                    // Sign-in user
+                    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                    var principal = new ClaimsPrincipal(identity);
+                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal,
+                        new AuthenticationProperties { IsPersistent = true });
 
-                    if (!string.IsNullOrWhiteSpace(request.ReturnUrl))
+                    // Store tenants in TempData for TenantController
+                    TempData["Tenants"] = JsonConvert.SerializeObject(loginResponse.Tenants);
+
+                    return Json(new
                     {
-                        response.Code = 2000;
-                        response.Data = request.ReturnUrl;
-                    }
+                        Code = 200,
+                        Message = "Login Successful",
+                        RedirectUrl = Url.Action("SelectTenant", "Tenant")
+                    });
+                }
+            }
 
-                    return Json(response);
-                }
-                else
-                {
-                    return Json(response);
-                }
-            }
-            else
-            {
-                return Json(response);
-            }
-            //}
-            //catch (Exception ex)
-            //{
-            //    response.Code = (int)HttpStatusCode.InternalServerError;
-            //    response.Message = ex.Message;
-            //    return Json(response);
-            //}
+            return Json(response);
         }
 
         /// <summary>

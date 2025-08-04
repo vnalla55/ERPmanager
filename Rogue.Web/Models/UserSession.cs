@@ -43,7 +43,8 @@ namespace Rogue.Web.Models
             }
             set
             {
-                HttpContext.Session.SetString("UserID", Convert.ToString(value));
+                //HttpContext.Session.SetString("UserID", Convert.ToString(value));
+                HttpContext.Session.SetSafeString("UserID", Convert.ToString(value));
             }
         }
 
@@ -74,7 +75,8 @@ namespace Rogue.Web.Models
             }
             set
             {
-                HttpContext.Session.SetString("TenantId", Convert.ToString(value));
+                //HttpContext.Session.SetString("TenantId", Convert.ToString(value));
+                HttpContext.Session.SetSafeString("TenantId", Convert.ToString(value));
             }
         }
 
@@ -99,7 +101,8 @@ namespace Rogue.Web.Models
             }
             set
             {
-                HttpContext.Session.SetString("Email", value);
+                //HttpContext.Session.SetString("Email", value);
+                HttpContext.Session.SetSafeString("Email", value);
             }
         }
 
@@ -124,7 +127,8 @@ namespace Rogue.Web.Models
             }
             set
             {
-                HttpContext.Session.SetString("FullName", value);
+                //HttpContext.Session.SetString("FullName", value);
+                HttpContext.Session.SetSafeString("FullName", value);
             }
         }
 
@@ -149,7 +153,8 @@ namespace Rogue.Web.Models
             }
             set
             {
-                HttpContext.Session.SetString("Profile", value);
+                //HttpContext.Session.SetString("Profile", value);
+                HttpContext.Session.SetSafeString("Profile", value);
             }
         }
 
@@ -175,7 +180,8 @@ namespace Rogue.Web.Models
             }
             set
             {
-                HttpContext.Session.SetString("CompanyProfile", value);
+                //HttpContext.Session.SetString("CompanyProfile", value);
+                HttpContext.Session.SetSafeString("CompanyProfile", value);
             }
         }
 
@@ -200,7 +206,8 @@ namespace Rogue.Web.Models
             }
             set
             {
-                HttpContext.Session.SetString("Token", value);
+                //HttpContext.Session.SetString("Token", value);
+                HttpContext.Session.SetSafeString("Token", value);
             }
         }
 
@@ -294,9 +301,20 @@ namespace Rogue.Web.Models
         /// <remarks>
         /// This method converts the provided <paramref name="value"/> to a JSON string using <see cref="JsonConvert.SerializeObject"/> and saves it in the session.
         /// </remarks>
+        //public static void SetObjectAsJson(this ISession session, string key, object value)
+        //{
+        //    session.SetString(key, JsonConvert.SerializeObject(value));
+        //}
         public static void SetObjectAsJson(this ISession session, string key, object value)
         {
-            session.SetString(key, JsonConvert.SerializeObject(value));
+            if (value == null)
+            {
+                session.Remove(key);
+            }
+            else
+            {
+                session.SetString(key, JsonConvert.SerializeObject(value));
+            }
         }
 
         /// <summary>
@@ -315,6 +333,13 @@ namespace Rogue.Web.Models
         {
             var value = session.GetString(key);
             return value == null ? default(T) : JsonConvert.DeserializeObject<T>(value);
+        }
+        public static void SetSafeString(this ISession session, string key, string value)
+        {
+            if (string.IsNullOrEmpty(value))
+                session.Remove(key);
+            else
+                session.SetString(key, value);
         }
     }
 }

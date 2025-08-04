@@ -14,9 +14,11 @@
             }
         },
         success: function (res) {
+            debugger;
             if (res.Code == 200) {
                 RemoveLoader();
-                window.location.href = "/Dashboard/Index";
+                /*window.location.href = "/Dashboard/Index";*/
+                window.location.href = res.RedirectUrl;
                 /*toastr.success(res.Message, "Success");*/
             } else if (res.Code == 2000) {
                 RemoveLoader();

@@ -451,9 +451,10 @@ namespace Rogue.API.Repository
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IQuickbookRepository _quickbookRepository;
         private readonly TenantDbContextFactory _tenantDbContextFactory;
+        private readonly MasterDbContext _masterDb;
 
 
-        public UserRepo(ILogger<UserRepo> logger, IConfiguration configuration, IHostEnvironment hostingEnvironment, IEmailHelper emailHelper, IWebHostEnvironment environment, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory)
+        public UserRepo(ILogger<UserRepo> logger, IConfiguration configuration, IHostEnvironment hostingEnvironment, IEmailHelper emailHelper, IWebHostEnvironment environment, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory, MasterDbContext masterDb)
         {
             _logger = logger;
             _configuration = configuration;
@@ -465,6 +466,7 @@ namespace Rogue.API.Repository
             _quickbookRepository = quickbookRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
             db = _tenantDbContextFactory.Create();
+            _masterDb = masterDb;
         }
 
         public ApiResponseModel GetEmployeeCertificateList(SearchRequestModel searchRequest)
@@ -2362,189 +2364,51 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                SaveDoc doc = new SaveDoc();
                 string encryptedPassword = CommonMethods.Encrypt(request.Password);
+
                 if (request == null || string.IsNullOrEmpty(encryptedPassword))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.InvalidInputValues;
-
                     return response;
                 }
+
                 if (string.IsNullOrEmpty(request.EmailId))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = "Please provide EmailId Or UserName.";
-
+                    response.Message = "Please provide EmailId or UserName.";
                     return response;
                 }
-                User user = (from u in db.Users
-                             where (u.EmailId.ToLower() == request.EmailId.ToLower() /*|| u.UserName == request.EmailId*/)
-                             && u.Password == encryptedPassword && u.IsEnable == true && u.Status == (int)StatusEnum.Active
-                             select new User()
-                             {
-                                 ID = u.ID,
-                                 FirstName = u.FirstName,
-                                 LastName = u.LastName,
-                                 UserName = u.UserName,
-                                 EmailId = u.EmailId.ToLower(),
-                                 Password = u.Password,
-                                 PhoneNumber = u.PhoneNumber,
-                                 SupervisorId = u.SupervisorId,
-                                 Status = u.Status,
-                                 IsContractor = u.IsContractor,
-                                 EmployeeTitleId = u.EmployeeTitleId,
-                                 BillingRate = u.BillingRate,
-                                 BilingRateOvertime = u.BilingRateOvertime,
-                                 AssignedToId = u.AssignedToId,
-                                 YardRate = u.YardRate,
-                                 PayrollRate = u.PayrollRate,
-                                 HireDate = u.HireDate,
-                                 TerminationDate = u.TerminationDate,
-                                 IsRehireable = u.IsRehireable,
-                                 Note = u.Note,
-                                 TruckAssociated = u.TruckAssociated,
-                                 BranchLocationId = u.BranchLocationId,
-                                 Address = u.Address,
-                                 StateId = u.StateId,
-                                 CountyId = u.CountyId,
-                                 CityId = u.CityId,
-                                 ZipCode = u.ZipCode,
-                                 LastLoginTime = u.LastLoginTime,
-                                 Location = u.Location,
-                                 DepartmentId = u.DepartmentId,
-                                 CreatedBy = u.CreatedBy,
-                                 CreatedDate = u.CreatedDate,
-                                 UpdatedBy = u.UpdatedBy,
-                                 UpdatedDate = u.UpdatedDate,
-                                 IsDriver = u.IsDriver,
-                                 ApprovedStatus = u.ApprovedStatus,
-                                 ApprovedBy = u.ApprovedBy,
-                                 RejectReason = u.RejectReason,
-                                 IsEmailVerified = u.IsEmailVerified,
-                                 DateOfBirth = u.DateOfBirth,
-                                 SocialSecurityNo = u.SocialSecurityNo,
-                                 EmployeeID = u.EmployeeID,
-                                 TicketBillingAccess = u.TicketBillingAccess,
-                                 IsEnable = u.IsEnable,
-                                 ProfilePhoto = u.ProfilePhoto,
-                             }).FirstOrDefault();
-                if (user != null)
+
+                //Authenticate against Master DB
+                var masterUser = _masterDb.Users
+                    .FirstOrDefault(u => u.Email.ToLower() == request.EmailId.ToLower()
+                                         && u.PasswordHash == encryptedPassword
+                                         && u.Status == 1); // Active
+
+                if (masterUser != null)
                 {
-                    #region Here Update last login time rem.
-                    UserLoginHistory userLoginHistory = new UserLoginHistory
-                    {
-                        Id = Guid.NewGuid(),
-                        Timestamp = DateTime.Now,
-                        Email = user.EmailId,
-                        IsAuthenticationSuceessful = true,
-                        IPAddress = request.IPAddress
-                    };
-                    db.UserLoginHistory.Add(userLoginHistory);
+                    //Update last login time
+                    masterUser.UpdatedDate = DateTime.Now;
+                    _masterDb.Entry(masterUser).State = EntityState.Modified;
+                    _masterDb.SaveChanges();
 
-                    user.LastLoginTime = DateTime.Now;
-                    db.Entry(user).State = EntityState.Modified;
-                    db.SaveChanges();
-
-                    #endregion
-
-                    user.ProfilePhoto = user.ProfilePhoto == null ? "/images/no-image.png" : _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(user.ProfilePhoto, ImageTypeEnum.UserProfilePhoto);
-
-                    ////string companylogourl = db.Company.FirstOrDefault()?.LogoImageUrl;
-                    ////string companyFullUrl = companylogourl == null ? "/images/NoImage103x52.png" : _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(companylogourl, ImageTypeEnum.CompanyProfileLogo);
-                    string appconfiglogourl = db.ApplicationConfiguration.FirstOrDefault()?.LogoUrl;
-                    string appconfigFullUrl = appconfiglogourl == null ? "/images/NoImage103x52.png" : _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(appconfiglogourl, ImageTypeEnum.ApplicationconfigurationLogo);
-
-                    var apthemecolor = db.ApplicationConfiguration.FirstOrDefault();
-
-                    AppConfigThemeColorModel actcm = new AppConfigThemeColorModel();
-
-                    actcm.HeaderColor = apthemecolor.HeaderColor;
-                    actcm.HeaderIconColor = apthemecolor.HeaderIconColor;
-                    actcm.MenuLinkColor = apthemecolor.MenuLinkColor;
-                    actcm.MenuButtonColor = apthemecolor.MenuLinkColor;
-                    actcm.MenuFontColor = apthemecolor.MenuFontColor;
-                    actcm.ButtonFontColor = apthemecolor.ButtonFontColor;
-                    actcm.NavigationLink = apthemecolor.NavigationLink;
-                    actcm.ActionIconGrid = apthemecolor.ActionIconGrid;
-                    actcm.MenuButtonColor = apthemecolor.MenuButtonColor;
-                    actcm.PrimaryButtonColor = apthemecolor.PrimaryButtonColor;
-                    actcm.PrimaryButtonHover = apthemecolor.PrimaryButtonHover;
-                    actcm.SideMenuBackgroundColor = apthemecolor.SideMenuBackgroundColor;
-
+                    // Map to UserModel (what rest of system expects)
                     UserModel userModel = new UserModel
                     {
-                        ID = user.ID,
-                        FirstName = user.FirstName,
-                        LastName = user.LastName,
-                        EmailId = user.EmailId.ToLower(),
-                        ProfilePhoto = user.ProfilePhoto,
-                        LastLoginTime = user.LastLoginTime,
-                        userRoles = (from ua in db.UserRoleMapping
-                                     join r in db.Role on ua.RoleId equals r.RoleId
-                                     where r.Status == (int)StatusEnum.Active
-                                     where ua.UserId == user.ID
-                                     select r.RoleName).ToList(),
-                        AppConfigLogo = appconfigFullUrl,
-                        AppConfigThemeColor = actcm
+                        ID = masterUser.Id,
+                        FirstName = masterUser.FirstName,
+                        LastName = masterUser.LastName,
+                        EmailId = masterUser.Email.ToLower(),
+                        LastLoginTime = masterUser.UpdatedDate,
+                        ProfilePhoto = "/images/no-image.png" 
                     };
 
-                    #region Menu RolePermissions Assigning
-
-                    var userRoleMapping = (from urm in db.UserRoleMapping
-                                           join r in db.Role on urm.RoleId equals r.RoleId
-                                           where r.Status == (int)StatusEnum.Active
-                                           where urm.UserId == user.ID
-                                           select new UserRoleMapingRoleIds
-                                           {
-                                               RoleId = urm.RoleId
-                                           }).ToList();
-                    if (userRoleMapping != null && userRoleMapping.Count > 0)
-                    {
-                        var roleIds = userRoleMapping.Select(p => p.RoleId).ToList();
-                        List<MenuItemPermissions> rolePermissions = (from rpm in db.RolePermission
-                                                                     join mi in db.MenuItem on rpm.MenuItemId equals mi.MenuItemId
-                                                                     join mia in db.MenuItemAction on rpm.MenuItemActionId equals mia.MenuItemActionId
-                                                                     join a in db.MenuItem on mi.ParentID equals a.MenuItemId into aa
-                                                                     from pmi in aa.DefaultIfEmpty()
-                                                                     where roleIds.Contains(rpm.RoleId)
-                                                                     select new MenuItemPermissions
-                                                                     {
-                                                                         RoleId = rpm.RoleId,
-                                                                         MenuItemActionName = mia.ActionName,
-                                                                         MenuItemName = mi.MenuItemName,
-                                                                         MenuItemView = mi.MenuItemView,
-                                                                         MenuItemID = rpm.MenuItemId,
-                                                                         MenuItemController = mi.MenuItemController,
-                                                                         MenuItemActionId = rpm.MenuItemActionId,
-                                                                         IsAccess = rpm.IsAccess,
-                                                                         SortOrder = mi.SortOrder,
-                                                                         ParentID = mi.ParentID,
-                                                                         ParentMenuName = pmi.MenuItemName
-                                                                     }).ToList();
-                        if (rolePermissions != null && rolePermissions.Count > 0)
-                        {
-                            userModel.MenuPermissions = rolePermissions;
-                        }
-                    }
-
-                    #endregion
-
-                    response.Message = "Login Successfully";
+                    response.Message = "Login Successful";
                     response.Data = userModel;
                 }
                 else
                 {
-                    UserLoginHistory userLoginHistory = new UserLoginHistory
-                    {
-                        Id = Guid.NewGuid(),
-                        Timestamp = DateTime.Now,
-                        Email = request.EmailId,
-                        IsAuthenticationSuceessful = false,
-                        IPAddress = request.IPAddress
-                    };
-                    db.UserLoginHistory.Add(userLoginHistory);
-                    db.SaveChanges();
                     response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = "Email or Password is Wrong.";
                 }
@@ -2553,12 +2417,83 @@ namespace Rogue.API.Repository
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
-
-                _logger.LogError($"UserRepo Login - {ex}");
+                _logger.LogError($"UserRepo Login (MasterDB) - {ex}");
             }
+
             return response;
         }
 
+        //public UserModel LoadTenantUserData(Guid masterUserId, Guid tenantId)
+        //{
+        //    using var tenantDb = db.Create(tenantId);
+
+        //    var tenantUser = tenantDb.Users.FirstOrDefault(u => u.MasterUserId == masterUserId);
+        //    if (tenantUser == null)
+        //        throw new Exception("User not found in tenant DB");
+
+        //    // Roles
+        //    var userRoles = (from urm in tenantDb.UserRoleMapping
+        //                     join r in tenantDb.Role on urm.RoleId equals r.RoleId
+        //                     where urm.UserId == tenantUser.ID && r.Status == (int)StatusEnum.Active
+        //                     select r.RoleName).ToList();
+
+        //    // Menu permissions
+        //    var roleIds = (from urm in tenantDb.UserRoleMapping
+        //                   where urm.UserId == tenantUser.ID
+        //                   select urm.RoleId).ToList();
+
+        //    var menuPermissions = (from rpm in tenantDb.RolePermission
+        //                           join mi in tenantDb.MenuItem on rpm.MenuItemId equals mi.MenuItemId
+        //                           join mia in tenantDb.MenuItemAction on rpm.MenuItemActionId equals mia.MenuItemActionId
+        //                           join pmi in tenantDb.MenuItem on mi.ParentID equals pmi.MenuItemId into parent
+        //                           from parentMenu in parent.DefaultIfEmpty()
+        //                           where roleIds.Contains(rpm.RoleId)
+        //                           select new MenuItemPermissions
+        //                           {
+        //                               RoleId = rpm.RoleId,
+        //                               MenuItemActionName = mia.ActionName,
+        //                               MenuItemName = mi.MenuItemName,
+        //                               MenuItemView = mi.MenuItemView,
+        //                               MenuItemID = rpm.MenuItemId,
+        //                               MenuItemController = mi.MenuItemController,
+        //                               MenuItemActionId = rpm.MenuItemActionId,
+        //                               IsAccess = rpm.IsAccess,
+        //                               SortOrder = mi.SortOrder,
+        //                               ParentID = mi.ParentID,
+        //                               ParentMenuName = parentMenu.MenuItemName
+        //                           }).ToList();
+
+        //    // Theme config
+        //    var config = tenantDb.ApplicationConfiguration.FirstOrDefault();
+        //    var themeColor = config == null ? null : new AppConfigThemeColorModel
+        //    {
+        //        HeaderColor = config.HeaderColor,
+        //        HeaderIconColor = config.HeaderIconColor,
+        //        MenuLinkColor = config.MenuLinkColor,
+        //        MenuButtonColor = config.MenuButtonColor,
+        //        MenuFontColor = config.MenuFontColor,
+        //        ButtonFontColor = config.ButtonFontColor,
+        //        NavigationLink = config.NavigationLink,
+        //        ActionIconGrid = config.ActionIconGrid,
+        //        PrimaryButtonColor = config.PrimaryButtonColor,
+        //        PrimaryButtonHover = config.PrimaryButtonHover,
+        //        SideMenuBackgroundColor = config.SideMenuBackgroundColor
+        //    };
+
+        //    return new UserModel
+        //    {
+        //        ID = tenantUser.ID,
+        //        FirstName = tenantUser.FirstName,
+        //        LastName = tenantUser.LastName,
+        //        EmailId = tenantUser.EmailId,
+        //        ProfilePhoto = tenantUser.ProfilePhoto,
+        //        LastLoginTime = tenantUser.LastLoginTime,
+        //        userRoles = userRoles,
+        //        MenuPermissions = menuPermissions,
+        //        AppConfigLogo = config?.LogoUrl,
+        //        AppConfigThemeColor = themeColor
+        //    };
+        //}
         public UserModel Add(Guid currentUserId, long branchId)
         {
             try

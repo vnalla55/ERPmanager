@@ -212,15 +212,20 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult SelectTenant(List<TenantViewModel> tenants)
+        public IActionResult SelectTenant()
         {
-            return View(tenants);
+            if (TempData["Tenants"] != null)
+            {
+                var tenants = JsonConvert.DeserializeObject<List<TenantViewModel>>(TempData["Tenants"].ToString());
+                return View(tenants);
+            }
+
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpPost]
         public async Task<IActionResult> SetTenant(Guid tenantId)
         {
-            // Add TenantId to claims
             var claims = new List<Claim>(User.Claims)
             {
                 new Claim("TenantId", tenantId.ToString())
