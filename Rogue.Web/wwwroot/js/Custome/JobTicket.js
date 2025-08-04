@@ -8102,7 +8102,7 @@ function SetEqupmentPoBlankItemToGrid() {
 var POEquipmentUOMId;
 var POEquipmentUOMName;
 function GetEquipmentPOItemData(that) {
-    //$("#tblEquipments tr:last .po-dropdown").select2();
+
     $(that).closest('tr').find('.listEquipCharges').empty();
     $(that).closest('tr').find('.listEquipCharges').append("<option value>-- Select --</option>");
     var BillType = $('#BillingTypeId').find(":selected").text();
@@ -8128,12 +8128,11 @@ function GetEquipmentPOItemData(that) {
         $(that).closest('tr').find('.IsTaxApply').attr('checked', false);
     }
 
-    var subCusId = $('#SubCustomerId').val();
     var _url = '/JobTicket/GetEquipmentPOItemDetails';
     $.ajax({
         url: _url,
         type: 'POST',
-        data: { equipmentId: EquipmentId, purchaseId: POId, projectId: ProjectId, custId: subCusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
+        data: { equipmentId: EquipmentId, purchaseId: POId, projectId: ProjectId, custId: cusId, isAsset: isAsset, IsCheckInProject: IsCheckInProject },
         success: function (result) {
             if (result == "") {
                 POEquipmentUOMId = '';
@@ -8235,9 +8234,9 @@ function SetEquipmentRate(that) {
     var supId = $("#CustomerId").val();
     var itemId;
     var purchaseOrderId;
-    if ($(that).closest('tr').find(".EquipmentsPOListIds") != undefined && $(that).closest('tr').find(".EquipmentsPOListIds") == '') {
-        itemId = $(that).closest('tr').find(".EquipmentsPOListIds").val().split(',')[1];
-        purchaseOrderId = $(that).closest('tr').find(".EquipmentsPOListIds").val().split(',')[0];
+    if ($(that).closest('tr').find("#EquipmentsPOListIds") != undefined && $(that).closest('tr').find("#EquipmentsPOListIds") == '') {
+        itemId = $(that).closest('tr').find("#EquipmentsPOListIds").val().split(',')[1];
+        purchaseOrderId = $(that).closest('tr').find("#EquipmentsPOListIds").val().split(',')[0];
     }
     else {
         itemId = $(that).closest('tr').find(".itemId").val();
@@ -8251,10 +8250,9 @@ function SetEquipmentRate(that) {
         $(that).closest('tr').find(".txtTaxAmount").val(0);
         return;
     }
-    var subCustId = $("#SubCustomerId").val();
     $.ajax({
         type: "GET",
-        data: { customerId: subCustId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
+        data: { customerId: supId, itemCodeId: itemId, rateId: rateTypeId, qty: Quantity, jobClassTypeId: JobClassTypeId, leaseLocationId: LeaseLocationId, branchLocationId: BranchLocationId, purchaseOrderId: purchaseOrderId },
         url: '/JobTicket/GetEquipmentItemCodeRates',
         success: function (res) {
             if (res != null && res != undefined && res.Code == 200) {
@@ -8288,7 +8286,6 @@ function SetEquipmentRate(that) {
     });
 
 }
-
 ///////////////////         -- Haul --        /////////////////////
 haulPoList = [];
 /*customerhaulUOMList = [];*/
