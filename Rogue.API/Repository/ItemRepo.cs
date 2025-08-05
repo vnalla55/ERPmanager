@@ -32,7 +32,6 @@ namespace Rogue.API.Repository
             _emailHelper = emailHelper;
             _CommonRepo = commonRepo;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
         public ApiResponseModel GetAllItem(SearchRequestModel searchRequest)
         {

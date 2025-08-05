@@ -77,13 +77,13 @@ namespace Rogue.API.Repository
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllAssetCategory(SearchRequestModel searchRequest)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 AssetCategoryViewModelData assetCategoryViewModelData = new AssetCategoryViewModelData();
                 IQueryable<AssetCategoryViewModel> assetCategoryViewModel = (from ac in db.AssetCategory
@@ -132,6 +132,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAssetCategory(Guid assetCategoryId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -187,6 +188,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveAssetCategory(AssetCategoryViewModel request, string changesMadeBy)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -244,6 +246,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 AssetCategoryViewModel assetLocationViewModel = new AssetCategoryViewModel
                 {
                     ListOfItemCategory = (from ic in db.ItemCategory
@@ -266,6 +269,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteAssetCategory(Guid assetCategoryId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -306,6 +310,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {

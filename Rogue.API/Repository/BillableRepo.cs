@@ -69,7 +69,6 @@ namespace Rogue.API.Repository
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
 
@@ -77,6 +76,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 BillableViewModelData billableViewModelData = new BillableViewModelData();
                 IQueryable<BillableViewModel> billableViewModels = (from e in db.Billable
@@ -112,6 +112,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetBillable(long billableId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -149,6 +150,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveBillable(BillableViewModel request)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -187,6 +189,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteBillable(long billableId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -229,6 +232,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 bool Isdup = false;
                 if (billableId > 0)
                     Isdup = db.Billable.Any(p => p.BillableName == billableName && p.BillableId != billableId && p.Status != (int)StatusEnum.Deleted);

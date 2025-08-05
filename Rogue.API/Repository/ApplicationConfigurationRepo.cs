@@ -54,11 +54,11 @@ namespace Rogue.API.Repository
             _hostingEnvironment = hostingEnvironment;
             _configuration = configuration;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel SaveApplicationConfiguration(ApplicationConfigurationViewModel request)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -153,6 +153,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel Reset(int Id)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -208,6 +209,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 SaveDoc doc = new SaveDoc();
 
                 ApplicationConfigurationViewModel ApplicationConfigurationViewModel = (from c in db.ApplicationConfiguration

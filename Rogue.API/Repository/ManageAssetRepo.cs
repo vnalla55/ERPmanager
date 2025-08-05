@@ -676,8 +676,6 @@ namespace Rogue.API.Repository
             _hostingEnvironment = hostingEnvironment;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
-
         }
 
         public ApiResponseModel ManageAssetList(SearchRequestModel searchRequest)

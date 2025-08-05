@@ -75,7 +75,6 @@ namespace Rogue.API.Repository
             _emailNoticeRecipientsRepo = emailNoticeRecipientsRepo;
             _hostEnvironment = environment;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllHauler(SearchRequestModel searchRequest)

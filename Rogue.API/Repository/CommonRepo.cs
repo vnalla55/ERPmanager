@@ -644,13 +644,13 @@ namespace Rogue.API.Repository
             _billDotComRepo = billDotComRepo;
             _quickbookRepository = quickbookRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public CompanyDataViewModel GetFirstCompanayData()
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 var companyDetail = (from p in db.Company
                                      join sm in db.StateMaster on p.StateId equals sm.StateId into aa
                                      from stm in aa.DefaultIfEmpty()
@@ -687,6 +687,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveOrUpdatePayScheduleDetail(PayScheduleDetail request)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -706,6 +707,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel UpdateAllPaySchedule()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -746,6 +748,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetGridViewColumnDynamic(string gridName, Guid currentUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -787,6 +790,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveOrUpdateColumn(AddGirdColumn request, Guid currentUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -871,6 +875,7 @@ p => p.SortDirection);
 
         public ApiResponseModel SaveOrUpdateColumnWidth(AddGridColumnRequest request, Guid currentUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1008,6 +1013,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetMultiGridViewColumnDynamic(string gridNames, Guid currentUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1048,6 +1054,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllMenuItems(string menuName)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1086,6 +1093,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetUserDashboardData()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1127,6 +1135,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllCustomersList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1163,6 +1172,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllCustomerForemanList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1200,6 +1210,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllSupervisorsList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1239,6 +1250,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllLeaseLocsList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1278,6 +1290,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllBillTypesList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1317,6 +1330,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllClassTypesList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1356,6 +1370,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllJTNoList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1393,6 +1408,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllJTOrderBy()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1431,6 +1447,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllJTAFE()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1468,6 +1485,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllJTInvoice()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1504,6 +1522,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllCity()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1541,6 +1560,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllState()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1578,6 +1598,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllCountry()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1615,6 +1636,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllEmployeeTitleFilterList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1652,6 +1674,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllVendorNameList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1689,6 +1712,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllVendorIDList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1726,6 +1750,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllVendorClassTypeList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1763,6 +1788,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllPaymentCycle()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1801,6 +1827,7 @@ p => p.SortDirection);
         //Parent
         public ApiResponseModel GetAllParentAccountType()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1839,6 +1866,7 @@ p => p.SortDirection);
         //All
         public ApiResponseModel GetAllAccountType()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1877,6 +1905,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllAccountSubType()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1915,6 +1944,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllAccountDetailType()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1953,6 +1983,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllGLName()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1991,6 +2022,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllGLCode()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2028,6 +2060,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel GetAllHaulerName()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2065,6 +2098,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllGLType()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2102,6 +2136,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllItemClass()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2139,6 +2174,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel GetItemClassByBranch(long branchId) 
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2172,6 +2208,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetAllItemCat()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2210,6 +2247,7 @@ p => p.SortDirection);
 
         public ApiResponseModel ProjectBidClassNumberFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2246,6 +2284,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ProjectBidClassNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2282,6 +2321,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ProjectBidItemNumberFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2318,6 +2358,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ProjectBidItemNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2354,6 +2395,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ProjectBidClassFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2392,6 +2434,7 @@ p => p.SortDirection);
 
         public ApiResponseModel ProjectNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2428,6 +2471,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ProjectCustomerNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2465,6 +2509,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ProjectContactNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2504,6 +2549,7 @@ p => p.SortDirection);
 
         public ApiResponseModel ProjectQuoteNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2540,6 +2586,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ProjectQuoteCustomerNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2577,6 +2624,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ProjectTypeFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2610,6 +2658,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ProjectQuoteContactNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2649,6 +2698,7 @@ p => p.SortDirection);
 
         public ApiResponseModel AssetCategoryListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2685,6 +2735,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ItemCategoryListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2724,6 +2775,7 @@ p => p.SortDirection);
 
         public ApiResponseModel AssetLocationListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2760,6 +2812,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel AssetBrachLocationListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2798,6 +2851,7 @@ p => p.SortDirection);
 
         public ApiResponseModel ManageAssetIdsListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2834,6 +2888,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAseetItemDescriptionListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2871,6 +2926,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetBrandListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2907,6 +2963,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetPurchasedFromListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2944,6 +3001,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetModelListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2980,6 +3038,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetSerialListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3016,6 +3075,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetBranchLocationListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3075,6 +3135,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetLocationListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3133,6 +3194,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetCategoryListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3171,6 +3233,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetDepartmentListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3209,6 +3272,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetAssignedToListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3268,6 +3332,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetStatusListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3307,6 +3372,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetRelationListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3343,6 +3409,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetLeaseToListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3383,6 +3450,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetCustomerLocationListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3431,6 +3499,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel ManageAssetCreatedByListFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3473,6 +3542,7 @@ p => p.SortDirection);
         #region Add Approval Request Rule
         public void CheckApprovalRequestRulesAppliedOrNot(string approvalTypeName, string recordUniqueId, Guid currentUserId, string currentUserName, bool IsUpdate)
         {
+            using var db = _tenantDbContextFactory.Create();
             try
             {
 
@@ -3620,6 +3690,7 @@ p => p.SortDirection);
         // Method to retrieve the record based on approval type
         public object GetRecordBasedOnApprovalType(string approvalTypeName, string recordUniqueId)
         {
+            using var db = _tenantDbContextFactory.Create();
             switch (approvalTypeName)
             {
                 case CommonString.ItemCodeApproval:
@@ -3698,6 +3769,7 @@ p => p.SortDirection);
         // Method to apply approval rules for a given item rule and record
         private bool ApplyApprovalRule(WorkFlowApprovalRequest itemrule, object record, string approvalTypeName, Guid currentUserId, string currentUserName, string recordUniqueId, bool IsUpdate)
         {
+            using var db = _tenantDbContextFactory.Create();
             var requestDetails = (from wrd in db.WorkFlowApprovalRequestDetail
                                   where wrd.WorkFlowApprovalRequestId == itemrule.Id
                                   && !string.IsNullOrEmpty(wrd.ApprovalCriteriaValue)
@@ -3750,6 +3822,7 @@ p => p.SortDirection);
         // Dynamically apply approval criteria by checking the corresponding field on the record
         private void ApplyDynamicApprovalCriteria(object record, bool isRangeCriteria, string criteriaName, string criteria, string approvalCriteriaValue, string approvalCriteriaOtherValue, Dictionary<string, (bool hasValue, bool isMatched)> criteriaStatus, string approvalTypeName)
         {
+            using var db = _tenantDbContextFactory.Create();
             if (approvalTypeName == CommonString.TicketClassApproval)
             {
                 var jct = record as JobClassType;
@@ -3900,6 +3973,7 @@ p => p.SortDirection);
         // Process approval based on criteriaStatus dictionary
         private bool ProcessApproval(WorkFlowApprovalRequest itemrule, object record, Guid currentUserId, string recordUniqueId, Dictionary<string, (bool hasValue, bool isMatched)> criteriaStatus, string approvalTypeName, bool IsUpdate)
         {
+            using var db = _tenantDbContextFactory.Create();
             //if (criteriaStatus.Count <= 0) //Added this below for branchLoc & dept changes  
             //{
             //    return false;
@@ -4031,6 +4105,7 @@ p => p.SortDirection);
         // Method to create and save an approval request
         private void AddApprovalRequest(WorkFlowApprovalRequest itemrule, object record, string approvalTypeName, Guid currentUserId, string recordUniqueId)
         {
+            using var db = _tenantDbContextFactory.Create();
             // Populate the approval request based on the type of record
             ApprovalRequest approvalRequest = new ApprovalRequest()
             {
@@ -4060,6 +4135,7 @@ p => p.SortDirection);
         //Method to Get Record Unique No
         private string GetRecordUniqueNo(object record, string approvalTypeName)
         {
+            using var db = _tenantDbContextFactory.Create();
             switch (approvalTypeName)
             {
                 case CommonString.ItemCodeApproval:
@@ -4229,6 +4305,7 @@ p => p.SortDirection);
         // Method to directly approve a record
         public void ApproveRecordDirectly(object record, string approvalTypeName, string currentUserName, string recordUniqueId, Guid currentUserId, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var approvalRequestExist = db.ApprovalRequest.Where(p => p.UniqueId == recordUniqueId && p.Status == (int)StatusEnum.Active).FirstOrDefault();
             if (approvalRequestExist != null)
             {
@@ -4368,6 +4445,7 @@ p => p.SortDirection);
         #region Approval Type
         public void ApproveItemCodeRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var itemCode = record as ItemCode;
             if (itemCode != null)
             {
@@ -4470,6 +4548,7 @@ p => p.SortDirection);
 
         public void ApproveJobTicketRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var jobTicket = record as JobTicket;
             if (jobTicket != null)
             {
@@ -4525,6 +4604,7 @@ p => p.SortDirection);
 
         public void ApproveProjectQuoteRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var project = record as Project;
             if (project != null)
             {
@@ -4594,6 +4674,7 @@ p => p.SortDirection);
 
         public void ApproveExpenseRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var expense = record as Expense;
             if (expense != null)
             {
@@ -4649,6 +4730,7 @@ p => p.SortDirection);
 
         public void ApproveLeaseLocationRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var leaseLocation = record as LeaseLocation;
             if (leaseLocation != null)
             {
@@ -4706,6 +4788,7 @@ p => p.SortDirection);
 
         public void ApproveAFENumberRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var aFENumber = record as AFENumber;
             if (aFENumber != null)
             {
@@ -4746,6 +4829,7 @@ p => p.SortDirection);
 
         public void ApproveBidClassRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var bidclass = record as BidClassMaster;
             if (bidclass != null)
             {
@@ -4784,6 +4868,7 @@ p => p.SortDirection);
 
         public void ApproveBidItemRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var biditem = record as BidItemMaster;
             if (biditem != null)
             {
@@ -4823,6 +4908,7 @@ p => p.SortDirection);
 
         public void ApprovePurchaseOrderRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var purchaseOrder = record as PurchaseOrder;
             if (purchaseOrder != null)
             {
@@ -4880,6 +4966,7 @@ p => p.SortDirection);
 
         public void ApproveDepartmentRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var department = record as Department;
             if (department != null)
             {
@@ -4919,6 +5006,7 @@ p => p.SortDirection);
 
         public void ApproveGLCodeRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var equipmentGLCode = record as EquipmentGLCode;
             if (equipmentGLCode != null)
             {
@@ -4983,6 +5071,7 @@ p => p.SortDirection);
 
         public void ApproveItemCategoryRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var itemCategory = record as ItemCategory;
             if (itemCategory != null)
             {
@@ -5034,6 +5123,7 @@ p => p.SortDirection);
 
         public void ApproveItemClassRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var itemClass = record as ItemClass;
             if (itemClass != null)
             {
@@ -5099,6 +5189,7 @@ p => p.SortDirection);
 
         public void ApproveJobCommissionerRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var customerForeman = record as CustomerForeman;
             if (customerForeman != null)
             {
@@ -5137,6 +5228,7 @@ p => p.SortDirection);
 
         public void ApproveTicketClassRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var jobClassType = record as JobClassType;
             if (jobClassType != null)
             {
@@ -5175,6 +5267,7 @@ p => p.SortDirection);
 
         public void ApproveEmployeeTitleRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var employeeTitle = record as EmployeeTitle;
             if (employeeTitle != null)
             {
@@ -5213,6 +5306,7 @@ p => p.SortDirection);
 
         public void ApproveUserRoleRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var role = record as Role;
             if (role != null)
             {
@@ -5251,6 +5345,7 @@ p => p.SortDirection);
 
         public void ApproveCustomerRateRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var customerPriceSheetDetail = record as CustomerPriceSheetDetail;
             if (customerPriceSheetDetail != null)
             {
@@ -5330,6 +5425,7 @@ p => p.SortDirection);
 
         public void ApproveOnboardingProfileRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var onboardingTemplate = record as OnboardingTemplate;
             if (onboardingTemplate != null)
             {
@@ -5369,6 +5465,7 @@ p => p.SortDirection);
 
         public void ApproveTimeOffRequestRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var timeOffRequest = record as TimeOffRequest;
             if (timeOffRequest != null)
             {
@@ -5410,6 +5507,7 @@ p => p.SortDirection);
 
         public void ApproveVendorPaymentMethodRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var equipmentPaymentMethod = record as EquipmentPaymentMethod;
             if (equipmentPaymentMethod != null)
             {
@@ -5460,6 +5558,7 @@ p => p.SortDirection);
 
         public void ApproveVendorRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var vendorMaster = record as VendorMaster;
             if (vendorMaster != null)
             {
@@ -5524,6 +5623,7 @@ p => p.SortDirection);
 
         public void ApproveChangeOrdersRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var changeOrderRequest = record as ChangeOrderRequest;
             if (changeOrderRequest != null)
             {
@@ -5564,6 +5664,7 @@ p => p.SortDirection);
 
         public void ApproveAssetCheckOutRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var checkOutAsset = record as CheckOutAsset;
             if (checkOutAsset != null)
             {
@@ -5604,6 +5705,7 @@ p => p.SortDirection);
 
         public void ApproveAssetLeaseRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var leaseStartAsset = record as LeaseStartAsset;
             if (leaseStartAsset != null)
             {
@@ -5645,6 +5747,7 @@ p => p.SortDirection);
 
         public void ApproveAssetCategoryRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var checkOutAsset = record as AssetCategory;
             if (checkOutAsset != null)
             {
@@ -5685,6 +5788,7 @@ p => p.SortDirection);
 
         public void ApproveAssetLocationRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var leaseStartAsset = record as AssetLocation;
             if (leaseStartAsset != null)
             {
@@ -5726,6 +5830,7 @@ p => p.SortDirection);
 
         public void ApproveAssetRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var leaseStartAsset = record as AssignAsset;
             if (leaseStartAsset != null)
             {
@@ -5767,6 +5872,7 @@ p => p.SortDirection);
 
         public void ApproveEmployeeRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var user = record as User;
             if (user != null)
             {
@@ -5806,6 +5912,7 @@ p => p.SortDirection);
 
         public void ApproveUserRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var user = record as User;
             if (user != null)
             {
@@ -5845,6 +5952,7 @@ p => p.SortDirection);
 
         public void ApproveVendorInvoicesRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var purchaseOrderInvoices = record as PurchaseOrderInvoices;
             if (purchaseOrderInvoices != null)
             {
@@ -5896,6 +6004,7 @@ p => p.SortDirection);
 
         public void ApprovePayRaiseRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var userPayRaiseHistory = record as UserPayRaiseHistory;
             if (userPayRaiseHistory != null)
             {
@@ -5965,6 +6074,7 @@ p => p.SortDirection);
 
         public void ApproveInvoiceRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var jti = record as JobTicketInvoice;
             if (jti != null)
             {
@@ -6015,6 +6125,7 @@ p => p.SortDirection);
 
         public void ApproveStandAloneInvoiceRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var jti = record as JobTicketInvoice;
             if (jti != null)
             {
@@ -6066,6 +6177,7 @@ p => p.SortDirection);
 
         public void ApproveEmployeeTransferRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var eth = record as EmployeeTransferHistory;
             if (eth != null)
             {
@@ -6113,6 +6225,7 @@ p => p.SortDirection);
 
         public void ApproveBundleRecord(object record, string currentUserName, bool IsNoRuleApply, bool IsWithoutRule)
         {
+            using var db = _tenantDbContextFactory.Create();
             var eth = record as Bundle;
             if (eth != null)
             {
@@ -6165,6 +6278,7 @@ p => p.SortDirection);
         //Method To Send Notification to Users
         public bool SendInAppNotificationsForUser(SendNotificationViewModel model, List<Guid> notifyUserIds = null)
         {
+            using var db = _tenantDbContextFactory.Create();
             try
             {
                 if (string.IsNullOrWhiteSpace(model.Message) && (notifyUserIds == null || notifyUserIds.Count == 0))
@@ -6219,6 +6333,7 @@ p => p.SortDirection);
 
         public void SendApprovalEmail(string approvalTypeName, object record, List<Guid> notifyUserIds)
         {
+            using var db = _tenantDbContextFactory.Create();
             switch (approvalTypeName)
             {
                 case CommonString.ItemCodeApproval:
@@ -6479,6 +6594,7 @@ p => p.SortDirection);
 
         public void EmailSendApproval(string ApprovalTypeName, string SubjectText, List<Guid> notifyUserIds = null)
         {
+            using var db = _tenantDbContextFactory.Create();
             var userEmails = db.Users.Where(p => notifyUserIds.Contains(p.ID) && p.Status != (int)StatusEnum.Deleted).Select(p => p.EmailId).ToList();
             var commaSeparatedEmails = string.Join(",", userEmails);
 
@@ -6962,6 +7078,7 @@ p => p.SortDirection);
 
         public ApiResponseModel GetIconNotificationList(Guid requestedId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -7025,6 +7142,7 @@ p => p.SortDirection);
 
         public ApiResponseModel CheckOpenPOCriteriaStatus(Guid purchaseOrderId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -7236,6 +7354,7 @@ p => p.SortDirection);
 
         public bool UpdatePOCriteriaStatus(Guid PurchaseOrderId, int value)
         {
+            using var db = _tenantDbContextFactory.Create();
             try
             {
                 PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == PurchaseOrderId);
@@ -7257,6 +7376,7 @@ p => p.SortDirection);
 
         public DataTable ToDataTable<T>(List<T> items)
         {
+            using var db = _tenantDbContextFactory.Create();
             DataTable dataTable = new DataTable(typeof(T).Name);
             PropertyInfo[] Props = typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance);
 
@@ -7294,6 +7414,7 @@ p => p.SortDirection);
         }
         public ApiResponseModel GetCustomersByBranchIds(List<long> branchIds)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -7337,6 +7458,7 @@ p => p.SortDirection);
         }
         public List<SelectListItem> GetSubCustomersByParent(long parentCustomerId)
         {
+            using var db = _tenantDbContextFactory.Create();
             try
             {
                 var subCustomers = (from c in db.Customer

@@ -96,13 +96,13 @@ namespace Rogue.API.Repository
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllBaseUnitOfMeasure(SearchRequestModel searchRequest)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 BaseUnitOfMeasureViewModelData baseUnitOfMeasureViewModelData = new BaseUnitOfMeasureViewModelData();
                 IQueryable<BaseUnitOfMeasureViewModel> baseUnitOfMeasureViewModel = (from bum in db.BaseUnitOfMeasureMaster
@@ -145,6 +145,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetBaseUnitOfMeasure(Guid baseUnitOfMeasureId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -193,6 +194,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveBaseUnitOfMeasure(BaseUnitOfMeasureViewModel request)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -244,6 +246,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteBaseUnitOfMeasure(Guid baseUnitOfMeasureId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -286,6 +289,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 BaseUnitOfMeasureViewModel baseUnitOfMeasureViewModel = new BaseUnitOfMeasureViewModel
                 {
                     ListOfUnitOfMeasureType = (from atm in db.UnitOfMeasureTypeMaster
@@ -308,6 +312,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel FillBaseUnitOfMeasure(Guid measureTypeId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -345,6 +350,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel BaseUnitNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -381,6 +387,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel MeasureTypeNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {

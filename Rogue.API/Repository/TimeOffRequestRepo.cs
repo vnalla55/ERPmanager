@@ -125,7 +125,6 @@ namespace Rogue.API.Repository
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
 
         }
 

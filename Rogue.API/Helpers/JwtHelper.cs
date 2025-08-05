@@ -51,28 +51,72 @@ namespace Rogue.API.Helpers
         /// </summary>  
         /// <param name="userInfo"></param>  
         /// <returns></returns>  
+        //public string GenerateJSONWebToken(UserModel userInfo)
+        //{
+        //    var Key = _config.GetValue<string>("AppSettings:Secret");
+        //    var Issuer = _config.GetValue<string>("BaseAPIURL");
+        //    var audience = _config.GetValue<string>("WebBaseUrl");
+        //    var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Key));
+        //    var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+        //    var permClaims = new List<Claim>();
+        //    permClaims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()));
+        //    permClaims.Add(new Claim("UserId", userInfo.ID.ToString()));
+        //    permClaims.Add(new Claim("FirstName", userInfo.FirstName));
+        //    permClaims.Add(new Claim("LastName", userInfo.LastName));
+        //    permClaims.Add(new Claim("EmailId", userInfo.EmailId.ToLower()));
+
+        //    var token = new JwtSecurityToken(Issuer,
+        //      audience,
+        //      permClaims,
+        //      expires: DateTime.Now.AddMinutes(!string.IsNullOrEmpty(_config.GetSection("TokenExpirationTimeout").Value) ?
+        //        double.Parse(_config.GetSection("TokenExpirationTimeout").Value) :
+        //        60),
+        //      signingCredentials: credentials);
+
+        //    return new JwtSecurityTokenHandler().WriteToken(token);
+        //}
         public string GenerateJSONWebToken(UserModel userInfo)
         {
             var Key = _config.GetValue<string>("AppSettings:Secret");
             var Issuer = _config.GetValue<string>("BaseAPIURL");
             var audience = _config.GetValue<string>("WebBaseUrl");
+
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Key));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            var permClaims = new List<Claim>();
-            permClaims.Add(new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()));
-            permClaims.Add(new Claim("UserId", userInfo.ID.ToString()));
-            permClaims.Add(new Claim("FirstName", userInfo.FirstName));
-            permClaims.Add(new Claim("LastName", userInfo.LastName));
-            permClaims.Add(new Claim("EmailId", userInfo.EmailId.ToLower()));
+            var permClaims = new List<Claim>
+    {
+        new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+        new Claim("UserId", userInfo.ID.ToString()),
+        new Claim("FirstName", userInfo.FirstName ?? string.Empty),
+        new Claim("LastName", userInfo.LastName ?? string.Empty),
+        new Claim("EmailId", userInfo.EmailId?.ToLower() ?? string.Empty)
+    };
 
-            var token = new JwtSecurityToken(Issuer,
-              audience,
-              permClaims,
-              expires: DateTime.Now.AddMinutes(!string.IsNullOrEmpty(_config.GetSection("TokenExpirationTimeout").Value) ?
-                double.Parse(_config.GetSection("TokenExpirationTimeout").Value) :
-                60),
-              signingCredentials: credentials);
+            //Multi‑tenancy claims
+            if (userInfo.TenantId.HasValue)
+                permClaims.Add(new Claim("TenantId", userInfo.TenantId.Value.ToString()));
+
+            if (!string.IsNullOrEmpty(userInfo.TenantName))
+                permClaims.Add(new Claim("TenantName", userInfo.TenantName));
+
+            //Add Roles
+            if (userInfo.userRoles != null)
+            {
+                foreach (var role in userInfo.userRoles)
+                {
+                    permClaims.Add(new Claim(ClaimTypes.Role, role));
+                }
+            }
+
+            var token = new JwtSecurityToken(
+                issuer: Issuer,
+                audience: audience,
+                claims: permClaims,
+                expires: DateTime.Now.AddMinutes(!string.IsNullOrEmpty(_config["TokenExpirationTimeout"])? double.Parse(_config["TokenExpirationTimeout"])
+                        : 60),
+                signingCredentials: credentials);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }

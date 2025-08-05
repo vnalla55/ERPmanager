@@ -151,7 +151,6 @@ namespace Rogue.API.Repository
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllJobTicketTax(SearchRequestModel searchRequest)

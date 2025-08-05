@@ -152,7 +152,6 @@ namespace Rogue.API.Repository
             _ApprovalsRequests = approvalsRequests;
             _quickbookRepository = quickbookRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetExpenseList(SearchRequestModel searchRequest)

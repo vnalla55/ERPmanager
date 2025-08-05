@@ -90,7 +90,6 @@ namespace Rogue.API.Repository
             _logger = logger;
             _BillDotComRepository = billDotComRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel SavePaymentTerm(PaymentTermViewModel request, Guid currentUserId)

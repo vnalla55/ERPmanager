@@ -87,13 +87,13 @@ namespace Rogue.API.Repository
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllAccountDetailType(SearchRequestModel searchRequest)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 AccountDetailTypeViewModelData accountDetailTypeViewModelData = new AccountDetailTypeViewModelData();
                 IQueryable<AccountDetailTypeViewModel> accountDetailTypeViewModel = (from dtm in db.AccountDetailTypeMaster
@@ -139,6 +139,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAccountDetailType(Guid accountDetailTypeId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -186,6 +187,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveAccountDetailType(AccountDetailTypeViewModel request)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -238,6 +240,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 AccountDetailTypeViewModel accountDetailTypeViewModel = new AccountDetailTypeViewModel
                 {
                     ListOfAccountDetailType = (from atm in db.AccountTypeMaster
@@ -260,6 +263,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteAccountDetailType(Guid accountDetailTypeId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -300,6 +304,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel FillAccountDetailType(Guid accountTypeId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -337,6 +342,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel AccountTypeFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {

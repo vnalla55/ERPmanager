@@ -1448,7 +1448,6 @@ namespace Rogue.API.Repository
             _ApprovalsRequests = approvalsRequests;
             _billDotComRepo = billDotComRepo;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
 
         }
 

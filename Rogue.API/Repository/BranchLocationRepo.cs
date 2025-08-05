@@ -135,7 +135,6 @@ namespace Rogue.API.Repository
             _quickbookRepository = quickbookRepository;
             _BillDotComRepository = billDotComRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllBranchLocation(SearchRequestModel searchRequest)

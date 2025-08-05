@@ -94,8 +94,6 @@ namespace Rogue.API.Repository
             _hostEnvironment = environment;
             _configuration = configuration;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
-
         }
 
         public ProjectInvoiceViewModel AddProjectInvoice(AddProjectInvoiceViewModel request)

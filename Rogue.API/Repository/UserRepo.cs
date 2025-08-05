@@ -94,6 +94,7 @@ namespace Rogue.API.Repository
         /// </returns>
         ApiResponseModel Login(SignInViewModel model);
 
+        UserModel LoadTenantUserData(Guid masterUserId, Guid tenantId);
         /// <summary>
         /// Check user emailId or username duplicate exist or not in database
         /// </summary>
@@ -465,7 +466,7 @@ namespace Rogue.API.Repository
             _ApprovalsRequests = approvalsRequests;
             _quickbookRepository = quickbookRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
+            //db = _tenantDbContextFactory.Create();
             _masterDb = masterDb;
         }
 
@@ -473,6 +474,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 EmployeeCertificateListViewModelData employeeCertificateListViewModelData = new EmployeeCertificateListViewModelData();
                 List<EmployeeCertificateListViewModel> model = new List<EmployeeCertificateListViewModel>();
@@ -512,6 +514,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 UserModelData userModelData = new UserModelData();
                 UserListModel userListModel = new UserListModel
@@ -668,6 +671,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUser(Guid Id)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1253,6 +1257,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUserById(Guid Id)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1331,6 +1336,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAvailableAssetList(Guid userId, List<Guid> assignAssetIds)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1370,6 +1376,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 using IDbContextTransaction transaction = db.Database.BeginTransaction();
                 try
                 {
@@ -2143,6 +2150,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel CreateOrUpdate(UserViewModel request, string changesMadeBy)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2324,6 +2332,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteUser(string Id)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2393,7 +2402,7 @@ namespace Rogue.API.Repository
                     _masterDb.Entry(masterUser).State = EntityState.Modified;
                     _masterDb.SaveChanges();
 
-                    // Map to UserModel (what rest of system expects)
+                    // Map to UserModel
                     UserModel userModel = new UserModel
                     {
                         ID = masterUser.Id,
@@ -2423,81 +2432,100 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        //public UserModel LoadTenantUserData(Guid masterUserId, Guid tenantId)
-        //{
-        //    using var tenantDb = db.Create(tenantId);
+        public UserModel LoadTenantUserData(Guid masterUserId, Guid tenantId)
+        {
+            using var tenantDb = _tenantDbContextFactory.Create(tenantId);
 
-        //    var tenantUser = tenantDb.Users.FirstOrDefault(u => u.MasterUserId == masterUserId);
-        //    if (tenantUser == null)
-        //        throw new Exception("User not found in tenant DB");
+            var tenantUser = tenantDb.Users.FirstOrDefault(u => u.MasterUserId == masterUserId);
+            if (tenantUser == null)
+                throw new Exception("User not found in tenant DB");
 
-        //    // Roles
-        //    var userRoles = (from urm in tenantDb.UserRoleMapping
-        //                     join r in tenantDb.Role on urm.RoleId equals r.RoleId
-        //                     where urm.UserId == tenantUser.ID && r.Status == (int)StatusEnum.Active
-        //                     select r.RoleName).ToList();
+            // Roles
+            var userRoles = (from urm in tenantDb.UserRoleMapping
+                             join r in tenantDb.Role on urm.RoleId equals r.RoleId
+                             where urm.UserId == tenantUser.ID && r.Status == (int)StatusEnum.Active
+                             select r.RoleName).ToList();
 
-        //    // Menu permissions
-        //    var roleIds = (from urm in tenantDb.UserRoleMapping
-        //                   where urm.UserId == tenantUser.ID
-        //                   select urm.RoleId).ToList();
+            // Menu Permissions
+            var roleIds = (from urm in tenantDb.UserRoleMapping
+                           where urm.UserId == tenantUser.ID
+                           select urm.RoleId).ToList();
 
-        //    var menuPermissions = (from rpm in tenantDb.RolePermission
-        //                           join mi in tenantDb.MenuItem on rpm.MenuItemId equals mi.MenuItemId
-        //                           join mia in tenantDb.MenuItemAction on rpm.MenuItemActionId equals mia.MenuItemActionId
-        //                           join pmi in tenantDb.MenuItem on mi.ParentID equals pmi.MenuItemId into parent
-        //                           from parentMenu in parent.DefaultIfEmpty()
-        //                           where roleIds.Contains(rpm.RoleId)
-        //                           select new MenuItemPermissions
-        //                           {
-        //                               RoleId = rpm.RoleId,
-        //                               MenuItemActionName = mia.ActionName,
-        //                               MenuItemName = mi.MenuItemName,
-        //                               MenuItemView = mi.MenuItemView,
-        //                               MenuItemID = rpm.MenuItemId,
-        //                               MenuItemController = mi.MenuItemController,
-        //                               MenuItemActionId = rpm.MenuItemActionId,
-        //                               IsAccess = rpm.IsAccess,
-        //                               SortOrder = mi.SortOrder,
-        //                               ParentID = mi.ParentID,
-        //                               ParentMenuName = parentMenu.MenuItemName
-        //                           }).ToList();
+            var menuPermissions = (from rpm in tenantDb.RolePermission
+                                   join mi in tenantDb.MenuItem on rpm.MenuItemId equals mi.MenuItemId
+                                   join mia in tenantDb.MenuItemAction on rpm.MenuItemActionId equals mia.MenuItemActionId
+                                   join pmi in tenantDb.MenuItem on mi.ParentID equals pmi.MenuItemId into parent
+                                   from parentMenu in parent.DefaultIfEmpty()
+                                   where roleIds.Contains(rpm.RoleId)
+                                   select new MenuItemPermissions
+                                   {
+                                       RoleId = rpm.RoleId,
+                                       MenuItemActionName = mia.ActionName,
+                                       MenuItemName = mi.MenuItemName,
+                                       MenuItemView = mi.MenuItemView,
+                                       MenuItemID = rpm.MenuItemId,
+                                       MenuItemController = mi.MenuItemController,
+                                       MenuItemActionId = rpm.MenuItemActionId,
+                                       IsAccess = rpm.IsAccess,
+                                       SortOrder = mi.SortOrder,
+                                       ParentID = mi.ParentID,
+                                       ParentMenuName = parentMenu.MenuItemName
+                                   }).ToList();
 
-        //    // Theme config
-        //    var config = tenantDb.ApplicationConfiguration.FirstOrDefault();
-        //    var themeColor = config == null ? null : new AppConfigThemeColorModel
-        //    {
-        //        HeaderColor = config.HeaderColor,
-        //        HeaderIconColor = config.HeaderIconColor,
-        //        MenuLinkColor = config.MenuLinkColor,
-        //        MenuButtonColor = config.MenuButtonColor,
-        //        MenuFontColor = config.MenuFontColor,
-        //        ButtonFontColor = config.ButtonFontColor,
-        //        NavigationLink = config.NavigationLink,
-        //        ActionIconGrid = config.ActionIconGrid,
-        //        PrimaryButtonColor = config.PrimaryButtonColor,
-        //        PrimaryButtonHover = config.PrimaryButtonHover,
-        //        SideMenuBackgroundColor = config.SideMenuBackgroundColor
-        //    };
+            // Theme Config
+            var config = tenantDb.ApplicationConfiguration.FirstOrDefault();
+            var themeColor = config == null ? null : new AppConfigThemeColorModel
+            {
+                HeaderColor = config.HeaderColor,
+                HeaderIconColor = config.HeaderIconColor,
+                MenuLinkColor = config.MenuLinkColor,
+                MenuButtonColor = config.MenuButtonColor,
+                MenuFontColor = config.MenuFontColor,
+                ButtonFontColor = config.ButtonFontColor,
+                NavigationLink = config.NavigationLink,
+                ActionIconGrid = config.ActionIconGrid,
+                PrimaryButtonColor = config.PrimaryButtonColor,
+                PrimaryButtonHover = config.PrimaryButtonHover,
+                SideMenuBackgroundColor = config.SideMenuBackgroundColor
+            };
 
-        //    return new UserModel
-        //    {
-        //        ID = tenantUser.ID,
-        //        FirstName = tenantUser.FirstName,
-        //        LastName = tenantUser.LastName,
-        //        EmailId = tenantUser.EmailId,
-        //        ProfilePhoto = tenantUser.ProfilePhoto,
-        //        LastLoginTime = tenantUser.LastLoginTime,
-        //        userRoles = userRoles,
-        //        MenuPermissions = menuPermissions,
-        //        AppConfigLogo = config?.LogoUrl,
-        //        AppConfigThemeColor = themeColor
-        //    };
-        //}
+            string appconfigFullUrl;
+            if (string.IsNullOrEmpty(config?.LogoUrl))
+            {
+                appconfigFullUrl = "/images/NoImage103x52.png";
+            }
+            else
+            {
+                SaveDoc doc = new SaveDoc();
+                appconfigFullUrl = _configuration.GetSection("BaseAPIURL").Value
+                    + doc.GetImageURL(config.LogoUrl, ImageTypeEnum.ApplicationconfigurationLogo);
+            }
+
+
+            var tenant = _masterDb.Tenants.FirstOrDefault(t => t.Id == tenantId);
+
+            return new UserModel
+            {
+                ID = tenantUser.ID,
+                FirstName = tenantUser.FirstName,
+                LastName = tenantUser.LastName,
+                EmailId = tenantUser.EmailId,
+                ProfilePhoto = tenantUser.ProfilePhoto,
+                LastLoginTime = tenantUser.LastLoginTime,
+                userRoles = userRoles,
+                MenuPermissions = menuPermissions,
+                //AppConfigLogo = config?.LogoUrl,
+                AppConfigLogo = appconfigFullUrl,
+                AppConfigThemeColor = themeColor,
+                TenantId = tenantId,
+                TenantName = tenant?.TenantKey
+            };
+        }
         public UserModel Add(Guid currentUserId, long branchId)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 List<SelectListItem> yesNoList = new List<SelectListItem>
                 {
                     new SelectListItem{ Text="Yes", Value = "Yes" },
@@ -2670,6 +2698,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 UserViewModel userModel = new UserViewModel();
                 userModel.Roles = (from r in db.Role
                                    where r.Status == (int)StatusEnum.Active
@@ -2693,6 +2722,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 UserModel userViewModel = new UserModel();
                 userViewModel.ListOfSupervisor = (from u in db.Users
                                                   join ur in db.UserRoleMapping on u.ID equals ur.UserId
@@ -2757,6 +2787,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 bool Isdup = false;
                 if (Id != Guid.Empty)
                     Isdup = db.Users.Any(p => (p.EmailId.ToLower() == emailId.ToLower() /*|| p.UserName == UserName*/) && p.ID != Id && p.Status != (int)StatusEnum.Deleted);
@@ -2775,6 +2806,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 return (from r in db.Role
                         where r.Status != (int)StatusEnum.Deleted
                         orderby r.RoleName ascending
@@ -2793,6 +2825,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ChangePassword(ChangePasswordViewModel request, Guid currentUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2834,6 +2867,7 @@ namespace Rogue.API.Repository
         //For SuperAdmin Use
         public ApiResponseModel ResetUserPassword(ResetUserPasswordViewModel request, Guid currentUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2880,6 +2914,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3020,6 +3055,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ChangeApprovedStatusPR(ApproveRejectViewModel request, Guid adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3065,6 +3101,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ChangeApprovedStatusET(ApproveRejectViewModel request, Guid adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3112,6 +3149,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 SaveDoc doc = new SaveDoc();
                 UserCertificateMappingViewModel userCertificatesMappingViewModel = (from usm in db.EmployeeCertificatesMapping
                                                                                     where usm.EmployeeId == userId && usm.CertificateMappingId == certificatesMappingId
@@ -3136,6 +3174,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 UserLoginHistoryViewModelData userLoginHistoryViewModelData = new UserLoginHistoryViewModelData();
                 IQueryable<UserLoginHistoryViewModel> userLoginHistoryViewModels = (from ulh in db.UserLoginHistory
@@ -3174,6 +3213,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 bool IsEmailExist = false;
                 bool isUserIsDriver = db.Users.FirstOrDefault(p => p.Status != (int)StatusEnum.Deleted && p.EmailId == email).IsDriver;
                 if (isUserIsDriver)
@@ -3199,6 +3239,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
@@ -3237,6 +3278,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
                 {
                     response.Code = (int)HttpStatusCode.BadRequest;
@@ -3309,6 +3351,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUsersByEmployeeTitleId(List<Guid> employeeTitleId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3365,6 +3408,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel AddEditDocument(Guid userId, Guid detailTableId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3427,6 +3471,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel AddUserPerformanceReview(Guid userId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3475,6 +3520,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveUserPerformanceReview(UserPerformanceReviewViewModel request, bool IsReviewed)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3626,6 +3672,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUserPerformanceReview(Guid id)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3719,6 +3766,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUserSystemExportData(Guid id)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3759,6 +3807,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 EmployeeUserViewModelData employeeUserViewModelData = new EmployeeUserViewModelData();
                 IQueryable<EmployeeUserViewModel> employeeUsers = (from u in db.Users
@@ -3815,6 +3864,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 DriverUserViewModelData driverUserViewModelData = new DriverUserViewModelData();
                 IQueryable<DriverUserViewModel> driverUsers = (from u in db.Employee
@@ -3871,6 +3921,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 User user = db.Users.FirstOrDefault(p => p.ID == model.Id && p.Status != (int)StatusEnum.Deleted);
                 if (user != null)
                 {
@@ -3903,6 +3954,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 var ListOfFilter = (from usm in db.UserCertificatesMapping
                                     join u in db.Users on usm.UserId equals u.ID
                                     orderby usm.SubmittedDate descending
@@ -3935,6 +3987,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel EmployeeCertificateFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -3969,6 +4022,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel EmployeeCertificateBranchFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4006,6 +4060,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel EmployeeCertificateDepartmentFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4044,6 +4099,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel EmployeeListEmployeeNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4083,6 +4139,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel EmployeeListSupervisorFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4124,6 +4181,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel EmployeeListAssignedUserFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4165,6 +4223,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel EmployeeListEmployeeTitleFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4207,6 +4266,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DriverListDriverNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4242,6 +4302,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel DriverListSupervisorFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4279,6 +4340,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel DriverListAssignedUserFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4316,6 +4378,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel DriverListEmployeeTitleFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4358,6 +4421,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUserListUserNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4398,6 +4462,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUserListFullNameFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4432,6 +4497,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUserListEmailFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4467,6 +4533,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUserListPhoneNoFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4502,6 +4569,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAuthLogListEmailFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4535,6 +4603,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAuthLogListIPFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4570,7 +4639,7 @@ namespace Rogue.API.Repository
         {
             try
             {
-
+                using var db = _tenantDbContextFactory.Create();
                 UserProfileViewModel userModel = new UserProfileViewModel();
                 SaveDoc doc = new SaveDoc();
 
@@ -4631,6 +4700,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveMyProfile(UserProfileViewModel request)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -4695,6 +4765,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ActivateUsers(List<Guid> ids)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {

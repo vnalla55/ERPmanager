@@ -8,7 +8,7 @@ namespace Rogue.Common.DBModels
     {
         [Key]
         public Guid ID { get; set; }
-
+        public Guid? MasterUserId { get; set; }
         public string FirstName { get; set; }
 
         public string LastName { get; set; }

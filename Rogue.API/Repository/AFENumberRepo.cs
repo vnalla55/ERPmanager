@@ -163,13 +163,13 @@ namespace Rogue.API.Repository
             _commonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllAFENumbers(SearchRequestModel searchRequest)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 AFENumberViewModelData aFENumberViewModelData = new AFENumberViewModelData();
                 List<AFENumberViewModel> model = new List<AFENumberViewModel>();
@@ -241,6 +241,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAllClosedAFENumbers(SearchRequestModel searchRequest)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -276,6 +277,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAFENumber(string aFENumberId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -532,6 +534,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel SaveAFENumber(AFENumberViewModel request, string currentUserName)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -726,6 +729,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteAFENumber(string aFENumberId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -779,6 +783,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel AllDelete(List<Guid> ids)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -837,6 +842,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 AFENumberViewModel afeNumberViewModel = new AFENumberViewModel
                 {
                     ListOfBranch = (from blm in db.BranchLocationCustomerMapping
@@ -862,6 +868,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, string adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -978,6 +985,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 bool Isdup = false;
                 if (aFENumberId != Guid.Empty)
                     Isdup = db.AFENumber.Any(p => p.CustomerId == customerId && p.AFENumberOrAFEProperty == AfeNumber && p.AFENumberId != aFENumberId && p.Status != (int)StatusEnum.Deleted);
@@ -994,6 +1002,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAllCustomersList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1036,6 +1045,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 var subCustomers = (from c in db.Customer
                                     where c.Status == (int)StatusEnum.Active
                                           && c.IsSubCustomer == true
@@ -1058,6 +1068,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAllJTOrderBy()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1096,6 +1107,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetApproveBy()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1133,6 +1145,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAllJTAFE()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1169,6 +1182,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAllLeaseLocsList()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1215,6 +1229,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ImportExcelSave(List<AFENumberViewModel> request, Guid adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1255,6 +1270,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 if (subCustomerId <= 0)
                     return new List<object>();
 
@@ -1305,6 +1321,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveManualServiceItems(Guid afeNumberId, List<ImageCountUpdateViewModel> items, Guid leaseLocationId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1369,6 +1386,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel MinimumRequiredImages(bool isMinimumRequiredimages, string AfeNumberId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1436,6 +1454,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteImageCountItem(string AfeNumberProperty, string itemCodeId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1459,6 +1478,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel CloseAFENumber(Guid afeNumberId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1570,6 +1590,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 // Step 1: Get distinct ItemClassIds for the SubCustomer
                 var itemClassIds = (from cps in db.CustomerPriceSheet
                                     join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId

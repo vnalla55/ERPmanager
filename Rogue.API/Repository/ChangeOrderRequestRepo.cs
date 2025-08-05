@@ -433,7 +433,6 @@ namespace Rogue.API.Repository
             _commonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
 
         }
 

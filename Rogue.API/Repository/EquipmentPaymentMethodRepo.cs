@@ -113,7 +113,6 @@ namespace Rogue.API.Repository
             _quickbookRepository = quickbookRepository;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllEquipmentPaymentMethod(SearchRequestModel searchRequest)

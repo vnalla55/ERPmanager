@@ -36,7 +36,6 @@ namespace Rogue.API.Repository
             _billDotComRepository = billDotComRepository;
             _azureEmailServiceRepo = azureEmailServiceRepo;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public void RunCronJobs()

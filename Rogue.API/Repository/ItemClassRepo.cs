@@ -105,7 +105,6 @@ namespace Rogue.API.Repository
             _BillDotComRepository = billDotComRepository;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllItemClass(SearchRequestModel searchRequest)

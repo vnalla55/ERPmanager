@@ -212,18 +212,19 @@ namespace Rogue.API.Repository
         private readonly ICommonRepo _CommonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
         private readonly IQuickbookRepository _quickbookRepository;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public EmployeeRepo(ILogger<EmployeeRepo> logger, IConfiguration configuration, IHostEnvironment hostingEnvironment, RogueDbContext _db, IEmailHelper emailHelper, IWebHostEnvironment environment, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository)
+        public EmployeeRepo(ILogger<EmployeeRepo> logger, IConfiguration configuration, IHostEnvironment hostingEnvironment, RogueDbContext _db, IEmailHelper emailHelper, IWebHostEnvironment environment, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, IQuickbookRepository quickbookRepository, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
             _configuration = configuration;
             _hostingEnvironment = hostingEnvironment;
             _emailHelper = emailHelper;
-            db = _db;
             _hostEnvironment = environment;
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _quickbookRepository = quickbookRepository;
+            _tenantDbContextFactory = tenantDbContextFactory;
         }
 
         public ApiResponseModel GetEmployeeCertificateList(SearchRequestModel searchRequest)

@@ -43,7 +43,6 @@ namespace Rogue.API.Repository
             _quickbookRepository = quickbookRepository;
             _billDotComRepository = billDotComRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public async Task<ApiResponseModel> SaveVendorPayment(PaymentInformationViewModel request)

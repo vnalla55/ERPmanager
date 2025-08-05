@@ -106,7 +106,6 @@ namespace Rogue.API.Repository
             _logger = logger;
             _hostEnvironment = environment;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
 

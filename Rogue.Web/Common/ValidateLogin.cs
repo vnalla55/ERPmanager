@@ -33,7 +33,7 @@ namespace Rogue.Web.Common
         public override void OnActionExecuting(ActionExecutingContext filterContext)
         {
             var currentId = (filterContext.HttpContext.User.Identity as ClaimsIdentity);
-            if (UserSession.MenuPermissions == null || UserSession.HttpContext == null || currentId.Claims.Count() <= 0 || currentId.FindFirst("Role").Value != "RogueUser")
+            if (UserSession.MenuPermissions == null || UserSession.HttpContext == null || currentId.Claims.Count() <= 0 || !currentId.Claims.Any(c => c.Type == ClaimTypes.Role))
             {
                 var controller = filterContext.Controller as Controller;
                 if (controller != null)

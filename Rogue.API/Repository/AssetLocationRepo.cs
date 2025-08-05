@@ -77,13 +77,13 @@ namespace Rogue.API.Repository
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllAssetLocation(SearchRequestModel searchRequest)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 AssetLocationViewModelData assetLocationViewModelData = new AssetLocationViewModelData();
                 IQueryable<AssetLocationViewModel> assetLocationViewModel = (from al in db.AssetLocation
@@ -129,6 +129,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAssetLocation(Guid assetLocationId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -179,6 +180,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveAssetLocation(AssetLocationViewModel request, string changesMadeBy)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -235,6 +237,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 AssetLocationViewModel assetLocationViewModel = new AssetLocationViewModel
                 {
                     ListOfBranchLocation = (from bl in db.BranchLocation
@@ -257,6 +260,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteAssetLocation(Guid assetLocationId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -330,6 +334,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {

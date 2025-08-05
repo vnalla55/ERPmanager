@@ -357,6 +357,14 @@ namespace Rogue.API.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.ToTable("User");
+                entity.Property(e => e.MasterUserId)
+                      .HasColumnName("MasterUserId")
+                      .HasColumnType("uniqueidentifier")
+                      .IsRequired(false);
+            });
             modelBuilder.Entity<User>().ToTable<User>("User");
             modelBuilder.Entity<PurchaseOrderDetail_Audit>().HasNoKey();
             modelBuilder.Entity<PurchaseOrderTaxDetail_Audit>().HasNoKey();

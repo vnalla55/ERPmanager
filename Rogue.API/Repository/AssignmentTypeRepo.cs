@@ -69,13 +69,13 @@ namespace Rogue.API.Repository
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllAssignmentType(SearchRequestModel searchRequest)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 AssignmentTypeViewModelData assignmentTypeViewModelData = new AssignmentTypeViewModelData();
                 IQueryable<AssignmentTypeViewModel> assignmentTypeViewModel = (from e in db.AssignmentType
@@ -111,6 +111,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAssignmentType(Guid assignmentTypeId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -148,6 +149,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveAssignmentType(AssignmentTypeViewModel request)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -187,6 +189,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 bool Isdup = false;
                 if (assignmentTypeId != Guid.Empty)
                     Isdup = db.AssignmentType.Any(p => p.AssignmentTypeName == assignmentTypeName && p.AssignmentTypeId != assignmentTypeId && p.Status != (int)StatusEnum.Deleted);
@@ -206,6 +209,7 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 int usedCount = 0;
                 string message = "";
                 usedCount = db.AssignAsset.Count(p => p.IsDeleted == false && p.AssignmentTypeId == assignmentTypeId);

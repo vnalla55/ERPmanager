@@ -79,13 +79,13 @@ namespace Rogue.API.Repository
         {
             _logger = logger;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllAccountType(SearchRequestModel searchRequest)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 AccountTypeViewModelData accountTypeViewModelData = new AccountTypeViewModelData();
                 IQueryable<AccountTypeViewModel> accountTypeViewModel = (from atm in db.AccountTypeMaster
@@ -127,6 +127,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 AccountTypeViewModelData accountTypeViewModelData = new AccountTypeViewModelData();
                 IQueryable<AccountTypeViewModel> accountTypeViewModel = (from atm in db.AccountTypeMaster
@@ -167,6 +168,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 AccountTypeViewModel accountTypeViewModel = new AccountTypeViewModel
                 {
                     ListOfParentAccountType = (from atm in db.AccountTypeMaster
@@ -189,6 +191,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetAccountType(Guid accountTypeId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -241,6 +244,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveAccountType(AccountTypeViewModel request)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -293,6 +297,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteAccountType(Guid accountTypeId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {

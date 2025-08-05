@@ -83,13 +83,13 @@ namespace Rogue.API.Repository
             _billDotComRepo = billDotComRepo;
             _quickbookRepository = quickbookRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetApprovalsRequestsRepoList(SearchRequestModel searchRequest, Guid currentUserId)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 ApprovalsRequestsListViewModelData workFlowApprovalListViewModelData = new ApprovalsRequestsListViewModelData();
                 List<ApprovalsRequestsListViewModel> model = new List<ApprovalsRequestsListViewModel>();
@@ -127,6 +127,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ApprovalTypeFilter(Guid currentUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -199,6 +200,7 @@ namespace Rogue.API.Repository
         #region Change Approve Status Approval Type wise
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId, string approvalTypeName, bool IsDirectSuperAdmin, bool IsVendor)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -332,6 +334,7 @@ namespace Rogue.API.Repository
 
         private ApiResponseModel ApprovalTypeChangeStatus(object record, ApproveRejectViewModel request, ApprovalRequest approvalRequest, UserModel userRequiredInfo, WorkFlowApprovalRequest wfrequest, bool IsSuperAdmin, string approvaltypename)
         {
+            using var db = _tenantDbContextFactory.Create();
             using IDbContextTransaction transaction = db.Database.BeginTransaction();
             ApiResponseModel response = new ApiResponseModel();
 
@@ -633,6 +636,7 @@ namespace Rogue.API.Repository
 
         private bool UpdateStatus(string approvaltypename, object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsUpdateStatus = false;
 
             if (approvaltypename == CommonString.ItemCodeApproval)
@@ -782,6 +786,7 @@ namespace Rogue.API.Repository
 
         private bool ItemCodeStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -907,6 +912,7 @@ namespace Rogue.API.Repository
 
         private bool JobTicketStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1020,6 +1026,7 @@ namespace Rogue.API.Repository
 
         private bool ExpenseStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1093,6 +1100,7 @@ namespace Rogue.API.Repository
         #region Project Quote
         private bool ProjectQuotesStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1171,6 +1179,7 @@ namespace Rogue.API.Repository
 
         private bool LeaseLocationStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1244,6 +1253,7 @@ namespace Rogue.API.Repository
         #region AFE Number
         private bool AFENumberStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1301,6 +1311,7 @@ namespace Rogue.API.Repository
         #region Bid Class
         private bool BidClassStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1356,6 +1367,7 @@ namespace Rogue.API.Repository
         #region Bid Item
         private bool BidItemStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1412,6 +1424,7 @@ namespace Rogue.API.Repository
         #region Purchase Order
         private bool PurchaseOrderStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1489,6 +1502,7 @@ namespace Rogue.API.Repository
         #region Department
         private bool DepartmentStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1544,6 +1558,7 @@ namespace Rogue.API.Repository
         #region GLCode
         private bool GLCodeStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1626,6 +1641,7 @@ namespace Rogue.API.Repository
         #region Item Category
         private bool ItemCategoryStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1697,6 +1713,7 @@ namespace Rogue.API.Repository
         #region Item Class
         private bool ItemClassStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1781,6 +1798,7 @@ namespace Rogue.API.Repository
         #region JobCommissioner
         private bool JobCommissionerStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1891,6 +1909,7 @@ namespace Rogue.API.Repository
         #region Employee Title
         private bool EmployeeTitleStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -1946,6 +1965,7 @@ namespace Rogue.API.Repository
         #region User Role
         private bool UserRoleStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2001,6 +2021,7 @@ namespace Rogue.API.Repository
         #region Customer Rate
         private bool CustomerRateStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2086,6 +2107,7 @@ namespace Rogue.API.Repository
         #region Onboarding Profile Tempalate
         private bool OnboardingProfileStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2142,6 +2164,7 @@ namespace Rogue.API.Repository
         #region Time Off Request
         private bool TimeOffRequestStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             //using IDbContextTransaction transaction = db.Database.BeginTransaction();
 
@@ -2249,6 +2272,7 @@ namespace Rogue.API.Repository
         #region Payment Method
         private bool PaymentMethodStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2318,6 +2342,7 @@ namespace Rogue.API.Repository
         #region Add New Vendor
         private bool VendorStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2449,6 +2474,7 @@ namespace Rogue.API.Repository
         #region Change Orders
         private bool ChangeOrderStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2509,6 +2535,7 @@ namespace Rogue.API.Repository
         #region Asset
         private bool AssetStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2566,6 +2593,7 @@ namespace Rogue.API.Repository
         #region Asset Lease
         private bool AssetLeaseStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2623,6 +2651,7 @@ namespace Rogue.API.Repository
         #region Asset CheckOut
         private bool AssetCheckOutStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2680,6 +2709,7 @@ namespace Rogue.API.Repository
         #region Asset Location
         private bool AssetLocationStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2737,6 +2767,7 @@ namespace Rogue.API.Repository
         #region Asset Category
         private bool AssetCategoryStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2794,6 +2825,7 @@ namespace Rogue.API.Repository
         #region Add User [Employee]
         private bool UserStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2866,6 +2898,7 @@ namespace Rogue.API.Repository
         #region Add User [Employee]
         private bool EmployeeStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -2938,6 +2971,7 @@ namespace Rogue.API.Repository
         #region Pay Raise
         private bool PayRaiseStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -3026,6 +3060,7 @@ namespace Rogue.API.Repository
         #region Vendor Invoices
         private bool VendorInvoicesStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -3161,6 +3196,7 @@ namespace Rogue.API.Repository
         #region Invoices
         private bool InvoiceStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -3230,6 +3266,7 @@ namespace Rogue.API.Repository
         #region StandAlone Invoice
         private bool StandAloneInvoiceStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -3299,6 +3336,7 @@ namespace Rogue.API.Repository
         #region Employee Transfer
         private bool EmployeeTransferStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {
@@ -3364,6 +3402,7 @@ namespace Rogue.API.Repository
         #region Bundle
         private bool BundleStatus(object record, ApproveRejectViewModel request, UserModel userRequiredInfo, string approvedStatusText)
         {
+            using var db = _tenantDbContextFactory.Create();
             bool IsStatusUpdate = false;
             try
             {

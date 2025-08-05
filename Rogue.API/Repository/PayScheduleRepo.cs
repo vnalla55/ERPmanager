@@ -87,7 +87,6 @@ namespace Rogue.API.Repository
             _hostEnvironment = environment;
             _commonRepo = commonRepo;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllPaySchedule(SearchRequestModel searchRequest)

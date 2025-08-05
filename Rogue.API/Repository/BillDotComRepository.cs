@@ -124,11 +124,11 @@ namespace Rogue.API.Repository
             _configuration = configuration;
             _hostingEnvironment = hostingEnvironment;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         private BillDotComSettingModel GetBillDotComSettings()
         {
+            using var db = _tenantDbContextFactory.Create();
             BillDotComSettingModel billDotComSettingModel = new BillDotComSettingModel();
             var setting = db.Setting.ToList();
 
@@ -150,6 +150,7 @@ namespace Rogue.API.Repository
         #region Get Sync Setting
         public ApiResponseModel GetWriteToBillComSetting()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel apiResponse = new ApiResponseModel();
             try
             {
@@ -177,6 +178,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveSetting(SoloToBillDotComEnableViewModel model)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel apiResponse = new ApiResponseModel();
             try
             {
@@ -208,6 +210,7 @@ namespace Rogue.API.Repository
 
         public async Task<ApiResponseModel> LoginToBillDotComV2()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel res = new ApiResponseModel();
             try
             {
@@ -267,6 +270,7 @@ namespace Rogue.API.Repository
 
         public async Task<ApiResponseModel> LoginToBillDotComV3()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel res = new ApiResponseModel();
             try
             {
@@ -331,6 +335,7 @@ namespace Rogue.API.Repository
         #region Sync Bill Dot Com Vendor  - V3
         public async Task<ApiResponseModel> SyncBillDotComVendor(Guid currentUserId, string changesMadeBy)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel res = new ApiResponseModel();
             try
             {
@@ -430,6 +435,7 @@ namespace Rogue.API.Repository
             //{
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 foreach (var vendor in vendorList.results)
                 {
                     try
@@ -564,6 +570,7 @@ namespace Rogue.API.Repository
         #region Sync Bill Dot Com Users  - V2
         public async Task<ApiResponseModel> PeriodicSyncBillDotComUsersAdd()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel res = new ApiResponseModel();
             try
             {
@@ -709,6 +716,7 @@ namespace Rogue.API.Repository
 
         private void SaveBulkUserData(BillComUsersListResponse userList)
         {
+            using var db = _tenantDbContextFactory.Create();
             try
             {
                 foreach (var bcuser in userList.response_data)

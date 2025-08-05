@@ -43,13 +43,13 @@ namespace Rogue.API.Repository
             _configuration = configuration;
             _hostEnvironment = environment;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public void ReadMailAndAddProcessBill()
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 RecurringJob.RemoveIfExists("SoloManagerAzureEmailSync");
                 var azureSetting = GetAzureEmailSettings();
                 if (azureSetting != null)
@@ -370,6 +370,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 RecurringJob.RemoveIfExists("SoloManagerAzureCustomerInvoiceSync");
                 var azureSetting = GetAzureEmailSettings();
                 if (azureSetting != null)
@@ -477,6 +478,7 @@ namespace Rogue.API.Repository
 
         private AzureEmailSetting GetAzureEmailSettings()
         {
+            using var db = _tenantDbContextFactory.Create();
             AzureEmailSetting azureEmailSetting = new AzureEmailSetting();
             var setting = db.Setting.ToList();
 

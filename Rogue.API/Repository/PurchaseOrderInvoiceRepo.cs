@@ -167,7 +167,6 @@ namespace Rogue.API.Repository
             _ApprovalsRequests = approvalsRequests;
             _billDotComRepository = billDotComRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel UploadPOInvoice(VendorUploadedInvoiceViewModel request, string changesMadebyName, bool isCommentFromAdminPanel)

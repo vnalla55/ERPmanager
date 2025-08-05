@@ -73,7 +73,6 @@ namespace Rogue.API.Repository
             _hostEnvironment = environment;
             _emailHelper = emailHelper;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public string GenerateNewBatchNo()

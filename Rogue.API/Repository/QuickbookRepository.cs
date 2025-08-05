@@ -186,7 +186,6 @@ namespace Rogue.API.Repository
             _hostingEnvironment = hostingEnvironment;
             _cache = memoryCache;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         #region Refresh token

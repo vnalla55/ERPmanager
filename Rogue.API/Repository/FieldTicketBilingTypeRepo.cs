@@ -91,11 +91,12 @@ namespace Rogue.API.Repository
     {
         private readonly ILogger<FieldTicketBilingTypeRepo> _logger;
         public RogueDbContext db;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
-        public FieldTicketBilingTypeRepo(ILogger<FieldTicketBilingTypeRepo> logger, RogueDbContext _db)
+        public FieldTicketBilingTypeRepo(ILogger<FieldTicketBilingTypeRepo> logger, RogueDbContext _db, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
-            db = _db;
+            _tenantDbContextFactory = tenantDbContextFactory;
         }
 
         public ApiResponseModel GetAllFieldTicketBilingType(SearchRequestModel searchRequest)

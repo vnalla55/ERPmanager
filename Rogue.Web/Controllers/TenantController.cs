@@ -224,22 +224,76 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpPost]
+        //public async Task<IActionResult> SetTenant(Guid tenantId)
+        //{
+        //    var claims = new List<Claim>(User.Claims)
+        //    {
+        //        new Claim("TenantId", tenantId.ToString())
+        //    };
+
+        //    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        //    var principal = new ClaimsPrincipal(identity);
+
+        //    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+        //    // Save in session
+        //    UserSession.TenantId = tenantId;
+
+        //    return RedirectToAction("Index", "Dashboard");
+        //}
+        [HttpPost]
         public async Task<IActionResult> SetTenant(Guid tenantId)
         {
-            var claims = new List<Claim>(User.Claims)
+            var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+            // Call API to load tenant-specific user data
+            var response = _apiHelper.PostAsync("Login/LoadTenantUserData", JsonConvert.SerializeObject(tenantId), tokenValue);
+
+            if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
-                new Claim("TenantId", tenantId.ToString())
-            };
+                var result = JsonConvert.DeserializeObject<dynamic>(response.Data.ToString());
 
-            var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            var principal = new ClaimsPrincipal(identity);
+                var user = JsonConvert.DeserializeObject<UserModel>(result.User.ToString());
+                string tenantToken = result.Token;
 
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+                // Build NEW claims list (include both master claims + tenant claims)
+                var claims = new List<Claim>
+        {
+            new Claim("UserId", user.ID.ToString()),
+            new Claim("FullName", $"{user.FirstName} {user.LastName}"),
+            new Claim("Email", user.EmailId?.ToLower() ?? string.Empty),
+            new Claim("Profile", user.ProfilePhoto ?? string.Empty),
+            new Claim("Token", tenantToken),
+            new Claim("TenantId", tenantId.ToString()),
+            new Claim("TenantName", user.TenantName ?? string.Empty)
+        };
 
-            // Save in session
-            UserSession.TenantId = tenantId;
+                // Add roles as claims
+                if (user.userRoles != null)
+                {
+                    foreach (var role in user.userRoles)
+                    {
+                        claims.Add(new Claim(ClaimTypes.Role, role));
+                    }
+                }
 
-            return RedirectToAction("Index", "Dashboard");
+                var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                var principal = new ClaimsPrincipal(identity);
+
+                await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
+
+                // Save session values for UI
+                UserSession.TenantId = tenantId;
+                UserSession.MenuPermissions = user.MenuPermissions;
+                UserSession.UserRoles = user.userRoles;
+                UserSession.CompanyProfile = user.AppConfigLogo;
+                UserSession.ThemeColor = user.AppConfigThemeColor;
+
+                return RedirectToAction("Index", "Dashboard");
+            }
+
+            TempData["Error"] = "Unable to load tenant data";
+            return RedirectToAction("SelectTenant");
         }
     }
 }

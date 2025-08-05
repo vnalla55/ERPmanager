@@ -246,15 +246,15 @@ namespace Rogue.API.Repository
         public RogueDbContext db;
         private readonly ICommonRepo _CommonRepo;
         private readonly IApprovalsRequestsRepo _ApprovalsRequests;
+        private readonly TenantDbContextFactory _tenantDbContextFactory;
 
 
-        public CustomerPriceSheetRepo(ILogger<CustomerPriceSheetRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests)
+        public CustomerPriceSheetRepo(ILogger<CustomerPriceSheetRepo> logger, RogueDbContext _db, ICommonRepo commonRepo, IApprovalsRequestsRepo approvalsRequests, TenantDbContextFactory tenantDbContextFactory)
         {
             _logger = logger;
-            db = _db;
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
-
+            _tenantDbContextFactory = tenantDbContextFactory;
         }
 
         public ApiResponseModel GetAllCustomerPriceSheetDetail(SearchRequestModel searchRequest)

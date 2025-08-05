@@ -76,13 +76,13 @@ namespace Rogue.API.Repository
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllBidClass(SearchRequestModel searchRequest)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 BidClassMasterViewModelData bidClassMasterViewModelData = new BidClassMasterViewModelData();
                 IQueryable<BidClassMasterViewModel> bidClassMasterViewModel = (from bcm in db.BidClassMaster
@@ -126,6 +126,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveBidClass(BidClassMasterViewModel request, string changesMadeBy)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -179,6 +180,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetBidClass(Guid bidClassId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -222,6 +224,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteBidClass(Guid bidClassId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -272,6 +275,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetApproveBy()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -309,6 +313,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {

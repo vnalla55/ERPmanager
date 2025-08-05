@@ -118,7 +118,6 @@ namespace Rogue.API.Repository
             _hostingEnvironment = hostingEnvironment;
             _hostEnvironment = environment;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllCustomer(SearchRequestModel searchRequest)

@@ -69,7 +69,6 @@ namespace Rogue.API.Repository
             _logger = logger;
             db = _db;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetAllExpenseType(SearchRequestModel searchRequest)

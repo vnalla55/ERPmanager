@@ -134,5 +134,46 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
         #endregion
+
+        [Authorize]
+        [HttpPost("LoadTenantUserData")]
+        public IActionResult LoadTenantUserData([FromBody] Guid tenantId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                // Master user id comes from MasterDB login
+                var masterUserId = Guid.Parse(User.FindFirst("UserId").Value);
+
+                // Load tenant-specific data
+                var tenantUser = _userRepo.LoadTenantUserData(masterUserId, tenantId);
+
+                if (tenantUser == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = "User not found in tenant database.";
+                    return StatusCode(response.Code, response);
+                }
+
+                // Generate JWT with TenantId + Roles + Menu
+                var tokenString = _jwtHelper.GenerateJSONWebToken(tenantUser);
+
+                response.Data = new
+                {
+                    Token = tokenString,
+                    User = tenantUser,
+                    TenantId = tenantId
+                };
+                response.Message = "Tenant data loaded successfully";
+            }
+            catch (Exception ex)
+            {
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Error while loading tenant data";
+                _logger.LogError($"LogInController LoadTenantUserData - {ex}");
+            }
+
+            return StatusCode(response.Code, response);
+        }
     }
 }

@@ -58,7 +58,6 @@ namespace Rogue.API.Repository
             _logger = logger;
             _quickbookRepository = quickbookRepository;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ReceivePaymentViewModel GetReceivePayment(Guid invoiceId)

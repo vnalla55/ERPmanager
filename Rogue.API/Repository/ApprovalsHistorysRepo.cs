@@ -70,13 +70,13 @@ namespace Rogue.API.Repository
             _purchaseOrderInvoiceRepo = purchaseOrderInvoiceRepo;
             _commonRepo = commonRepo;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public ApiResponseModel GetApprovalsHistorysRepoList(SearchRequestModel searchHistory, Guid currentUserId)
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 ApprovalsHistoryListViewModelData workFlowApprovalListViewModelData = new ApprovalsHistoryListViewModelData();
                 List<ApprovalsHistoryListViewModel> model = new List<ApprovalsHistoryListViewModel>();
@@ -113,6 +113,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ApprovalTypeFilter(Guid currentUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {

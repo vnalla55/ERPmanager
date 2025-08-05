@@ -259,6 +259,8 @@ namespace Rogue.Common.Models
         //public string CompanyProfile { get; set; }
         public string AppConfigLogo { get; set; }
         public AppConfigThemeColorModel AppConfigThemeColor { get; set; }
+        public Guid? TenantId { get; set; }
+        public string TenantName { get; set; }
 
         public UserModel()
         {

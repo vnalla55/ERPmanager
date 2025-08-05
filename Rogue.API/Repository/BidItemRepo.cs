@@ -93,13 +93,13 @@ namespace Rogue.API.Repository
             _CommonRepo = commonRepo;
             _ApprovalsRequests = approvalsRequests;
             _tenantDbContextFactory = tenantDbContextFactory;
-            db = _tenantDbContextFactory.Create();
         }
 
         public BidItemViewModel Add()
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 BidItemViewModel bidItemViewModel = new BidItemViewModel
                 {
                     ListOfBidClass = (from bcm in db.BidClassMaster
@@ -124,6 +124,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 BidItemViewModelData bidItemViewModelData = new BidItemViewModelData();
                 IQueryable<BidItemViewModel> bidItemViewModel = (from bim in db.BidItemMaster
@@ -171,6 +172,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetBidItem(Guid bidItemId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -225,6 +227,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveBidItem(BidItemViewModel request, string changesMadeBy)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -280,6 +283,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel FillBidItemsByBidClassId(Guid bidClassId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -318,6 +322,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteBidItem(Guid bidItemId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -364,6 +369,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetApproveBy()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -401,6 +407,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
