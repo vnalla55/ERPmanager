@@ -1419,7 +1419,6 @@ $(document).ready(function () {
     var isAddOnFlyItem = false;
 
     $(document).on("mouseenter", "#formPurchaseOrder .ItemDescription", function () {
-
         var $this = $(this);
         var vendorId = $("#VendorId").val();
         if (!vendorId) return;
@@ -1429,15 +1428,9 @@ $(document).ready(function () {
         setTimeout(function () {
             const selectedId = $this.data("id");
             const selectedText = $this.data("text");
-            const selectedItemName = $this.data("itemname");
 
-            //if (selectedId && selectedText) {
-            //    const option = new Option(selectedText, selectedId, true, true);
-            //    $this.append(option).trigger('change');
-            //}
-            if (selectedId && (selectedItemName || selectedText)) {
-                const displayText = selectedItemName || selectedText;
-                const option = new Option(displayText, selectedId, true, true);
+            if (selectedId && selectedText) {
+                const option = new Option(selectedText, selectedId, true, true);
                 $this.append(option).trigger('change');
             }
 
@@ -1474,11 +1467,12 @@ $(document).ready(function () {
                     //<div style="width: 45%; font-weight: 600;">${itemCodeName}</div>
                     return $(`
                     <div style="display: flex; justify-content: space-between; width: 450px;">
+            
             <div style="width: 100%; font-size: 12px; color: #666;">${itemName}</div>
         </div>`);
                 },
                 templateSelection: function (item) {
-                    return item.ItemName || item.text || '';
+                    return item.text || '';
                 }
             });
         }, 50);

@@ -238,7 +238,7 @@ namespace Rogue.API.IRepository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel GetEquipmentsPOItem(Guid equipmentId, Guid purchaseId, Guid? projectId, long custId, long subcusId, bool isAsset, bool IsCheckInProject);
+        ApiResponseModel GetEquipmentsPOItem(Guid equipmentId, Guid purchaseId, Guid? projectId, long custId, bool isAsset, bool IsCheckInProject);
         //OLD Code List<JobTicketEquipmentsDetailViewModel> AddNewEquipments(PoToItemViewModel request);
 
         /// <summary>

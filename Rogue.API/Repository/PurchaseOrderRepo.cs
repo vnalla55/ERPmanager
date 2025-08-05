@@ -2271,7 +2271,7 @@ namespace Rogue.API.Repository
                                             select new ItemCodeSelectListData
                                             {
                                                 id = ic.ItemCodeId.ToString(),
-                                                text = ic.ItemName,
+                                                text = string.IsNullOrWhiteSpace(ic.ItemCodeName) ? ic.ItemName : ic.ItemCodeName,
                                                 ItemName = ic.ItemName
                                             }).ToList();
 
@@ -2285,7 +2285,7 @@ namespace Rogue.API.Repository
                                 p.ListOfItemDescription.Insert(0, new ItemCodeSelectListData
                                 {
                                     id = p.ItemCodeId.ToString(),
-                                    text = p.ItemName,
+                                    text = string.IsNullOrWhiteSpace(p.ItemCodeName) ? p.ItemName : p.ItemCodeName,
                                     ItemName = p.ItemName
                                 });
                             }

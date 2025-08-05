@@ -24,8 +24,7 @@
                          Model.ListOfItemDescription.Select(x => new
                          {
                              Value = x.id,
-                             Text = !string.IsNullOrWhiteSpace(x.text) ? x.text : x.ItemName,
-                             ItemName = x.ItemName
+                             Text = !string.IsNullOrWhiteSpace(x.text) ? x.text : x.ItemName
                          }),
                          "Value", "Text", Model.ItemCodeId
                          ),
@@ -36,7 +35,6 @@
                              @style = "width:100%",
                              @data_id = Model.ItemCodeId,
                              @data_text = Model.ItemCodeName ?? Model.ItemName,
-                             @data_itemname = Model.ItemName,
                              @onchange = "GetItemDetail(this)"
                          })
 
