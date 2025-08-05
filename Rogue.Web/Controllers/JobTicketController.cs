@@ -1431,13 +1431,13 @@ namespace Rogue.Web.Controllers
         /// are used to filter the request and obtain specific details. If successful, it returns the data as JSON. If an error occurs, 
         /// or no data is found, it returns an empty <see cref="JobTicketEquipmentsDetailViewModel"/> object as JSON.
         /// </remarks>
-        public IActionResult GetEquipmentPOItemDetails(Guid equipmentId, Guid purchaseId, Guid? ProjectId, long custId, long subcusId, bool isAsset, bool IsCheckInProject)
+        public IActionResult GetEquipmentPOItemDetails(Guid equipmentId, Guid purchaseId, Guid? ProjectId, long custId, bool isAsset, bool IsCheckInProject)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("JobTicket/GetJobticketEquipments?equipmentId=" + equipmentId + "&purchaseId=" + purchaseId + "&projectId=" + ProjectId + "&custId=" + custId + "&subcustId=" + subcusId + "&isAsset=" + isAsset + "&IsCheckInProject=" + IsCheckInProject, tokenValue);
+                response = _apiHelper.GetAsync("JobTicket/GetJobticketEquipments?equipmentId=" + equipmentId + "&purchaseId=" + purchaseId + "&projectId=" + ProjectId + "&custId=" + custId + "&isAsset=" + isAsset + "&IsCheckInProject=" + IsCheckInProject, tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     //JobTicketEquipmentsDetailViewModel jobTicketViewModel = JsonConvert.DeserializeObject<JobTicketEquipmentsDetailViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
