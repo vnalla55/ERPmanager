@@ -254,9 +254,7 @@ namespace Rogue.API.Repository
                     //                                           Value = lm.BranchId.ToString(),
                     //                                       }).ToList();
                     customerForemanViewModel.ListOfBranchs = db.BranchLocation
-                     .Where(bl => bl.Status == (int)StatusEnum.Active
-                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
-                                      || bl.BranchLocationName.ToLower() == "haltom city, tx"))
+                     .Where(bl => bl.Status == (int)StatusEnum.Active)
                      .OrderBy(bl => bl.BranchLocationName)
                      .Select(bl => new SelectListItem
                      {
@@ -900,9 +898,7 @@ namespace Rogue.API.Repository
                 //                    }).ToList();
 
                 listOfCustBranch = db.BranchLocation
-                     .Where(bl => bl.Status == (int)StatusEnum.Active
-                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
-                                      || bl.BranchLocationName.ToLower() == "haltom city, tx"))
+                     .Where(bl => bl.Status == (int)StatusEnum.Active)
                      .OrderBy(bl => bl.BranchLocationName)
                      .Select(bl => new SelectListItem
                      {
