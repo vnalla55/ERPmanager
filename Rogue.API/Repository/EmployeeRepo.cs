@@ -652,7 +652,7 @@ namespace Rogue.API.Repository
                                                     where ur.UserId == employeesViewModel.ID
                                                     select ur.RoleId.ToString()).ToList();
                     employeesViewModel.ListOfBranchLocation = (from bl in db.BranchLocation
-                                                               where bl.Status == (int)StatusEnum.Active && bl.BranchId == 4 || bl.BranchId == 32
+                                                               where bl.Status == (int)StatusEnum.Active
                                                                orderby bl.BranchLocationName ascending
                                                                select new SelectListItem()
                                                                {
@@ -1500,7 +1500,7 @@ namespace Rogue.API.Repository
                                                                Value = r.EmployeeTitleId.ToString(),
                                                            }).ToList();
                 employeesViewModel.ListOfBranchLocation = (from bl in db.BranchLocation
-                                                           where bl.Status == (int)StatusEnum.Active && bl.BranchId == 4 || bl.BranchId == 32
+                                                           where bl.Status == (int)StatusEnum.Active
                                                            orderby bl.BranchLocationName ascending
                                                            select new SelectListItem()
                                                            {

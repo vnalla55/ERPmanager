@@ -386,8 +386,6 @@ namespace Rogue.API.Repository
                                                    select am.BranchId).ToList();
                     customerViewModel.ListOfBranches = (from p in db.BranchLocation
                                                         where p.Status == (int)StatusEnum.Active
-                                                              && (p.BranchLocationName.ToLower() == "midland, tx"
-                                                                  || p.BranchLocationName.ToLower() == "haltom city, tx")
                                                         orderby p.BranchLocationName ascending
                                                         select new SelectListItem
                                                         {
@@ -882,8 +880,6 @@ namespace Rogue.API.Repository
                                           }).ToList(),
                     ListOfBranches = (from p in db.BranchLocation
                                       where p.Status == (int)StatusEnum.Active
-                                            && (p.BranchLocationName.ToLower() == "midland, tx"
-                                                || p.BranchLocationName.ToLower() == "haltom city, tx")
                                       orderby p.BranchLocationName ascending
                                       select new SelectListItem
                                       {
