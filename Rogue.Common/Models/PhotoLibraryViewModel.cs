@@ -1,0 +1,63 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace Rogue.Common.Models
+{
+    public class PhotoLibraryViewModel
+    {
+        public PhotoLibraryViewModel()
+        {
+            BranchLocations = new List<SelectListItem>();
+            Customers = new List<SelectListItem>();
+            ServiceItems = new List<SelectListItem>();
+            AFEProjectNumbers = new List<SelectListItem>();
+            Tags = new List<string>();
+            Photos = new List<PhotoCardViewModel>();
+        }
+
+
+        public List<SelectListItem> BranchLocations { get; set; }
+        public List<SelectListItem> Customers { get; set; }
+        public List<SelectListItem> ServiceItems { get; set; }
+        public List<SelectListItem> AFEProjectNumbers { get; set; }
+        public List<string> Tags { get; set; }
+
+        public long SelectedBranchLocationId { get; set; }
+        public string SelectedBranchLocation { get; set; }
+        public long SelectedCustomerId { get; set; }
+        public string SelectedCustomer { get; set; }
+        public Guid SelectedAFENumberId { get; set; }
+        public string SelectedAFENumber { get; set; }
+        public Guid SelectedServiceItemId { get; set; }
+        public string SelectedServiceItem { get; set; }
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+        public string SelectedTag { get; set; }
+
+        public List<PhotoCardViewModel> Photos { get; set; }
+    }
+
+    public class PhotoCardViewModel
+    {
+        public long ImageId { get; set; }
+        public string ImageUrl { get; set; }
+        public string AFENumber { get; set; }
+        public string Customer { get; set; }
+        public string BranchLocation { get; set; }
+        public string ServiceItem { get; set; }
+        public Nullable<DateTime> DateTaken { get; set; }
+    }
+
+    public class PhotoFilterViewModel
+    {
+        public long? BranchLocationId { get; set; } = 0;
+        public long? CustomerId { get; set; } = 0;
+        public string AFENumberId { get; set; } = "";
+        public string ServiceItemId { get; set; } = "";
+        public string Tag { get; set; } = "";
+        public DateTime? StartDate { get; set; }
+        public DateTime? EndDate { get; set; }
+    }
+}

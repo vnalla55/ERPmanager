@@ -1,0 +1,623 @@
+﻿@model Rogue.Common.Models.PhotoLibraryViewModel
+
+@{
+	ViewData["Title"] = "Photo Library";
+	Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+	#btnReset {
+		color: #fff;
+		background-color: #dc3545;
+		border-color: #dc3545;
+	}
+
+		#btnReset:hover,
+		#btnReset:focus {
+			color: #fff;
+			background-color: #bb2d3b;
+			border-color: #b02a37;
+		}
+
+		#btnReset:active {
+			color: #fff;
+			background-color: #b02a37;
+			border-color: #a52834;
+		}
+
+		#btnReset:disabled {
+			color: #fff;
+			background-color: #dc3545;
+			border-color: #dc3545;
+			opacity: 0.65;
+		}
+	/*
+				#clearDateRange {
+				cursor: pointer;
+				margin-left: 4px;
+				}
+
+				#clearDateRange .inner-icon {
+				border: 1px solid #6c757d;
+				padding: 2px 5px;
+				border-radius: 50%;
+				background-color: #6c757d;
+				color: #fff;
+				font-size: 10px;
+				transition: background-color 0.2s ease, color 0.2s ease;
+				}
+
+				#clearDateRange:hover .inner-icon {
+				background-color: #999;
+				border-color: #999;
+				color: #fff;
+				} */
+
+	/* Style for the entire date range box */
+	#date-range-box {
+		border: 1px solid #aaa;
+		border-radius: 0.375rem; /* matches rounded-md */
+		box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+		transition: box-shadow 0.2s ease, border-color 0.2s ease;
+	}
+
+		/* Focus-within effect */
+		#date-range-box:focus-within {
+			border-color: #4f46e5;
+			box-shadow: 0 0 0 1px #4f46e5;
+		}
+
+		/* Input field styles */
+		#date-range-box input[type="date"] {
+			background-color: transparent;
+			appearance: none;
+			-webkit-appearance: none;
+			font-size: 0.875rem;
+			line-height: 1.25rem;
+			color: #374151;
+		}
+
+			/* Calendar picker icon cursor */
+			#date-range-box input[type="date"]::-webkit-calendar-picker-indicator {
+				cursor: pointer;
+			}
+
+	/* Clear button styling */
+	#clearDateRange {
+		background: none;
+		border: none;
+		color: #9ca3af;
+		cursor: pointer;
+	}
+
+		#clearDateRange:hover i {
+			color: #374151;
+		}
+
+
+	label {
+		font-size: 15px;
+	}
+
+</style>
+
+<style>
+	.photo-card label {
+		transition: border 0.2s ease;
+	}
+
+	.photo-lable {
+		border-width: 2px;
+		border-color: transparent;
+		border-style: solid;
+		border-radius: 0.5rem;
+	}
+
+
+	.photo-checkbox:checked + label {
+		border-color: #3b82f6;
+		box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+	}
+
+	.photo-checkbox {
+		top: 0.5rem;
+		right: 0.5rem;
+		height: 1.5rem;
+		width: 1.5rem;
+		border-radius: 0.375rem;
+		z-index: 10;
+		color: #2563eb;
+		border: 1px solid #d1d5db;
+		background-color: #fff;
+	}
+
+		.photo-checkbox:focus {
+			outline: none;
+			box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.5);
+		}
+
+	#photo-count-result {
+		color: #4b5563;
+		font-weight: 500;
+		font-size: 16px;
+		text-transform: capitalize;
+	}
+
+	#downloadSelected {
+		background-color: #22c55e;
+		color: white;
+		font-weight: 600;
+		padding: 0.5rem 1rem;
+		border-radius: 0.5rem;
+		box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+		border: none;
+		cursor: pointer;
+	}
+
+
+		#downloadSelected:hover {
+			background-color: #16a34a;
+		}
+
+
+		#downloadSelected:focus {
+			outline: none;
+		}
+
+	#generateReport {
+		background-color: #3b82f6;
+		color: white;
+		font-weight: 600;
+		padding: 0.5rem 1rem;
+		border-radius: 0.5rem;
+		box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+		border: none;
+		cursor: pointer;
+	}
+
+
+		#generateReport:hover {
+			background-color: #2563eb;
+		}
+
+
+		#generateReport:focus {
+			outline: none;
+		}
+
+
+		#generateReport:disabled,
+		#downloadSelected:disabled {
+			background-color: #9ca3af;
+			cursor: not-allowed;
+		}
+
+	#btnReset {
+		cursor: pointer;
+	}
+
+		#btnReset:disabled {
+			cursor: not-allowed;
+		}
+
+</style>
+
+
+
+<div class="container-fluid">
+	<div class="card mb-4">
+		<div class="card-body">
+			<form method="get" id="filterForm">
+				<div class="row">
+					<div class="col-md-3 p-1">
+						<label for="BranchLocationId">Branch Location</label>
+						<select id="BranchLocationId" name="BranchLocation" class="form-control select2">
+							<option value="">-- Select --</option>
+							@foreach (var item in Model.BranchLocations)
+							{
+								if (item.Value.ToLower() == Model.SelectedBranchLocationId.ToString().ToLower())
+								{
+									<option value="@item.Value" selected>@item.Text</option>
+								}
+								else
+								{
+									<option value="@item.Value">@item.Text</option>
+								}
+							}
+						</select>
+					</div>
+
+					<div class="col-md-3 p-1">
+						<label for="CustomerId">Customer</label>
+						<select id="CustomerId" name="Customer" class="form-control select2">
+							<option value="">-- Select --</option>
+							@foreach (var item in Model.Customers)
+							{
+								if (item.Value.ToLower() == Model.SelectedCustomerId.ToString().ToLower())
+								{
+									<option value="@item.Value" selected>@item.Text</option>
+								}
+								else
+								{
+									<option value="@item.Value">@item.Text</option>
+								}
+							}
+						</select>
+					</div>
+
+					<div class="col-md-3 p-1">
+						<label for="AFEProjectNumberID">Project # (AFE)</label>
+						<select id="AFEProjectNumberID" name="ProjectNumber" class="form-control select2">
+							<option value="">-- Select --</option>
+							@foreach (var item in Model.AFEProjectNumbers)
+							{
+								if (item.Value.ToLower() == Model.SelectedAFENumberId.ToString().ToLower())
+								{
+									<option value="@item.Value" selected>@item.Text</option>
+								}
+								else
+								{
+									<option value="@item.Value">@item.Text</option>
+								}
+							}
+						</select>
+					</div>
+
+					<div class="col-md-3 p-1">
+						<label for="ServiceItemID">Service Item #</label>
+						<select id="ServiceItemID" name="ServiceItem" class="form-control select2">
+							<option value="">-- Select --</option>
+							@foreach (var item in Model.ServiceItems)
+							{
+								if (item.Value.ToLower() == Model.SelectedServiceItemId.ToString().ToLower())
+								{
+									<option value="@item.Value" selected>@item.Text</option>
+								}
+								else
+								{
+									<option value="@item.Value">@item.Text</option>
+								}
+							}
+						</select>
+					</div>
+
+					<div class="col-md-3 p-1">
+						<label for="Tags">Tags</label>
+						<select id="Tags" name="Tags" class="form-control select2" multiple>
+							@foreach (var tag in Model.Tags)
+							{
+								<option value="@tag">@tag</option>
+							}
+						</select>
+					</div>
+
+					<div class="col-md-3 p-1">
+						<label for="StartDate" class="form-label">Date Range</label>
+						<div class="d-flex align-items-center rounded shadow-sm bg-white px-2" id="date-range-box">
+							<input type="date" id="StartDate" name="StartDate" class="form-control border-0 shadow-none px-2 py-2 text-sm text-gray-700" />
+							<span class="px-1 text-muted">-</span>
+							<input type="date" id="EndDate" name="EndDate" class="form-control border-0 shadow-none px-2 py-2 text-sm text-gray-700" />
+							<button type="button" id="clearDateRange" class="btn p-0 d-flex align-items-center justify-content-center ms-1" title="Clear dates">
+								<i class="fas fa-times-circle text-muted"></i>
+							</button>
+						</div>
+					</div>
+
+
+					<div class="col-md-6 p-1 d-flex flex-row-reverse align-items-end">
+						<button type="reset" class="btn w-100 col-md-6" id="btnReset" disabled>
+							<i class="fas fa-undo"></i> Reset
+						</button>
+					</div>
+				</div>
+
+			</form>
+		</div>
+	</div>
+
+	<div class="card">
+		<div class="card-header d-flex align-items-center justify-content-between">
+			<div>
+				<button class="btn btn-secondary me-1" id="selectAll">Select All</button>
+				<button class="btn btn-outline-secondary mx-1" id="downloadSelected" disabled>Download Selected <span>(0)</span></button>
+				<button class="btn btn-outline-secondary mx-1" id="generateReport" disabled>Generate Report <span>(0)</span></button>
+			</div>
+			<div id="photo-count-result">
+				@Model.Photos.Count - photos found.
+			</div>
+		</div>
+		<div class="card-body">
+			<div class="row" id="photoGrid">
+				@if (Model.Photos.Count > 0)
+				{
+					foreach (var photo in Model.Photos)
+					{
+						<div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+							<div class="position-relative photo-card">
+								<input type="checkbox"
+									   id="grid-photo-@photo.ImageId"
+									   class="photo-checkbox form-check-input position-absolute"
+									   data-id="@photo.ImageId" />
+								<label for="grid-photo-@photo.ImageId" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">
+									<img src="@Url.Content(photo.ImageUrl)"
+										 alt="Underground conduit installation"
+										 class="w-100"
+										 style="height: 130px; object-fit: cover;"
+										 onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
+									<div class="p-2">
+										<p class="mb-1 text-truncate fw-semibold text-dark" title="@photo.Customer">
+											@photo.Customer
+										</p>
+										<p class="mb-1 small text-muted">AFE: @photo.AFENumber / Item: @photo.ServiceItem</p>
+										<p class="mb-0 small text-secondary">@photo.DateTaken?.ToShortDateString()</p>
+									</div>
+								</label>
+							</div>
+						</div>
+					}
+				}
+				else
+				{
+					<div class="col-12"><p class="text-center text-muted">No images found.</p></div>
+				}
+			</div>
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script src="~/js/select2.min.js"></script>
+	<link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+
+	<script>
+		$(function () {
+			$('.select2').select2();
+
+			$('#btnReset').click(function () {
+				$('#filterForm')[0].reset();
+				$('.select2').val(null).trigger('change');
+			});
+
+			$('.open-photo').click(function (e) {
+				e.preventDefault();
+				const id = $(this).data('id');
+				// Open modal logic
+			});
+
+			$('#downloadSelected').click(function () {
+				// Collect selected photo IDs and send to API for ZIP
+			});
+
+			$('#generateReport').click(function () {
+				// Collect selected photo IDs and send to API for PDF
+			});
+		});
+	</script>
+
+	<script>
+		$(document).on("change", "#AFEProjectNumberID", function () {
+			var AFENumberId = $(this).val();
+
+			if (!AFENumberId) {
+				$("#ServiceItemID").empty().append("<option value>-- Select --</option>");
+				$("#Tags").empty().append("");
+				return;
+			}
+
+
+			$.ajax({
+				url: '/PhotoLibrary/FillServiceMappingData',
+				type: 'GET',
+				dataType: 'json',
+				data: { AFENumberId: AFENumberId },
+				success: function (response) {
+					if (response.Code === 200) {
+						// Populate Customers
+						$("#ServiceItemID").empty().append(`<option value="">-- Select --</option>`);
+						$.each(response.Data.ServiceItems, function (i, item) {
+							$("#ServiceItemID").append(`<option value="${item.Value}">${item.Text}</option>`);
+						});
+					}
+				}
+			});
+		});
+
+		$(document).on("change", "#CustomerId", function () {
+			var customerId = $(this).val();
+			var branchLocationId = $("#BranchLocationId").val();
+
+			$("#AFEProjectNumberID").empty().append("<option value>-- Select --</option>");
+			$("#ServiceItemID").empty().append("<option value>-- Select --</option>");
+			$("#Tags").empty().append("");
+
+
+			$.ajax({
+				url: '/PhotoLibrary/FillAFEMappingData',
+				type: 'GET',
+				dataType: 'json',
+				data: { branchLocationId: branchLocationId, customerId: customerId },
+				success: function (response) {
+					if (response.Code === 200) {
+						// Populate Customers
+						$("#AFEProjectNumberID").empty().append(`<option value="">-- Select --</option>`);
+						$.each(response.Data.AFEProjectNumbers, function (i, item) {
+							$("#AFEProjectNumberID").append(`<option value="${item.Value}">${item.Text}</option>`);
+						});
+					}
+				}
+			});
+		});
+
+		$(document).on("change", "#BranchLocationId", function () {
+			var branchLocationId = $(this).val();
+
+			$("#CustomerId").empty().append("<option value>-- Select --</option>");
+			$("#AFEProjectNumberID").empty().append("<option value>-- Select --</option>");
+			$("#ServiceItemID").empty().append("<option value>-- Select --</option>");
+			$("#Tags").empty().append("");
+
+
+			$.ajax({
+				url: '/PhotoLibrary/FillCustomerMappingData',
+				type: 'GET',
+				dataType: 'json',
+				data: { branchLocationId: branchLocationId },
+				success: function (response) {
+					if (response.Code === 200) {
+						// Populate Customers
+						$("#CustomerId").empty().append(`<option value="">-- Select --</option>`);
+						$.each(response.Data.Customers, function (i, item) {
+							$("#CustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+						});
+					}
+				}
+			});
+		});
+
+	</script>
+
+	<script>
+		$(document).ready(function () {
+
+			$('#filterForm').on('change', 'select, input', function () {
+				fetchFilteredPhotos();
+			});
+
+			// Reset Filters
+			$('#clearDateRange').on('click', function () {
+				if($('#StartDate').val() === "" && $('#EndDate').val() === "") return;
+
+				$('#StartDate').val('');
+				$('#EndDate').val('');
+				fetchFilteredPhotos();
+			});
+
+			function fetchFilteredPhotos() {
+				var filters = {
+					BranchLocationId: $('#BranchLocationId').val(),
+					CustomerId: $('#CustomerId').val(),
+					AFENumberId: $('#AFEProjectNumberID').val(),
+					ServiceItemId: $('#ServiceItemID').val(),
+					Tag: $('#Tags').val() ? $('#Tags').val().join(',') : '',
+					StartDate: $('#StartDate').val(),
+					EndDate: $('#EndDate').val()
+				};
+
+				if(
+					!filters.BranchLocationId &&
+					!filters.CustomerId &&
+					!filters. AFENumberId &&
+					!filters.ServiceItemId &&
+					!filters.Tag &&
+					!filters.StartDate &&
+					!filters.EndDate
+				) {
+					$("#btnReset").prop("disabled", true);
+				} else {
+					$("#btnReset").prop("disabled", false);
+				}
+
+
+				$.ajax({
+					url: '/PhotoLibrary/GetImagesByFilters',
+					type: 'GET',
+					data: filters,
+					success: function (data) {
+						renderPhotos(data.Data.Photos);
+						getImagesSelectedCountOnBtn();
+					},
+					error: function () {
+						alert('Failed to load images.');
+					}
+				});
+			}
+
+			function renderPhotos(photos) {
+				var $grid = $('#photoGrid');
+				$grid.empty();
+
+				if (!photos || photos.length === 0) {
+					$grid.append('<div class="col-12"><p class="text-center text-muted">No images found.</p></div>');
+					return;
+				}
+
+				$("#photo-count-result").html(`${photos.length} - photos found.`);
+
+				$.each(photos, function (index, photo) {
+					var img = `
+					<div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+						<div class="position-relative photo-card">
+							<input type="checkbox"
+								   id="grid-photo-${photo.ImageId}"
+								   class="photo-checkbox form-check-input position-absolute"
+								   data-id="${photo.ImageId}" />
+							<label for="grid-photo-${photo.ImageId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">
+								<img src="${photo.ImageUrl}"
+									 alt="Photo"
+									 class="w-100"
+									 style="height: 130px; object-fit: cover;"
+									 onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
+								<div class="p-2">
+									<p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
+										${photo.Customer}
+									</p>
+									<p class="mb-1 small text-muted">AFE: ${photo.AFENumber} / Item: ${photo.ServiceItem}</p>
+									<p class="mb-0 small text-secondary">${photo.DateTaken ? formatDate(photo.DateTaken) : ''}</p>
+								</div>
+							</label>
+						</div>
+					</div>
+					`;
+					$grid.append(img);
+				});
+			}
+
+			function formatDate(dateString) {
+				var date = new Date(dateString);
+				return date.toLocaleDateString();
+			}
+		});
+	</script>
+
+	<script>
+		$("#selectAll").on("click", function () {
+			var checkboxes = $("#photoGrid input[type='checkbox']");
+			var total = checkboxes.length;
+			var checked = checkboxes.filter(":checked").length;
+
+
+			var check = checked !== total;
+
+			checkboxes.prop("checked", check);
+
+			var selectedCount = check ? total : 0;
+
+
+			$("#downloadSelected").prop("disabled", !selectedCount);
+			$("#generateReport").prop("disabled", !selectedCount);
+
+
+			$("#downloadSelected span").html("(" + selectedCount + ")");
+			$("#generateReport span").html("(" + selectedCount + ")");
+		});
+
+
+		$(document).on("change", "#photoGrid input[type='checkbox']", function () {
+			getImagesSelectedCountOnBtn();
+		});
+
+		function getImagesSelectedCountOnBtn() {
+			var checkboxes = $("#photoGrid input[type='checkbox']");
+			var checked = checkboxes.filter(":checked").length;
+
+			const isAnyChecked = checked > 0;
+
+			$("#downloadSelected").prop("disabled", !isAnyChecked);
+			$("#generateReport").prop("disabled", !isAnyChecked);
+
+			$("#downloadSelected span").html("(" + checked + ")");
+			$("#generateReport span").html("(" + checked + ")");
+		}
+
+	</script>
+}
