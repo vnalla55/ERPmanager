@@ -13,5 +13,6 @@ namespace Rogue.Common.DBModels
 
         public MasterUsers User { get; set; }
         public Tenant Tenant { get; set; }
+        public UserTenantDetails UserTenantDetails { get; set; }
     }
 }

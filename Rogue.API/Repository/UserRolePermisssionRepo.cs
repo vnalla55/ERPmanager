@@ -107,6 +107,7 @@ namespace Rogue.API.Repository
         {
             try
             {
+                using var db = _tenantDbContextFactory.Create();
                 ApiResponseModel response = new ApiResponseModel();
                 RoleModelData roleModelData = new RoleModelData();
                 IQueryable<RoleModel> rolemodels = (from r in db.Role
@@ -160,6 +161,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetUserRolePermisssion(long roleId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -255,6 +257,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveRolePermission(RoleModel request, string changesMadeBy)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -386,6 +389,7 @@ namespace Rogue.API.Repository
 
         public bool IsDuplicateRole(string roleName, long roleId)
         {
+            using var db = _tenantDbContextFactory.Create();
             try
             {
                 bool Isdup = false;
@@ -404,6 +408,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel DeleteUserRolePermission(long roleId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -451,6 +456,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel Add()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -507,6 +513,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetRoleFilter()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -541,6 +548,7 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel GetApproveBy()
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -577,6 +585,7 @@ namespace Rogue.API.Repository
         }
         public ApiResponseModel ChangeApprovedStatus(ApproveRejectViewModel request, Guid adminUserId)
         {
+            using var db = _tenantDbContextFactory.Create();
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -584,7 +593,6 @@ namespace Rogue.API.Repository
 
                 foreach (var itemId in request.IdsLong)
                 {
-
                     Role po = db.Role.FirstOrDefault(p => p.RoleId == itemId);
 
                     ApproveRejectViewModel arvm = new ApproveRejectViewModel();

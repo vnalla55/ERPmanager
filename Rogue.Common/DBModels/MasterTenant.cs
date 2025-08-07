@@ -15,5 +15,6 @@ namespace Rogue.Common.DBModels
         public Guid? UpdatedBy { get; set; }
         public Guid? CreatedBy { get; set; }
         public ICollection<UserTenant> UserTenants { get; set; }
+        public ICollection<MasterUserRoleMapping> UserRoleMappings { get; set; }
     }
 }

@@ -2431,25 +2431,35 @@ namespace Rogue.API.Repository
 
             return response;
         }
-
         public UserModel LoadTenantUserData(Guid masterUserId, Guid tenantId)
         {
-            using var tenantDb = _tenantDbContextFactory.Create(tenantId);
+            // Load user from MasterDB
+            var masterUser = _masterDb.Users.FirstOrDefault(u => u.Id == masterUserId);
+            if (masterUser == null)
+                throw new Exception("User not found in Master DB");
 
-            var tenantUser = tenantDb.Users.FirstOrDefault(u => u.MasterUserId == masterUserId);
-            if (tenantUser == null)
-                throw new Exception("User not found in tenant DB");
+            // Find UserTenant row
+            var userTenant = _masterDb.UserTenants
+                .FirstOrDefault(ut => ut.UserId == masterUserId && ut.TenantId == tenantId);
+            if (userTenant == null)
+                throw new Exception("User is not assigned to this tenant");
 
-            // Roles
-            var userRoles = (from urm in tenantDb.UserRoleMapping
-                             join r in tenantDb.Role on urm.RoleId equals r.RoleId
-                             where urm.UserId == tenantUser.ID && r.Status == (int)StatusEnum.Active
+            // Load UserTenantDetails (tenant‑scoped info)
+            var userDetails = _masterDb.UserTenantDetails
+                .FirstOrDefault(utd => utd.UserTenantId == userTenant.Id);
+
+            // Load roles from MasterDB
+            var userRoles = (from urm in _masterDb.UserRoleMapping
+                             join r in _masterDb.Role on urm.RoleId equals r.RoleId
+                             where urm.UserId == masterUserId && urm.TenantId == tenantId && r.Status == (int)StatusEnum.Active
                              select r.RoleName).ToList();
 
-            // Menu Permissions
-            var roleIds = (from urm in tenantDb.UserRoleMapping
-                           where urm.UserId == tenantUser.ID
-                           select urm.RoleId).ToList();
+            var roleIds = (from urm in _masterDb.UserRoleMapping
+                           where urm.UserId == masterUserId && urm.TenantId == tenantId
+                           select (long)urm.RoleId).ToList();
+
+            // Load permissions from TenantDB
+            using var tenantDb = _tenantDbContextFactory.Create(tenantId);
 
             var menuPermissions = (from rpm in tenantDb.RolePermission
                                    join mi in tenantDb.MenuItem on rpm.MenuItemId equals mi.MenuItemId
@@ -2472,7 +2482,7 @@ namespace Rogue.API.Repository
                                        ParentMenuName = parentMenu.MenuItemName
                                    }).ToList();
 
-            // Theme Config
+            // Theme config (unchanged)
             var config = tenantDb.ApplicationConfiguration.FirstOrDefault();
             var themeColor = config == null ? null : new AppConfigThemeColorModel
             {
@@ -2501,26 +2511,119 @@ namespace Rogue.API.Repository
                     + doc.GetImageURL(config.LogoUrl, ImageTypeEnum.ApplicationconfigurationLogo);
             }
 
-
+            // Tenant info
             var tenant = _masterDb.Tenants.FirstOrDefault(t => t.Id == tenantId);
 
+            // Build user model (merge Master + Tenant details)
             return new UserModel
             {
-                ID = tenantUser.ID,
-                FirstName = tenantUser.FirstName,
-                LastName = tenantUser.LastName,
-                EmailId = tenantUser.EmailId,
-                ProfilePhoto = tenantUser.ProfilePhoto,
-                LastLoginTime = tenantUser.LastLoginTime,
+                ID = masterUser.Id,   // always MasterDB user ID
+                FirstName = masterUser.FirstName,
+                LastName = masterUser.LastName,
+                EmailId = masterUser.Email.ToLower(),
+                ProfilePhoto = userDetails?.ProfilePhoto ?? "/images/no-image.png",
+                LastLoginTime = userDetails?.LastLoginTime ?? masterUser.UpdatedDate,
+                PhoneNumber = userDetails?.PhoneNumber, 
+                DepartmentId = userDetails?.DepartmentId,
+                EmployeeTitleId = userDetails?.EmployeeTitleId,
                 userRoles = userRoles,
                 MenuPermissions = menuPermissions,
-                //AppConfigLogo = config?.LogoUrl,
                 AppConfigLogo = appconfigFullUrl,
                 AppConfigThemeColor = themeColor,
                 TenantId = tenantId,
                 TenantName = tenant?.TenantKey
             };
         }
+
+        //public UserModel LoadTenantUserData(Guid masterUserId, Guid tenantId)
+        //{
+        //    using var tenantDb = _tenantDbContextFactory.Create(tenantId);
+
+        //    var tenantUser = tenantDb.Users.FirstOrDefault(u => u.MasterUserId == masterUserId);
+        //    if (tenantUser == null)
+        //        throw new Exception("User not found in tenant DB");
+
+        //    // Roles
+        //    var userRoles = (from urm in tenantDb.UserRoleMapping
+        //                     join r in tenantDb.Role on urm.RoleId equals r.RoleId
+        //                     where urm.UserId == tenantUser.ID && r.Status == (int)StatusEnum.Active
+        //                     select r.RoleName).ToList();
+
+        //    // Menu Permissions
+        //    var roleIds = (from urm in tenantDb.UserRoleMapping
+        //                   where urm.UserId == tenantUser.ID
+        //                   select urm.RoleId).ToList();
+
+        //    var menuPermissions = (from rpm in tenantDb.RolePermission
+        //                           join mi in tenantDb.MenuItem on rpm.MenuItemId equals mi.MenuItemId
+        //                           join mia in tenantDb.MenuItemAction on rpm.MenuItemActionId equals mia.MenuItemActionId
+        //                           join pmi in tenantDb.MenuItem on mi.ParentID equals pmi.MenuItemId into parent
+        //                           from parentMenu in parent.DefaultIfEmpty()
+        //                           where roleIds.Contains(rpm.RoleId)
+        //                           select new MenuItemPermissions
+        //                           {
+        //                               RoleId = rpm.RoleId,
+        //                               MenuItemActionName = mia.ActionName,
+        //                               MenuItemName = mi.MenuItemName,
+        //                               MenuItemView = mi.MenuItemView,
+        //                               MenuItemID = rpm.MenuItemId,
+        //                               MenuItemController = mi.MenuItemController,
+        //                               MenuItemActionId = rpm.MenuItemActionId,
+        //                               IsAccess = rpm.IsAccess,
+        //                               SortOrder = mi.SortOrder,
+        //                               ParentID = mi.ParentID,
+        //                               ParentMenuName = parentMenu.MenuItemName
+        //                           }).ToList();
+
+        //    // Theme Config
+        //    var config = tenantDb.ApplicationConfiguration.FirstOrDefault();
+        //    var themeColor = config == null ? null : new AppConfigThemeColorModel
+        //    {
+        //        HeaderColor = config.HeaderColor,
+        //        HeaderIconColor = config.HeaderIconColor,
+        //        MenuLinkColor = config.MenuLinkColor,
+        //        MenuButtonColor = config.MenuButtonColor,
+        //        MenuFontColor = config.MenuFontColor,
+        //        ButtonFontColor = config.ButtonFontColor,
+        //        NavigationLink = config.NavigationLink,
+        //        ActionIconGrid = config.ActionIconGrid,
+        //        PrimaryButtonColor = config.PrimaryButtonColor,
+        //        PrimaryButtonHover = config.PrimaryButtonHover,
+        //        SideMenuBackgroundColor = config.SideMenuBackgroundColor
+        //    };
+
+        //    string appconfigFullUrl;
+        //    if (string.IsNullOrEmpty(config?.LogoUrl))
+        //    {
+        //        appconfigFullUrl = "/images/NoImage103x52.png";
+        //    }
+        //    else
+        //    {
+        //        SaveDoc doc = new SaveDoc();
+        //        appconfigFullUrl = _configuration.GetSection("BaseAPIURL").Value
+        //            + doc.GetImageURL(config.LogoUrl, ImageTypeEnum.ApplicationconfigurationLogo);
+        //    }
+
+
+        //    var tenant = _masterDb.Tenants.FirstOrDefault(t => t.Id == tenantId);
+
+        //    return new UserModel
+        //    {
+        //        ID = tenantUser.ID,
+        //        FirstName = tenantUser.FirstName,
+        //        LastName = tenantUser.LastName,
+        //        EmailId = tenantUser.EmailId,
+        //        ProfilePhoto = tenantUser.ProfilePhoto,
+        //        LastLoginTime = tenantUser.LastLoginTime,
+        //        userRoles = userRoles,
+        //        MenuPermissions = menuPermissions,
+        //        //AppConfigLogo = config?.LogoUrl,
+        //        AppConfigLogo = appconfigFullUrl,
+        //        AppConfigThemeColor = themeColor,
+        //        TenantId = tenantId,
+        //        TenantName = tenant?.TenantKey
+        //    };
+        //}
         public UserModel Add(Guid currentUserId, long branchId)
         {
             try

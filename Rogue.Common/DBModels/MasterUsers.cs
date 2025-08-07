@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 
 namespace Rogue.Common.DBModels
@@ -17,7 +18,7 @@ namespace Rogue.Common.DBModels
         public int Status { get; set; }
         public DateTime CreatedDate { get; set; }
         public DateTime? UpdatedDate { get; set; }
-
         public ICollection<UserTenant> UserTenants { get; set; }
+        public ICollection<MasterUserRoleMapping> UserRoleMappings { get; set; }
     }
 }
