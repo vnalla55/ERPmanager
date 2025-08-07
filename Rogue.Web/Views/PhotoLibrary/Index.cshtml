@@ -31,43 +31,20 @@
 			border-color: #dc3545;
 			opacity: 0.65;
 		}
-	/*
-				#clearDateRange {
-				cursor: pointer;
-				margin-left: 4px;
-				}
 
-				#clearDateRange .inner-icon {
-				border: 1px solid #6c757d;
-				padding: 2px 5px;
-				border-radius: 50%;
-				background-color: #6c757d;
-				color: #fff;
-				font-size: 10px;
-				transition: background-color 0.2s ease, color 0.2s ease;
-				}
-
-				#clearDateRange:hover .inner-icon {
-				background-color: #999;
-				border-color: #999;
-				color: #fff;
-				} */
-
-	/* Style for the entire date range box */
 	#date-range-box {
 		border: 1px solid #aaa;
-		border-radius: 0.375rem; /* matches rounded-md */
+		border-radius: 0.375rem;
 		box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 		transition: box-shadow 0.2s ease, border-color 0.2s ease;
 	}
 
-		/* Focus-within effect */
+
 		#date-range-box:focus-within {
 			border-color: #4f46e5;
 			box-shadow: 0 0 0 1px #4f46e5;
 		}
 
-		/* Input field styles */
 		#date-range-box input[type="date"] {
 			background-color: transparent;
 			appearance: none;
@@ -77,12 +54,12 @@
 			color: #374151;
 		}
 
-			/* Calendar picker icon cursor */
+
 			#date-range-box input[type="date"]::-webkit-calendar-picker-indicator {
 				cursor: pointer;
 			}
 
-	/* Clear button styling */
+
 	#clearDateRange {
 		background: none;
 		border: none;
@@ -202,6 +179,166 @@
 
 </style>
 
+<style>
+	.modal-backdrop.show {
+		opacity: 0.6;
+	}
+
+	.modal-fullscreen-lg-down .modal-dialog {
+		max-width: 95%;
+	}
+
+	.modal-content {
+		border-radius: 0.5rem;
+		overflow: hidden;
+	}
+
+	.image-panel {
+		background-color: #1f2937;
+		position: relative;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+
+		.image-panel img {
+			max-width: 100%;
+			max-height: 90vh;
+			object-fit: contain;
+		}
+
+	.annotation-toolbar {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
+		background-color: rgba(0, 0, 0, 0.7);
+		padding: 0.5rem;
+		border-radius: 0.5rem;
+		display: flex;
+		gap: 0.5rem;
+	}
+
+	.tool-btn {
+		background-color: #4b5563;
+		color: white;
+		border: 2px solid transparent;
+		width: 40px;
+		height: 40px;
+		border-radius: 0.375rem;
+	}
+
+		.tool-btn.active {
+			border-color: #FBBF24;
+		}
+
+	#annotation-canvas {
+		position: absolute;
+		top: 0;
+		left: 0;
+		cursor: crosshair;
+	}
+
+	.tag {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.25rem 0.5rem;
+		background-color: #e0e7ff;
+		color: #4338ca;
+		border-radius: 0.375rem;
+		font-size: 0.75rem;
+		font-weight: 500;
+		margin-right: 5px;
+	}
+
+	.tag-remove {
+		margin-left: 0.5rem;
+		cursor: pointer;
+	}
+</style>
+
+<style>
+	.mentions-dropdown {
+		position: absolute;
+		background: white;
+		border: 1px solid #ccc;
+		width: 100%;
+		z-index: 1000;
+		display: none;
+		max-height: 150px;
+		overflow-y: auto;
+		border-radius: .25rem;
+	}
+
+	.mention-item {
+		padding: 8px 12px;
+		cursor: pointer;
+	}
+
+		.mention-item:hover {
+			background-color: #f1f1f1;
+		}
+
+	.comment-mention {
+		color: #2563eb;
+		font-weight: 600;
+	}
+
+	#annotation-toolbar {
+		position: absolute;
+		top: 10px;
+		left: 10px;
+		z-index: 10;
+		display: flex;
+		gap: 10px;
+	}
+
+	.modal-cstm-xl {
+		max-width: 100% !important;
+		max-height: 90vh;
+	}
+
+	@@media (min-width: 1024px) {
+		.modal-cstm-xl {
+			max-width: 91.666667% !important;
+			max-height: 90vh;
+		}
+	}
+
+	.cstm-title {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: #374151;
+		margin-bottom: 0.5rem;
+	}
+
+	.btn-annotate {
+		background-color: rgb(234 179 8); 
+		color: white;
+		font-weight: 600;
+		padding: 0.5rem 1rem; 
+		border: none;
+		border-radius: 0.5rem; 
+		width: 100%;
+		box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); 
+		transition: background-color 0.2s ease-in-out;
+		font-size: 16px;
+	}
+
+		.btn-annotate:hover {
+			background-color: #d97706; 
+			color: white;
+		}
+
+		.btn-annotate:focus {
+			outline: none;
+			box-shadow: none;
+		}
+
+	.mb-4 {
+		margin-bottom: 1.5rem !important;
+	}
+
+</style>
 
 
 <div class="container-fluid">
@@ -332,12 +469,11 @@
 				{
 					foreach (var photo in Model.Photos)
 					{
-						<div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+						<div class="open-photo col-6 col-sm-4 col-md-3 col-lg-2 mb-4" data-id="@photo.ImageId">
 							<div class="position-relative photo-card">
 								<input type="checkbox"
 									   id="grid-photo-@photo.ImageId"
-									   class="photo-checkbox form-check-input position-absolute"
-									   data-id="@photo.ImageId" />
+									   class="photo-checkbox form-check-input position-absolute" />
 								<label for="grid-photo-@photo.ImageId" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">
 									<img src="@Url.Content(photo.ImageUrl)"
 										 alt="Underground conduit installation"
@@ -365,8 +501,90 @@
 	</div>
 </div>
 
+<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-cstm-xl modal-xl modal-dialog-centered modal-fullscreen-lg-down overflow-hidden">
+		<div class="modal-content">
+			<div class="row g-0">
+				<div class="col-lg-8 image-panel position-relative">
+					<img id="modal-photo-img" src="https://images.pexels.com/photos/8150279/pexels-photo-8150279.jpeg?auto=compress&cs=tinysrgb&w=600" crossorigin="anonymous" />
+					<canvas id="annotation-canvas" class="position-absolute w-100 h-100"></canvas>
+					<div id="annotation-toolbar" class="annotation-toolbar">
+						<button class="tool-btn" data-tool="line" title="Line"><i class="fas fa-slash"></i></button>
+						<button class="tool-btn" data-tool="circle" title="Circle"><i class="far fa-circle"></i></button>
+						<button class="tool-btn" data-tool="square" title="Square"><i class="far fa-square"></i></button>
+						<input type="color" id="color-picker" class="tool-btn p-1" value="#ff0000" title="Color">
+						<button id="save-annotation-btn" class="tool-btn bg-success" title="Save"><i class="fas fa-save"></i></button>
+						<button id="cancel-annotation-btn" class="tool-btn bg-danger" title="Cancel"><i class="fas fa-times"></i></button>
+					</div>
+				</div>
+
+				<div class="col-lg-4 p-4 overflow-auto d-flex flex-column justify-content-between" style="height: 90vh">
+					<div>
+						<div class="d-flex justify-content-between align-items-start mb-3">
+							<h5 class="modal-title cstm-title" style="font-weight: 700;font-size: 1.25rem;line-height: 1.75rem;margin-bottom: 1rem;">455E9S / Haltom City</h5>
+							<button type="button" class="close text-dark" data-dismiss="modal" aria-label="Close">
+								<i class="fas fa-times"></i>
+							</button>
+						</div>
+
+						<div class="mb-3">
+							<p><span class="small cstm-title">Customer:</span> Blue Stream Telecommunications, LLC</p>
+							<p><span class="small cstm-title">Project #:</span> 455E9S</p>
+							<p><span class="small cstm-title">Location:</span> Haltom City</p>
+							<p><span class="small cstm-title">Item #:</span> APL94S</p>
+							<p><span class="small cstm-title">Date Taken:</span> 06-23-2025</p>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label fw-semibold">Tags</label>
+							<div id="tags-container" class="mb-2">
+								<span class="tag">Example <span class="tag-remove">&times;</span></span>
+							</div>
+							<input type="text" class="form-control form-control-sm" placeholder="Add a tag...">
+						</div>
+
+						<button id="annotate-btn" class="btn-annotate mb-4">Annotate Photo</button>
+
+						<div class="flex-grow-1 overflow-auto mb-3" style="max-height: 230px">
+							<h6 class="cstm-title" style="font-size: 1rem;">Activity</h6>
+							<div id="modal-photo-comments">
+								<div class="d-flex mb-3">
+									<i class="fas fa-user-circle fa-2x text-secondary"></i>
+									<div class="mx-2">
+										<strong>Stephen Baltazar</strong>
+										<div><span class="comment-mention">@@Jonathan P. Hello</span></div>
+										<small class="text-muted">01:04 PM</small>
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div>
+
+					<!-- Mention Dropdown -->
+					<div class="position-static" style="bottom: 0; left: 0">
+						<div id="mentions-dropdown" class="mentions-dropdown">
+							<div class="mention-item">Stephen Baltazar</div>
+							<div class="mention-item">Jonathan P.</div>
+							<div class="mention-item">Kevin A.</div>
+							<div class="mention-item">Daniel D.</div>
+						</div>
+						<!-- Comment Input -->
+						<form id="comment-form" class="d-flex align-items-center">
+							<i class="fas fa-user-circle fa-2x text-secondary"></i>
+							<textarea id="comment-input" rows="1" class="form-control mx-1" placeholder="Add a comment... type @@ to mention"></textarea>
+							<button type="submit" class="btn btn-primary" style="border-radius: 9999px; padding: 0.4rem 0.65rem;"><i class="fas fa-paper-plane"></i></button>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
 @section Scripts {
 	<script src="~/js/select2.min.js"></script>
+
 	<link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
 
 	<script>
@@ -381,7 +599,8 @@
 			$('.open-photo').click(function (e) {
 				e.preventDefault();
 				const id = $(this).data('id');
-				// Open modal logic
+
+				$("#photoModal").modal('show');
 			});
 
 			$('#downloadSelected').click(function () {
@@ -619,5 +838,138 @@
 			$("#generateReport span").html("(" + checked + ")");
 		}
 
+	</script>
+
+	<script>
+		$(document).ready(function () {
+		  const $tagInput = $('.form-control[placeholder="Add a tag..."]');
+		  const $tagsContainer = $('#tags-container');
+
+		  // Add tag on Enter or comma
+		  $tagInput.on('keydown', function (e) {
+			const inputVal = $tagInput.val().trim();
+			if ((e.key === 'Enter' || e.key === ',') && inputVal !== '') {
+			  e.preventDefault();
+			  addTag(inputVal);
+			  $tagInput.val('');
+			}
+		  });
+
+		  // Remove tag when clicking ×
+		  $tagsContainer.on('click', '.tag-remove', function () {
+			$(this).closest('.tag').remove();
+		  });
+
+		  // Add tag function
+		  function addTag(tagText) {
+			const tagHtml = `
+			  <span class="tag">${tagText}
+				<span class="tag-remove">&times;</span>
+			  </span>
+			`;
+			$tagsContainer.append(tagHtml);
+		  }
+
+		 //  // Handle comment form submission
+		 //  $('form').on('submit', function (e) {
+			// e.preventDefault();
+			// const comment = $(this).find('textarea').val().trim();
+			// if (comment) {
+			//   $('.bg-light.border').append(`<p class="mb-1">${comment}</p>`);
+			//   $(this).find('textarea').val('');
+			// } else {
+			//   alert('Please enter a comment before submitting.');
+			// }
+		 //  });
+		});
+	</script>
+
+
+	<script>
+		$(function () {
+			// Mention logic
+			const users = ["Stephen Baltazar", "Jonathan P.", "Kevin A.", "Daniel D."];
+
+			$('#comment-input').on('input', function () {
+				const value = $(this).val();
+				if (value.includes('@@')) {
+					$('#mentions-dropdown').show();
+				} else {
+					$('#mentions-dropdown').hide();
+				}
+			});
+
+			$('.mention-item').on('click', function () {
+				const name = $(this).text();
+				const textarea = $('#comment-input');
+				textarea.val(textarea.val().replace(/@@.*/, '@@' + name + ' '));
+				$('#mentions-dropdown').hide();
+			});
+
+			$('#comment-form').on('submit', function (e) {
+				e.preventDefault();
+				const text = $('#comment-input').val();
+				const now = new Date();
+				const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+					const commentHTML = `<div class="d-flex mb-3">
+										<i class="fas fa-user-circle fa-2x text-secondary"></i>
+										<div class="mx-2">
+											<strong>Stephen Baltazar</strong>
+											<div>${text}</div>
+											<small class="text-muted">01:04 PM</small>
+										</div>
+									</div>`;
+
+				$('#modal-photo-comments').append(commentHTML);
+				$('#comment-input').val('');
+			});
+
+			// Fabric.js initialization
+			const canvas = new fabric.Canvas('annotation-canvas');
+			canvas.setHeight(document.getElementById('modal-photo-img').clientHeight);
+			canvas.setWidth(document.getElementById('modal-photo-img').clientWidth);
+
+			$('#annotate-btn').on('click', function () {
+				$('#annotation-canvas, #annotation-toolbar').removeClass('d-none');
+			});
+
+			let currentTool = null;
+			let currentColor = '#ff0000';
+
+			$('.tool-btn').on('click', function () {
+				currentTool = $(this).data('tool');
+			});
+
+			$('#color-picker').on('change', function () {
+				currentColor = $(this).val();
+			});
+
+			canvas.on('mouse:down', function (opt) {
+				const pointer = canvas.getPointer(opt.e);
+				const left = pointer.x;
+				const top = pointer.y;
+
+				let shape;
+				if (currentTool === 'circle') {
+					shape = new fabric.Circle({ left, top, radius: 30, fill: currentColor });
+				} else if (currentTool === 'square') {
+					shape = new fabric.Rect({ left, top, width: 60, height: 60, fill: currentColor });
+				} else if (currentTool === 'line') {
+					shape = new fabric.Line([left, top, left + 60, top], { stroke: currentColor, strokeWidth: 2 });
+				}
+
+				if (shape) canvas.add(shape);
+			});
+
+			$('#cancel-annotation-btn').on('click', function () {
+				canvas.clear();
+			});
+
+			$('#save-annotation-btn').on('click', function () {
+				const dataURL = canvas.toDataURL({ format: 'png' });
+				console.log('Saved annotation:', dataURL);
+			});
+		});
 	</script>
 }
