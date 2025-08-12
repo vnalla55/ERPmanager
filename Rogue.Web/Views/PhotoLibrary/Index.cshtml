@@ -93,7 +93,7 @@
 
     .photo-checkbox:checked + label {
         /*  border-color: #3b82f6;
-                box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4); */
+                    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4); */
     }
 
     .photo-checkbox {
@@ -232,11 +232,11 @@
         }
 
     /* 	#annotation-canvas {
-                                    position: absolute;
-                                    top: 0;
-                                    left: 0;
-                                    cursor: crosshair;
-                                } */
+                                        position: absolute;
+                                        top: 0;
+                                        left: 0;
+                                        cursor: crosshair;
+                                    } */
 
     .tag {
         display: inline-flex;
@@ -469,7 +469,7 @@
                 {
                     foreach (var photo in Model.Photos)
                     {
-                        string imgUrl = photo.ImageUrl.Replace("https://stagingapi.solo-manager.com", "https://localhost:54369");
+                        string imgUrl = photo.ImageUrl; //.Replace("https://stagingapi.solo-manager.com", "https://localhost:54369");
                         <div class="open-photo col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
                             <div class="position-relative photo-card">
                                 <input type="checkbox"
@@ -543,8 +543,7 @@
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Tags</label>
-                            <div id="tags-container" class="mb-2">
-                                <span class="tag">Example <span class="tag-remove">&times;</span></span>
+                            <div id="tags-container" class="mb-2"> 
                             </div>
                             <input id="txtTag" type="text" class="form-control form-control-sm" placeholder="Add a tag...">
                         </div>
@@ -678,8 +677,10 @@
                 let location = $(this).data('location');
                 let item = $(this).data('item');
                 let project = $(this).data('project');
-                documentId = $(this).data('item');
-                
+                documentId = $(this).data('id');
+
+                console.log('documentId', documentId);
+
                 let checkbox = $('.open-photo').find('.photo-checkbox');
 
                 //setTimeout is important just to provide some detail..
@@ -900,31 +901,63 @@
             undo();
         });
 
-        $('#txtTag').keyup(function () { 
-            
-            var tagsToSave = $("#tags-container .tag").map(function () {
-                return $(this).clone().children(".tag-remove").remove().end().text().trim();
-            }).get().join(",");
+        $('#txtTag').on('keydown', function (e) {
+            const inputVal = $(this).val().trim();
+            if ((e.key === 'Enter' || e.key === ',') && inputVal !== '') {
+                e.preventDefault();
 
+                var tagsToSave = $("#tags-container .tag").map(function () {
+                    return $(this).clone().children(".tag-remove").remove().end().text().trim();
+                }).get().join(",");
 
-            $.ajax({
-                url: '/PhotoLibrary/SaveTags', // Your API endpoint
-                type: 'POST',
-                contentType: "application/json; charset=utf-8",
-                processData: false,
-                data: JSON.stringify(
-                    {
-                        DocumentId: documentId,
-                        Tags: tagsToSave,
-                    }),
-                success: function (response) {
-                    console.log("Tag saved successfully:", response);
-                },
-                error: function (xhr, status, error) {
-                    console.error("Error saving Tag:", error);
-                }
-            });
+                var data = {
+                    DocumentId: documentId,
+                    Tags: tagsToSave,
+                };
+
+                console.log('data', data);
+
+                $.post('/PhotoLibrary/SaveTags', {
+                    'DocumentId': documentId,
+                    'Tags': tagsToSave,
+                }, function (response) {
+                    console.log("Tag save response:", response);
+                }); 
+            }
         });
+
+
+        $('#txtTag1').keyup(function () { 
+
+            var data = {
+                DocumentId: documentId,
+                Tags: tagsToSave,
+            };
+
+            console.log('data', data);
+
+            $.post('/PhotoLibrary/SaveTags', {
+                'DocumentId': documentId,
+                'Tags': tagsToSave,
+            }, function (response) {
+                console.log("Tag save response:", response);
+            });
+
+            // $.ajax({
+            //     url: '/PhotoLibrary/SaveTags', // Your API endpoint
+            //     type: 'POST',
+            //     contentType: "application/json; charset=utf-8",
+            //     data: JSON.stringify(data),
+            //     success: function (response) {
+            //         console.log("Tag saved successfully:", response);
+            //     },
+            //     error: function (xhr, status, error) {
+            //         console.error("Error saving Tag:", error);
+            //     }
+            // });
+        });
+
+
 
 
     </script>
@@ -1080,29 +1113,29 @@
 
                 $.each(photos, function (index, photo) {
                     var img = `
-                                                                            <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
-                                                                                <div class="position-relative photo-card">
-                                                                                    <input type="checkbox"
-                                                                                           id="grid-photo-${photo.ImageId}"
-                                                                                           class="photo-checkbox form-check-input position-absolute"
-                                                                                           data-id="${photo.ImageId}" />
-                                                                                    <label for="grid-photo-${photo.ImageId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">
-                                                                                        <img src="${photo.ImageUrl}"
-                                                                                             alt="Photo"
-                                                                                             class="w-100"
-                                                                                             style="height: 130px; object-fit: cover;"
-                                                                                             onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
-                                                                                        <div class="p-2">
-                                                                                            <p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
-                                                                                                ${photo.Customer}
-                                                                                            </p>
-                                                                                            <p class="mb-1 small text-muted">AFE: ${photo.AFENumber} / Item: ${photo.ServiceItem}</p>
-                                                                                            <p class="mb-0 small text-secondary">${photo.DateTaken ? formatDate(photo.DateTaken) : ''}</p>
+                                                                                    <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+                                                                                        <div class="position-relative photo-card">
+                                                                                            <input type="checkbox"
+                                                                                                   id="grid-photo-${photo.ImageId}"
+                                                                                                   class="photo-checkbox form-check-input position-absolute"
+                                                                                                   data-id="${photo.ImageId}" />
+                                                                                            <label for="grid-photo-${photo.ImageId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">
+                                                                                                <img src="${photo.ImageUrl}"
+                                                                                                     alt="Photo"
+                                                                                                     class="w-100"
+                                                                                                     style="height: 130px; object-fit: cover;"
+                                                                                                     onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
+                                                                                                <div class="p-2">
+                                                                                                    <p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
+                                                                                                        ${photo.Customer}
+                                                                                                    </p>
+                                                                                                    <p class="mb-1 small text-muted">AFE: ${photo.AFENumber} / Item: ${photo.ServiceItem}</p>
+                                                                                                    <p class="mb-0 small text-secondary">${photo.DateTaken ? formatDate(photo.DateTaken) : ''}</p>
+                                                                                                </div>
+                                                                                            </label>
                                                                                         </div>
-                                                                                    </label>
-                                                                                </div>
-                                                                            </div>
-                                                                            `;
+                                                                                    </div>
+                                                                                    `;
                     $grid.append(img);
                 });
             }
@@ -1127,7 +1160,7 @@
                 if ((e.key === 'Enter' || e.key === ',') && inputVal !== '') {
                     e.preventDefault();
                     addTag(inputVal);
-                    $tagInput.val('');
+                    $tagInput.val(''); 
                 }
             });
 
@@ -1139,10 +1172,10 @@
             // Add tag function
             function addTag(tagText) {
                 const tagHtml = `
-                                                                      <span class="tag">${tagText}
-                                                                        <span class="tag-remove">&times;</span>
-                                                                      </span>
-                                                                    `;
+                                                                              <span class="tag">${tagText}
+                                                                                <span class="tag-remove">&times;</span>
+                                                                              </span>
+                                                                            `;
                 $tagsContainer.append(tagHtml);
             }
 
@@ -1189,13 +1222,13 @@
                 const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
                 const commentHTML = `<div class="d-flex mb-3">
-                                                                                                <i class="fas fa-user-circle fa-2x text-secondary"></i>
-                                                                                                <div class="mx-2">
-                                                                                                    <strong>Stephen Baltazar</strong>
-                                                                                                    <div>${text}</div>
-                                                                                                    <small class="text-muted">01:04 PM</small>
-                                                                                                </div>
-                                                                                            </div>`;
+                                                                                                        <i class="fas fa-user-circle fa-2x text-secondary"></i>
+                                                                                                        <div class="mx-2">
+                                                                                                            <strong>Stephen Baltazar</strong>
+                                                                                                            <div>${text}</div>
+                                                                                                            <small class="text-muted">01:04 PM</small>
+                                                                                                        </div>
+                                                                                                    </div>`;
 
                 $('#modal-photo-comments').append(commentHTML);
                 $('#comment-input').val('');
