@@ -183,8 +183,14 @@ namespace Rogue.Web.Controllers
 
         [HttpPost]
         public async Task<IActionResult> SaveTags(PhotoTagModel model)
-        {
+          {
             ApiResponseModel response = new ApiResponseModel();
+            if (model == null)
+            {
+                response.Code = (int) HttpStatusCode.BadRequest;
+                return Json(response);
+            }
+
             try
             {
                 string requestBody = JsonConvert.SerializeObject(model, Formatting.Indented);

@@ -309,7 +309,7 @@ namespace Rogue.API.Repository
             try
             {
                 JobTicketDocuments jobTicketDocument = db.JobTicketDocuments.FirstOrDefault(x => x.DocumentId == tagModel.DocumentId);
-                jobTicketDocument.Tags = tagModel.Tags;
+                jobTicketDocument.Tags = tagModel.Tags; 
                 db.SaveChanges();
 
                 apiResponseModel.Code = (int)HttpStatusCode.OK;
