@@ -21,7 +21,7 @@ namespace Rogue.Common.Models
         public string FormattedDate { get; set; }
         public string Street { get; set; }
 		public string CreatedBy { get; set; }
-        public string IsTimestamp { get; set; }
+        public string IsTimestamp { get; set; } 
         public DateTime? CreatedOn { get; set; }
         public IFormFile file { get; set; }
     }

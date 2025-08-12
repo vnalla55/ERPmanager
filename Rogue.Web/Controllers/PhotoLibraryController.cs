@@ -13,6 +13,10 @@ using Rogue.Web.Helpers;
 using System.Net.Http;
 using Rogue.Web.Models;
 using Org.BouncyCastle.Asn1.Ocsp;
+using System.Threading.Tasks;
+using System.Text;
+using Rogue.Common.DBModels;
+using DocumentFormat.OpenXml.Office2016.Excel;
 
 namespace Rogue.Web.Controllers
 {
@@ -157,6 +161,41 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"PhotoLibraryController - FillAFEMappingData  {ex.Message}");
                 return Json(response);
             }
+        }
+
+
+        [HttpPost]
+        public async Task<IActionResult> SaveCanvas([FromBody] CanvasModel model)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                string requestBody = JsonConvert.SerializeObject(model);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("PhotoLibrary/SaveCanvas", requestBody, tokenValue); 
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - SaveCanvas  {ex.Message}"); 
+            }
+            return Json(response);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveTags(PhotoTagModel model)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                string requestBody = JsonConvert.SerializeObject(model, Formatting.Indented);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("PhotoLibrary/SaveTags", requestBody, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - SaveTags  {ex.Message}");
+            }
+            return Json(response);
         }
     }
 }

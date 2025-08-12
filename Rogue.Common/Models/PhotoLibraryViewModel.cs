@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -59,5 +60,18 @@ namespace Rogue.Common.Models
         public string Tag { get; set; } = "";
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
+    }
+
+    public class PhotoTagModel
+    {
+        public long DocumentId { get; set; }
+        public string Tags { get; set; }
+    }
+
+
+    public class CanvasModel
+    {
+        public string CanvasData { get; set; }
+        public string FileName { get; set; }
     }
 }

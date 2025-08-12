@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Net;
 using Intuit.Ipp.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -300,6 +301,25 @@ namespace Rogue.API.Repository
                 _logger.LogError($"PhotoLibraryRepo GetImagesByFilters - {ex}");
                 return null;
             }
+        }
+
+        public ApiResponseModel SaveTags(PhotoTagModel tagModel)
+        {
+            ApiResponseModel apiResponseModel = new ApiResponseModel(); 
+            try
+            {
+                JobTicketDocuments jobTicketDocument = db.JobTicketDocuments.FirstOrDefault(x => x.DocumentId == tagModel.DocumentId);
+                jobTicketDocument.Tags = tagModel.Tags;
+                db.SaveChanges();
+
+                apiResponseModel.Code = (int)HttpStatusCode.OK;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryRepo SaveTags - {ex}");
+                apiResponseModel.Code = (int)HttpStatusCode.BadRequest;
+            }
+            return apiResponseModel;
         }
     }
 }

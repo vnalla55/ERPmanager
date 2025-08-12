@@ -10,6 +10,8 @@ using Rogue.API.IRepository;
 using Rogue.API.Repository;
 using Rogue.Common.Helper;
 using Rogue.Common.Models;
+using System.IO;
+using Rogue.Common.DBModels;
 
 namespace Rogue.API.Controllers
 {
@@ -149,8 +151,53 @@ namespace Rogue.API.Controllers
                 response.Message = CommonString.InternalServerError;
             }
             return StatusCode(response.Code, response);
+        }
 
 
+
+        [HttpPost]
+        [Route("SaveCanvas")]
+        public ApiResponseModel SaveCanvas([FromBody]  CanvasModel data)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var bytes = Convert.FromBase64String(data.CanvasData);
+               
+                var folderPath = Path.Combine(Directory.GetCurrentDirectory(), "Resources/JobTicketDocuments");
+
+                if (!Directory.Exists(folderPath))
+                    Directory.CreateDirectory(folderPath);
+
+                var filePath = Path.Combine(folderPath, data.FileName);
+                System.IO.File.WriteAllBytes(filePath, bytes);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController SaveCanvas - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
+        }
+
+
+        [HttpPost]
+        [Route("SaveTags")]
+        public ApiResponseModel SaveTags([FromBody] PhotoTagModel tagModel)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _photoLibraryRepo.SaveTags(tagModel);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController SaveTags - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return response;
         }
     }
 }

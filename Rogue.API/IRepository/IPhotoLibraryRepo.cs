@@ -12,5 +12,6 @@ namespace Rogue.API.IRepository
         PhotoLibraryViewModel FillAFEMappingData(long branchLocationId, long customerId);
 
         PhotoLibraryViewModel FillServiceMappingData(Guid AFENumberId);
+        ApiResponseModel SaveTags(PhotoTagModel tagModel);
     }
 }
