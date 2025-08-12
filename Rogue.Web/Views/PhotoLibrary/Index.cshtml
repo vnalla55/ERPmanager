@@ -1,0 +1,1260 @@
+﻿@model Rogue.Common.Models.PhotoLibraryViewModel
+
+@{
+    ViewData["Title"] = "Photo Library";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    #btnReset {
+        color: #fff;
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+        #btnReset:hover,
+        #btnReset:focus {
+            color: #fff;
+            background-color: #bb2d3b;
+            border-color: #b02a37;
+        }
+
+        #btnReset:active {
+            color: #fff;
+            background-color: #b02a37;
+            border-color: #a52834;
+        }
+
+        #btnReset:disabled {
+            color: #fff;
+            background-color: #dc3545;
+            border-color: #dc3545;
+            opacity: 0.65;
+        }
+
+    #date-range-box {
+        border: 1px solid #aaa;
+        border-radius: 0.375rem;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+
+        #date-range-box:focus-within {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 1px #4f46e5;
+        }
+
+        #date-range-box input[type="date"] {
+            background-color: transparent;
+            appearance: none;
+            -webkit-appearance: none;
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            color: #374151;
+        }
+
+
+            #date-range-box input[type="date"]::-webkit-calendar-picker-indicator {
+                cursor: pointer;
+            }
+
+
+    #clearDateRange {
+        background: none;
+        border: none;
+        color: #9ca3af;
+        cursor: pointer;
+    }
+
+        #clearDateRange:hover i {
+            color: #374151;
+        }
+
+
+    label {
+        font-size: 15px;
+    }
+
+</style>
+
+<style>
+    .photo-card label {
+        transition: border 0.2s ease;
+    }
+
+    .photo-lable {
+        border-width: 2px;
+        border-color: transparent;
+        border-style: solid;
+        border-radius: 0.5rem;
+    }
+
+
+    .photo-checkbox:checked + label {
+        /*  border-color: #3b82f6;
+                box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4); */
+    }
+
+    .photo-checkbox {
+        top: 0.5rem;
+        right: 0.5rem;
+        height: 1.5rem;
+        width: 1.5rem;
+        border-radius: 0.375rem;
+        z-index: 10;
+        color: #2563eb;
+        border: 1px solid #d1d5db;
+        background-color: #fff;
+    }
+
+        .photo-checkbox:focus {
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.5);
+        }
+
+    #photo-count-result {
+        color: #4b5563;
+        font-weight: 500;
+        font-size: 16px;
+        text-transform: capitalize;
+    }
+
+    #downloadSelected {
+        background-color: #22c55e;
+        color: white;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+        cursor: pointer;
+    }
+
+
+        #downloadSelected:hover {
+            background-color: #16a34a;
+        }
+
+
+        #downloadSelected:focus {
+            outline: none;
+        }
+
+    #generateReport {
+        background-color: #3b82f6;
+        color: white;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: none;
+        cursor: pointer;
+    }
+
+
+        #generateReport:hover {
+            background-color: #2563eb;
+        }
+
+
+        #generateReport:focus {
+            outline: none;
+        }
+
+
+        #generateReport:disabled,
+        #downloadSelected:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+    #btnReset {
+        cursor: pointer;
+    }
+
+        #btnReset:disabled {
+            cursor: not-allowed;
+        }
+
+</style>
+
+<style>
+    .modal-backdrop.show {
+        opacity: 0.6;
+    }
+
+    .modal-fullscreen-lg-down .modal-dialog {
+        max-width: 95%;
+    }
+
+    .modal-content {
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    .image-panel {
+        background-color: #1f2937;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+        .image-panel img {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+    .annotation-toolbar {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background-color: rgba(0, 0, 0, 0.7);
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .tool-btn {
+        background-color: #4b5563;
+        color: white;
+        border: 2px solid transparent;
+        width: 40px;
+        height: 40px;
+        border-radius: 0.375rem;
+    }
+
+        .tool-btn.active {
+            border-color: #FBBF24;
+        }
+
+    /* 	#annotation-canvas {
+                                    position: absolute;
+                                    top: 0;
+                                    left: 0;
+                                    cursor: crosshair;
+                                } */
+
+    .tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.5rem;
+        background-color: #e0e7ff;
+        color: #4338ca;
+        border-radius: 0.375rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-right: 5px;
+    }
+
+    .tag-remove {
+        margin-left: 0.5rem;
+        cursor: pointer;
+    }
+</style>
+
+<style>
+    .mentions-dropdown {
+        position: absolute;
+        background: white;
+        border: 1px solid #ccc;
+        width: 100%;
+        z-index: 1000;
+        display: none;
+        max-height: 150px;
+        overflow-y: auto;
+        border-radius: .25rem;
+    }
+
+    .mention-item {
+        padding: 8px 12px;
+        cursor: pointer;
+    }
+
+        .mention-item:hover {
+            background-color: #f1f1f1;
+        }
+
+    .comment-mention {
+        color: #2563eb;
+        font-weight: 600;
+    }
+
+    #annotation-toolbar {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 10;
+        display: flex;
+        gap: 10px;
+    }
+
+    .modal-cstm-xl {
+        max-width: 100% !important;
+        max-height: 90vh;
+    }
+
+    @@media (min-width: 1024px) {
+        .modal-cstm-xl {
+            max-width: 91.666667% !important;
+            max-height: 90vh;
+        }
+    }
+
+    .cstm-title {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-annotate {
+        background-color: rgb(234 179 8);
+        color: white;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 0.5rem;
+        width: 100%;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: background-color 0.2s ease-in-out;
+        font-size: 16px;
+    }
+
+        .btn-annotate:hover {
+            background-color: #d97706;
+            color: white;
+        }
+
+        .btn-annotate:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+    .mb-4 {
+        margin-bottom: 1.5rem !important;
+    }
+
+</style>
+
+
+<div class="container-fluid">
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" id="filterForm">
+                <div class="row">
+                    <div class="col-md-3 p-1">
+                        <label for="BranchLocationId">Branch Location</label>
+                        <select id="BranchLocationId" name="BranchLocation" class="form-control select2">
+                            <option value="">-- Select --</option>
+                            @foreach (var item in Model.BranchLocations)
+                            {
+                                if (item.Value.ToLower() == Model.SelectedBranchLocationId.ToString().ToLower())
+                                {
+                                    <option value="@item.Value" selected>@item.Text</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 p-1">
+                        <label for="CustomerId">Customer</label>
+                        <select id="CustomerId" name="Customer" class="form-control select2">
+                            <option value="">-- Select --</option>
+                            @foreach (var item in Model.Customers)
+                            {
+                                if (item.Value.ToLower() == Model.SelectedCustomerId.ToString().ToLower())
+                                {
+                                    <option value="@item.Value" selected>@item.Text</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 p-1">
+                        <label for="AFEProjectNumberID">Project # (AFE)</label>
+                        <select id="AFEProjectNumberID" name="ProjectNumber" class="form-control select2">
+                            <option value="">-- Select --</option>
+                            @foreach (var item in Model.AFEProjectNumbers)
+                            {
+                                if (item.Value.ToLower() == Model.SelectedAFENumberId.ToString().ToLower())
+                                {
+                                    <option value="@item.Value" selected>@item.Text</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 p-1">
+                        <label for="ServiceItemID">Service Item #</label>
+                        <select id="ServiceItemID" name="ServiceItem" class="form-control select2">
+                            <option value="">-- Select --</option>
+                            @foreach (var item in Model.ServiceItems)
+                            {
+                                if (item.Value.ToLower() == Model.SelectedServiceItemId.ToString().ToLower())
+                                {
+                                    <option value="@item.Value" selected>@item.Text</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 p-1">
+                        <label for="Tags">Tags</label>
+                        <select id="Tags" name="Tags" class="form-control select2" multiple>
+                            @foreach (var tag in Model.Tags)
+                            {
+                                <option value="@tag">@tag</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 p-1">
+                        <label for="StartDate" class="form-label">Date Range</label>
+                        <div class="d-flex align-items-center rounded shadow-sm bg-white px-2" id="date-range-box">
+                            <input type="date" id="StartDate" name="StartDate" class="form-control border-0 shadow-none px-2 py-2 text-sm text-gray-700" />
+                            <span class="px-1 text-muted">-</span>
+                            <input type="date" id="EndDate" name="EndDate" class="form-control border-0 shadow-none px-2 py-2 text-sm text-gray-700" />
+                            <button type="button" id="clearDateRange" class="btn p-0 d-flex align-items-center justify-content-center ms-1" title="Clear dates">
+                                <i class="fas fa-times-circle text-muted"></i>
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6 p-1 d-flex flex-row-reverse align-items-end">
+                        <button type="reset" class="btn w-100 col-md-6" id="btnReset" disabled>
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+            <div>
+                <button class="btn btn-secondary me-1" id="selectAll">Select All</button>
+                <button class="btn btn-outline-secondary mx-1" id="downloadSelected" disabled>Download Selected <span>(0)</span></button>
+                <button class="btn btn-outline-secondary mx-1" id="generateReport" disabled>Generate Report <span>(0)</span></button>
+            </div>
+            <div id="photo-count-result">
+                @Model.Photos.Count - photos found.
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row" id="photoGrid">
+                @if (Model.Photos.Count > 0)
+                {
+                    foreach (var photo in Model.Photos)
+                    {
+                        string imgUrl = photo.ImageUrl.Replace("https://stagingapi.solo-manager.com", "https://localhost:54369");
+                        <div class="open-photo col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+                            <div class="position-relative photo-card">
+                                <input type="checkbox"
+                                       id="grid-photo-@photo.ImageId"
+                                       class="photo-checkbox form-check-input position-absolute" />
+                                <label for="grid-photo-@photo.ImageId" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">  </label>
+                                <div class="open-photo1" data-id="@photo.ImageId" data-customer="@photo.Customer" data-date="@photo.DateTaken?.ToShortDateString()" data-location="@photo.BranchLocation" data-project="@photo.AFENumber" data-item="@photo.ServiceItem">
+                                    <img src="@Url.Content(imgUrl)"
+                                         alt="Underground conduit installation"
+                                         class="w-100"
+                                         style="height: 130px; object-fit: cover;"
+                                         onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
+                                    <div class="p-2">
+                                        <p class="mb-1 text-truncate fw-semibold text-dark" title="@photo.Customer">
+                                            @photo.Customer
+                                        </p>
+                                        <p class="mb-1 small text-muted">AFE: @photo.AFENumber / Item: @photo.ServiceItem</p>
+                                        <p class="mb-0 small text-secondary">@photo.DateTaken?.ToShortDateString()</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="col-12"><p class="text-center text-muted">No images found.</p></div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-cstm-xl modal-xl modal-dialog-centered modal-fullscreen-lg-down overflow-hidden">
+        <div class="modal-content">
+            <div class="row g-0">
+                <div class="col-lg-8 image-panel position-relative">
+                    <img id="modal-photo-img" style="display:none" src="https://images.pexels.com/photos/8150279/pexels-photo-8150279.jpeg?auto=compress&cs=tinysrgb&w=600" crossorigin="anonymous" />
+
+                    <div id="annotation-toolbar" class="annotation-toolbar">
+                        <button id="drawLineBtn" class="tool-btn" data-tool="line" title="Line"><i class="fas fa-slash"></i></button>
+                        <button id="drawCircleBtn" class="tool-btn" data-tool="circle" title="Circle"><i class="far fa-circle"></i></button>
+                        <button id="drawSquareBtn" class="tool-btn" data-tool="square" title="Square">
+                            <i class="far fa-square"></i>
+                        </button>
+                        <input type="color" id="color-picker" class="tool-btn p-1" value="#ff0000" title="Color">
+                        <button id="undo-annotation-btn" class="tool-btn bg-success" title="Undo"><i class="fas fa-undo"></i></button>
+                        <button id="save-annotation-btn" class="tool-btn bg-success" title="Save"><i class="fas fa-save"></i></button>
+                        <button id="cancel-annotation-btn" class="tool-btn bg-danger" title="Cancel"><i class="fas fa-times"></i></button>
+                    </div>
+                    <canvas id="annotation-canvas" width="700" height="500" style="border:1px solid #ccc"></canvas>
+                </div>
+
+                <div class="col-lg-4 p-4 overflow-auto d-flex flex-column justify-content-between" style="height: 90vh">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="modal-title cstm-title" style="font-weight: 700;font-size: 1.25rem;line-height: 1.75rem;margin-bottom: 1rem;"> <span class="spanProject">455E9S</span> /  <span class="spanLocation">Haltom City</span></h5>
+                            <button type="button" class="close text-dark" data-dismiss="modal" aria-label="Close">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        <div class="mb-3">
+                            <p><span class="small cstm-title">Customer:</span><span class="spanCustomer">Blue Stream Telecommunications, LLC</span> </p>
+                            <p><span class="small cstm-title">Project #:</span> <span class="spanProject">455E9S</span></p>
+                            <p><span class="small cstm-title">Location:</span> <span class="spanLocation">Haltom City</span></p>
+                            <p><span class="small cstm-title">Item #:</span><span class="spanItem"> APL94S</span></p>
+                            <p><span class="small cstm-title">Date Taken:</span> <span class="spanDate">06-23-2025</span></p>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Tags</label>
+                            <div id="tags-container" class="mb-2">
+                                <span class="tag">Example <span class="tag-remove">&times;</span></span>
+                            </div>
+                            <input id="txtTag" type="text" class="form-control form-control-sm" placeholder="Add a tag...">
+                        </div>
+
+                        <button id="annotate-btn" class="btn-annotate mb-4">Annotate Photo</button>
+
+                        <div class="flex-grow-1 overflow-auto mb-3" style="max-height: 230px">
+                            <h6 class="cstm-title" style="font-size: 1rem;">Activity</h6>
+                            <div id="modal-photo-comments">
+                                <div class="d-flex mb-3">
+                                    <i class="fas fa-user-circle fa-2x text-secondary"></i>
+                                    <div class="mx-2">
+                                        <strong>Stephen Baltazar</strong>
+                                        <div><span class="comment-mention">@@Jonathan P. Hello</span></div>
+                                        <small class="text-muted">01:04 PM</small>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mention Dropdown -->
+                    <div class="position-static" style="bottom: 0; left: 0">
+                        <div id="mentions-dropdown" class="mentions-dropdown">
+                            <div class="mention-item">Stephen Baltazar</div>
+                            <div class="mention-item">Jonathan P.</div>
+                            <div class="mention-item">Kevin A.</div>
+                            <div class="mention-item">Daniel D.</div>
+                        </div>
+                        <!-- Comment Input -->
+                        <form id="comment-form" class="d-flex align-items-center">
+                            <i class="fas fa-user-circle fa-2x text-secondary"></i>
+                            <textarea id="comment-input" rows="1" class="form-control mx-1" placeholder="Add a comment... type @@ to mention"></textarea>
+                            <button type="submit" class="btn btn-primary" style="border-radius: 9999px; padding: 0.4rem 0.65rem;"><i class="fas fa-paper-plane"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/select2.min.js"></script>
+
+    <link href="@Url.Content("~/css/select2.min.css")" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.2.4/fabric.min.js"></script>
+
+    <script>
+        var check = 0, selectedCount = 0;
+        var documentId = 0;
+        $("#selectAll").on("click", function () {
+            var checkboxes = $("#photoGrid input[type='checkbox']");
+            var total = checkboxes.length;
+            var checked = checkboxes.filter(":checked").length;
+
+
+            check = checked !== total;
+
+            checkboxes.prop("checked", check);
+
+            selectedCount = check ? total : 0;
+
+
+            $("#downloadSelected").prop("disabled", !selectedCount);
+            $("#generateReport").prop("disabled", !selectedCount);
+
+
+            $("#downloadSelected span").html("(" + selectedCount + ")");
+            $("#generateReport span").html("(" + selectedCount + ")");
+        });
+
+
+        $(document).on("change", "#photoGrid input[type='checkbox']", function () {
+            getImagesSelectedCountOnBtn();
+        });
+
+        function getImagesSelectedCountOnBtn() {
+            var checkboxes = $("#photoGrid input[type='checkbox']");
+            var checked = checkboxes.filter(":checked").length;
+
+            const isAnyChecked = checked > 0;
+
+            $("#downloadSelected").prop("disabled", !isAnyChecked);
+            $("#generateReport").prop("disabled", !isAnyChecked);
+
+            $("#downloadSelected span").html("(" + checked + ")");
+            $("#generateReport span").html("(" + checked + ")");
+        }
+
+
+        let fabricCanvas;
+        var imageName;
+        let modelImgSrc = 'https://picsum.photos/800/600';
+        const colorPicker = document.getElementById('color-picker');
+
+        //canvas annotions
+        //line draw
+        let isDrawingLine = false;
+        let line, isDown;
+        let state = [];
+        let mods = 0;
+        let isRestoring = false;
+
+        if (!fabricCanvas) {
+            fabricCanvas = new fabric.Canvas('annotation-canvas');
+        }
+        fabricCanvas.clear();
+
+        // Save state whenever something changes
+        fabricCanvas.on('object:added', saveState);
+        fabricCanvas.on('object:modified', saveState);
+        fabricCanvas.on('object:removed', saveState);
+
+        $(function () {
+
+            $('.select2').select2();
+
+            $('#btnReset').click(function () {
+                $('#filterForm')[0].reset();
+                $('.select2').val(null).trigger('change');
+            });
+
+            $('.open-photo1').click(function (e) {
+                e.preventDefault();
+
+                //console.log('item:', $(this).data('customer'));
+                let customer = $(this).data('customer');
+                let date = $(this).data('date');
+                let location = $(this).data('location');
+                let item = $(this).data('item');
+                let project = $(this).data('project');
+                documentId = $(this).data('item');
+                
+                let checkbox = $('.open-photo').find('.photo-checkbox');
+
+                //setTimeout is important just to provide some detail..
+                //without this few of the conditions are getting skipped
+                setTimeout(() => {
+
+                    let isChecked = checkbox.prop("checked");
+
+                    console.log('.open-photo', 'entered');
+
+                    /*
+                    if (isChecked) {
+                        console.log('checkbox', 'checked true');
+                        checkbox.prop("checked", false);
+                        console.log('checkbox checked', 'then false and return');
+
+                        //update checkbox count after checkbox un-checked
+                        getImagesSelectedCountOnBtn();
+                        return;
+                    }  else{
+                        checkbox.prop("checked", true);
+                        //update checkbox count after checkbox checked
+                        getImagesSelectedCountOnBtn();
+                        return;
+                    }
+                   */
+                    console.log('opening modal and other code');
+
+
+                    modelImgSrc = $(this).find('img').attr('src') || 'https://picsum.photos/800/600';
+                    modelImgSrc = modelImgSrc + '?t=' + new Date().getTime(); // prevent caching
+                    imageName = modelImgSrc.split('/').pop().split('?')[0];
+                    console.log('imageName', imageName);
+
+                    // Store the image source for later when modal opens
+                    $('#photoModal').data('imageSrc', modelImgSrc);
+
+
+                    $('.spanCustomer').html(customer);
+                    $('.spanItem').html(item);
+                    $('.spanLocation').html(location);
+                    $('.spanDate').html(date);
+                    $('.spanProject').html(project);
+
+                    // Show modal
+                    $('#photoModal').modal('show');
+
+                }, 0);
+            });
+
+            $('#downloadSelected').click(function () {
+                // Collect selected photo IDs and send to API for ZIP
+            });
+
+            $('#generateReport').click(function () {
+                // Collect selected photo IDs and send to API for PDF
+            });
+        });
+
+        $('#photoModal').on('shown.bs.modal', function () {
+
+
+            console.log('modelImgSrc', modelImgSrc);
+            fabric.Image.fromURL(modelImgSrc, function (img) {
+                img.set({
+                    left: 0,
+                    top: 0,
+                    selectable: false
+                });
+
+                //saveState();
+                // Maintain aspect ratio
+                const scale = Math.max(
+                    fabricCanvas.width / img.width,
+                    fabricCanvas.height / img.height
+                );
+                img.scale(scale);
+
+                // Center the image
+                img.set({
+                    left: (fabricCanvas.width - img.width * scale) / 2,
+                    top: (fabricCanvas.height - img.height * scale) / 2
+                });
+
+                fabricCanvas.setBackgroundImage(img, fabricCanvas.renderAll.bind(fabricCanvas));
+            }, { crossOrigin: 'anonymous' });
+        });
+
+
+
+
+        // Activate draw line mode
+        document.getElementById('drawLineBtn').addEventListener('click', function () {
+            isDrawingLine = !isDrawingLine;
+
+            // Mouse Down
+            fabricCanvas.on('mouse:down', function (o) {
+                if (!isDrawingLine) return;
+                isDown = true;
+
+                const pointer = fabricCanvas.getPointer(o.e);
+                const points = [pointer.x, pointer.y, pointer.x, pointer.y];
+
+                line = new fabric.Line(points, {
+                    strokeWidth: 4,
+                    fill: 'transparent',
+                    stroke: colorPicker.value,
+                    originX: 'center',
+                    originY: 'center',
+                    strokeUniform: true
+                });
+                fabricCanvas.add(line);
+
+            });
+
+            // Mouse Move
+            fabricCanvas.on('mouse:move', function (o) {
+                if (!isDrawingLine || !isDown) return;
+                const pointer = fabricCanvas.getPointer(o.e);
+                line.set({ x2: pointer.x, y2: pointer.y });
+                fabricCanvas.renderAll();
+
+            });
+
+            // Mouse Up
+            fabricCanvas.on('mouse:up', function (o) {
+                if (!isDrawingLine) return;
+                isDown = false;
+                isDrawingLine = !isDrawingLine;
+            });
+        });
+
+
+        document.getElementById('drawSquareBtn').addEventListener('click', function () {
+
+            const square = new fabric.Rect({
+                left: 100,          // Initial position
+                top: 100,
+                width: 50,          // Temporary size (resizable after)
+                height: 50,
+                fill: 'transparent', // No fill
+                stroke: colorPicker.value,    // Border color
+                strokeWidth: 4,
+                selectable: true,   // Allow resize/move
+                objectCaching: false,
+                strokeUniform: true
+            });
+
+            fabricCanvas.add(square);
+            fabricCanvas.setActiveObject(square);
+
+        });
+
+        document.getElementById('drawCircleBtn').addEventListener('click', function () {
+
+            const circle = new fabric.Circle({
+                left: 250,
+                top: 100,
+                radius: 50, // initial size, can be resized later
+                fill: 'transparent',
+                stroke: colorPicker.value,
+                strokeWidth: 4,
+                strokeUniform: true
+            });
+            fabricCanvas.add(circle).setActiveObject(circle);
+        });
+
+
+
+        $('#save-annotation-btn').click(function () {
+            // Convert Fabric.js canvas to base64 PNG
+            var dataURL = fabricCanvas.toDataURL("image/png");
+            var base64Image = dataURL.replace(/^data:image\/png;base64,/, "");
+
+            // Send with jQuery AJAX
+            $.ajax({
+                url: '/PhotoLibrary/SaveCanvas', // Your API endpoint
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(
+                    {
+                        CanvasData: base64Image,
+                        FileName: imageName
+                    }),
+                success: function (response) {
+                    console.log("Image saved successfully:", response);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error saving image:", error);
+                }
+            });
+        });
+
+        function saveState() {
+            //if (isRestoring) return;
+            // Store the JSON of the canvas
+
+            state.push(JSON.stringify(fabricCanvas));
+            mods = state.length;
+            //fabricCanvas.remove(dummy);
+        }
+
+        // Undo action
+        function undo() {
+            if (mods > 1) {
+                //isRestoring = true;
+                state.pop(); // remove current state
+                let previous = state[state.length - 1];
+                fabricCanvas.loadFromJSON(previous, function () {
+                    fabricCanvas.renderAll();
+                    //isRestoring = false;
+                });
+                mods = state.length;
+            }
+        }
+
+        $('#undo-annotation-btn').click(function () {
+            undo();
+        });
+
+        $('#txtTag').keyup(function () { 
+            
+            var tagsToSave = $("#tags-container .tag").map(function () {
+                return $(this).clone().children(".tag-remove").remove().end().text().trim();
+            }).get().join(",");
+
+
+            $.ajax({
+                url: '/PhotoLibrary/SaveTags', // Your API endpoint
+                type: 'POST',
+                contentType: "application/json; charset=utf-8",
+                processData: false,
+                data: JSON.stringify(
+                    {
+                        DocumentId: documentId,
+                        Tags: tagsToSave,
+                    }),
+                success: function (response) {
+                    console.log("Tag saved successfully:", response);
+                },
+                error: function (xhr, status, error) {
+                    console.error("Error saving Tag:", error);
+                }
+            });
+        });
+
+
+    </script>
+
+    <script>
+        $(document).on("change", "#AFEProjectNumberID", function () {
+            var AFENumberId = $(this).val();
+
+            if (!AFENumberId) {
+                $("#ServiceItemID").empty().append("<option value>-- Select --</option>");
+                $("#Tags").empty().append("");
+                return;
+            }
+
+
+            $.ajax({
+                url: '/PhotoLibrary/FillServiceMappingData',
+                type: 'GET',
+                dataType: 'json',
+                data: { AFENumberId: AFENumberId },
+                success: function (response) {
+                    if (response.Code === 200) {
+                        // Populate Customers
+                        $("#ServiceItemID").empty().append(`<option value="">-- Select --</option>`);
+                        $.each(response.Data.ServiceItems, function (i, item) {
+                            $("#ServiceItemID").append(`<option value="${item.Value}">${item.Text}</option>`);
+                        });
+                    }
+                }
+            });
+        });
+
+        $(document).on("change", "#CustomerId", function () {
+            var customerId = $(this).val();
+            var branchLocationId = $("#BranchLocationId").val();
+
+            $("#AFEProjectNumberID").empty().append("<option value>-- Select --</option>");
+            $("#ServiceItemID").empty().append("<option value>-- Select --</option>");
+            $("#Tags").empty().append("");
+
+
+            $.ajax({
+                url: '/PhotoLibrary/FillAFEMappingData',
+                type: 'GET',
+                dataType: 'json',
+                data: { branchLocationId: branchLocationId, customerId: customerId },
+                success: function (response) {
+                    if (response.Code === 200) {
+                        // Populate Customers
+                        $("#AFEProjectNumberID").empty().append(`<option value="">-- Select --</option>`);
+                        $.each(response.Data.AFEProjectNumbers, function (i, item) {
+                            $("#AFEProjectNumberID").append(`<option value="${item.Value}">${item.Text}</option>`);
+                        });
+                    }
+                }
+            });
+        });
+
+        $(document).on("change", "#BranchLocationId", function () {
+            var branchLocationId = $(this).val();
+
+            $("#CustomerId").empty().append("<option value>-- Select --</option>");
+            $("#AFEProjectNumberID").empty().append("<option value>-- Select --</option>");
+            $("#ServiceItemID").empty().append("<option value>-- Select --</option>");
+            $("#Tags").empty().append("");
+
+
+            $.ajax({
+                url: '/PhotoLibrary/FillCustomerMappingData',
+                type: 'GET',
+                dataType: 'json',
+                data: { branchLocationId: branchLocationId },
+                success: function (response) {
+                    if (response.Code === 200) {
+                        // Populate Customers
+                        $("#CustomerId").empty().append(`<option value="">-- Select --</option>`);
+                        $.each(response.Data.Customers, function (i, item) {
+                            $("#CustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+                        });
+                    }
+                }
+            });
+        });
+
+    </script>
+
+    <script>
+        $(document).ready(function () {
+
+            $('#filterForm').on('change', 'select, input', function () {
+                fetchFilteredPhotos();
+            });
+
+            // Reset Filters
+            $('#clearDateRange').on('click', function () {
+                if ($('#StartDate').val() === "" && $('#EndDate').val() === "") return;
+
+                $('#StartDate').val('');
+                $('#EndDate').val('');
+                fetchFilteredPhotos();
+            });
+
+            function fetchFilteredPhotos() {
+                var filters = {
+                    BranchLocationId: $('#BranchLocationId').val(),
+                    CustomerId: $('#CustomerId').val(),
+                    AFENumberId: $('#AFEProjectNumberID').val(),
+                    ServiceItemId: $('#ServiceItemID').val(),
+                    Tag: $('#Tags').val() ? $('#Tags').val().join(',') : '',
+                    StartDate: $('#StartDate').val(),
+                    EndDate: $('#EndDate').val()
+                };
+
+                if (
+                    !filters.BranchLocationId &&
+                    !filters.CustomerId &&
+                    !filters.AFENumberId &&
+                    !filters.ServiceItemId &&
+                    !filters.Tag &&
+                    !filters.StartDate &&
+                    !filters.EndDate
+                ) {
+                    $("#btnReset").prop("disabled", true);
+                } else {
+                    $("#btnReset").prop("disabled", false);
+                }
+
+
+                $.ajax({
+                    url: '/PhotoLibrary/GetImagesByFilters',
+                    type: 'GET',
+                    data: filters,
+                    success: function (data) {
+                        renderPhotos(data.Data.Photos);
+                        getImagesSelectedCountOnBtn();
+                    },
+                    error: function () {
+                        alert('Failed to load images.');
+                    }
+                });
+            }
+
+            function renderPhotos(photos) {
+                var $grid = $('#photoGrid');
+                $grid.empty();
+
+                if (!photos || photos.length === 0) {
+                    $grid.append('<div class="col-12"><p class="text-center text-muted">No images found.</p></div>');
+                    return;
+                }
+
+                $("#photo-count-result").html(`${photos.length} - photos found.`);
+
+                $.each(photos, function (index, photo) {
+                    var img = `
+                                                                            <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+                                                                                <div class="position-relative photo-card">
+                                                                                    <input type="checkbox"
+                                                                                           id="grid-photo-${photo.ImageId}"
+                                                                                           class="photo-checkbox form-check-input position-absolute"
+                                                                                           data-id="${photo.ImageId}" />
+                                                                                    <label for="grid-photo-${photo.ImageId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">
+                                                                                        <img src="${photo.ImageUrl}"
+                                                                                             alt="Photo"
+                                                                                             class="w-100"
+                                                                                             style="height: 130px; object-fit: cover;"
+                                                                                             onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
+                                                                                        <div class="p-2">
+                                                                                            <p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
+                                                                                                ${photo.Customer}
+                                                                                            </p>
+                                                                                            <p class="mb-1 small text-muted">AFE: ${photo.AFENumber} / Item: ${photo.ServiceItem}</p>
+                                                                                            <p class="mb-0 small text-secondary">${photo.DateTaken ? formatDate(photo.DateTaken) : ''}</p>
+                                                                                        </div>
+                                                                                    </label>
+                                                                                </div>
+                                                                            </div>
+                                                                            `;
+                    $grid.append(img);
+                });
+            }
+
+            function formatDate(dateString) {
+                var date = new Date(dateString);
+                return date.toLocaleDateString();
+            }
+        });
+    </script>
+
+
+
+    <script>
+        $(document).ready(function () {
+            const $tagInput = $('.form-control[placeholder="Add a tag..."]');
+            const $tagsContainer = $('#tags-container');
+
+            // Add tag on Enter or comma
+            $tagInput.on('keydown', function (e) {
+                const inputVal = $tagInput.val().trim();
+                if ((e.key === 'Enter' || e.key === ',') && inputVal !== '') {
+                    e.preventDefault();
+                    addTag(inputVal);
+                    $tagInput.val('');
+                }
+            });
+
+            // Remove tag when clicking ×
+            $tagsContainer.on('click', '.tag-remove', function () {
+                $(this).closest('.tag').remove();
+            });
+
+            // Add tag function
+            function addTag(tagText) {
+                const tagHtml = `
+                                                                      <span class="tag">${tagText}
+                                                                        <span class="tag-remove">&times;</span>
+                                                                      </span>
+                                                                    `;
+                $tagsContainer.append(tagHtml);
+            }
+
+            //  // Handle comment form submission
+            //  $('form').on('submit', function (e) {
+            // e.preventDefault();
+            // const comment = $(this).find('textarea').val().trim();
+            // if (comment) {
+            //   $('.bg-light.border').append(`<p class="mb-1">${comment}</p>`);
+            //   $(this).find('textarea').val('');
+            // } else {
+            //   alert('Please enter a comment before submitting.');
+            // }
+            //  });
+        });
+    </script>
+
+
+    <script>
+        $(function () {
+            // Mention logic
+            const users = ["Stephen Baltazar", "Jonathan P.", "Kevin A.", "Daniel D."];
+
+            $('#comment-input').on('input', function () {
+                const value = $(this).val();
+                if (value.includes('@@')) {
+                    $('#mentions-dropdown').show();
+                } else {
+                    $('#mentions-dropdown').hide();
+                }
+            });
+
+            $('.mention-item').on('click', function () {
+                const name = $(this).text();
+                const textarea = $('#comment-input');
+                textarea.val(textarea.val().replace(/@@.*/, '@@' + name + ' '));
+                $('#mentions-dropdown').hide();
+            });
+
+            $('#comment-form').on('submit', function (e) {
+                e.preventDefault();
+                const text = $('#comment-input').val();
+                const now = new Date();
+                const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                const commentHTML = `<div class="d-flex mb-3">
+                                                                                                <i class="fas fa-user-circle fa-2x text-secondary"></i>
+                                                                                                <div class="mx-2">
+                                                                                                    <strong>Stephen Baltazar</strong>
+                                                                                                    <div>${text}</div>
+                                                                                                    <small class="text-muted">01:04 PM</small>
+                                                                                                </div>
+                                                                                            </div>`;
+
+                $('#modal-photo-comments').append(commentHTML);
+                $('#comment-input').val('');
+            });
+
+            // Fabric.js initialization
+            //	const canvas = new fabric.Canvas('annotation-canvas');
+            //canvas.setHeight(document.getElementById('modal-photo-img').clientHeight);
+            //	canvas.setWidth(document.getElementById('modal-photo-img').clientWidth);
+
+            // fabric.Image.fromURL('https://via.placeholder.com/800x600', function (img) {
+            // 	img.selectable = false; // Prevent moving the background
+            // 	canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas), {
+            // 		scaleX: canvas.width / img.width,
+            // 		scaleY: canvas.height / img.height
+            // 	});
+            // });
+
+
+            // $('#annotate-btn').on('click', function () {
+            // 	$('#annotation-canvas, #annotation-toolbar').removeClass('d-none');
+            // });
+
+            // let currentTool = null;
+            // let currentColor = '#ff0000';
+
+            // $('.tool-btn').on('click', function () {
+            // 	currentTool = $(this).data('tool');
+            // });
+
+            // $('#color-picker').on('change', function () {
+            // 	currentColor = $(this).val();
+            // });
+
+            // canvas.on('mouse:down', function (opt) {
+            // 	const pointer = canvas.getPointer(opt.e);
+            // 	const left = pointer.x;
+            // 	const top = pointer.y;
+
+            // 	let shape;
+            // 	if (currentTool === 'circle') {
+            // 		shape = new fabric.Circle({ left, top, radius: 30, fill: currentColor });
+            // 	} else if (currentTool === 'square') {
+            // 		shape = new fabric.Rect({ left, top, width: 60, height: 60, fill: currentColor });
+            // 	} else if (currentTool === 'line') {
+            // 		shape = new fabric.Line([left, top, left + 60, top], { stroke: currentColor, strokeWidth: 2 });
+            // 	}
+
+            // 	if (shape) canvas.add(shape);
+            // });
+
+            // $('#cancel-annotation-btn').on('click', function () {
+            // 	canvas.clear();
+            // });
+
+            // $('#save-annotation-btn').on('click', function () {
+            // 	const dataURL = canvas.toDataURL({ format: 'png' });
+            // 	console.log('Saved annotation:', dataURL);
+            // });
+        });
+    </script>
+}

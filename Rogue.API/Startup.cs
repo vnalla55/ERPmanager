@@ -142,6 +142,7 @@ namespace Rogue.API
             services.AddScoped<IVendorPaymentRepo, VendorPaymentRepo>();
             services.AddScoped<IAzureEmailServiceRepo, AzureEmailServiceRepo>();
             services.AddScoped<IItemRepo, ItemRepo>();
+            services.AddScoped<IPhotoLibraryRepo, PhotoLibraryRepo>();
 
             if (System.Diagnostics.Debugger.IsAttached)
             {

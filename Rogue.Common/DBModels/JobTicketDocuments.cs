@@ -13,7 +13,7 @@ namespace Rogue.Common.DBModels
         public Guid? ItemCodeId { get; set; }
         public string FileName { get; set; }
         public string DisplayName { get; set; }
-		public double? Latitude { get; set; }
+        public double? Latitude { get; set; }
         public double? Longitude { get; set; }
         public string CityStateZip { get; set; }
         public string Country { get; set; }
@@ -23,5 +23,6 @@ namespace Rogue.Common.DBModels
         public Nullable<DateTime> CreatedDate { get; set; }
         public Nullable<DateTime> UpdatedDate { get; set; }
         public string IsTimestamp { get; set; }
+        public string Tags { get; set; }
     }
 }
