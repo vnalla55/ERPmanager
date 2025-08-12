@@ -5562,50 +5562,53 @@ function GetEmployeesByTitleId(employeeTitleId, row, supervisorId, branchId) {
     }, 200); // Let the DOM settle
 }
 
+if ($("#AFENumber").length) {
 
-$("#AFENumber").autocomplete({
-    source: function (request, response) {
-        var branchId = $("#BranchLocationId").val();
-        var customer = $("#CustomerId").val();
-        var subcustomer = $("#SubCustomerId").val();
-        //var leaseId = $("#LeaseLocationId").val();
-        var jobTypeId = $("#JobClassTypeId").val();
-        var billingTypeId = $("#BillingTypeId").val();
-        var _url = "/JobTicket/GetAFEs?afeName=" + encodeURIComponent(request.term) + "&customerId=" + customer + "&subcustomerId=" + subcustomer + "&branchLocationId=" + branchId + "&jobClassTypeId=" + jobTypeId + "&billingTypeId=" + billingTypeId;
-        $.ajax({
-            url: _url,
-            global: false,
-            success: function (data) {
-                if (data && data.length > 0) {
-                    let counter = 1;
-                    response($.map(data, function (item) {
-                        return {
-                            label: counter++ + ". " + item.AFENumber,
-                            value: item.AFENumber,
-                            LeaseLocationId: item.LeaseLocationId,
-                            LeaseLocationName: item.LeaseLocationName
-                        };
-                    }));
+    $("#AFENumber").autocomplete({
+        source: function (request, response) {
+            var branchId = $("#BranchLocationId").val();
+            var customer = $("#CustomerId").val();
+            var subcustomer = $("#SubCustomerId").val();
+            //var leaseId = $("#LeaseLocationId").val();
+            var jobTypeId = $("#JobClassTypeId").val();
+            var billingTypeId = $("#BillingTypeId").val();
+            var _url = "/JobTicket/GetAFEs?afeName=" + encodeURIComponent(request.term) + "&customerId=" + customer + "&subcustomerId=" + subcustomer + "&branchLocationId=" + branchId + "&jobClassTypeId=" + jobTypeId + "&billingTypeId=" + billingTypeId;
+            $.ajax({
+                url: _url,
+                global: false,
+                success: function (data) {
+                    if (data && data.length > 0) {
+                        let counter = 1;
+                        response($.map(data, function (item) {
+                            return {
+                                label: counter++ + ". " + item.AFENumber,
+                                value: item.AFENumber,
+                                LeaseLocationId: item.LeaseLocationId,
+                                LeaseLocationName: item.LeaseLocationName
+                            };
+                        }));
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                    var err = eval("(" + XMLHttpRequest.responseText + ")");
+                    alert(err.Message)
+                },
+                complete: function (jqXHR, status) {
                 }
-            },
-            error: function (XMLHttpRequest, textStatus, errorThrown) {
-                var err = eval("(" + XMLHttpRequest.responseText + ")");
-                alert(err.Message)
-            },
-            complete: function (jqXHR, status) {
-            }
-        });
-    },
-    select: function (event, ui) {
-        $("#LeaseLocationId").val(ui.item.LeaseLocationId.toUpperCase()).trigger('change.select2');
-    }
-    //minLength: 3
-}).autocomplete("instance")._renderItem = function (ul, item) {
-    return $("<li>")
-        .append("<div><strong>" + item.label + "</strong><br><em style='color: gray;'>"
-            + item.LeaseLocationName + "</em></div>")
-        .appendTo(ul);
-};
+            });
+        },
+        select: function (event, ui) {
+            $("#LeaseLocationId").val(ui.item.LeaseLocationId.toUpperCase()).trigger('change.select2');
+        }
+        //minLength: 3
+    }).autocomplete("instance")._renderItem = function (ul, item) {
+        return $("<li>")
+            .append("<div><strong>" + item.label + "</strong><br><em style='color: gray;'>"
+                + item.LeaseLocationName + "</em></div>")
+            .appendTo(ul);
+    };
+
+}
 function GetPrediemData(element) {
     var employeeTitleId = $(element).val();
     var that = $(element).closest('tr');
