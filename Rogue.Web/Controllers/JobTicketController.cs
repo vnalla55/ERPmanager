@@ -24,6 +24,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Security.Claims;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
@@ -6855,7 +6856,7 @@ namespace Rogue.Web.Controllers
             }
         }
 
-        public IActionResult TranslateDescription(string description, string targetLanguage)
+        public IActionResult TranslateDescription(string description, string targetLanguage = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -6888,6 +6889,38 @@ namespace Rogue.Web.Controllers
                 response.Message = ex.Message;
                 _logger.LogError($"JobTicketController - TranslateDescription {ex.Message}");
                 return Json(response);
+            }
+        }
+
+        public IActionResult RephraseDescription(string description)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(description))
+                    return Json(new { success = false, message = "Description cannot be empty." });
+
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                response = _apiHelper.GetAsync(
+                    $"JobTicket/RephraseDescription?description={Uri.EscapeDataString(description)}", tokenValue
+                );
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    string rephrasedText = response.Data.ToString();
+                    return Json(new { success = true, rephrasedText });
+                }
+                else
+                {
+                    return Json(new { success = false, message = response.Message });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController - RephraseDescription {ex.Message}");
+                return Json(new { success = false, message = "Internal server error." });
             }
         }
     }

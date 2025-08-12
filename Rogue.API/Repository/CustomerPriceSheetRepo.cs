@@ -2493,29 +2493,41 @@ namespace Rogue.API.Repository
                     .Select(c => c.CustomerName)
                     .FirstOrDefault();
 
-                // Find exact matching category
+                // Find parent category "Services Income - DFW"
                 var parentCategoryId = db.ItemCategory
                     .Where(ic => ic.ItemCategoryName.Contains("Services Income - DFW"))
                     .Select(ic => ic.ItemCategoryId)
                     .FirstOrDefault();
 
+                // Customer-specific category
                 var categoryId = db.ItemCategory
                     .Where(ic => ic.ItemCategoryName == customerName && ic.ParentCategoryId == parentCategoryId)
                     .Select(ic => ic.ItemCategoryId)
                     .FirstOrDefault();
 
+                var fleetCategoryId = db.ItemCategory
+                .Where(ic => ic.ItemCategoryName == "Fleet")
+                .Select(ic => ic.ItemCategoryId)
+                .FirstOrDefault();
 
-                // Filter ItemCode based on matching category
+                // Filter ItemCode based on allowed categories
                 var query = db.ItemCode.Where(dt =>
                     dt.Status == (int)StatusEnum.Active &&
                     (dt.Type.HasValue ? dt.Type != (int)Intuit.Ipp.Data.ItemTypeEnum.Group : false));
 
+                var allowedCategoryIds = new List<long>();
                 if (categoryId > 0)
+                    allowedCategoryIds.Add(categoryId);
+                if (fleetCategoryId > 0)
+                    allowedCategoryIds.Add(fleetCategoryId);
+
+                if (allowedCategoryIds.Any())
                 {
-                    // Only direct match on ItemCategoryId
-                    query = query.Where(dt => dt.ItemCategoryId == categoryId);
+                    query = query.Where(dt => dt.ItemCategoryId.HasValue &&
+                                              allowedCategoryIds.Contains(dt.ItemCategoryId.Value));
                 }
 
+                // Projection
                 var combinedList = query
                    .Select(dt => new ItemCodeSelectListData
                    {
@@ -2527,7 +2539,10 @@ namespace Rogue.API.Repository
 
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
-                    combinedList = combinedList.Where(dt => dt.ItemName.Contains(searchTerm) || dt.text.Contains(searchTerm));
+                    var lowerSearch = searchTerm.ToLower();
+                    combinedList = combinedList.Where(dt =>
+                        dt.ItemName.ToLower().Contains(lowerSearch) ||
+                        dt.text.ToLower().Contains(lowerSearch));
                 }
 
                 var totalRecords = combinedList.Count();
@@ -2554,7 +2569,6 @@ namespace Rogue.API.Repository
             }
             return response;
         }
-
         public ApiResponseModel GetHistoryOfCustomerPriceSheet(Guid customerPriceSheetDetailId)
         {
             ApiResponseModel resonse = new ApiResponseModel();

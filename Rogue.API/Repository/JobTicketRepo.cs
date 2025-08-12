@@ -1,4 +1,5 @@
-﻿using Hangfire;
+﻿using Google.Cloud.Translation.V2;
+using Hangfire;
 using iTextSharp.text.pdf;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -11265,21 +11266,21 @@ namespace Rogue.API.Repository
                                 {
                                     if (!string.IsNullOrEmpty(itemAttach.FileName))
                                     {
-                                        string base64 = doc.ConvertImageUrlToBase64img(_configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(itemAttach.FileName, ImageTypeEnum.JobTicketFile));
-                                        if (!string.IsNullOrWhiteSpace(base64))
-                                        {
-                                            string name = Guid.NewGuid().ToString();
-                                            string savedImageName = doc.SaveImage(base64, ImageTypeEnum.JobTicketInvoiceDocument, name, _hostEnvironment, ImageSendType.Base64);
+                                        //string base64 = doc.ConvertImageUrlToBase64img(_configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(itemAttach.FileName, ImageTypeEnum.JobTicketFile));
+                                        //if (!string.IsNullOrWhiteSpace(base64))
+                                        //{
+                                        //    string name = Guid.NewGuid().ToString();
+                                        //    string savedImageName = doc.SaveImage(base64, ImageTypeEnum.JobTicketInvoiceDocument, name, _hostEnvironment, ImageSendType.Base64);
 
-                                            JobTicketInvoiceDocuments jobTicketInvoiceDocuments = new JobTicketInvoiceDocuments()
-                                            {
-                                                InvoiceId = jobTicketInvoice.Id,
-                                                FileName = savedImageName,
-                                                OriginalFileName = itemAttach.OriginalFileName,
-                                                IsAttachToEmail = itemAttach.IsAttachToEmail
-                                            };
-                                            db.JobTicketInvoiceDocuments.Add(jobTicketInvoiceDocuments);
-                                        }
+                                        //    JobTicketInvoiceDocuments jobTicketInvoiceDocuments = new JobTicketInvoiceDocuments()
+                                        //    {
+                                        //        InvoiceId = jobTicketInvoice.Id,
+                                        //        FileName = savedImageName,
+                                        //        OriginalFileName = itemAttach.OriginalFileName,
+                                        //        IsAttachToEmail = itemAttach.IsAttachToEmail
+                                        //    };
+                                        //    db.JobTicketInvoiceDocuments.Add(jobTicketInvoiceDocuments);
+                                        //}
                                     }
                                 }
                             }
@@ -13135,7 +13136,8 @@ namespace Rogue.API.Repository
                                                            Value = st.SalesTaxId.ToString(),
                                                        }).ToList();
                     jobTicketInvoice.ListOfDepartment = (from dt in db.BranchLocation
-                                                         where dt.Status == (int)StatusEnum.Active && dt.QuickBookId != null
+                                                         where dt.Status == (int)StatusEnum.Active
+                                                         //&& dt.QuickBookId != null
                                                          orderby dt.BranchLocationName ascending
                                                          select new SelectListItem()
                                                          {
@@ -13191,7 +13193,8 @@ namespace Rogue.API.Repository
                                        Value = Convert.ToString(uomcv.Id)
                                    }).Distinct().ToList();
                     var listOfItemClass = (from dt in db.ItemClass
-                                           where dt.Status == (int)StatusEnum.Active && dt.QuickBookId != null
+                                           where dt.Status == (int)StatusEnum.Active 
+                                           //&& dt.QuickBookId != null
                                            orderby dt.ItemClassName ascending
                                            select new SelectListItem()
                                            {
@@ -17056,7 +17059,7 @@ namespace Rogue.API.Repository
             var serviceDetails = db.JobTicketServiceDetail.Where(x => x.JobTicketId == jobTicketId).ToList();
             if (!serviceDetails.Any()) return new List<JobTicketServiceDetailViewModel>();
 
-            var serviceIds = serviceDetails.Select(x => x.ServiceId).Distinct().ToList(); 
+            var serviceIds = serviceDetails.Select(x => x.ServiceId).Distinct().ToList();
             var poIds = serviceDetails.Where(x => x.PurchaseOrderId != Guid.Empty).Select(x => x.PurchaseOrderId.Value).Distinct().ToList();
             var assignIds = serviceDetails.Where(x => x.AssignAssetId.HasValue).Select(x => x.AssignAssetId.Value).Distinct().ToList();
             var uomIds = serviceDetails.Where(x => x.UOMforCustomerAndVendorId.HasValue).Select(x => x.UOMforCustomerAndVendorId.Value).Distinct().ToList();
@@ -17594,40 +17597,52 @@ namespace Rogue.API.Repository
 
         #endregion
 
-        public ApiResponseModel TranslateDescription(string description, string targetLanguage)
+        /// <summary>
+        /// Translate a description to the target language
+        /// </summary>
+        /// <param name="description">Text to translate</param>
+        /// <param name="targetLanguage">Target language code (e.g., 'es')</param>
+        /// <returns>Translated text</returns>
+
+        public ApiResponseModel TranslateDescription(string description, string targetLanguage = null)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                using (var client = new HttpClient())
+                var clientBuilder = new TranslationClientBuilder
                 {
-                    // Set headers
-                    client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                    ApiKey = "AIzaSyACiBr3miAIhntEazaFjL6A3puwXqALpbs"
+                };
 
-                    // Prepare JSON payload
-                    var payload = new
-                    {
-                        q = description,
-                        source = "en", // source language
-                        target = targetLanguage,
-                        format = "text"
-                    };
+                var client = clientBuilder.Build();
 
-                    var jsonContent = new StringContent(JsonConvert.SerializeObject(payload), Encoding.UTF8, "application/json");
+                // Step 1: Detect language
+                var detection = client.DetectLanguage(description);
+                var detectedLanguage = detection.Language;
 
-                    // Post to API
-                    var httpResponse = client.PostAsync("https://libretranslate.de/translate", jsonContent).Result;
-                    httpResponse.EnsureSuccessStatusCode();
-
-                    var jsonResult = httpResponse.Content.ReadAsStringAsync().Result;
-
-                    // Deserialize JSON
-                    dynamic result = JsonConvert.DeserializeObject(jsonResult);
-
-                    response.Code = (int)HttpStatusCode.OK;
-                    response.Message = "Translation successful.";
-                    response.Data = result.translatedText;
+                // Step 2: Decide target language based on detection
+                if (detectedLanguage == "en")
+                    targetLanguage = "es";
+                else if (detectedLanguage == "es")
+                    targetLanguage = "en";
+                else
+                {
+                    // Optional: Handle other languages
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = $"Unsupported language: {detectedLanguage}";
+                    return response;
                 }
+
+                // Step 3: Translate
+                var result = client.TranslateText(
+                    text: description,
+                    targetLanguage: targetLanguage,
+                    sourceLanguage: detectedLanguage
+                );
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Message = "Translation successful.";
+                response.Data = result.TranslatedText;
             }
             catch (Exception ex)
             {
@@ -17635,6 +17650,57 @@ namespace Rogue.API.Repository
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = "Translation failed.";
             }
+            return response;
+        }
+
+        [HttpPost]
+        public ApiResponseModel RephraseDescription(string description)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                var requestBody = new
+                {
+                    model = "command",
+                    prompt = $"Paraphrase this: {description}",
+                    max_tokens = 100,
+                    temperature = 0.7
+                };
+
+                using (var client = new HttpClient())
+                {
+                    string apiKey = "5SncW95H6z1DXkRrmmf0wGbCeBNot4DSQsYrz9f7";
+                    client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+                    client.DefaultRequestHeaders.Add("Cohere-Version", "2022-12-06");
+
+                    var content = new StringContent(JsonConvert.SerializeObject(requestBody), Encoding.UTF8, "application/json");
+                    var result = client.PostAsync("https://api.cohere.ai/generate", content).Result;
+                    string json = result.Content.ReadAsStringAsync().Result;
+
+                    if (result.IsSuccessStatusCode)
+                    {
+                        dynamic parsed = JsonConvert.DeserializeObject(json);
+                        string rephrased = parsed.generations[0].text.ToString().Trim();
+
+                        response.Code = (int)HttpStatusCode.OK;
+                        response.Message = "Rephrased successfully.";
+                        response.Data = rephrased;
+                    }
+                    else
+                    {
+                        response.Code = (int)HttpStatusCode.BadRequest;
+                        response.Message = "Cohere API error: " + json;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo RephraseDescription - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Rephrasing failed.";
+            }
+
             return response;
         }
     }
