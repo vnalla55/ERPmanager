@@ -2376,8 +2376,6 @@ namespace Rogue.API.Repository
                     JobTicketNo = lastNo,
                     ListOfBranchLocation = (from bl in db.BranchLocation
                                             where bl.Status == (int)StatusEnum.Active
-                                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
-                                                      || bl.BranchLocationName.ToLower() == "haltom city, tx")
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {
@@ -17470,9 +17468,7 @@ namespace Rogue.API.Repository
         private List<SelectListItem> LoadBranchLocations()
         {
             var a = db.BranchLocation
-                     .Where(bl => bl.Status == (int)StatusEnum.Active
-                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
-                                      || bl.BranchLocationName.ToLower() == "haltom city, tx"))
+                     .Where(bl => bl.Status == (int)StatusEnum.Active)
                      .OrderBy(bl => bl.BranchLocationName)
                      .Select(bl => new SelectListItem
                      {
