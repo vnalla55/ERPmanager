@@ -361,45 +361,18 @@ namespace Rogue.API.Repository
                       Value = c.CustomerId.ToString()
                   }).ToList();
 
-                //viewModel.ListOfleaselocations = viewModel.SubCustomerId.HasValue ?
-                //  db.LeaseLocation
-                //  .Where(l => l.Status == (int)StatusEnum.Active &&
-                //    l.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
-                //    l.SubCustomerId == viewModel.SubCustomerId)
-                //  .OrderBy(l => l.LeaseLocationName)
-                //  .Select(l => new SelectListItem
-                //  {
-                //      Text = l.LeaseLocationName,
-                //      Value = l.LeaseLocationId.ToString()
-                //  }).ToList() :
-                //  new List<SelectListItem>();
-                if (viewModel.SubCustomerId.HasValue)
-                {
-                    viewModel.ListOfleaselocations = db.LeaseLocation
-                        .Where(l => l.Status == (int)StatusEnum.Active &&
-                                    l.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
-                                    l.SubCustomerId == viewModel.SubCustomerId)
-                        .OrderBy(l => l.LeaseLocationName)
-                        .Select(l => new SelectListItem
-                        {
-                            Text = l.LeaseLocationName,
-                            Value = l.LeaseLocationId.ToString()
-                        }).ToList();
-                }
-                else
-                {
-                    viewModel.ListOfleaselocations = db.LeaseLocation
-                        .Where(l => l.Status == (int)StatusEnum.Active &&
-                                    l.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
-                                    l.CustomerId == viewModel.CustomerId)
-                        .OrderBy(l => l.LeaseLocationName)
-                        .Select(l => new SelectListItem
-                        {
-                            Text = l.LeaseLocationName,
-                            Value = l.LeaseLocationId.ToString()
-                        }).ToList();
-                }
-
+                viewModel.ListOfleaselocations = viewModel.SubCustomerId.HasValue ?
+                  db.LeaseLocation
+                  .Where(l => l.Status == (int)StatusEnum.Active &&
+                    l.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
+                    l.SubCustomerId == viewModel.SubCustomerId)
+                  .OrderBy(l => l.LeaseLocationName)
+                  .Select(l => new SelectListItem
+                  {
+                      Text = l.LeaseLocationName,
+                      Value = l.LeaseLocationId.ToString()
+                  }).ToList() :
+                  new List<SelectListItem>();
 
                 viewModel.BranchIds = db.AFEBranchLocationMapping
                   .Where(x => x.AFENumberId == viewModel.AFENumberId)
@@ -1625,6 +1598,5 @@ namespace Rogue.API.Repository
                 return new List<SelectListJTItemOption>();
             }
         }
-
     }
 }
