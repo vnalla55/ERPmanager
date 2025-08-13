@@ -203,5 +203,22 @@ namespace Rogue.Web.Controllers
             }
             return Json(response);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetTagsByDocumentId(long documentId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+             
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("PhotoLibrary/GetTagsByDocumentId?documentId=" + documentId, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - GetImageByDocumentId  {ex.Message}");
+            }
+            return Json(response);
+        }
     }
 }
