@@ -1,7 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using Intuit.Ipp.Data;
+using Intuit.Ipp.QueryFilter;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +11,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Graph.Models.Security;
 using Rogue.API.Data;
 using Rogue.API.Helpers;
 using Rogue.API.IRepository;
@@ -226,6 +229,9 @@ namespace Rogue.API.Repository
                             .FirstOrDefault();
                 }
 
+                
+
+
                 var ListOfImages = (from jtd in db.JobTicketDocuments
                                     join ic in db.ItemCode
                                         on jtd.ItemCodeId equals ic.ItemCodeId
@@ -254,7 +260,8 @@ namespace Rogue.API.Repository
                                         BranchLocationId = bl.BranchId,
                                         CustomerId = cpsd.CustomerId,
                                         AFENumberId = afe.AFENumberId,
-                                        ServiceItemCodeId = ic.ItemCodeId
+                                        ServiceItemCodeId = ic.ItemCodeId,
+                                        Tags = jtd.Tags
                                     })
                               .AsQueryable();
 
@@ -270,8 +277,22 @@ namespace Rogue.API.Repository
                 if (!string.IsNullOrWhiteSpace(request.ServiceItemId))
                     ListOfImages = ListOfImages.Where(x => x.ServiceItemCodeId.ToString() == request.ServiceItemId);
 
-                //if (!string.IsNullOrWhiteSpace(request.Tag))
-                //    ListOfImages = ListOfImages.Where(x => x.ImageUrl.Contains(request.Tag)); // Adjust as needed
+                if (!string.IsNullOrWhiteSpace(request.Tag))
+                { 
+                    var tagSet = (request.Tag ?? string.Empty)
+                               .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                               .Select(t => t.Trim())
+                               .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                    var images = ListOfImages.Distinct().ToList(); // execute SQL first
+
+                    ListOfImages = images
+                        .Where(x => !string.IsNullOrWhiteSpace(x.Tags) &&
+                                    x.Tags.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                                          .Select(t => t.Trim())
+                                          .Any(t => tagSet.Contains(t)))
+                        .AsQueryable();
+                }
 
                 if (request.StartDate.HasValue)
                     ListOfImages = ListOfImages.Where(x => x.DateTaken >= request.StartDate.Value);
@@ -289,7 +310,8 @@ namespace Rogue.API.Repository
                     Customer = p.Customer,
                     BranchLocation = p.BranchLocation,
                     ServiceItem = p.ServiceItem,
-                    DateTaken = p.DateTaken
+                    DateTaken = p.DateTaken,
+                    Tags = p.Tags
                 })
                 .Distinct()
                 .ToList();
@@ -313,6 +335,23 @@ namespace Rogue.API.Repository
                 db.SaveChanges();
 
                 apiResponseModel.Code = (int)HttpStatusCode.OK;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryRepo SaveTags - {ex}");
+                apiResponseModel.Code = (int)HttpStatusCode.BadRequest;
+            }
+            return apiResponseModel;
+        }
+
+        public dynamic GetTagsByDocumentId(long documentId)
+        {
+            ApiResponseModel apiResponseModel = new ApiResponseModel();
+            try
+            {
+                JobTicketDocuments jobTicketDocument = db.JobTicketDocuments.FirstOrDefault(x => x.DocumentId == documentId); 
+                apiResponseModel.Code = (int)HttpStatusCode.OK;
+                apiResponseModel.Data = jobTicketDocument.Tags;
             }
             catch (Exception ex)
             {

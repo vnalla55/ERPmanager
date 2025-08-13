@@ -120,9 +120,7 @@ namespace Rogue.API.Controllers
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
-            return StatusCode(response.Code, response);
-
-
+            return StatusCode(response.Code, response); 
         }
 
         [HttpGet]
@@ -198,6 +196,29 @@ namespace Rogue.API.Controllers
                 response.Message = CommonString.InternalServerError;
             }
             return response;
+        }
+
+        [HttpGet]
+        [Route("GetTagsByDocumentId")]
+        public IActionResult GetTagsByDocumentId(long documentId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _photoLibraryRepo.GetTagsByDocumentId(documentId);
+                if (response == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound; 
+                } 
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController GetTagsByDocumentId - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
         }
     }
 }

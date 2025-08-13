@@ -93,7 +93,7 @@
 
     .photo-checkbox:checked + label {
         /*  border-color: #3b82f6;
-                    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4); */
+                        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4); */
     }
 
     .photo-checkbox {
@@ -216,6 +216,7 @@
         border-radius: 0.5rem;
         display: flex;
         gap: 0.5rem;
+        z-index: 99;
     }
 
     .tool-btn {
@@ -232,11 +233,11 @@
         }
 
     /* 	#annotation-canvas {
-                                        position: absolute;
-                                        top: 0;
-                                        left: 0;
-                                        cursor: crosshair;
-                                    } */
+                                            position: absolute;
+                                            top: 0;
+                                            left: 0;
+                                            cursor: crosshair;
+                                        } */
 
     .tag {
         display: inline-flex;
@@ -283,14 +284,7 @@
         font-weight: 600;
     }
 
-    #annotation-toolbar {
-        position: absolute;
-        top: 10px;
-        left: 10px;
-        z-index: 10;
-        display: flex;
-        gap: 10px;
-    }
+
 
     .modal-cstm-xl {
         max-width: 100% !important;
@@ -421,9 +415,18 @@
                     <div class="col-md-3 p-1">
                         <label for="Tags">Tags</label>
                         <select id="Tags" name="Tags" class="form-control select2" multiple>
-                            @foreach (var tag in Model.Tags)
-                            {
-                                <option value="@tag">@tag</option>
+                            @{
+                                List<string> tags = Model.Photos
+                                .Where(p => !string.IsNullOrEmpty(p.Tags))
+                                .SelectMany(p => p.Tags.Split(','))
+                                .Select(t => t.Trim())
+                                .Where(t => t.Length > 0)
+                                .ToList();
+
+                                foreach (var tag in tags)
+                                {
+                                    <option value="@tag">@tag</option>
+                                }
                             }
                         </select>
                     </div>
@@ -469,7 +472,8 @@
                 {
                     foreach (var photo in Model.Photos)
                     {
-                        string imgUrl = photo.ImageUrl; //.Replace("https://stagingapi.solo-manager.com", "https://localhost:54369");
+                        string imgUrl = photo.ImageUrl;//.Replace("https://stagingapi.solo-manager.com", "https://localhost:54369");
+
                         <div class="open-photo col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
                             <div class="position-relative photo-card">
                                 <input type="checkbox"
@@ -508,8 +512,6 @@
         <div class="modal-content">
             <div class="row g-0">
                 <div class="col-lg-8 image-panel position-relative">
-                    <img id="modal-photo-img" style="display:none" src="https://images.pexels.com/photos/8150279/pexels-photo-8150279.jpeg?auto=compress&cs=tinysrgb&w=600" crossorigin="anonymous" />
-
                     <div id="annotation-toolbar" class="annotation-toolbar">
                         <button id="drawLineBtn" class="tool-btn" data-tool="line" title="Line"><i class="fas fa-slash"></i></button>
                         <button id="drawCircleBtn" class="tool-btn" data-tool="circle" title="Circle"><i class="far fa-circle"></i></button>
@@ -521,7 +523,7 @@
                         <button id="save-annotation-btn" class="tool-btn bg-success" title="Save"><i class="fas fa-save"></i></button>
                         <button id="cancel-annotation-btn" class="tool-btn bg-danger" title="Cancel"><i class="fas fa-times"></i></button>
                     </div>
-                    <canvas id="annotation-canvas" width="700" height="500" style="border:1px solid #ccc"></canvas>
+                    <canvas id="annotation-canvas" width="700" height="500"></canvas>
                 </div>
 
                 <div class="col-lg-4 p-4 overflow-auto d-flex flex-column justify-content-between" style="height: 90vh">
@@ -543,9 +545,9 @@
 
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Tags</label>
-                            <div id="tags-container" class="mb-2"> 
+                            <div id="tags-container" class="mb-2">
                             </div>
-                            <input id="txtTag" type="text" class="form-control form-control-sm" placeholder="Add a tag...">
+                            <input id="txtTag" type="text" class="form-control form-control-sm" placeholder="Add a tag..." autocomplete="off">
                         </div>
 
                         <button id="annotate-btn" class="btn-annotate mb-4">Annotate Photo</button>
@@ -596,6 +598,11 @@
     <script>
         var check = 0, selectedCount = 0;
         var documentId = 0;
+        $('.annotation-toolbar').hide();
+        $('#annotate-btn').click(function () {
+            $('.annotation-toolbar').show();
+        });
+
         $("#selectAll").on("click", function () {
             var checkboxes = $("#photoGrid input[type='checkbox']");
             var total = checkboxes.length;
@@ -649,13 +656,24 @@
         let mods = 0;
         let isRestoring = false;
 
+
+        let canvasHistory = [];
+        let historyIndex = -1;
+        let isUndoing = false;
+
         if (!fabricCanvas) {
             fabricCanvas = new fabric.Canvas('annotation-canvas');
         }
         fabricCanvas.clear();
 
         // Save state whenever something changes
-        fabricCanvas.on('object:added', saveState);
+        let firstStateSaved = false;
+        fabricCanvas.on('object:added', function (e) {
+            console.log('e.target', e.target);
+            if (e.target && e.target === fabricCanvas.backgroundImage) return;
+            saveState();
+        });
+
         fabricCanvas.on('object:modified', saveState);
         fabricCanvas.on('object:removed', saveState);
 
@@ -668,8 +686,10 @@
                 $('.select2').val(null).trigger('change');
             });
 
-            $('.open-photo1').click(function (e) {
+            $(document).on('click', '#photoGrid .open-photo1', function (e) {
                 e.preventDefault();
+
+                console.log('.open-photo1', 'clicked');
 
                 //console.log('item:', $(this).data('customer'));
                 let customer = $(this).data('customer');
@@ -691,22 +711,6 @@
 
                     console.log('.open-photo', 'entered');
 
-                    /*
-                    if (isChecked) {
-                        console.log('checkbox', 'checked true');
-                        checkbox.prop("checked", false);
-                        console.log('checkbox checked', 'then false and return');
-
-                        //update checkbox count after checkbox un-checked
-                        getImagesSelectedCountOnBtn();
-                        return;
-                    }  else{
-                        checkbox.prop("checked", true);
-                        //update checkbox count after checkbox checked
-                        getImagesSelectedCountOnBtn();
-                        return;
-                    }
-                   */
                     console.log('opening modal and other code');
 
 
@@ -765,11 +769,32 @@
                     top: (fabricCanvas.height - img.height * scale) / 2
                 });
 
-                fabricCanvas.setBackgroundImage(img, fabricCanvas.renderAll.bind(fabricCanvas));
+                //fabricCanvas.setBackgroundImage(img, fabricCanvas.renderAll.bind(fabricCanvas));
+                fabricCanvas.setBackgroundImage(img, function () {
+                    fabricCanvas.renderAll();
+                    saveState(); // first saved state is background image
+                });
+
             }, { crossOrigin: 'anonymous' });
+
+            getImageByDocumentID();
         });
 
+        $('#cancel-annotation-btn').click(function () {
 
+            if (canvasHistory.length === 0) return; // No history to restore
+
+            isUndoing = true;
+            historyIndex = 0; // Go back to very first saved state
+
+            fabricCanvas.loadFromJSON(canvasHistory[historyIndex], () => {
+                fabricCanvas.renderAll();
+                isUndoing = false;
+            });
+
+
+            $('.annotation-toolbar').hide();
+        });
 
 
         // Activate draw line mode
@@ -808,6 +833,9 @@
             // Mouse Up
             fabricCanvas.on('mouse:up', function (o) {
                 if (!isDrawingLine) return;
+                if (e.target) {
+                    saveState();
+                }
                 isDown = false;
                 isDrawingLine = !isDrawingLine;
             });
@@ -874,17 +902,48 @@
             });
         });
 
-        function saveState() {
+        var dummyAction;
+        var isAddingDummy = false;
+
+        function addDummyStep() {
+            if (isAddingDummy) return; // skip if already adding
+            isAddingDummy = true;
+
+            dummyAction = new fabric.Rect({
+                left: -9999,
+                top: -9999,
+                width: 1,
+                height: 1,
+                fill: 'transparent',
+                selectable: false,
+                evented: false
+            });
+
+            fabricCanvas.add(dummyAction);
+            isAddingDummy = false;
+        }
+
+        var dummy = 0;
+        function saveState_old() {
             //if (isRestoring) return;
             // Store the JSON of the canvas
 
+            if (dummy == 0) {
+                //addDummyStep();
+            }
+            dummy = 1;
             state.push(JSON.stringify(fabricCanvas));
             mods = state.length;
+            // fabricCanvas.remove(dummyAction);
+
             //fabricCanvas.remove(dummy);
         }
 
         // Undo action
-        function undo() {
+        function undo_old() {
+            console.log('mods', mods)
+            console.log('state.length', state.length);
+
             if (mods > 1) {
                 //isRestoring = true;
                 state.pop(); // remove current state
@@ -901,34 +960,83 @@
             undo();
         });
 
+
+        function saveState() {
+            if (isUndoing) return; // skip if we're undoing
+
+            // Remove any "future" history (not needed if no redo, but keeps clean)
+            if (historyIndex < canvasHistory.length - 1) {
+                canvasHistory = canvasHistory.slice(0, historyIndex + 1);
+            }
+            canvasHistory.push(fabricCanvas.toJSON());
+            historyIndex++;
+        }
+
+        function undo() {
+            if (historyIndex <= 0) return;
+
+            isUndoing = true;
+            historyIndex--;
+
+            fabricCanvas.loadFromJSON(canvasHistory[historyIndex], () => {
+                fabricCanvas.renderAll();
+                isUndoing = false;
+            });
+        }
+
+
+        const $tagsContainer = $('#tags-container');
+
+        $tagsContainer.on('click', '.tag-remove', function () {
+
+            var tagText = $(this).closest('.tag').clone()   // clone to avoid modifying original
+                .children() // select the child elements (×)
+                .remove()   // remove them
+                .end()      // go back to the cloned parent
+                .text()     // get the remaining text
+                .trim();
+            
+            $(this).closest('.tag').remove();  
+
+            removeTagByText(tagText);
+
+            var tagsToSave = $("#tags-container .tag").map(function () {
+                return $(this).clone().children(".tag-remove").remove().end().text().trim();
+            }).get().join(",");
+
+         
+            
+            tagApi(tagsToSave);
+
+        });
+
         $('#txtTag').on('keydown', function (e) {
             const inputVal = $(this).val().trim();
             if ((e.key === 'Enter' || e.key === ',') && inputVal !== '') {
+
                 e.preventDefault();
+                addTag(inputVal);
+
+                $(this).val('');
+
+                //Add to tags dropdown
+                $('#Tags').append(new Option(inputVal, inputVal, false, false));
 
                 var tagsToSave = $("#tags-container .tag").map(function () {
                     return $(this).clone().children(".tag-remove").remove().end().text().trim();
                 }).get().join(",");
 
-                var data = {
-                    DocumentId: documentId,
-                    Tags: tagsToSave,
-                };
-
-                console.log('data', data);
-
-                $.post('/PhotoLibrary/SaveTags', {
-                    'DocumentId': documentId,
-                    'Tags': tagsToSave,
-                }, function (response) {
-                    console.log("Tag save response:", response);
-                }); 
+                tagApi(tagsToSave);
             }
         });
 
+        function removeTagByText(tagText) {
+            $("#Tags option").filter(function () {
+                return $(this).text() === tagText;
+            }).remove(); 
+        }
 
-        $('#txtTag1').keyup(function () { 
-
+        function tagApi(tagsToSave) {
             var data = {
                 DocumentId: documentId,
                 Tags: tagsToSave,
@@ -942,23 +1050,167 @@
             }, function (response) {
                 console.log("Tag save response:", response);
             });
+        }
 
-            // $.ajax({
-            //     url: '/PhotoLibrary/SaveTags', // Your API endpoint
-            //     type: 'POST',
-            //     contentType: "application/json; charset=utf-8",
-            //     data: JSON.stringify(data),
-            //     success: function (response) {
-            //         console.log("Tag saved successfully:", response);
-            //     },
-            //     error: function (xhr, status, error) {
-            //         console.error("Error saving Tag:", error);
-            //     }
-            // });
+        function addTag(tagText) {
+            const tagHtml = `<span class="tag">${tagText}
+                                <span class="tag-remove">&times;</span>
+                                </span>
+                            `;
+            $tagsContainer.append(tagHtml);
+
+        }
+
+
+        function getImageByDocumentID() {
+            $tagsContainer.html('');
+            $.ajax({
+                url: '/PhotoLibrary/GetTagsByDocumentId',
+                type: 'GET',
+                dataType: 'json',
+                data: { documentId: documentId },
+                success: function (response) {
+                    if (response.Code === 200) {
+                        console.log('response', response);
+                        var tags = response.Data != null ? response.Data.split(',') : '';
+                        if (tags) {
+                            tags.forEach(function (tag) {
+                                addTag(tag.trim()); // trim() to remove spaces
+                            });
+                        }
+                    }
+                }
+            });
+        }
+
+
+
+        $('#filterForm').on('change', 'select, input', function () {
+            fetchFilteredPhotos();
         });
 
+        // Reset Filters
+        $('#clearDateRange').on('click', function () {
+            if ($('#StartDate').val() === "" && $('#EndDate').val() === "") return;
+
+            $('#StartDate').val('');
+            $('#EndDate').val('');
+            fetchFilteredPhotos();
+        });
+
+        function fetchFilteredPhotos() {
+            var filters = {
+                BranchLocationId: $('#BranchLocationId').val(),
+                CustomerId: $('#CustomerId').val(),
+                AFENumberId: $('#AFEProjectNumberID').val(),
+                ServiceItemId: $('#ServiceItemID').val(),
+                Tag: $('#Tags').val() ? $('#Tags').val().join(',') : '',
+                StartDate: $('#StartDate').val(),
+                EndDate: $('#EndDate').val()
+            };
+
+            if (
+                !filters.BranchLocationId &&
+                !filters.CustomerId &&
+                !filters.AFENumberId &&
+                !filters.ServiceItemId &&
+                !filters.Tag &&
+                !filters.StartDate &&
+                !filters.EndDate
+            ) {
+                $("#btnReset").prop("disabled", true);
+            } else {
+                $("#btnReset").prop("disabled", false);
+            }
 
 
+            $.ajax({
+                url: '/PhotoLibrary/GetImagesByFilters',
+                type: 'GET',
+                data: filters,
+                success: function (data) {
+                    renderPhotos(data.Data.Photos);
+                    getImagesSelectedCountOnBtn();
+                },
+                error: function () {
+                    alert('Failed to load images.');
+                }
+            });
+        }
+
+        function renderPhotos(photos) {
+            var $grid = $('#photoGrid');
+            $grid.empty();
+
+            if (!photos || photos.length === 0) {
+                $grid.append('<div class="col-12"><p class="text-center text-muted">No images found.</p></div>');
+                return;
+            }
+
+            $("#photo-count-result").html(`${photos.length} - photos found.`);
+
+            $.each(photos, function (index, photo) {
+                // var img = `<div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+                //             <div class="position-relative photo-card">
+                //                 <input type="checkbox"
+                //                         id="grid-photo-${photo.ImageId}"
+                //                         class="photo-checkbox form-check-input position-absolute"
+                //                         data-id="${photo.ImageId}" />
+                //                 <label for="grid-photo-${photo.ImageId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">
+                //                     <img src="${photo.ImageUrl}"
+                //                             alt="Photo"
+                //                             class="w-100"
+                //                             style="height: 130px; object-fit: cover;"
+                //                             onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
+                //                     <div class="p-2">
+                //                         <p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
+                //                             ${photo.Customer}
+                //                         </p>
+                //                         <p class="mb-1 small text-muted">AFE: ${photo.AFENumber} / Item: ${photo.ServiceItem}</p>
+                //                         <p class="mb-0 small text-secondary">${photo.DateTaken ? formatDate(photo.DateTaken) : ''}</p>
+                //                     </div>
+                //                 </label>
+                //             </div>
+                //         </div>
+                //         `;
+
+                var img = `
+
+                                            <div class="open-photo col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+                                                    <div class="position-relative photo-card">
+                                                        <input type="checkbox"
+                                                               id="grid-photo-${photo.ImageId}"
+                                                               class="photo-checkbox form-check-input position-absolute" />
+                                                        <label for="grid-photo-${photo.ImageId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">  </label>
+                                                        <div class="open-photo1" data-id="${photo.ImageId}" data-customer="${photo.Customer}" data-date="${photo.DateTaken}" data-location="${photo.BranchLocation}"
+                                                        data-project="${photo.AFENumber}" data-item="${photo.ServiceItem}">
+                                                                    <img src="${photo.ImageUrl}"
+                                                                 alt="Underground conduit installation"
+                                                                 class="w-100"
+                                                                 style="height: 130px; object-fit: cover;"
+                                                                 onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
+                                                            <div class="p-2">
+                                                                <p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
+                                                                    ${photo.Customer}
+                                                                </p>
+                                                                <p class="mb-1 small text-muted">AFE: ${photo.AFENumber} / Item: ${photo.ServiceItem}</p>
+                                                                <p class="mb-0 small text-secondary">${photo.DateTaken}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                    `;
+
+
+
+                $grid.append(img);
+            });
+        }
+
+        function formatDate(dateString) {
+            var date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
 
     </script>
 
@@ -1044,154 +1296,8 @@
 
     </script>
 
-    <script>
-        $(document).ready(function () {
-
-            $('#filterForm').on('change', 'select, input', function () {
-                fetchFilteredPhotos();
-            });
-
-            // Reset Filters
-            $('#clearDateRange').on('click', function () {
-                if ($('#StartDate').val() === "" && $('#EndDate').val() === "") return;
-
-                $('#StartDate').val('');
-                $('#EndDate').val('');
-                fetchFilteredPhotos();
-            });
-
-            function fetchFilteredPhotos() {
-                var filters = {
-                    BranchLocationId: $('#BranchLocationId').val(),
-                    CustomerId: $('#CustomerId').val(),
-                    AFENumberId: $('#AFEProjectNumberID').val(),
-                    ServiceItemId: $('#ServiceItemID').val(),
-                    Tag: $('#Tags').val() ? $('#Tags').val().join(',') : '',
-                    StartDate: $('#StartDate').val(),
-                    EndDate: $('#EndDate').val()
-                };
-
-                if (
-                    !filters.BranchLocationId &&
-                    !filters.CustomerId &&
-                    !filters.AFENumberId &&
-                    !filters.ServiceItemId &&
-                    !filters.Tag &&
-                    !filters.StartDate &&
-                    !filters.EndDate
-                ) {
-                    $("#btnReset").prop("disabled", true);
-                } else {
-                    $("#btnReset").prop("disabled", false);
-                }
 
 
-                $.ajax({
-                    url: '/PhotoLibrary/GetImagesByFilters',
-                    type: 'GET',
-                    data: filters,
-                    success: function (data) {
-                        renderPhotos(data.Data.Photos);
-                        getImagesSelectedCountOnBtn();
-                    },
-                    error: function () {
-                        alert('Failed to load images.');
-                    }
-                });
-            }
-
-            function renderPhotos(photos) {
-                var $grid = $('#photoGrid');
-                $grid.empty();
-
-                if (!photos || photos.length === 0) {
-                    $grid.append('<div class="col-12"><p class="text-center text-muted">No images found.</p></div>');
-                    return;
-                }
-
-                $("#photo-count-result").html(`${photos.length} - photos found.`);
-
-                $.each(photos, function (index, photo) {
-                    var img = `
-                                                                                    <div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
-                                                                                        <div class="position-relative photo-card">
-                                                                                            <input type="checkbox"
-                                                                                                   id="grid-photo-${photo.ImageId}"
-                                                                                                   class="photo-checkbox form-check-input position-absolute"
-                                                                                                   data-id="${photo.ImageId}" />
-                                                                                            <label for="grid-photo-${photo.ImageId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">
-                                                                                                <img src="${photo.ImageUrl}"
-                                                                                                     alt="Photo"
-                                                                                                     class="w-100"
-                                                                                                     style="height: 130px; object-fit: cover;"
-                                                                                                     onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
-                                                                                                <div class="p-2">
-                                                                                                    <p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
-                                                                                                        ${photo.Customer}
-                                                                                                    </p>
-                                                                                                    <p class="mb-1 small text-muted">AFE: ${photo.AFENumber} / Item: ${photo.ServiceItem}</p>
-                                                                                                    <p class="mb-0 small text-secondary">${photo.DateTaken ? formatDate(photo.DateTaken) : ''}</p>
-                                                                                                </div>
-                                                                                            </label>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    `;
-                    $grid.append(img);
-                });
-            }
-
-            function formatDate(dateString) {
-                var date = new Date(dateString);
-                return date.toLocaleDateString();
-            }
-        });
-    </script>
-
-
-
-    <script>
-        $(document).ready(function () {
-            const $tagInput = $('.form-control[placeholder="Add a tag..."]');
-            const $tagsContainer = $('#tags-container');
-
-            // Add tag on Enter or comma
-            $tagInput.on('keydown', function (e) {
-                const inputVal = $tagInput.val().trim();
-                if ((e.key === 'Enter' || e.key === ',') && inputVal !== '') {
-                    e.preventDefault();
-                    addTag(inputVal);
-                    $tagInput.val(''); 
-                }
-            });
-
-            // Remove tag when clicking ×
-            $tagsContainer.on('click', '.tag-remove', function () {
-                $(this).closest('.tag').remove();
-            });
-
-            // Add tag function
-            function addTag(tagText) {
-                const tagHtml = `
-                                                                              <span class="tag">${tagText}
-                                                                                <span class="tag-remove">&times;</span>
-                                                                              </span>
-                                                                            `;
-                $tagsContainer.append(tagHtml);
-            }
-
-            //  // Handle comment form submission
-            //  $('form').on('submit', function (e) {
-            // e.preventDefault();
-            // const comment = $(this).find('textarea').val().trim();
-            // if (comment) {
-            //   $('.bg-light.border').append(`<p class="mb-1">${comment}</p>`);
-            //   $(this).find('textarea').val('');
-            // } else {
-            //   alert('Please enter a comment before submitting.');
-            // }
-            //  });
-        });
-    </script>
 
 
     <script>
@@ -1222,72 +1328,17 @@
                 const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
                 const commentHTML = `<div class="d-flex mb-3">
-                                                                                                        <i class="fas fa-user-circle fa-2x text-secondary"></i>
-                                                                                                        <div class="mx-2">
-                                                                                                            <strong>Stephen Baltazar</strong>
-                                                                                                            <div>${text}</div>
-                                                                                                            <small class="text-muted">01:04 PM</small>
-                                                                                                        </div>
-                                                                                                    </div>`;
+                                <i class="fas fa-user-circle fa-2x text-secondary"></i>
+                                <div class="mx-2">
+                                    <strong>Stephen Baltazar</strong>
+                                    <div>${text}</div>
+                                    <small class="text-muted">01:04 PM</small>
+                                </div>
+                            </div>`;
 
                 $('#modal-photo-comments').append(commentHTML);
                 $('#comment-input').val('');
             });
-
-            // Fabric.js initialization
-            //	const canvas = new fabric.Canvas('annotation-canvas');
-            //canvas.setHeight(document.getElementById('modal-photo-img').clientHeight);
-            //	canvas.setWidth(document.getElementById('modal-photo-img').clientWidth);
-
-            // fabric.Image.fromURL('https://via.placeholder.com/800x600', function (img) {
-            // 	img.selectable = false; // Prevent moving the background
-            // 	canvas.setBackgroundImage(img, canvas.renderAll.bind(canvas), {
-            // 		scaleX: canvas.width / img.width,
-            // 		scaleY: canvas.height / img.height
-            // 	});
-            // });
-
-
-            // $('#annotate-btn').on('click', function () {
-            // 	$('#annotation-canvas, #annotation-toolbar').removeClass('d-none');
-            // });
-
-            // let currentTool = null;
-            // let currentColor = '#ff0000';
-
-            // $('.tool-btn').on('click', function () {
-            // 	currentTool = $(this).data('tool');
-            // });
-
-            // $('#color-picker').on('change', function () {
-            // 	currentColor = $(this).val();
-            // });
-
-            // canvas.on('mouse:down', function (opt) {
-            // 	const pointer = canvas.getPointer(opt.e);
-            // 	const left = pointer.x;
-            // 	const top = pointer.y;
-
-            // 	let shape;
-            // 	if (currentTool === 'circle') {
-            // 		shape = new fabric.Circle({ left, top, radius: 30, fill: currentColor });
-            // 	} else if (currentTool === 'square') {
-            // 		shape = new fabric.Rect({ left, top, width: 60, height: 60, fill: currentColor });
-            // 	} else if (currentTool === 'line') {
-            // 		shape = new fabric.Line([left, top, left + 60, top], { stroke: currentColor, strokeWidth: 2 });
-            // 	}
-
-            // 	if (shape) canvas.add(shape);
-            // });
-
-            // $('#cancel-annotation-btn').on('click', function () {
-            // 	canvas.clear();
-            // });
-
-            // $('#save-annotation-btn').on('click', function () {
-            // 	const dataURL = canvas.toDataURL({ format: 'png' });
-            // 	console.log('Saved annotation:', dataURL);
-            // });
         });
     </script>
 }

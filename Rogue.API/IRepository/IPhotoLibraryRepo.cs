@@ -13,5 +13,6 @@ namespace Rogue.API.IRepository
 
         PhotoLibraryViewModel FillServiceMappingData(Guid AFENumberId);
         ApiResponseModel SaveTags(PhotoTagModel tagModel);
+        dynamic GetTagsByDocumentId(long documentId);
     }
 }
