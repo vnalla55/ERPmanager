@@ -445,7 +445,7 @@ function AddEditJobTicketInvoicePaymentInfo(receivePaymentId, invoiceId, custome
 }
 
 /*$('#fUpload').change(function () {*/
-var form_data = new FormData();
+var fdata = new FormData();
 var fileCollection = new Array;
 $(document).on("change", "#fUpload", function (e) {
     if ($(this).closest('.MultipleInvoices').length > 0) {
@@ -459,7 +459,7 @@ $(document).on("change", "#fUpload", function (e) {
         var files = $(this).closest('.MultipleInvoices').find(".fUpload").prop("files");
         for (var i = 0; i < files.length; i++) {
             fileCollection.push(files[i]);
-            form_data.append("files", files[i]);
+            fdata.append("files", files[i]);
             html += `<div class="row col-md-12 lstDoc" attr-mainId=${mainId} style = "margin-left:10px" >
                 <input class="form-check-input mrchk" data-val="true" id="IsAttachtoEmail" name="IsAttachtoEmail" type="checkbox" value="true">
                     &emsp;
@@ -487,7 +487,7 @@ $(document).on("change", "#fUpload", function (e) {
         var files = $('#fUpload').prop("files");
         for (var i = 0; i < files.length; i++) {
             fileCollection.push(files[i]);
-            form_data.append("files", files[i]);
+            fdata.append("files", files[i]);
             html += `<div class="row col-md-12" style = "margin-left:10px" >
     <input class="form-check-input mrchk" data-val="true" id="IsAttachtoEmail" name="IsAttachtoEmail" type="checkbox" value="true">
         &emsp;
@@ -531,7 +531,7 @@ $(document).on("change", "#singleDoc", function (e) {
     var html = "";
     var files = $('#singleDoc').prop("files");
     for (var i = 0; i < files.length; i++) {
-        form_data.append("files", files[i]);
+        fdata.append("files", files[i]);
         html += '<div class="img-box mtp5"><div class="form-group position-relative text-center"><input class="form-check-input mrchk" data-val="true" id="IsAttachtoEmail" name="IsAttachtoEmail" type="checkbox" value="true"><label class="form-check-label" for="IsAttachtoEmail">Attach to email</label></div ><a href ="javascript:void(0)" onClick="removeDiv(this)" id=' + files[i].name + ' class="closeimg"><i class="fas fa-times"></i></a ><div class="file-img align-items-center d-table text-center w-100"><div class="d-table-cell align-middle"><i class="far fa-file-pdf"></i></div></div><div class="img-name" id=' + files[i].name + '>' + files[i].name + '</div></div>'
     }
     $("#documents").prepend(html);
