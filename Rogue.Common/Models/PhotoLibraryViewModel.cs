@@ -49,6 +49,7 @@ namespace Rogue.Common.Models
         public string BranchLocation { get; set; }
         public string ServiceItem { get; set; }
         public Nullable<DateTime> DateTaken { get; set; }
+        public string Tags { get; set; }
     }
 
     public class PhotoFilterViewModel
@@ -73,5 +74,16 @@ namespace Rogue.Common.Models
     {
         public string CanvasData { get; set; }
         public string FileName { get; set; }
+    }
+
+    public class PhotoCardPopModel 
+    {
+        List<string> Tags { get; set; } 
+    }
+
+    public class TagResult
+    {
+        public long DocumentId { get; set; } 
+        public string Tag { get; set; }
     }
 }

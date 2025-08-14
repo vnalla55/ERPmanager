@@ -203,5 +203,39 @@ namespace Rogue.Web.Controllers
             }
             return Json(response);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetTagsByDocumentId(long documentId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+             
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("PhotoLibrary/GetTagsByDocumentId?documentId=" + documentId, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - GetImageByDocumentId  {ex.Message}");
+            }
+            return Json(response);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SearchTagsByTxt(string q, int page = 1)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("PhotoLibrary/SearchTagsByTxt?q=" + q+"&page="+page, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - SearchTagsByTxt  {ex.Message}");
+            }
+            return Json(response);
+        }
     }
 }
