@@ -10179,6 +10179,14 @@ namespace Rogue.API.Repository
                                                                             Text = dt.name,
                                                                             Value = dt.id.ToString(),
                                                                         }).ToList();
+                        jobTicketInvoiceViewModel.ListOfSalesTax = (from st in db.SalesTax
+                                                                    where st.Status == (int)StatusEnum.Active && st.QuickBookId != null
+                                                                    orderby st.SalesTaxName ascending
+                                                                    select new SelectListItem()
+                                                                    {
+                                                                        Text = st.SalesTaxName,
+                                                                        Value = st.SalesTaxId.ToString(),
+                                                                    }).ToList();
                         string invoiceNo = GenerateInvoiceNo();
                         jobTicketInvoiceViewModel.InvoiceNo = invoiceNo;
                     }
@@ -10235,7 +10243,7 @@ namespace Rogue.API.Repository
                                             {
                                                 Text = l,
                                                 Value = l,
-                                         }).Distinct().ToList();
+                                            }).Distinct().ToList();
 
                                     string itemName = (string)reader["ItemName"];
 
@@ -13298,6 +13306,16 @@ namespace Rogue.API.Repository
                                                  select et.EmployeeTitleName)
                                                 .FirstOrDefault();
 
+                            if(string.IsNullOrEmpty(employeeTitle))
+                            {
+                                employeeTitle = (from e in db.Employee
+                                                 join et in db.EmployeeTitle
+                                                     on e.EmployeeTitleId equals et.EmployeeTitleId
+                                                 where et.EmployeeTitleName.ToLower() == item.ItemName.ToLower()
+                                                 select et.EmployeeTitleName)
+                                                .FirstOrDefault();
+                            }
+
                             if (!string.IsNullOrEmpty(employeeTitle))
                             {
                                 JTINVDetail.ItemName = employeeTitle;
@@ -13309,7 +13327,7 @@ namespace Rogue.API.Repository
                                                          select new SelectListItem()
                                                          {
                                                              Text = u.UnitOfMeasureName,
-                                                             Value = Convert.ToString(u.Id)
+                                                             Value = u.UnitOfMeasureName,
                                                          }).Distinct().ToList();
                             }
                         }
