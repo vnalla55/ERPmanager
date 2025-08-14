@@ -515,7 +515,7 @@
                                                                     {
                                                                         <div class="btn btn-link img-name"
                                                                         id="@Model.InvoiceDocument[j].FileName" style="padding:unset !important"
-                                                                             onclick="generateAndOpenInNewTab('@Model.JobTicketInvoiceDetailViewModels.Select(e => e.JobTicketId).FirstOrDefault()'??null)">
+                                                                             onclick="openInNewTab(`@Model.InvoiceDocument[j].ImageFullPath`)">
                                                                             @Model.InvoiceDocument[j].OriginalFileName
                                                                         </div>
                                                                     }
@@ -573,38 +573,3 @@
         </div>
     </section>
 }
-
-<script>
-
-    function generateAndOpenInNewTab(Id) {
-        if(id == null) {
-            toastr.error("Invalid File!", "Error");
-            return;
-        }
-
-        fetchJobTicketPrintFilePdf(Id);
-    }
-
-
-    function fetchJobTicketPrintFilePdf(jobTicketId) {
-        console.log("Triggered fetchJobTicketPrintFilePdf for:", jobTicketId); // Debug log
-        // So you can verify it hits
-        $.ajax({
-            url: '/JobTicket/GenerateJobTicketPdf',
-            type: 'POST',
-            data: { id: jobTicketId },
-            success: function (response) {
-                console.log("PDF generation response:", response); // Debug log
-                if (response && response.PrintFileName) {
-                    window.open(response.PrintFileName, '_blank');
-                } else {
-                    toastr.error("Invalid File!", "Error");
-                }
-            },
-            error: function (xhr) {
-                console.error("AJAX Error:", xhr);
-                toastr.error("An error occurred while generating the JobTicket PDF.", "Error");
-            }
-        });
-    }
-</script>

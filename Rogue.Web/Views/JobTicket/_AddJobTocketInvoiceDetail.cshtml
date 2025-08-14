@@ -68,14 +68,14 @@
         <td width="8%" style="text-align:left">
             @if (Model.IsBundle)
             {
-                @Html.DropDownListFor(m => m.UOMName, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%", disabled = "disabled" })
+                @Html.DropDownListFor(m => m.UOMId, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%", disabled = "disabled" })
             }
             else
             {
-                @Html.DropDownListFor(m => m.UOMName, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%" })
+                @Html.DropDownListFor(m => m.UOMId, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%" })
             }
 
-            @Html.ValidationMessageFor(a => a.UOMName, "", new { @style = "color:red" })
+            @Html.ValidationMessageFor(a => a.UOMId, "", new { @style = "color:red" })
             @*@Model.UOMName*@
         </td>
         if (!Model.IsBundle)
@@ -91,18 +91,14 @@
             <td width="7%" style="text-align:right">
                 @Html.TextBoxFor(p => p.Total, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Total", @onblur = "TotalCalculation(this)" })
             </td>
-            <td width="8%" style="text-align:right">
+            <td width="5%" style="text-align:right">
                 @if (@Model.IsStandalone)
                 {
-                    <div class="d-flex">
-                        @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply mr-1", @onchange = "taxCheck(this)" })
-                        @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" })
-                    </div>
+                    @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply", @onchange = "taxCheck(this)" }) <label class="taxamount mr-2">@Model.Tax.ToString("0.00")</label>
                 }
                 else
                 {
-                    @* <label class="taxamount">@Model.Tax.ToString("0.00")</label> *@
-                    @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" })
+                    <label class="taxamount">@Model.Tax.ToString("0.00")</label>
                 }
             </td>
         }
