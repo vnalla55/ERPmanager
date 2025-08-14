@@ -365,7 +365,7 @@
                 scrollable: {
                     virtual: false
                 },
-                height: 600, // 👈 enables internal scroll
+                height: 600, //enables internal scroll
                 sortable: true,
                 filterable: true,
                 resizable: true,
@@ -397,26 +397,29 @@
                     {
                         title: "Action",
                         width: 150,
-                                    template: function (d) {
-            return `
-                <a class='grid-icon' href='/Customer/Edit?eqCusid=${d.CustomerId}&isListlocation=No&IsViewOnly=false' title='Edit'>
-                    <i class='far fa-edit'></i>
-                </a>
-                <a class='grid-icon' href='/Customer/Views?eqCusid=${d.CustomerId}&isListlocation=No' title='View'>
-                    <i class='far fa-eye'></i>
-                </a>
-                ${
-                    d.ParentCustomerId != null
-                        ? `<a class='grid-icon' href='/Customer/CustomerPriceSheet?customerId=${d.CustomerId}' title='Customer Rates'>
-                                <i class='fas fa-file-invoice-dollar'></i>
-                           </a>`
-                        : ''
-                }
-                <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteVendorRecord("${d.CustomerId}")'>
-                    <i class='fas fa-trash-alt'></i>
-                </span>
-            `;
-        }
+                        template: function (d) {
+                        // show for subs OR for parents with no subs
+                        var showRates = (d.ParentCustomerId != null) || !hasChildrenNow(d.CustomerId);
+
+                        return `
+                          <a class='grid-icon' href='/Customer/Edit?eqCusid=${d.CustomerId}&isListlocation=No&IsViewOnly=false' title='Edit'>
+                            <i class='far fa-edit'></i>
+                          </a>
+                          <a class='grid-icon' href='/Customer/Views?eqCusid=${d.CustomerId}&isListlocation=No' title='View'>
+                            <i class='far fa-eye'></i>
+                          </a>
+                          ${
+                            showRates
+                              ? `<a class='grid-icon' href='/Customer/CustomerPriceSheet?customerId=${d.CustomerId}' title='Customer Rates'>
+                                   <i class='fas fa-file-invoice-dollar'></i>
+                                 </a>`
+                              : ''
+                          }
+                          <span class='grid-icon text-danger cursor-pointer' title='Delete' onclick='deleteVendorRecord("${d.CustomerId}")'>
+                            <i class='fas fa-trash-alt'></i>
+                          </span>
+                        `;
+                    }
                     }
                 ]
             });
@@ -426,5 +429,22 @@
                 $(".row-check").prop("checked", this.checked);
             });
         });
+
+                   // Does any row have ParentCustomerId == id ?
+        function hasChildrenNow(id) {
+          var tl = $("#CustomerTreeList").data("kendoTreeList");
+          if (!tl) return false;
+          var items = tl.dataSource.data();
+          for (var i = 0; i < items.length; i++) {
+            // handle number/string/null safely
+            if (items[i].ParentCustomerId != null &&
+                String(items[i].ParentCustomerId) === String(id)) {
+              return true;
+            }
+          }
+          return false;
+        }
+
     </script>
+
 }
