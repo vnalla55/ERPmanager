@@ -10225,10 +10225,46 @@ namespace Rogue.API.Repository
                             {
                                 while (reader.Read())
                                 {
+                                    var ListOfUOM = (
+                                        from u in db.UOMforCustomerAndVendor
+                                        where u.Status == 1 &&
+                                            u.ApprovedStatus == 2
+                                        select u.UnitOfMeasureName
+                                        ).Select(
+                                            l => new SelectListItem()
+                                            {
+                                                Text = l,
+                                                Value = l,
+                                         }).Distinct().ToList();
+
+                                    string itemName = (string)reader["ItemName"];
+
+                                    var employeeTitle = (from e in db.Employee
+                                                         join et in db.EmployeeTitle
+                                                             on e.EmployeeTitleId equals et.EmployeeTitleId
+                                                         where (e.FirstName + " " + e.LastName).ToLower() == itemName.ToLower()
+                                                         select et.EmployeeTitleName)
+                                        .FirstOrDefault();
+
+                                    if (!string.IsNullOrEmpty(employeeTitle))
+                                    {
+                                        itemName = employeeTitle;
+
+                                        ListOfUOM = (from u in db.UOMforCustomerAndVendor
+                                                     where u.Status == 1
+                                                           && u.ApprovedStatus == 2
+                                                           && u.PriceListTypeId == 1
+                                                     select new SelectListItem()
+                                                     {
+                                                         Text = u.UnitOfMeasureName,
+                                                         Value = u.UnitOfMeasureName
+                                                     }).Distinct().ToList();
+                                    }
+
                                     equipmentData.Add(new
                                     {
                                         ItemId = reader["ItemId"],
-                                        ItemName = reader["ItemName"],
+                                        ItemName = itemName,
                                         ItemClassId = reader["ItemClassId"],
                                         JobTicketId = reader["JobTicketId"],
                                         JobTicketNo = reader["JobTicketNo"]?.ToString(),
@@ -10242,7 +10278,8 @@ namespace Rogue.API.Repository
                                         TaxAmount = reader["Tax"],
                                         Total = reader["Total"],
                                         ListOfItemClass = listItemsClass,
-                                        SeviceDate = reader["ServiceDate"]
+                                        SeviceDate = reader["ServiceDate"],
+                                        ListOfUOM = ListOfUOM
                                     });
                                 }
                             }
@@ -13182,18 +13219,29 @@ namespace Rogue.API.Repository
                                                             id = dt.id.ToString(), // Convert GUID to string
                                                             text = dt.text
                                                         }).ToList();
-                    var uomList = (from cpd in db.CustomerPriceSheetDetail
-                                   join cp in db.CustomerPriceSheet on cpd.CustomerPriceSheetId equals cp.CustomerPriceSheetId
-                                   join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
-                                   where cpd.IsDeleted == false
-                                   && cp.CustomerId == jobTicketInvoice.CustomerId
-                                   select new SelectListItem()
-                                   {
-                                       Text = uomcv.UnitOfMeasureName,
-                                       Value = Convert.ToString(uomcv.Id)
-                                   }).Distinct().ToList();
+                    //var uomList = (from cpd in db.CustomerPriceSheetDetail
+                    //               join cp in db.CustomerPriceSheet on cpd.CustomerPriceSheetId equals cp.CustomerPriceSheetId
+                    //               join uomcv in db.UOMforCustomerAndVendor on cpd.UOMForCustomerAndVendorId equals uomcv.Id
+                    //               where cpd.IsDeleted == false
+                    //               && cp.CustomerId == jobTicketInvoice.CustomerId
+                    //               select new SelectListItem()
+                    //               {
+                    //                   Text = uomcv.UnitOfMeasureName,
+                    //                   Value = Convert.ToString(uomcv.Id)
+                    //               }).Distinct().ToList();
+                    var uomList = (
+                            from u in db.UOMforCustomerAndVendor
+                            where u.Status == 1 &&
+                                u.ApprovedStatus == 2
+                            select u.UnitOfMeasureName
+                            ).Select(
+                                l => new SelectListItem()
+                                {
+                                    Text = l,
+                                    Value = l,
+                                }).Distinct().ToList();
                     var listOfItemClass = (from dt in db.ItemClass
-                                           where dt.Status == (int)StatusEnum.Active 
+                                           where dt.Status == (int)StatusEnum.Active
                                            //&& dt.QuickBookId != null
                                            orderby dt.ItemClassName ascending
                                            select new SelectListItem()
@@ -13242,6 +13290,28 @@ namespace Rogue.API.Repository
                             }
                             JTINVDetail.ListOfUOM = uomList;
                             jobTicketInvoice.JobTicketInvoiceDetailViewModels.Add(JTINVDetail);
+
+                            var employeeTitle = (from e in db.Employee
+                                                 join et in db.EmployeeTitle
+                                                     on e.EmployeeTitleId equals et.EmployeeTitleId
+                                                 where (e.FirstName + " " + e.LastName).ToLower() == item.ItemName.ToLower()
+                                                 select et.EmployeeTitleName)
+                                                .FirstOrDefault();
+
+                            if (!string.IsNullOrEmpty(employeeTitle))
+                            {
+                                JTINVDetail.ItemName = employeeTitle;
+
+                                JTINVDetail.ListOfUOM = (from u in db.UOMforCustomerAndVendor
+                                                         where u.Status == 1
+                                                               && u.ApprovedStatus == 2
+                                                               && u.PriceListTypeId == 1
+                                                         select new SelectListItem()
+                                                         {
+                                                             Text = u.UnitOfMeasureName,
+                                                             Value = Convert.ToString(u.Id)
+                                                         }).Distinct().ToList();
+                            }
                         }
                     }
                     if (isDuplicate)
