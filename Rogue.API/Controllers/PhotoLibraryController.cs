@@ -220,5 +220,28 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
+
+        [HttpGet]
+        [Route("SearchTagsByTxt")]
+        public IActionResult SearchTagsByTxt(string q, int page = 1)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _photoLibraryRepo.SearchTagsByTxt(q, page = 1);
+                if (response == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController SearchTagsByTxt - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
     }
 }

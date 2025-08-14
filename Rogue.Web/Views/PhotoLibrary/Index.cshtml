@@ -1,5 +1,5 @@
 ﻿@model Rogue.Common.Models.PhotoLibraryViewModel
-
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 @{
     ViewData["Title"] = "Photo Library";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -177,6 +177,13 @@
             cursor: not-allowed;
         }
 
+    .select2 li, .select2-selection {
+        padding-left:5px;
+    }
+
+    .select2-search > input   {
+            padding-left:5px;
+        }
 </style>
 
 <style>
@@ -414,20 +421,7 @@
 
                     <div class="col-md-3 p-1">
                         <label for="Tags">Tags</label>
-                        <select id="Tags" name="Tags" class="form-control select2" multiple>
-                            @{
-                                List<string> tags = Model.Photos
-                                .Where(p => !string.IsNullOrEmpty(p.Tags))
-                                .SelectMany(p => p.Tags.Split(','))
-                                .Select(t => t.Trim())
-                                .Where(t => t.Length > 0)
-                                .ToList();
-
-                                foreach (var tag in tags)
-                                {
-                                    <option value="@tag">@tag</option>
-                                }
-                            }
+                        <select id="Tags" name="Tags" class="form-control select2 select2Tags" multiple> 
                         </select>
                     </div>
 
@@ -472,7 +466,7 @@
                 {
                     foreach (var photo in Model.Photos)
                     {
-                        string imgUrl = photo.ImageUrl;//.Replace("https://stagingapi.solo-manager.com", "https://localhost:54369");
+                        string imgUrl = photo.ImageUrl.Replace("https://stagingapi.solo-manager.com", Configuration["WebApiBaseUrl"]);
 
                         <div class="open-photo col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
                             <div class="position-relative photo-card">
@@ -598,7 +592,7 @@
     <script>
         var check = 0, selectedCount = 0;
         var documentId = 0;
-        $('.annotation-toolbar').hide();
+       $('.annotation-toolbar').hide();
         $('#annotate-btn').click(function () {
             $('.annotation-toolbar').show();
         });
@@ -681,11 +675,44 @@
 
             $('.select2').select2();
 
+
+            $('.select2Tags').select2({
+                placeholder: 'Search items...',
+                allowClear: true,
+                ajax: {
+                    url: '/PhotoLibrary/SearchTagsByTxt', // Your backend API
+                    dataType: 'json',
+                    delay: 250, // Delay to avoid too many requests
+                    data: function (params) {
+                        return {
+                            q: params.term, // search term
+                            page: params.page || 1
+                        };
+                    },
+                    processResults: function (data) {
+                        console.log('queryresult', data);
+                        return {
+                            results: data.Data.map(item => ({
+                                id: item.Tag,
+                                text: item.Tag
+                            })),
+                            pagination: {
+                                more: data.Data.length === 10
+                            }
+                        };
+                    },
+                    cache: true
+                },
+                minimumInputLength: 2 // start searching after 2 characters
+            }); 
+
             $('#btnReset').click(function () {
                 $('#filterForm')[0].reset();
                 $('.select2').val(null).trigger('change');
             });
 
+
+           // $('.open-photo1').click(function (e) {
             $(document).on('click', '#photoGrid .open-photo1', function (e) {
                 e.preventDefault();
 
@@ -833,9 +860,7 @@
             // Mouse Up
             fabricCanvas.on('mouse:up', function (o) {
                 if (!isDrawingLine) return;
-                if (e.target) {
-                    saveState();
-                }
+                 
                 isDown = false;
                 isDrawingLine = !isDrawingLine;
             });
@@ -921,40 +946,7 @@
 
             fabricCanvas.add(dummyAction);
             isAddingDummy = false;
-        }
-
-        var dummy = 0;
-        function saveState_old() {
-            //if (isRestoring) return;
-            // Store the JSON of the canvas
-
-            if (dummy == 0) {
-                //addDummyStep();
-            }
-            dummy = 1;
-            state.push(JSON.stringify(fabricCanvas));
-            mods = state.length;
-            // fabricCanvas.remove(dummyAction);
-
-            //fabricCanvas.remove(dummy);
-        }
-
-        // Undo action
-        function undo_old() {
-            console.log('mods', mods)
-            console.log('state.length', state.length);
-
-            if (mods > 1) {
-                //isRestoring = true;
-                state.pop(); // remove current state
-                let previous = state[state.length - 1];
-                fabricCanvas.loadFromJSON(previous, function () {
-                    fabricCanvas.renderAll();
-                    //isRestoring = false;
-                });
-                mods = state.length;
-            }
-        }
+        } 
 
         $('#undo-annotation-btn').click(function () {
             undo();
@@ -1081,8 +1073,7 @@
                     }
                 }
             });
-        }
-
+        } 
 
 
         $('#filterForm').on('change', 'select, input', function () {
@@ -1150,30 +1141,8 @@
             $("#photo-count-result").html(`${photos.length} - photos found.`);
 
             $.each(photos, function (index, photo) {
-                // var img = `<div class="col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
-                //             <div class="position-relative photo-card">
-                //                 <input type="checkbox"
-                //                         id="grid-photo-${photo.ImageId}"
-                //                         class="photo-checkbox form-check-input position-absolute"
-                //                         data-id="${photo.ImageId}" />
-                //                 <label for="grid-photo-${photo.ImageId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">
-                //                     <img src="${photo.ImageUrl}"
-                //                             alt="Photo"
-                //                             class="w-100"
-                //                             style="height: 130px; object-fit: cover;"
-                //                             onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
-                //                     <div class="p-2">
-                //                         <p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
-                //                             ${photo.Customer}
-                //                         </p>
-                //                         <p class="mb-1 small text-muted">AFE: ${photo.AFENumber} / Item: ${photo.ServiceItem}</p>
-                //                         <p class="mb-0 small text-secondary">${photo.DateTaken ? formatDate(photo.DateTaken) : ''}</p>
-                //                     </div>
-                //                 </label>
-                //             </div>
-                //         </div>
-                //         `;
 
+                var imgUrl = photo.ImageUrl.replace('https://stagingapi.solo-manager.com', '@Configuration["WebApiBaseUrl"]');
                 var img = `
 
                                             <div class="open-photo col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
@@ -1182,9 +1151,9 @@
                                                                id="grid-photo-${photo.ImageId}"
                                                                class="photo-checkbox form-check-input position-absolute" />
                                                         <label for="grid-photo-${photo.ImageId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">  </label>
-                                                        <div class="open-photo1" data-id="${photo.ImageId}" data-customer="${photo.Customer}" data-date="${photo.DateTaken}" data-location="${photo.BranchLocation}"
+                                                                <div class="open-photo1" data-id="${photo.ImageId}" data-customer="${photo.Customer}" data-date="${photo.DateTaken ? formatDate(photo.DateTaken) : ''}" data-location="${photo.BranchLocation}"
                                                         data-project="${photo.AFENumber}" data-item="${photo.ServiceItem}">
-                                                                    <img src="${photo.ImageUrl}"
+                                                                            <img src="${imgUrl}"
                                                                  alt="Underground conduit installation"
                                                                  class="w-100"
                                                                  style="height: 130px; object-fit: cover;"
@@ -1194,7 +1163,7 @@
                                                                     ${photo.Customer}
                                                                 </p>
                                                                 <p class="mb-1 small text-muted">AFE: ${photo.AFENumber} / Item: ${photo.ServiceItem}</p>
-                                                                <p class="mb-0 small text-secondary">${photo.DateTaken}</p>
+                                                                        <p class="mb-0 small text-secondary">${photo.DateTaken ? formatDate(photo.DateTaken) : ''}</p>
                                                             </div>
                                                         </div>
                                                     </div>
