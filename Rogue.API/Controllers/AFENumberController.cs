@@ -682,6 +682,36 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
         }
         #endregion
+        #region CustomerId - JobType mapping
+        [HttpPost]
+        [Route("GetJobTypesByCustomer")]
+        public IActionResult GetJobTypesByCustomer([FromBody] long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var result = _afeNumberRepo.GetJobTypesByCustomer(customerId);
+                if (result == null || !result.Any())
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = null;
+                }
+                else
+                {
+                    response.Code = (int)HttpStatusCode.OK;
+                    response.Data = result;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController GetJobTypesByCustomer - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+        #endregion
 
     }
 }
