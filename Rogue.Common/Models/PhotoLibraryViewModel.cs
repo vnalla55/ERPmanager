@@ -80,4 +80,10 @@ namespace Rogue.Common.Models
     {
         List<string> Tags { get; set; } 
     }
+
+    public class TagResult
+    {
+        public long DocumentId { get; set; } 
+        public string Tag { get; set; }
+    }
 }
