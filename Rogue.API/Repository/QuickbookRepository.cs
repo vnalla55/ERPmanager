@@ -264,6 +264,7 @@ namespace Rogue.API.Repository
         #region Sync Our Invoice with QuickBook
         public ApiResponseModel SyncInvoice(Guid Id)
         {
+            _logger.LogInformation("SyncInvoice called with Id: {Id}", Id);
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -652,6 +653,11 @@ namespace Rogue.API.Repository
         #region Sync Our Customer with QuickBook
         public ApiResponseModel SyncCustomerWithQuickBooks(Customer customer)
         {
+            var customerJson = customer != null
+                ? System.Text.Json.JsonSerializer.Serialize(customer)
+                : "null";
+
+            _logger.LogInformation("SyncCustomerWithQuickBooks request parameter: {Customer}", customerJson);
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -734,6 +740,8 @@ namespace Rogue.API.Repository
         #region Sync Our Expense with QuickBook
         public ApiResponseModel SyncExpenseWithQuickBooks(Guid expenseId)
         {
+            _logger.LogInformation("SyncExpenseWithQuickBooks request parameter: {ExpenseId}", expenseId.ToString());
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -917,6 +925,12 @@ namespace Rogue.API.Repository
         #region Sync Our Item Class with QuickBook
         public ApiResponseModel SyncItemClassWithQuickBooks(ItemClass itemClass)
         {
+            var itemClassJson = itemClass != null
+                ? System.Text.Json.JsonSerializer.Serialize(itemClass)
+                : "null";
+
+            _logger.LogInformation("SyncItemClassWithQuickBooks request parameter: {ItemClass}", itemClassJson);
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -969,6 +983,12 @@ namespace Rogue.API.Repository
         #region Sync Our Payment Method with QuickBook
         public ApiResponseModel SyncPaymentMethodWithQuickBooks(EquipmentPaymentMethod equipmentPaymentMethod)
         {
+            var paymentMethodJson = equipmentPaymentMethod != null
+                ? System.Text.Json.JsonSerializer.Serialize(equipmentPaymentMethod)
+                : "null";
+
+            _logger.LogInformation("SyncPaymentMethodWithQuickBooks request parameter: {EquipmentPaymentMethod}", paymentMethodJson);
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1021,6 +1041,13 @@ namespace Rogue.API.Repository
         #region Sync Our Branch Location with QuickBook
         public ApiResponseModel SyncBranchLocationWithQuickBooks(BranchLocation branchLocation)
         {
+            var branchLocationJson = branchLocation != null
+                ? System.Text.Json.JsonSerializer.Serialize(branchLocation)
+                : "null";
+
+            _logger.LogInformation("SyncBranchLocationWithQuickBooks request parameter: {BranchLocation}", branchLocationJson);
+
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1106,6 +1133,12 @@ namespace Rogue.API.Repository
         #region Sync Our GLCode with QuickBook
         public ApiResponseModel SyncGLCodeWithQuickBooks(EquipmentGLCode equipmentGLCode)
         {
+            var glCodeJson = equipmentGLCode != null
+               ? System.Text.Json.JsonSerializer.Serialize(equipmentGLCode)
+               : "null";
+
+            _logger.LogInformation("SyncGLCodeWithQuickBooks request parameter: {EquipmentGLCode}", glCodeJson);
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1180,6 +1213,13 @@ namespace Rogue.API.Repository
         #region Sync Our GLCode with QuickBook
         public ApiResponseModel SyncVendorWithQuickBooks(VendorMaster vendorMaster)
         {
+            var vendorJson = vendorMaster != null
+                ? System.Text.Json.JsonSerializer.Serialize(vendorMaster)
+                : "null";
+
+            _logger.LogInformation("SyncVendorWithQuickBooks request parameter: {VendorMaster}", vendorJson);
+
+            
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1301,6 +1341,12 @@ namespace Rogue.API.Repository
         #region Sync User (Employee) with QuickBooks
         public ApiResponseModel SyncUserWithQuickBooks(Rogue.Common.DBModels.User user)
         {
+            var userJson = user != null
+               ? System.Text.Json.JsonSerializer.Serialize(user)
+               : "null";
+
+            _logger.LogInformation("SyncUserWithQuickBooks request parameter: {User}", userJson);
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1382,6 +1428,21 @@ namespace Rogue.API.Repository
         #region Sync Our Item Code With Quickbook
         public ApiResponseModel SyncItemCodeWithQuickBooks(ItemCode itemCode, string mItemCodeDeleteIds, List<ItemCode> mitemCodeList)
         {
+            var itemCodeJson = itemCode != null
+            ? System.Text.Json.JsonSerializer.Serialize(itemCode)
+            : "null";
+
+            var itemCodeListJson = mitemCodeList != null
+                ? System.Text.Json.JsonSerializer.Serialize(mitemCodeList)
+                : "null";
+
+            _logger.LogInformation(
+                "SyncItemCodeWithQuickBooks request parameters: ItemCode={ItemCode}, DeleteIds={DeleteIds}, ItemCodeList={ItemCodeList}",
+                itemCodeJson,
+                mItemCodeDeleteIds ?? "null",
+                itemCodeListJson
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1554,6 +1615,12 @@ namespace Rogue.API.Repository
         #region Sync Our Item Category With Quickbook
         public ApiResponseModel SyncItemCategoryWithQuickBooks(ItemCategory itemCategory)
         {
+            var itemCategoryJson = itemCategory != null
+                ? System.Text.Json.JsonSerializer.Serialize(itemCategory)
+                : "null";
+
+            _logger.LogInformation("SyncItemCategoryWithQuickBooks request parameter: {ItemCategory}", itemCategoryJson);
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1628,6 +1695,8 @@ namespace Rogue.API.Repository
         #region Sync Our Item Code With Quickbook
         public ApiResponseModel SyncItemBundleCodeWithQuickBooks(Guid bundleId)
         {
+            _logger.LogInformation("SyncItemBundleCodeWithQuickBooks request parameter: {BundleId}", bundleId.ToString());
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1719,6 +1788,8 @@ namespace Rogue.API.Repository
 
         private AccountSubTypeEnum MapToAccountSubType(string accountDetailType)
         {
+            _logger.LogInformation("MapToAccountSubType request parameter: {AccountDetailType}", accountDetailType ?? "null");
+
             if (string.IsNullOrEmpty(accountDetailType))
             {
                 throw new ArgumentException("Account detail type cannot be null or empty.", nameof(accountDetailType));
@@ -1879,6 +1950,8 @@ namespace Rogue.API.Repository
 
         private string GetContentType(string filePath)
         {
+            _logger.LogInformation("GetContentType request parameter: {FilePath}", filePath ?? "null");
+
             string extension = Path.GetExtension(filePath).ToLowerInvariant();
             var mimeTypes = new Dictionary<string, string>
             {
@@ -1901,6 +1974,12 @@ namespace Rogue.API.Repository
         #region Delete QuickBook Records
         public ApiResponseModel DeleteQuickBookInvoice(string quickBooksSyncOrderId, bool isVoided = false)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookInvoice request parameters: quickBooksSyncOrderId={QuickBooksSyncOrderId}, isVoided={IsVoided}",
+                quickBooksSyncOrderId ?? "null",
+                isVoided
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             if (quickBooksSyncOrderId != null && quickBooksSyncOrderId != " ")
             {
@@ -1977,6 +2056,11 @@ namespace Rogue.API.Repository
         #region Delete QuickBook customer Records
         public ApiResponseModel DeleteQuickBookCustomer(string quickBookId)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookCustomer request parameter: quickBookId={QuickBookId}",
+                quickBookId ?? "null"
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             if (quickBookId != null && quickBookId != " ")
             {
@@ -2027,6 +2111,11 @@ namespace Rogue.API.Repository
         #region Delete QuickBook Purchase Expense Records
         public ApiResponseModel DeleteQuickBookExpense(string quickBookId)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookExpense request parameter: quickBookId={QuickBookId}",
+                quickBookId ?? "null"
+            );
+
             ApiResponseModel response = new ApiResponseModel();
 
             if (!string.IsNullOrWhiteSpace(quickBookId))
@@ -2082,6 +2171,12 @@ namespace Rogue.API.Repository
         #region Delete QuickBook ItemClass Records
         public ApiResponseModel DeleteQuickBookItemClass(string quickBookId)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookItemClass request parameter: quickBookId={QuickBookId}",
+                quickBookId ?? "null"
+            );
+
+
             ApiResponseModel response = new ApiResponseModel();
             if (quickBookId != null && quickBookId != " ")
             {
@@ -2137,6 +2232,10 @@ namespace Rogue.API.Repository
         #region Delete QuickBook PaymentMethod Records
         public ApiResponseModel DeleteQuickBookPaymentMethod(string quickBookId)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookPaymentMethod request parameter: quickBookId={QuickBookId}",
+                quickBookId ?? "null"
+            );
             ApiResponseModel response = new ApiResponseModel();
             if (quickBookId != null && quickBookId != " ")
             {
@@ -2192,6 +2291,11 @@ namespace Rogue.API.Repository
         #region Delete QuickBook Department Records
         public ApiResponseModel DeleteQuickBookDepartment(string quickBookId)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookDepartment request parameter: quickBookId={QuickBookId}",
+                quickBookId ?? "null"
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             if (quickBookId != null && quickBookId != " ")
             {
@@ -2247,6 +2351,11 @@ namespace Rogue.API.Repository
         #region Delete QuickBook Account Records
         public ApiResponseModel DeleteQuickBookAccount(string quickBookId)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookAccount request parameter: quickBookId={QuickBookId}",
+                quickBookId ?? "null"
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             if (quickBookId != null && quickBookId != " ")
             {
@@ -2302,6 +2411,11 @@ namespace Rogue.API.Repository
         #region Delete QuickBook Vendor Records
         public ApiResponseModel DeleteQuickBookVendor(string quickBookId)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookVendor request parameter: quickBookId={QuickBookId}",
+                quickBookId ?? "null"
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             if (quickBookId != null && quickBookId != " ")
             {
@@ -2357,6 +2471,11 @@ namespace Rogue.API.Repository
         #region Delete QuickBook Item Records
         public ApiResponseModel DeleteQuickBookItem(string quickBookId)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookItem request parameter: quickBookId={QuickBookId}",
+                quickBookId ?? "null"
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             if (quickBookId != null && quickBookId != " ")
             {
@@ -2412,6 +2531,11 @@ namespace Rogue.API.Repository
         #region Delete QuickBook Employee Records
         public ApiResponseModel DeleteQuickBookEmployee(string quickBookEmployeeId)
         {
+            _logger.LogInformation(
+                "DeleteQuickBookEmployee request parameter: quickBookEmployeeId={QuickBookEmployeeId}",
+                quickBookEmployeeId ?? "null"
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             if (!string.IsNullOrWhiteSpace(quickBookEmployeeId))
             {
@@ -2483,6 +2607,11 @@ namespace Rogue.API.Repository
         #region Add Or Update Payment
         public ApiResponseModel InvoiceReceivePayment(Guid paymentId)
         {
+            _logger.LogInformation(
+                "InvoiceReceivePayment request parameter: paymentId={PaymentId}",
+                paymentId.ToString()
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             if (paymentId != null && paymentId != Guid.Empty)
             {
@@ -2585,6 +2714,15 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel ReceiveWebhook(QuickBookEventNotification request)
         {
+            var requestJson = request != null
+                ? System.Text.Json.JsonSerializer.Serialize(request)
+                : "null";
+
+            _logger.LogInformation(
+                "ReceiveWebhook request parameter: {QuickBookEventNotification}",
+                requestJson
+            );
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -2695,6 +2833,15 @@ namespace Rogue.API.Repository
         //For Invoice Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookInvoiceData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+                ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+                : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookInvoiceData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
+
             SaveDoc doc = new SaveDoc();
             try
             {
@@ -3139,6 +3286,14 @@ namespace Rogue.API.Repository
         //For Invoice Patment Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookPaymentData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+                ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+                : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookPaymentData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
             try
             {
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
@@ -3320,6 +3475,14 @@ namespace Rogue.API.Repository
         //For Customer Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookCustomerData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+              ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+              : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookCustomerData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
             try
             {
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
@@ -3419,6 +3582,14 @@ namespace Rogue.API.Repository
         //For Item Code Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookItemCodeData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+                ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+                : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookItemCodeData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
             try
             {
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
@@ -3649,6 +3820,15 @@ namespace Rogue.API.Repository
         //For Expenses Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookExpenseData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+                ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+                : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookExpenseData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
+
             SaveDoc doc = new SaveDoc();
             try
             {
@@ -3854,6 +4034,15 @@ namespace Rogue.API.Repository
         //For ItemClass Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookItemClassData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+                ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+                : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookItemClassData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
+
             try
             {
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
@@ -3944,6 +4133,15 @@ namespace Rogue.API.Repository
         //For PaymentMethod Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookPaymentMethodData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+                ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+                : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookPaymentMethodData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
+
             try
             {
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
@@ -4037,6 +4235,15 @@ namespace Rogue.API.Repository
         //For GLCode Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookGLCodeData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+                ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+                : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookGLCodeData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
+
             try
             {
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
@@ -4135,6 +4342,15 @@ namespace Rogue.API.Repository
         //For ItemClass Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookDepartmentsData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+                ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+                : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookDepartmentsData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
+
             try
             {
                 // STOP if sync from QB to Solo is disabled
@@ -4257,6 +4473,15 @@ namespace Rogue.API.Repository
         //For PaymentTerm Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookPaymentTermData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+            ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+            : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookPaymentTermData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
+
             try
             {
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
@@ -4365,6 +4590,15 @@ namespace Rogue.API.Repository
         //For Vendor Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookVendorData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+               ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+               : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookVendorData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
+
             try
             {
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
@@ -4474,6 +4708,15 @@ namespace Rogue.API.Repository
         //For Quickbook User Insert,Update or delete using webhook
         private void InsertUpdateOrDeleteQuickBookEmployeeData(QuickBookWebHookEvents quickBookWebHookEvent)
         {
+            var eventJson = quickBookWebHookEvent != null
+                ? System.Text.Json.JsonSerializer.Serialize(quickBookWebHookEvent)
+                : "null";
+
+            _logger.LogInformation(
+                "InsertUpdateOrDeleteQuickBookEmployeeData request parameter: {QuickBookWebHookEvent}",
+                eventJson
+            );
+
             try
             {
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
@@ -5532,6 +5775,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoiceData(List<Intuit.Ipp.Data.Invoice> invoices)
         {
+            var invoicesJson = invoices != null
+                ? System.Text.Json.JsonSerializer.Serialize(invoices)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoiceData request parameter: {Invoices}",
+                invoicesJson
+            );
+
             // Assuming db is your DbContext
             using (var transaction = db.Database.BeginTransaction())
             {
@@ -5664,6 +5916,15 @@ namespace Rogue.API.Repository
 
         private void UpdateInvoicePaymentData(List<Intuit.Ipp.Data.Payment> payments)
         {
+            var paymentsJson = payments != null
+                ? System.Text.Json.JsonSerializer.Serialize(payments)
+                : "null";
+
+            _logger.LogInformation(
+                "UpdateInvoicePaymentData request parameter: {Payments}",
+                paymentsJson
+            );
+
             try
             {
                 foreach (var payment in payments)
@@ -5702,6 +5963,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoiceDataUs(List<Intuit.Ipp.Data.Invoice> invoices)
         {
+            var invoicesJson = invoices != null
+            ? System.Text.Json.JsonSerializer.Serialize(invoices)
+            : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoiceDataUs request parameter: {Invoices}",
+                invoicesJson
+            );
+
             // Assuming db is your DbContext
 
             try
@@ -6059,6 +6329,20 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoicePeriodicallyDataUs(List<Intuit.Ipp.Data.Invoice> invoices, List<Intuit.Ipp.Data.Payment> payments)
         {
+            var invoicesJson = invoices != null
+               ? System.Text.Json.JsonSerializer.Serialize(invoices)
+               : "null";
+
+            var paymentsJson = payments != null
+                ? System.Text.Json.JsonSerializer.Serialize(payments)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoicePeriodicallyDataUs request parameters: Invoices={Invoices}, Payments={Payments}",
+                invoicesJson,
+                paymentsJson
+            );
+
             try
             {
                 var invoiceNo = GenerateInvoiceNo();
@@ -6285,6 +6569,14 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoicePaymentPeriodicallyDataUs(List<Intuit.Ipp.Data.Payment> payments)
         {
+            var paymentsJson = payments != null
+                ? System.Text.Json.JsonSerializer.Serialize(payments)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoicePaymentPeriodicallyDataUs request parameter: {Payments}",
+                paymentsJson
+            );
             try
             {
                 var userId = (from a in db.Users
@@ -6363,6 +6655,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoicePaymentDataUs(List<Intuit.Ipp.Data.Payment> payments)
         {
+            var paymentsJson = payments != null
+                ? System.Text.Json.JsonSerializer.Serialize(payments)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoicePaymentDataUs request parameter: {Payments}",
+                paymentsJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -6467,6 +6768,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoiceCustomerPeriodicallyDataUs(List<Intuit.Ipp.Data.Customer> customers)
         {
+            var customersJson = customers != null
+                ? System.Text.Json.JsonSerializer.Serialize(customers)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoiceCustomerPeriodicallyDataUs request parameter: {Customers}",
+                customersJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -6528,6 +6838,15 @@ namespace Rogue.API.Repository
 
         private void UpdateSyncQuickBookCustomer(List<Intuit.Ipp.Data.Customer> customers)
         {
+            var customersJson = customers != null
+                ? System.Text.Json.JsonSerializer.Serialize(customers)
+                : "null";
+
+            _logger.LogInformation(
+                "UpdateSyncQuickBookCustomer request parameter: {Customers}",
+                customersJson
+            );
+
             try
             {
                 foreach (var customer in customers)
@@ -6551,6 +6870,14 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoiceItemClassPeriodicallyDataUs(List<Intuit.Ipp.Data.Class> itemClases)
         {
+            var itemClassesJson = itemClases != null
+                ? System.Text.Json.JsonSerializer.Serialize(itemClases)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoiceItemClassPeriodicallyDataUs request parameter: {ItemClasses}",
+                itemClassesJson
+            );
             try
             {
                 var userId = (from a in db.Users
@@ -6608,6 +6935,15 @@ namespace Rogue.API.Repository
 
         private void SaveBulkProductPeriodicallyDataWithUS(List<Intuit.Ipp.Data.Item> itemList)
         {
+            var itemsJson = itemList != null
+                ? System.Text.Json.JsonSerializer.Serialize(itemList)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveBulkProductPeriodicallyDataWithUS request parameter: {ItemList}",
+                itemsJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -6657,6 +6993,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoicePaymentMethodPeriodicallyDataUs(List<Intuit.Ipp.Data.PaymentMethod> paymentMethods)
         {
+            var paymentMethodsJson = paymentMethods != null
+                ? System.Text.Json.JsonSerializer.Serialize(paymentMethods)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoicePaymentMethodPeriodicallyDataUs request parameter: {PaymentMethods}",
+                paymentMethodsJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -6717,6 +7062,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoiceGLCodePeriodicallyDataUs(List<Intuit.Ipp.Data.Account> glCodes)
         {
+            var glCodesJson = glCodes != null
+                ? System.Text.Json.JsonSerializer.Serialize(glCodes)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoiceGLCodePeriodicallyDataUs request parameter: {GLCodes}",
+                glCodesJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -6788,6 +7142,15 @@ namespace Rogue.API.Repository
         }
         private void SaveSyncVendorPeriodicallyDataUs(List<Intuit.Ipp.Data.Vendor> vendors)
         {
+            var vendorsJson = vendors != null
+                ? System.Text.Json.JsonSerializer.Serialize(vendors)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncVendorPeriodicallyDataUs request parameter: {Vendors}",
+                vendorsJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -6859,6 +7222,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoiceDepartmentPeriodicallyDataUs(List<Intuit.Ipp.Data.Department> departments)
         {
+            var departmentsJson = departments != null
+                ? System.Text.Json.JsonSerializer.Serialize(departments)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoiceDepartmentPeriodicallyDataUs request parameter: {Departments}",
+                departmentsJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -6915,6 +7287,16 @@ namespace Rogue.API.Repository
 
         private void SyncInvoiceAttachementsPeriodicallyUs(List<Intuit.Ipp.Data.Attachable> attachables)
         {
+            var attachablesJson = attachables != null
+                ? System.Text.Json.JsonSerializer.Serialize(attachables)
+                : "null";
+
+            _logger.LogInformation(
+                "SyncInvoiceAttachementsPeriodicallyUs request parameter: {Attachables}",
+                attachablesJson
+            );
+
+
             try
             {
                 SaveDoc doc = new SaveDoc();
@@ -6965,6 +7347,15 @@ namespace Rogue.API.Repository
 
         private void SyncExpenseAttachementsPeriodicallyUs(List<Intuit.Ipp.Data.Attachable> attachables)
         {
+            var attachablesJson = attachables != null
+                ? System.Text.Json.JsonSerializer.Serialize(attachables)
+                : "null";
+
+            _logger.LogInformation(
+                "SyncExpenseAttachementsPeriodicallyUs request parameter: {Attachables}",
+                attachablesJson
+            );
+
             try
             {
                 SaveDoc doc = new SaveDoc();
@@ -7016,6 +7407,20 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoiceDataUsAll(List<Intuit.Ipp.Data.Invoice> invoices, List<Intuit.Ipp.Data.Payment> payments)
         {
+            var invoicesJson = invoices != null
+        ? System.Text.Json.JsonSerializer.Serialize(invoices)
+        : "null";
+
+            var paymentsJson = payments != null
+                ? System.Text.Json.JsonSerializer.Serialize(payments)
+                : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoiceDataUsAll request parameters: {Invoices}, {Payments}",
+                invoicesJson,
+                paymentsJson
+            );
+
             // Assuming db is your DbContext
             using (var transaction = db.Database.BeginTransaction())
             {
@@ -7204,6 +7609,15 @@ namespace Rogue.API.Repository
 
         private void UpdateSyncInvoiceDataUs(List<Intuit.Ipp.Data.Invoice> invoices)
         {
+            var invoicesJson = invoices != null
+        ? System.Text.Json.JsonSerializer.Serialize(invoices)
+        : "null";
+
+            _logger.LogInformation(
+                "UpdateSyncInvoiceDataUs request parameter: {Invoices}",
+                invoicesJson
+            );
+
             try
             {
                 foreach (var invoice in invoices)
@@ -7366,6 +7780,15 @@ namespace Rogue.API.Repository
 
         private void UpdateSyncInvoiceAttachementsUs(List<Intuit.Ipp.Data.Attachable> attachables)
         {
+            var attachablesJson = attachables != null
+        ? System.Text.Json.JsonSerializer.Serialize(attachables)
+        : "null";
+
+            _logger.LogInformation(
+                "UpdateSyncInvoiceAttachementsUs request parameter: {Attachables}",
+                attachablesJson
+            );
+
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -7417,6 +7840,10 @@ namespace Rogue.API.Repository
 
         private string DownloadAttachmentAsBase64(string tempDownloadUri)
         {
+            _logger.LogInformation(
+        "DownloadAttachmentAsBase64 request parameter: {TempDownloadUri}",
+        tempDownloadUri ?? "null"
+    );
             using (var client = new HttpClient())
             {
                 var response = client.GetAsync(tempDownloadUri).Result;
@@ -7431,6 +7858,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncInvoiceData(Intuit.Ipp.Data.Invoice invoice)
         {
+            var invoiceJson = invoice != null
+    ? System.Text.Json.JsonSerializer.Serialize(invoice)
+    : "null";
+
+            _logger.LogInformation(
+                "SaveSyncInvoiceData request parameter: {Invoice}",
+                invoiceJson
+            );
+
             // Assuming db is your DbContext
             using (var transaction = db.Database.BeginTransaction())
             {
@@ -7548,6 +7984,15 @@ namespace Rogue.API.Repository
 
         private void SaveInvoiceData(Intuit.Ipp.Data.Invoice invoice)
         {
+            var invoiceJson = invoice != null
+        ? System.Text.Json.JsonSerializer.Serialize(invoice)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveInvoiceData request parameter: {Invoice}",
+                invoiceJson
+            );
+
             // Assuming db is your DbContext
             using (var transaction = db.Database.BeginTransaction())
             {
@@ -7788,6 +8233,14 @@ namespace Rogue.API.Repository
 
         private void SaveBulkProductData(List<Intuit.Ipp.Data.Item> productList)
         {
+            var productListJson = productList != null
+        ? System.Text.Json.JsonSerializer.Serialize(productList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkProductData request parameter: {ProductList}",
+                productListJson
+            );
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -7877,6 +8330,15 @@ namespace Rogue.API.Repository
 
         private void SaveBulkProductDataWithUS(List<Intuit.Ipp.Data.Item> itemList)
         {
+            var itemListJson = itemList != null
+        ? System.Text.Json.JsonSerializer.Serialize(itemList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkProductDataWithUS request parameter: {ItemList}",
+                itemListJson
+
+            );
             try
             {
                 var userId = (from a in db.Users
@@ -7926,6 +8388,15 @@ namespace Rogue.API.Repository
 
         private void SaveBulkProductDataUpdate(List<Intuit.Ipp.Data.Item> itemList)
         {
+            var itemListJson = itemList != null
+        ? System.Text.Json.JsonSerializer.Serialize(itemList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkProductDataUpdate request parameter: {ItemList}",
+                itemListJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -8008,6 +8479,15 @@ namespace Rogue.API.Repository
 
         private void SaveBulkAccountData(List<Account> accountList)
         {
+            var accountListJson = accountList != null
+        ? System.Text.Json.JsonSerializer.Serialize(accountList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkAccountData request parameter: {AccountList}",
+                accountListJson
+            );
+
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -8351,6 +8831,14 @@ namespace Rogue.API.Repository
 
         private void SaveSuncGLCodeWithUs(List<Account> accountList)
         {
+            var accountListJson = accountList != null
+        ? System.Text.Json.JsonSerializer.Serialize(accountList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveSuncGLCodeWithUs request parameter: {AccountList}",
+                accountListJson
+            );
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -8393,6 +8881,15 @@ namespace Rogue.API.Repository
 
         private void UpdateSyncGLCodeWithUs(List<Account> accountList)
         {
+            var accountListJson = accountList != null
+       ? System.Text.Json.JsonSerializer.Serialize(accountList)
+       : "null";
+
+            _logger.LogInformation(
+                "UpdateSyncGLCodeWithUs request parameter: {AccountList}",
+                accountListJson
+            );
+
             try
             {
                 foreach (var item in accountList)
@@ -8418,6 +8915,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncVendorWithUs(List<Vendor> vendors)
         {
+            var vendorsJson = vendors != null
+        ? System.Text.Json.JsonSerializer.Serialize(vendors)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveSyncVendorWithUs request parameter: {Vendors}",
+                vendorsJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -8500,6 +9006,15 @@ namespace Rogue.API.Repository
 
         private void SaveSyncUserWithUs(List<Intuit.Ipp.Data.Employee> employees)
         {
+            var employeesJson = employees != null
+        ? System.Text.Json.JsonSerializer.Serialize(employees)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveSyncUserWithUs request parameter: {Employees}",
+                employeesJson
+            );
+
             try
             {
                 var userId = (from a in db.Users
@@ -8548,6 +9063,14 @@ namespace Rogue.API.Repository
 
         private void SaveSyncExpenseAttachment(List<Attachable> attachables)
         {
+            var attachablesJson = attachables != null
+        ? System.Text.Json.JsonSerializer.Serialize(attachables)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveSyncExpenseAttachment request parameter: {Attachables}",
+                attachablesJson
+            );
             try
             {
                 SaveDoc doc = new SaveDoc();
@@ -8599,6 +9122,11 @@ namespace Rogue.API.Repository
 
         public Guid? GetAccountTypeId(string name)
         {
+            _logger.LogInformation(
+    "GetAccountTypeId request parameter: {Name}",
+    name ?? "null"
+);
+
             if (!string.IsNullOrWhiteSpace(name))
             {
                 string processedName = name.Replace(" ", "").ToLower();
@@ -8615,6 +9143,11 @@ namespace Rogue.API.Repository
 
         public Guid? GetAccountDetailTypeId(string name)
         {
+            _logger.LogInformation(
+       "GetAccountDetailTypeId request parameter: {Name}",
+       name ?? "null"
+   );
+
             if (!string.IsNullOrWhiteSpace(name))
             {
                 var accountId = db.AccountDetailTypeMaster
@@ -8728,6 +9261,15 @@ namespace Rogue.API.Repository
 
         private void SaveBulkCustomerData(List<Intuit.Ipp.Data.Customer> customerList)
         {
+            var customerListJson = customerList != null
+        ? System.Text.Json.JsonSerializer.Serialize(customerList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkCustomerData request parameter: {CustomerList}",
+                customerListJson
+            );
+
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -8884,6 +9426,15 @@ namespace Rogue.API.Repository
 
         private void SaveBulkCustomerDataWithUs(List<Intuit.Ipp.Data.Customer> customerList)
         {
+            var customerListJson = customerList != null
+        ? System.Text.Json.JsonSerializer.Serialize(customerList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkCustomerDataWithUs request parameter: {CustomerList}",
+                customerListJson
+            );
+
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -8997,6 +9548,15 @@ namespace Rogue.API.Repository
 
         private void SaveBulkPaymentData(List<Intuit.Ipp.Data.Payment> paymentList)
         {
+            var paymentListJson = paymentList != null
+        ? System.Text.Json.JsonSerializer.Serialize(paymentList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkPaymentData request parameter: {PaymentList}",
+                paymentListJson
+            );
+
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -9183,6 +9743,14 @@ namespace Rogue.API.Repository
 
         private void SaveBulkExpenseData(List<Intuit.Ipp.Data.Purchase> expenseList)
         {
+            var expenseListJson = expenseList != null
+        ? System.Text.Json.JsonSerializer.Serialize(expenseList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkExpenseData request parameter: {ExpenseList}",
+                expenseListJson
+            );
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -9255,6 +9823,14 @@ namespace Rogue.API.Repository
 
         private void SaveBulkExpenseDataWithUs(List<Intuit.Ipp.Data.Purchase> expenseList)
         {
+            var expenseListJson = expenseList != null
+        ? System.Text.Json.JsonSerializer.Serialize(expenseList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkExpenseDataWithUs request parameter: {ExpenseList}",
+                expenseListJson
+            );
             var userId = (from a in db.Users
                           join ur in db.UserRoleMapping on a.ID equals ur.UserId
                           join r in db.Role on ur.RoleId equals r.RoleId
@@ -9359,6 +9935,10 @@ namespace Rogue.API.Repository
 
         private Guid? GetPaymentMethoodByName(string name)
         {
+            _logger.LogInformation(
+    "GetPaymentMethoodByName request parameter: {Name}",
+    name ?? "null"
+);
             if (!string.IsNullOrWhiteSpace(name))
             {
                 var accountId = db.EquipmentPaymentMethod
@@ -9373,6 +9953,10 @@ namespace Rogue.API.Repository
 
         private Guid? GetPaymentMethoodById(string value)
         {
+            _logger.LogInformation(
+    "GetPaymentMethoodById request parameter: {Value}",
+    value ?? "null"
+);
             if (!string.IsNullOrWhiteSpace(value))
             {
                 var accountId = db.EquipmentPaymentMethod
@@ -9387,6 +9971,11 @@ namespace Rogue.API.Repository
 
         private string GetExpensePayeeId(string qbid, string type)
         {
+            _logger.LogInformation(
+    "GetExpensePayeeId request parameters: QBId={QbId}, Type={Type}",
+    qbid ?? "null",
+    type ?? "null"
+);
             string payeeId = string.Empty;
             if (!string.IsNullOrEmpty(type) && !string.IsNullOrEmpty(qbid))
             {
@@ -9411,6 +10000,10 @@ namespace Rogue.API.Repository
 
         private Guid? GetGlCodeByName(string name)
         {
+            _logger.LogInformation(
+        "GetGlCodeByName request parameter: {Name}",
+        name ?? "null"
+    );
             if (!string.IsNullOrWhiteSpace(name))
             {
                 var accountId = db.EquipmentGLCode
@@ -9477,6 +10070,14 @@ namespace Rogue.API.Repository
 
         private void SaveBulkExpenseBillData(List<Intuit.Ipp.Data.Bill> Bills)
         {
+            var billsJson = Bills != null
+        ? System.Text.Json.JsonSerializer.Serialize(Bills)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkExpenseBillData request parameter: {Bills}",
+                billsJson
+            );
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -9660,6 +10261,15 @@ namespace Rogue.API.Repository
 
         private void SaveBulkExpenseBillPaymentData(List<Intuit.Ipp.Data.BillPayment> billPaymentList)
         {
+            var billPaymentListJson = billPaymentList != null
+        ? System.Text.Json.JsonSerializer.Serialize(billPaymentList)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveBulkExpenseBillPaymentData request parameter: {BillPaymentList}",
+                billPaymentListJson
+            );
+
             using (var transaction = db.Database.BeginTransaction())
             {
                 try
@@ -9811,6 +10421,15 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel SaveSetting(QuickBookSoloToQBEnableViewModel model)
         {
+            var modelJson = model != null
+        ? System.Text.Json.JsonSerializer.Serialize(model)
+        : "null";
+
+            _logger.LogInformation(
+                "SaveSetting request parameter: {Model}",
+                modelJson
+            );
+
             ApiResponseModel apiResponse = new ApiResponseModel();
             try
             {
@@ -9865,6 +10484,14 @@ namespace Rogue.API.Repository
         #region Get Quickbook ServiceContext
         private ServiceContext GetServiceContext(QuickBookSetttingModel qbSetting)
         {
+            var qbSettingJson = qbSetting != null
+        ? System.Text.Json.JsonSerializer.Serialize(qbSetting)
+        : "null";
+
+            _logger.LogInformation(
+                "GetServiceContext request parameter: {QBSetting}",
+                qbSettingJson
+            );
             Dictionary<string, string> dictionary = GetAccessTokenUsingRestAPI(qbSetting.ClientID, qbSetting.ClientSecret, qbSetting.RefreshToken, qbSetting.RealmID, qbSetting.BaseAuthURL);
             if ((dictionary.ContainsKey("refreshToken")) && (dictionary.ContainsKey("accessToken")) && (dictionary.ContainsKey("realmId")))
             {
@@ -9897,6 +10524,12 @@ namespace Rogue.API.Repository
         #region Find or Add Customer
         private Intuit.Ipp.Data.Customer FindOrAddCustomer(long ContactId, ServiceContext servicecontext)
         {
+            _logger.LogInformation(
+       "FindOrAddCustomer request parameters: ContactId={ContactId}, ServiceContext={ServiceContext}",
+       ContactId,
+       servicecontext != null ? System.Text.Json.JsonSerializer.Serialize(servicecontext) : "null"
+   );
+
             Intuit.Ipp.Data.Customer addedUpdatedCustomer = null;
             if (servicecontext == null)
             {
@@ -9955,6 +10588,10 @@ namespace Rogue.API.Repository
 
         public long GetCustomerId(string customerName)
         {
+            _logger.LogInformation(
+       "GetCustomerId request parameter: CustomerName={CustomerName}",
+       customerName ?? "null"
+   );
             string customer = customerName.Replace("(Customer)", "").Trim().ToLower();
             long? cus = db.Customer.Where(p => p.CustomerName.ToLower() == customer).FirstOrDefault()?.CustomerId;
             if (cus != null)
@@ -9966,6 +10603,11 @@ namespace Rogue.API.Repository
 
         public long GetCustomerIdByRef(string id)
         {
+            _logger.LogInformation(
+    "GetCustomerIdByRef request parameter: Id={Id}",
+    id ?? "null"
+);
+
             long? cus = db.Customer.Where(p => p.QuickBookId == id).FirstOrDefault()?.CustomerId;
             if (cus != null)
             {
@@ -9976,6 +10618,10 @@ namespace Rogue.API.Repository
 
         public long GetItemClassId(string itemName)
         {
+            _logger.LogInformation(
+    "GetItemClassId request parameter: ItemName={ItemName}",
+    itemName ?? "null"
+);
             long? item = db.ItemClass.FirstOrDefault(p => p.ItemClassName.ToLower() == itemName.ToLower())?.ItemClassId;
             if (item != null)
             {
@@ -9989,12 +10635,21 @@ namespace Rogue.API.Repository
 
         public long? GetItemCategoryId(string qbId)
         {
+            _logger.LogInformation(
+    "GetItemCategoryId request parameter: QBId={QBId}",
+    qbId ?? "null"
+);
+
             long? id = db.ItemCategory.FirstOrDefault(p => p.QuickBookId == qbId)?.ItemCategoryId;
             return id;
         }
 
         public long? GetDepartmentId(string departmentName)
         {
+            _logger.LogInformation(
+    "GetDepartmentId request parameter: DepartmentName={DepartmentName}",
+    departmentName ?? "null"
+);
             long? deptId = db.BranchLocation.Where(p => p.BranchLocationName.ToLower() == departmentName.ToLower()).FirstOrDefault()?.BranchId;
             if (deptId != null)
             {
@@ -10005,6 +10660,10 @@ namespace Rogue.API.Repository
 
         public long? GetDepartmentIdByQbId(string id)
         {
+            _logger.LogInformation(
+    "GetDepartmentIdByQbId request parameter: Id={Id}",
+    id ?? "null"
+);
             long? deptId = db.BranchLocation.Where(p => p.QuickBookId == id).FirstOrDefault()?.BranchId;
             if (deptId != null)
             {
@@ -10016,6 +10675,10 @@ namespace Rogue.API.Repository
 
         public Guid? GetTermId(string Term)
         {
+            _logger.LogInformation(
+    "GetTermId request parameter: Term={Term}",
+    Term ?? "null"
+);
             Guid? paymentTerm = db.PaymentCycle.Where(p => p.PaymentCycleName.ToLower() == Term.ToLower()).FirstOrDefault()?.PaymentCycleId;
             if (paymentTerm != null)
                 return paymentTerm.Value;
@@ -10025,6 +10688,10 @@ namespace Rogue.API.Repository
 
         public Guid GetPaymentMethodId(string name)
         {
+            _logger.LogInformation(
+    "GetPaymentMethodId request parameter: Name={Name}",
+    name ?? "null"
+);
             if (name != null)
             {
                 Guid? paymentTerm = (from p in db.EquipmentPaymentMethod
@@ -10050,6 +10717,10 @@ namespace Rogue.API.Repository
 
         public Guid GetPaymentMethodValue(string id)
         {
+            _logger.LogInformation(
+    "GetPaymentMethodValue request parameter: Id={Id}",
+    id ?? "null"
+);
             if (id != null)
             {
                 Guid? paymentTerm = (from p in db.EquipmentPaymentMethod
@@ -10076,8 +10747,14 @@ namespace Rogue.API.Repository
 
         public Guid? AddOrGetTermId(ReferenceType Term, long customerId)
         {
+            _logger.LogInformation(
+    "AddOrGetTermId request parameters: Term={Term}, CustomerId={CustomerId}",
+    Term != null ? System.Text.Json.JsonSerializer.Serialize(Term) : "null",
+    customerId
+);
+
             Guid? paymentTerm = db.PaymentTerms
-                    .Where(p => p.QuickBookId == Term.Value)
+                    .Where(p => p.name.ToLower() == Term.name.ToLower())
                     .FirstOrDefault()?.id;
 
             if (paymentTerm != null && paymentTerm.Value != Guid.Empty)
@@ -10147,6 +10824,11 @@ namespace Rogue.API.Repository
 
         public Guid? GetItemCodeId(string ItemName)
         {
+            _logger.LogInformation(
+    "GetItemCodeId request parameter: ItemName={ItemName}",
+    ItemName ?? "null"
+);
+
             Guid? itemId = db.ItemCode.Where(p => p.ItemCodeName.ToLower() == ItemName.ToLower()).FirstOrDefault()?.ItemCodeId;
             if (itemId != null && itemId != Guid.Empty)
                 return itemId.Value;
@@ -10156,6 +10838,10 @@ namespace Rogue.API.Repository
 
         public Guid GetItemCodeById(string id)
         {
+            _logger.LogInformation(
+    "GetItemCodeById request parameter: id={Id}",
+    id ?? "null"
+);
             Guid? itemId = db.ItemCode.Where(p => p.QuickBookId == id).FirstOrDefault()?.ItemCodeId;
             if (itemId != null && itemId != Guid.Empty)
                 return itemId.Value;
@@ -10165,6 +10851,10 @@ namespace Rogue.API.Repository
 
         public Guid GetItemCodeIdByName(string quickBookId)
         {
+            _logger.LogInformation(
+    "GetItemCodeIdByName request parameter: quickBookId={QuickBookId}",
+    quickBookId ?? "null"
+);
             Guid? itemId = db.ItemCode.Where(p => p.QuickBookId.ToLower() == quickBookId.ToLower()).FirstOrDefault()?.ItemCodeId;
             if (itemId != null && itemId != Guid.Empty)
                 return itemId.Value;
@@ -10174,6 +10864,10 @@ namespace Rogue.API.Repository
 
         public Guid GetBundleById(string id)
         {
+            _logger.LogInformation(
+    "GetBundleById request parameter: id={Id}",
+    id ?? "null"
+);
             Guid? itemId = db.Bundle.Where(p => p.QuickBookId == id).FirstOrDefault()?.Id;
             if (itemId != null && itemId != Guid.Empty)
                 return itemId.Value;
@@ -10184,6 +10878,10 @@ namespace Rogue.API.Repository
 
         public Guid GetSalesTaxId(string id)
         {
+            _logger.LogInformation(
+    "GetSalesTaxId request parameter: id={Id}",
+    id ?? "null"
+);
             Guid? itemId = db.SalesTax.Where(p => p.QuickBookId == id).FirstOrDefault()?.SalesTaxId;
             if (itemId != null && itemId != Guid.Empty)
                 return itemId.Value;
@@ -10193,6 +10891,10 @@ namespace Rogue.API.Repository
 
         public Guid? GetGlCodeIdByName(string QuickbookId)
         {
+            _logger.LogInformation(
+    "GetGlCodeIdByName request parameter: QuickbookId={QuickbookId}",
+    QuickbookId ?? "null"
+);
             Guid? itemId = db.EquipmentGLCode.FirstOrDefault(p => p.QuickBookId == QuickbookId)?.EquipmentGLCodeId;
             if (itemId != null && itemId != Guid.Empty)
                 return itemId.Value;
@@ -10203,6 +10905,10 @@ namespace Rogue.API.Repository
 
         public long? GetJobClassTypeId(string JobClassTypeName)
         {
+            _logger.LogInformation(
+       "GetJobClassTypeId request parameter: JobClassTypeName={JobClassTypeName}",
+       JobClassTypeName ?? "null"
+   );
             long? jobClassType = db.ItemClass.Where(p => p.ItemClassName.ToLower() == JobClassTypeName.ToLower()).FirstOrDefault()?.ItemClassId;
             if (jobClassType != null)
                 return jobClassType.Value;
@@ -10213,6 +10919,10 @@ namespace Rogue.API.Repository
 
         public Guid? GetUOMId(string UOM)
         {
+            _logger.LogInformation(
+    "GetUOMId request parameter: UOM={UOM}",
+    UOM ?? "null"
+);
             Guid? uomName = db.UOMforCustomerAndVendor.Where(p => p.UnitOfMeasureName.ToLower() == UOM.ToLower()).FirstOrDefault()?.Id;
             if (uomName != null && uomName != Guid.Empty)
                 return uomName.Value;
@@ -10224,6 +10934,13 @@ namespace Rogue.API.Repository
         #region Find or Add Product
         private Intuit.Ipp.Data.Item FindOrAddItem(ItemCode product, ServiceContext servicecontext, Account incomeAccount, Account expenseAccount, string oldName = "")
         {
+            _logger.LogInformation(
+        "FindOrAddItem request parameters: Product={Product}, IncomeAccount={IncomeAccount}, ExpenseAccount={ExpenseAccount}, OldName={OldName}",
+        product != null ? System.Text.Json.JsonSerializer.Serialize(product) : "null",
+        incomeAccount != null ? System.Text.Json.JsonSerializer.Serialize(incomeAccount) : "null",
+        expenseAccount != null ? System.Text.Json.JsonSerializer.Serialize(expenseAccount) : "null",
+        oldName ?? "null"
+    );
             Intuit.Ipp.Data.Item existingItem = null;
             if (product != null)
             {
@@ -10317,6 +11034,12 @@ namespace Rogue.API.Repository
 
         private Dictionary<string, string> GetAccessTokenUsingRestAPI(string clientID, string clientSecret, string refreshToken, string realmID, string baseAuthURL)
         {
+            _logger.LogInformation(
+    "GetAccessTokenUsingRestAPI request parameters: ClientID={ClientID}, ClientSecret=****, RefreshToken=****, RealmID={RealmID}, BaseAuthURL={BaseAuthURL}",
+    clientID ?? "null",
+    realmID ?? "null",
+    baseAuthURL ?? "null"
+);
             try
             {
                 Dictionary<string, string> dictionary = new Dictionary<string, string>();
@@ -10429,6 +11152,13 @@ namespace Rogue.API.Repository
 
         private string GetNewRefreshToken(string clientID, string clientSecret, string refreshToken, string realmID, string appEnvironment, string returnUri)
         {
+            _logger.LogInformation(
+    "GetNewRefreshToken request parameters: ClientID={ClientID}, ClientSecret=****, RefreshToken=****, RealmID={RealmID}, AppEnvironment={AppEnvironment}, ReturnUri={ReturnUri}",
+    clientID ?? "null",
+    realmID ?? "null",
+    appEnvironment ?? "null",
+    returnUri ?? "null"
+);
             var oauth2Client = new OAuth2Client(clientID, clientSecret, returnUri, appEnvironment); // environment is “sandbox” or “production”
             var tokenResp = oauth2Client.RefreshTokenAsync(refreshToken).Result;
             var data = tokenResp;
@@ -10480,6 +11210,11 @@ namespace Rogue.API.Repository
 
         public ApiResponseModel HandleAuthCallbackAsync(string realmId, string code)
         {
+            _logger.LogInformation(
+    "HandleAuthCallbackAsync request parameters: RealmId={RealmId}, Code={Code}",
+    realmId ?? "null",
+    code ?? "null"
+);
             ApiResponseModel response = new ApiResponseModel();
             try
             {
