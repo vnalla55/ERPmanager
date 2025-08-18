@@ -78,7 +78,17 @@
             @Html.TextAreaFor(p => p.ItemDescription, new { @class = "form-control ItemDescription auto-resize" ,@oninput="autoResize(this)", @onfocus="expandOnFocus(this)"})
         </td>
         <td width="8%" style="text-align:left">
-            @Model.UOMName
+            @if (Model.IsBundle)
+            {
+                @Html.DropDownListFor(m => m.UOMName, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%", disabled = "disabled" })
+            }
+            else
+            {
+                @Html.DropDownListFor(m => m.UOMName, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%" })
+            }
+
+            @Html.ValidationMessageFor(a => a.UOMName, "", new { @style = "color:red" })
+            @*@Model.UOMName*@
         </td>
         if (!Model.IsBundle)
         {
@@ -92,7 +102,8 @@
                 @Html.TextBoxFor(p => p.Total, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Total", @onblur = "TotalCalculation(this)" })
             </td>
             <td width="5%" style="text-align:right">
-                @Model.Tax.ToString("0.00")
+                @* @Model.Tax.ToString("0.00") *@
+                @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" })
             </td>
         }
         else
