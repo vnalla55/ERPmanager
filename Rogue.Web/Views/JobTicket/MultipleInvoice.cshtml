@@ -434,6 +434,21 @@
                                                 </div>
                                             </div>
                                             <div class="row align-items-center justify-content-end mb-2 mt-3">
+                                                <div class="col-2">
+                                                    <b>Sales Tax</b>
+                                                </div>
+                                                <div class="col-3 text-right">
+                                                    @Html.DropDownListFor(m => m.SalesTaxId, new SelectList(Model.ListOfSalesTax, "Value", "Text"), "", new { @class = "form-control" })
+                                                    <input type="hidden" id="SalesTaxIdValue" value="@Model.SalesTaxId?.ToString()?.ToUpper()" />
+                                                </div>
+                                                <div class="col-3 text-right">
+                                                    <label class="text-right" id="hdnSalesTaxPercentage">@Model.SalesTaxPercentage.ToString("0.0000")</label><span> %</span>
+                                                </div>
+                                                <div class="col-3 text-right">
+                                                    <h4 class="font-w400 font-size16"><label id="hdnSalesTaxAmount">$ @Model.SalesTaxAmount.ToString("0.00")</label></h4>
+                                                </div>
+                                            </div>
+                                            <div class="row align-items-center justify-content-end mb-2 mt-3">
                                                 <div class="col-9 text-right">
                                                     <h4 class="font-w400 font-size16"><b>Total Tax</b></h4>
                                                 </div>
@@ -515,7 +530,7 @@
                                                                     {
                                                                         <div class="btn btn-link img-name"
                                                                         id="@Model.InvoiceDocument[j].FileName" style="padding:unset !important"
-                                                                             onclick="openInNewTab(`@Model.InvoiceDocument[j].ImageFullPath`)">
+                                                                             onclick="generateAndOpenInNewTab('@Model.JobTicketInvoiceDetailViewModels.Select(e => e.JobTicketId).FirstOrDefault()'??null)">
                                                                             @Model.InvoiceDocument[j].OriginalFileName
                                                                         </div>
                                                                     }
@@ -573,3 +588,53 @@
         </div>
     </section>
 }
+
+<div class="modal fade" id="AddSalesTaxPopUp" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function generateAndOpenInNewTab(Id) {
+        if(id == null) {
+            toastr.error("Invalid File!", "Error");
+            return;
+        }
+
+        fetchJobTicketPrintFilePdf(Id);
+    }
+
+
+    function fetchJobTicketPrintFilePdf(jobTicketId) {
+        console.log("Triggered fetchJobTicketPrintFilePdf for:", jobTicketId); // Debug log
+        // So you can verify it hits
+        $.ajax({
+            url: '/JobTicket/GenerateJobTicketPdf',
+            type: 'POST',
+            data: { id: jobTicketId },
+            success: function (response) {
+                console.log("PDF generation response:", response); // Debug log
+                if (response && response.PrintFileName) {
+                    window.open(response.PrintFileName, '_blank');
+                } else {
+                    toastr.error("Invalid File!", "Error");
+                }
+            },
+            error: function (xhr) {
+                console.error("AJAX Error:", xhr);
+                toastr.error("An error occurred while generating the JobTicket PDF.", "Error");
+            }
+        });
+    }
+</script>
