@@ -163,19 +163,25 @@ namespace Rogue.Web
 
             app.UseHttpsRedirection();
 
-            //Resources - If Resources Folder Inside files Exists then delete it.
-            //if (Directory.Exists(Path.Combine(env.ContentRootPath, "Resources")))
-            //{
-            //    System.IO.DirectoryInfo di = new DirectoryInfo(Path.Combine(env.ContentRootPath, "Resources"));
-            //    foreach (FileInfo file in di.GetFiles())
-            //    {
-            //        file.Delete();
-            //    }
-            //}
+			//Resources - If Resources Folder Inside files Exists then delete it.
+			//if (Directory.Exists(Path.Combine(env.ContentRootPath, "Resources")))
+			//{
+			//    System.IO.DirectoryInfo di = new DirectoryInfo(Path.Combine(env.ContentRootPath, "Resources"));
+			//    foreach (FileInfo file in di.GetFiles())
+			//    {
+			//        file.Delete();
+			//    }
+			//}
 
+			app.UseCors(policy =>
+	            policy.WithOrigins(Configuration.GetSection("WebApiBaseUrl").Value)
+		              .AllowAnyHeader()
+		              .AllowAnyMethod()
+            );
 
+	 
 
-            app.UseStaticFiles();
+			app.UseStaticFiles();
 
             app.UseRouting();
 
