@@ -125,27 +125,28 @@ namespace Rogue.API
             services.AddScoped<ITimeSheetReportRepo, TimeSheetReportRepo>();
             services.AddScoped<ISalesTaxRepo, SalesTaxRepo>();
 
-            services.AddScoped<ITimeOffRequestRepo, TimeOffRequestRepo>();
-            services.AddScoped<IMileageSettingRepo, MileageSettingRepo>();
-            services.AddScoped<IMileageRequestRepo, MileageRequestRepo>();
-            services.AddScoped<IChangeOrderRequestRepo, ChangeOrderRequestRepo>();
-            services.AddScoped<IProjectInvoiceRepo, ProjectInvoiceRepo>();
-            services.AddScoped<IChangeOrderInvoiceRepo, ChangeOrderInvoiceRepo>();
-            services.AddScoped<IProjectOverviewRepo, ProjectOverviewRepo>();
-            services.AddScoped<IApplicationConfigurationRepo, ApplicationConfigurationRepo>();
-            services.AddScoped<IWorkFlowApprovalRepo, WorkFlowApprovalRepo>();
-            services.AddScoped<IApprovalsRequestsRepo, ApprovalsRequestsRepo>();
-            services.AddScoped<INotificationRepo, NotificationRepo>();
-            services.AddScoped<IApprovalsHistorysRepo, ApprovalsHistorysRepo>();
+			services.AddScoped<ITimeOffRequestRepo, TimeOffRequestRepo>();
+			services.AddScoped<IMileageSettingRepo, MileageSettingRepo>();
+			services.AddScoped<IMileageRequestRepo, MileageRequestRepo>();
+			services.AddScoped<IChangeOrderRequestRepo, ChangeOrderRequestRepo>();
+			services.AddScoped<IProjectInvoiceRepo, ProjectInvoiceRepo>();
+			services.AddScoped<IChangeOrderInvoiceRepo, ChangeOrderInvoiceRepo>();
+			services.AddScoped<IProjectOverviewRepo, ProjectOverviewRepo>();
+			services.AddScoped<IApplicationConfigurationRepo, ApplicationConfigurationRepo>();
+			services.AddScoped<IWorkFlowApprovalRepo, WorkFlowApprovalRepo>();
+			services.AddScoped<IApprovalsRequestsRepo, ApprovalsRequestsRepo>();
+			services.AddScoped<INotificationRepo, NotificationRepo>();
+			services.AddScoped<IApprovalsHistorysRepo, ApprovalsHistorysRepo>();
 
-            services.AddScoped<QuickBookHelper>();
-            services.AddScoped<IEmployeeRepo, EmployeeRepo>();
-            services.AddScoped<IQuickbookRepository, QuickbookRepository>();
-            services.AddScoped<IBillDotComRepository, BillDotComRepository>();
-            services.AddScoped<IBundleRepo, BundleRepo>();
-            services.AddScoped<IVendorPaymentRepo, VendorPaymentRepo>();
-            services.AddScoped<IAzureEmailServiceRepo, AzureEmailServiceRepo>();
-            services.AddScoped<IItemRepo, ItemRepo>();
+			services.AddScoped<QuickBookHelper>();
+			services.AddScoped<IEmployeeRepo, EmployeeRepo>();
+			services.AddScoped<IQuickbookRepository, QuickbookRepository>();
+			services.AddScoped<IBillDotComRepository, BillDotComRepository>();
+			services.AddScoped<IBundleRepo, BundleRepo>();
+			services.AddScoped<IVendorPaymentRepo, VendorPaymentRepo>();
+			services.AddScoped<IAzureEmailServiceRepo, AzureEmailServiceRepo>();
+			services.AddScoped<IItemRepo, ItemRepo>();
+			services.AddScoped<IPhotoLibraryRepo, PhotoLibraryRepo>();
 
             if (System.Diagnostics.Debugger.IsAttached)
             {

@@ -77,21 +77,8 @@
         <td style="text-align:left" width="20%">
             @Html.TextAreaFor(p => p.ItemDescription, new { @class = "form-control ItemDescription auto-resize" ,@oninput="autoResize(this)", @onfocus="expandOnFocus(this)"})
         </td>
-@*         <td width="8%" style="text-align:left">
-            @Model.UOMName
-        </td> *@
         <td width="8%" style="text-align:left">
-            @if (Model.IsBundle)
-            {
-                @Html.DropDownListFor(m => m.UOMId, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%", disabled = "disabled" })
-            }
-            else
-            {
-                @Html.DropDownListFor(m => m.UOMId, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%" })
-            }
-
-            @Html.ValidationMessageFor(a => a.UOMId, "", new { @style = "color:red" })
-            @*@Model.UOMName*@
+            @Model.UOMName
         </td>
         if (!Model.IsBundle)
         {
