@@ -313,6 +313,8 @@
                                                         @Html.HiddenFor(p => p.Total)
                                                         @Html.HiddenFor(p => p.GrandTotal)
                                                         @Html.HiddenFor(p => p.IsStandalone)
+                                                        @Html.HiddenFor(p => p.SalesTaxAmount, new { @class = "SalesTaxAmount" })
+                                                        @Html.HiddenFor(p => p.SalesTaxPercentage, new { @class = "SalesTaxPercentage" })
                                                         <input type="hidden" id="IsReload" value="1">
                                                         <div class="form-group position-relative">
                                                             <label for="exampleInputEmail1">
@@ -672,11 +674,26 @@
                                                     <h4 class="font-w400 font-size16"><label id="lblSubTotal">$ @Model.SubTotal.ToString("0.00")</label></h4>
                                                 </div>
                                             </div>
-                                            <div class="row align-items-center mb-2 mt-3">
-                                                <div class="col-10 text-right">
+                                            <div class="row align-items-center justify-content-end mb-2 mt-3">
+                                                <div class="col-2">
+                                                    <b>Sales Tax</b>
+                                                </div>
+                                                <div class="col-3 text-right">
+                                                    @Html.DropDownListFor(m => m.SalesTaxId, new SelectList(Model.ListOfSalesTax, "Value", "Text"), "", new { @class = "form-control" })
+                                                    <input type="hidden" id="SalesTaxIdValue" value="@Model.SalesTaxId?.ToString()?.ToUpper()" />
+                                                </div>
+                                                <div class="col-3 text-right">
+                                                    <label class="text-right" id="hdnSalesTaxPercentage">@Model.SalesTaxPercentage.ToString("0.0000")</label><span> %</span>
+                                                </div>
+                                                <div class="col-3 text-right">
+                                                    <h4 class="font-w400 font-size16"><label id="hdnSalesTaxAmount">$ @Model.SalesTaxAmount.ToString("0.00")</label></h4>
+                                                </div>
+                                            </div>
+                                            <div class="row align-items-center justify-content-end mb-2 mt-3">
+                                                <div class="col-9 text-right">
                                                     <h4 class="font-w400 font-size16"><b>Total Tax</b></h4>
                                                 </div>
-                                                <div class="col-2 text-right">
+                                                <div class="col-3 text-right">
                                                     <h4 class="font-w400 font-size16"><label id="lblTaxTotal">$ @Model.TaxTotal.ToString("0.000")</label></h4>
                                                 </div>
                                             </div>
@@ -798,6 +815,20 @@
         </div>
     </div>
 </section>
+<div class="modal fade" id="AddSalesTaxPopUp" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            </div>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet" />
