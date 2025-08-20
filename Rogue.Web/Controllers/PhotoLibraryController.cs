@@ -161,8 +161,7 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"PhotoLibraryController - FillAFEMappingData  {ex.Message}");
                 return Json(response);
             }
-        }
-
+        } 
 
         [HttpPost]
         public async Task<IActionResult> SaveCanvas([FromBody] CanvasModel model)
@@ -172,22 +171,22 @@ namespace Rogue.Web.Controllers
             {
                 string requestBody = JsonConvert.SerializeObject(model);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("PhotoLibrary/SaveCanvas", requestBody, tokenValue); 
+                response = _apiHelper.PostAsync("PhotoLibrary/SaveCanvas", requestBody, tokenValue);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PhotoLibraryController - SaveCanvas  {ex.Message}"); 
+                _logger.LogError($"PhotoLibraryController - SaveCanvas  {ex.Message}");
             }
             return Json(response);
         }
 
         [HttpPost]
         public async Task<IActionResult> SaveTags(PhotoTagModel model)
-          {
+        {
             ApiResponseModel response = new ApiResponseModel();
             if (model == null)
             {
-                response.Code = (int) HttpStatusCode.BadRequest;
+                response.Code = (int)HttpStatusCode.BadRequest;
                 return Json(response);
             }
 
@@ -208,7 +207,7 @@ namespace Rogue.Web.Controllers
         public async Task<IActionResult> GetTagsByDocumentId(long documentId)
         {
             ApiResponseModel response = new ApiResponseModel();
-             
+
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
@@ -229,7 +228,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/SearchTagsByTxt?q=" + q+"&page="+page, tokenValue);
+                response = _apiHelper.GetAsync("PhotoLibrary/SearchTagsByTxt?q=" + q + "&page=" + page, tokenValue);
             }
             catch (Exception ex)
             {
@@ -237,5 +236,114 @@ namespace Rogue.Web.Controllers
             }
             return Json(response);
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> SearchJobTicketNo(string q, int page = 1)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("PhotoLibrary/SearchJobTicketNo?q=" + q + "&page=" + page, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - SearchJobTicketNo  {ex.Message}");
+            }
+            return Json(response);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateGifAsync([FromBody] GifRequest request)
+        {
+
+            //GifRequest request = new GifRequest();
+            //request.Urls.Add(Urls);
+            //request.Fps = 2;
+
+            ApiResponseModel response = new ApiResponseModel();
+            if (request == null)
+            {
+                response.Code = (int)HttpStatusCode.BadRequest;
+                return Json(response);
+            }
+
+            try
+            {
+                string requestBody = JsonConvert.SerializeObject(request);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("PhotoLibrary/CreateGif", requestBody, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - CreateGifAsync  {ex.Message}");
+            }
+            return Json(response);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetGifProgress(string jobId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("PhotoLibrary/GetGifProgress?jobId=" + jobId, tokenValue);
+                if (response.Code == (int)HttpStatusCode.OK)
+                {
+                    return Ok(response);
+                }
+                else
+                {
+                    return Ok(response);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - GetGifProgress  {ex.Message}");
+                return Ok(response);
+            }
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> GetUsersAsync([FromQuery] string txt)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("PhotoLibrary/GetUsers?txt=" + txt, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - GetUsersAsync  {ex.Message}");
+            }
+            return Json(response);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveCommentAsync([FromBody] CommentModel request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                request.CreatedBy = UserSession.UserID.ToString();
+                string requestBody = JsonConvert.SerializeObject(request);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("PhotoLibrary/SaveComment", requestBody , tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - SaveComment  {ex.Message}");
+            }
+            return Json(response);
+        }
+
+        
     }
 }
