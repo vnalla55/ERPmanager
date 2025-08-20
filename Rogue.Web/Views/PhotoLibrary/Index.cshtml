@@ -694,7 +694,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>  
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <script>
@@ -991,7 +991,8 @@
             });
 
 
-            document.getElementById("generateReport").addEventListener("click", async function () {
+            
+            $(document).on("click", "#generateReport", async function () {
                 const { jsPDF } = window.jspdf;
                 let pdf = new jsPDF();
 
@@ -1078,12 +1079,12 @@
                     let tags = $(txtData).data('tags');
                     let imageId = $(txtData).data('id');
 
-                    let commentsHtml = document.getElementById('commentshtmlHidden_' + imageId);
+                    ///let commentsHtml = document.getElementById('commentshtmlHidden_' + imageId);
                     
-                    let allComments = @Html.Raw(JsonSerializer.Serialize(Model.Photos));
-                    let photo = allComments.find(p => p.ImageId === imageId);
+                      let allComments = @Html.Raw(JsonSerializer.Serialize(Model.Photos));
+                      let photo = allComments.find(p => p.ImageId === imageId);
 
-                    console.log('photo', photo);
+                    //console.log('photo', photo);
 
                     let fontSizeMainHeader = 18;
                     let fontSizeSubHeader = 12;
@@ -1092,7 +1093,7 @@
                     // Sub Header
                     pdf.setFontSize(fontSizeSubHeader);
                     pdf.setFont(undefined, "bold");
-                    pdf.text(`Project: ${project} / Location: ${location}`, 10, 17); 
+                    pdf.text(`Project: ${project??''} / Location: ${location??''}`, 10, 17); 
 
                     //Customer
                     let lable = "Customer:";
@@ -1106,7 +1107,7 @@
                     pdf.setFont(undefined, "normal");
                     textY = displayH + 30;
                     pdf.setFontSize(fontSizeTxt);
-                    pdf.text(`${customer}`,32, textY);
+                    pdf.text(`${customer??''}`,32, textY);
 
                     
                     //item
@@ -1117,7 +1118,7 @@
 
                     pdf.setFont(undefined, "normal"); 
                     pdf.setFontSize(fontSizeTxt);
-                    pdf.text(`${item}`, 20, textY);
+                    pdf.text(`${item??''}`, 20, textY);
 
                     //Date
                     textY = textY + 9;
@@ -1128,7 +1129,7 @@
                  
                     pdf.setFontSize(fontSizeTxt);
                     pdf.setFont(undefined, "normal");
-                    pdf.text(`${date}`,21, textY);
+                    pdf.text(`${date??''}`,21, textY);
 
                     //Tags Header
                     textY = textY + 9;
@@ -1139,7 +1140,7 @@
                     //Tags 
                     pdf.setFontSize(fontSizeTxt);
                     pdf.setFont(undefined, "normal");
-                    pdf.text(tags, 22, textY);
+                    pdf.text(tags??'', 22, textY);
 
                     //Comments Header
                     textY = textY + 12;
@@ -1148,7 +1149,7 @@
                     pdf.text(`Comments:`, 10, textY); 
                     
                     if (photo && photo.Comments) {
-                        let comments = photo.Comments; // all comments for this photo
+                        let comments = photo.Comments??[]; // all comments for this photo
 
                         comments.forEach(c => {
                             console.log("Comment:", c.Comment);
@@ -1163,41 +1164,7 @@
                             pdf.setFont(undefined, "normal");
                             pdf.text(c.CreatedBy + ` (${cdate}): ` + c.Comment, 10, textY);
                         }); 
-                    }
-
-                   
-
-                    //Comments
-
-                    // if (commentsHtml) {
-                    //     // clone the element
-                    //     let clone = commentsHtml.cloneNode(true);
-
-                    //     let icons = clone.querySelectorAll('i.fas.fa-user-circle');
-                    //     icons.forEach(icon => icon.remove());
-
-                    //     // create a temporary container
-                    //     let tempContainer = document.createElement('div');
-                    //     tempContainer.style.position = 'absolute';
-                    //     tempContainer.style.top = '0';
-                    //     tempContainer.style.left = '0';
-                    //     tempContainer.style.width = '100%';
-                    //     tempContainer.style.pointerEvents = 'none';   // avoid interactions
-                    //     tempContainer.style.opacity = '1';            // invisible but visible to html2canvas
-
-                    //     tempContainer.appendChild(clone);
-                    //     document.body.appendChild(tempContainer);
-
-                    //     console.log('commentsHtml', tempContainer);
-                    //     await pdf.html(clone, {
-                    //         x: 10,
-                    //         y: textY,
-                    //         html2canvas: { scale: 0.3 },
-                    //         autoPaging: 'text',
-                    //     });
-                    //     // remove clone after rendering
-                    //     document.body.removeChild(tempContainer);
-                    // }
+                    } 
                 } 
 
                 // save PDF
@@ -1248,8 +1215,7 @@
 
             }, { crossOrigin: 'anonymous' });
 
-            getImageByDocumentID();
-            getCommentsByDocumentID();
+            getImageByDocumentID(); 
         });
 
         $('#cancel-annotation-btn').click(function () {
@@ -1609,7 +1575,7 @@
                                                                                  alt="Underground conduit installation"
                                                                                  class="w-100"
                                                                                  style="height: 130px; object-fit: cover;"
-                                                                                 onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
+                                                                                         onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';"  crossorigin="anonymous"/>
                                                                             <div class="p-2">
                                                                                 <p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
                                                                                     ${photo.Customer}
