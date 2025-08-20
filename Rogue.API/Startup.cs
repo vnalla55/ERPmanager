@@ -214,6 +214,30 @@ namespace Rogue.API
                         .AllowAnyMethod()
                         .AllowAnyHeader());
             });
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAll",
+                    policy =>
+                    {
+                        policy.AllowAnyOrigin()
+                              .AllowAnyMethod()
+                              .AllowAnyHeader();
+                    });
+            });
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowLocalhost",
+                    policy =>
+                    {//Configuration.GetSection("WebBaseURL").ToString()
+                        policy.WithOrigins("https://localhost:54367", "http://dev-portal.solo-manager.com") // your frontend port
+                              .AllowAnyHeader()
+                              .AllowAnyMethod()
+                              .AllowCredentials();
+                    });
+            });
+
             services.AddControllers()
             .AddNewtonsoftJson(options =>
             {
@@ -299,7 +323,7 @@ namespace Rogue.API
                 SupportedUICultures = new List<CultureInfo>() { gb },
             });
 
-            //app.UseCors("AllowLocalhost");
+             app.UseCors("AllowLocalhost");
 
             //schedulingHelper.RunCronJobs();
 
@@ -314,6 +338,8 @@ namespace Rogue.API
                 FileProvider = new PhysicalFileProvider(Path.Combine(env.ContentRootPath, "Resources")),
                 RequestPath = "/Resources"
             });
+
+            
 
             app.UseRouting();
 

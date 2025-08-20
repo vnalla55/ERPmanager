@@ -1,17 +1,27 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using Hangfire.Common; 
 using Intuit.Ipp.Data;
 using Intuit.Ipp.QueryFilter;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Microsoft.Graph.Models;
 using Microsoft.Graph.Models.Security;
+using Newtonsoft.Json;
+using Org.BouncyCastle.Asn1.X509;
 using Rogue.API.Data;
 using Rogue.API.Helpers;
 using Rogue.API.IRepository;
@@ -20,6 +30,7 @@ using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using Snickler.EFCore;
+using static PdfSharp.Capabilities.Features;
 
 namespace Rogue.API.Repository
 {
@@ -29,12 +40,15 @@ namespace Rogue.API.Repository
         private readonly ILogger<PhotoLibraryRepo> _logger;
         public RogueDbContext db;
         private readonly AppSettingsModel _options;
+        private readonly IWebHostEnvironment _env; 
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public PhotoLibraryRepo(ILogger<PhotoLibraryRepo> logger, RogueDbContext _db, IOptions<AppSettingsModel> options)
+        public PhotoLibraryRepo(ILogger<PhotoLibraryRepo> logger, RogueDbContext _db, IOptions<AppSettingsModel> options, IWebHostEnvironment env )
         {
             _logger = logger;
             db = _db;
             _options = options.Value;
+            _env = env; 
         }
 
         public PhotoLibraryViewModel FillAFEMappingData(long branchLocationId, long customerId)
@@ -261,7 +275,10 @@ namespace Rogue.API.Repository
                                         CustomerId = cpsd.CustomerId,
                                         AFENumberId = afe.AFENumberId,
                                         ServiceItemCodeId = ic.ItemCodeId,
-                                        Tags = jtd.Tags
+                                        Tags = jtd.Tags,
+                                        JobTicketId = jt.JobTicketId,
+                                        JobTicketNo = jt.JobTicketNo,
+                                        Comments = new List<CommentViewModel>()
                                     })
                               .AsQueryable();
 
@@ -277,6 +294,19 @@ namespace Rogue.API.Repository
                 if (!string.IsNullOrWhiteSpace(request.ServiceItemId))
                     ListOfImages = ListOfImages.Where(x => x.ServiceItemCodeId.ToString() == request.ServiceItemId);
 
+                if (!string.IsNullOrWhiteSpace(request.JobTicketId))
+                { 
+                    var jobTicketIds = (request.JobTicketId ?? string.Empty)
+                              .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                              .Select(t => t.Trim())
+                              .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                    var images = ListOfImages.Distinct().ToList(); // execute SQL first
+
+                    ListOfImages = images
+                        .Where(x => jobTicketIds.Contains(x.JobTicketId.ToString()))
+                        .AsQueryable();
+                }
                 if (!string.IsNullOrWhiteSpace(request.Tag))
                 {
                     var tagSet = (request.Tag ?? string.Empty)
@@ -294,15 +324,51 @@ namespace Rogue.API.Repository
                         .AsQueryable();
                 }
 
+
                 if (request.StartDate.HasValue)
                     ListOfImages = ListOfImages.Where(x => x.DateTaken >= request.StartDate.Value);
 
                 if (request.EndDate.HasValue)
                     ListOfImages = ListOfImages.Where(x => x.DateTaken <= request.EndDate.Value);
 
-                string domainURL = _options.BaseAPIURL;
+                var imagesList = ListOfImages.ToList();
 
-                photoLibraryViewModel.Photos = ListOfImages.Select(p => new PhotoCardViewModel
+                var photoComments = (from pc in db.PhotoComments
+                                     join u in db.Users on pc.CreatedBy equals u.ID
+                                     where imagesList.Select(i => i.ImageId).Contains(pc.DocumentId)
+                                     select new CommentViewModel
+                                     { 
+                                         DocumentId = pc.DocumentId,
+                                         Comment = pc.Comment,
+                                         CommentHtml = pc.CommentHtml,
+                                         CreatedBy = u.FirstName + " " + u.LastName,
+                                         CreatedDate = pc.CreatedDate
+                                     }).ToList();
+
+
+                var photoResult = imagesList.Select(img => new
+                {
+                    img.ImageId,
+                    img.ImageUrl,
+                    img.AFENumber,
+                    img.Customer,
+                    img.BranchLocation,
+                    img.ServiceItem,
+                    img.DateTaken,
+                    img.BranchLocationId,
+                    img.CustomerId,
+                    img.AFENumberId,
+                    img.ServiceItemCodeId,
+                    img.Tags,
+                    img.JobTicketId,
+                    img.JobTicketNo,
+                    Comments = (photoComments ?? new List<CommentViewModel>())
+                 .Where(c => c.DocumentId == img.ImageId)
+                 .ToList()
+                }).ToList();
+
+                string domainURL = _options.BaseAPIURL; 
+                photoLibraryViewModel.Photos = photoResult.Select(p => new PhotoCardViewModel
                 {
                     ImageId = p.ImageId,
                     ImageUrl = domainURL + doc.GetImageURL(p.ImageUrl, ImageTypeEnum.JobTicketDocuments),
@@ -311,10 +377,12 @@ namespace Rogue.API.Repository
                     BranchLocation = p.BranchLocation,
                     ServiceItem = p.ServiceItem,
                     DateTaken = p.DateTaken,
-                    Tags = p.Tags
+                    Tags = p.Tags,
+                    JobTicketNo = p.JobTicketNo,
+                    Comments= p.Comments
                 })
                 .Distinct()
-                .ToList();
+                .ToList();                
 
                 return photoLibraryViewModel;
             }
@@ -369,12 +437,13 @@ namespace Rogue.API.Repository
                 int pageSize = 7;
                 List<TagResult> tagResult = new List<TagResult>();
 
-                 db.LoadStoredProc("dbo.TagSearch")
-                    .WithSqlParam("@SearchTerm", q)
-                    .WithSqlParam("@Page", page)
-                    .ExecuteStoredProc((handler) => {
-                    tagResult =  handler.ReadToList<TagResult>().ToList();
-                });
+                db.LoadStoredProc("dbo.TagSearch")
+                   .WithSqlParam("@SearchTerm", q)
+                   .WithSqlParam("@Page", page)
+                   .ExecuteStoredProc((handler) =>
+                   {
+                       tagResult = handler.ReadToList<TagResult>().ToList();
+                   });
 
                 apiResponseModel.Code = (int)HttpStatusCode.OK;
                 apiResponseModel.Data = tagResult;
@@ -386,5 +455,100 @@ namespace Rogue.API.Repository
             }
             return apiResponseModel;
         }
+
+        public async Task<ApiResponseModel> SearchJobTicketNo(string q, int page = 1)
+        {
+            ApiResponseModel apiResponseModel = new ApiResponseModel();
+            try
+            {
+                int pageSize = 7;
+                List<JobTicketNoSearchResult> jobTickets = new List<JobTicketNoSearchResult>();
+
+                db.LoadStoredProc("dbo.JobTicketSearch")
+                   .WithSqlParam("@JobTicket", q)
+                   .WithSqlParam("@Page", page)
+                   .ExecuteStoredProc((handler) =>
+                   {
+                       jobTickets = handler.ReadToList<JobTicketNoSearchResult>().ToList();
+                   });
+
+                apiResponseModel.Code = (int)HttpStatusCode.OK;
+                apiResponseModel.Data = jobTickets;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryRepo SearchJobTicketNo - {ex}");
+                apiResponseModel.Code = (int)HttpStatusCode.BadRequest;
+            }
+            return apiResponseModel;
+        } 
+
+       
+
+        public string GetUserId()
+        {
+            var user = _httpContextAccessor?.HttpContext?.User;
+            if (user == null) return "anonymous";
+
+            // Assuming your token has a claim type "sub" or "userId"
+            var userIdClaim = user.FindFirst("sub") ?? user.FindFirst("userId");
+            return userIdClaim?.Value ?? "anonymous";
+        }
+
+        public async Task<ApiResponseModel> GetUserAsync(string txt)
+        { 
+            ApiResponseModel apiResponseModel = new ApiResponseModel();
+            try {  
+            var userList = (from u in db.Users
+                            where u.Status == (int)StatusEnum.Active
+                            && u.FirstName.StartsWith(txt)
+                            orderby u.FirstName ascending
+                            select new SelectListItem()
+                            {
+                                Text = u.FirstName + " " + u.LastName,
+                                Value = u.ID.ToString(),
+                            }).ToList();
+
+                apiResponseModel.Code = (int)HttpStatusCode.OK;
+                apiResponseModel.Data = userList;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryRepo GetUser - {ex}");
+                apiResponseModel.Code = (int)HttpStatusCode.BadRequest;
+                apiResponseModel.Message= ex.Message;
+            }
+            return apiResponseModel;
+        }
+
+        public async Task<ApiResponseModel> SaveCommentAsync(CommentModel commentModel)
+        {
+            ApiResponseModel apiResponseModel = new ApiResponseModel();
+            try
+            {
+                PhotoComments photoComments = new PhotoComments
+                {
+                    CommentId = Guid.NewGuid(),
+                    Comment = commentModel.Comment,
+                    CommentHtml = commentModel.CommentHtml,
+                    DocumentId = commentModel.DocumentId,
+                    CreatedBy = Guid.Parse(commentModel.CreatedBy),
+                    CreatedDate = DateTime.UtcNow
+                };
+
+                db.PhotoComments.Add(photoComments);
+                db.SaveChanges();
+
+                apiResponseModel.Code = (int)HttpStatusCode.OK;
+                apiResponseModel.Data = photoComments;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryRepo GetUser - {ex}");
+                apiResponseModel.Code = (int)HttpStatusCode.BadRequest;
+                apiResponseModel.Message = ex.Message;
+            }
+            return apiResponseModel;
+        }
     }
-}
+} 

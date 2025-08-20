@@ -35,7 +35,7 @@ namespace Rogue.Common.Models
         public string SelectedServiceItem { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public string SelectedTag { get; set; }
+        public string SelectedTag { get; set; } 
 
         public List<PhotoCardViewModel> Photos { get; set; }
     }
@@ -50,6 +50,8 @@ namespace Rogue.Common.Models
         public string ServiceItem { get; set; }
         public Nullable<DateTime> DateTaken { get; set; }
         public string Tags { get; set; }
+        public string JobTicketNo { get; set; }
+        public List<CommentViewModel> Comments { get; set; }
     }
 
     public class PhotoFilterViewModel
@@ -61,6 +63,7 @@ namespace Rogue.Common.Models
         public string Tag { get; set; } = "";
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
+        public string JobTicketId { get; set; }
     }
 
     public class PhotoTagModel
@@ -81,9 +84,47 @@ namespace Rogue.Common.Models
         List<string> Tags { get; set; } 
     }
 
+    public class JobTicketNoSearchResult
+    { 
+        public Guid JobTicketId { get; set; }
+        public string JobTicketNo { get; set; }
+    }
+
     public class TagResult
     {
-        public long DocumentId { get; set; } 
+        public long DocumentId { get; set; }
         public string Tag { get; set; }
+    }
+
+    public class CommentModel
+    {
+        public string Comment { get; set; }
+        public string CommentHtml { get; set; }
+        public long DocumentId { get; set; }
+        public string CreatedBy { get; set; } 
+    }
+
+    public class CommentViewModel
+    {
+        public string Comment { get; set; }
+        public string CommentHtml { get; set; }
+        public DateTime CreatedDate { get; set; }
+        public long DocumentId { get; set; }
+        public string CreatedBy { get; set; }
+    }
+
+
+    public class GifJobInfo
+    {
+        public int Progress { get; set; }
+        public bool Completed { get; set; }
+        public string FileUrl { get; set; }
+        public string Error { get; set; }
+    }
+
+    public class GifRequest
+    {
+        public List<string> Urls { get; set; } = new List<string>();
+        public int Fps { get; set; }
     }
 }

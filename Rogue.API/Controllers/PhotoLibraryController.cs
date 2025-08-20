@@ -12,6 +12,10 @@ using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using System.IO;
 using Rogue.Common.DBModels;
+using System.Linq;
+using System.Threading.Tasks;
+using Newtonsoft.Json;
+using Microsoft.AspNetCore.Hosting;
 
 namespace Rogue.API.Controllers
 {
@@ -24,13 +28,14 @@ namespace Rogue.API.Controllers
         private readonly ILogger<PhotoLibraryController> _logger;
         private readonly IClaimsHelper _claimsHelper;
         private readonly IPhotoLibraryRepo _photoLibraryRepo;
+        private readonly IWebHostEnvironment _env;
 
-
-        public PhotoLibraryController(ILogger<PhotoLibraryController> logger, IClaimsHelper claimsHelper, IPhotoLibraryRepo photoLibraryRepo)
+        public PhotoLibraryController(ILogger<PhotoLibraryController> logger, IClaimsHelper claimsHelper, IPhotoLibraryRepo photoLibraryRepo, IWebHostEnvironment env)
         {
             _logger = logger;
             _claimsHelper = claimsHelper;
             _photoLibraryRepo = photoLibraryRepo;
+            _env = env; 
         }
 
         #endregion
@@ -238,6 +243,75 @@ namespace Rogue.API.Controllers
             catch (Exception ex)
             {
                 _logger.LogError($"PhotoLibraryController SearchTagsByTxt - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+        
+        [HttpGet]
+        [Route("SearchJobTicketNo")]
+        public async Task<IActionResult> SearchJobTicketNo(string q, int page = 1)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = await _photoLibraryRepo.SearchJobTicketNo(q, page = 1);
+                if (response == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController SearchJobTicketNo - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }  
+
+        [HttpGet]
+        [Route("GetUsers")]
+        public async Task<IActionResult> GetUserAsync(string txt)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = await _photoLibraryRepo.GetUserAsync(txt);
+                if (response == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController GetUserAsync - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+            return StatusCode(response.Code, response);
+        }
+
+        [HttpPost]
+        [Route("SaveComment")]
+        public async Task<IActionResult> SaveCommentAsync([FromBody] CommentModel commentModel)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = await _photoLibraryRepo.SaveCommentAsync(commentModel);
+                if (response == null)
+                {
+                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Message = CommonString.NoRecordFound;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController GetUserAsync - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
