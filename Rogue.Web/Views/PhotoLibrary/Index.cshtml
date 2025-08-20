@@ -1249,6 +1249,7 @@
             }, { crossOrigin: 'anonymous' });
 
             getImageByDocumentID();
+            getCommentsByDocumentID();
         });
 
         $('#cancel-annotation-btn').click(function () {
@@ -1485,7 +1486,8 @@
                 'Tags': tagsToSave,
             }, function (response) {
                 console.log("Tag save response:", response);
-            });
+            });+
+            fetchFilteredPhotos();
         }
 
         function addTag(tagText) {
@@ -1497,7 +1499,7 @@
 
         }
 
-
+        
         function getImageByDocumentID() {
             $tagsContainer.html('');
             $.ajax({
@@ -1868,6 +1870,7 @@
 
                // $('#modal-photo-comments').append(commentHTML);
                 $('#comment-input').val('');
+                fetchFilteredPhotos();
             });
 
             
