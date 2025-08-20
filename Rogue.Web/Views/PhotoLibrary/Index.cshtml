@@ -694,7 +694,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+   @*  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script> *@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <script>
@@ -991,7 +991,8 @@
             });
 
 
-            document.getElementById("generateReport").addEventListener("click", async function () {
+            
+            $(document).on("click", "#generateReport", async function () {
                 const { jsPDF } = window.jspdf;
                 let pdf = new jsPDF();
 
@@ -1609,7 +1610,7 @@
                                                                                  alt="Underground conduit installation"
                                                                                  class="w-100"
                                                                                  style="height: 130px; object-fit: cover;"
-                                                                                 onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';" />
+                                                                                         onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';"  crossorigin="anonymous"/>
                                                                             <div class="p-2">
                                                                                 <p class="mb-1 text-truncate fw-semibold text-dark" title="${photo.Customer}">
                                                                                     ${photo.Customer}
