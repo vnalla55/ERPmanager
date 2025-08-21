@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Rogue.Common.DBModels;
 
 namespace Rogue.Common.Models
 {
@@ -15,7 +16,7 @@ namespace Rogue.Common.Models
             ServiceItems = new List<SelectListItem>();
             AFEProjectNumbers = new List<SelectListItem>();
             Tags = new List<string>();
-            Photos = new List<PhotoCardViewModel>();
+            Photos = new List<PhotoCardViewModel>(); 
         }
 
 
@@ -38,6 +39,9 @@ namespace Rogue.Common.Models
         public string SelectedTag { get; set; } 
 
         public List<PhotoCardViewModel> Photos { get; set; }
+
+        public int TotalPages = 0;
+        public int PageNumber = 0;
     }
 
     public class PhotoCardViewModel
@@ -63,7 +67,8 @@ namespace Rogue.Common.Models
         public string Tag { get; set; } = "";
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public string JobTicketId { get; set; }
+        public string JobTicketId { get; set; } 
+        public int PageNumber { get; set; } = 1;
     }
 
     public class PhotoTagModel

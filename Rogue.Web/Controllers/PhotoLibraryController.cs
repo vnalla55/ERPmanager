@@ -204,18 +204,18 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetTagsByDocumentId(long documentId)
+        public async Task<IActionResult> GetTagsAndCommentsByDocumentId(long documentId)
         {
             ApiResponseModel response = new ApiResponseModel();
 
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/GetTagsByDocumentId?documentId=" + documentId, tokenValue);
+                response = _apiHelper.GetAsync("PhotoLibrary/GetTagsAndCommentsByDocumentId?documentId=" + documentId, tokenValue);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PhotoLibraryController - GetImageByDocumentId  {ex.Message}");
+                _logger.LogError($"PhotoLibraryController - GetTagsAndCommentsByDocumentId  {ex.Message}");
             }
             return Json(response);
         }
@@ -253,60 +253,7 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"PhotoLibraryController - SearchJobTicketNo  {ex.Message}");
             }
             return Json(response);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> CreateGifAsync([FromBody] GifRequest request)
-        {
-
-            //GifRequest request = new GifRequest();
-            //request.Urls.Add(Urls);
-            //request.Fps = 2;
-
-            ApiResponseModel response = new ApiResponseModel();
-            if (request == null)
-            {
-                response.Code = (int)HttpStatusCode.BadRequest;
-                return Json(response);
-            }
-
-            try
-            {
-                string requestBody = JsonConvert.SerializeObject(request);
-                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("PhotoLibrary/CreateGif", requestBody, tokenValue);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"PhotoLibraryController - CreateGifAsync  {ex.Message}");
-            }
-            return Json(response);
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> GetGifProgress(string jobId)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/GetGifProgress?jobId=" + jobId, tokenValue);
-                if (response.Code == (int)HttpStatusCode.OK)
-                {
-                    return Ok(response);
-                }
-                else
-                {
-                    return Ok(response);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"PhotoLibraryController - GetGifProgress  {ex.Message}");
-                return Ok(response);
-            }
-        }
-
+        } 
 
         [HttpGet]
         public async Task<IActionResult> GetUsersAsync([FromQuery] string txt)

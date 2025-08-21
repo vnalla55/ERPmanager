@@ -204,13 +204,13 @@ namespace Rogue.API.Controllers
         }
 
         [HttpGet]
-        [Route("GetTagsByDocumentId")]
-        public IActionResult GetTagsByDocumentId(long documentId)
+        [Route("GetTagsAndCommentsByDocumentId")]
+        public IActionResult GetTagsAndCommentsByDocumentId(long documentId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                response = _photoLibraryRepo.GetTagsByDocumentId(documentId);
+                response = _photoLibraryRepo.GetTagsAndCommentsByDocumentId(documentId);
                 if (response == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;
@@ -219,7 +219,7 @@ namespace Rogue.API.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PhotoLibraryController GetTagsByDocumentId - {ex}");
+                _logger.LogError($"PhotoLibraryController GetTagsAndCommentsByDocumentId - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }

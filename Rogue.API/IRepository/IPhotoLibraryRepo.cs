@@ -16,7 +16,7 @@ namespace Rogue.API.IRepository
 
         PhotoLibraryViewModel FillServiceMappingData(Guid AFENumberId);
         ApiResponseModel SaveTags(PhotoTagModel tagModel);
-        ApiResponseModel GetTagsByDocumentId(long documentId);
+        ApiResponseModel GetTagsAndCommentsByDocumentId(long documentId);
         ApiResponseModel SearchTagsByTxt(string q, int page = 1); 
         Task<ApiResponseModel> SearchJobTicketNo(string q, int v);
         Task<ApiResponseModel> GetUserAsync(string txt);
