@@ -10187,6 +10187,7 @@ namespace Rogue.API.Repository
                                                                         Text = st.SalesTaxName,
                                                                         Value = st.SalesTaxId.ToString(),
                                                                     }).ToList();
+                        jobTicketInvoiceViewModel.ListOfSalesTax.Insert(0, new SelectListItem { Text = "+ Add New Sales Tax", Value = "-1" });
                         string invoiceNo = GenerateInvoiceNo();
                         jobTicketInvoiceViewModel.InvoiceNo = invoiceNo;
                     }
@@ -10286,7 +10287,8 @@ namespace Rogue.API.Repository
                                         TaxAmount = reader["Tax"],
                                         Total = reader["Total"],
                                         ListOfItemClass = listItemsClass,
-                                        ListOfUOM = ListOfUOM
+                                        ListOfUOM = ListOfUOM,
+                                        SeviceDate = reader["ServiceDate"]
                                     });
                                 }
                             }
