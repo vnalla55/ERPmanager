@@ -13912,7 +13912,7 @@ namespace Rogue.API.Repository
                 //                                                    Text = jct.JobClassTypeName,
                 //                                                    Value = jct.JobClassTypeId.ToString(),
                 //                                                    IsTaxable = jct.TaxApplicable
-                //                                                }).ToList();
+                ////                                                }).ToList();
                 if (jobTicketInvoiceViewModel != null)
                 {
                     response.Data = jobTicketInvoiceViewModel;
