@@ -27,7 +27,7 @@ $(document).ready(function () {
         format: 'MM/DD/YYYY'
     });
 
-
+    
 });
 
 function InvoiceStatusFilter(element) {
@@ -826,9 +826,15 @@ function TotalCalculation(that) {
             Tax = parseFloat($(that).closest("tr").find(".Tax").val() ?? 0.00);
         }
         else {
-            Tax = 0;
+            Tax = 0.00;
         }
-        var totalCost = Qty * (UnitPrice + Tax);
+
+        var totalCost = Qty * UnitPrice;
+        var SalesTaxAmount = parseFloat($('.SalesTaxPercentage').val() ?? 0.00);
+        Tax = (totalCost * SalesTaxAmount) / 100;
+
+        // Update the UI
+        $(that).closest("tr").find(".Tax").val(parseFloat(Tax).toFixed(2));
         $(that).closest("tr").find(".Total").val(totalCost.toFixed(2));
 
         var subTotal = 0;
@@ -924,7 +930,13 @@ function TotalCalculation(that) {
         else {
             Tax = 0;
         }
-        var totalCost = Qty * (UnitPrice + Tax);
+
+        var totalCost = Qty * UnitPrice;
+        var SalesTaxAmount = parseFloat($('.SalesTaxPercentage').val() ?? 0.00);
+        Tax = (totalCost * SalesTaxAmount) / 100;
+
+        // Update the UI
+        $(that).closest("tr").find(".Tax").val(parseFloat(Tax).toFixed(2)); 
         $(that).closest("tr").find(".Total").val(totalCost.toFixed(2));
 
         var subTotal = 0;
@@ -948,7 +960,8 @@ function TotalCalculation(that) {
                 if ($(this).find('.Total').val() != undefined) {
                     subTotal += parseFloat($(this).find('.Total').val());
                 }
-                if ($("#IsStandalone").val() == 'False') {
+                //if ($("#IsStandalone").val() == 'False') {
+                if ($(this).find(".IsTaxApply").is(":checked")) {
                     if ($(this).find('.Tax').val() != undefined) {
                         tax += parseFloat($(this).find('.Tax').val());
                     }
@@ -959,10 +972,11 @@ function TotalCalculation(that) {
         $("#lblSubTotal").text(subTotal.toFixed(2));
         $("#SubTotal").val(subTotal.toFixed(2));
 
-        if ($("#IsStandalone").val() == 'False') {
+        //if ($("#IsStandalone").val() == 'False') {
+        $("#hdnSalesTaxAmount").text(tax.toFixed(3));
             $("#lblTaxTotal").text(tax.toFixed(3));
             $("#TaxTotal").val(tax.toFixed(2));
-        }
+       // }
         $("#lblTotal").text((subTotal + tax).toFixed(2));
         $("#Total").val((subTotal + tax).toFixed(2));
         if ($("#IsStandalone").val() == 'True') {
@@ -1406,6 +1420,7 @@ $(document).on("click", "#AddSalesTaxPopUp .close, #AddSalesTaxPopUp #btnCancel"
 });
 
 $(document).on("change", "#SalesTaxId", function (e) {
+
     var salesTaxId = $(this).val();
 
     if (salesTaxId == undefined || salesTaxId == '') {
@@ -1556,7 +1571,7 @@ function RowWiseTaxCalculation(that) {
             $(this).find('.Tax').val(parseFloat(tax).toFixed(2))
             $(this).find('.taxamount').text(parseFloat(tax).toFixed(2))
 
-            if ($("#IsStandalone").val() == 'True') {
+            //if ($("#IsStandalone").val() == 'True') {
                 if ($(this).closest('tr').find(".IsTaxApply").is(":checked")) {
                     var taxtotal = parseFloat($(that).closest('.MultipleInvoices').find(".TaxTotal").val());
                     var finalTax = taxtotal + tax;
@@ -1564,7 +1579,7 @@ function RowWiseTaxCalculation(that) {
                     $(that).closest('.MultipleInvoices').find(".lblTaxTotal").text(finaltaxparse);
                     $(that).closest('.MultipleInvoices').find(".TaxTotal").val(finaltaxparse);
                 }
-            }
+            //}
         });
 
         RowWiseTaxApplyOrNotCalculation(that);
@@ -1579,7 +1594,7 @@ function RowWiseTaxCalculation(that) {
             $(this).find('.Tax').val(parseFloat(tax).toFixed(2))
             $(this).find('.taxamount').text(parseFloat(tax).toFixed(2))
 
-            if ($("#IsStandalone").val() == 'True') {
+            //if ($("#IsStandalone").val() == 'True') {
                 if ($(this).closest('tr').find(".IsTaxApply").is(":checked")) {
                     var taxtotal = parseFloat($("#TaxTotal").val());
                     var finalTax = taxtotal + tax;
@@ -1587,7 +1602,7 @@ function RowWiseTaxCalculation(that) {
                     $("#lblTaxTotal").text(finaltaxparse);
                     $("#TaxTotal").val(finaltaxparse);
                 }
-            }
+            //}
         });
 
         RowWiseTaxApplyOrNotCalculation();
@@ -1680,12 +1695,13 @@ function RowWiseTaxApplyOrNotCalculation(that) {
             var taxPercentage = parseFloat($('.SalesTaxPercentage').val())
 
             var tax = (total * taxPercentage) / 100;
-            if ($("#IsStandalone").val() == 'True') {
+            //if ($("#IsStandalone").val() == 'True') {
                 if ($(this).closest('tr').find(".IsTaxApply").is(":checked")) {
                     taxtotal = taxtotal + tax;
                 }
-            }
+            //}
         });
+
         var final = parseFloat(taxtotal).toFixed(2);
         $("#lblTaxTotal").text(final);
         $("#TaxTotal").val(final);
