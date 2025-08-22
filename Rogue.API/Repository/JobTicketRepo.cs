@@ -11310,21 +11310,21 @@ namespace Rogue.API.Repository
                                 {
                                     if (!string.IsNullOrEmpty(itemAttach.FileName))
                                     {
-                                        string base64 = doc.ConvertImageUrlToBase64img(_configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(itemAttach.FileName, ImageTypeEnum.JobTicketFile));
-                                        if (!string.IsNullOrWhiteSpace(base64))
-                                        {
-                                            string name = Guid.NewGuid().ToString();
-                                            string savedImageName = doc.SaveImage(base64, ImageTypeEnum.JobTicketInvoiceDocument, name, _hostEnvironment, ImageSendType.Base64);
+                                        //string base64 = doc.ConvertImageUrlToBase64img(_configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(itemAttach.FileName, ImageTypeEnum.JobTicketFile));
+                                        //if (!string.IsNullOrWhiteSpace(base64))
+                                        //{
+                                        //    string name = Guid.NewGuid().ToString();
+                                        //    string savedImageName = doc.SaveImage(base64, ImageTypeEnum.JobTicketInvoiceDocument, name, _hostEnvironment, ImageSendType.Base64);
 
-                                            JobTicketInvoiceDocuments jobTicketInvoiceDocuments = new JobTicketInvoiceDocuments()
-                                            {
-                                                InvoiceId = jobTicketInvoice.Id,
-                                                FileName = savedImageName,
-                                                OriginalFileName = itemAttach.OriginalFileName,
-                                                IsAttachToEmail = itemAttach.IsAttachToEmail
-                                            };
-                                            db.JobTicketInvoiceDocuments.Add(jobTicketInvoiceDocuments);
-                                        }
+                                        //    JobTicketInvoiceDocuments jobTicketInvoiceDocuments = new JobTicketInvoiceDocuments()
+                                        //    {
+                                        //        InvoiceId = jobTicketInvoice.Id,
+                                        //        FileName = savedImageName,
+                                        //        OriginalFileName = itemAttach.OriginalFileName,
+                                        //        IsAttachToEmail = itemAttach.IsAttachToEmail
+                                        //    };
+                                        //    db.JobTicketInvoiceDocuments.Add(jobTicketInvoiceDocuments);
+                                        //}
                                     }
                                 }
                             }
