@@ -10286,7 +10286,8 @@ namespace Rogue.API.Repository
 
                                         }
                                     }
-                                    var UOMId = (Guid)reader["UOMId"];
+                                    var UOMId = (Guid?)reader["UOMId"];
+                                    var UOMName = reader["UnitOfMeasureName"]?.ToString();
 
                                     if (!ListOfUOM.Any(t => t.Value.ToLower() == UOMId.ToString().ToLower()))
                                     {
@@ -10304,6 +10305,15 @@ namespace Rogue.API.Repository
 
                                     }
 
+                                    if (!string.IsNullOrEmpty(UOMName) && !ListOfUOM.Any(t => t.Value.ToLower() == UOMId?.ToString().ToLower()))
+                                    {
+                                        var uomId = ListOfUOM.Where(u => u.Text.ToLower() == UOMName.ToString().ToLower()).FirstOrDefault();
+                                        if (uomId != null && !string.IsNullOrEmpty(uomId.Value))
+                                        {
+                                            UOMId = Guid.Parse(uomId.Value);
+                                        }
+                                    }
+
                                     equipmentData.Add(new
                                     {
                                         ItemId = itemId,
@@ -10311,8 +10321,8 @@ namespace Rogue.API.Repository
                                         ItemClassId = reader["ItemClassId"],
                                         JobTicketId = reader["JobTicketId"],
                                         JobTicketNo = reader["JobTicketNo"]?.ToString(),
-                                        JobClassTypeName = reader["JobClassTypeName"]?.ToString(),
-                                        UOMId = reader["UOMId"],
+                                        JobClassTypeName = UOMName,
+                                        UOMId = UOMId,
                                         UOMName = reader["UnitOfMeasureName"]?.ToString(),
                                         JobClassTypeId = jobClassTypeId,
                                         ItemDescription = reader["ItemDescription"],
@@ -13427,10 +13437,13 @@ namespace Rogue.API.Repository
 
                             }
 
-                            if (!JTINVDetail.ListOfUOM.Any(t => t.Value.ToLower() == JTINVDetail.UOMId?.ToString().ToLower()))
+                            if (!string.IsNullOrEmpty(JTINVDetail.UOMName) && !JTINVDetail.ListOfUOM.Any(t => t.Value.ToLower() == JTINVDetail.UOMId?.ToString().ToLower()))
                             {
                                 var uomId = JTINVDetail.ListOfUOM.Where(u => u.Text.ToLower() == JTINVDetail.UOMName?.ToString().ToLower()).FirstOrDefault();
-                                JTINVDetail.UOMId = Guid.Parse(uomId.Value);
+                                if (uomId != null && !string.IsNullOrEmpty(uomId.Value))
+                                {
+                                    JTINVDetail.UOMId = Guid.Parse(uomId.Value);
+                                }
                             }
                         }
                     }
