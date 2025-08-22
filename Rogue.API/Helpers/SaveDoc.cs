@@ -263,12 +263,14 @@ namespace Rogue.API.Helpers
 
                 stream.Close();
                 response.Close();
+                return Convert.ToBase64String(buf, 0, buf.Length);
             }
+
             catch
             {
                 buf = null;
             }
-            return Convert.ToBase64String(buf, 0, buf.Length);
+            return null;
         }
 
         /// <summary>
