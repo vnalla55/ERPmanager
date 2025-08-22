@@ -9906,7 +9906,7 @@ function gridLoadHideColumnApproved() {
         success: function (response, Status, xhr) {
             if (response.Code == 200 && response.Data != null) {
                 var grid = $("#ApprovedJobTicketGrid").data("kendoGrid");
-
+                
                 if (grid != undefined) {
                     // Exclude the selection column from reordering
                     var selectionColumn = grid.columns[0]; // Assuming the selection column is the first one
@@ -9921,7 +9921,16 @@ function gridLoadHideColumnApproved() {
                                 grid.hideColumn(columnName);
                             }
                             var newIndex = index < selectionColumnIndex ? index : index + 1;
-                            grid.reorderColumn(newIndex, grid.columns.find(c => c.field === columnName));
+                            //grid.reorderColumn(newIndex, grid.columns.find(c => c.field === columnName));
+
+                            // Find the column by field name
+                            var column = grid.columns.find(c => c.field === columnName);
+
+                            // Only reorder if the column exists
+                            //if (column) {
+                            //    var newIndex = index < selectionColumnIndex ? index : index + 1;
+                            //    grid.reorderColumn(newIndex, column);
+                            //} 
                         }
                     });
                 }

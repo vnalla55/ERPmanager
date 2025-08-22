@@ -438,8 +438,12 @@
                                                     <b>Sales Tax</b>
                                                 </div>
                                                 <div class="col-3 text-right">
-                                                    @Html.DropDownListFor(m => m.SalesTaxId, new SelectList(Model.ListOfSalesTax, "Value", "Text"), "", new { @class = "form-control" })
-                                                    <input type="hidden" id="SalesTaxIdValue" value="@Model.SalesTaxId?.ToString()?.ToUpper()" />
+                                                    @Html.DropDownListFor(
+                                                             m => m.SalesTaxId,
+                                                             new SelectList(Model.ListOfSalesTax, "Value", "Text"),
+                                                             "",
+                                                             new { @class = "form-control", id = "SalesTaxId", name = "SalesTaxId" }
+                                                             )                                                    <input type="hidden" id="SalesTaxIdValue" value="@Model.SalesTaxId?.ToString()?.ToUpper()" />
                                                 </div>
                                                 <div class="col-3 text-right">
                                                     <label class="text-right" id="hdnSalesTaxPercentage">@Model.SalesTaxPercentage.ToString("0.0000")</label><span> %</span>
