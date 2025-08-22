@@ -68,14 +68,14 @@
         <td width="8%" style="text-align:left">
             @if (Model.IsBundle)
             {
-                @Html.DropDownListFor(m => m.UOMName, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%", disabled = "disabled" })
+                @Html.DropDownListFor(m => m.UOMId, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%", disabled = "disabled" })
             }
             else
             {
-                @Html.DropDownListFor(m => m.UOMName, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%" })
+                @Html.DropDownListFor(m => m.UOMId, new SelectList(Model.ListOfUOM, "Value", "Text"), "-- Select --", new { @onchange = "GetRate(this)", @class = "form-control UOMId", @style = "width:100%" })
             }
 
-            @Html.ValidationMessageFor(a => a.UOMName, "", new { @style = "color:red" })
+            @Html.ValidationMessageFor(a => a.UOMId, "", new { @style = "color:red" })
             @*@Model.UOMName*@
         </td>
         if (!Model.IsBundle)
