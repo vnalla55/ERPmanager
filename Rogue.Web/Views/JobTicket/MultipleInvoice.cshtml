@@ -57,7 +57,7 @@
                                                         {
                                                             @Html.Hidden("Id", Model.Id, new { id = "Id", name = "Id" })
                                                         }
-
+                                                        @Html.HiddenFor(p => p.TabIndex, new { @class = "TabIndex" })
                                                         @Html.Hidden("SubTotal", Model.SubTotal, new { id = "SubTotal", name = "SubTotal", @class = "SubTotal" })
                                                         @Html.Hidden("TaxTotal", Model.TaxTotal, new { id = "TaxTotal", name = "TaxTotal", @class = "TaxTotal" })
                                                         @Html.Hidden("Total", Model.Total, new { id = "Total", name = "Total", @class = "Total" })
