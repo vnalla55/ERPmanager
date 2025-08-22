@@ -22,6 +22,7 @@ using Microsoft.Graph.Models;
 using Microsoft.Graph.Models.Security;
 using Newtonsoft.Json;
 using Org.BouncyCastle.Asn1.X509;
+using PdfSharp.Snippets.Drawing;
 using Rogue.API.Data;
 using Rogue.API.Helpers;
 using Rogue.API.IRepository;
@@ -30,6 +31,7 @@ using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using Rogue.Common.Models;
 using Snickler.EFCore;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 using static PdfSharp.Capabilities.Features;
 
 namespace Rogue.API.Repository
@@ -42,13 +44,15 @@ namespace Rogue.API.Repository
         private readonly AppSettingsModel _options;
         private readonly IWebHostEnvironment _env; 
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IConfiguration _configuration;
 
-        public PhotoLibraryRepo(ILogger<PhotoLibraryRepo> logger, RogueDbContext _db, IOptions<AppSettingsModel> options, IWebHostEnvironment env )
+        public PhotoLibraryRepo(ILogger<PhotoLibraryRepo> logger, RogueDbContext _db, IOptions<AppSettingsModel> options, IWebHostEnvironment env,IConfiguration configuration )
         {
             _logger = logger;
             db = _db;
             _options = options.Value;
-            _env = env; 
+            _env = env;
+            _configuration = configuration;
         }
 
         public PhotoLibraryViewModel FillAFEMappingData(long branchLocationId, long customerId)
@@ -142,6 +146,10 @@ namespace Rogue.API.Repository
 
         public PhotoLibraryViewModel GetImagesByFilters(PhotoFilterViewModel request)
         {
+
+            int pageSize = 50;
+            int pageNumber = request.PageNumber; 
+
             try
             {
                 SaveDoc doc = new SaveDoc();
@@ -256,7 +264,8 @@ namespace Rogue.API.Repository
                                     join bl in db.BranchLocation
                                         on jt.BranchLocationId equals bl.BranchId
                                     join jtsd in db.JobTicketServiceDetail
-                                        on jt.JobTicketId equals jtsd.JobTicketId
+                                        on new { jt.JobTicketId,  jtd.ItemCodeId}
+                                        equals new { jtsd.JobTicketId, jtsd.ItemCodeId }
                                     join cpsd in db.Customer
                                         on jt.CustomerId equals cpsd.CustomerId
                                     where jt.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
@@ -330,8 +339,14 @@ namespace Rogue.API.Repository
 
                 if (request.EndDate.HasValue)
                     ListOfImages = ListOfImages.Where(x => x.DateTaken <= request.EndDate.Value);
-
+                
+                
                 var imagesList = ListOfImages.ToList();
+                int totalRecords = imagesList.Count();
+                int totalPages = (int)Math.Ceiling(totalRecords / (double)pageSize);
+
+                photoLibraryViewModel.TotalPages = totalPages;  
+                photoLibraryViewModel.PageNumber  = pageNumber;  
 
                 var photoComments = (from pc in db.PhotoComments
                                      join u in db.Users on pc.CreatedBy equals u.ID
@@ -366,8 +381,12 @@ namespace Rogue.API.Repository
                  .Where(c => c.DocumentId == img.ImageId)
                  .ToList()
                 }).ToList();
+                
+                //.Skip((pageNumber - 1) * pageSize)
+            //.Take(pageSize)
+            //.ToList();
 
-                string domainURL = _options.BaseAPIURL; 
+                string domainURL = _configuration.GetSection("BaseAPIURL").Value; 
                 photoLibraryViewModel.Photos = photoResult.Select(p => new PhotoCardViewModel
                 {
                     ImageId = p.ImageId,
@@ -381,7 +400,7 @@ namespace Rogue.API.Repository
                     JobTicketNo = p.JobTicketNo,
                     Comments= p.Comments
                 })
-                .Distinct()
+                .Distinct().OrderByDescending(x=>x.ImageId)
                 .ToList();                
 
                 return photoLibraryViewModel;
@@ -412,18 +431,37 @@ namespace Rogue.API.Repository
             return apiResponseModel;
         }
 
-        ApiResponseModel IPhotoLibraryRepo.GetTagsByDocumentId(long documentId)
+        ApiResponseModel IPhotoLibraryRepo.GetTagsAndCommentsByDocumentId(long documentId)
         {
             ApiResponseModel apiResponseModel = new ApiResponseModel();
             try
             {
                 JobTicketDocuments jobTicketDocument = db.JobTicketDocuments.FirstOrDefault(x => x.DocumentId == documentId);
                 apiResponseModel.Code = (int)HttpStatusCode.OK;
-                apiResponseModel.Data = jobTicketDocument.Tags;
+                apiResponseModel.Data = jobTicketDocument.Tags; 
+
+                PhotoCardViewModel photoCardView = new PhotoCardViewModel()
+                {
+                    Tags = jobTicketDocument.Tags,
+                    Comments = (from pc in db.PhotoComments
+                                join u in db.Users on pc.CreatedBy equals u.ID
+                                where pc.DocumentId == documentId
+                                select new CommentViewModel
+                                {
+                                    DocumentId = pc.DocumentId,
+                                    Comment = pc.Comment,
+                                    CommentHtml = pc.CommentHtml,
+                                    CreatedBy = u.FirstName + " " + u.LastName,
+                                    CreatedDate = pc.CreatedDate
+                                }).OrderBy(c => c.CreatedDate).ToList()
+                };
+
+                apiResponseModel.Code = (int)HttpStatusCode.OK;
+                apiResponseModel.Data = photoCardView; 
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PhotoLibraryRepo SaveTags - {ex}");
+                _logger.LogError($"PhotoLibraryRepo GetTagsAndCommentsByDocumentId - {ex}");
                 apiResponseModel.Code = (int)HttpStatusCode.BadRequest;
             }
             return apiResponseModel;
