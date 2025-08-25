@@ -135,29 +135,37 @@ namespace Rogue.API.Repository
         /// </summary>
         /// <returns></returns>
         ApiResponseModel SyncQuickBookExpenseAttachmentPeriodically();
+
         ApiResponseModel SyncQuickPaymentUpdate();
+
         ApiResponseModel SyncQuickBookInvoiceWithUsAll();
         ApiResponseModel UpdateSyncQuickBookInvoiceWithUs();
+
         ApiResponseModel SyncQuickInvoiceAttachmentsWithUs();
         ApiResponseModel SyncQuickBookProduct();
         ApiResponseModel SyncQuickBookItemUs();
         ApiResponseModel SyncQuickBookAccount();
+
         ApiResponseModel SyncQuickBookGlCodeUs();
         ApiResponseModel SyncQuickBookGlCodeUpdateUs();
+
         ApiResponseModel SyncQuickBookCustomer();
         ApiResponseModel SyncQuickBookCustomerUs();
+
         ApiResponseModel SyncQuickBookPayment();
         ApiResponseModel SyncQuickBookExpense();
         ApiResponseModel SyncQuickBookExpenseWithUs();
         ApiResponseModel SyncQuickExpenseBill();
+
         ApiResponseModel SyncQuickBookExpenseBillPayment();
+
         ApiResponseModel SyncQuickBookVendorUs();
+
         ApiResponseModel SyncQuickBookUserUs();
+
         ApiResponseModel SyncQuickBookExpenseAttachmentUs();
         ApiResponseModel GetSyncSetting();
         ApiResponseModel SaveSetting(QuickBookSoloToQBEnableViewModel model);
-        ApiResponseModel SyncQuickBookSalesTaxPeriodically();
-        ApiResponseModel PullQuickBooksSalesTaxIntoDb();
     }
     public class QuickbookRepository : IQuickbookRepository
     {
@@ -1775,143 +1783,6 @@ namespace Rogue.API.Repository
                 return null;
             }
             return response;
-        }
-        #endregion
-
-        #region Sync Our Sales Tax With Quickbook
-        public ApiResponseModel PullQuickBooksSalesTaxIntoDb()
-        {
-            var response = new ApiResponseModel();
-            try
-            {
-                var qbSetting = GetQuickbookSettings();
-                if (qbSetting == null)
-                {
-                    response.Message = "QuickBooks settings not found.";
-                    response.Code = 400;
-                    return response;
-                }
-
-                var ctx = GetServiceContext(qbSetting);
-                if (ctx == null)
-                {
-                    response.Message = "Access token not exist for QuickBooks.";
-                    response.Code = 400;
-                    return response;
-                }
-
-                // Read active TaxCodes
-                var codeQs = new QueryService<Intuit.Ipp.Data.TaxCode>(ctx);
-                var taxCodes = codeQs.ExecuteIdsQuery("SELECT * FROM TaxCode WHERE Active = true").ToList();
-
-                var userId = (from a in db.Users
-                              join ur in db.UserRoleMapping on a.ID equals ur.UserId
-                              join r in db.Role on ur.RoleId equals r.RoleId
-                              where a.Status != (int)StatusEnum.Deleted && r.RoleName.Contains("Super Admin")
-                              select a.ID).FirstOrDefault();
-
-                // AST detection: only TAX/NON present or no rate details
-                var looksLikeAST = !taxCodes.Any() ||
-                                   taxCodes.All(c => (c.Name?.ToUpper() == "TAX" || c.Name?.ToUpper() == "NON") &&
-                                                     (c.SalesTaxRateList?.TaxRateDetail == null || c.SalesTaxRateList.TaxRateDetail.Length == 0));
-
-                if (looksLikeAST)
-                {
-                    // Map/ensure two rows locally (TAX / NON). Keep your own display names/rates if you like.
-                    UpsertSalesTaxRow("TAX", "TAX", 0m, 1, syncToken: "0", userId);
-                    UpsertSalesTaxRow("NON", "NON", 0m, 1, syncToken: "0", userId);
-
-                    db.SaveChanges();
-                    response.Message = "AST detected. Mapped TAX/NON from QuickBooks.";
-                    response.Code = 200;
-                    return response;
-                }
-
-                // Non-AST: pull TaxRates referenced by the TaxCodes
-                var rateIds = taxCodes
-                    .SelectMany(c => c.SalesTaxRateList?.TaxRateDetail ?? Array.Empty<TaxRateDetail>())
-                    .Select(d => d.TaxRateRef?.Value)
-                    .Where(id => !string.IsNullOrWhiteSpace(id))
-                    .Distinct()
-                    .ToList();
-
-                var rateQs = new QueryService<Intuit.Ipp.Data.TaxRate>(ctx);
-                var ratesById = new Dictionary<string, Intuit.Ipp.Data.TaxRate>();
-
-                // QBO query limit safety: fetch in chunks
-                const int chunk = 100;
-                for (int i = 0; i < rateIds.Count; i += chunk)
-                {
-                    var ids = rateIds.Skip(i).Take(chunk).Select(id => $"'{id}'");
-                    var query = $"SELECT * FROM TaxRate WHERE Id IN ({string.Join(",", ids)})";
-                    foreach (var r in rateQs.ExecuteIdsQuery(query))
-                        ratesById[r.Id] = r;
-                }
-          
-                // Upsert each TaxCode into your SalesTax table
-                int upserts = 0;
-                foreach (var code in taxCodes)
-                {
-                    decimal combinedRate = 0m;
-
-                    if (code.SalesTaxRateList?.TaxRateDetail != null)
-                    {
-                        foreach (var d in code.SalesTaxRateList.TaxRateDetail)
-                        {
-                            var rid = d.TaxRateRef?.Value;
-                            if (!string.IsNullOrWhiteSpace(rid) && ratesById.TryGetValue(rid, out var r))
-                                combinedRate += r.RateValue;
-                        }
-                    }
-
-                    UpsertSalesTaxRow(qbId: code.Id, name: code.Name, rate: combinedRate, active: code.Active ? 1 : 0, syncToken: code.SyncToken, userId);
-                    upserts++;
-                }
-
-                db.SaveChanges();
-                response.Message = $"Upserted {upserts} Sales Tax codes from QuickBooks.";
-                response.Code = 200;
-                return response;
-            }
-            catch (Intuit.Ipp.Exception.IdsException iex)
-            {
-                _logger.LogError($"PullQuickBooksSalesTaxIntoDb - {iex}");
-                return new ApiResponseModel { Code = 500, Message = "QuickBooks error while reading sales tax." };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"PullQuickBooksSalesTaxIntoDb - {ex}");
-                return new ApiResponseModel { Code = 500, Message = "Unexpected error while reading sales tax." };
-            }
-        }
-
-        // Helper: upsert by QuickBookId (preferred); if you need to, fall back by name.
-        private void UpsertSalesTaxRow(string qbId, string name, decimal rate, int active, string syncToken, Guid createdBy)
-        {
-            var existing = db.SalesTax.FirstOrDefault(x => x.QuickBookId == qbId);
-            if (existing == null)
-            {
-                existing = new SalesTax
-                {
-                    SalesTaxId = Guid.NewGuid(),
-                    SalesTaxName = name,
-                    Tax = rate,
-                    Status = active,
-                    QuickBookId = qbId,
-                    SyncToken = syncToken,
-                    CreatedBy = createdBy,
-                    CreatedDate = DateTime.UtcNow
-                };
-                db.SalesTax.Add(existing);
-            }
-            else
-            {
-                existing.SalesTaxName = name;
-                existing.Tax = rate;
-                existing.Status = active;
-                existing.SyncToken = syncToken;
-                db.SalesTax.Update(existing);
-            }
         }
         #endregion
 
@@ -5356,28 +5227,6 @@ namespace Rogue.API.Repository
                 return null;
             }
             return response;
-        }
-
-        public ApiResponseModel SyncQuickBookSalesTaxPeriodically()
-        {
-            try
-            {
-                var result = PullQuickBooksSalesTaxIntoDb();
-                return result ?? new ApiResponseModel
-                {
-                    Code = 500,
-                    Message = "Unexpected null result from PullQuickBooksSalesTaxIntoDb"
-                };
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"QuickbookRepository SyncQuickBookSalesTaxPeriodically - {ex}");
-                return new ApiResponseModel
-                {
-                    Code = (int)HttpStatusCode.InternalServerError,
-                    Message = "Error while syncing Sales Taxes."
-                };
-            }
         }
 
         public ApiResponseModel SyncQuickBookExpensePeriodically()
