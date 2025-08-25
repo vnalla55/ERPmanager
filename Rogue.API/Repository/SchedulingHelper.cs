@@ -83,8 +83,9 @@ namespace Rogue.API.Repository
                     RecurringJob.RemoveIfExists("InsertPeriodicallyGLCodes");
                     RecurringJob.RemoveIfExists("InsertPeriodicallyDepartment");
                     RecurringJob.RemoveIfExists("InsertPeriodicallyInvoiceAttachment");
-
+                    RecurringJob.RemoveIfExists("SyncSalesTaxFast");
                     RecurringJob.AddOrUpdate<SchedulingHelper>("DoPeriodicallySyncQuickBook", i => i.DoPeriodicallySyncQuickBook(), "*/15 * * * *");
+                    RecurringJob.AddOrUpdate<SchedulingHelper>("SyncSalesTaxFast", i => i.SyncSalesTaxFast(), "* * * * *");
                 }
                 else
                 {
@@ -178,7 +179,8 @@ namespace Rogue.API.Repository
             {
                 _logger.LogError($"SchedulingHelper UpdateJobTicketInvoiceWithOpenInvoiceLive - {ex}");
             }
-            finally {
+            finally
+            {
                 RecurringJob.AddOrUpdate<SchedulingHelper>("UpdateJobTicketInvoiceWithOpenInvoiceLive", i => i.UpdateJobTicketInvoiceWithOpenInvoiceLive(), "*/15 * * * *");
             }
         }
@@ -232,7 +234,11 @@ namespace Rogue.API.Repository
             }
         }
         #endregion
-
+        [DisableConcurrentExecution(60)]
+        public void SyncSalesTaxFast()
+        {
+            _quickbookRepository.SyncQuickBookSalesTaxPeriodically();
+        }
         #region Bill.Com
         public async Task DoPeriodicallySyncBillDotCom()
         {
@@ -342,7 +348,7 @@ namespace Rogue.API.Repository
         }
 
         #region Periodic Sync BillCom
-            public void SyncPeriodicBillDotComBillPay()
+        public void SyncPeriodicBillDotComBillPay()
         {
             _billDotComRepository.SyncPeriodicBillDotComBillPay();
         }
