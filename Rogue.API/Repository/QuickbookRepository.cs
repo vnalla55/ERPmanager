@@ -536,6 +536,11 @@ namespace Rogue.API.Repository
 
                                 servicecontext.RequestId = _quickBookHelper.GetGuid();
 
+                                existingInvoice.BillAddr = new PhysicalAddress
+                                {
+                                    Line1 = jobTicketInvoice.BillingAddress
+                                };
+
                                 Intuit.Ipp.Data.Invoice addedUpdatedInvoice = new Intuit.Ipp.Data.Invoice();
                                 if (!invoiceExists)
                                 {
@@ -588,7 +593,7 @@ namespace Rogue.API.Repository
                                             // Create an Attachable object
                                             Attachable attachment = new Attachable
                                             {
-                                                FileName = item.OriginalFileName,
+                                               FileName = item.FileName,
                                                 ContentType = GetContentType(filePath), // Assuming the file is a PDF
                                                 Note = "Invoice Attachment",
                                                 AttachableRef = new[]
@@ -614,7 +619,6 @@ namespace Rogue.API.Repository
                                                     item.QuickBookId = addedAttachment.Id;
                                             }
                                         }
-                                    }
                                     db.SaveChanges();
                                 }
 
@@ -640,6 +644,7 @@ namespace Rogue.API.Repository
                         response.Code = (int)HttpStatusCode.BadRequest;
                     }
                 }
+            }
             }
             catch (Exception ex)
             {
