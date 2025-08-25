@@ -221,7 +221,6 @@ namespace Rogue.API.Repository
                 _quickbookRepository.SyncQuickBookExpensePeriodically();
                 _quickbookRepository.SyncQuickBookAttachmentPeriodically();
                 _quickbookRepository.SyncQuickBookExpenseAttachmentPeriodically();
-                _quickbookRepository.SyncQuickBookSalesTaxPeriodically();
             }
             catch (Exception)
             {
