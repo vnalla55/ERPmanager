@@ -3098,9 +3098,9 @@ namespace Rogue.API.Repository
                             jobTicketInvoice.CustomerEmail = qbInvoice.BillEmail?.Address;
                             jobTicketInvoice.BillingAddress = qbInvoice.BillAddr != null
                                 ? string.Join("\r\n", new[] {
-                                !string.IsNullOrWhiteSpace(qbInvoice.CustomerRef?.name?.Trim()) && qbInvoice.CustomerRef?.name?.Trim() != qbInvoice.BillAddr?.Line1?.Trim()
-                                    ? qbInvoice.CustomerRef?.name?.Trim()
-                                    : null,
+                                //!string.IsNullOrWhiteSpace(qbInvoice.CustomerRef?.name?.Trim()) && qbInvoice.CustomerRef?.name?.Trim() != qbInvoice.BillAddr?.Line1?.Trim()
+                                //    ? qbInvoice.CustomerRef?.name?.Trim()
+                                //    : null,
                                 qbInvoice.BillAddr?.Line1?.Trim(),
                                 qbInvoice.BillAddr?.Line2?.Trim(),
                                 qbInvoice.BillAddr?.Line3?.Trim(),
@@ -3187,8 +3187,8 @@ namespace Rogue.API.Repository
                                         ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                         ItemName = salesItemLineDetail.ItemRef?.name,
                                         ItemDescription = line.Description,
-                                        //TicketNo = jtNo,
-                                        //JobTicketId = JobTicketId,
+                                        TicketNo = jtNo,
+                                        JobTicketId = JobTicketId,
                                         Quantity = Convert.ToDecimal(salesItemLineDetail.Qty),
                                         UnitPrice = Convert.ToDecimal(salesItemLineDetail.AnyIntuitObject),
                                         Total = line.Amount,
@@ -3198,27 +3198,14 @@ namespace Rogue.API.Repository
                                         JobClassTypeId = salesItemLineDetail.ClassRef != null ? GetJobClassTypeId(salesItemLineDetail.ClassRef?.name) : 0,
                                         JobClassType = salesItemLineDetail.ClassRef?.name,
                                         SKU = line.CustomField != null ? Convert.ToString(line.CustomField.Where(p => p.Name.ToUpper() == "SKU")?.FirstOrDefault()?.AnyIntuitObject) : string.Empty,
-                                        
-                                        // bellow line is comment due to UOM is not comming from the quickbook apis [it is hidden fields]
-                                        
-                                        //UOMName = salesItemLineDetail.UOMRef?.Unit,
-                                        //UOMId = salesItemLineDetail.UOMRef?.Unit != null ? GetUOMId(salesItemLineDetail.UOMRef?.Unit) : Guid.Empty,
+                                        UOMName = salesItemLineDetail.UOMRef?.Unit,
+                                        UOMId = salesItemLineDetail.UOMRef?.Unit != null ? GetUOMId(salesItemLineDetail.UOMRef?.Unit) : Guid.Empty,
                                         TaxCodeRef = salesItemLineDetail.TaxCodeRef?.Value,
                                         TaxCodeRefName = salesItemLineDetail.TaxCodeRef?.name,
                                         ItemAccountValue = salesItemLineDetail.ItemAccountRef?.Value,
                                         ItemAccountName = salesItemLineDetail.ItemAccountRef?.name,
                                         LineNum = Convert.ToInt64(line.LineNum)
                                     };
-
-                                    if(!string.IsNullOrEmpty(jtNo))
-                                    {
-                                        invoiceDetail.TicketNo = jtNo;
-                                    }
-
-                                    if(JobTicketId != null && JobTicketId != Guid.Empty)
-                                    {
-                                        invoiceDetail.JobTicketId = JobTicketId;
-                                    }
 
                                     db.JobTicketInvoiceDetail.Add(invoiceDetail);
                                 }

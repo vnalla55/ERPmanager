@@ -1716,14 +1716,25 @@ function RowWiseTaxApplyOrNotCalculation(that) {
         $("#lblTotal").text(finaltotalparse);
         $("#Total").val(finaltotalparse);
 
+
+
         var disc = parseFloat($("#Discount").val());
         if (isNaN(disc)) {
             disc = 0;
         }
-        var Gtotal = finaltotalparse - disc;
-        var grandtotal = parseFloat(Gtotal).toFixed(2);
-        $("#lblGrandTotal").text("$ " + grandtotal);
-        $("#GrandTotal").val(grandtotal);
+
+        var discountType = $("#DiscountType").val();
+        if (discountType == "0") {
+            disc = parseFloat((finaltotalparse * disc) / 100).toFixed(2);
+            var grandtotal = parseFloat(finaltotalparse - disc).toFixed(2);
+            $("#lblGrandTotal").text("$ " + grandtotal);
+            $("#GrandTotal").val(grandtotal);
+        } else {
+            var Gtotal = finaltotalparse - disc;
+            var grandtotal = parseFloat(Gtotal).toFixed(2);
+            $("#lblGrandTotal").text("$ " + grandtotal);
+            $("#GrandTotal").val(grandtotal);
+        }
     }
 };
 
