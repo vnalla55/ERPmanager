@@ -1889,17 +1889,8 @@ namespace Rogue.API.Repository
                 int upserts = 0;
                 foreach (var code in ratesById)
                 {
-                    decimal combinedRate = 0m;
-
-                    //if (code.SalesTaxRateList?.TaxRateDetail != null)
-                    //{
-                    //    foreach (var d in code.SalesTaxRateList.TaxRateDetail)
-                    //    {
-                    //        var rid = d.TaxRateRef?.Value;
-                    //        if (!string.IsNullOrWhiteSpace(rid) && ratesById.TryGetValue(rid, out var r))
-                    //            combinedRate += r.RateValue;
-                    //    }
-                    //}
+                    if (!taxCodes.Any(it=>it.Id == code.Value.Id))
+                        continue;
 
                     UpsertSalesTaxRow(qbId: code.Value.Id, name: code.Value.Name, rate: code.Value.RateValue, active: code.Value.Active ? 1 : 0, syncToken: code.Value.SyncToken, userId);
                     upserts++;
