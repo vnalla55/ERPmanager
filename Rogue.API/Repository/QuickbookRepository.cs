@@ -411,6 +411,38 @@ namespace Rogue.API.Repository
                             //    });
                             //}
 
+                            var discountLine = new Line()
+                            {
+                                DetailType = LineDetailTypeEnum.DiscountLineDetail,
+                                DetailTypeSpecified = true,
+                                Description = jobTicketInvoice.DiscountType == (int)DiscountType.DiscountPercentage
+                                    ? $"Discount ({jobTicketInvoice.Discount}%)"
+                                    : "Discount",
+                            };
+
+                            if (jobTicketInvoice.DiscountType == (int)DiscountType.DiscountPercentage)
+                            {
+                                discountLine.AnyIntuitObject = new DiscountLineDetail()
+                                {
+                                    PercentBased = true,
+                                    PercentBasedSpecified = true,
+                                    DiscountPercent = jobTicketInvoice.Discount,
+                                    DiscountPercentSpecified = true
+                                };
+                            }
+                            else
+                            {
+                                discountLine.Amount = Math.Abs(jobTicketInvoice.Discount);
+                                discountLine.AmountSpecified = true;
+                                discountLine.AnyIntuitObject = new DiscountLineDetail()
+                                {
+                                    PercentBased = false,
+                                    PercentBasedSpecified = true
+                                };
+                            }
+
+                            lineList.Add(discountLine);
+
                             if (anyItemNotExists == false)
                             {
                                 #region Add/Update QB Invoice
@@ -3155,8 +3187,8 @@ namespace Rogue.API.Repository
                                         ItemId = salesItemLineDetail.ItemRef != null ? GetItemCodeIdByName(salesItemLineDetail.ItemRef?.Value) : Guid.NewGuid(), // Adjust based on your actual item ID mapping
                                         ItemName = salesItemLineDetail.ItemRef?.name,
                                         ItemDescription = line.Description,
-                                        TicketNo = jtNo,
-                                        JobTicketId = JobTicketId,
+                                        //TicketNo = jtNo,
+                                        //JobTicketId = JobTicketId,
                                         Quantity = Convert.ToDecimal(salesItemLineDetail.Qty),
                                         UnitPrice = Convert.ToDecimal(salesItemLineDetail.AnyIntuitObject),
                                         Total = line.Amount,
@@ -3166,8 +3198,11 @@ namespace Rogue.API.Repository
                                         JobClassTypeId = salesItemLineDetail.ClassRef != null ? GetJobClassTypeId(salesItemLineDetail.ClassRef?.name) : 0,
                                         JobClassType = salesItemLineDetail.ClassRef?.name,
                                         SKU = line.CustomField != null ? Convert.ToString(line.CustomField.Where(p => p.Name.ToUpper() == "SKU")?.FirstOrDefault()?.AnyIntuitObject) : string.Empty,
-                                        UOMName = salesItemLineDetail.UOMRef?.Unit,
-                                        UOMId = salesItemLineDetail.UOMRef?.Unit != null ? GetUOMId(salesItemLineDetail.UOMRef?.Unit) : Guid.Empty,
+                                        
+                                        // bellow line is comment due to UOM is not comming from the quickbook apis [it is hidden fields]
+                                        
+                                        //UOMName = salesItemLineDetail.UOMRef?.Unit,
+                                        //UOMId = salesItemLineDetail.UOMRef?.Unit != null ? GetUOMId(salesItemLineDetail.UOMRef?.Unit) : Guid.Empty,
                                         TaxCodeRef = salesItemLineDetail.TaxCodeRef?.Value,
                                         TaxCodeRefName = salesItemLineDetail.TaxCodeRef?.name,
                                         ItemAccountValue = salesItemLineDetail.ItemAccountRef?.Value,
@@ -3175,8 +3210,17 @@ namespace Rogue.API.Repository
                                         LineNum = Convert.ToInt64(line.LineNum)
                                     };
 
+                                    if(!string.IsNullOrEmpty(jtNo))
+                                    {
+                                        invoiceDetail.TicketNo = jtNo;
+                                    }
+
+                                    if(JobTicketId != null && JobTicketId != Guid.Empty)
+                                    {
+                                        invoiceDetail.JobTicketId = JobTicketId;
+                                    }
+
                                     db.JobTicketInvoiceDetail.Add(invoiceDetail);
-                                    //}
                                 }
                                 else if (line.DetailType == LineDetailTypeEnum.DiscountLineDetail &&
                                     line.AnyIntuitObject is DiscountLineDetail discountLineDetail)
