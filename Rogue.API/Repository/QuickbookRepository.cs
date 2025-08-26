@@ -1855,21 +1855,21 @@ namespace Rogue.API.Repository
           
                 // Upsert each TaxCode into your SalesTax table
                 int upserts = 0;
-                foreach (var code in taxCodes)
+                foreach (var code in ratesById)
                 {
                     decimal combinedRate = 0m;
 
-                    if (code.SalesTaxRateList?.TaxRateDetail != null)
-                    {
-                        foreach (var d in code.SalesTaxRateList.TaxRateDetail)
-                        {
-                            var rid = d.TaxRateRef?.Value;
-                            if (!string.IsNullOrWhiteSpace(rid) && ratesById.TryGetValue(rid, out var r))
-                                combinedRate += r.RateValue;
-                        }
-                    }
+                    //if (code.SalesTaxRateList?.TaxRateDetail != null)
+                    //{
+                    //    foreach (var d in code.SalesTaxRateList.TaxRateDetail)
+                    //    {
+                    //        var rid = d.TaxRateRef?.Value;
+                    //        if (!string.IsNullOrWhiteSpace(rid) && ratesById.TryGetValue(rid, out var r))
+                    //            combinedRate += r.RateValue;
+                    //    }
+                    //}
 
-                    UpsertSalesTaxRow(qbId: code.Id, name: code.Name, rate: combinedRate, active: code.Active ? 1 : 0, syncToken: code.SyncToken, userId);
+                    UpsertSalesTaxRow(qbId: code.Value.Id, name: code.Value.Name, rate: code.Value.RateValue, active: code.Value.Active ? 1 : 0, syncToken: code.Value.SyncToken, userId);
                     upserts++;
                 }
 
