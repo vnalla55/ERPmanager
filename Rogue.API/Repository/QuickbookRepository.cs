@@ -477,14 +477,17 @@ namespace Rogue.API.Repository
                                 } : null;
 
                                 var salesTaxRef = db.SalesTax.FirstOrDefault(p => p.SalesTaxId == jobTicketInvoice.SalesTaxId);
+
+                                var taxCodeId = FindFirstTaxRateByValue(servicecontext, salesTaxRef?.QuickBookId);
+
                                 existingInvoice.TxnTaxDetail = new TxnTaxDetail
                                 {
                                     TxnTaxCodeRef = !string.IsNullOrEmpty(salesTaxRef?.QuickBookId) ? new ReferenceType
                                     {
-                                        Value = salesTaxRef?.QuickBookId
+                                        Value = taxCodeId
                                     } : null,
                                     TotalTax = (jobTicketInvoice.Total * jobTicketInvoice.SalesTaxPercentage) / 100,
-                                    //TotalTaxSpecified = true,
+                                    TotalTaxSpecified = true,
                                     //TaxLine = new[]
                                     //{
                                     //    new Line
@@ -1954,6 +1957,34 @@ namespace Rogue.API.Repository
                 db.SalesTax.Update(existing);
             }
         }
+        private string FindFirstTaxRateByValue(ServiceContext ctx, string targetTaxRateValue)
+        {
+            try
+            {
+                var codeQs = new QueryService<Intuit.Ipp.Data.TaxCode>(ctx);
+                var taxCodes = codeQs.ExecuteIdsQuery("SELECT * FROM TaxCode WHERE Active = true").ToList();
+
+                foreach (var taxCode in taxCodes)
+                {
+                    if (taxCode.SalesTaxRateList != null)
+                    {
+                        var firstMatchingRate = taxCode.SalesTaxRateList?.TaxRateDetail
+                            .FirstOrDefault(rate => rate.TaxRateRef?.Value == targetTaxRateValue);
+
+                        if (firstMatchingRate != null)
+                        {
+                            return taxCode.Id; 
+                        }
+                    }
+                }
+
+                return null; 
+            }
+            catch
+            {
+                return null;
+            }
+        }
         #endregion
 
         private AccountSubTypeEnum MapToAccountSubType(string accountDetailType)
@@ -3124,8 +3155,8 @@ namespace Rogue.API.Repository
                             jobTicketInvoice.QuickBookStatus = Convert.ToInt32(qbInvoice?.status);
 
                             var taxdetail = qbInvoice.TxnTaxDetail?.TaxLine?[0]?.AnyIntuitObject as TaxLineDetail;
-
-                            jobTicketInvoice.SalesTaxId = GetSalesTaxId(taxdetail?.TaxRateRef?.Value);
+                            var taxCodeId = qbInvoice.TxnTaxDetail?.TxnTaxCodeRef?.Value;
+                            jobTicketInvoice.SalesTaxId = GetSalesTaxId(taxCodeId);
                             jobTicketInvoice.TaxRateRefValue = taxdetail?.TaxRateRef?.Value;
                             jobTicketInvoice.TaxRateRefAmount = qbInvoice.TxnTaxDetail?.TaxLine?[0]?.Amount;
                             jobTicketInvoice.TaxRateRefPercent = taxdetail?.TaxPercent;
