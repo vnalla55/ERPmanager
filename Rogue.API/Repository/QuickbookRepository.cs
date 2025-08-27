@@ -1886,19 +1886,29 @@ namespace Rogue.API.Repository
                         ratesById[r.Id] = r;
                 }
           
-                // Upsert each TaxCode into your SalesTax table
+                //Upsert TaxRates directly (not checking against TaxCodes)
                 int upserts = 0;
-                foreach (var code in ratesById)
+                foreach (var rateEntry in ratesById)
                 {
-                    if (!taxCodes.Any(it=>it.Id == code.Value.Id))
+                    var taxRate = rateEntry.Value;
+
+                    // Skip inactive rates if needed
+                    if (!taxRate.Active)
                         continue;
 
-                    UpsertSalesTaxRow(qbId: code.Value.Id, name: code.Value.Name, rate: code.Value.RateValue, active: code.Value.Active ? 1 : 0, syncToken: code.Value.SyncToken, userId);
+                    UpsertSalesTaxRow(
+                        qbId: taxRate.Id,
+                        name: taxRate.Name,
+                        rate: taxRate.RateValue,
+                        active: taxRate.Active ? 1 : 0,
+                        syncToken: taxRate.SyncToken,
+                        userId
+                    );
                     upserts++;
                 }
 
                 db.SaveChanges();
-                response.Message = $"Upserted {upserts} Sales Tax codes from QuickBooks.";
+                response.Message = $"Upserted {upserts} Sales Tax rates from QuickBooks.";
                 response.Code = 200;
                 return response;
             }
@@ -1914,7 +1924,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        // Helper: upsert by QuickBookId (preferred); if you need to, fall back by name.
+        //upsert by QuickBookId; if you need to, fall back by name.
         private void UpsertSalesTaxRow(string qbId, string name, decimal rate, int active, string syncToken, Guid createdBy)
         {
             var existing = db.SalesTax.FirstOrDefault(x => x.QuickBookId == qbId);
@@ -1939,6 +1949,8 @@ namespace Rogue.API.Repository
                 existing.Tax = rate;
                 existing.Status = active;
                 existing.SyncToken = syncToken;
+                existing.UpdatedBy = createdBy;
+                existing.UpdatedDate = DateTime.UtcNow;
                 db.SalesTax.Update(existing);
             }
         }
