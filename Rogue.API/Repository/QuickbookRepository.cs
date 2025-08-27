@@ -3121,7 +3121,7 @@ namespace Rogue.API.Repository
                             jobTicketInvoice.CurrencyRefName = qbInvoice.CurrencyRef?.name;
                             jobTicketInvoice.OrderBy = Convert.ToString(qbInvoice.CustomField?.Where(p => p.Name.ToUpper() == "ORDERED BY")?.FirstOrDefault()?.AnyIntuitObject);
                             jobTicketInvoice.Lease = Convert.ToString(qbInvoice.CustomField?.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
-                            jobTicketInvoice.AFE = Convert.ToString(qbInvoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
+                            jobTicketInvoice.AFE = Convert.ToString(qbInvoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE")?.FirstOrDefault()?.AnyIntuitObject);
                             jobTicketInvoice.Tag = qbInvoice.Tag != null ? string.Join(",", qbInvoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
                             jobTicketInvoice.InvoiceDate = qbInvoice.TxnDate;
                             jobTicketInvoice.DueDate = qbInvoice.DueDate;
@@ -6217,7 +6217,7 @@ namespace Rogue.API.Repository
 
                     jobTicketInvoice.OrderBy = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "ORDERED BY")?.FirstOrDefault()?.AnyIntuitObject);
                     jobTicketInvoice.Lease = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
-                    jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
+                    jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE")?.FirstOrDefault()?.AnyIntuitObject);
                     jobTicketInvoice.Tag = invoice.Tag != null ? string.Join(",", invoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
                     jobTicketInvoice.InvoiceDate = invoice.TxnDate;
                     jobTicketInvoice.DueDate = invoice.DueDate;
@@ -6589,7 +6589,7 @@ namespace Rogue.API.Repository
                         jobTicketInvoice.CurrencyRefName = invoice.CurrencyRef?.name;
                         jobTicketInvoice.OrderBy = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "ORDERED BY")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Lease = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
-                        jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
+                        jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Tag = invoice.Tag != null ? string.Join(",", invoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
                         jobTicketInvoice.InvoiceDate = invoice.TxnDate;
                         jobTicketInvoice.DueDate = invoice.DueDate;
@@ -7650,7 +7650,7 @@ namespace Rogue.API.Repository
 
                         jobTicketInvoice.OrderBy = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "ORDERED BY")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Lease = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
-                        jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
+                        jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Tag = invoice.Tag != null ? string.Join(",", invoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
                         jobTicketInvoice.InvoiceDate = invoice.TxnDate;
                         jobTicketInvoice.DueDate = invoice.DueDate;
