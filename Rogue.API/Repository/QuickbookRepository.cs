@@ -486,7 +486,8 @@ namespace Rogue.API.Repository
                                     {
                                         Value = taxCodeId
                                     } : null,
-                                    TotalTax = (jobTicketInvoice.Total * jobTicketInvoice.SalesTaxPercentage) / 100,
+                                    //TotalTax = (jobTicketInvoice.Total * jobTicketInvoice.SalesTaxPercentage) / 100,
+                                    TotalTax = jobTicketInvoice.TaxTotal,
                                     TotalTaxSpecified = true,
                                     //TaxLine = new[]
                                     //{
