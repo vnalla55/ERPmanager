@@ -3057,6 +3057,7 @@ namespace Rogue.API.Repository
                             throw new Exception("Access token not exist for quickbook.");
                         }
                         Intuit.Ipp.Data.Invoice qbInvoice = _quickBookHelper.GetQuickBookInvoiceById(servicecontext, quickBookWebHookEvent.QuickBookId);
+                        List<JobTicketInvoiceDetail> jobTicketInvoiceDetailsBKP = new();
                         if (qbInvoice != null)
                         {
                             var customerQbId = qbInvoice?.CustomerRef?.Value;
@@ -3081,6 +3082,7 @@ namespace Rogue.API.Repository
                                     doc.DeleteImages(deletedlist, ImageTypeEnum.FTInvoicePDF, _hostingEnvironment);
 
                                 List<JobTicketInvoiceDetail> jobTicketInvoiceDetails = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id).ToList();
+                                jobTicketInvoiceDetailsBKP = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id).AsNoTracking().ToList();
                                 if (jobTicketInvoiceDetails != null && jobTicketInvoiceDetails.Count > 0)
                                 {
                                     db.JobTicketInvoiceDetail.RemoveRange(jobTicketInvoiceDetails);
@@ -3155,8 +3157,7 @@ namespace Rogue.API.Repository
                             jobTicketInvoice.QuickBookStatus = Convert.ToInt32(qbInvoice?.status);
 
                             var taxdetail = qbInvoice.TxnTaxDetail?.TaxLine?[0]?.AnyIntuitObject as TaxLineDetail;
-                            var taxCodeId = qbInvoice.TxnTaxDetail?.TxnTaxCodeRef?.Value;
-                            jobTicketInvoice.SalesTaxId = GetSalesTaxId(taxCodeId);
+                            jobTicketInvoice.SalesTaxId = GetSalesTaxId(taxdetail?.TaxRateRef.Value);
                             jobTicketInvoice.TaxRateRefValue = taxdetail?.TaxRateRef?.Value;
                             jobTicketInvoice.TaxRateRefAmount = qbInvoice.TxnTaxDetail?.TaxLine?[0]?.Amount;
                             jobTicketInvoice.TaxRateRefPercent = taxdetail?.TaxPercent;
@@ -3241,6 +3242,16 @@ namespace Rogue.API.Repository
                                         ItemAccountName = salesItemLineDetail.ItemAccountRef?.name,
                                         LineNum = Convert.ToInt64(line.LineNum)
                                     };
+
+                                    var jobTicketInvoiceDetailItemBKP = jobTicketInvoiceDetailsBKP.FirstOrDefault(p => p.ItemId == invoiceDetail.ItemId);
+
+                                    if(jobTicketInvoiceDetailItemBKP != null)
+                                    {
+                                        invoiceDetail.UOMId = jobTicketInvoiceDetailItemBKP.UOMId;
+                                        invoiceDetail.UOMName = jobTicketInvoiceDetailItemBKP.UOMName;
+                                        invoiceDetail.JobTicketId = jobTicketInvoiceDetailItemBKP.JobTicketId;
+                                    }
+
 
                                     db.JobTicketInvoiceDetail.Add(invoiceDetail);
                                 }
