@@ -19,9 +19,9 @@
     <PackageReference Include="Hangfire.SqlServer" Version="1.8.4" />
     <PackageReference Include="IppDotNetSdkForQuickBooksApiV3" Version="14.6.4" />
     <PackageReference Include="iTextSharp" Version="5.5.13.3" />
-    <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.3.0" />
+    <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.8.1" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="6.0.33" />
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="6.0.33" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="6.0.35" />
     <PackageReference Include="Microsoft.Graph" Version="5.68.0" />
     <PackageReference Include="PdfSharp" Version="6.1.1" />
     <PackageReference Include="SendGrid" Version="9.29.3" />
