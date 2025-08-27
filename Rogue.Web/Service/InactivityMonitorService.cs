@@ -9,7 +9,6 @@ using System.Linq;
 using Rogue.Web.Common;
 using Microsoft.Extensions.Configuration;
 using Rogue.Web.Models;
-using Microsoft.VisualStudio.Web.CodeGeneration.Contracts.Messaging;
 
 namespace Rogue.Web.Service
 {

@@ -3894,11 +3894,11 @@ namespace Rogue.API.Repository
                                                                    EmployeeTitle = et.EmployeeTitleName,
                                                                    Supervisor = sp.FirstName + ' ' + sp.LastName,
                                                                    //AssignToName = atid.FirstName + ' ' + atid.LastName,
-                                                                   AssignToName = (from blm in db.EmployeeAssignToMapping
+                                                                   AssignToName = string.Join(", ", (from blm in db.EmployeeAssignToMapping
                                                                                    join bl in db.Employee on blm.AssignedToId equals bl.ID
                                                                                    where blm.EmployeeId == u.ID
                                                                                    select bl.FirstName + ' ' + bl.LastName
-                                                                                           ).ToList().Join(","),
+                                                                                           ).ToList()),
                                                                });
                 if (!string.IsNullOrEmpty(searchRequest.searchText))
                 {

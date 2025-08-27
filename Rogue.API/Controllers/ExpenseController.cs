@@ -8,6 +8,7 @@ using Rogue.API.Repository;
 using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using Rogue.Common.Models;
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Net;
