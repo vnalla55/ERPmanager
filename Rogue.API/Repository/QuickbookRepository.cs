@@ -482,7 +482,7 @@ namespace Rogue.API.Repository
 
                                 existingInvoice.TxnTaxDetail = new TxnTaxDetail
                                 {
-                                    TxnTaxCodeRef = !string.IsNullOrEmpty(salesTaxRef?.QuickBookId) ? new ReferenceType
+                                    TxnTaxCodeRef = !string.IsNullOrEmpty(taxCodeId) ? new ReferenceType
                                     {
                                         Value = taxCodeId
                                     } : null,
@@ -625,16 +625,16 @@ namespace Rogue.API.Repository
                                                 ContentType = GetContentType(filePath), // Assuming the file is a PDF
                                                 Note = "Invoice Attachment",
                                                 AttachableRef = new[]
-                                                {
+                                            {
                                                         new AttachableRef
                                                         {
                                                             EntityRef = new ReferenceType
                                                             {
-                                                                type = "Invoice",
+                                                        type = "Invoice",
                                                                 Value = addedUpdatedInvoice.Id
-                                                            }
-                                                        }
                                                     }
+                                                }
+                                           }
                                             };
 
                                             byte[] fileContent = File.ReadAllBytes(filePath);
@@ -647,32 +647,32 @@ namespace Rogue.API.Repository
                                                     item.QuickBookId = addedAttachment.Id;
                                             }
                                         }
-                                    db.SaveChanges();
-                                }
+                                        db.SaveChanges();
+                                    }
 
-                                response.Message = "Invoice Sync with QuickBook";
+                                    response.Message = "Invoice Sync with QuickBook";
+                                    #endregion
+                                }
+                                else
+                                {
+                                    response.Message = "Item not mapped with quickbook";
+                                    response.Code = (int)HttpStatusCode.BadRequest;
+                                }
                                 #endregion
                             }
                             else
                             {
-                                response.Message = "Item not mapped with quickbook";
+                                response.Message = "Customer is not valid";
                                 response.Code = (int)HttpStatusCode.BadRequest;
                             }
-                            #endregion
                         }
                         else
                         {
-                            response.Message = "Customer is not valid";
+                            response.Message = "JobTicket invoice not found.";
                             response.Code = (int)HttpStatusCode.BadRequest;
                         }
                     }
-                    else
-                    {
-                        response.Message = "JobTicket invoice not found.";
-                        response.Code = (int)HttpStatusCode.BadRequest;
-                    }
                 }
-            }
             }
             catch (Exception ex)
             {
@@ -1252,7 +1252,7 @@ namespace Rogue.API.Repository
 
             _logger.LogInformation("SyncVendorWithQuickBooks request parameter: {VendorMaster}", vendorJson);
 
-            
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1889,7 +1889,7 @@ namespace Rogue.API.Repository
                         ratesById[r.Id] = r;
                 }
           
-                //Upsert TaxRates directly (not checking against TaxCodes)
+                // Upsert each TaxCode into your SalesTax table
                 int upserts = 0;
                 foreach (var rateEntry in ratesById)
                 {
@@ -6052,7 +6052,7 @@ namespace Rogue.API.Repository
                         jobTicketInvoice.Lease = Convert.ToString(invoice.CustomField.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.AFE_LOE_PO = Convert.ToString(invoice.CustomField.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Tags = invoice.Tag != null ? string.Join(",", invoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
-                        jobTicketInvoice.InvoiceDate = invoice.TxnDate;
+                        jobTicketInvoice.InvoiceDate = invoice.TxnDate; 
                         jobTicketInvoice.DueDate = invoice.DueDate;
                         jobTicketInvoice.Description = invoice.PrivateNote;
                         //jobTicketInvoice.SubTotal = (decimal)invoice.;//TODO
