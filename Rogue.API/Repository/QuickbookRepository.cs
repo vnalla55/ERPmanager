@@ -614,10 +614,11 @@ namespace Rogue.API.Repository
                                         var filePath = _hostingEnvironment.ContentRootPath + doc.GetImageURL(item.FileName, ImageTypeEnum.JobTicketInvoiceDocument);
                                         if (File.Exists(filePath))
                                         {
+                                            var OriginalFileName = item.OriginalFileName.ToLower().EndsWith(Path.GetExtension(filePath).ToLowerInvariant()) ? item.OriginalFileName : item.OriginalFileName + Path.GetExtension(filePath).ToLowerInvariant();
                                             // Create an Attachable object
                                             Attachable attachment = new Attachable
                                             {
-                                               FileName = item.FileName,
+                                                FileName = OriginalFileName,
                                                 ContentType = GetContentType(filePath), // Assuming the file is a PDF
                                                 Note = "Invoice Attachment",
                                                 AttachableRef = new[]
