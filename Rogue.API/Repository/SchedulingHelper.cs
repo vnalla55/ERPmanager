@@ -44,7 +44,7 @@ namespace Rogue.API.Repository
                 RecurringJob.RemoveIfExists("RefreshQBApiToken");
                 RecurringJob.AddOrUpdate<SchedulingHelper>("RefreshQBApiToken", i => i.RefreshQBApiToken(), Cron.Hourly());
                 // Add aggressive cleanup every 5 minutes to fight other competing processes
-                RecurringJob.AddOrUpdate<SchedulingHelper>("CleanupNon2025OpenInvoiceData", i => i.CleanupNon2025OpenInvoiceData(), "*/2 * * * *");
+                //RecurringJob.AddOrUpdate<SchedulingHelper>("CleanupNon2025OpenInvoiceData", i => i.CleanupNon2025OpenInvoiceData(), "*/2 * * * *");
                 //var cronExpression = db.Setting.FirstOrDefault(x => x.SettingOption == "SoloManagerAzureEmailSyncCronExpression")?.Value;
                 //RecurringJob.RemoveIfExists("SoloManagerAzureEmailSync");
                 //RecurringJob.AddOrUpdate<SchedulingHelper>("SoloManagerAzureEmailSync", i => i.SoloManagerAzureEmailSync(), !string.IsNullOrWhiteSpace(cronExpression) ? cronExpression : "* * * * *");
