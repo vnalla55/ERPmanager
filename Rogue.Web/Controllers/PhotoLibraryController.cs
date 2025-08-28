@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 using System.Text;
 using Rogue.Common.DBModels;
 using DocumentFormat.OpenXml.Office2016.Excel;
+using System.IO;
 
 namespace Rogue.Web.Controllers
 {
@@ -46,6 +47,17 @@ namespace Rogue.Web.Controllers
                 var data = JsonConvert.SerializeObject(request, Formatting.Indented);
 
                 response = _apiHelper.PostAsync("PhotoLibrary/GetImagesByFilters", data, tokenValue);
+
+                ViewBag.BranchLocationId = request.BranchLocationId;
+                ViewBag.AFENumberId = request.AFENumberId; 
+                ViewBag.JobTicketId = request.JobTicketId;
+                ViewBag.CustomerId = request.CustomerId;
+                ViewBag.ServiceItemId = request.ServiceItemId;
+                ViewBag.StartDate = request.StartDate;
+                ViewBag.EndDate = request.EndDate;
+                ViewBag.PageNumber = request.PageNumber;
+                ViewBag.Tag = request.Tag;
+
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -289,8 +301,6 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"PhotoLibraryController - SaveComment  {ex.Message}");
             }
             return Json(response);
-        }
-
-        
+        } 
     }
 }

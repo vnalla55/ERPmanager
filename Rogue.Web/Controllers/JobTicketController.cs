@@ -821,7 +821,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
+        public IActionResult GefstEffectiveImageCount(Guid itemCodeId, string afeNumber)
         {
             try
             {
