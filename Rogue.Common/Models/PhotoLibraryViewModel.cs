@@ -16,7 +16,7 @@ namespace Rogue.Common.Models
             ServiceItems = new List<SelectListItem>();
             AFEProjectNumbers = new List<SelectListItem>();
             Tags = new List<string>();
-            Photos = new List<PhotoCardViewModel>(); 
+            Photos = new List<PhotoCardViewModel>();
         }
 
 
@@ -34,23 +34,29 @@ namespace Rogue.Common.Models
         public string SelectedAFENumber { get; set; }
         public Guid SelectedServiceItemId { get; set; }
         public string SelectedServiceItem { get; set; }
+        public string SelectedJobTicketNo { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public string SelectedTag { get; set; } 
+        public string SelectedTag { get; set; }
 
         public List<PhotoCardViewModel> Photos { get; set; }
 
         public int TotalPages = 0;
         public int PageNumber = 0;
+        public int TotalPhotos = 0;
     }
 
     public class PhotoCardViewModel
     {
         public long ImageId { get; set; }
         public string ImageUrl { get; set; }
+        public string AFENumberId { get; set; }
         public string AFENumber { get; set; }
+        public string CustomerId { get; set; }
         public string Customer { get; set; }
+        public string BranchLocationId { get; set; }
         public string BranchLocation { get; set; }
+        public string ServiceItemId { get; set; }
         public string ServiceItem { get; set; }
         public Nullable<DateTime> DateTaken { get; set; }
         public string Tags { get; set; }
@@ -67,7 +73,7 @@ namespace Rogue.Common.Models
         public string Tag { get; set; } = "";
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
-        public string JobTicketId { get; set; } 
+        public string JobTicketId { get; set; }
         public int PageNumber { get; set; } = 1;
     }
 
@@ -84,13 +90,13 @@ namespace Rogue.Common.Models
         public string FileName { get; set; }
     }
 
-    public class PhotoCardPopModel 
+    public class PhotoCardPopModel
     {
-        List<string> Tags { get; set; } 
+        List<string> Tags { get; set; }
     }
 
     public class JobTicketNoSearchResult
-    { 
+    {
         public Guid JobTicketId { get; set; }
         public string JobTicketNo { get; set; }
     }
@@ -106,7 +112,7 @@ namespace Rogue.Common.Models
         public string Comment { get; set; }
         public string CommentHtml { get; set; }
         public long DocumentId { get; set; }
-        public string CreatedBy { get; set; } 
+        public string CreatedBy { get; set; }
     }
 
     public class CommentViewModel
@@ -118,18 +124,43 @@ namespace Rogue.Common.Models
         public string CreatedBy { get; set; }
     }
 
-
-    public class GifJobInfo
+    public class JobTicketDocumentsRequestModel
     {
-        public int Progress { get; set; }
-        public bool Completed { get; set; }
-        public string FileUrl { get; set; }
-        public string Error { get; set; }
+        public int RowId { get; set; }
+        public string FileName { get; set; }
+        public string DisplayName { get; set; }
+
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
+
+        public string CityStateZip { get; set; }
+        public string Country { get; set; }
+        public string FormattedDate { get; set; }
+        public string Street { get; set; }
+
+        public string IsTimestamp { get; set; }
+
+        public string DocAFEId { get; set; }
+        public string DocAFENumber { get; set; }
+        public string ItemCodeId { get; set; }
+        public string ImageBase64 { get; set; }
+        public string ImageFullPath { get; set; }
+        public string CreatedBy { get; set; }
     }
 
-    public class GifRequest
+    public class PhotoGalleryItemModel
     {
-        public List<string> Urls { get; set; } = new List<string>();
-        public int Fps { get; set; }
+        public string ItemCodeId { get; set; }
+        public string ItemCodeName { get; set; }
+        public string ItemDescription { get; set; }
+        public string AfeNumberId { get; set; }
+        public string AfeNumber { get; set; }
+        public string ImageName { get; set; }
+    }
+
+    public class PhotoGalleryItemUpdateModel
+    {
+        public string ItemCodeId { get; set; } 
+        public long DocumentId { get; set; }
     }
 }
