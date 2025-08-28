@@ -17,7 +17,7 @@ namespace Rogue.API.Controllers
     [Route("[controller]")]
     [ApiController]
     [Authorize]
-    public class PhotoGalleryController : Controller
+    public class PhotoGalleryController : ControllerBase
     {
 
         #region Global Variables & Constructor With Depedency Injection
