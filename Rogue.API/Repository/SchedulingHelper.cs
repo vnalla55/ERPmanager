@@ -173,7 +173,7 @@ namespace Rogue.API.Repository
             try
             {
                 db.Database.SetCommandTimeout(600);
-                db.Database.ExecuteSqlRaw("EXEC dbo.SP_UpdateJobTicketInvoiceWithOpenInvoiceLive");
+               // db.Database.ExecuteSqlRaw("EXEC dbo.SP_UpdateJobTicketInvoiceWithOpenInvoiceLive");
             }
             catch (Exception ex)
             {
