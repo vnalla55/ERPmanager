@@ -39,7 +39,7 @@ namespace Rogue.API.Controllers
 
         [HttpGet]
         [Route("GetImageToEditItem")]
-        public async Task<IActionResult> GetImageToEditItem(long imgId)
+        public async Task<IActionResult> GetImageToEditItem([FromQuery]  long imgId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -62,7 +62,7 @@ namespace Rogue.API.Controllers
         
         [HttpGet]
         [Route("SearchAFE")]
-        public async Task<IActionResult> SearchAFEAsync(string afe)
+        public async Task<IActionResult> SearchAFEAsync([FromQuery] string afe)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -85,7 +85,7 @@ namespace Rogue.API.Controllers
 
         [HttpGet]
         [Route("SearchServiceItem")]
-        public async Task<IActionResult> SearchServiceItemAsync(string serviceItem, string afe)
+        public async Task<IActionResult> SearchServiceItemAsync([FromQuery] string serviceItem, [FromQuery] string afe)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
