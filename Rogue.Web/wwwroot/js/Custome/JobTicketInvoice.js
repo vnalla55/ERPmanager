@@ -865,7 +865,7 @@ function TotalCalculation(that) {
             });
         }
 
-        $(that).closest('.MultipleInvoices').find(".lblSubTotal").text(subTotal.toFixed(2));
+        $(that).closest('.MultipleInvoices').find(".lblSubTotal").text('$ ' + subTotal.toFixed(2));
         $(that).closest('.MultipleInvoices').find(".SubTotal").val(subTotal.toFixed(2));
 
         if ($(that).closest('.MultipleInvoices').find(".IsStandalone").val() == 'False') {
@@ -969,7 +969,7 @@ function TotalCalculation(that) {
             });
         }
 
-        $("#lblSubTotal").text(subTotal.toFixed(2));
+        $("#lblSubTotal").text('$ ' + subTotal.toFixed(2));
         $("#SubTotal").val(subTotal.toFixed(2));
 
         //if ($("#IsStandalone").val() == 'False') {
@@ -1073,17 +1073,17 @@ function CalculateDiscount(that) {
         Discount = isNaN(Discount) ? 0 : Discount;
 
         if (discountType == "0") {
-            var disc = ((parseFloat($("#Total").val()) * Discount) / 100);
-            $("#lblDiscount").text("$ -" + disc.toFixed(2));
-            $("#lblGrandTotal").text("$ " + (parseFloat($("#Total").val()) - disc).toFixed(2));
-            $("#GrandTotal").val((parseFloat($("#Total").val()) - disc));
+            var disc = ((SubTotal * Discount) / 100).toFixed(2);
+            $("#lblDiscount").text("-$ " + disc);
+            $("#lblGrandTotal").text("$ " + ((SubTotal - disc) + Tax).toFixed(2));
+            $("#GrandTotal").val(parseFloat(((SubTotal - disc) + Tax).toFixed(2)));
             $("#TotalDiscount").val(disc);
         }
         else {
-            $("#lblDiscount").text("$ -" + Discount.toFixed(2));
-            $("#lblGrandTotal").text("$ " + (parseFloat($("#Total").val()) - Discount).toFixed(2));
-            $("#GrandTotal").val((parseFloat($("#Total").val()) - Discount));
-            $("#TotalDiscount").val(Discount);
+            $("#lblDiscount").text("-$ " + Discount.toFixed(2));
+            $("#lblGrandTotal").text("$ " + ((SubTotal - Discount) + Tax).toFixed(2));
+            $("#GrandTotal").val((parseFloat(((SubTotal - Discount) + Tax).toFixed(2))));
+            $("#TotalDiscount").val(Discount); 
         }
     }
 }
@@ -1458,7 +1458,7 @@ $(document).on("change", "#SalesTaxId", function (e) {
                 var subTotal = parseFloat($('#lblSubTotal').text().replace('$', ''));
                 var salesTaxPercenatge = parseFloat(res.Data.Tax);
                 var salesTaxAmount = subTotal * salesTaxPercenatge / 100;
-                $('#hdnSalesTaxPercentage').text(salesTaxPercenatge.toFixed(4));
+                $('#hdnSalesTaxPercentage').text(salesTaxPercenatge.toFixed(2));
                 $('.SalesTaxPercentage').val(salesTaxPercenatge.toFixed(4));
                 CalculateDiscount();
                 RowWiseTaxCalculation();
@@ -1599,7 +1599,7 @@ function RowWiseTaxCalculation(that) {
                     var taxtotal = parseFloat($("#TaxTotal").val());
                     var finalTax = taxtotal + tax;
                     var finaltaxparse = parseFloat(finalTax).toFixed(2);
-                    $("#lblTaxTotal").text(finaltaxparse);
+                    $("#lblTaxTotal").text('$ ' + finaltaxparse);
                     $("#TaxTotal").val(finaltaxparse);
                 }
             //}
@@ -1619,7 +1619,7 @@ function taxCheck(that) {
         $('#hdnSalesTaxAmount').text('$ ' + finaltaxparse);
         $('.SalesTaxAmount').val(finaltaxparse);
 
-        $("#lblTaxTotal").text(finaltaxparse);
+        $("#lblTaxTotal").text('$ ' + finaltaxparse);
         $("#TaxTotal").val(finaltaxparse);
 
         var total = parseFloat($("#Total").val());
@@ -1637,7 +1637,7 @@ function taxCheck(that) {
         $('#hdnSalesTaxAmount').text('$ ' + finaltaxparse);
         $('.SalesTaxAmount').val(finaltaxparse);
 
-        $("#lblTaxTotal").text(finaltaxparse);
+        $("#lblTaxTotal").text('$ ' + finaltaxparse);
         $("#TaxTotal").val(finaltaxparse);
 
         var total = parseFloat($("#Total").val());
@@ -1703,7 +1703,7 @@ function RowWiseTaxApplyOrNotCalculation(that) {
         });
 
         var final = parseFloat(taxtotal).toFixed(2);
-        $("#lblTaxTotal").text(final);
+        $("#lblTaxTotal").text('$ ' + final);
         $("#TaxTotal").val(final);
 
         $('#hdnSalesTaxAmount').text('$ ' + final);
@@ -1713,7 +1713,7 @@ function RowWiseTaxApplyOrNotCalculation(that) {
         var finaltotal = parseFloat(total) + parseFloat(final);
         var finaltotalparse = parseFloat(finaltotal).toFixed(2);
 
-        $("#lblTotal").text(finaltotalparse);
+        $("#lblTotal").text('$ ' + finaltotalparse);
         $("#Total").val(finaltotalparse);
 
 
@@ -1725,12 +1725,13 @@ function RowWiseTaxApplyOrNotCalculation(that) {
 
         var discountType = $("#DiscountType").val();
         if (discountType == "0") {
-            disc = parseFloat((finaltotalparse * disc) / 100).toFixed(2);
-            var grandtotal = parseFloat(finaltotalparse - disc).toFixed(2);
+            disc = parseFloat((total * disc) / 100).toFixed(2);
+            var Gtotal = parseFloat(total - disc) + parseFloat(final);
+            var grandtotal = parseFloat(Gtotal).toFixed(2);
             $("#lblGrandTotal").text("$ " + grandtotal);
             $("#GrandTotal").val(grandtotal);
         } else {
-            var Gtotal = finaltotalparse - disc;
+            var Gtotal = parseFloat(total - disc) + parseFloat(final);
             var grandtotal = parseFloat(Gtotal).toFixed(2);
             $("#lblGrandTotal").text("$ " + grandtotal);
             $("#GrandTotal").val(grandtotal);
