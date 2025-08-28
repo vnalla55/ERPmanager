@@ -284,7 +284,7 @@ namespace Rogue.API
 
 			//app.UseCors("AllowLocalhost");
 
-			//schedulingHelper.RunCronJobs();
+			schedulingHelper.RunCronJobs();
 
 			app.UseHttpsRedirection();
 
