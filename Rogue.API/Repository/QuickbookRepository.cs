@@ -3259,9 +3259,9 @@ namespace Rogue.API.Repository
                                 else if (line.DetailType == LineDetailTypeEnum.DiscountLineDetail &&
                                     line.AnyIntuitObject is DiscountLineDetail discountLineDetail)
                                 {
-                                    jobTicketInvoice.Discount = line.Amount;
+                                    //jobTicketInvoice.Discount = line.Amount;
+                                    jobTicketInvoice.Discount = discountLineDetail.PercentBased ? discountLineDetail.DiscountPercent : line.Amount;
                                     jobTicketInvoice.DiscountType = discountLineDetail.PercentBased ? (int)DiscountType.DiscountPercentage : (int)DiscountType.DiscountValue;
-
                                 }
                                 else if (line.DetailType == LineDetailTypeEnum.SubTotalLineDetail &&
                                    line.AnyIntuitObject is SubTotalLineDetail subTotalLineDetail)
