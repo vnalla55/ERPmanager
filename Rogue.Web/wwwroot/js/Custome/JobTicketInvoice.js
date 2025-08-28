@@ -1689,53 +1689,56 @@ function RowWiseTaxApplyOrNotCalculation(that) {
         $(that).closest('.MultipleInvoices').find(".GrandTotal").val(grandtotal);
     }
     else {
-        var taxtotal = 0;
-        $("#tblItems tbody tr").each(function () {
-            var total = parseFloat($(this).find('.Total').val());
-            var taxPercentage = parseFloat($('.SalesTaxPercentage').val())
+        var subtotal = 0.00;
+        var taxableSubtotal = 0.00;
+        var taxtotal = 0.00;
 
-            var tax = (total * taxPercentage) / 100;
-            //if ($("#IsStandalone").val() == 'True') {
-                if ($(this).closest('tr').find(".IsTaxApply").is(":checked")) {
-                    taxtotal = taxtotal + tax;
-                }
-            //}
+        $("#tblItems tbody tr").each(function () {
+            var total = parseFloat($(this).find('.Total').val()) || 0.00;
+            subtotal = parseFloat((subtotal + total).toFixed(2));
+            if ($(this).closest('tr').find(".IsTaxApply").is(":checked")) {
+                taxableSubtotal = parseFloat((taxableSubtotal + total).toFixed(2));
+            }
         });
 
-        var final = parseFloat(taxtotal).toFixed(2);
-        $("#lblTaxTotal").text('$ ' + final);
-        $("#TaxTotal").val(final);
-
-        $('#hdnSalesTaxAmount').text('$ ' + final);
-        $('.SalesTaxAmount').val(final);
-
-        var total = parseFloat($("#SubTotal").val());
-        var finaltotal = parseFloat(total) + parseFloat(final);
-        var finaltotalparse = parseFloat(finaltotal).toFixed(2);
-
-        $("#lblTotal").text('$ ' + finaltotalparse);
-        $("#Total").val(finaltotalparse);
-
-
-
         var disc = parseFloat($("#Discount").val());
-        if (isNaN(disc)) {
-            disc = 0;
+        if (isNaN(disc)) disc = 0.00;
+        var discountType = $("#DiscountType").val();
+
+        var discountAmount = 0.00;
+        if (discountType == "0") {
+            discountAmount = parseFloat(((subtotal * disc) / 100).toFixed(2));
+        } else {
+            discountAmount = parseFloat(disc.toFixed(2));
         }
 
-        var discountType = $("#DiscountType").val();
-        if (discountType == "0") {
-            disc = parseFloat((total * disc) / 100).toFixed(2);
-            var Gtotal = parseFloat(total - disc) + parseFloat(final);
-            var grandtotal = parseFloat(Gtotal).toFixed(2);
-            $("#lblGrandTotal").text("$ " + grandtotal);
-            $("#GrandTotal").val(grandtotal);
-        } else {
-            var Gtotal = parseFloat(total - disc) + parseFloat(final);
-            var grandtotal = parseFloat(Gtotal).toFixed(2);
-            $("#lblGrandTotal").text("$ " + grandtotal);
-            $("#GrandTotal").val(grandtotal);
+        var taxableDiscountShare = 0.00;
+        if (subtotal > 0.00) {
+            taxableDiscountShare = parseFloat(((discountAmount * taxableSubtotal) / subtotal).toFixed(2));
         }
+
+        var taxableBase = parseFloat((taxableSubtotal - taxableDiscountShare).toFixed(2));
+        if (taxableBase < 0.00) taxableBase = 0.00;
+
+        var taxPercentage = parseFloat($('.SalesTaxPercentage').val()) || 0.00;
+        taxtotal = parseFloat(((taxableBase * taxPercentage) / 100).toFixed(2));
+        if (taxtotal < 0.00) taxtotal = 0.00;
+
+        var netSubtotal = parseFloat((subtotal - discountAmount).toFixed(2));
+        if (netSubtotal < 0.00) netSubtotal = 0.00;
+
+        var totalWithTax = parseFloat((subtotal + taxtotal).toFixed(2));
+        var grandtotal = parseFloat((netSubtotal + taxtotal).toFixed(2));
+
+        $("#lblTaxTotal").text('$ ' + taxtotal.toFixed(2));
+        $('#hdnSalesTaxAmount').text('$ ' + taxtotal.toFixed(2));
+        $("#TaxTotal").val(taxtotal.toFixed(2));
+
+        $("#lblTotal").text('$ ' + totalWithTax.toFixed(2));
+        $("#Total").val(totalWithTax.toFixed(2));
+
+        $("#lblGrandTotal").text('$ ' + grandtotal.toFixed(2));
+        $("#GrandTotal").val(grandtotal.toFixed(2));       
     }
 };
 
