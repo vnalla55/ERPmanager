@@ -356,7 +356,7 @@ namespace Rogue.API.Controllers
                 response = await _photoGalleryRepo.SearchAFEAsync(afe);
                 if (response == null)
                 {
-                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.NoRecordFound;
                 }
             }
@@ -379,7 +379,7 @@ namespace Rogue.API.Controllers
                 response = await _photoGalleryRepo.SearchServiceItemAsync(serviceItem, afe);
                 if (response == null)
                 {
-                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.NoRecordFound;
                 }
             }
@@ -403,7 +403,7 @@ namespace Rogue.API.Controllers
                 response = await _photoGalleryRepo.save(files, documentModel);
                 if (response == null)
                 {
-                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.NoRecordFound;
                 }
             }
@@ -426,7 +426,7 @@ namespace Rogue.API.Controllers
                 response = await _photoGalleryRepo.updateItemAsync(photoGalleryItem);
                 if (response == null)
                 {
-                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.NoRecordFound;
                 }
             }
