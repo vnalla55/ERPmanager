@@ -3149,8 +3149,8 @@ namespace Rogue.API.Repository
                                 qbInvoice.BillAddr?.PostalCode?.Trim()
                                 }.Where(value => !string.IsNullOrWhiteSpace(value)))
                                 : "";
-                            jobTicketInvoice.DepartmentValue = qbInvoice?.DepartmentRef?.Value;
-                            jobTicketInvoice.DepartmentName = qbInvoice?.DepartmentRef?.name;
+                            //jobTicketInvoice.DepartmentValue = qbInvoice?.DepartmentRef?.Value;
+                            //jobTicketInvoice.DepartmentName = qbInvoice?.DepartmentRef?.name;
                             jobTicketInvoice.BillAddrId = qbInvoice?.BillAddr?.Id;
                             jobTicketInvoice.ShipAddrId = qbInvoice?.ShipAddr?.Id;
                             jobTicketInvoice.SalesTermValue = qbInvoice?.SalesTermRef?.Value;
@@ -3180,7 +3180,7 @@ namespace Rogue.API.Repository
 
                             //jobTicketInvoice.IsStandalone = true; TODO : Need To discuss
                             jobTicketInvoice.InvoiceFileType = (int)InvoiceFileTypeEnum.FieldTicketSummary;
-                            jobTicketInvoice.DepertmentId = GetDepartmentIdByQbId(qbInvoice.DepartmentRef != null ? qbInvoice.DepartmentRef?.Value : "");
+                            //jobTicketInvoice.DepertmentId = GetDepartmentIdByQbId(qbInvoice.DepartmentRef != null ? qbInvoice.DepartmentRef?.Value : "");
                             jobTicketInvoice.QuickBookInvoiceId = qbInvoice.Id;
                             jobTicketInvoice.SyncToken = qbInvoice.SyncToken;
                             jobTicketInvoice.IsQuickBookInvoice = true;
