@@ -21,12 +21,12 @@ namespace Rogue.Web.Controllers
     public class PhotoGalleryController : Controller
     {
 
-        private readonly ILogger<PhotoLibraryController> _logger;
+        private readonly ILogger<PhotoGalleryController> _logger;
         private readonly IClaimsHelper _claimsHelper;
         private readonly IApiHelper _apiHelper;
         private readonly HttpClient _httpClient;
 
-        public PhotoGalleryController(ILogger<PhotoLibraryController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, HttpClient httpClient)
+        public PhotoGalleryController(ILogger<PhotoGalleryController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, HttpClient httpClient)
         {
             _logger = logger;
             _claimsHelper = claimsHelper;
@@ -42,7 +42,7 @@ namespace Rogue.Web.Controllers
                 try
                 {
                     var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                    response = _apiHelper.GetAsync("PhotoLibrary/GetImageToEditItem?imgId=" + imgId, tokenValue); 
+                    response = _apiHelper.GetAsync("PhotoGallery/GetImageToEditItem?imgId=" + imgId, tokenValue); 
                     var jobTicketDocument  = JsonConvert.DeserializeObject<PhotoGalleryItemModel>(response.Data.ToString());
                     ViewBag.PhotoModel = jobTicketDocument;
                     ViewBag.DocumentId = imgId;
@@ -63,7 +63,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/SearchAFE?afe=" + afe, tokenValue);
+                response = _apiHelper.GetAsync("PhotoGallery/SearchAFE?afe=" + afe, tokenValue);
             }
             catch (Exception ex)
             {
@@ -79,7 +79,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/SearchServiceItem?serviceItem=" + serviceItem + "&afe=" + afe, tokenValue);
+                response = _apiHelper.GetAsync("PhotoGallery/SearchServiceItem?serviceItem=" + serviceItem + "&afe=" + afe, tokenValue);
             }
             catch (Exception ex)
             {
@@ -111,7 +111,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostFormDataAsync(multiContent, "PhotoLibrary/Save", tokenValue).Result;
+                response = _apiHelper.PostFormDataAsync(multiContent, "PhotoGallery/Save", tokenValue).Result;
             }
             catch (Exception ex)
             {
@@ -129,7 +129,7 @@ namespace Rogue.Web.Controllers
             { 
                 string requestBody = JsonConvert.SerializeObject(request);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("PhotoLibrary/updateItem", requestBody, tokenValue);
+                response = _apiHelper.PostAsync("PhotoGallery/updateItem", requestBody, tokenValue);
             }
             catch (Exception ex)
             {
