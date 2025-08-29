@@ -9565,6 +9565,7 @@ namespace Rogue.API.Repository
                     decimal Total = 0;
                     decimal GrandTotal = 0;
                     JobTicketInvoiceViewModel jobTicketInvoiceViewModel = new JobTicketInvoiceViewModel();
+                    jobTicketInvoiceViewModel.JobTicketId = item;
                     if (request.InvType == (int)InvoiceFileTypeEnum.ItemDetailSummary || request.InvType == (int)InvoiceFileTypeEnum.CombinedItemSummary) //3.Itemized invoice  or //2.Grouped Items invoice
                     {
                         JobTicket jobTicket = db.JobTicket.Where(p => p.JobTicketId == item).FirstOrDefault();
@@ -10107,12 +10108,33 @@ namespace Rogue.API.Repository
                                               select a.FirstName + " " + a.LastName).FirstOrDefault();
                         jobTicketInvoiceViewModel.OrderBy = orderByName;
 
+                        var imageFullPath = _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(jobTicketdata.JobTicketPdf, ImageTypeEnum.JobTicketFile);
+
+                        // Check if the file exist or not 
+                        if (!File.Exists(imageFullPath))
+                        {
+                            var PrintFileName = new Guid();
+                            jobTicketdata.JobTicketPdf = PrintFileName.ToString() + ".pdf";
+
+                            db.Entry(jobTicketdata).State = EntityState.Modified;
+
+                            var jtDetails = JobTicketDetailForPrint(item);
+                            StringBuilder FTHtml = new StringBuilder();
+                            FTHtml = TicketDetailHTMLForPrint(jtDetails);
+                            if (!string.IsNullOrWhiteSpace(Convert.ToString(FTHtml)))
+                            {
+                                InvoicePDFwithJT(FTHtml.ToString(), PrintFileName, "JobTicketFile").Wait();
+                            }
+
+                            db.SaveChanges();
+                        }
+
                         jobTicketInvoiceViewModel.InvoiceDocument.Add(new JobTicketInvoiceDocumentsViewModel()
                         {
                             IsJtInvoice = true,
                             OriginalFileName = $"Field Ticket #{jobTicketdata.JobTicketNo}",
                             FileName = jobTicketdata.JobTicketPdf,
-                            ImageFullPath = _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(jobTicketdata.JobTicketPdf, ImageTypeEnum.JobTicketFile)
+                            ImageFullPath = imageFullPath
                         });
                         jobTicketInvoiceViewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
                                                                       join btbm in db.BilingTypeBranchMapping on bt.BilingTypeId equals btbm.BilingTypeId
@@ -10447,7 +10469,10 @@ namespace Rogue.API.Repository
                             {
                                 document.IsAttachToEmail = item.IsAttachToEmail;
                             }
-                            db.JobTicketInvoiceDocuments.Update(document);
+                            if (document != null)
+                            {
+                                db.JobTicketInvoiceDocuments.Update(document);
+                            }
                         }
                         db.SaveChanges();
                     }
@@ -13271,7 +13296,7 @@ namespace Rogue.API.Repository
                                                            Value = st.SalesTaxId.ToString(),
                                                        }).ToList();
                     jobTicketInvoice.ListOfDepartment = (from dt in db.BranchLocation
-                                                         where dt.Status == (int)StatusEnum.Active 
+                                                         where dt.Status == (int)StatusEnum.Active
                                                          //&& dt.QuickBookId != null
                                                          orderby dt.BranchLocationName ascending
                                                          select new SelectListItem()
