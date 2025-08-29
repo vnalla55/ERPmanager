@@ -10927,3 +10927,176 @@ $("#tblEquipments tbody tr").each(function () {
         }
     }
 });
+
+
+function OpenGalleryModal(serviceId, index) {
+    console.log('serviceId', serviceId);
+    console.log('AFENumber', $('#AFENumber').val()); 
+    FetchServiceImagesForModal(serviceId,index)
+}
+
+function FetchServiceImagesForModal(serviceId, index) {
+    $.ajax({
+        url: '/JobTicket/FetchServiceImagesForModal',
+        type: 'GET',
+        data: {
+            afeNo: $('#AFENumber').val(),
+            serviceId: serviceId
+        },
+        success: function (response) {
+            console.log("FetchServiceImagesForModal response:", response); 
+            if (response && response.success == true ) {
+                let imageArray = JSON.parse(response.imageData); 
+                renderPhotosForModal(imageArray, index);
+                $('#galleryModal').modal('show');
+            }
+        },
+        error: function (xhr) {
+            console.error("AJAX Error:", xhr);
+            toastr.error("An error occurred while fetching images for modal.", "Error");
+        }
+    });
+}
+
+let galleryRowIndex = 0;
+function renderPhotosForModal(imageArray, index) {  
+
+    galleryRowIndex = index;
+    const container = $(`#images-container-${galleryRowIndex}`);
+    var $grid = $('#photoGrid');
+    $grid.empty();
+
+    imageArray.forEach(img => {   
+            let exists = container.find(".img-box .DisplayName").filter(function () {
+                return $(this).val().trim() === img.FileName;
+            }).length > 0;
+        if (!exists) {
+            var imgUrl = img.ImageFullPath + "?_ts = " + new Date().getTime();
+            var imgDiv = `<div class="open-photo col-6 col-sm-4 col-md-3 col-lg-2 mb-4">
+                <div class="position-relative photo-card">
+                    <input type="checkbox"
+                            id="grid-photo-${img.DocumentId}"
+                            class="photo-checkbox form-check-input position-absolute" />
+                    <label for="grid-photo-${img.DocumentId}" class="d-block photo-lable bg-white overflow-hidden text-decoration-none">  </label>
+                            <div class="open-photo"
+                            data-id="${img.DocumentId}"  
+                            data-FileName="${img.FileName}" 
+                            data-CityStateZip="${img.CityStateZip}"
+                            data-Street="${img.Street}"
+                            data-Country="${img.Country}"
+                            data-Latitude="${img.Latitude}"
+                            data-Longitude="${img.Longitude}"
+                            data-IsTimestamp="No"
+                            data-FormattedDate="${img.FormattedDate}"
+                            data-JobTicketId="${img.JobTicketId}"
+                            data-Index="${index}"
+                            >
+                            <img src="${imgUrl}"
+                                id="img_${img.ImageId}"
+                                alt="Underground conduit installation"
+                                class="w-100 img_${img.ImageId}"
+                                style="height: 130px; object-fit: cover;"
+                                onerror="this.onerror=null;this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';"  crossorigin="anonymous"/> 
+                    </div>
+                </div>
+            </div>`;
+            $grid.append(imgDiv);
+        }
+    });
+
+    
+} 
+
+
+function imgSrcToFile(imgElement, fileName, mimeType = "image/jpeg") {
+    return new Promise((resolve) => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = imgElement.naturalWidth;
+        canvas.height = imgElement.naturalHeight;
+
+        ctx.drawImage(imgElement, 0, 0);
+
+        canvas.toBlob((blob) => {
+            const file = new File([blob], fileName, { type: mimeType });
+            resolve(file);
+        }, mimeType);
+    });
+}
+
+
+async function selectImagesFromGallery() { 
+    let images = document.querySelectorAll("#photoGrid img");
+    let selected = Array.from(images).filter(img => {
+        let checkbox = img.closest(".photo-card").querySelector(".photo-checkbox");
+        return checkbox && checkbox.checked;
+    });
+
+    if (selected.length === 0) {
+        container.style.display = "none";
+        alert("No images selected!");
+        return;
+    }
+
+    const container = $(`#images-container-${galleryRowIndex}`);
+    const countSpan = $(`#image-count-${galleryRowIndex}`);
+
+    if (!serviceFiles[galleryRowIndex]) serviceFiles[galleryRowIndex] = [];
+
+    for (let i = 0; i < selected.length; i++) { 
+        let img = selected[i];
+
+        let txtData = img.closest(".open-photo");
+
+        let id = $(txtData).data('id');
+        let fileName = $(txtData).data('filename');
+        let cityStateZip = $(txtData).data('citystatezip');
+        let street = $(txtData).data('street');
+        let country = $(txtData).data('country');
+        let latitude = $(txtData).data('latitude');
+        let longitude = $(txtData).data('longitude');
+        let timestamp = $(txtData).data('istimestamp');
+        let formattedDate = $(txtData).data('formatteddate'); 
+
+
+        const file = await imgSrcToFile(img, fileName, "image/jpeg");
+
+
+        serviceFiles[galleryRowIndex].push(file);
+
+        // Preview UI
+        const previewURL = URL.createObjectURL(file);
+        const createdBy = "N/A";
+
+        let exists = container.find(".img-box .DisplayName").filter(function () {
+            return $(this).text().trim() === fileName;
+        }).length > 0;
+
+        if (!exists) {
+            const thumb = `
+	        <div class="img-box ${isMobileView ? 'mtp10' : 'uploaded-img-box'}" style="width: 75px; margin-top:5px;">
+		        <a href="#" onClick="removeDiv(this, '0')" id="${fileName}" class="closeimg"><i class="fas fa-times"></i></a>
+		        <div class="file-img" style="min-height: 60px;">
+			        <div class="d-table-cell align-middle">
+				        <img class="thumbnail previewImage" src="${previewURL}" alt="${fileName}" style="width: 73px; height: 60px;" 
+					        data-lat="${latitude || ''}"
+					        data-lng="${longitude || ''}"
+					        data-crby="${createdBy}"
+					        data-cron="${new Date().toLocaleString()}"
+					        data-street="${street || ''}"
+					        data-city-state-zip="${cityStateZip || ''}"
+					        data-country="${country || ''}"
+					        data-timestamp="${formattedDate || ''}"
+                            data-istimestamp="No"/>
+			        </div>
+		        </div>
+		        <input type="text" class="DisplayName" value="${fileName}" placeholder="Enter display name" />
+		        <input type="text" class="isTimestamp" value="${timestamp}" style="display:none"/>                
+	        </div>`;
+            container.append(thumb);
+        }
+    }
+
+    $('#galleryModal').modal('hide');
+}

@@ -231,8 +231,8 @@ namespace Rogue.API
             {
                 options.AddPolicy("AllowLocalhost",
                     policy =>
-                    {//Configuration.GetSection("WebBaseURL").ToString()
-                        policy.WithOrigins("https://localhost:54367", "http://dev-portal.solo-manager.com") // your frontend port
+                    { 
+                        policy.WithOrigins(Configuration.GetSection("WebBaseUrl").Value.ToString()) // your frontend port
                               .AllowAnyHeader()
                               .AllowAnyMethod()
                               .AllowCredentials();

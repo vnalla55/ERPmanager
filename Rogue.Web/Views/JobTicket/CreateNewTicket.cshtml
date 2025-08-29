@@ -303,7 +303,19 @@
     max-width: calc(100% - 60px);
     overflow: hidden;
     text-overflow: ellipsis;
-}
+} 
+
+.photo-checkbox {
+        top: 0.5rem;
+        right: 0.5rem;
+        height: 1.5rem;
+        width: 1.5rem;
+        border-radius: 0.375rem;
+        z-index: 10;
+        color: #2563eb;
+        border: 1px solid #d1d5db;
+        background-color: #fff;
+    }
 </style>
 <section class="content-topspace">
 	<div class="container-fluid">
@@ -1633,6 +1645,28 @@
 		</div>
 	</div>
 </section>
+
+<div class="modal fade" id="galleryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-cstm-xl modal-xl modal-dialog-centered modal-fullscreen-lg-down overflow-hidden">
+        <div class="modal-content">
+
+		<div class="modal-header">
+        <h5 class="modal-title">Photo Gallery</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row" id="photoGrid" > </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick='selectImagesFromGallery()'>Select Photos</button> 
+      </div> 
+    </div>
+	</div>
+</div>
+
+
 @section Scripts {
 	<link href="~/css/commonforjobticketstabs.css" rel="stylesheet" />
 	<script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
