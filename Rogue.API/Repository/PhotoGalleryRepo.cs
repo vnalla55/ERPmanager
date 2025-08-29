@@ -69,7 +69,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PhotoGalleryRepo SearchAFE - {ex}");
+                _logger.LogError($"PhotoGalleryRepo GetImageToEditItemAsync - {ex}");
                 apiResponseModel.Code = (int)HttpStatusCode.BadRequest;
                 apiResponseModel.Message = ex.Message;
             }
@@ -92,7 +92,7 @@ namespace Rogue.API.Repository
                                      Text = a.AFENumberOrAFEProperty,
                                      Value = a.AFENumberId.ToString()
 
-                                 }).Take(10).ToList();
+                                 }).Distinct().Take(10).ToList();
 
                 apiResponseModel.Code = (int)HttpStatusCode.OK;
                 apiResponseModel.Data = afeNumber;
@@ -122,7 +122,7 @@ namespace Rogue.API.Repository
                                     ItemCodeName = itm.ItemCodeName,
                                     ItemCodeId = itm.ItemCodeId.ToString()
 
-                                }).Take(10).ToList();
+                                }).Distinct().Take(10).ToList();
 
                 apiResponseModel.Code = (int)HttpStatusCode.OK;
                 apiResponseModel.Data = itemList;
