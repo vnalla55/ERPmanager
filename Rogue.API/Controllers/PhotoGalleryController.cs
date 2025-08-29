@@ -62,17 +62,24 @@ namespace Rogue.API.Controllers
         
         [HttpGet]
         [Route("SearchAFE")]
-        public async Task<IActionResult> SearchAFEAsync([FromQuery] string afe)
+         public async Task<IActionResult> SearchAFEAsync([FromQuery] string afe)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 response = await _photoGalleryRepo.SearchAFEAsync(afe);
-                if (response == null)
+                if (response == null )
                 {
-                    response.Code = (int)HttpStatusCode.NotFound;
+                    response.Code = (int)HttpStatusCode.BadRequest;
                     response.Message = CommonString.NoRecordFound;
+                    response.Data = "response null";
                 }
+                if (response != null && response.Code!=200)
+                {
+                    response.Code = (int)HttpStatusCode.BadRequest;
+                    response.Message = CommonString.NoRecordFound;
+                    response.Data = response;
+                } 
             }
             catch (Exception ex)
             {

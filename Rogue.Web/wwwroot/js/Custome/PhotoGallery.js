@@ -393,7 +393,7 @@ function submitFormWithLocation(lat, long) {
         processData: false, // prevents jQuery from processing data
         success: function (res) {
             console.log("Upload success:", res);
-             window.location.href = '/photolibrary/Index'
+            window.location.href = '/PhotoLibrary/Index'
         },
         error: function (err) {
             console.error("Upload failed:", err);
@@ -418,7 +418,7 @@ function updateItem(documentId) {
         contentType: 'application/json; charset=utf-8',
         success: function (res) {
             console.log("Upload success:", res);
-           window.location.href = '/photolibrary/Index'
+            window.location.href = '/PhotoLibrary/Index'
         },
         error: function (err) {
             console.error("Upload failed:", err);

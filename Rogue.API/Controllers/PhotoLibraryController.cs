@@ -16,8 +16,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using System.Collections.Generic;
 
 namespace Rogue.API.Controllers
 {
@@ -30,16 +28,14 @@ namespace Rogue.API.Controllers
         private readonly ILogger<PhotoLibraryController> _logger;
         private readonly IClaimsHelper _claimsHelper;
         private readonly IPhotoLibraryRepo _photoLibraryRepo;
-        private readonly IWebHostEnvironment _env; 
-        private readonly IPhotoGalleryRepo _photoGalleryRepo;
+        private readonly IWebHostEnvironment _env;
 
-        public PhotoLibraryController(ILogger<PhotoLibraryController> logger, IClaimsHelper claimsHelper, IPhotoLibraryRepo photoLibraryRepo, IWebHostEnvironment env, IPhotoGalleryRepo photoGalleryRepo )
+        public PhotoLibraryController(ILogger<PhotoLibraryController> logger, IClaimsHelper claimsHelper, IPhotoLibraryRepo photoLibraryRepo, IWebHostEnvironment env)
         {
             _logger = logger;
             _claimsHelper = claimsHelper;
             _photoLibraryRepo = photoLibraryRepo;
             _env = env; 
-            _photoGalleryRepo = photoGalleryRepo;
         }
 
         #endregion
@@ -321,122 +317,5 @@ namespace Rogue.API.Controllers
             }
             return StatusCode(response.Code, response);
         }
-
-
-        [HttpGet]
-        [Route("GetImageToEditItem")]
-        public async Task<IActionResult> GetImageToEditItem([FromQuery] long imgId)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                response = await _photoGalleryRepo.GetImageToEditItemAsync(imgId);
-                if (response == null)
-                {
-                    response.Code = (int)HttpStatusCode.NotFound;
-                    response.Message = CommonString.NoRecordFound;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"PhotoGalleryController GetImageToEditItem - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-            }
-            return StatusCode(response.Code, response);
-        }
-
-        [HttpGet]
-        [Route("SearchAFE")]
-        public async Task<IActionResult> SearchAFEAsync([FromQuery] string afe)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                response = await _photoGalleryRepo.SearchAFEAsync(afe);
-                if (response == null)
-                {
-                    response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = CommonString.NoRecordFound;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"PhotoGalleryController SearchAFEAsync - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-            }
-            return StatusCode(response.Code, response);
-        }
-
-        [HttpGet]
-        [Route("SearchServiceItem")]
-        public async Task<IActionResult> SearchServiceItemAsync([FromQuery] string serviceItem, [FromQuery] string afe)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                response = await _photoGalleryRepo.SearchServiceItemAsync(serviceItem, afe);
-                if (response == null)
-                {
-                    response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = CommonString.NoRecordFound;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"PhotoGalleryController SearchServiceItemAsync - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-            }
-            return StatusCode(response.Code, response);
-        }
-
-        [HttpPost]
-        [Route("Save")]
-        [Consumes("multipart/form-data")]
-        public async Task<IActionResult> save(List<IFormFile> files, [FromForm] string documentModel)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                response = await _photoGalleryRepo.save(files, documentModel);
-                if (response == null)
-                {
-                    response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = CommonString.NoRecordFound;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"PhotoGalleryController SearchServiceItemAsync - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-            }
-            return StatusCode(response.Code, response);
-        }
-
-        [HttpPost]
-        [Route("updateItem")]
-        public async Task<IActionResult> updateItemAsync([FromBody] PhotoGalleryItemUpdateModel photoGalleryItem)
-        {
-            ApiResponseModel response = new ApiResponseModel();
-            try
-            {
-                response = await _photoGalleryRepo.updateItemAsync(photoGalleryItem);
-                if (response == null)
-                {
-                    response.Code = (int)HttpStatusCode.BadRequest;
-                    response.Message = CommonString.NoRecordFound;
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"PhotoGalleryController updateItemAsync - {ex}");
-                response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = CommonString.InternalServerError;
-            }
-            return StatusCode(response.Code, response);
-        }
     }
-} 
+}
