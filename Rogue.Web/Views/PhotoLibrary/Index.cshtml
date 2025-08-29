@@ -699,7 +699,7 @@
                                          alt="Underground conduit installation"
                                          class="w-100 img_@photo.ImageId"
                                          style="height: 130px; object-fit: cover;"
-                                         onerror="this.onerror=null; this.src='/images/no-image.png'; this.style.objectFit='contain';" 
+                                         onerror="this.onerror=null; this.src='https://placehold.co/400x300/ef4444/ffffff?text=Image+Error'; " 
                                          crossOrigin="anonymous"
                                          loading="lazy"/>
                                     <div class="p-2">
@@ -1004,7 +1004,7 @@
 
         let fabricCanvas;
         var imageName;
-        let modelImgSrc = 'https://picsum.photos/800/600';
+        let modelImgSrc = '/images/no-image.png';
         const colorPicker = document.getElementById('color-picker');
 
         //canvas annotions
@@ -1193,7 +1193,7 @@
                     console.log('opening modal and other code');
 
 
-                    modelImgSrc = $(this).find('img').attr('src') || 'https://picsum.photos/800/600';
+                    modelImgSrc = $(this).find('img').attr('src') || '/images/no-image.png';
                     modelImgSrc = modelImgSrc + '?t=' + new Date().getTime(); // prevent caching
                     imageName = modelImgSrc.split('/').pop().split('?')[0];
                     console.log('imageName', imageName);
@@ -1213,6 +1213,11 @@
                     $('#photoModal').modal('show');
 
                 }, 0);
+            });
+
+
+            $('#photoModal').on('hidden.bs.modal', function () {
+                applyFilters();
             });
 
 
@@ -1623,8 +1628,7 @@
                         CanvasData: base64Image,
                         FileName: imageName
                     }),
-                success: function (response) {
-                    applyFilters();
+                success: function (response) { 
                     console.log("Image saved successfully:", response);
                 },
                 error: function (xhr, status, error) {
@@ -1849,8 +1853,7 @@
                                                     <div class="open-photo1" data-id="${photo.ImageId}" data-customer="${photo.Customer}" data-date="${photo.DateTaken ? formatDate(photo.DateTaken) : ''}" data-location="${photo.BranchLocation}"
                                                     data-project="${photo.AFENumber}"
                                                     data-item="${photo.ServiceItem}"
-                                                            data-jobticketno="${photo.JobTicketNo}"
-                                            >
+                                                            data-jobticketno="${photo.JobTicketNo}">
                                                                 <img src="${imgUrl}"
                                                                         id="img_${photo.ImageId}"
                                                         alt="Underground conduit installation"
