@@ -54,6 +54,7 @@ namespace Rogue.Common.Models
         public bool IsSaveAndSend { get; set; }
         public Nullable<Guid> BilingTypeId { get; set; }
         public string JobTicketNos { get; set; }
+        public Nullable<Guid> JobTicketId { get; set; }
         public Nullable<bool> Factored { get; set; }
         public Nullable<Guid> JobClassTypeId { get; set; }
         public List<SelectListItem> ListOfBilingType { get; set; }
@@ -94,7 +95,7 @@ namespace Rogue.Common.Models
             ListOfSalesTax = new List<SelectListItem>();
             ListOfDepartment = new List<SelectListItem>();
             InvoiceDocument = new List<JobTicketInvoiceDocumentsViewModel>();
-            ListOfBilingType= new List<SelectListItem>();
+            ListOfBilingType = new List<SelectListItem>();
             ListOfJobClassType = new List<SelectListJTItemOption>();
             ListOfFactored = new List<SelectListItem>();
         }
@@ -164,7 +165,7 @@ namespace Rogue.Common.Models
             {
                 if (ApprovedStatus == (int)ApprovedStatusEnum.Draft)
                     return CommonString.Draft;
-                else if(ApprovedStatus == (int)ApprovedStatusEnum.Pending)
+                else if (ApprovedStatus == (int)ApprovedStatusEnum.Pending)
                     return CommonString.Pending;
                 else if (ApprovedStatus == (int)ApprovedStatusEnum.Approved)
                     return CommonString.Approved;
@@ -184,7 +185,7 @@ namespace Rogue.Common.Models
             {
                 if (IsCustomerSigned.HasValue && IsCustomerSigned == true)
                     return "Yes";
-                else 
+                else
                     return "No";
             }
         }

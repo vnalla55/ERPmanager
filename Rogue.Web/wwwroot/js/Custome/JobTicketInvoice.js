@@ -488,7 +488,7 @@ $(document).on("change", "#fUpload", function (e) {
         for (var i = 0; i < files.length; i++) {
             fileCollection.push(files[i]);
             f_data.append("files", files[i]);
-            html += `<div class="row col-md-12" style = "margin-left:10px" >
+            html += `<div class="row col-md-5 lstDoc" style = "margin-left:10px" >
     <input class="form-check-input mrchk" data-val="true" id="IsAttachtoEmail" name="IsAttachtoEmail" type="checkbox" value="true">
         &emsp;
         <label class="form-check-label" style="font-weight: 800;" for="IsAttachtoEmail">Attach to email</label>
@@ -516,7 +516,7 @@ function removeDiv(that, Id) {
             return obj.name !== that.id;;
         })
         fileCollection = demo;
-        $(that).parent('div').remove();
+        $(that).closest('.lstDoc').remove();
         return;
     }
 }
@@ -649,7 +649,7 @@ $(document).on("submit", "#formJobTicketInvoiceSave", function (e) {
             else {
                 var saveArrayIndex = 0;
                 $("#documents .lstDoc").each(function () {
-                    if ($(this).find(".IsEdit").length > 0) {
+                    //if ($(this).find(".IsEdit").length > 0) {
                         var docid = $(this).find(".DocumentId").val();
                         var filename = $(this).find(".FileName").val();
                         var isChecked = $(this).find("input[type='checkbox']").is(":checked") ? true : false;
@@ -657,7 +657,7 @@ $(document).on("submit", "#formJobTicketInvoiceSave", function (e) {
                         arr.push({ name: "InvoiceDocument[" + saveArrayIndex + "].FileName", value: filename });
                         arr.push({ name: "InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
                         saveArrayIndex++;
-                    }
+                    //}
                 })
                 for (var i = 0; i < fileCollection.length; i++) {
                     arr.push({ name: "InvoiceDocument[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
