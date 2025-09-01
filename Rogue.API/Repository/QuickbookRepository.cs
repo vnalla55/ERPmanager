@@ -135,37 +135,29 @@ namespace Rogue.API.Repository
         /// </summary>
         /// <returns></returns>
         ApiResponseModel SyncQuickBookExpenseAttachmentPeriodically();
-
         ApiResponseModel SyncQuickPaymentUpdate();
-
         ApiResponseModel SyncQuickBookInvoiceWithUsAll();
         ApiResponseModel UpdateSyncQuickBookInvoiceWithUs();
-
         ApiResponseModel SyncQuickInvoiceAttachmentsWithUs();
         ApiResponseModel SyncQuickBookProduct();
         ApiResponseModel SyncQuickBookItemUs();
         ApiResponseModel SyncQuickBookAccount();
-
         ApiResponseModel SyncQuickBookGlCodeUs();
         ApiResponseModel SyncQuickBookGlCodeUpdateUs();
-
         ApiResponseModel SyncQuickBookCustomer();
         ApiResponseModel SyncQuickBookCustomerUs();
-
         ApiResponseModel SyncQuickBookPayment();
         ApiResponseModel SyncQuickBookExpense();
         ApiResponseModel SyncQuickBookExpenseWithUs();
         ApiResponseModel SyncQuickExpenseBill();
-
         ApiResponseModel SyncQuickBookExpenseBillPayment();
-
         ApiResponseModel SyncQuickBookVendorUs();
-
         ApiResponseModel SyncQuickBookUserUs();
-
         ApiResponseModel SyncQuickBookExpenseAttachmentUs();
         ApiResponseModel GetSyncSetting();
         ApiResponseModel SaveSetting(QuickBookSoloToQBEnableViewModel model);
+        ApiResponseModel SyncQuickBookSalesTaxPeriodically();
+        ApiResponseModel PullQuickBooksSalesTaxIntoDb();
     }
     public class QuickbookRepository : IQuickbookRepository
     {
@@ -419,6 +411,38 @@ namespace Rogue.API.Repository
                             //    });
                             //}
 
+                            var discountLine = new Line()
+                            {
+                                DetailType = LineDetailTypeEnum.DiscountLineDetail,
+                                DetailTypeSpecified = true,
+                                Description = jobTicketInvoice.DiscountType == (int)DiscountType.DiscountPercentage
+                                    ? $"Discount ({jobTicketInvoice.Discount}%)"
+                                    : "Discount",
+                            };
+
+                            if (jobTicketInvoice.DiscountType == (int)DiscountType.DiscountPercentage)
+                            {
+                                discountLine.AnyIntuitObject = new DiscountLineDetail()
+                                {
+                                    PercentBased = true,
+                                    PercentBasedSpecified = true,
+                                    DiscountPercent = jobTicketInvoice.Discount,
+                                    DiscountPercentSpecified = true
+                                };
+                            }
+                            else
+                            {
+                                discountLine.Amount = Math.Abs(jobTicketInvoice.Discount);
+                                discountLine.AmountSpecified = true;
+                                discountLine.AnyIntuitObject = new DiscountLineDetail()
+                                {
+                                    PercentBased = false,
+                                    PercentBasedSpecified = true
+                                };
+                            }
+
+                            lineList.Add(discountLine);
+
                             if (anyItemNotExists == false)
                             {
                                 #region Add/Update QB Invoice
@@ -453,14 +477,18 @@ namespace Rogue.API.Repository
                                 } : null;
 
                                 var salesTaxRef = db.SalesTax.FirstOrDefault(p => p.SalesTaxId == jobTicketInvoice.SalesTaxId);
+
+                                var taxCodeId = FindFirstTaxRateByValue(servicecontext, salesTaxRef?.QuickBookId);
+
                                 existingInvoice.TxnTaxDetail = new TxnTaxDetail
                                 {
-                                    TxnTaxCodeRef = !string.IsNullOrEmpty(salesTaxRef?.QuickBookId) ? new ReferenceType
+                                    TxnTaxCodeRef = !string.IsNullOrEmpty(taxCodeId) ? new ReferenceType
                                     {
-                                        Value = salesTaxRef?.QuickBookId
+                                        Value = taxCodeId
                                     } : null,
-                                    TotalTax = (jobTicketInvoice.Total * jobTicketInvoice.SalesTaxPercentage) / 100,
-                                    //TotalTaxSpecified = true,
+                                    //TotalTax = (jobTicketInvoice.Total * jobTicketInvoice.SalesTaxPercentage) / 100,
+                                    TotalTax = jobTicketInvoice.TaxTotal,
+                                    TotalTaxSpecified = true,
                                     //TaxLine = new[]
                                     //{
                                     //    new Line
@@ -536,6 +564,11 @@ namespace Rogue.API.Repository
 
                                 servicecontext.RequestId = _quickBookHelper.GetGuid();
 
+                                existingInvoice.BillAddr = new PhysicalAddress
+                                {
+                                    Line1 = jobTicketInvoice.BillingAddress
+                                };
+
                                 Intuit.Ipp.Data.Invoice addedUpdatedInvoice = new Intuit.Ipp.Data.Invoice();
                                 if (!invoiceExists)
                                 {
@@ -585,23 +618,24 @@ namespace Rogue.API.Repository
                                         var filePath = _hostingEnvironment.ContentRootPath + doc.GetImageURL(item.FileName, ImageTypeEnum.JobTicketInvoiceDocument);
                                         if (File.Exists(filePath))
                                         {
+                                            var OriginalFileName = item.OriginalFileName.ToLower().EndsWith(Path.GetExtension(filePath).ToLowerInvariant()) ? item.OriginalFileName : item.OriginalFileName + Path.GetExtension(filePath).ToLowerInvariant();
                                             // Create an Attachable object
                                             Attachable attachment = new Attachable
                                             {
-                                                FileName = item.OriginalFileName,
+                                                FileName = OriginalFileName,
                                                 ContentType = GetContentType(filePath), // Assuming the file is a PDF
                                                 Note = "Invoice Attachment",
                                                 AttachableRef = new[]
-                                                {
+                                            {
                                                         new AttachableRef
                                                         {
                                                             EntityRef = new ReferenceType
                                                             {
-                                                                type = "Invoice",
+                                                        type = "Invoice",
                                                                 Value = addedUpdatedInvoice.Id
-                                                            }
-                                                        }
                                                     }
+                                                }
+                                           }
                                             };
 
                                             byte[] fileContent = File.ReadAllBytes(filePath);
@@ -614,30 +648,30 @@ namespace Rogue.API.Repository
                                                     item.QuickBookId = addedAttachment.Id;
                                             }
                                         }
+                                        db.SaveChanges();
                                     }
-                                    db.SaveChanges();
-                                }
 
-                                response.Message = "Invoice Sync with QuickBook";
+                                    response.Message = "Invoice Sync with QuickBook";
+                                    #endregion
+                                }
+                                else
+                                {
+                                    response.Message = "Item not mapped with quickbook";
+                                    response.Code = (int)HttpStatusCode.BadRequest;
+                                }
                                 #endregion
                             }
                             else
                             {
-                                response.Message = "Item not mapped with quickbook";
+                                response.Message = "Customer is not valid";
                                 response.Code = (int)HttpStatusCode.BadRequest;
                             }
-                            #endregion
                         }
                         else
                         {
-                            response.Message = "Customer is not valid";
+                            response.Message = "JobTicket invoice not found.";
                             response.Code = (int)HttpStatusCode.BadRequest;
                         }
-                    }
-                    else
-                    {
-                        response.Message = "JobTicket invoice not found.";
-                        response.Code = (int)HttpStatusCode.BadRequest;
                     }
                 }
             }
@@ -1219,7 +1253,7 @@ namespace Rogue.API.Repository
 
             _logger.LogInformation("SyncVendorWithQuickBooks request parameter: {VendorMaster}", vendorJson);
 
-            
+
             ApiResponseModel response = new ApiResponseModel();
             try
             {
@@ -1783,6 +1817,174 @@ namespace Rogue.API.Repository
                 return null;
             }
             return response;
+        }
+        #endregion
+
+        #region Sync Our Sales Tax With Quickbook
+        public ApiResponseModel PullQuickBooksSalesTaxIntoDb()
+        {
+            var response = new ApiResponseModel();
+            try
+            {
+                var qbSetting = GetQuickbookSettings();
+                if (qbSetting == null)
+                {
+                    response.Message = "QuickBooks settings not found.";
+                    response.Code = 400;
+                    return response;
+                }
+
+                var ctx = GetServiceContext(qbSetting);
+                if (ctx == null)
+                {
+                    response.Message = "Access token not exist for QuickBooks.";
+                    response.Code = 400;
+                    return response;
+                }
+
+                // Read active TaxCodes
+                var codeQs = new QueryService<Intuit.Ipp.Data.TaxCode>(ctx);
+                var taxCodes = codeQs.ExecuteIdsQuery("SELECT * FROM TaxCode WHERE Active = true").ToList();
+
+                var userId = (from a in db.Users
+                              join ur in db.UserRoleMapping on a.ID equals ur.UserId
+                              join r in db.Role on ur.RoleId equals r.RoleId
+                              where a.Status != (int)StatusEnum.Deleted && r.RoleName.Contains("Super Admin")
+                              select a.ID).FirstOrDefault();
+
+                // AST detection: only TAX/NON present or no rate details
+                var looksLikeAST = !taxCodes.Any() ||
+                                   taxCodes.All(c => (c.Name?.ToUpper() == "TAX" || c.Name?.ToUpper() == "NON") &&
+                                                     (c.SalesTaxRateList?.TaxRateDetail == null || c.SalesTaxRateList.TaxRateDetail.Length == 0));
+
+                if (looksLikeAST)
+                {
+                    // Map/ensure two rows locally (TAX / NON). Keep your own display names/rates if you like.
+                    UpsertSalesTaxRow("TAX", "TAX", 0m, 1, syncToken: "0", userId);
+                    UpsertSalesTaxRow("NON", "NON", 0m, 1, syncToken: "0", userId);
+
+                    db.SaveChanges();
+                    response.Message = "AST detected. Mapped TAX/NON from QuickBooks.";
+                    response.Code = 200;
+                    return response;
+                }
+
+                // Non-AST: pull TaxRates referenced by the TaxCodes
+                var rateIds = taxCodes
+                    .SelectMany(c => c.SalesTaxRateList?.TaxRateDetail ?? Array.Empty<TaxRateDetail>())
+                    .Select(d => d.TaxRateRef?.Value)
+                    .Where(id => !string.IsNullOrWhiteSpace(id))
+                    .Distinct()
+                    .ToList();
+
+                var rateQs = new QueryService<Intuit.Ipp.Data.TaxRate>(ctx);
+                var ratesById = new Dictionary<string, Intuit.Ipp.Data.TaxRate>();
+
+                // QBO query limit safety: fetch in chunks
+                const int chunk = 100;
+                for (int i = 0; i < rateIds.Count; i += chunk)
+                {
+                    var ids = rateIds.Skip(i).Take(chunk).Select(id => $"'{id}'");
+                    var query = $"SELECT * FROM TaxRate WHERE Id IN ({string.Join(",", ids)})";
+                    foreach (var r in rateQs.ExecuteIdsQuery(query))
+                        ratesById[r.Id] = r;
+                }
+          
+                // Upsert each TaxCode into your SalesTax table
+                int upserts = 0;
+                foreach (var rateEntry in ratesById)
+                {
+                    var taxRate = rateEntry.Value;
+
+                    // Skip inactive rates if needed
+                    if (!taxRate.Active)
+                        continue;
+
+                    UpsertSalesTaxRow(
+                        qbId: taxRate.Id,
+                        name: taxRate.Name,
+                        rate: taxRate.RateValue,
+                        active: taxRate.Active ? 1 : 0,
+                        syncToken: taxRate.SyncToken,
+                        userId
+                    );
+                    upserts++;
+                }
+
+                db.SaveChanges();
+                response.Message = $"Upserted {upserts} Sales Tax rates from QuickBooks.";
+                response.Code = 200;
+                return response;
+            }
+            catch (Intuit.Ipp.Exception.IdsException iex)
+            {
+                _logger.LogError($"PullQuickBooksSalesTaxIntoDb - {iex}");
+                return new ApiResponseModel { Code = 500, Message = "QuickBooks error while reading sales tax." };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PullQuickBooksSalesTaxIntoDb - {ex}");
+                return new ApiResponseModel { Code = 500, Message = "Unexpected error while reading sales tax." };
+            }
+        }
+
+        //upsert by QuickBookId; if you need to, fall back by name.
+        private void UpsertSalesTaxRow(string qbId, string name, decimal rate, int active, string syncToken, Guid createdBy)
+        {
+            var existing = db.SalesTax.FirstOrDefault(x => x.QuickBookId == qbId);
+            if (existing == null)
+            {
+                existing = new SalesTax
+                {
+                    SalesTaxId = Guid.NewGuid(),
+                    SalesTaxName = name,
+                    Tax = rate,
+                    Status = active,
+                    QuickBookId = qbId,
+                    SyncToken = syncToken,
+                    CreatedBy = createdBy,
+                    CreatedDate = DateTime.UtcNow
+                };
+                db.SalesTax.Add(existing);
+            }
+            else
+            {
+                existing.SalesTaxName = name;
+                existing.Tax = rate;
+                existing.Status = active;
+                existing.SyncToken = syncToken;
+                existing.UpdatedBy = createdBy;
+                existing.UpdatedDate = DateTime.UtcNow;
+                db.SalesTax.Update(existing);
+            }
+        }
+        private string FindFirstTaxRateByValue(ServiceContext ctx, string targetTaxRateValue)
+        {
+            try
+            {
+                var codeQs = new QueryService<Intuit.Ipp.Data.TaxCode>(ctx);
+                var taxCodes = codeQs.ExecuteIdsQuery("SELECT * FROM TaxCode WHERE Active = true").ToList();
+
+                foreach (var taxCode in taxCodes)
+                {
+                    if (taxCode.SalesTaxRateList != null)
+                    {
+                        var firstMatchingRate = taxCode.SalesTaxRateList?.TaxRateDetail
+                            .FirstOrDefault(rate => rate.TaxRateRef?.Value == targetTaxRateValue);
+
+                        if (firstMatchingRate != null)
+                        {
+                            return taxCode.Id; 
+                        }
+                    }
+                }
+
+                return null; 
+            }
+            catch
+            {
+                return null;
+            }
         }
         #endregion
 
@@ -2856,6 +3058,7 @@ namespace Rogue.API.Repository
                             throw new Exception("Access token not exist for quickbook.");
                         }
                         Intuit.Ipp.Data.Invoice qbInvoice = _quickBookHelper.GetQuickBookInvoiceById(servicecontext, quickBookWebHookEvent.QuickBookId);
+                        List<JobTicketInvoiceDetail> jobTicketInvoiceDetailsBKP = new();
                         if (qbInvoice != null)
                         {
                             var customerQbId = qbInvoice?.CustomerRef?.Value;
@@ -2880,6 +3083,7 @@ namespace Rogue.API.Repository
                                     doc.DeleteImages(deletedlist, ImageTypeEnum.FTInvoicePDF, _hostingEnvironment);
 
                                 List<JobTicketInvoiceDetail> jobTicketInvoiceDetails = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id).ToList();
+                                jobTicketInvoiceDetailsBKP = db.JobTicketInvoiceDetail.Where(p => p.JobTicketInvoiceId == jobTicketInvoice.Id).AsNoTracking().ToList();
                                 if (jobTicketInvoiceDetails != null && jobTicketInvoiceDetails.Count > 0)
                                 {
                                     db.JobTicketInvoiceDetail.RemoveRange(jobTicketInvoiceDetails);
@@ -2932,9 +3136,9 @@ namespace Rogue.API.Repository
                             jobTicketInvoice.CustomerEmail = qbInvoice.BillEmail?.Address;
                             jobTicketInvoice.BillingAddress = qbInvoice.BillAddr != null
                                 ? string.Join("\r\n", new[] {
-                                !string.IsNullOrWhiteSpace(qbInvoice.CustomerRef?.name?.Trim()) && qbInvoice.CustomerRef?.name?.Trim() != qbInvoice.BillAddr?.Line1?.Trim()
-                                    ? qbInvoice.CustomerRef?.name?.Trim()
-                                    : null,
+                                //!string.IsNullOrWhiteSpace(qbInvoice.CustomerRef?.name?.Trim()) && qbInvoice.CustomerRef?.name?.Trim() != qbInvoice.BillAddr?.Line1?.Trim()
+                                //    ? qbInvoice.CustomerRef?.name?.Trim()
+                                //    : null,
                                 qbInvoice.BillAddr?.Line1?.Trim(),
                                 qbInvoice.BillAddr?.Line2?.Trim(),
                                 qbInvoice.BillAddr?.Line3?.Trim(),
@@ -2945,8 +3149,8 @@ namespace Rogue.API.Repository
                                 qbInvoice.BillAddr?.PostalCode?.Trim()
                                 }.Where(value => !string.IsNullOrWhiteSpace(value)))
                                 : "";
-                            jobTicketInvoice.DepartmentValue = qbInvoice?.DepartmentRef?.Value;
-                            jobTicketInvoice.DepartmentName = qbInvoice?.DepartmentRef?.name;
+                            //jobTicketInvoice.DepartmentValue = qbInvoice?.DepartmentRef?.Value;
+                            //jobTicketInvoice.DepartmentName = qbInvoice?.DepartmentRef?.name;
                             jobTicketInvoice.BillAddrId = qbInvoice?.BillAddr?.Id;
                             jobTicketInvoice.ShipAddrId = qbInvoice?.ShipAddr?.Id;
                             jobTicketInvoice.SalesTermValue = qbInvoice?.SalesTermRef?.Value;
@@ -2954,8 +3158,7 @@ namespace Rogue.API.Repository
                             jobTicketInvoice.QuickBookStatus = Convert.ToInt32(qbInvoice?.status);
 
                             var taxdetail = qbInvoice.TxnTaxDetail?.TaxLine?[0]?.AnyIntuitObject as TaxLineDetail;
-
-                            jobTicketInvoice.SalesTaxId = GetSalesTaxId(taxdetail?.TaxRateRef?.Value);
+                            jobTicketInvoice.SalesTaxId = GetSalesTaxId(taxdetail?.TaxRateRef.Value);
                             jobTicketInvoice.TaxRateRefValue = taxdetail?.TaxRateRef?.Value;
                             jobTicketInvoice.TaxRateRefAmount = qbInvoice.TxnTaxDetail?.TaxLine?[0]?.Amount;
                             jobTicketInvoice.TaxRateRefPercent = taxdetail?.TaxPercent;
@@ -2963,7 +3166,7 @@ namespace Rogue.API.Repository
                             jobTicketInvoice.CurrencyRefName = qbInvoice.CurrencyRef?.name;
                             jobTicketInvoice.OrderBy = Convert.ToString(qbInvoice.CustomField?.Where(p => p.Name.ToUpper() == "ORDERED BY")?.FirstOrDefault()?.AnyIntuitObject);
                             jobTicketInvoice.Lease = Convert.ToString(qbInvoice.CustomField?.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
-                            jobTicketInvoice.AFE = Convert.ToString(qbInvoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
+                            jobTicketInvoice.AFE = Convert.ToString(qbInvoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE")?.FirstOrDefault()?.AnyIntuitObject);
                             jobTicketInvoice.Tag = qbInvoice.Tag != null ? string.Join(",", qbInvoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
                             jobTicketInvoice.InvoiceDate = qbInvoice.TxnDate;
                             jobTicketInvoice.DueDate = qbInvoice.DueDate;
@@ -2977,7 +3180,7 @@ namespace Rogue.API.Repository
 
                             //jobTicketInvoice.IsStandalone = true; TODO : Need To discuss
                             jobTicketInvoice.InvoiceFileType = (int)InvoiceFileTypeEnum.FieldTicketSummary;
-                            jobTicketInvoice.DepertmentId = GetDepartmentIdByQbId(qbInvoice.DepartmentRef != null ? qbInvoice.DepartmentRef?.Value : "");
+                            //jobTicketInvoice.DepertmentId = GetDepartmentIdByQbId(qbInvoice.DepartmentRef != null ? qbInvoice.DepartmentRef?.Value : "");
                             jobTicketInvoice.QuickBookInvoiceId = qbInvoice.Id;
                             jobTicketInvoice.SyncToken = qbInvoice.SyncToken;
                             jobTicketInvoice.IsQuickBookInvoice = true;
@@ -3041,15 +3244,24 @@ namespace Rogue.API.Repository
                                         LineNum = Convert.ToInt64(line.LineNum)
                                     };
 
+                                    var jobTicketInvoiceDetailItemBKP = jobTicketInvoiceDetailsBKP.FirstOrDefault(p => p.ItemId == invoiceDetail.ItemId);
+
+                                    if(jobTicketInvoiceDetailItemBKP != null)
+                                    {
+                                        invoiceDetail.UOMId = jobTicketInvoiceDetailItemBKP.UOMId;
+                                        invoiceDetail.UOMName = jobTicketInvoiceDetailItemBKP.UOMName;
+                                        invoiceDetail.JobTicketId = jobTicketInvoiceDetailItemBKP.JobTicketId;
+                                    }
+
+
                                     db.JobTicketInvoiceDetail.Add(invoiceDetail);
-                                    //}
                                 }
                                 else if (line.DetailType == LineDetailTypeEnum.DiscountLineDetail &&
                                     line.AnyIntuitObject is DiscountLineDetail discountLineDetail)
                                 {
-                                    jobTicketInvoice.Discount = line.Amount;
+                                    //jobTicketInvoice.Discount = line.Amount;
+                                    jobTicketInvoice.Discount = discountLineDetail.PercentBased ? discountLineDetail.DiscountPercent : line.Amount;
                                     jobTicketInvoice.DiscountType = discountLineDetail.PercentBased ? (int)DiscountType.DiscountPercentage : (int)DiscountType.DiscountValue;
-
                                 }
                                 else if (line.DetailType == LineDetailTypeEnum.SubTotalLineDetail &&
                                    line.AnyIntuitObject is SubTotalLineDetail subTotalLineDetail)
@@ -5229,6 +5441,28 @@ namespace Rogue.API.Repository
             return response;
         }
 
+        public ApiResponseModel SyncQuickBookSalesTaxPeriodically()
+        {
+            try
+            {
+                var result = PullQuickBooksSalesTaxIntoDb();
+                return result ?? new ApiResponseModel
+                {
+                    Code = 500,
+                    Message = "Unexpected null result from PullQuickBooksSalesTaxIntoDb"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"QuickbookRepository SyncQuickBookSalesTaxPeriodically - {ex}");
+                return new ApiResponseModel
+                {
+                    Code = (int)HttpStatusCode.InternalServerError,
+                    Message = "Error while syncing Sales Taxes."
+                };
+            }
+        }
+
         public ApiResponseModel SyncQuickBookExpensePeriodically()
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -5830,7 +6064,7 @@ namespace Rogue.API.Repository
                         jobTicketInvoice.Lease = Convert.ToString(invoice.CustomField.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.AFE_LOE_PO = Convert.ToString(invoice.CustomField.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Tags = invoice.Tag != null ? string.Join(",", invoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
-                        jobTicketInvoice.InvoiceDate = invoice.TxnDate;
+                        jobTicketInvoice.InvoiceDate = invoice.TxnDate; 
                         jobTicketInvoice.DueDate = invoice.DueDate;
                         jobTicketInvoice.Description = invoice.PrivateNote;
                         //jobTicketInvoice.SubTotal = (decimal)invoice.;//TODO
@@ -6038,7 +6272,7 @@ namespace Rogue.API.Repository
 
                     jobTicketInvoice.OrderBy = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "ORDERED BY")?.FirstOrDefault()?.AnyIntuitObject);
                     jobTicketInvoice.Lease = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
-                    jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
+                    jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE")?.FirstOrDefault()?.AnyIntuitObject);
                     jobTicketInvoice.Tag = invoice.Tag != null ? string.Join(",", invoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
                     jobTicketInvoice.InvoiceDate = invoice.TxnDate;
                     jobTicketInvoice.DueDate = invoice.DueDate;
@@ -6410,7 +6644,7 @@ namespace Rogue.API.Repository
                         jobTicketInvoice.CurrencyRefName = invoice.CurrencyRef?.name;
                         jobTicketInvoice.OrderBy = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "ORDERED BY")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Lease = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
-                        jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
+                        jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Tag = invoice.Tag != null ? string.Join(",", invoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
                         jobTicketInvoice.InvoiceDate = invoice.TxnDate;
                         jobTicketInvoice.DueDate = invoice.DueDate;
@@ -7471,7 +7705,7 @@ namespace Rogue.API.Repository
 
                         jobTicketInvoice.OrderBy = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "ORDERED BY")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Lease = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "LEASE")?.FirstOrDefault()?.AnyIntuitObject);
-                        jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE/LOE/PO")?.FirstOrDefault()?.AnyIntuitObject);
+                        jobTicketInvoice.AFE = Convert.ToString(invoice.CustomField?.Where(p => p.Name.ToUpper() == "AFE")?.FirstOrDefault()?.AnyIntuitObject);
                         jobTicketInvoice.Tag = invoice.Tag != null ? string.Join(",", invoice.Tag.Select(t => Convert.ToString(t))) : string.Empty;
                         jobTicketInvoice.InvoiceDate = invoice.TxnDate;
                         jobTicketInvoice.DueDate = invoice.DueDate;

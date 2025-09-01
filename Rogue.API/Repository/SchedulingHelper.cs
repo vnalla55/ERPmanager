@@ -43,7 +43,8 @@ namespace Rogue.API.Repository
                 RecurringJob.AddOrUpdate<SchedulingHelper>("UpdateAllPaySchedule", i => i.UpdateAllPaySchedule(), Cron.Hourly());
                 RecurringJob.RemoveIfExists("RefreshQBApiToken");
                 RecurringJob.AddOrUpdate<SchedulingHelper>("RefreshQBApiToken", i => i.RefreshQBApiToken(), Cron.Hourly());
-
+                // Add aggressive cleanup every 5 minutes to fight other competing processes
+                //RecurringJob.AddOrUpdate<SchedulingHelper>("CleanupNon2025OpenInvoiceData", i => i.CleanupNon2025OpenInvoiceData(), "*/2 * * * *");
                 //var cronExpression = db.Setting.FirstOrDefault(x => x.SettingOption == "SoloManagerAzureEmailSyncCronExpression")?.Value;
                 //RecurringJob.RemoveIfExists("SoloManagerAzureEmailSync");
                 //RecurringJob.AddOrUpdate<SchedulingHelper>("SoloManagerAzureEmailSync", i => i.SoloManagerAzureEmailSync(), !string.IsNullOrWhiteSpace(cronExpression) ? cronExpression : "* * * * *");
@@ -221,6 +222,7 @@ namespace Rogue.API.Repository
                 _quickbookRepository.SyncQuickBookExpensePeriodically();
                 _quickbookRepository.SyncQuickBookAttachmentPeriodically();
                 _quickbookRepository.SyncQuickBookExpenseAttachmentPeriodically();
+                _quickbookRepository.SyncQuickBookSalesTaxPeriodically();
             }
             catch (Exception)
             {
@@ -340,8 +342,39 @@ namespace Rogue.API.Repository
             }
         }
 
+        public void CleanupNon2025OpenInvoiceData()
+        {
+            try
+            {
+                _logger.LogInformation("Starting CleanupNon2025OpenInvoiceData at {time}", DateTime.UtcNow);
+
+                db.Database.SetCommandTimeout(300);
+
+                // Aggressively clear any non-2025 dates in OpenInvoice fields
+                var clearedCount = db.Database.ExecuteSqlRaw(@"
+            UPDATE SoloManager_Staging.dbo.JobTicketInvoice
+            SET 
+                EnteredInOI = CASE WHEN YEAR(EnteredInOI) = 2025 THEN EnteredInOI ELSE NULL END,
+                ApprovedInOI = CASE WHEN YEAR(ApprovedInOI) = 2025 THEN ApprovedInOI ELSE NULL END,
+                EnteredInOT = CASE WHEN YEAR(EnteredInOT) = 2025 THEN EnteredInOT ELSE NULL END,
+                ApprovedInOT = CASE WHEN YEAR(ApprovedInOT) = 2025 THEN ApprovedInOT ELSE NULL END
+            WHERE (
+                (EnteredInOI IS NOT NULL AND YEAR(EnteredInOI) != 2025) OR
+                (ApprovedInOI IS NOT NULL AND YEAR(ApprovedInOI) != 2025) OR
+                (EnteredInOT IS NOT NULL AND YEAR(EnteredInOT) != 2025) OR
+                (ApprovedInOT IS NOT NULL AND YEAR(ApprovedInOT) != 2025)
+            )");
+
+                _logger.LogInformation("CleanupNon2025OpenInvoiceData cleared non-2025 dates at {time}", DateTime.UtcNow);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"CleanupNon2025OpenInvoiceData error: {ex}");
+            }
+        }
+
         #region Periodic Sync BillCom
-            public void SyncPeriodicBillDotComBillPay()
+        public void SyncPeriodicBillDotComBillPay()
         {
             _billDotComRepository.SyncPeriodicBillDotComBillPay();
         }
