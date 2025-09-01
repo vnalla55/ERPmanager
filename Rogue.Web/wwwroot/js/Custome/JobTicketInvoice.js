@@ -1047,13 +1047,13 @@ function CalculateDiscount(that) {
 
         if (discountType == "0") {
             var disc = ((parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) * Discount) / 100);
-            $(that).closest('.MultipleInvoices').find(".lblDiscount").text("$ -" + disc.toFixed(2));
+            $(that).closest('.MultipleInvoices').find(".lblDiscount").text("-$ " + disc.toFixed(2));
             $(that).closest('.MultipleInvoices').find(".lblGrandTotal").text("$ " + (parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) - disc).toFixed(2));
             $(that).closest('.MultipleInvoices').find(".GrandTotal").val((parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) - disc));
             $(that).closest('.MultipleInvoices').find(".TotalDiscount").val(disc);
         }
         else {
-            $(that).closest('.MultipleInvoices').find(".lblDiscount").text("$ -" + Discount.toFixed(2));
+            $(that).closest('.MultipleInvoices').find(".lblDiscount").text("-$ " + Discount.toFixed(2));
             $(that).closest('.MultipleInvoices').find(".lblGrandTotal").text("$ " + (parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) - Discount).toFixed(2));
             $(that).closest('.MultipleInvoices').find(".GrandTotal").val((parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) - Discount));
             $(that).closest('.MultipleInvoices').find(".TotalDiscount").val(Discount);
