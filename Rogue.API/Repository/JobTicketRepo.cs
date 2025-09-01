@@ -10113,7 +10113,7 @@ namespace Rogue.API.Repository
                         // Check if the file exist or not 
                         if (!File.Exists(imageFullPath))
                         {
-                            var PrintFileName = new Guid();
+                            var PrintFileName = Guid.NewGuid();
                             jobTicketdata.JobTicketPdf = PrintFileName.ToString() + ".pdf";
 
                             db.Entry(jobTicketdata).State = EntityState.Modified;
