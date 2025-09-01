@@ -209,6 +209,13 @@
                     onclick="document.getElementById('file-input-@index').click();"
                     title="Add Images">
                 <i class="fas fa-camera"></i> Upload Images
+            </button>  
+            <button type="button"
+                    class="btn btn-secondary btn-sm"
+                    id="add-img-btn-@index"
+                    onclick="OpenGalleryModal(`@Model.ServiceId`,`@index`);"
+                    title="Browse Gallery">
+                <i class="fas fa-camera"></i> Browse Gallery
             </button>
 
             <div id="images-container-@index" class="uploaded-images-list">

@@ -821,7 +821,7 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetEffectiveImageCount(Guid itemCodeId, string afeNumber)
+        public IActionResult GefstEffectiveImageCount(Guid itemCodeId, string afeNumber)
         {
             try
             {
@@ -6920,6 +6920,41 @@ namespace Rogue.Web.Controllers
             catch (Exception ex)
             {
                 _logger.LogError($"JobTicketController - RephraseDescription {ex.Message}");
+                return Json(new { success = false, message = "Internal server error." });
+            }
+        }
+
+        public IActionResult FetchServiceImagesForModal(string afeNo, string serviceId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(afeNo))
+                    return Json(new { success = false, message = "AfeNo cannot be empty." });  
+                
+                if (string.IsNullOrWhiteSpace(serviceId))
+                    return Json(new { success = false, message = "ServiceId cannot be empty." });
+
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                response = _apiHelper.GetAsync(
+                    $"JobTicket/FetchServiceImagesForModal?afeNo={afeNo}&serviceId={serviceId}", tokenValue
+                );
+
+                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+                {
+                    string imageData = response.Data.ToString();
+                    return Json(new { success = true, imageData });
+                }
+                else
+                {
+                    return Json(new { success = false, message = response.Message });
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController - FetchServiceImagesForModal {ex.Message}");
                 return Json(new { success = false, message = "Internal server error." });
             }
         }

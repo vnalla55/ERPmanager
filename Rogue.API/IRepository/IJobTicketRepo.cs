@@ -817,5 +817,6 @@ namespace Rogue.API.IRepository
         EffectiveImageCountDto GetEffectiveImageCount(Guid itemCodeId, string afeNumber);
         ApiResponseModel TranslateDescription(string description, string targetLanguage);
         ApiResponseModel RephraseDescription(string description);
+        ApiResponseModel FetchServiceImagesForModal(string afeNo, string serviceId);
     }
 }

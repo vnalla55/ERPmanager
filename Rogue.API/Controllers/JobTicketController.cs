@@ -3880,5 +3880,24 @@ namespace Rogue.API.Controllers
 
             return StatusCode(response.Code, response);
         }
+
+        [HttpGet]
+        [Route("FetchServiceImagesForModal")]
+        public IActionResult FetchServiceImagesForModal(string afeNo, string serviceId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                response = _jobTicketRepo.FetchServiceImagesForModal(afeNo, serviceId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController FetchServiceImagesForModal - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = CommonString.InternalServerError;
+            }
+
+            return StatusCode(response.Code, response);
+        }
     }
 }
