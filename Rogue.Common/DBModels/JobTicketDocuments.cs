@@ -24,5 +24,7 @@ namespace Rogue.Common.DBModels
         public Nullable<DateTime> UpdatedDate { get; set; }
         public string IsTimestamp { get; set; }
         public string Tags { get; set; }
+        public Guid? DocAFEId { get; set; }
+        public string DocAFENumber { get; set; }
     }
 }

@@ -7,7 +7,7 @@ function expandOnFocus(textarea) {
     autoResize(textarea); // Auto expand immediately on focus
 }
 $(document).ready(function () {
-   
+
 
     $('.auto-resize').each(function () {
         autoResize(this);
@@ -27,7 +27,7 @@ $(document).ready(function () {
         format: 'MM/DD/YYYY'
     });
 
-    
+
 });
 
 function InvoiceStatusFilter(element) {
@@ -650,13 +650,13 @@ $(document).on("submit", "#formJobTicketInvoiceSave", function (e) {
                 var saveArrayIndex = 0;
                 $("#documents .lstDoc").each(function () {
                     //if ($(this).find(".IsEdit").length > 0) {
-                        var docid = $(this).find(".DocumentId").val();
-                        var filename = $(this).find(".FileName").val();
-                        var isChecked = $(this).find("input[type='checkbox']").is(":checked") ? true : false;
-                        arr.push({ name: "InvoiceDocument[" + saveArrayIndex + "].DocumentId", value: docid });
-                        arr.push({ name: "InvoiceDocument[" + saveArrayIndex + "].FileName", value: filename });
-                        arr.push({ name: "InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
-                        saveArrayIndex++;
+                    var docid = $(this).find(".DocumentId").val();
+                    var filename = $(this).find(".FileName").val();
+                    var isChecked = $(this).find("input[type='checkbox']").is(":checked") ? true : false;
+                    arr.push({ name: "InvoiceDocument[" + saveArrayIndex + "].DocumentId", value: docid });
+                    arr.push({ name: "InvoiceDocument[" + saveArrayIndex + "].FileName", value: filename });
+                    arr.push({ name: "InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
+                    saveArrayIndex++;
                     //}
                 })
                 for (var i = 0; i < fileCollection.length; i++) {
@@ -936,7 +936,7 @@ function TotalCalculation(that) {
         Tax = (totalCost * SalesTaxAmount) / 100;
 
         // Update the UI
-        $(that).closest("tr").find(".Tax").val(parseFloat(Tax).toFixed(2)); 
+        $(that).closest("tr").find(".Tax").val(parseFloat(Tax).toFixed(2));
         $(that).closest("tr").find(".Total").val(totalCost.toFixed(2));
 
         var subTotal = 0;
@@ -974,9 +974,9 @@ function TotalCalculation(that) {
 
         //if ($("#IsStandalone").val() == 'False') {
         $("#hdnSalesTaxAmount").text(tax.toFixed(3));
-            $("#lblTaxTotal").text(tax.toFixed(3));
-            $("#TaxTotal").val(tax.toFixed(2));
-       // }
+        $("#lblTaxTotal").text(tax.toFixed(3));
+        $("#TaxTotal").val(tax.toFixed(2));
+        // }
         $("#lblTotal").text((subTotal + tax).toFixed(2));
         $("#Total").val((subTotal + tax).toFixed(2));
         if ($("#IsStandalone").val() == 'True') {
@@ -1047,13 +1047,13 @@ function CalculateDiscount(that) {
 
         if (discountType == "0") {
             var disc = ((parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) * Discount) / 100);
-            $(that).closest('.MultipleInvoices').find(".lblDiscount").text("$ -" + disc.toFixed(2));
+            $(that).closest('.MultipleInvoices').find(".lblDiscount").text("-$ " + disc.toFixed(2));
             $(that).closest('.MultipleInvoices').find(".lblGrandTotal").text("$ " + (parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) - disc).toFixed(2));
             $(that).closest('.MultipleInvoices').find(".GrandTotal").val((parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) - disc));
             $(that).closest('.MultipleInvoices').find(".TotalDiscount").val(disc);
         }
         else {
-            $(that).closest('.MultipleInvoices').find(".lblDiscount").text("$ -" + Discount.toFixed(2));
+            $(that).closest('.MultipleInvoices').find(".lblDiscount").text("-$ " + Discount.toFixed(2));
             $(that).closest('.MultipleInvoices').find(".lblGrandTotal").text("$ " + (parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) - Discount).toFixed(2));
             $(that).closest('.MultipleInvoices').find(".GrandTotal").val((parseFloat($(that).closest('.MultipleInvoices').find(".AllTotal").val()) - Discount));
             $(that).closest('.MultipleInvoices').find(".TotalDiscount").val(Discount);
@@ -1083,7 +1083,7 @@ function CalculateDiscount(that) {
             $("#lblDiscount").text("-$ " + Discount.toFixed(2));
             $("#lblGrandTotal").text("$ " + ((SubTotal - Discount) + Tax).toFixed(2));
             $("#GrandTotal").val((parseFloat(((SubTotal - Discount) + Tax).toFixed(2))));
-            $("#TotalDiscount").val(Discount); 
+            $("#TotalDiscount").val(Discount);
         }
     }
 }
@@ -1572,13 +1572,13 @@ function RowWiseTaxCalculation(that) {
             $(this).find('.taxamount').text(parseFloat(tax).toFixed(2))
 
             //if ($("#IsStandalone").val() == 'True') {
-                if ($(this).closest('tr').find(".IsTaxApply").is(":checked")) {
-                    var taxtotal = parseFloat($(that).closest('.MultipleInvoices').find(".TaxTotal").val());
-                    var finalTax = taxtotal + tax;
-                    var finaltaxparse = parseFloat(finalTax).toFixed(2);
-                    $(that).closest('.MultipleInvoices').find(".lblTaxTotal").text(finaltaxparse);
-                    $(that).closest('.MultipleInvoices').find(".TaxTotal").val(finaltaxparse);
-                }
+            if ($(this).closest('tr').find(".IsTaxApply").is(":checked")) {
+                var taxtotal = parseFloat($(that).closest('.MultipleInvoices').find(".TaxTotal").val());
+                var finalTax = taxtotal + tax;
+                var finaltaxparse = parseFloat(finalTax).toFixed(2);
+                $(that).closest('.MultipleInvoices').find(".lblTaxTotal").text(finaltaxparse);
+                $(that).closest('.MultipleInvoices').find(".TaxTotal").val(finaltaxparse);
+            }
             //}
         });
 
@@ -1595,13 +1595,13 @@ function RowWiseTaxCalculation(that) {
             $(this).find('.taxamount').text(parseFloat(tax).toFixed(2))
 
             //if ($("#IsStandalone").val() == 'True') {
-                if ($(this).closest('tr').find(".IsTaxApply").is(":checked")) {
-                    var taxtotal = parseFloat($("#TaxTotal").val());
-                    var finalTax = taxtotal + tax;
-                    var finaltaxparse = parseFloat(finalTax).toFixed(2);
-                    $("#lblTaxTotal").text('$ ' + finaltaxparse);
-                    $("#TaxTotal").val(finaltaxparse);
-                }
+            if ($(this).closest('tr').find(".IsTaxApply").is(":checked")) {
+                var taxtotal = parseFloat($("#TaxTotal").val());
+                var finalTax = taxtotal + tax;
+                var finaltaxparse = parseFloat(finalTax).toFixed(2);
+                $("#lblTaxTotal").text('$ ' + finaltaxparse);
+                $("#TaxTotal").val(finaltaxparse);
+            }
             //}
         });
 
@@ -1738,7 +1738,7 @@ function RowWiseTaxApplyOrNotCalculation(that) {
         $("#Total").val(totalWithTax.toFixed(2));
 
         $("#lblGrandTotal").text('$ ' + grandtotal.toFixed(2));
-        $("#GrandTotal").val(grandtotal.toFixed(2));       
+        $("#GrandTotal").val(grandtotal.toFixed(2));
     }
 };
 
@@ -2035,44 +2035,43 @@ $(document).on("submit", "#formJobTicketInvoiceMultiSave", function (e) {
                         }
                     }
                 })
-                /* for (var i = 0; i < fileCollection.length; i++) {*/
-                $("#documents .lstDoc").each(function () {
-                    if ($(this).closest('.MultipleInvoices').length > 0) {
-                        var mainId = $('#' + $(this).closest('.MultipleInvoices').attr("id")).prev('input[name="JobTicketInvoiceViewModels.index"]').val();
-                        var isChecked = $(this).find("input[type='checkbox']").is(":checked") ? true : false;
-                        var fileName = $(this).find(".img-name").text().trim();
-                        const file = fileCollection.find(f => f.name === fileName);
-                        if (file) {
-                            arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].file", value: file, type: "file" });
-                            arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
+                for (var i = 0; i < fileCollection.length; i++) {
+                    //arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].file", value: file, type: "file" });
+                    $("#documents .lstDoc").each(function () {
+                        if ($(this).closest('.MultipleInvoices').length > 0) {
+                            var mainId = $('#' + $(this).closest('.MultipleInvoices').attr("id")).prev('input[name="JobTicketInvoiceViewModels.index"]').val();
+                            var isChecked = $(this).find("input[type='checkbox']").is(":checked") ? true : false;
+                            if ($(this).find(".img-name").text().trim() == fileCollection[i].name.trim()) {
+                                arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
+                                arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
+                            }
+                            else {
+                                if ($(this).find(".img-name").text() != undefined && $(this).find(".img-name").text() != '') {
+                                    arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
+                                    arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].OriginalFileName", value: $(this).find(".OriginalFileName").val() });
+                                    arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].FileName", value: $(this).find(".FileName").val() });
+                                }
+                            }
                         }
                         else {
-                            if ($(this).find(".img-name").text() != undefined && $(this).find(".img-name").text() != '') {
+                            var isChecked = $(this).find("input[type='checkbox']").is(":checked") ? true : false;
+                            if ($(this).find(".img-name").text().trim() == fileCollection[i].name.trim()) {
+                                arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
                                 arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
                                 arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].OriginalFileName", value: $(this).find(".OriginalFileName").val() });
                                 arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].FileName", value: $(this).find(".FileName").val() });
                             }
-                        }
-                    }
-                    else {
-                        var isChecked = $(this).find("input[type='checkbox']").is(":checked") ? true : false;
-                        if ($(this).find(".img-name").text().trim() == fileCollection[i].name.trim()) {
-                            arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].file", value: fileCollection[i], type: "file" });
-                            arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
-                            arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].OriginalFileName", value: $(this).find(".OriginalFileName").val() });
-                            arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].FileName", value: $(this).find(".FileName").val() });
-                        }
-                        else {
-                            if ($(this).find(".img-name").text() != undefined && $(this).find(".img-name").text() != '') {
-                                arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
-                                arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].OriginalFileName", value: $(this).find(".OriginalFileName").val() });
-                                arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].FileName", value: $(this).find(".FileName").val() });
+                            else {
+                                if ($(this).find(".img-name").text() != undefined && $(this).find(".img-name").text() != '') {
+                                    arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].IsAttachToEmail", value: isChecked });
+                                    arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].OriginalFileName", value: $(this).find(".OriginalFileName").val() });
+                                    arr.push({ name: "JobTicketInvoiceViewModels[" + mainId + "].InvoiceDocument[" + saveArrayIndex + "].FileName", value: $(this).find(".FileName").val() });
+                                }
                             }
                         }
-                    }
-                })
-                saveArrayIndex++;
-                //}
+                    })
+                    saveArrayIndex++;
+                }
                 arr.push({ name: "IsSaveAndSend", value: issaveAsSend, type: "bool" });
                 return true;
             }

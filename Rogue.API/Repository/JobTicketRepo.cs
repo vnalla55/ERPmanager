@@ -10113,7 +10113,7 @@ namespace Rogue.API.Repository
                         // Check if the file exist or not 
                         if (!File.Exists(imageFullPath))
                         {
-                            var PrintFileName = new Guid();
+                            var PrintFileName = Guid.NewGuid();
                             jobTicketdata.JobTicketPdf = PrintFileName.ToString() + ".pdf";
 
                             db.Entry(jobTicketdata).State = EntityState.Modified;
@@ -17937,6 +17937,43 @@ namespace Rogue.API.Repository
                         response.Message = "Cohere API error: " + json;
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo RephraseDescription - {ex}");
+                response.Code = (int)HttpStatusCode.InternalServerError;
+                response.Message = "Rephrasing failed.";
+            }
+
+            return response;
+        }
+
+        public ApiResponseModel FetchServiceImagesForModal(string afeNo, string serviceId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            string domainURL = _options.BaseAPIURL;
+            SaveDoc doc = new SaveDoc();
+            try
+            {
+                var jobTicketRespDocuments = db.JobTicketDocuments
+                    .Where(jtd => jtd.DocAFENumber == afeNo && jtd.ItemCodeId == Guid.Parse(serviceId))
+                    .Select(jtd => new {
+                        jtd.DocumentId,
+                        ImageFullPath = domainURL + doc.GetImageURL(jtd.FileName, ImageTypeEnum.JobTicketDocuments),
+                        FileName = jtd.FileName, 
+                        jtd.Latitude,
+                        jtd.Longitude,
+                        jtd.CityStateZip,
+                        jtd.Street,
+                        jtd.Country,
+                        jtd.IsTimestamp,
+                        jtd.FormattedDate,
+                        jtd.JobTicketId
+                    }).ToList();
+
+                response.Code = (int)HttpStatusCode.OK;
+                response.Data = jobTicketRespDocuments;
+                    
             }
             catch (Exception ex)
             {

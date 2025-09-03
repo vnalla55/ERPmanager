@@ -50,7 +50,6 @@
                                                         @Html.HiddenFor(p => p.Id, new { @class = "Id" })
                                                         @Html.HiddenFor(p => p.SubTotal, new { @class = "SubTotal" })
                                                         @Html.HiddenFor(p => p.TaxTotal, new { @class = "TaxTotal" })
-                                                        @Html.HiddenFor(p => p.Total, new { @class = "AllTotal" })
                                                         @Html.HiddenFor(p => p.GrandTotal, new { @class = "GrandTotal" })
                                                         @Html.HiddenFor(p => p.IsStandalone, new { @class = "IsStandalone" }) *@
                                                         @if (!Model.IsDuplicateInvoice)
@@ -65,6 +64,7 @@
                                                         @Html.Hidden("IsStandalone", Model.IsStandalone, new { id = "IsStandalone", name = "IsStandalone",  @class = "IsStandalone" })
                                                         @Html.Hidden("SalesTaxAmount", Model.SalesTaxAmount, new { id = "SalesTaxAmount", name = "SalesTaxAmount", @class = "SalesTaxAmount" })
                                                         @Html.Hidden("SalesTaxPercentage", Model.SalesTaxPercentage, new { id = "SalesTaxPercentage", name = "SalesTaxPercentage", @class = "SalesTaxPercentage" })
+                                                        @Html.HiddenFor(p => p.Total, new { @class = "AllTotal" })
 
                                                         <div class="form-group position-relative">
                                                             <label for="exampleInputEmail1">
@@ -548,7 +548,7 @@
 
                                                             <div class="row col-md-5 lstDoc" attr-mainId="@Model.TabIndex">
                                                                 <!-- Document Name and Actions -->
-                                                                <div class="row col-md-12" style="margin-left:10px">
+                                                                <div class="row col-md-12 IsEdit" style="margin-left:10px">
                                                                     &emsp;
                                                                     @if (Model.InvoiceDocument[j].IsAttachToEmail)
                                                                     {

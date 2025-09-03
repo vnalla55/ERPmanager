@@ -17,6 +17,7 @@ using System.Threading.Tasks;
 using System.Text;
 using Rogue.Common.DBModels;
 using DocumentFormat.OpenXml.Office2016.Excel;
+using System.IO;
 
 namespace Rogue.Web.Controllers
 {
@@ -46,6 +47,17 @@ namespace Rogue.Web.Controllers
                 var data = JsonConvert.SerializeObject(request, Formatting.Indented);
 
                 response = _apiHelper.PostAsync("PhotoLibrary/GetImagesByFilters", data, tokenValue);
+
+                ViewBag.BranchLocationId = request.BranchLocationId;
+                ViewBag.AFENumberId = request.AFENumberId; 
+                ViewBag.JobTicketId = request.JobTicketId;
+                ViewBag.CustomerId = request.CustomerId;
+                ViewBag.ServiceItemId = request.ServiceItemId;
+                ViewBag.StartDate = request.StartDate;
+                ViewBag.EndDate = request.EndDate;
+                ViewBag.PageNumber = request.PageNumber;
+                ViewBag.Tag = request.Tag;
+
 
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
@@ -161,8 +173,7 @@ namespace Rogue.Web.Controllers
                 _logger.LogError($"PhotoLibraryController - FillAFEMappingData  {ex.Message}");
                 return Json(response);
             }
-        }
-
+        } 
 
         [HttpPost]
         public async Task<IActionResult> SaveCanvas([FromBody] CanvasModel model)
@@ -172,22 +183,22 @@ namespace Rogue.Web.Controllers
             {
                 string requestBody = JsonConvert.SerializeObject(model);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.PostAsync("PhotoLibrary/SaveCanvas", requestBody, tokenValue); 
+                response = _apiHelper.PostAsync("PhotoLibrary/SaveCanvas", requestBody, tokenValue);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PhotoLibraryController - SaveCanvas  {ex.Message}"); 
+                _logger.LogError($"PhotoLibraryController - SaveCanvas  {ex.Message}");
             }
             return Json(response);
         }
 
         [HttpPost]
         public async Task<IActionResult> SaveTags(PhotoTagModel model)
-          {
+        {
             ApiResponseModel response = new ApiResponseModel();
             if (model == null)
             {
-                response.Code = (int) HttpStatusCode.BadRequest;
+                response.Code = (int)HttpStatusCode.BadRequest;
                 return Json(response);
             }
 
@@ -205,18 +216,18 @@ namespace Rogue.Web.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetTagsByDocumentId(long documentId)
+        public async Task<IActionResult> GetTagsAndCommentsByDocumentId(long documentId)
         {
             ApiResponseModel response = new ApiResponseModel();
-             
+
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/GetTagsByDocumentId?documentId=" + documentId, tokenValue);
+                response = _apiHelper.GetAsync("PhotoLibrary/GetTagsAndCommentsByDocumentId?documentId=" + documentId, tokenValue);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PhotoLibraryController - GetImageByDocumentId  {ex.Message}");
+                _logger.LogError($"PhotoLibraryController - GetTagsAndCommentsByDocumentId  {ex.Message}");
             }
             return Json(response);
         }
@@ -229,7 +240,7 @@ namespace Rogue.Web.Controllers
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("PhotoLibrary/SearchTagsByTxt?q=" + q+"&page="+page, tokenValue);
+                response = _apiHelper.GetAsync("PhotoLibrary/SearchTagsByTxt?q=" + q + "&page=" + page, tokenValue);
             }
             catch (Exception ex)
             {
@@ -237,5 +248,59 @@ namespace Rogue.Web.Controllers
             }
             return Json(response);
         }
+
+
+        [HttpGet]
+        public async Task<IActionResult> SearchJobTicketNo(string q, int page = 1)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("PhotoLibrary/SearchJobTicketNo?q=" + q + "&page=" + page, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - SearchJobTicketNo  {ex.Message}");
+            }
+            return Json(response);
+        } 
+
+        [HttpGet]
+        public async Task<IActionResult> GetUsersAsync([FromQuery] string txt)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.GetAsync("PhotoLibrary/GetUsers?txt=" + txt, tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - GetUsersAsync  {ex.Message}");
+            }
+            return Json(response);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SaveCommentAsync([FromBody] CommentModel request)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+
+            try
+            {
+                request.CreatedBy = UserSession.UserID.ToString();
+                string requestBody = JsonConvert.SerializeObject(request);
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                response = _apiHelper.PostAsync("PhotoLibrary/SaveComment", requestBody , tokenValue);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"PhotoLibraryController - SaveComment  {ex.Message}");
+            }
+            return Json(response);
+        } 
     }
 }
