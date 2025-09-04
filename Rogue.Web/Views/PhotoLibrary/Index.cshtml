@@ -1109,6 +1109,8 @@
                 $('#filterForm')[0].reset();
                 $('.select2').val(null).trigger('change.select2');
                 //fetchFilteredPhotos();
+                 $('#StartDate').val('');
+                 $('#EndDate').val('');
                 applyFilters();
             });
 
@@ -1907,7 +1909,7 @@
             const branchId = document.getElementById("BranchLocationId").value;
             const customerId = document.getElementById("CustomerId").value;
             const afeId = document.getElementById("AFEProjectNumberID")?.value || "";
-            const serviceItemId = document.getElementById("ServiceItemId")?.value || "";
+            const serviceItemId = document.getElementById("ServiceItemID")?.value || "";
             const jobTicketId = $('.select2JobTicketNo').val() ? $('.select2JobTicketNo').val().join(',') : '';
             const tag = $('#Tags').val() ? $('#Tags').val().join(',') : '';
             const startDate = document.getElementById("StartDate")?.value || "";
