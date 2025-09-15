@@ -247,6 +247,10 @@ namespace Rogue.Common.Models
         public bool isbundle { get; set; }
         public Nullable<long> itemclassid { get; set; }
         public string ItemName { get; set; }
+        public Guid UOMId { get; set; }
+        public string UOMName { get; set; }
+        public decimal Price { get; set; }
+        public bool IsTaxable { get; set; }
     }
 
     public class ItemCodePaginationModel

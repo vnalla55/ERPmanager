@@ -4547,11 +4547,15 @@ namespace Rogue.API.Repository
                 }
 
                 // Fetch matching item codes by title name
+                var titleNameLower = employeeTitle.EmployeeTitleName.Trim().ToLower();
                 var matchingItemCodes = db.ItemCode
                     .Where(p => p.Status == (int)StatusEnum.Active &&
                                 p.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
-                                p.ItemDescription != null &&
-                                p.ItemDescription.ToLower().Contains(employeeTitle.EmployeeTitleName.Trim().ToLower()))
+                                (
+                                    (p.ItemDescription != null && p.ItemDescription.ToLower().Contains(titleNameLower)) ||
+                                    (p.ItemCodeName != null && p.ItemCodeName.ToLower().Contains(titleNameLower)) ||
+                                    (p.ItemName != null && p.ItemName.ToLower().Contains(titleNameLower))
+                                ))
                     .ToList();
 
                 // Find matching item code that exists in the price sheet
@@ -4559,7 +4563,8 @@ namespace Rogue.API.Repository
                     .FirstOrDefault(ic => db.CustomerPriceSheetDetail.Any(cpd =>
                         cpd.ItemCodeId == ic.ItemCodeId &&
                         cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId &&
-                        !cpd.IsDeleted));
+                        !cpd.IsDeleted &&
+                        cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved));
 
                 List<SelectListItem> customerUnits = new();
 
@@ -4572,13 +4577,20 @@ namespace Rogue.API.Repository
                                            uom.PriceListTypeId == (int)UOMPriceListTypeEnum.Customer &&
                                            cpd.CustomerPriceSheetId == customerPriceSheet.CustomerPriceSheetId &&
                                            cpd.ItemCodeId == matchedItemCode.ItemCodeId &&
-                                           !cpd.IsDeleted
+                                           !cpd.IsDeleted &&
+                                           cpd.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                      select new SelectListItem
                                      {
                                          Text = uom.UnitOfMeasureName,
                                          Value = uom.Id.ToString()
                                      }).Distinct().ToList();
                 }
+
+                // Debug logging
+                _logger.LogInformation($"Employee Title: {employeeTitle.EmployeeTitleName}");
+                _logger.LogInformation($"Matching Item Codes Found: {matchingItemCodes.Count}");
+                _logger.LogInformation($"Matched Item Code: {matchedItemCode?.ItemCodeName ?? "None"}");
+                _logger.LogInformation($"Customer Units Found: {customerUnits.Count}");
 
                 // Optional fallback logic if no UOMs found
                 // if (!customerUnits.Any())
@@ -4600,7 +4612,6 @@ namespace Rogue.API.Repository
                 return response;
             }
         }
-
         #region Helper Methods
 
         private List<SelectListItem> GetStandardCustomerUOMs(string[] standardUOMs)
