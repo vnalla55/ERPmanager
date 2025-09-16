@@ -2493,53 +2493,60 @@ namespace Rogue.API.Repository
                     .Select(c => c.CustomerName)
                     .FirstOrDefault();
 
-                // Find the customer's price sheet
-                var customerPriceSheetId = db.CustomerPriceSheet
-                    .Where(cps => cps.CustomerId == customerId && cps.Status == (int)StatusEnum.Active)
-                    .Select(cps => cps.CustomerPriceSheetId)
+                // Find parent category "Services Income - DFW"
+                var parentCategoryId = db.ItemCategory
+                    .Where(ic => ic.ItemCategoryName.Contains("Services Income - DFW"))
+                    .Select(ic => ic.ItemCategoryId)
                     .FirstOrDefault();
 
-                if (customerPriceSheetId == Guid.Empty)
+                // Customer-specific category
+                var categoryId = db.ItemCategory
+                    .Where(ic => ic.ItemCategoryName == customerName && ic.ParentCategoryId == parentCategoryId)
+                    .Select(ic => ic.ItemCategoryId)
+                    .FirstOrDefault();
+
+                var fleetCategoryId = db.ItemCategory
+                .Where(ic => ic.ItemCategoryName == "Fleet")
+                .Select(ic => ic.ItemCategoryId)
+                .FirstOrDefault();
+
+                // Filter ItemCode based on allowed categories
+                var query = db.ItemCode.Where(dt =>
+                    dt.Status == (int)StatusEnum.Active &&
+                    (dt.Type.HasValue ? dt.Type != (int)Intuit.Ipp.Data.ItemTypeEnum.Group : false));
+
+                var allowedCategoryIds = new List<long>();
+                if (categoryId > 0)
+                    allowedCategoryIds.Add(categoryId);
+                if (fleetCategoryId > 0)
+                    allowedCategoryIds.Add(fleetCategoryId);
+
+                if (allowedCategoryIds.Any())
                 {
-                    response.Message = "No active price sheet found for customer";
-                    response.Data = new ItemCodePaginationModel { results = new List<ItemCodeSelectListData>(), pagination = new { more = false } };
-                    return response;
+                    query = query.Where(dt => dt.ItemCategoryId.HasValue &&
+                                              allowedCategoryIds.Contains(dt.ItemCategoryId.Value));
                 }
 
-                // Get items from customer price sheet that are not deleted and approved
-                var query = from cpsd in db.CustomerPriceSheetDetail
-                            join ic in db.ItemCode on cpsd.ItemCodeId equals ic.ItemCodeId
-                            join uom in db.UOMforCustomerAndVendor on cpsd.UOMForCustomerAndVendorId equals uom.Id
-                            where cpsd.CustomerPriceSheetId == customerPriceSheetId
-                                  && cpsd.IsDeleted == false
-                                  && cpsd.ApprovedStatus == (int)ApprovedStatusEnum.Approved  // Only approved items
-                                  && ic.Status == (int)StatusEnum.Active
-                                  && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                                  && uom.Status == (int)StatusEnum.Active
-                                  && uom.ApprovedStatus == (int)ApprovedStatusEnum.Approved
-                            select new ItemCodeSelectListData
-                            {
-                                id = ic.ItemCodeId.ToString(),
-                                text = ic.ItemName ?? ic.ItemCodeName,
-                                ItemName = ic.ItemCodeName,
-                                isbundle = false,
-                                UOMId = uom.Id,
-                                UOMName = uom.UnitOfMeasureName,
-                                Price = cpsd.Price,
-                                IsTaxable = cpsd.Taxable == "Yes"
-                            };
+                // Projection
+                var combinedList = query
+                   .Select(dt => new ItemCodeSelectListData
+                   {
+                       id = dt.ItemCodeId.ToString(),
+                       text = dt.ItemName,
+                       ItemName = dt.ItemCodeName,
+                       isbundle = false
+                   });
 
-                // Apply search filter
                 if (!string.IsNullOrEmpty(searchTerm))
                 {
                     var lowerSearch = searchTerm.ToLower();
-                    query = query.Where(dt =>
+                    combinedList = combinedList.Where(dt =>
                         dt.ItemName.ToLower().Contains(lowerSearch) ||
                         dt.text.ToLower().Contains(lowerSearch));
                 }
 
-                var totalRecords = query.Count();
-                var itemClasses = query
+                var totalRecords = combinedList.Count();
+                var itemClasses = combinedList
                                   .OrderBy(dt => dt.text)
                                   .Skip((page - 1) * pageSize)
                                   .Take(pageSize)
@@ -2556,9 +2563,9 @@ namespace Rogue.API.Repository
             catch (Exception ex)
             {
                 _logger.LogError($"CustomerPriceSheetRepo GetItems - {ex}");
-                response.Data = new ItemCodePaginationModel { results = new List<ItemCodeSelectListData>(), pagination = new { more = false } };
+                response.Data = new List<ItemCodeSelectListData>();
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"GetItems failed: {ex.Message}";
+                response.Message = $"GetItems failed.";
             }
             return response;
         }
