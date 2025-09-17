@@ -2487,45 +2487,12 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                // Get the customer's name
-                var customerName = db.Customer
-                    .Where(c => c.CustomerId == customerId)
-                    .Select(c => c.CustomerName)
-                    .FirstOrDefault();
-
-                // Find parent category "Services Income - DFW"
-                var parentCategoryId = db.ItemCategory
-                    .Where(ic => ic.ItemCategoryName.Contains("Services Income - DFW"))
-                    .Select(ic => ic.ItemCategoryId)
-                    .FirstOrDefault();
-
-                // Customer-specific category
-                var categoryId = db.ItemCategory
-                    .Where(ic => ic.ItemCategoryName == customerName && ic.ParentCategoryId == parentCategoryId)
-                    .Select(ic => ic.ItemCategoryId)
-                    .FirstOrDefault();
-
-                var fleetCategoryId = db.ItemCategory
-                .Where(ic => ic.ItemCategoryName == "Fleet")
-                .Select(ic => ic.ItemCategoryId)
-                .FirstOrDefault();
 
                 // Filter ItemCode based on allowed categories
                 var query = db.ItemCode.Where(dt =>
                     dt.Status == (int)StatusEnum.Active &&
                     (dt.Type.HasValue ? dt.Type != (int)Intuit.Ipp.Data.ItemTypeEnum.Group : false));
 
-                var allowedCategoryIds = new List<long>();
-                if (categoryId > 0)
-                    allowedCategoryIds.Add(categoryId);
-                if (fleetCategoryId > 0)
-                    allowedCategoryIds.Add(fleetCategoryId);
-
-                if (allowedCategoryIds.Any())
-                {
-                    query = query.Where(dt => dt.ItemCategoryId.HasValue &&
-                                              allowedCategoryIds.Contains(dt.ItemCategoryId.Value));
-                }
 
                 // Projection
                 var combinedList = query
