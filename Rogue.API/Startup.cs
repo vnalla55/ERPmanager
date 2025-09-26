@@ -261,8 +261,8 @@ namespace Rogue.API
 							  IWebHostEnvironment env,
 							  ILoggerFactory loggerFactory, ISchedulingHelper schedulingHelper)
 		{
-			loggerFactory.AddFile(Configuration.GetSection("Logging:PathFormat").Value,
-				outputTemplate: Configuration.GetSection("Logging:OutputTemplate").Value);
+			loggerFactory.AddFile(Configuration.GetSection("Logging:File:PathFormat").Value,
+				outputTemplate: Configuration.GetSection("Logging:File:OutputTemplate").Value);
 
 			if (env.IsDevelopment())
 			{
