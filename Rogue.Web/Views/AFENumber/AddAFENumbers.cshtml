@@ -207,11 +207,25 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-sm-6 col-lg-4 col-lg-3" id="SubCustomerList">
+                                    <div class="col-sm-6 col-lg-4" id="SubCustomerList">
                                         <div class="form-group position-relative">
                                             <label for="SubCustomerId">Sub Customers</label>
                                             <div class="form-group">
-                                                @Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomer ?? new List<SelectListItem>(), "Value", "Text"), "-- Select --", new { @class = "form-control", @id = "SubCustomerId" })
+                                                @if (Model.HasSubCustomers && (Model.ListOfSubCustomer?.Any() ?? false))
+                                                {
+                                                    @Html.DropDownListFor(
+                                                    m => m.SubCustomerId,
+                                                                                        new SelectList(Model.ListOfSubCustomer, "Value", "Text", Model.SubCustomerId),
+                                                                                        "-- Select --",
+                                                                                        new { @class = "form-control", id = "SubCustomerId" })
+                                                                                        }
+                                                else
+                                                {
+                                                    @Html.DropDownListFor(
+                                                    m => m.SubCustomerId,
+                                                                                        new SelectList(new[] { new SelectListItem { Text = "No sub-customers for this customer", Value = "" } }, "Value", "Text"),
+                                                                                        htmlAttributes: new { @class = "form-control", id = "SubCustomerId", disabled = "disabled" })
+                                                                                        }
                                             </div>
                                         </div>
                                     </div>

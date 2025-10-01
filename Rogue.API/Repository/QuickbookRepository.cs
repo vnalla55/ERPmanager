@@ -1080,14 +1080,6 @@ namespace Rogue.API.Repository
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var syncSetting = db.Setting.FirstOrDefault(x => x.SettingOption == "SyncSoloToQbBranchLOcation")?.Value;
-                bool isSyncEnabled = !string.IsNullOrEmpty(syncSetting) && bool.Parse(syncSetting);
-                if (!isSyncEnabled)
-                {
-                    response.Message = "Branch location sync with QuickBooks is disabled by setting.";
-                    response.Code = (int)HttpStatusCode.Forbidden;
-                    return response;
-                }
                 var qbSetting = GetQuickbookSettings();
                 if (qbSetting != null)
                 {
@@ -4509,17 +4501,6 @@ namespace Rogue.API.Repository
 
             try
             {
-                // STOP if sync from QB to Solo is disabled
-                var settingValue = db.Setting.FirstOrDefault(x => x.SettingOption == "SyncSoloToQbBranchLOcation")?.Value;
-                bool isSyncEnabled = !string.IsNullOrEmpty(settingValue) && bool.Parse(settingValue);
-                if (!isSyncEnabled)
-                {
-                    // Mark event as processed but skip syncing
-                    quickBookWebHookEvent.IsProcessed = true;
-                    db.QuickBookWebHookEvents.Update(quickBookWebHookEvent);
-                    db.SaveChanges();
-                    return;
-                }
                 if (quickBookWebHookEvent.Operation == "Create" || quickBookWebHookEvent.Operation == "Update")
                 {
                     var qbSetting = GetQuickbookSettings();
@@ -4534,13 +4515,6 @@ namespace Rogue.API.Repository
                         if (qbDepartment != null)
                         {
                             var branchLocation = db.BranchLocation.FirstOrDefault(p => p.QuickBookId == qbDepartment.Id || p.BranchLocationName == qbDepartment.FullyQualifiedName);
-                            if (branchLocation != null && branchLocation.Status == (int)StatusEnum.Deleted)
-                            {
-                                quickBookWebHookEvent.IsProcessed = true;
-                                db.QuickBookWebHookEvents.Update(quickBookWebHookEvent);
-                                db.SaveChanges();
-                                return;
-                            }
                             if (branchLocation != null && quickBookWebHookEvent.Operation == "Create")
                             {
                                 quickBookWebHookEvent.IsProcessed = true;

@@ -88,7 +88,6 @@
             }
 
             @Html.ValidationMessageFor(a => a.UOMId, "", new { @style = "color:red" })
-            @*@Model.UOMName*@
         </td>
         if (!Model.IsBundle)
         {
@@ -101,6 +100,7 @@
             <td width="7%" style="text-align:right">
                 @Html.TextBoxFor(p => p.Total, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Total", @onblur = "TotalCalculation(this)" })
             </td>
+<<<<<<< HEAD
 @*             <td width="5%" style="text-align:right">
                 @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" })
             </td> *@
@@ -121,6 +121,10 @@
                         @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @readonly = "readonly", @onblur = "TotalCalculation(this)" })
                     </div>
                 }
+=======
+            <td width="5%" style="text-align:right">
+                @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" })
+>>>>>>> origin/master
             </td>
         }
         else

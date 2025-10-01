@@ -2377,8 +2377,6 @@ namespace Rogue.API.Repository
                     JobTicketNo = lastNo,
                     ListOfBranchLocation = (from bl in db.BranchLocation
                                             where bl.Status == (int)StatusEnum.Active
-                                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
-                                                      || bl.BranchLocationName.ToLower() == "haltom city, tx")
                                             orderby bl.BranchLocationName ascending
                                             select new SelectListItem()
                                             {
@@ -11378,21 +11376,21 @@ namespace Rogue.API.Repository
                                 {
                                     if (!string.IsNullOrEmpty(itemAttach.FileName))
                                     {
-                                        string base64 = doc.ConvertImageUrlToBase64img(_configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(itemAttach.FileName, ImageTypeEnum.JobTicketFile));
-                                        if (!string.IsNullOrWhiteSpace(base64))
-                                        {
-                                            string name = Guid.NewGuid().ToString();
-                                            string savedImageName = doc.SaveImage(base64, ImageTypeEnum.JobTicketInvoiceDocument, name, _hostEnvironment, ImageSendType.Base64);
+                                        //string base64 = doc.ConvertImageUrlToBase64img(_configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(itemAttach.FileName, ImageTypeEnum.JobTicketFile));
+                                        //if (!string.IsNullOrWhiteSpace(base64))
+                                        //{
+                                        //    string name = Guid.NewGuid().ToString();
+                                        //    string savedImageName = doc.SaveImage(base64, ImageTypeEnum.JobTicketInvoiceDocument, name, _hostEnvironment, ImageSendType.Base64);
 
-                                            JobTicketInvoiceDocuments jobTicketInvoiceDocuments = new JobTicketInvoiceDocuments()
-                                            {
-                                                InvoiceId = jobTicketInvoice.Id,
-                                                FileName = savedImageName,
-                                                OriginalFileName = itemAttach.OriginalFileName,
-                                                IsAttachToEmail = itemAttach.IsAttachToEmail
-                                            };
-                                            db.JobTicketInvoiceDocuments.Add(jobTicketInvoiceDocuments);
-                                        }
+                                        //    JobTicketInvoiceDocuments jobTicketInvoiceDocuments = new JobTicketInvoiceDocuments()
+                                        //    {
+                                        //        InvoiceId = jobTicketInvoice.Id,
+                                        //        FileName = savedImageName,
+                                        //        OriginalFileName = itemAttach.OriginalFileName,
+                                        //        IsAttachToEmail = itemAttach.IsAttachToEmail
+                                        //    };
+                                        //    db.JobTicketInvoiceDocuments.Add(jobTicketInvoiceDocuments);
+                                        //}
                                     }
                                 }
                             }
@@ -13271,7 +13269,11 @@ namespace Rogue.API.Repository
                                                            Value = st.SalesTaxId.ToString(),
                                                        }).ToList();
                     jobTicketInvoice.ListOfDepartment = (from dt in db.BranchLocation
+<<<<<<< HEAD
                                                          where dt.Status == (int)StatusEnum.Active 
+=======
+                                                         where dt.Status == (int)StatusEnum.Active
+>>>>>>> origin/master
                                                          //&& dt.QuickBookId != null
                                                          orderby dt.BranchLocationName ascending
                                                          select new SelectListItem()
@@ -17564,17 +17566,33 @@ namespace Rogue.API.Repository
 
         private List<SelectListItem> LoadCustomers(long branchId)
         {
-            return (from c in db.Customer
-                    join map in db.BranchLocationCustomerMapping on c.CustomerId equals map.CustomerId
-                    where c.Status == (int)StatusEnum.Active && map.BranchId == branchId && (c.ISExceptional == true || c.QuickBookId != null) && c.ParentCustomerId == null
-                    orderby c.CustomerName
-                    select new SelectListItem { Text = c.CustomerName, Value = c.CustomerId.ToString() }).ToList();
-        }
+            var mapped = db.Customer.AsNoTracking()
+                .Join(db.BranchLocationCustomerMapping.AsNoTracking(),
+                      c => c.CustomerId,
+                      m => m.CustomerId,
+                      (c, m) => new { c, m })
+                .Where(x => x.c.Status == (int)StatusEnum.Active
+                         && x.m.BranchId == branchId
+                         && (x.c.ISExceptional == true || !string.IsNullOrEmpty(x.c.QuickBookId)))
+                .Select(x => x.c)
+                .ToList();
 
+            // group by parent; if any subs exist, keep subs; else keep the parent
+            var result = mapped
+                .GroupBy(c => c.IsSubCustomer ? c.ParentCustomerId : (long?)c.CustomerId)
+                .SelectMany(g => g.Any(c => c.IsSubCustomer)
+                    ? g.Where(c => c.IsSubCustomer)
+                    : g.Where(c => !c.IsSubCustomer).Take(1))
+                .OrderBy(c => c.CustomerName)
+                .Select(c => new SelectListItem { Text = c.CustomerName, Value = c.CustomerId.ToString() })
+                .ToList();
+
+            return result;
+        }
         private List<SelectListItem> LoadLeaseLocations(long customerId, long? subcustomerId)
         {
             return db.LeaseLocation
-                     .Where(r => r.Status == (int)StatusEnum.Active && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved && r.CustomerId == customerId && r.SubCustomerId == subcustomerId)
+                     .Where(r => r.Status == (int)StatusEnum.Active && r.ApprovedStatus == (int)ApprovedStatusEnum.Approved && r.CustomerId == customerId || r.SubCustomerId == subcustomerId)
                      .OrderBy(r => r.LeaseLocationName)
                      .Select(r => new SelectListItem { Text = r.LeaseLocationName, Value = r.LeaseLocationId.ToString() })
                      .ToList();
@@ -17667,31 +17685,82 @@ namespace Rogue.API.Repository
                     }).ToList();
         }
 
+        //private List<SelectListItem> LoadCustomerForemen(long customerId, long? subCustomerId = null)
+        //{
+        //    var query = db.CustomerForeman
+        //                  .Where(cf => cf.Status == (int)StatusEnum.Active && cf.CustomerId == customerId);
+
+        //    if (subCustomerId.HasValue && subCustomerId.Value > 0)
+        //    {
+        //        query = query.Where(cf => cf.SubCustomerId == subCustomerId);
+        //    }
+
+        //    return query
+        //        .OrderBy(cf => cf.FirstName + " " + cf.LastName)
+        //        .Select(cf => new SelectListItem
+        //        {
+        //            Text = cf.FirstName + " " + cf.LastName,
+        //            Value = cf.CustomerForemanId.ToString()
+        //        }).ToList();
+        //}
         private List<SelectListItem> LoadCustomerForemen(long customerId, long? subCustomerId = null)
         {
-            var query = db.CustomerForeman
-                          .Where(cf => cf.Status == (int)StatusEnum.Active && cf.CustomerId == customerId);
+            var active = db.CustomerForeman.AsNoTracking()
+                .Where(cf => cf.Status == (int)StatusEnum.Active && cf.CustomerId == customerId);
 
+            // If a specific subcustomer was selected, try that first
             if (subCustomerId.HasValue && subCustomerId.Value > 0)
             {
-                query = query.Where(cf => cf.SubCustomerId == subCustomerId);
+                var subList = active
+                    .Where(cf => cf.SubCustomerId == subCustomerId.Value)
+                    .OrderBy(cf => cf.FirstName).ThenBy(cf => cf.LastName)
+                    .Select(cf => new SelectListItem
+                    {
+                        Text = cf.FirstName + " " + cf.LastName,
+                        Value = cf.CustomerForemanId.ToString()
+                    })
+                    .ToList();
+
+                if (subList.Any())
+                    return subList;
+
+                // Fallback to parent-level foremen when the selected sub has none
+                return active
+                    .Where(cf => cf.SubCustomerId == null)
+                    .OrderBy(cf => cf.FirstName).ThenBy(cf => cf.LastName)
+                    .Select(cf => new SelectListItem
+                    {
+                        Text = cf.FirstName + " " + cf.LastName,
+                        Value = cf.CustomerForemanId.ToString()
+                    })
+                    .ToList();
             }
 
-            return query
-                .OrderBy(cf => cf.FirstName + " " + cf.LastName)
+            // No subcustomer selected: if the customer has subs, wait for a pick (empty list);
+            // if not, return customer-level foremen.
+            bool hasSubs = db.Customer.AsNoTracking()
+                .Any(c => c.Status == (int)StatusEnum.Active
+                       && c.IsSubCustomer == true
+                       && c.ParentCustomerId == customerId);
+
+            if (hasSubs)
+                return new List<SelectListItem>();
+
+            return active
+                .Where(cf => cf.SubCustomerId == null)
+                .OrderBy(cf => cf.FirstName).ThenBy(cf => cf.LastName)
                 .Select(cf => new SelectListItem
                 {
                     Text = cf.FirstName + " " + cf.LastName,
                     Value = cf.CustomerForemanId.ToString()
-                }).ToList();
+                })
+                .ToList();
         }
 
         private List<SelectListItem> LoadBranchLocations()
         {
             var a = db.BranchLocation
-                     .Where(bl => bl.Status == (int)StatusEnum.Active
-                                  && (bl.BranchLocationName.ToLower() == "midland, tx"
-                                      || bl.BranchLocationName.ToLower() == "haltom city, tx"))
+                     .Where(bl => bl.Status == (int)StatusEnum.Active)
                      .OrderBy(bl => bl.BranchLocationName)
                      .Select(bl => new SelectListItem
                      {

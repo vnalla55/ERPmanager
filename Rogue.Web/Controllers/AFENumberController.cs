@@ -1284,6 +1284,23 @@ namespace Rogue.Web.Controllers
                 return Json(response);
             }
         }
+        [HttpGet]
+        public IActionResult GetJobTypesByCustomer(long customerId)
+        {
+            ApiResponseModel response = new ApiResponseModel();
+            try
+            {
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+                var payload = JsonConvert.SerializeObject(customerId);
 
+                response = _apiHelper.PostAsync("AFEnumber/GetJobTypesByCustomer", payload, tokenValue);
+                return Json(response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"AFEnumber - GetJobTypesBySubCustomer {ex.Message}");
+                return Json(response);
+            }
+        }
     }
 }

@@ -4752,10 +4752,10 @@ $(document).ready(function () {
             toastr.info("Please select Customer", "Validation");
             return;
         }
-        if (subCusId == undefined || subCusId == "") {
-            toastr.info("Please select SubCustomer", "Validation");
-            return;
-        }
+        //if (subCusId == undefined || subCusId == "") {
+        //    toastr.info("Please select SubCustomer", "Validation");
+        //    return;
+        //}
         if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
             toastr.info("Please select Item Class", "Validation");
             return;
@@ -5563,6 +5563,7 @@ function GetEmployeesByTitleId(employeeTitleId, row, supervisorId, branchId) {
 }
 
 if ($("#AFENumber").length) {
+
     $("#AFENumber").autocomplete({
         source: function (request, response) {
             var branchId = $("#BranchLocationId").val();
@@ -5607,7 +5608,6 @@ if ($("#AFENumber").length) {
             .appendTo(ul);
     };
 }
-
 function GetPrediemData(element) {
     var employeeTitleId = $(element).val();
     var that = $(element).closest('tr');
@@ -6947,7 +6947,6 @@ function JobTicketValidation() {
         ignore: ".ignore",
         rules: {
             CustomerId: { required: true },
-            SubCustomerId: { required: true },
             JobDate: { required: true },
             BillingTypeId: { required: true },
             SupervisorId: { required: true },
@@ -7701,10 +7700,10 @@ function SetFleetPoBlankItemToGrid() {
         toastr.info("Please select Customer", "Validation");
         return;
     }
-    if (subCusId == undefined || subCusId == "") {
-        toastr.info("Please select SubCustomer", "Validation");
-        return;
-    }
+    //if (subCusId == undefined || subCusId == "") {
+    //    toastr.info("Please select SubCustomer", "Validation");
+    //    return;
+    //}
     if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
         toastr.info("Please select Item Class", "Validation");
         return;
@@ -8036,10 +8035,10 @@ function SetEqupmentPoBlankItemToGrid() {
         toastr.info("Please select Customer", "Validation");
         return;
     }
-    if (subCusId == undefined || subCusId == "") {
-        toastr.info("Please select SubCustomer", "Validation");
-        return;
-    }
+    //if (subCusId == undefined || subCusId == "") {
+    //    toastr.info("Please select SubCustomer", "Validation");
+    //    return;
+    //}
     if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
         toastr.info("Please select Item Class", "Validation");
         return;
@@ -8358,10 +8357,10 @@ function SetHaulPoBlankItemToGrid() {
         toastr.info("Please select Customer", "Validation");
         return;
     }
-    if (subCusId == undefined || subCusId == "") {
-        toastr.info("Please select SubCustomer", "Validation");
-        return;
-    }
+    //if (subCusId == undefined || subCusId == "") {
+    //    toastr.info("Please select SubCustomer", "Validation");
+    //    return;
+    //}
     if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
         toastr.info("Please select Item Class", "Validation");
         return;
@@ -8671,10 +8670,10 @@ function SetMaterialPoBlankItemToGrid() {
         toastr.info("Please select Customer", "Validation");
         return;
     }
-    if (subCusId == undefined || subCusId == "") {
-        toastr.info("Please select SubCustomer", "Validation");
-        return;
-    }
+    //if (subCusId == undefined || subCusId == "") {
+    //    toastr.info("Please select SubCustomer", "Validation");
+    //    return;
+    //}
     if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
         toastr.info("Please select Item Class", "Validation");
         return;
@@ -9000,10 +8999,10 @@ function SetServicePoBlankItemToGrid() {
         toastr.info("Please select Customer", "Validation");
         return;
     }
-    if (subCusId == undefined || subCusId == "") {
-        toastr.info("Please select SubCustomer", "Validation");
-        return;
-    }
+    //if (subCusId == undefined || subCusId == "") {
+    //    toastr.info("Please select SubCustomer", "Validation");
+    //    return;
+    //}
     if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
         toastr.info("Please select Item Class", "Validation");
         return;

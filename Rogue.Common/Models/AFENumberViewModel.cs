@@ -20,7 +20,7 @@ namespace Rogue.Common.Models
         public Nullable<Guid> BillingTypeId { get; set; }
         public Nullable<Guid> JobClassTypeId { get; set; }
         public List<string> LeaseLocationIds { get; set; }
-
+        public bool HasSubCustomers { get; set; }
         public string LeaseLocationName { get; set; }
 
         public string Note { get; set; }

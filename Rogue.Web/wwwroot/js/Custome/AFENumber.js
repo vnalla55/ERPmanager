@@ -835,28 +835,56 @@ function CommonGridRefresh() {
 //});
 
 // On Customer change: populate Sub Customers
+//$(document).on("change", "#CustomerId", function () {
+//    const customerId = $(this).val();
+
+//    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
+//    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+
+//    if (!customerId) return;
+
+//    $.ajax({
+//        url: '/Common/GetSubCustomers?customerId=' + customerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            $.each(response.Data || [], function (i, item) {
+//                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//        },
+//        error: function () {
+//            toastr.error("Failed to load sub customers.");
+//        }
+//    });
+//});
 $(document).on("change", "#CustomerId", function () {
     const customerId = $(this).val();
 
-    $("#SubCustomerId").empty().append("<option value=''>-- Select Sub Customer --</option>");
-    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+    // reset dependent lists
+    setSubCustomerAvailability(true);
+    resetJobAndLease();
 
     if (!customerId) return;
 
-    $.ajax({
-        url: '/Common/GetSubCustomers?customerId=' + customerId,
-        type: "GET",
-        dataType: "json",
-        success: function (response) {
-            $.each(response.Data || [], function (i, item) {
-                $("#SubCustomerId").append(`<option value="${item.Value}">${item.Text}</option>`);
-            });
-        },
-        error: function () {
-            toastr.error("Failed to load sub customers.");
-        }
-    });
+    $.getJSON('/Common/GetSubCustomers', { customerId })
+        .done(res => {
+            const subs = res.Data || [];
+            if (subs.length > 0) {
+                setSubCustomerAvailability(true);
+                subs.forEach(s =>
+                    $("#SubCustomerId").append(`<option value="${s.Value}">${s.Text}</option>`));
+            } else {
+                // no subs -> disable control, load by customer immediately
+                setSubCustomerAvailability(false);
+                $.when(
+                    loadLeaseByCustomer(customerId),     // you mapped this to /AFENumber/LeaseLocationDdl
+                    loadJobTypesByCustomer(customerId)
+                );
+            }
+        })
+        .fail(() => toastr.error("Failed to load sub customers."));
 });
+
 
 $(document).on("change", "#BranchIds", function () {
     const selectedBranchIds = $("#BranchIds").val(); // This will be an array since it's multi-select
@@ -890,46 +918,65 @@ $(document).on("change", "#BranchIds", function () {
 
 
 
+//$(document).on("change", "#SubCustomerId", function () {
+//    const subCustomerId = $(this).val();
+//    $("#JobClassTypeId").empty().append("<option value=''>-- Select Job Type --</option>");
+//    //$("#BillingTypeId").empty().append("<option value=''>-- Select Billing Type --</option>");
+
+//    if (!subCustomerId) return;
+
+//    // Load Lease Locations
+//    $.ajax({
+//        url: '/LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=' + subCustomerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            const leases = response.Data || [];
+//            $.each(leases, function (i, item) {
+//                $("#LeaseLocationIds").append(`<option value="${item.Value}">${item.Text}</option>`);
+//            });
+//        },
+//        error: function () {
+//            toastr.error("Failed to load lease locations.");
+//        }
+//    });
+
+//    // Load Job Types
+//    $.ajax({
+//        url: '/AFENumber/GetJobTypesBySubCustomer?subCustomerId=' + subCustomerId,
+//        type: "GET",
+//        dataType: "json",
+//        success: function (response) {
+//            const jobTypes = response.Data || [];
+//            $.each(jobTypes, function (i, item) {
+//                $("#JobClassTypeId").append(
+//                    `<option value="${item.Value}" data-tax="${item.IsTaxable}">${item.Text}</option>`
+//                );
+//            });
+//        },
+//        error: function () {
+//            toastr.error("Failed to load job types.");
+//        }
+//    });
+//});
+
 $(document).on("change", "#SubCustomerId", function () {
     const subCustomerId = $(this).val();
-    $("#JobClassTypeId").empty().append("<option value=''>-- Select Job Type --</option>");
-    //$("#BillingTypeId").empty().append("<option value=''>-- Select Billing Type --</option>");
+    const customerId = $("#CustomerId").val();
+    resetJobAndLease();
 
-    if (!subCustomerId) return;
-
-    // Load Lease Locations
-    $.ajax({
-        url: '/LeaseLocation/FillLeaseLocationsBySubCustomer?subCustomerId=' + subCustomerId,
-        type: "GET",
-        dataType: "json",
-        success: function (response) {
-            const leases = response.Data || [];
-            $.each(leases, function (i, item) {
-                $("#LeaseLocationIds").append(`<option value="${item.Value}">${item.Text}</option>`);
-            });
-        },
-        error: function () {
-            toastr.error("Failed to load lease locations.");
-        }
-    });
-
-    // Load Job Types
-    $.ajax({
-        url: '/AFENumber/GetJobTypesBySubCustomer?subCustomerId=' + subCustomerId,
-        type: "GET",
-        dataType: "json",
-        success: function (response) {
-            const jobTypes = response.Data || [];
-            $.each(jobTypes, function (i, item) {
-                $("#JobClassTypeId").append(
-                    `<option value="${item.Value}" data-tax="${item.IsTaxable}">${item.Text}</option>`
-                );
-            });
-        },
-        error: function () {
-            toastr.error("Failed to load job types.");
-        }
-    });
+    if (subCustomerId) {
+        $.when(
+            loadLeaseBySubCustomer(subCustomerId),
+            loadJobTypesBySubCustomer(subCustomerId)
+        );
+    } else if (customerId) {
+        // fallback to customer-level when SubCustomer cleared/not present
+        $.when(
+            loadLeaseByCustomer(customerId),
+            loadJobTypesByCustomer(customerId)
+        );
+    }
 });
 
 $(document).on("change", "#JobClassTypeId", function (e) {
@@ -1142,4 +1189,60 @@ function LoadClosedAFEs() {
             toastr.error("Failed to load closed AFEs.", "Error");
         }
     });
+}
+
+function resetJobAndLease() {
+    $("#JobClassTypeId").empty().append("<option value=''>-- Select Job Type --</option>");
+    $("#LeaseLocationIds").empty().append("<option value=''>-- Select Lease Location --</option>");
+}
+
+function showSubCustomer(show) {
+    const $wrap = $("#SubCustomerId").closest(".form-group, .col, .row"); 
+    $("#SubCustomerId").prop("disabled", !show);
+    if (show) $wrap.show(); else $wrap.hide();
+}
+
+/* Loaders: by Customer */
+function loadLeaseByCustomer(customerId) {
+    return $.getJSON('/AFENumber/LeaseLocationDdl', { customerId })
+        .done(r => (r.Data || []).forEach(it => $("#LeaseLocationIds")
+            .append(`<option value="${it.Value}">${it.Text}</option>`)))
+        .fail(() => toastr.error("Failed to load lease locations."));
+}
+function loadJobTypesByCustomer(customerId) {
+    return $.getJSON('/AFENumber/GetJobTypesByCustomer', { customerId })
+        .done(r => (r.Data || []).forEach(it => $("#JobClassTypeId")
+            .append(`<option value="${it.Value}" data-tax="${it.IsTaxable}">${it.Text}</option>`)))
+        .fail(() => toastr.error("Failed to load job types."));
+}
+
+/* Loaders: by SubCustomer */
+function loadLeaseBySubCustomer(subCustomerId) {
+    return $.getJSON('/LeaseLocation/FillLeaseLocationsBySubCustomer', { subCustomerId })
+        .done(r => (r.Data || []).forEach(it => $("#LeaseLocationIds")
+            .append(`<option value="${it.Value}">${it.Text}</option>`)))
+        .fail(() => toastr.error("Failed to load lease locations."));
+}
+function loadJobTypesBySubCustomer(subCustomerId) {
+    return $.getJSON('/AFENumber/GetJobTypesBySubCustomer', { subCustomerId })
+        .done(r => (r.Data || []).forEach(it => $("#JobClassTypeId")
+            .append(`<option value="${it.Value}" data-tax="${it.IsTaxable}">${it.Text}</option>`)))
+        .fail(() => toastr.error("Failed to load job types."));
+}
+function setSubCustomerAvailability(hasSubs) {
+    const $sel = $("#SubCustomerId");
+    $sel.empty();
+
+    if (hasSubs) {
+        $sel.append("<option value=''>-- Select Sub Customer --</option>");
+        $sel.prop("disabled", false);
+    } else {
+        $sel.append("<option value=''>No sub-customers for this customer</option>");
+        $sel.prop("disabled", true);
+    }
+
+    // if any UI plugin is attached, refresh it safely (no-op if not used)
+    $sel.trigger("chosen:updated");
+    $sel.trigger("change.select2");
+    $sel.trigger("render.bs.select");
 }

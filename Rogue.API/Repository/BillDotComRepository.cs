@@ -1706,14 +1706,6 @@ namespace Rogue.API.Repository
             ApiResponseModel res = new ApiResponseModel();
             try
             {
-                var isSyncEnabledSetting = db.Setting.FirstOrDefault(x => x.SettingOption == "EnableBillComLocationSync");
-                if (isSyncEnabledSetting == null || !bool.TryParse(isSyncEnabledSetting.Value, out bool isSyncEnabled) || !isSyncEnabled)
-                {
-                    res.Code = 200;
-                    res.Message = "Bill.com Location Sync is disabled via settings.";
-                    return res;
-                }
-
                 var bcSetting = GetBillDotComSettings();
                 if (bcSetting != null)
                 {
@@ -1931,14 +1923,6 @@ namespace Rogue.API.Repository
             ApiResponseModel res = new ApiResponseModel();
             try
             {
-                var isSyncEnabledSetting = db.Setting.FirstOrDefault(x => x.SettingOption == "EnableBillComLocationSync");
-                if (isSyncEnabledSetting == null || !bool.TryParse(isSyncEnabledSetting.Value, out bool isSyncEnabled) || !isSyncEnabled)
-                {
-                    res.Code = 200;
-                    res.Message = "Bill.com Location Sync is disabled via settings.";
-                    return res;
-                }
-
                 var bcSetting = GetBillDotComSettings();
                 if (bcSetting != null)
                 {

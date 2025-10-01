@@ -42,7 +42,6 @@ namespace Rogue.API
 			services.AddControllers();
 
 			//services.Configure<QuickBookSettings>(Configuration.GetSection("QuickBookSettings"));
-
 			services.Configure<AppSettingsModel>(Configuration.GetSection("APIURL"));
 
 			services.AddDbContext<RogueDbContext>(options =>

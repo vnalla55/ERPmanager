@@ -402,7 +402,6 @@ namespace Rogue.API.Controllers
         }
 
         #endregion
-
         #region Edit => GetById
         /// <summary>
         /// Retrieves the details of a job ticket for editing based on the provided job ticket ID.

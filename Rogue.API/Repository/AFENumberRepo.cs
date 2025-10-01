@@ -139,7 +139,7 @@ namespace Rogue.API.Repository
         List<SelectListItem> GetSubCustomersByParent(long parentCustomerId);
         ApiResponseModel CloseAFENumber(Guid afeNumberId);
         List<SelectListJTItemOption> GetJobTypesBySubCustomer(long subCustomerId);
-
+        List<SelectListJTItemOption> GetJobTypesByCustomer(long customerId);
     }
 
     public class AFENumberRepo : IAFENumberRepo
@@ -335,49 +335,54 @@ namespace Rogue.API.Repository
 
                 };
 
+                var selectedLeaseIds = new HashSet<string>(finalLeaseLocationIds ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+                var effectiveCustomerId = viewModel.SubCustomerId ?? viewModel.CustomerId; // sub if present, else customer
+
+
+                // Dropdowns
                 // Dropdowns
                 long? parentCustomerId = db.Customer
-                  .Where(c => c.CustomerId == viewModel.CustomerId)
-                  .Select(c => c.CustomerId)
-                  .FirstOrDefault();
+                    .Where(c => c.CustomerId == viewModel.CustomerId)
+                    .Select(c => c.CustomerId)
+                    .FirstOrDefault();
 
                 viewModel.ListOfCustomer = db.Customer
-                  .Where(c => c.Status == (int)StatusEnum.Active && !c.IsSubCustomer && c.ParentCustomerId == null)
-                  .OrderBy(c => c.CustomerName)
-                  .Select(c => new SelectListItem
-                  {
-                      Text = c.CustomerName,
-                      Value = c.CustomerId.ToString()
-                  }).ToList();
+                    .Where(c => c.Status == (int)StatusEnum.Active && !c.IsSubCustomer && c.ParentCustomerId == null)
+                    .OrderBy(c => c.CustomerName)
+                    .Select(c => new SelectListItem { Text = c.CustomerName, Value = c.CustomerId.ToString() })
+                    .ToList();
 
+                // Sub customers under the selected customer
                 viewModel.ListOfSubCustomer = db.Customer
-                  .Where(c => c.Status == (int)StatusEnum.Active &&
-                    c.IsSubCustomer &&
-                    c.ParentCustomerId == parentCustomerId)
-                  .OrderBy(c => c.CustomerName)
-                  .Select(c => new SelectListItem
-                  {
-                      Text = c.CustomerName,
-                      Value = c.CustomerId.ToString()
-                  }).ToList();
+                    .Where(c => c.Status == (int)StatusEnum.Active && c.IsSubCustomer && c.ParentCustomerId == viewModel.CustomerId)
+                    .OrderBy(c => c.CustomerName)
+                    .Select(c => new SelectListItem { Text = c.CustomerName, Value = c.CustomerId.ToString() })
+                    .ToList();
 
-                viewModel.ListOfleaselocations = viewModel.SubCustomerId.HasValue ?
-                  db.LeaseLocation
-                  .Where(l => l.Status == (int)StatusEnum.Active &&
-                    l.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
-                    l.SubCustomerId == viewModel.SubCustomerId)
-                  .OrderBy(l => l.LeaseLocationName)
-                  .Select(l => new SelectListItem
-                  {
-                      Text = l.LeaseLocationName,
-                      Value = l.LeaseLocationId.ToString()
-                  }).ToList() :
-                  new List<SelectListItem>();
+                // expose to the view so you can disable the dropdown on load if none exist
+                viewModel.HasSubCustomers = viewModel.ListOfSubCustomer.Any();
 
+                // Lease locations: by SubCustomer when present, otherwise by Customer
+                viewModel.ListOfleaselocations =
+                    (viewModel.SubCustomerId.HasValue
+                        ? db.LeaseLocation.Where(l => l.Status == (int)StatusEnum.Active &&
+                                                      l.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
+                                                      l.SubCustomerId == viewModel.SubCustomerId)
+                        : db.LeaseLocation.Where(l => l.Status == (int)StatusEnum.Active &&
+                                                      l.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
+                                                      l.CustomerId == viewModel.CustomerId))
+                    .OrderBy(l => l.LeaseLocationName)
+                    .Select(l => new SelectListItem
+                    {
+                        Text = l.LeaseLocationName,
+                        Value = l.LeaseLocationId.ToString(),
+                        Selected = selectedLeaseIds.Contains(l.LeaseLocationId.ToString()) // preselect on edit
+                    })
+                    .ToList();
                 viewModel.BranchIds = db.AFEBranchLocationMapping
-                  .Where(x => x.AFENumberId == viewModel.AFENumberId)
-                  .Select(x => x.BranchLocationId)
-                  .ToList();
+                .Where(x => x.AFENumberId == viewModel.AFENumberId)
+                .Select(x => x.BranchLocationId)
+                .ToList();
 
                 viewModel.ListOfBranch = (from blm in db.BranchLocationCustomerMapping
                                           join bl in db.BranchLocation on blm.BranchId equals bl.BranchId
@@ -390,23 +395,26 @@ namespace Rogue.API.Repository
                                               Value = blm.BranchId.ToString()
                                           }).ToList();
 
-                var itemClassIds = (from cps in db.CustomerPriceSheet
-                                    join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
-                                    where cps.CustomerId == viewModel.SubCustomerId &&
-                  cps.Status == (int)StatusEnum.Active
-                                    select cpsd.ItemClassId).Distinct();
+                // Job types: derive from Price Sheet of the effective customer (sub if present else customer)
+                var itemClassIds =
+                    (from cps in db.CustomerPriceSheet
+                     join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
+                     where cps.CustomerId == effectiveCustomerId && cps.Status == (int)StatusEnum.Active
+                     select cpsd.ItemClassId).Distinct();
 
-                viewModel.ListOfJobClassType = (from jct in db.JobClassType
-                                                join map in db.ItemClassJobClassTypeMappings on jct.JobClassTypeId equals map.JobClassTypeId
-                                                where itemClassIds.Contains(map.ItemClassId) &&
-                  jct.Status == (int)StatusEnum.Active
-                                                orderby jct.JobClassTypeName
-                                                select new SelectListJTItemOption
-                                                {
-                                                    Text = jct.JobClassTypeName,
-                                                    Value = jct.JobClassTypeId.ToString(),
-                                                    IsTaxable = jct.TaxApplicable
-                                                }).Distinct().ToList();
+                viewModel.ListOfJobClassType =
+                    (from jct in db.JobClassType
+                     join map in db.ItemClassJobClassTypeMappings on jct.JobClassTypeId equals map.JobClassTypeId
+                     where itemClassIds.Contains(map.ItemClassId) && jct.Status == (int)StatusEnum.Active
+                     orderby jct.JobClassTypeName
+                     select new SelectListJTItemOption
+                     {
+                         Text = jct.JobClassTypeName,
+                         Value = jct.JobClassTypeId.ToString(),
+                         IsTaxable = jct.TaxApplicable,
+                     })
+                    .Distinct()
+                    .ToList();
 
                 viewModel.ListOfBilingType = (from bt in db.FieldTicketBilingType
                                               join map in db.JobClassTypeBillingTypesMapping on bt.BilingTypeId equals map.BillingTypeId
@@ -432,7 +440,7 @@ namespace Rogue.API.Repository
                                      {
                                          ItemCodeId = g.Key,
                                          ItemsUploaded = g.Sum(x => x.Quantity)
-                                     }).ToList() // materialize first
+                                     }).ToList()
                   .ToDictionary(x => x.ItemCodeId, x => x.ItemsUploaded);
 
                 var imageUploadMap = (from doc in db.JobTicketDocuments
@@ -445,7 +453,7 @@ namespace Rogue.API.Repository
                                       {
                                           ItemCodeId = g.Key,
                                           ImagesUploaded = g.Count()
-                                      }).ToList() // materialize first
+                                      }).ToList()
                   .ToDictionary(x => x.ItemCodeId.Value, x => x.ImagesUploaded);
 
                 var priceMap = db.CustomerPriceSheet
@@ -454,7 +462,8 @@ namespace Rogue.API.Repository
                   .Join(db.CustomerPriceSheetDetail,
                     cps => cps.CustomerPriceSheetId,
                     cpsd => cpsd.CustomerPriceSheetId,
-                    (cps, cpsd) => new {
+                    (cps, cpsd) => new
+                    {
                         cpsd.ItemCodeId,
                         cpsd.Price,
                         cpsd.ApprovedStatus
@@ -488,7 +497,8 @@ namespace Rogue.API.Repository
                         db.ItemCode.Where(ic => ic.Status == (int)StatusEnum.Active && ic.ApprovedStatus == (int)ApprovedStatusEnum.Approved),
                         j => j.ItemCodeId,
                         ic => ic.ItemCodeId,
-                        (j, ic) => new {
+                        (j, ic) => new
+                        {
                             JobTicketItem = j,
                             ItemCode = ic
                         }
@@ -1569,7 +1579,7 @@ namespace Rogue.API.Repository
         {
             try
             {
-                // Step 1: Get distinct ItemClassIds for the SubCustomer
+                //Get distinct ItemClassIds for the SubCustomer
                 var itemClassIds = (from cps in db.CustomerPriceSheet
                                     join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
                                     where cps.CustomerId == subCustomerId
@@ -1577,7 +1587,41 @@ namespace Rogue.API.Repository
                                     //&& cpsd.Status == (int)StatusEnum.Active
                                     select cpsd.ItemClassId).Distinct();
 
-                // Step 2: Map those ItemClassIds to JobClassTypes
+                //Map those ItemClassIds to JobClassTypes
+                var jobClassTypes = (from jct in db.JobClassType
+                                     join map in db.ItemClassJobClassTypeMappings on jct.JobClassTypeId equals map.JobClassTypeId
+                                     where itemClassIds.Contains(map.ItemClassId)
+                                           && jct.Status == (int)StatusEnum.Active
+                                     orderby jct.JobClassTypeName
+                                     select new SelectListJTItemOption
+                                     {
+                                         Text = jct.JobClassTypeName,
+                                         Value = jct.JobClassTypeId.ToString(),
+                                         IsTaxable = jct.TaxApplicable
+                                     }).Distinct().ToList();
+
+                return jobClassTypes;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo GetJobTypesBySubCustomer - {ex}");
+                return new List<SelectListJTItemOption>();
+            }
+        }
+
+        public List<SelectListJTItemOption> GetJobTypesByCustomer(long customerId)
+        {
+            try
+            {
+                //Get distinct ItemClassIds for the Customer
+                var itemClassIds = (from cps in db.CustomerPriceSheet
+                                    join cpsd in db.CustomerPriceSheetDetail on cps.CustomerPriceSheetId equals cpsd.CustomerPriceSheetId
+                                    where cps.CustomerId == customerId
+                                          && cps.Status == (int)StatusEnum.Active
+                                    //&& cpsd.Status == (int)StatusEnum.Active
+                                    select cpsd.ItemClassId).Distinct();
+
+                //Map those ItemClassIds to JobClassTypes
                 var jobClassTypes = (from jct in db.JobClassType
                                      join map in db.ItemClassJobClassTypeMappings on jct.JobClassTypeId equals map.JobClassTypeId
                                      where itemClassIds.Contains(map.ItemClassId)

@@ -917,6 +917,7 @@ function AllJTApproveOrReject(status) {
 
 function AllDelete() {
     var idSArr = [];
+    debugger;
     var grid = $("#VendorListGrid").data("kendoGrid");
 
     grid.tbody.find("input:checked").each(function () {
