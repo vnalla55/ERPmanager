@@ -13269,11 +13269,7 @@ namespace Rogue.API.Repository
                                                            Value = st.SalesTaxId.ToString(),
                                                        }).ToList();
                     jobTicketInvoice.ListOfDepartment = (from dt in db.BranchLocation
-<<<<<<< HEAD
-                                                         where dt.Status == (int)StatusEnum.Active 
-=======
                                                          where dt.Status == (int)StatusEnum.Active
->>>>>>> origin/master
                                                          //&& dt.QuickBookId != null
                                                          orderby dt.BranchLocationName ascending
                                                          select new SelectListItem()

@@ -100,10 +100,6 @@
             <td width="7%" style="text-align:right">
                 @Html.TextBoxFor(p => p.Total, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Total", @onblur = "TotalCalculation(this)" })
             </td>
-<<<<<<< HEAD
-@*             <td width="5%" style="text-align:right">
-                @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" })
-            </td> *@
             <td width="8%" style="text-align:right">
                 @if (@Model.IsStandalone)
                 {
@@ -114,17 +110,11 @@
                 }
                 else
                 {
-                    @* <label class="taxamount">@Model.Tax.ToString("0.00")</label> *@
-                    @* @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" }) *@
                     <div class="d-flex">
                         @Html.CheckBoxFor(p => p.IsTaxApply, new { @class = "IsTaxApply mr-1", @onchange = "taxCheck(this)" })
                         @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @readonly = "readonly", @onblur = "TotalCalculation(this)" })
                     </div>
                 }
-=======
-            <td width="5%" style="text-align:right">
-                @Html.TextBoxFor(p => p.Tax, "{0:0.00}", new { @class = "form-control text-right POItemPlaces Tax", @onblur = "TotalCalculation(this)" })
->>>>>>> origin/master
             </td>
         }
         else
