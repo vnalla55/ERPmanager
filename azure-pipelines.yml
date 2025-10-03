@@ -18,8 +18,11 @@ variables:
   TELERIK_PASSWORD: $(TelerikPassword)
 
 steps:
-- task: NuGetToolInstaller@1
-  displayName: 'Install NuGet'
+- task: UseDotNet@2
+  displayName: 'Use .NET SDK'
+  inputs:
+    packageType: 'sdk'
+    version: '6.x'
 
 - task: Cache@2
   displayName: 'Cache NuGet packages'
@@ -28,13 +31,35 @@ steps:
     restoreKeys: |
       nuget | "$(Agent.OS)"
       nuget
-    path: '$(Pipeline.Workspace)/.nuget/packages'
+    path: '$(NUGET_PACKAGES)'
   condition: succeededOrFailed()
 
-- task: NuGetCommand@2
-  displayName: 'NuGet Restore'
+- task: PowerShell@2
+  displayName: 'Configure NuGet Sources with Telerik Authentication'
   inputs:
-    restoreSolution: '$(solution)'
+    targetType: 'inline'
+    script: |
+      Write-Host "Clearing existing NuGet sources..."
+      dotnet nuget list source
+
+      Write-Host "Removing Telerik source if exists..."
+      dotnet nuget remove source telerik 2>$null
+
+      Write-Host "Adding Telerik source with credentials..."
+      dotnet nuget add source "https://nuget.telerik.com/v3/index.json" `
+        --name telerik `
+        --username "$(TelerikUsername)" `
+        --password "$(TelerikPassword)" `
+        --store-password-in-clear-text
+
+      Write-Host "Final NuGet sources:"
+      dotnet nuget list source
+
+- task: DotNetCoreCLI@2
+  displayName: 'Restore NuGet Packages'
+  inputs:
+    command: 'restore'
+    projects: '$(solution)'
     feedsToUse: 'config'
     nugetConfigPath: 'NuGet.config'
   env:
