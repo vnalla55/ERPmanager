@@ -96,6 +96,7 @@ namespace Rogue.Web
                 options.Cookie.IsEssential = true;
             });
 
+
             services.AddKendo();
 
             services.AddControllers().AddNewtonsoftJson(options =>
