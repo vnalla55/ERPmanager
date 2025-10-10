@@ -5676,17 +5676,17 @@ namespace Rogue.Web.Controllers
         /// If the response code is not OK or the data is null, the same response object is returned with the current status.
         /// </returns>
         /// <remarks>
-        /// This method makes a GET request to fetch a list of base unit names from the "Bills/BatchBillSubmitedByNameFilter" API endpoint.
+        /// This method makes a GET request to fetch a list of base unit names from the "Bills/BatchBillSubmittedByNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
         [HttpGet]
-        public IActionResult BatchBillSubmitedByNameFilter()
+        public IActionResult BatchBillSubmittedByNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Bills/BatchBillSubmitedByNameFilter", tokenValue);
+                response = _apiHelper.GetAsync("Bills/BatchBillSubmittedByNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -5702,7 +5702,7 @@ namespace Rogue.Web.Controllers
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
-                _logger.LogError($"Bills - BatchBillSubmitedByNameFilter  {ex.Message}");
+                _logger.LogError($"Bills - BatchBillSubmittedByNameFilter  {ex.Message}");
                 return Json(response);
             }
         }

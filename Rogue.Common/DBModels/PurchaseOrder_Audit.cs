@@ -51,7 +51,7 @@ namespace Rogue.Common.DBModels
 
         public Nullable<int> POStatus { get; set; }
 
-        public bool IsManualyAchive { get; set; }
+        public bool IsManuallyArchive { get; set; }
 
         public int POCriteriaStatus { get; set; }
 

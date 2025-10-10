@@ -1057,21 +1057,21 @@ namespace Rogue.API.Controllers
         /// - A 404 status code if the data not found.
         /// </returns>
         [HttpGet]
-        [Route("BatchBillSubmitedByNameFilter")]
-        public IActionResult BatchBillSubmitedByNameFilter()
+        [Route("BatchBillSubmittedByNameFilter")]
+        public IActionResult BatchBillSubmittedByNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                response = _purchaseOrderRepo.BatchBillSubmitedByNameFilter(Guid.Parse(userId));
+                response = _purchaseOrderRepo.BatchBillSubmittedByNameFilter(Guid.Parse(userId));
             }
             catch (Exception ex)
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
 
-                _logger.LogError($"BillsController BatchBillSubmitedByNameFilter - {ex}");
+                _logger.LogError($"BillsController BatchBillSubmittedByNameFilter - {ex}");
             }
             return StatusCode(response.Code, response);
         }

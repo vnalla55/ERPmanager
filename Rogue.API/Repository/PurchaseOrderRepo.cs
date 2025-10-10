@@ -1360,7 +1360,7 @@ namespace Rogue.API.Repository
         /// <returns> 
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel BatchBillSubmitedByNameFilter(Guid currentUserId);
+        ApiResponseModel BatchBillSubmittedByNameFilter(Guid currentUserId);
 
         /// <summary>
         /// This is use for Closed Bill grid column item bills no dropdown filter
@@ -13551,7 +13551,7 @@ namespace Rogue.API.Repository
                 return response;
             }
         }
-        public ApiResponseModel BatchBillSubmitedByNameFilter(Guid currentUserId)
+        public ApiResponseModel BatchBillSubmittedByNameFilter(Guid currentUserId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -13591,15 +13591,15 @@ namespace Rogue.API.Repository
                 else
                 {
                     response.Data = ListOfFilter;
-                    response.Message = "BatchBillSubmitedByNameFilter Success.";
+                    response.Message = "BatchBillSubmittedByNameFilter Success.";
                 }
                 return response;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PurchaseOrderRepo BatchBillSubmitedByNameFilter - {ex}");
+                _logger.LogError($"PurchaseOrderRepo BatchBillSubmittedByNameFilter - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"BatchBillSubmitedByNameFilter failed.";
+                response.Message = $"BatchBillSubmittedByNameFilter failed.";
                 response.Data = new List<SelectListItem>();
                 return response;
             }

@@ -46,7 +46,7 @@ namespace Rogue.Common.Models
 
         public bool IsSaveAsDraft { get; set; }
 
-        public bool IsManualyAchive { get; set; }
+        public bool IsManuallyArchive { get; set; }
         //public bool IsPOGlobalAccessEdit { get; set; }
 
         public string POName { get; set; }

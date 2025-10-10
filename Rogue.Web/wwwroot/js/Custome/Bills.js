@@ -2384,7 +2384,7 @@ function BatchBillsBatchNoFilter(element) {
         optionLabel: "--Select--"
     });
 }
-function BatchBillSubmitedByNameFilter(element) {
+function BatchBillSubmittedByNameFilter(element) {
     var form = element.closest("form");
     form.find("select").remove();
 
@@ -2393,7 +2393,7 @@ function BatchBillSubmitedByNameFilter(element) {
         dataValueField: "Text",
         dataSource: {
             transport: {
-                read: "/Bills/BatchBillSubmitedByNameFilter"
+                read: "/Bills/BatchBillSubmittedByNameFilter"
             }
         },
         optionLabel: "--Select--"
