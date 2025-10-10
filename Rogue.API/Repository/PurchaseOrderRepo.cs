@@ -242,7 +242,7 @@ namespace Rogue.API.Repository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel IsMauallyAchivePO(Guid purchaseOrderId, Guid currentUserId);
+        ApiResponseModel IsManuallyArchivePO(Guid purchaseOrderId, Guid currentUserId);
 
         /// <summary>
         /// Get all purchase order for specific vendor and also po should be approved from database
@@ -1058,7 +1058,7 @@ namespace Rogue.API.Repository
         /// <returns> 
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel POtoAseetTransactionTypeListFilter(Guid currentUserId);
+        ApiResponseModel POtoAssetTransactionTypeListFilter(Guid currentUserId);
 
         /// <summary>
         /// This is use for PO To Asset grid column item description dropdown filter
@@ -1067,7 +1067,7 @@ namespace Rogue.API.Repository
         /// <returns> 
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel POtoAseetItemDescListFilter(Guid currentUserId);
+        ApiResponseModel POtoAssetItemDescListFilter(Guid currentUserId);
 
         /// <summary>
         /// This is use for PO Archived grid column item ponumber dropdown filter
@@ -4448,7 +4448,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel IsMauallyAchivePO(Guid purchaseOrderId, Guid currentUserId)
+        public ApiResponseModel IsManuallyArchivePO(Guid purchaseOrderId, Guid currentUserId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -4456,26 +4456,26 @@ namespace Rogue.API.Repository
                 PurchaseOrder purchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == purchaseOrderId);
                 if (purchaseOrder != null)
                 {
-                    purchaseOrder.IsManualyAchive = true;
+                    purchaseOrder.IsManuallyArchive = true;
                     purchaseOrder.POStatus = (int)POStatusEnum.Close;
                     purchaseOrder.ApprovedStatus = 2;
                     purchaseOrder.UpdatedBy = currentUserId;
                     purchaseOrder.UpdatedDate = DateTime.Now;
                     db.Entry(purchaseOrder).State = EntityState.Modified;
                     db.SaveChanges();
-                    response.Message = $"Purchase Order No:{purchaseOrder.PurchaseOrderNo} Manualy Archived.";
+                    response.Message = $"Purchase Order No:{purchaseOrder.PurchaseOrderNo} Manually Archived.";
 
-                    var path = _hostEnvironment.ContentRootPath + @"\Emailtemplates\POAchivedReview.html";
+                    var path = _hostEnvironment.ContentRootPath + @"\Emailtemplates\POArchivedReview.html";
                     string readdata = File.ReadAllText(path);
                     var body = "";
-                    string replaceReason = Regex.Replace(readdata, "@POAchive_Review", "Achived");
+                    string replaceReason = Regex.Replace(readdata, "@POArchive_Review", "Archived");
                     string customerName = db.Customer.Where(p => p.CustomerId == purchaseOrder.CustomerId).Select(p => p.CustomerName).FirstOrDefault();
                     string leaseLocationName = db.LeaseLocation.Where(p => p.LeaseLocationId == purchaseOrder.LeaseLocationId).Select(p => p.LeaseLocationName).FirstOrDefault();
 
-                    var achived = " The Purchase Order No. <b>" + purchaseOrder.PurchaseOrderNo + "</b> is Achived .";
-                    body = Regex.Replace(replaceReason, "@STATUS", achived);
+                    var archived = " The Purchase Order No. <b>" + purchaseOrder.PurchaseOrderNo + "</b> is Archived .";
+                    body = Regex.Replace(replaceReason, "@STATUS", archived);
 
-                    string subject = "PO Achived Review";
+                    string subject = "PO Archived Review";
                     var review = db.EmailNoticeRecipients.Where(p => p.Action == "POArchived").Select(p => p.Emails).FirstOrDefault();
                     //var emailsend = _emailHelper.SendEmail(review, subject, body, "Rogue Energy Service");
                     BackgroundJob.Enqueue(() => SendEmail(review, subject, body, "Rogue Energy Service"));
@@ -4488,9 +4488,9 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PurchaseOrderRepo IsMauallyAchivePO - {ex}");
+                _logger.LogError($"PurchaseOrderRepo IsManuallyArchivePO - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"Error Occurred While Updating PO's IsManualyAchive Status.";
+                response.Message = $"Error Occurred While Updating PO's IsManuallyArchive Status.";
             }
             return response;
         }
@@ -10180,7 +10180,7 @@ namespace Rogue.API.Repository
                 //                    orderby PO.PurchaseOrderNo
                 //                    select new SelectListItem()
                 //                    {
-                //                        Text = PO.IsManualyAchive == true ? "Archived" : "Not Archived",
+                //                        Text = PO.IsManuallyArchive == true ? "Archived" : "Not Archived",
                 //                        //Value = AA.Id.ToString(),
                 //                    }).Distinct().ToList();
 
@@ -11924,7 +11924,7 @@ namespace Rogue.API.Repository
                 return response;
             }
         }
-        public ApiResponseModel POtoAseetTransactionTypeListFilter(Guid currentUserId)
+        public ApiResponseModel POtoAssetTransactionTypeListFilter(Guid currentUserId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -11942,20 +11942,20 @@ namespace Rogue.API.Repository
                 else
                 {
                     response.Data = ListOfFilter;
-                    response.Message = " POtoAseetTransactionTypeListFilter Success.";
+                    response.Message = " POtoAssetTransactionTypeListFilter Success.";
                 }
                 return response;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PurchaseOrderRepo POtoAseetTransactionTypeListFilter - {ex}");
+                _logger.LogError($"PurchaseOrderRepo POtoAssetTransactionTypeListFilter - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"POtoAseetTransactionTypeListFilter failed.";
+                response.Message = $"POtoAssetTransactionTypeListFilter failed.";
                 response.Data = new List<SelectListItem>();
                 return response;
             }
         }
-        public ApiResponseModel POtoAseetItemDescListFilter(Guid currentUserId)
+        public ApiResponseModel POtoAssetItemDescListFilter(Guid currentUserId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -11999,15 +11999,15 @@ namespace Rogue.API.Repository
                 else
                 {
                     response.Data = ListOfFilter;
-                    response.Message = " POtoAseetItemDescListFilter Success.";
+                    response.Message = " POtoAssetItemDescListFilter Success.";
                 }
                 return response;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PurchaseOrderRepo POtoAseetItemDescListFilter - {ex}");
+                _logger.LogError($"PurchaseOrderRepo POtoAssetItemDescListFilter - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"POtoAseetItemDescListFilter failed.";
+                response.Message = $"POtoAssetItemDescListFilter failed.";
                 response.Data = new List<SelectListItem>();
                 return response;
             }
@@ -12035,7 +12035,7 @@ namespace Rogue.API.Repository
                 }
                 var ListOfFilter = (from po in db.PurchaseOrder
                                     where po.ApprovedStatus == 2 && po.POStatus == (int)POStatusEnum.Close && po.Status != 3 &&
-                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManualyAchive == true) &&
+                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManuallyArchive == true) &&
                                           (po.CreatedBy == currentUserId || db.PurchaseOrderAssignToMapping.Any(p => p.PurchaseOrderId == po.PurchaseOrderId && (currentUserId != Guid.Empty ? p.AssignedToId == currentUserId : true)))
                                     orderby po.CreatedDate descending
                                     select new SelectListItem()
@@ -12089,7 +12089,7 @@ namespace Rogue.API.Repository
                 var ListOfFilter = (from po in db.PurchaseOrder
                                     join prt in db.PORecurringType on po.PORecurringTypeId equals prt.PORecurringTypeId
                                     where po.ApprovedStatus == 2 && po.POStatus == (int)POStatusEnum.Close && po.Status != 3 &&
-                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManualyAchive == true) &&
+                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManuallyArchive == true) &&
                                           (po.CreatedBy == currentUserId || db.PurchaseOrderAssignToMapping.Any(p => p.PurchaseOrderId == po.PurchaseOrderId && (currentUserId != Guid.Empty ? p.AssignedToId == currentUserId : true)))
                                     orderby po.CreatedDate descending
                                     select new SelectListItem()
@@ -12142,12 +12142,12 @@ namespace Rogue.API.Repository
                 }
                 var ListOfFilter = (from po in db.PurchaseOrder
                                     where po.ApprovedStatus == 2 && po.POStatus == (int)POStatusEnum.Close && po.Status != 3 &&
-                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManualyAchive == true) &&
+                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManuallyArchive == true) &&
                                           (po.CreatedBy == currentUserId || db.PurchaseOrderAssignToMapping.Any(p => p.PurchaseOrderId == po.PurchaseOrderId && (currentUserId != Guid.Empty ? p.AssignedToId == currentUserId : true)))
                                     orderby po.CreatedDate descending
                                     select new SelectListItem()
                                     {
-                                        Text = (po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManualyAchive == true ? "Archived" : "Not Archived",
+                                        Text = (po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManuallyArchive == true ? "Archived" : "Not Archived",
                                     }).Distinct().ToList();
                 ListOfFilter = ListOfFilter.Where(p => p.Text != null).Distinct().ToList();
 
@@ -12197,7 +12197,7 @@ namespace Rogue.API.Repository
                                     join ftb in db.FieldTicketBilingType on po.BillingTypeId equals ftb.BilingTypeId into ftbGroup
                                     from ftb in ftbGroup.DefaultIfEmpty()
                                     where po.ApprovedStatus == 2 && po.POStatus == (int)POStatusEnum.Close && po.Status != 3 &&
-                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManualyAchive == true) &&
+                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManuallyArchive == true) &&
                                           (po.CreatedBy == currentUserId || db.PurchaseOrderAssignToMapping.Any(p => p.PurchaseOrderId == po.PurchaseOrderId && (currentUserId != Guid.Empty ? p.AssignedToId == currentUserId : true)))
                                     orderby po.CreatedDate descending
                                     select new SelectListItem()
@@ -12251,7 +12251,7 @@ namespace Rogue.API.Repository
                 var ListOfFilter = (from po in db.PurchaseOrder
                                     join vdr in db.VendorMaster on po.VendorId equals vdr.Id
                                     where po.ApprovedStatus == 2 && po.POStatus == (int)POStatusEnum.Close && po.Status != 3 &&
-                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManualyAchive == true) &&
+                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManuallyArchive == true) &&
                                           (po.CreatedBy == currentUserId || db.PurchaseOrderAssignToMapping.Any(p => p.PurchaseOrderId == po.PurchaseOrderId && (currentUserId != Guid.Empty ? p.AssignedToId == currentUserId : true)))
                                     orderby po.CreatedDate descending
                                     select new SelectListItem()
@@ -12305,7 +12305,7 @@ namespace Rogue.API.Repository
                 var ListOfFilter = (from po in db.PurchaseOrder
                                     join usr in db.Users on po.CreatedBy equals usr.ID
                                     where po.ApprovedStatus == 2 && po.POStatus == (int)POStatusEnum.Close && po.Status != 3 &&
-                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManualyAchive == true) &&
+                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManuallyArchive == true) &&
                                          (po.CreatedBy == currentUserId || db.PurchaseOrderAssignToMapping.Any(p => p.PurchaseOrderId == po.PurchaseOrderId && (currentUserId != Guid.Empty ? p.AssignedToId == currentUserId : true)))
                                     orderby po.CreatedDate descending
                                     select new SelectListItem()
@@ -12360,7 +12360,7 @@ namespace Rogue.API.Repository
                                     join ll in db.LeaseLocation on po.LeaseLocationId equals ll.LeaseLocationId into llGroup
                                     from ll in llGroup.DefaultIfEmpty()
                                     where po.ApprovedStatus == 2 && po.POStatus == (int)POStatusEnum.Close && po.Status != 3 &&
-                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManualyAchive == true) &&
+                                          ((po.PORecurringTypeId == 1 && db.JobTicketsPOMapping.Count(jpm => jpm.PurchaseOrderId == po.PurchaseOrderId) > 0) || po.IsManuallyArchive == true) &&
                                           (po.CreatedBy == currentUserId || db.PurchaseOrderAssignToMapping.Any(p => p.PurchaseOrderId == po.PurchaseOrderId && (currentUserId != Guid.Empty ? p.AssignedToId == currentUserId : true)))
                                     orderby po.CreatedDate descending
                                     select new SelectListItem()

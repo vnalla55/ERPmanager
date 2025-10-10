@@ -1070,7 +1070,7 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
-        #region Is Maually Achive PO
+        #region Is Manually Archive PO
         /// <summary>
         /// Make the specified purchase order is manually archived.
         /// </summary>
@@ -1080,8 +1080,8 @@ namespace Rogue.API.Controllers
         /// Returns a <see cref="HttpStatusCode.BadRequest"/> if the purchase order ID is invalid, or a <see cref="HttpStatusCode.InternalServerError"/> in case of an exception.
         /// </returns>
         [HttpPost]
-        [Route("IsMauallyAchive")]
-        public IActionResult IsMauallyAchive(Guid purchaseOrderId)
+        [Route("IsManuallyArchive")]
+        public IActionResult IsManuallyArchive(Guid purchaseOrderId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -1094,14 +1094,14 @@ namespace Rogue.API.Controllers
                     return StatusCode(response.Code, response);
                 }
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                response = _purchaseOrderRepo.IsMauallyAchivePO(purchaseOrderId, Guid.Parse(userId));
+                response = _purchaseOrderRepo.IsManuallyArchivePO(purchaseOrderId, Guid.Parse(userId));
             }
             catch (Exception ex)
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
 
-                _logger.LogError($"PurchaseOrderController IsMauallyAchive - {ex}");
+                _logger.LogError($"PurchaseOrderController IsManuallyArchive - {ex}");
             }
             return StatusCode(response.Code, response);
         }
@@ -3935,21 +3935,21 @@ namespace Rogue.API.Controllers
         /// Returns a <see cref="HttpStatusCode.InternalServerError"/> if an exception occurs during the retrieval process.
         /// </returns>
         [HttpGet]
-        [Route("POtoAseetTransactionTypeListFilter")]
-        public IActionResult POtoAseetTransactionTypeListFilter()
+        [Route("POtoAssetTransactionTypeListFilter")]
+        public IActionResult POtoAssetTransactionTypeListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                response = _purchaseOrderRepo.POtoAseetTransactionTypeListFilter(Guid.Parse(userId));
+                response = _purchaseOrderRepo.POtoAssetTransactionTypeListFilter(Guid.Parse(userId));
             }
             catch (Exception ex)
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
 
-                _logger.LogError($"PurchaseOrderController POtoAseetTransactionTypeListFilter - {ex}");
+                _logger.LogError($"PurchaseOrderController POtoAssetTransactionTypeListFilter - {ex}");
             }
             return StatusCode(response.Code, response);
         }
@@ -3962,21 +3962,21 @@ namespace Rogue.API.Controllers
         /// Returns a <see cref="HttpStatusCode.InternalServerError"/> if an exception occurs during the retrieval process.
         /// </returns>
         [HttpGet]
-        [Route("POtoAseetItemDescListFilter")]
-        public IActionResult POtoAseetItemDescListFilter()
+        [Route("POtoAssetItemDescListFilter")]
+        public IActionResult POtoAssetItemDescListFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                response = _purchaseOrderRepo.POtoAseetItemDescListFilter(Guid.Parse(userId));
+                response = _purchaseOrderRepo.POtoAssetItemDescListFilter(Guid.Parse(userId));
             }
             catch (Exception ex)
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
 
-                _logger.LogError($"PurchaseOrderController POtoAseetItemDescListFilter - {ex}");
+                _logger.LogError($"PurchaseOrderController POtoAssetItemDescListFilter - {ex}");
             }
             return StatusCode(response.Code, response);
         }
