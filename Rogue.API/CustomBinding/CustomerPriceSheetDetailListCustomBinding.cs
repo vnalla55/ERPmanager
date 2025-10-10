@@ -13,6 +13,7 @@ namespace Rogue.API.CustomBinding
             ItemCategoryName,
             FullyQualifiedCategoryName,
             ItemClassName,
+            ItemCode,
             ItemCodeName,
             ItemDescription,
             UnitOfMeasureName,
@@ -110,6 +111,30 @@ namespace Rogue.API.CustomBinding
                             break;
                         case (int)FilterOperatorType.EndsWith:
                             source = source.Where(o => !string.IsNullOrEmpty(o.ItemClassName) && o.ItemClassName.EndsWith(itemClassName) == true);
+                            break;
+                    }
+                    break;
+                case CustomerPriceSheetDetailFields.ItemCode:
+                    string itemCode = Convert.ToString(filterDescriptor.Value);
+                    switch (filterDescriptor.OperatorType)
+                    {
+                        case (int)FilterOperatorType.Contains:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCode) && o.ItemCode.Contains(itemCode));
+                            break;
+                        case (int)FilterOperatorType.DoesNotContain:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCode) && !o.ItemCode.Contains(itemCode));
+                            break;
+                        case (int)FilterOperatorType.IsEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCode) && Equals(o.ItemCode, itemCode) == true);
+                            break;
+                        case (int)FilterOperatorType.IsNotEqualTo:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCode) && Equals(o.ItemCode, itemCode) == false);
+                            break;
+                        case (int)FilterOperatorType.StartsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCode) && o.ItemCode.StartsWith(itemCode) == true);
+                            break;
+                        case (int)FilterOperatorType.EndsWith:
+                            source = source.Where(o => !string.IsNullOrEmpty(o.ItemCode) && o.ItemCode.EndsWith(itemCode) == true);
                             break;
                     }
                     break;
@@ -359,6 +384,9 @@ namespace Rogue.API.CustomBinding
                     case CustomerPriceSheetDetailFields.ItemClassName:
                         data = data.OrderBy(order => order.ItemClassName);
                         break;
+                    case CustomerPriceSheetDetailFields.ItemCode:
+                        data = data.OrderBy(order => order.ItemCode);
+                        break;
                     case CustomerPriceSheetDetailFields.ItemCodeName:
                         data = data.OrderBy(order => order.ItemCodeName);
                         break;
@@ -400,6 +428,9 @@ namespace Rogue.API.CustomBinding
                         break;
                     case CustomerPriceSheetDetailFields.ItemClassName:
                         data = data.OrderByDescending(order => order.ItemClassName);
+                        break;
+                    case CustomerPriceSheetDetailFields.ItemCode:
+                        data = data.OrderByDescending(order => order.ItemCode);
                         break;
                     case CustomerPriceSheetDetailFields.ItemCodeName:
                         data = data.OrderByDescending(order => order.ItemCodeName);

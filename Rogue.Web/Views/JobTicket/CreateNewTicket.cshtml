@@ -589,7 +589,7 @@
 											</div>
 											<div class="col-sm-6 col-md-3">
 												<div class="form-group position-relative">
-													<label for="exampleInputEmail1">Customer's Representative1 <samp class="text-danger">*</samp></label>
+													<label for="exampleInputEmail1">Customer's Representative <samp class="text-danger">*</samp></label>
 													<div class="form-group">
 														@Html.DropDownListFor(m => m.CustomerForemanId, new SelectList(Model.ListOfCustomerForeman, "Value", "Text"), "-- Select --", new { @class = "form-control" })
 														@Html.ValidationMessageFor(a => a.CustomerForemanId, "", new { @style = "color:red" })

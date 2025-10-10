@@ -4731,6 +4731,7 @@ $(document).ready(function () {
         GetAfeNumber();
     });
     $("#btnAddEmployee").click(function () {
+        debugger;
         var supId = $("#SupervisorId").val();
         var isMobileView = window.innerWidth < 768;
         var branchId = $("#BranchLocationId").val();
@@ -4752,10 +4753,15 @@ $(document).ready(function () {
             toastr.info("Please select Customer", "Validation");
             return;
         }
-        if (subCusId == undefined || subCusId == "") {
+        var subCustomerOptions = $("#SubCustomerId option").length;
+        if (subCustomerOptions > 1 && (subCusId == undefined || subCusId == "")) {
             toastr.info("Please select SubCustomer", "Validation");
             return;
         }
+        //if (subCusId == undefined || subCusId == "") {
+        //    toastr.info("Please select SubCustomer", "Validation");
+        //    return;
+        //}
         if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
             toastr.info("Please select Item Class", "Validation");
             return;
@@ -7701,10 +7707,15 @@ function SetFleetPoBlankItemToGrid() {
         toastr.info("Please select Customer", "Validation");
         return;
     }
-    if (subCusId == undefined || subCusId == "") {
+    var subCustomerOptions = $("#SubCustomerId option").length;
+    if (subCustomerOptions > 1 && (subCusId == undefined || subCusId == "")) {
         toastr.info("Please select SubCustomer", "Validation");
         return;
     }
+    //if (subCusId == undefined || subCusId == "") {
+    //    toastr.info("Please select SubCustomer", "Validation");
+    //    return;
+    //}
     if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
         toastr.info("Please select Item Class", "Validation");
         return;
@@ -8036,10 +8047,15 @@ function SetEqupmentPoBlankItemToGrid() {
         toastr.info("Please select Customer", "Validation");
         return;
     }
-    if (subCusId == undefined || subCusId == "") {
+    var subCustomerOptions = $("#SubCustomerId option").length;
+    if (subCustomerOptions > 1 && (subCusId == undefined || subCusId == "")) {
         toastr.info("Please select SubCustomer", "Validation");
         return;
     }
+    //if (subCusId == undefined || subCusId == "") {
+    //    toastr.info("Please select SubCustomer", "Validation");
+    //    return;
+    //}
     if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
         toastr.info("Please select Item Class", "Validation");
         return;
@@ -8358,10 +8374,15 @@ function SetHaulPoBlankItemToGrid() {
         toastr.info("Please select Customer", "Validation");
         return;
     }
-    if (subCusId == undefined || subCusId == "") {
+    var subCustomerOptions = $("#SubCustomerId option").length;
+    if (subCustomerOptions > 1 && (subCusId == undefined || subCusId == "")) {
         toastr.info("Please select SubCustomer", "Validation");
         return;
     }
+    //if (subCusId == undefined || subCusId == "") {
+    //    toastr.info("Please select SubCustomer", "Validation");
+    //    return;
+    //}
     if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
         toastr.info("Please select Item Class", "Validation");
         return;
@@ -9000,10 +9021,15 @@ function SetServicePoBlankItemToGrid() {
         toastr.info("Please select Customer", "Validation");
         return;
     }
-    if (subCusId == undefined || subCusId == "") {
+    var subCustomerOptions = $("#SubCustomerId option").length;
+    if (subCustomerOptions > 1 && (subCusId == undefined || subCusId == "")) {
         toastr.info("Please select SubCustomer", "Validation");
         return;
     }
+    //if (subCusId == undefined || subCusId == "") {
+    //    toastr.info("Please select SubCustomer", "Validation");
+    //    return;
+    //}
     if (itemClassIds == undefined || itemClassIds == "" || itemClassIds == null) {
         toastr.info("Please select Item Class", "Validation");
         return;
