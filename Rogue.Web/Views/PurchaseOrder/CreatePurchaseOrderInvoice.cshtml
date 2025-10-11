@@ -223,7 +223,7 @@
                             @foreach (var item in Model.AttachmentViewModels)
                             {
                                 <div class="d-flex" style="padding:2px">
-                                    <h6 class="w-100 cursor-pointer" onclick="updateIframeSrc(`@item.AttachementUrl`)">@item.OriginalAttchementName</h6>
+                                    <h6 class="w-100 cursor-pointer" onclick="updateIframeSrc(`@item.AttachementUrl`)">@item.OriginalAttachmentName</h6>
                                     <a href="@Url.Action("DownloadFile", "PurchaseOrder", new { fileUrl = @item.AttachementUrl })" title="Download File">
                                         <i class="fa fa-download" style="font-size: 20px; color: black; cursor: pointer;"></i>
                                     </a>
@@ -304,7 +304,7 @@
                                                                 @Html.HiddenFor(p => p.SalesTaxAmount, new { @class = "SalesTaxAmount" })
                                                                 @Html.HiddenFor(p => p.SalesTaxPercentage, new { @class = "SalesTaxPercentage" })
                                                                 @Html.HiddenFor(p => p.AttchedFileName)
-                                                                @Html.HiddenFor(p => p.AttchementBase64)
+                                                                @Html.HiddenFor(p => p.AttachmentBase64)
                                                                 <input type="hidden" id="hdnisFromPayable" value="@isFromPayable.ToString().ToLower()" />
                                                                 <input type="hidden" id="hdntabIndex" value="@tabIndex" />
                                                                 <input type="hidden" id="hdnIsPopulateThroughFile" value="false" />
@@ -896,9 +896,9 @@
 
                             LoadHighlightPdf(res.Data.InvoiceFullPath);
 
-                            var attchmentBase64 = res.Data.AttchementBase64;
+                            var attchmentBase64 = res.Data.AttachmentBase64;
                             if (attchmentBase64 != undefined && attchmentBase64 != null && attchmentBase64 != '') {
-                                $("#AttchementBase64").val(attchmentBase64);
+                                $("#AttachmentBase64").val(attchmentBase64);
                             }
                             var attachFileName = res.Data.AttchedFileName;
                             if (attachFileName != undefined && attachFileName != null && attachFileName != '') {

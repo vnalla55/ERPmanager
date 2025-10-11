@@ -4289,7 +4289,7 @@ namespace Rogue.Web.Controllers
 
                 if (!string.IsNullOrEmpty(attachmentBase64))
                 {
-                    purchaseOrderInvoiceViewModel.AttchementBase64 = attachmentBase64;
+                    purchaseOrderInvoiceViewModel.AttachmentBase64 = attachmentBase64;
                 }
                 
 

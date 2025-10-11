@@ -1101,7 +1101,7 @@ namespace Rogue.API.Repository
                 }
 
                 //For Equipment
-                var jtEquipentList = (from jep in db.JobTicketEquipmentsDetail
+                var jtEquipmentList = (from jep in db.JobTicketEquipmentsDetail
                                       join jt in db.JobTicket on jep.JobTicketId equals jt.JobTicketId
                                       where jep.UOMforCustomerAndVendorId == id && jep.EquipmentId == itemCodeId && jt.ApprovedStatus == (int)ApprovedStatusEnum.Draft
                                       let taxAmount = jt.TaxPercentage
@@ -1110,18 +1110,18 @@ namespace Rogue.API.Repository
                                           JobTicketEquipmentsDetail = jep,
                                           Tax = taxAmount
                                       }).ToList();
-                if (jtEquipentList.Any())
+                if (jtEquipmentList.Any())
                 {
-                    taxAmnt = jtEquipentList.First().Tax;
+                    taxAmnt = jtEquipmentList.First().Tax;
                 }
-                if (jtEquipentList != null && jtEquipentList.Select(x => x.JobTicketEquipmentsDetail).ToList().Count > 0)
+                if (jtEquipmentList != null && jtEquipmentList.Select(x => x.JobTicketEquipmentsDetail).ToList().Count > 0)
                 {
-                    foreach (var item in jtEquipentList.Select(x => x.JobTicketEquipmentsDetail).ToList())
+                    foreach (var item in jtEquipmentList.Select(x => x.JobTicketEquipmentsDetail).ToList())
                     {
                         item.Rate = rate;
                         item.TaxAmount = taxAmnt > 0 ? ((item.Quantity * rate * taxAmnt) / 100) : (item.Quantity * rate);
                         item.Amount = item.IsTaxApply == true ? item.Quantity * rate + item.TaxAmount : item.Quantity * rate;
-                        db.JobTicketEquipmentsDetail.UpdateRange(jtEquipentList.Select(x => x.JobTicketEquipmentsDetail).ToList());
+                        db.JobTicketEquipmentsDetail.UpdateRange(jtEquipmentList.Select(x => x.JobTicketEquipmentsDetail).ToList());
                         db.SaveChanges();
                         UpdateJobTicketsTotal(item.JobTicketId);
                     }

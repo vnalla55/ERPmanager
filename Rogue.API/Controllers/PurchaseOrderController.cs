@@ -754,12 +754,12 @@ namespace Rogue.API.Controllers
         /// </returns>
         [HttpGet]
         [Route("AddReceipt")]
-        public IActionResult AddReceipt(Guid purchaseOrerId)
+        public IActionResult AddReceipt(Guid purchaseOrderId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var result = _purchaseOrderRepo.AddReceipt(purchaseOrerId);
+                var result = _purchaseOrderRepo.AddReceipt(purchaseOrderId);
                 if (result == null)
                 {
                     response.Code = (int)HttpStatusCode.NotFound;

@@ -3143,8 +3143,8 @@ namespace Rogue.Web.Controllers
                     multiContent.Add(new StringContent(request.Terms.ToString()), "Terms");
                 if (request.AttchedFileName != null)
                     multiContent.Add(new StringContent(request.AttchedFileName.ToString()), "AttchedFileName");
-                if (request.AttchementBase64 != null)
-                    multiContent.Add(new StringContent(request.AttchementBase64.ToString()), "AttchementBase64");
+                if (request.AttachmentBase64 != null)
+                    multiContent.Add(new StringContent(request.AttachmentBase64.ToString()), "AttachmentBase64");
                 if (request.Description != null)
                     multiContent.Add(new StringContent(request.Description.ToString()), "Description");
                 if (request.SalesTaxId != null)
@@ -8037,7 +8037,7 @@ namespace Rogue.Web.Controllers
 
                 if (!string.IsNullOrEmpty(attachmentBase64))
                 {
-                    purchaseOrderInvoiceViewModel.AttchementBase64 = attachmentBase64;
+                    purchaseOrderInvoiceViewModel.AttachmentBase64 = attachmentBase64;
                 }
 
                 #endregion

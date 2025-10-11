@@ -154,7 +154,7 @@ namespace Rogue.API.Repository
         /// <returns>
         ///The <see cref="PurchaseOrderViewModel"/> object.
         /// </returns>
-        PurchaseOrderReceiveItemsViewModel AddReceipt(Guid purchaseOrerId);
+        PurchaseOrderReceiveItemsViewModel AddReceipt(Guid purchaseOrderId);
 
         /// <summary>
         /// Change purchase order status like approve or reject
@@ -3197,11 +3197,11 @@ namespace Rogue.API.Repository
             }
 
             //For Equipment
-            var jtEquipentList = (from jf in db.JobTicketEquipmentsDetail
+            var jtEquipmentList = (from jf in db.JobTicketEquipmentsDetail
                                   join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
                                   where jf.PurchaseOrderId == purchaseOrder.PurchaseOrderId && jf.EquipmentId == purchaseOrderDetail.ItemCodeId && jt.ApprovedStatus == (int)ApprovedStatusEnum.Draft
                                   select jf).ToList();
-            foreach (var item in jtEquipentList)
+            foreach (var item in jtEquipmentList)
             {
                 if (purchaseOrderDetail.IsBillable)
                 {
@@ -3531,13 +3531,18 @@ namespace Rogue.API.Repository
                 }
 
                 //For Equipment
-                var jtEquipentList = (from jf in db.JobTicketEquipmentsDetail
+                var jtEquipmentList = (from jf in db.JobTicketEquipmentsDetail
                                       join jt in db.JobTicket on jf.JobTicketId equals jt.JobTicketId
                                       where jf.PurchaseOrderId == purchaseOrderDetail.PurchaseOrderId && jf.EquipmentId == purchaseOrderDetail.ItemCodeId && jt.ApprovedStatus == (int)ApprovedStatusEnum.Draft
                                       select jf).ToList();
-                if (jtEquipentList.Any())
+                if (jtEquipmentList.Any())
                 {
-                    db.JobTicketEquipmentsDetail.RemoveRange(jtEquipentList);
+                    db.JobTicketEquipmentsDetail.RemoveRange(jtEquipmentList);
+                    db.SaveChanges();
+                    foreach (var item in jtEquipmentList)
+                    {
+                        UpdateJobTicketsTotal(item.JobTicketId);
+                    }
                 }
 
                 //For Haul
@@ -3613,7 +3618,7 @@ namespace Rogue.API.Repository
                 //var lastNo = db.PurchaseOrder.OrderByDescending(p => p.PurchaseOrderNo).FirstOrDefault()?.PurchaseOrderNo; //not working properly
                 SeriesNoStringModel model = new SeriesNoStringModel();
                 db.LoadStoredProc("dbo.SP_AutoNumber")
-                  .WithSqlParam("Action", "PurhaseOrder")
+                  .WithSqlParam("Action", "PurchaseOrder")
                   .ExecuteStoredProc((handler) =>
                   {
                       model = handler.ReadToList<SeriesNoStringModel>().FirstOrDefault();
@@ -3737,14 +3742,14 @@ namespace Rogue.API.Repository
             }
         }
 
-        public PurchaseOrderReceiveItemsViewModel AddReceipt(Guid purchaseOrerId)
+        public PurchaseOrderReceiveItemsViewModel AddReceipt(Guid purchaseOrderId)
         {
             try
             {
                 PurchaseOrderReceiveItemsViewModel purchaseOrderReceiveItems = new PurchaseOrderReceiveItemsViewModel();
-                var UsedInvoiceList = db.PurchaseOrderReceiveItems.Where(p => p.PurchaseOrderId == purchaseOrerId).Select(p => p.InvoiceId).ToList();
+                var UsedInvoiceList = db.PurchaseOrderReceiveItems.Where(p => p.PurchaseOrderId == purchaseOrderId).Select(p => p.InvoiceId).ToList();
                 purchaseOrderReceiveItems.ListOfInvoice = (from pi in db.PurchaseOrderInvoices
-                                                           where pi.PurchaseOrderId == purchaseOrerId
+                                                           where pi.PurchaseOrderId == purchaseOrderId
                                                            && pi.ApprovedStatus == (int)ApprovedStatusEnum.Approved
                                                            select new SelectListItem()
                                                            {
@@ -4002,14 +4007,14 @@ namespace Rogue.API.Repository
                     transaction.Rollback();
                     _logger.LogError($"PurchaseOrderRepo DeletePuchaseOrder - {ex}");
                     response.Code = (int)HttpStatusCode.InternalServerError;
-                    response.Message = $"Puchase Order {CommonString.DeleteFailedMsg}";
+                    response.Message = $"Purchase Order {CommonString.DeleteFailedMsg}";
                 }
             }
             catch (Exception ex)
             {
                 _logger.LogError($"PurchaseOrderRepo DeletePuchaseOrder - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"Puchase Order delete failed!";
+                response.Message = $"Purchase Order delete failed!";
             }
             return response;
         }
@@ -6979,10 +6984,10 @@ namespace Rogue.API.Repository
 
                 #region Save Attachement From Populate file
 
-                if (!string.IsNullOrEmpty(request.AttchementBase64))
+                if (!string.IsNullOrEmpty(request.AttachmentBase64))
                 {
                     PurchaseOrderInvoiceAttachement purchaseOrderInvoiceAttachement = new PurchaseOrderInvoiceAttachement();
-                    string imageBase64 = request.AttchementBase64;
+                    string imageBase64 = request.AttachmentBase64;
 
                     // Extract file name without extension and the file extension
                     string fileNameWithoutExtension = Path.GetFileNameWithoutExtension(request.AttchedFileName);
@@ -6992,10 +6997,10 @@ namespace Rogue.API.Repository
                     //string name = $"{fileNameWithoutExtension}_{DateTime.Now.Ticks}{fileExtension}";
                     string name = $"{fileNameWithoutExtension}_{DateTime.Now.Ticks}";
 
-                    string savedImageNameAttchment = doc.SaveImage(imageBase64, ImageTypeEnum.POInvoiceAttachement, name, _hostingEnvironment, ImageSendType.Base64);
+                    string savedImageNameAttachment = doc.SaveImage(imageBase64, ImageTypeEnum.POInvoiceAttachement, name, _hostingEnvironment, ImageSendType.Base64);
 
                     purchaseOrderInvoiceAttachement.Id = Guid.NewGuid();
-                    purchaseOrderInvoiceAttachement.UniqueFileName = savedImageNameAttchment;
+                    purchaseOrderInvoiceAttachement.UniqueFileName = savedImageNameAttachment;
                     purchaseOrderInvoiceAttachement.PurchaseOrderInvoiceId = invoice.InvoiceId;
                     purchaseOrderInvoiceAttachement.FileName = request.AttchedFileName;
                     purchaseOrderInvoiceAttachement.CreatedDate = DateTime.Now;
@@ -7092,7 +7097,7 @@ namespace Rogue.API.Repository
                                                                         select new AttachmentViewModel
                                                                         {
                                                                             AttachementUrl = !string.IsNullOrWhiteSpace(atm.UniqueFileName) ? _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(atm.UniqueFileName, ImageTypeEnum.POInvoiceAttachement) : "",
-                                                                            OriginalAttchementName = atm.FileName
+                                                                            OriginalAttachmentName = atm.FileName
                                                                         }).ToList()
                                             }).FirstOrDefault();
 
@@ -11611,10 +11616,10 @@ namespace Rogue.API.Repository
 
                     #region New Code For Save Atatchement
 
-                    if (!string.IsNullOrEmpty(request.AttchementBase64))
+                    if (!string.IsNullOrEmpty(request.AttachmentBase64))
                     {
                         PurchaseOrderInvoiceAttachement purchaseOrderInvoiceAttachement = new PurchaseOrderInvoiceAttachement();
-                        string imageBase64 = request.AttchementBase64;
+                        string imageBase64 = request.AttachmentBase64;
 
                         //string name = ProcessedBill.ImageName; // this code will generate as database 
 
@@ -11626,10 +11631,10 @@ namespace Rogue.API.Repository
                         //string name = $"{fileNameWithoutExtension}_{DateTime.Now.Ticks}{fileExtension}";
                         string name = $"{fileNameWithoutExtension}_{DateTime.Now.Ticks}";
 
-                        string savedImageNameAttchment = doc.SaveImage(imageBase64, ImageTypeEnum.POInvoiceAttachement, name, _hostingEnvironment, ImageSendType.Base64);
+                        string savedImageNameAttachment = doc.SaveImage(imageBase64, ImageTypeEnum.POInvoiceAttachement, name, _hostingEnvironment, ImageSendType.Base64);
 
                         purchaseOrderInvoiceAttachement.Id = Guid.NewGuid();
-                        purchaseOrderInvoiceAttachement.UniqueFileName = savedImageNameAttchment;
+                        purchaseOrderInvoiceAttachement.UniqueFileName = savedImageNameAttachment;
                         purchaseOrderInvoiceAttachement.PurchaseOrderInvoiceId = invoice.InvoiceId;
                         purchaseOrderInvoiceAttachement.FileName = ProcessedBill.OriginalFileName;
                         purchaseOrderInvoiceAttachement.CreatedDate = DateTime.Now;
@@ -14116,7 +14121,7 @@ namespace Rogue.API.Repository
                                     select new AttachmentViewModel
                                     {
                                         AttachementUrl = !string.IsNullOrWhiteSpace(atm.UniqueFileName) ? _configuration.GetSection("BaseAPIURL").Value + "" + doc.GetImageURL(atm.UniqueFileName, ImageTypeEnum.POInvoiceAttachement) : "",
-                                        OriginalAttchementName = atm.FileName
+                                        OriginalAttachmentName = atm.FileName
                                     }).ToList();
                 if (attachements != null)
                 {

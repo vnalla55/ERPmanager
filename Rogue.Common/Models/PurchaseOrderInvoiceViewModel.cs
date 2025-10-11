@@ -94,7 +94,7 @@ namespace Rogue.Common.Models
 
 
 
-        public string AttchementBase64 { get; set; }
+        public string AttachmentBase64 { get; set; }
         public string AttchedFileName { get; set; } 
 
         public List<AttachmentUploadViewModel> Attachements { get; set; } = new List<AttachmentUploadViewModel>(); // to save aatchement
@@ -120,7 +120,7 @@ namespace Rogue.Common.Models
     public class AttachmentViewModel
     {
         public string AttachementUrl { get; set; }
-        public string OriginalAttchementName { get; set; }
+        public string OriginalAttachmentName { get; set; }
     }
 
     public class AttachmentUploadViewModel
