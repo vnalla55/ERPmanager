@@ -8279,7 +8279,7 @@ namespace Rogue.API.Repository
                                                JobTicketId = jt.JobTicketId,
                                                Item = ic.ItemCodeName,
                                                InvoiceTotal = item.Total,
-                                               ItemBillaleTotal = jf.Amount,
+                                               ItemBillableTotal = jf.Amount,
                                                ItemTax = item.Tax
                                            }).ToList();
 
@@ -8294,7 +8294,7 @@ namespace Rogue.API.Repository
                                                JobTicketId = jt.JobTicketId,
                                                Item = ic.ItemCodeName,
                                                InvoiceTotal = item.Total,
-                                               ItemBillaleTotal = jf.Amount,
+                                               ItemBillableTotal = jf.Amount,
                                                ItemTax = item.Tax
 
                                            }).ToList();
@@ -8310,7 +8310,7 @@ namespace Rogue.API.Repository
                                               JobTicketId = jt.JobTicketId,
                                               Item = ic.ItemCodeName,
                                               InvoiceTotal = item.Total,
-                                              ItemBillaleTotal = jf.Amount,
+                                              ItemBillableTotal = jf.Amount,
                                               ItemTax = item.Tax
 
                                           }).ToList();
@@ -8326,7 +8326,7 @@ namespace Rogue.API.Repository
                                                   JobTicketId = jt.JobTicketId,
                                                   Item = ic.ItemCodeName,
                                                   InvoiceTotal = item.Total,
-                                                  ItemBillaleTotal = jf.Amount,
+                                                  ItemBillableTotal = jf.Amount,
                                                   ItemTax = item.Tax
 
                                               }).ToList();
@@ -8342,7 +8342,7 @@ namespace Rogue.API.Repository
                                                  JobTicketId = jt.JobTicketId,
                                                  Item = ic.ItemCodeName,
                                                  InvoiceTotal = item.Total,
-                                                 ItemBillaleTotal = jf.Amount,
+                                                 ItemBillableTotal = jf.Amount,
                                                  ItemTax = item.Tax
 
                                              }).ToList();
@@ -8366,7 +8366,7 @@ namespace Rogue.API.Repository
                                            JobTicketId = jt.JobTicketId,
                                            Item = ic.ItemCodeName,
                                            InvoiceTotal = zeroval,
-                                           ItemBillaleTotal = jf.Amount,
+                                           ItemBillableTotal = jf.Amount,
                                            ItemTax = zeroval
                                        }).ToList();
 
@@ -8381,7 +8381,7 @@ namespace Rogue.API.Repository
                                            JobTicketId = jt.JobTicketId,
                                            Item = ic.ItemCodeName,
                                            InvoiceTotal = zeroval,
-                                           ItemBillaleTotal = jf.Amount,
+                                           ItemBillableTotal = jf.Amount,
                                            ItemTax = zeroval
 
                                        }).ToList();
@@ -8397,7 +8397,7 @@ namespace Rogue.API.Repository
                                           JobTicketId = jt.JobTicketId,
                                           Item = ic.ItemCodeName,
                                           InvoiceTotal = zeroval,
-                                          ItemBillaleTotal = jf.Amount,
+                                          ItemBillableTotal = jf.Amount,
                                           ItemTax = zeroval
 
                                       }).ToList();
@@ -8413,7 +8413,7 @@ namespace Rogue.API.Repository
                                               JobTicketId = jt.JobTicketId,
                                               Item = ic.ItemCodeName,
                                               InvoiceTotal = zeroval,
-                                              ItemBillaleTotal = jf.Amount,
+                                              ItemBillableTotal = jf.Amount,
                                               ItemTax = zeroval
 
                                           }).ToList();
@@ -8429,7 +8429,7 @@ namespace Rogue.API.Repository
                                              JobTicketId = jt.JobTicketId,
                                              Item = ic.ItemCodeName,
                                              InvoiceTotal = zeroval,
-                                             ItemBillaleTotal = jf.Amount,
+                                             ItemBillableTotal = jf.Amount,
                                              ItemTax = zeroval
 
                                          }).ToList();
@@ -8465,15 +8465,15 @@ namespace Rogue.API.Repository
                                     {
                                         subitem.ItemCost = item.InvTotal / item.TicketTotal;
                                     }
-                                    if (subitem.ItemBillaleTotal == 0 || subitem.ItemCost == 0)
+                                    if (subitem.ItemBillableTotal == 0 || subitem.ItemCost == 0)
                                     {
                                         subitem.ProfitMargin = 0;
                                         subitem.Markup = 0;
                                     }
                                     else
                                     {
-                                        subitem.ProfitMargin = ((subitem.ItemBillaleTotal - subitem.ItemCost) / subitem.ItemBillaleTotal) * 100;
-                                        subitem.Markup = ((subitem.ItemBillaleTotal - subitem.ItemCost) / subitem.ItemCost) * 100;
+                                        subitem.ProfitMargin = ((subitem.ItemBillableTotal - subitem.ItemCost) / subitem.ItemBillableTotal) * 100;
+                                        subitem.Markup = ((subitem.ItemBillableTotal - subitem.ItemCost) / subitem.ItemCost) * 100;
                                     }
                                 }
                             }
@@ -8490,7 +8490,7 @@ namespace Rogue.API.Repository
 
                     if (bot.Count() > 0)
                     {
-                        var TotalJTBilledout = bot.Sum(x => x.ItemBillaleTotal);
+                        var TotalJTBilledout = bot.Sum(x => x.ItemBillableTotal);
                         var InvoiceTotal = purchaseOrderInvoice != null ? purchaseOrderInvoice.GrandTotal : 0;
 
                         bos.TotalTicketBilledOut = TotalJTBilledout;

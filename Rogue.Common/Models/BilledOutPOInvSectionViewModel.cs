@@ -121,7 +121,7 @@ namespace Rogue.Common.Models
         public string Item { get; set; }
         public decimal InvoiceTotal { get; set; }
         public decimal ItemCost { get; set; }
-        public decimal ItemBillaleTotal { get; set; }
+        public decimal ItemBillableTotal { get; set; }
         public decimal ProfitMargin { get; set; }
         public decimal Markup { get; set; }
         public decimal ItemTax { get; set; }
