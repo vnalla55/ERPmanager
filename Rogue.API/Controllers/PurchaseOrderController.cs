@@ -45,7 +45,7 @@ namespace Rogue.API.Controllers
         }
         #endregion
 
-        #region GetAllPuchaseOrder- According To OLd Design
+        #region GetAllPurchaseOrder- According To OLd Design
         /// <summary>
         /// Retrieves all purchase orders based on the provided search criteria.
         /// </summary>
@@ -57,13 +57,13 @@ namespace Rogue.API.Controllers
         /// - A 500 status code if an internal error occurs.
         /// </returns>
         [HttpPost]
-        [Route("GetAllPuchaseOrder")]
-        public IActionResult GetAllPuchaseOrder([FromBody] SearchRequestModel request)
+        [Route("GetAllPurchaseOrder")]
+        public IActionResult GetAllPurchaseOrder([FromBody] SearchRequestModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
-                var result = _purchaseOrderRepo.GetAllPuchaseOrder(request);
+                var result = _purchaseOrderRepo.GetAllPurchaseOrder(request);
                 if (result != null)
                 {
                     response.Data = result.Data;
@@ -80,7 +80,7 @@ namespace Rogue.API.Controllers
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
 
-                _logger.LogError($"PurchaseOrderController GetAllPuchaseOrder - {ex}");
+                _logger.LogError($"PurchaseOrderController GetAllPurchaseOrder - {ex}");
             }
             return StatusCode(response.Code, response);
         }
@@ -606,11 +606,11 @@ namespace Rogue.API.Controllers
                 if (string.IsNullOrEmpty(isVendorPortal)) // For Admin Portal
                 {
                     var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                    response = _purchaseOrderRepo.GetPuchaseOrder(purchaseOrderId, userId);
+                    response = _purchaseOrderRepo.GetPurchaseOrder(purchaseOrderId, userId);
                 }
                 else // For Vendor Portal
                 {
-                    response = _purchaseOrderRepo.GetPuchaseOrder(purchaseOrderId);
+                    response = _purchaseOrderRepo.GetPurchaseOrder(purchaseOrderId);
                 }
             }
             catch (Exception ex)
@@ -649,7 +649,7 @@ namespace Rogue.API.Controllers
 
                     return StatusCode(response.Code, response);
                 }
-                response = _purchaseOrderRepo.DeletePuchaseOrder(purchaseOrderId);
+                response = _purchaseOrderRepo.DeletePurchaseOrder(purchaseOrderId);
             }
             catch (Exception ex)
             {

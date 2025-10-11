@@ -5756,17 +5756,17 @@ namespace Rogue.Web.Controllers
         /// If the response code is not OK or the data is null, the same response object is returned with the current status.
         /// </returns>
         /// <remarks>
-        /// This method makes a GET request to fetch a list of base unit names from the "Bills/CloseddBillVendorNameFilter" API endpoint.
+        /// This method makes a GET request to fetch a list of base unit names from the "Bills/ClosedBillVendorNameFilter" API endpoint.
         /// In case of an exception, the method logs the error and returns a JSON response with error details.
         /// </remarks>
         [HttpGet]
-        public IActionResult CloseddBillVendorNameFilter()
+        public IActionResult ClosedBillVendorNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
-                response = _apiHelper.GetAsync("Bills/CloseddBillVendorNameFilter", tokenValue);
+                response = _apiHelper.GetAsync("Bills/ClosedBillVendorNameFilter", tokenValue);
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -5782,7 +5782,7 @@ namespace Rogue.Web.Controllers
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
-                _logger.LogError($"Bills - CloseddBillVendorNameFilter  {ex.Message}");
+                _logger.LogError($"Bills - ClosedBillVendorNameFilter  {ex.Message}");
                 return Json(response);
             }
         }

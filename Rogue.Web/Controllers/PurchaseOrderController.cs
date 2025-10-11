@@ -189,7 +189,7 @@ namespace Rogue.Web.Controllers
                 string requestBody = JsonConvert.SerializeObject(searchRequest, Formatting.Indented);
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                response = _apiHelper.PostAsync("PurchaseOrder/GetAllPuchaseOrder", requestBody, tokenValue);
+                response = _apiHelper.PostAsync("PurchaseOrder/GetAllPurchaseOrder", requestBody, tokenValue);
                 if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     PurchaseOrderListViewModelData objDataResponse = JsonConvert.DeserializeObject<PurchaseOrderListViewModelData>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -2086,7 +2086,7 @@ namespace Rogue.Web.Controllers
         }
 
         /// <summary>
-        /// Adds a comment to the specified Puchase Order invoice.
+        /// Adds a comment to the specified Purchase Order invoice.
         /// </summary>
         /// <param name="InvoiceId">The ID of the invoice to which the comment will be added.</param>
         /// <param name="Comment">The text of the comment to be added.</param>
