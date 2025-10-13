@@ -1115,21 +1115,21 @@ namespace Rogue.API.Controllers
         /// - A 404 status code if the data not found.
         /// </returns>
         [HttpGet]
-        [Route("CloseddBillVendorNameFilter")]
-        public IActionResult CloseddBillVendorNameFilter()
+        [Route("ClosedBillVendorNameFilter")]
+        public IActionResult ClosedBillVendorNameFilter()
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 var userId = _claimsHelper.GetUserIdFromClaims(User.Identity as ClaimsIdentity);
-                response = _purchaseOrderRepo.CloseddBillVendorNameFilter(Guid.Parse(userId));
+                response = _purchaseOrderRepo.ClosedBillVendorNameFilter(Guid.Parse(userId));
             }
             catch (Exception ex)
             {
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
 
-                _logger.LogError($"BillsController CloseddBillVendorNameFilter - {ex}");
+                _logger.LogError($"BillsController ClosedBillVendorNameFilter - {ex}");
             }
             return StatusCode(response.Code, response);
         }

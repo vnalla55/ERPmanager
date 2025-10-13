@@ -48,7 +48,7 @@ namespace Rogue.API.Repository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel GetAllPuchaseOrder(SearchRequestModel searchRequest);
+        ApiResponseModel GetAllPurchaseOrder(SearchRequestModel searchRequest);
 
         /// <summary>
         /// Get all purchase orders without purchase order status ApproveAndSendToBillDotCom from database
@@ -120,7 +120,7 @@ namespace Rogue.API.Repository
         /// <param name="purchaseOrderId">The PurchaseOrder identifier.</param>
         /// <param name="createdUserId">The Current login userid identifier.</param>
         /// <returns></returns>
-        ApiResponseModel GetPuchaseOrder(string purchaseOrderId, string createdUserId = "");
+        ApiResponseModel GetPurchaseOrder(string purchaseOrderId, string createdUserId = "");
 
         /// <summary>
         /// Insert or update purchase order  with purchase order items and documents etc.. in database.
@@ -173,7 +173,7 @@ namespace Rogue.API.Repository
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel DeletePuchaseOrder(string purchaseOrderId);
+        ApiResponseModel DeletePurchaseOrder(string purchaseOrderId);
 
         /// <summary>
         /// Delete purchase order document by perticular document id from database.
@@ -372,13 +372,13 @@ namespace Rogue.API.Repository
         /// <summary>
         /// Delete purchase order derail item by perticular prchase order detai id from database.
         /// </summary>
-        /// <param name="PrchaseOrderDetaiId">The Purchase Order Detail identifier.</param>
+        /// <param name="PurchaseOrderDetailId">The Purchase Order Detail identifier.</param>
         /// <param name="itemCodeId">The ItemCode identifier.</param>
         /// <param name="currentUserId">The current login userid identifier.</param>
         /// <returns>
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel DeletePurchaseOrderDetail(long PrchaseOrderDetaiId, Guid itemCodeId, Guid currentUserId);
+        ApiResponseModel DeletePurchaseOrderDetail(long PurchaseOrderDetailId, Guid itemCodeId, Guid currentUserId);
 
         /// <summary>
         /// Updates the received quantities of items in purchase order details based on the provided list of item details.
@@ -487,7 +487,7 @@ namespace Rogue.API.Repository
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
         ApiResponseModel GetItemTaxRate(long vendorId, Guid itemCodeId);
-        //Tuple<bool, string> IsPODetailUsed(long PrchaseOrderDetaiId, Guid itemCodeId);
+        //Tuple<bool, string> IsPODetailUsed(long PurchaseOrderDetailId, Guid itemCodeId);
 
         /// <summary>
         /// Get all invoice on hold from database
@@ -1378,7 +1378,7 @@ namespace Rogue.API.Repository
         /// <returns> 
         ///The <see cref="ApiResponseModel"/> object.
         /// </returns>
-        ApiResponseModel CloseddBillVendorNameFilter(Guid currentUserId);
+        ApiResponseModel ClosedBillVendorNameFilter(Guid currentUserId);
 
         /// <summary>
         /// This is use for Closed Bill grid column item po number dropdown filter
@@ -1449,7 +1449,7 @@ namespace Rogue.API.Repository
 
         }
 
-        public ApiResponseModel GetAllPuchaseOrder(SearchRequestModel searchRequest)
+        public ApiResponseModel GetAllPurchaseOrder(SearchRequestModel searchRequest)
         {
             try
             {
@@ -1483,7 +1483,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PurchaseOrderRepo GetAllPuchaseOrder - {ex}");
+                _logger.LogError($"PurchaseOrderRepo GetAllPurchaseOrder - {ex}");
                 return null;
             }
         }
@@ -2139,7 +2139,7 @@ namespace Rogue.API.Repository
                 return null;
             }
         }
-        public ApiResponseModel GetPuchaseOrder(string purchaseOrderId, string createdUserId = "")
+        public ApiResponseModel GetPurchaseOrder(string purchaseOrderId, string createdUserId = "")
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -2657,7 +2657,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PuchaseOrderRepo GetPuchaseOrder - {ex}");
+                _logger.LogError($"PurchaseOrderRepo GetPurchaseOrder - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
@@ -3951,7 +3951,7 @@ namespace Rogue.API.Repository
             }
         }
 
-        public ApiResponseModel DeletePuchaseOrder(string purchaseOrderId) //Currently not used
+        public ApiResponseModel DeletePurchaseOrder(string purchaseOrderId) //Currently not used
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -4005,14 +4005,14 @@ namespace Rogue.API.Repository
                 catch (Exception ex)
                 {
                     transaction.Rollback();
-                    _logger.LogError($"PurchaseOrderRepo DeletePuchaseOrder - {ex}");
+                    _logger.LogError($"PurchaseOrderRepo DeletePurchaseOrder - {ex}");
                     response.Code = (int)HttpStatusCode.InternalServerError;
                     response.Message = $"Purchase Order {CommonString.DeleteFailedMsg}";
                 }
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PurchaseOrderRepo DeletePuchaseOrder - {ex}");
+                _logger.LogError($"PurchaseOrderRepo DeletePurchaseOrder - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = $"Purchase Order delete failed!";
             }
@@ -4969,7 +4969,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PuchaseOrderRepo GetVendorPurchaseOrderDetail - {ex}");
+                _logger.LogError($"PurchaseOrderRepo GetVendorPurchaseOrderDetail - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
@@ -5051,7 +5051,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PuchaseOrderRepo AddPOTransfer - {ex}");
+                _logger.LogError($"PurchaseOrderRepo AddPOTransfer - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
@@ -5108,7 +5108,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PuchaseOrderRepo ReleasePurchaseOrder - {ex}");
+                _logger.LogError($"PurchaseOrderRepo ReleasePurchaseOrder - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
@@ -5213,7 +5213,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PuchaseOrderRepo POReleaseLog - {ex}");
+                _logger.LogError($"PurchaseOrderRepo POReleaseLog - {ex}");
                 return null;
             }
         }
@@ -5268,7 +5268,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PuchaseOrderRepo POTransferLog - {ex}");
+                _logger.LogError($"PurchaseOrderRepo POTransferLog - {ex}");
                 return null;
             }
         }
@@ -5396,7 +5396,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PuchaseOrderRepo ChangeApprovedStatusPOTransfer - {ex}");
+                _logger.LogError($"PurchaseOrderRepo ChangeApprovedStatusPOTransfer - {ex}");
 
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
@@ -5407,14 +5407,14 @@ namespace Rogue.API.Repository
         {
             _emailHelper.SendEmail(review, subject, body, title);
         }
-        public ApiResponseModel DeletePurchaseOrderDetail(long PrchaseOrderDetaiId, Guid itemCodeId, Guid currentUserId)
+        public ApiResponseModel DeletePurchaseOrderDetail(long PurchaseOrderDetailId, Guid itemCodeId, Guid currentUserId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
             {
                 int usedCount = 0;
                 string message = "";
-                usedCount = db.AssignAsset.Count(p => p.PurchaseOrderDetailId == PrchaseOrderDetaiId && p.ItemCodeId == itemCodeId);
+                usedCount = db.AssignAsset.Count(p => p.PurchaseOrderDetailId == PurchaseOrderDetailId && p.ItemCodeId == itemCodeId);
                 if (usedCount > 0)
                 {
                     message = "POs To Asset Convert";
@@ -5422,7 +5422,7 @@ namespace Rogue.API.Repository
                     response.Message = $"Can not delete Purchase Order Item because it is already used in {message}.";
                     return response;
                 }
-                PurchaseOrderDetail POItemDetail = db.PurchaseOrderDetail.FirstOrDefault(p => p.IsBillable == true && p.PurchaseOrderDetailId == PrchaseOrderDetaiId && p.ItemCodeId == itemCodeId);
+                PurchaseOrderDetail POItemDetail = db.PurchaseOrderDetail.FirstOrDefault(p => p.IsBillable == true && p.PurchaseOrderDetailId == PurchaseOrderDetailId && p.ItemCodeId == itemCodeId);
                 if (POItemDetail != null)
                 {
                     PurchaseOrder po = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == POItemDetail.PurchaseOrderId);
@@ -5470,11 +5470,11 @@ namespace Rogue.API.Repository
                 using IDbContextTransaction transaction = db.Database.BeginTransaction();
                 try
                 {
-                    var POId = db.PurchaseOrderDetail.FirstOrDefault(p => p.PurchaseOrderDetailId == PrchaseOrderDetaiId).PurchaseOrderId;
+                    var POId = db.PurchaseOrderDetail.FirstOrDefault(p => p.PurchaseOrderDetailId == PurchaseOrderDetailId).PurchaseOrderId;
                     int PoItemDetailCount = db.PurchaseOrderDetail.Count(p => p.PurchaseOrderId == POId);
                     if (PoItemDetailCount == 1)
                     {
-                        PurchaseOrderDetail getPurchaseOrderDetail = db.PurchaseOrderDetail.FirstOrDefault(p => p.PurchaseOrderDetailId == PrchaseOrderDetaiId);
+                        PurchaseOrderDetail getPurchaseOrderDetail = db.PurchaseOrderDetail.FirstOrDefault(p => p.PurchaseOrderDetailId == PurchaseOrderDetailId);
                         PurchaseOrder updatePurchaseOrder = db.PurchaseOrder.FirstOrDefault(p => p.PurchaseOrderId == getPurchaseOrderDetail.PurchaseOrderId);
                         updatePurchaseOrder.SubTotal = 0;
                         updatePurchaseOrder.GrandTotal = 0;
@@ -5489,7 +5489,7 @@ namespace Rogue.API.Repository
                     }
                     else
                     {
-                        PurchaseOrderDetail purchaseOrderDetail = db.PurchaseOrderDetail.FirstOrDefault(p => p.PurchaseOrderDetailId == PrchaseOrderDetaiId);
+                        PurchaseOrderDetail purchaseOrderDetail = db.PurchaseOrderDetail.FirstOrDefault(p => p.PurchaseOrderDetailId == PurchaseOrderDetailId);
                         if (purchaseOrderDetail != null)
                         {
                             #region Update Tax Detail & SubTotal & Grand Total 
@@ -6207,17 +6207,17 @@ namespace Rogue.API.Repository
             return response;
         }
 
-        //public Tuple<bool,string> IsPODetailUsed(long PrchaseOrderDetaiId, Guid itemCodeId)
+        //public Tuple<bool,string> IsPODetailUsed(long PurchaseOrderDetailId, Guid itemCodeId)
         //{
         //    int usedCount = 0;
         //    string message = "";
-        //    usedCount = db.AssignAsset.Count(p => p.PurchaseOrderDetailId == PrchaseOrderDetaiId && p.ItemCodeId == itemCodeId);
+        //    usedCount = db.AssignAsset.Count(p => p.PurchaseOrderDetailId == PurchaseOrderDetailId && p.ItemCodeId == itemCodeId);
         //    if (usedCount > 0)
         //    {
         //        message = "POs To Asset Convert";
         //        return Tuple.Create(true, message);
         //    }
-        //    PurchaseOrderDetail POItemDetail = db.PurchaseOrderDetail.FirstOrDefault(p => p.IsBillable == true && p.PurchaseOrderDetailId == PrchaseOrderDetaiId && p.ItemCodeId == itemCodeId);
+        //    PurchaseOrderDetail POItemDetail = db.PurchaseOrderDetail.FirstOrDefault(p => p.IsBillable == true && p.PurchaseOrderDetailId == PurchaseOrderDetailId && p.ItemCodeId == itemCodeId);
         //    if (POItemDetail != null)
         //    {
         //        usedCount += db.JobTicketFleetDetail.Count(p => p.PurchaseOrderId == POItemDetail.PurchaseOrderId && p.FleetId == itemCodeId);
@@ -8564,7 +8564,7 @@ namespace Rogue.API.Repository
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PuchaseOrderRepo GetBilledOutPOInvSectinos - {ex}");
+                _logger.LogError($"PurchaseOrderRepo GetBilledOutPOInvSectinos - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = CommonString.InternalServerError;
             }
@@ -13663,7 +13663,7 @@ namespace Rogue.API.Repository
                 return response;
             }
         }
-        public ApiResponseModel CloseddBillVendorNameFilter(Guid currentUserId)
+        public ApiResponseModel ClosedBillVendorNameFilter(Guid currentUserId)
         {
             ApiResponseModel response = new ApiResponseModel();
             try
@@ -13703,15 +13703,15 @@ namespace Rogue.API.Repository
                 else
                 {
                     response.Data = ListOfFilter;
-                    response.Message = "CloseddBillVendorNameFilter Success.";
+                    response.Message = "ClosedBillVendorNameFilter Success.";
                 }
                 return response;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"PurchaseOrderRepo CloseddBillVendorNameFilter - {ex}");
+                _logger.LogError($"PurchaseOrderRepo ClosedBillVendorNameFilter - {ex}");
                 response.Code = (int)HttpStatusCode.InternalServerError;
-                response.Message = $"CloseddBillVendorNameFilter failed.";
+                response.Message = $"ClosedBillVendorNameFilter failed.";
                 response.Data = new List<SelectListItem>();
                 return response;
             }
