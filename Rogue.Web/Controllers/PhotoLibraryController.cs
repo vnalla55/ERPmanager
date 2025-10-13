@@ -36,35 +36,35 @@ namespace Rogue.Web.Controllers
             _httpClient = httpClient;
         }
 
-        public IActionResult Index([FromQuery] PhotoFilterViewModel request)
-        {
-            try
-            {
-                ApiResponseModel response = new ApiResponseModel();
-                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+        //public IActionResult Index([FromQuery] PhotoFilterViewModel request)
+        //{
+        //    try
+        //    {
+        //        ApiResponseModel response = new ApiResponseModel();
+        //        var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
 
-                var data = JsonConvert.SerializeObject(request, Formatting.Indented);
+        //        var data = JsonConvert.SerializeObject(request, Formatting.Indented);
 
-                response = _apiHelper.PostAsync("PhotoLibrary/GetImagesByFilters", data, tokenValue);
+        //        response = _apiHelper.PostAsync("PhotoLibrary/GetImagesByFilters", data, tokenValue);
 
-                if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
-                {
-                    PhotoLibraryViewModel jobTicketViewModel = JsonConvert.DeserializeObject<PhotoLibraryViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
-                    return View(jobTicketViewModel);
-                }
-                else
-                {
-                    ViewBag.IsViewOnly = false;
-                    return View(new PhotoLibraryViewModel());
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"PhotoLibraryController - Index  {ex.Message}");
-                ViewBag.IsViewOnly = false;
-                return View(new PhotoLibraryViewModel());
-            }
-        }
+        //        if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+        //        {
+        //            PhotoLibraryViewModel jobTicketViewModel = JsonConvert.DeserializeObject<PhotoLibraryViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
+        //            return View(jobTicketViewModel);
+        //        }
+        //        else
+        //        {
+        //            ViewBag.IsViewOnly = false;
+        //            return View(new PhotoLibraryViewModel());
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError($"PhotoLibraryController - Index  {ex.Message}");
+        //        ViewBag.IsViewOnly = false;
+        //        return View(new PhotoLibraryViewModel());
+        //    }
+        //}
 
         public IActionResult GetImagesByFilters([FromQuery] PhotoFilterViewModel request)
         {
