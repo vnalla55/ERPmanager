@@ -14,6 +14,7 @@ namespace Rogue.API.CustomBinding
             FullyQualifiedCategoryName,
             ItemClassName,
             ItemCodeName,
+            ItemCode,
             ItemDescription,
             UnitOfMeasureName,
             Price,
