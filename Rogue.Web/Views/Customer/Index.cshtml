@@ -398,6 +398,7 @@
                         title: "Action",
                         width: 150,
                                     template: function (d) {
+                                   var showRates = (d.ParentCustomerId != null) || !hasChildrenNow(d.CustomerId);
             return `
                 <a class='grid-icon' href='/Customer/Edit?eqCusid=${d.CustomerId}&isListlocation=No&IsViewOnly=false' title='Edit'>
                     <i class='far fa-edit'></i>
@@ -406,7 +407,7 @@
                     <i class='far fa-eye'></i>
                 </a>
                 ${
-                    d.ParentCustomerId != null
+                    showRates
                         ? `<a class='grid-icon' href='/Customer/CustomerPriceSheet?customerId=${d.CustomerId}' title='Customer Rates'>
                                 <i class='fas fa-file-invoice-dollar'></i>
                            </a>`
@@ -425,6 +426,24 @@
             $(document).on("change", "#selectAllCustomers", function () {
                 $(".row-check").prop("checked", this.checked);
             });
+
+
+
+                    function hasChildrenNow(id) {
+          var tl = $("#CustomerTreeList").data("kendoTreeList");
+          if (!tl) return false;
+          var items = tl.dataSource.data();
+          for (var i = 0; i < items.length; i++) {
+            // handle number/string/null safely
+            if (items[i].ParentCustomerId != null &&
+                String(items[i].ParentCustomerId) === String(id)) {
+              return true;
+            }
+          }
+          return false;
+        }
+
+
         });
     </script>
 }
