@@ -58,6 +58,7 @@ namespace Rogue.Common.DBModels
 
         public int POStatus { get; set; }
 
+        [NotMapped]
         public bool IsManuallyArchive { get; set; }
 
         public int POCriteriaStatus { get; set; }
