@@ -3,6 +3,7 @@ using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 
 namespace Rogue.Common.Models
@@ -28,6 +29,8 @@ namespace Rogue.Common.Models
 
         public string UserName { get; set; }
         public string ProfilePhoto { get; set; }
+
+        [Required(ErrorMessage = "Email is required.")]
         public string EmailId { get; set; }
 
         public string PhoneNumber { get; set; }
