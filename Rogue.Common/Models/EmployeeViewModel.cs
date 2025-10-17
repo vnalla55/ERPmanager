@@ -39,6 +39,7 @@ namespace Rogue.Common.Models
         public string Password { get; set; }
 
         [Required(ErrorMessage = "This field is required.")]
+
         public Nullable<Guid> SupervisorId { get; set; }
         public string SupervisorName { get; set; }
         public string BillingAccess { get; set; }
