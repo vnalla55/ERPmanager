@@ -3,6 +3,7 @@ using Rogue.Common.Enums;
 using Rogue.Common.Helper;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 
 namespace Rogue.Common.Models
