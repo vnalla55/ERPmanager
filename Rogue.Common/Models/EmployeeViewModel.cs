@@ -22,25 +22,29 @@ namespace Rogue.Common.Models
             }
         }
 
+        [Required(ErrorMessage = "This field is required.")]
         public string FirstName { get; set; }
-
+        [Required(ErrorMessage = "This field is required.")]
         public string LastName { get; set; }
 
         public string UserName { get; set; }
         public string ProfilePhoto { get; set; }
+
+        [Required(ErrorMessage = "This field is required.")]
         public string EmailId { get; set; }
 
         public string PhoneNumber { get; set; }
 
         public string Password { get; set; }
 
+        [Required(ErrorMessage = "This field is required.")]
         public Nullable<Guid> SupervisorId { get; set; }
         public string SupervisorName { get; set; }
         public string BillingAccess { get; set; }
         public string Address { get; set; }
 
         public string ZipCode { get; set; }
-
+        [Required(ErrorMessage = "This field is required.")]
         public Nullable<Guid> EmployeeTitleId { get; set; }
 
         public Nullable<Guid> AssignedToId { get; set; }
@@ -74,7 +78,7 @@ namespace Rogue.Common.Models
         public string Note { get; set; }
 
         public string TruckAssociated { get; set; }
-
+        [Required(ErrorMessage = "This field is required.")]
         public string IsContractor { get; set; }
 
         public string BranchName { get; set; }
@@ -97,7 +101,7 @@ namespace Rogue.Common.Models
         public string Location { get; set; }
 
         public List<string> userRoles { get; set; }
-
+        [MinLength(1, ErrorMessage = "This field is required.")]
         public List<Guid> AsignedToIds { get; set; }
 
         public bool IsEnable { get; set; }
@@ -113,23 +117,19 @@ namespace Rogue.Common.Models
 
 
         public List<SelectListItem> ListOfStatus { get; set; }
-
+        
         public List<SelectListItem> ListOfAssignedTo { get; set; }
-
+       
         public List<SelectListItem> ListOfEmployeeTitles { get; set; }
-
         public List<SelectListItem> ListOfSupervisor { get; set; }
-
+        
         public List<SelectListItem> ListOfBranchLocation { get; set; }
-
         public List<SelectListItem> ListOfDepartment { get; set; }
-
         public List<SelectListItem> ListOfEmployeeType { get; set; }
 
         public List<SelectListItem> ListOfTicketBillingAccess { get; set; }
-
+        [MinLength(1, ErrorMessage = "This field is required.")]
         public List<long> BranchLocationIds { get; set; }
-
         public string StatusText
         {
             get
@@ -159,7 +159,7 @@ namespace Rogue.Common.Models
         public long AssetId { get; set; }
 
         public string AssetIds { get; set; }
-
+        [MinLength(1, ErrorMessage = "This field is required.")]
         public List<Guid> DepartmentIds { get; set; }
         public string Department { get; set; }
         public bool IsShowSaveButton { get; set; }
@@ -240,7 +240,9 @@ namespace Rogue.Common.Models
         public int RegularPayType { get; set; }
 
         //public int PayType { get; set; }
+        [Required(ErrorMessage = "This field is required.")]
         public Nullable<decimal> NoOfHoursWeek { get; set; }
+        [Required(ErrorMessage = "This field is required.")]
         public Nullable<decimal> NoOfHoursDay { get; set; }
 
         //public int SalaryPayType { get; set; }

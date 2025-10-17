@@ -79,6 +79,7 @@
                                                     @*@Html.LabelFor(p => p.Status)*@
                                                     <label>Status <samp class="text-danger">*</samp></label>
                                                     @Html.DropDownListFor(p => p.Status, new SelectList(Model.ListOfStatus, "Value", "Text", Model.Status), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(p => p.Status, "", new { @style = "color:red" })
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">
@@ -86,6 +87,7 @@
                                                     @*@Html.LabelFor(p => p.IsContractor, "Employee Type")*@
                                                     <label>Employment Type <samp class="text-danger">*</samp></label>
                                                     @Html.DropDownListFor(p => p.IsContractor, new SelectList(Model.ListOfEmployeeType, "Value", "Text"), "-- Select --", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(p => p.IsContractor, "", new { @style = "color:red" })
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">
@@ -139,6 +141,7 @@
                                                     @*@Html.LabelFor(p => p.FirstName, "First Name")*@
                                                     <label>First Name <samp class="text-danger">*</samp></label>
                                                     @Html.TextBoxFor(p => p.FirstName, "", new { @class = "form-control", @placeholder = "Enter First Name", @maxlength = "50" })
+                                                    @Html.ValidationMessageFor(p => p.FirstName, "", new { @style = "color:red" })
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">
@@ -146,6 +149,7 @@
                                                     @*@Html.LabelFor(p => p.LastName, "Last Name")*@
                                                     <label>Last Name <samp class="text-danger">*</samp></label>
                                                     @Html.TextBoxFor(p => p.LastName, "", new { @class = "form-control", @placeholder = "Enter Last Name", @maxlength = "50" })
+                                                    @Html.ValidationMessageFor(p => p.LastName, "", new { @style = "color:red" })
                                                 </div>
                                             </div>
 
@@ -161,6 +165,7 @@
                                                     @*@Html.LabelFor(p => p.EmailId, "Email")*@
                                                     <label>Email <samp class="text-danger emaillastric">*</samp></label>
                                                     @Html.TextBoxFor(p => p.EmailId, "", new { @class = "form-control", @placeholder = "Enter Email", @maxlength = "50" })
+                                                    @Html.ValidationMessageFor(p => p.EmailId, "", new { @style = "color:red" })
                                                 </div>
                                             </div>
                                             <div class="col-sm-12">
@@ -249,12 +254,14 @@
                                                             <option value="@item.Value">@item.Text</option>
                                                         }
                                                     </select>
+                                                    @Html.ValidationMessageFor(p => p.BranchLocationIds, "", new { @style = "color:red" })
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">
                                                 <div class="form-group position-relative">
                                                     <label>Employee Title <samp class="text-danger">*</samp></label>
                                                     @Html.DropDownListFor(p => p.EmployeeTitleId, new SelectList(Model.ListOfEmployeeTitles, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(p => p.EmployeeTitleId, "", new { @style = "color:red" })
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">
@@ -274,6 +281,7 @@
                                                             <option value="@item.Value">@item.Text</option>
                                                         }
                                                     </select>
+                                                    @Html.ValidationMessageFor(p => p.DepartmentIds, "", new { @style = "color:red" })
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">
@@ -286,6 +294,7 @@
                                                 <div class="form-group position-relative">
                                                     <label>Supervisor <samp class="text-danger">*</samp></label>
                                                     @Html.DropDownListFor(p => p.SupervisorId, new SelectList(Model.ListOfSupervisor, "Value", "Text"), " -- Select -- ", new { @class = "form-control" })
+                                                    @Html.ValidationMessageFor(p => p.SupervisorId, "", new { @style = "color:red" })
                                                 </div>
                                             </div>
                                             <div class="col-sm-6 col-md-3">
@@ -321,6 +330,7 @@
                                                                 }
                                                             }
                                                         </select>
+                                                        @Html.ValidationMessageFor(p => p.AsignedToIds, "", new { @style = "color:red" })
                                                     </div>
                                                 </div>
                                             </div>
@@ -434,10 +444,12 @@
                                             <div class="col-sm-4">
                                                 <b>Weekly rate hours</b> <samp class="text-danger">*</samp><br />
                                                 @Html.TextBoxFor(model => model.NoOfHoursWeek, new { @class = "form-control col-md-6 NoOfHoursWeek", @type = "number", @step = "any" })
+                                                @Html.ValidationMessageFor(p => p.NoOfHoursWeek, "", new { @style = "color:red" })
                                             </div>
                                             <div class="col-sm-4">
                                                 <b>Daily rate hours</b> <samp class="text-danger">*</samp><br />
                                                 @Html.TextBoxFor(model => model.NoOfHoursDay, new { @class = "form-control col-md-6 NoOfHoursDay", @type = "number", @step = "any" })
+                                                @Html.ValidationMessageFor(p => p.NoOfHoursDay, "", new { @style = "color:red" })
                                             </div>
                                         </div>
                                     </div>
@@ -928,9 +940,26 @@
 </div>
 @section Scripts
     {
-    <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
-    <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
-    @*<script src="@Url.Content("~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js")" asp-append-version="true"></script>*@
+
+    @if (Model.ID == Guid.Empty)
+    {
+        <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+        <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    }
+    else if (Model.IsShowSaveButton)
+    {
+        <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+        <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+        <script src="@Url.Content("~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js")" asp-append-version="true"></script>
+
+    }
+
+     
+    // <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
+    //     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
+    // <script src="@Url.Content("~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js")" asp-append-version="true"></script>
+
+    
     @*<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
             <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>*@
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
