@@ -32,6 +32,7 @@ namespace Rogue.Common.Models
         public string ProfilePhoto { get; set; }
 
         [Required(ErrorMessage = "This field is required.")]
+
         public string EmailId { get; set; }
 
         public string PhoneNumber { get; set; }

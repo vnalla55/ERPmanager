@@ -424,7 +424,7 @@ namespace Rogue.API.Repository
                         ID = rawEmployee.u.ID,
                         FirstName = rawEmployee.u.FirstName,
                         LastName = rawEmployee.u.LastName,
-                        EmailId = rawEmployee.u.EmailId.ToLower(),
+                        EmailId = rawEmployee.u.EmailId != null ? rawEmployee.u.EmailId.ToLower() : rawEmployee.u.EmailId,
                         PhoneNumber = rawEmployee.u.PhoneNumber,
                         SupervisorId = rawEmployee.u.SupervisorId,
                         IsContractor = rawEmployee.u.IsContractor,

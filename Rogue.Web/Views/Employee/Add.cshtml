@@ -165,7 +165,9 @@
                                                     @*@Html.LabelFor(p => p.EmailId, "Email")*@
                                                     <label>Email <samp class="text-danger emaillastric">*</samp></label>
                                                     @Html.TextBoxFor(p => p.EmailId, "", new { @class = "form-control", @placeholder = "Enter Email", @maxlength = "50" })
+
                                                     @Html.ValidationMessageFor(p => p.EmailId, "", new { @style = "color:red" })
+
                                                 </div>
                                             </div>
                                             <div class="col-sm-12">
@@ -941,6 +943,7 @@
 @section Scripts
     {
 
+
     @if (Model.ID == Guid.Empty)
     {
         <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
@@ -954,12 +957,8 @@
 
     }
 
-     
-    // <script src="@Url.Content("~/lib/jquery.form.min.js")" asp-append-version="true"></script>
-    //     <script src="@Url.Content("~/lib/jquery-validation/dist/jquery.validate.min.js")" asp-append-version="true"></script>
-    // <script src="@Url.Content("~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js")" asp-append-version="true"></script>
 
-    
+
     @*<link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/css/select2.min.css" rel="stylesheet" />
             <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.6-rc.0/js/select2.min.js"></script>*@
     <script src="@Url.Content("~/js/select2.min.js")" asp-append-version="true"></script>
