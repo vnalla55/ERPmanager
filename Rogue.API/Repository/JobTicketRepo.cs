@@ -4552,9 +4552,9 @@ namespace Rogue.API.Repository
                     .Where(p => p.Status == (int)StatusEnum.Active &&
                                 p.ApprovedStatus == (int)ApprovedStatusEnum.Approved &&
                                 (
-                                    (p.ItemDescription != null && p.ItemDescription.ToLower().Contains(titleNameLower)) ||
-                                    (p.ItemCodeName != null && p.ItemCodeName.ToLower().Contains(titleNameLower)) ||
-                                    (p.ItemName != null && p.ItemName.ToLower().Contains(titleNameLower))
+                                    (p.ItemDescription != null && p.ItemDescription.ToLower() == titleNameLower) ||
+                                    (p.ItemCodeName != null && p.ItemCodeName.ToLower() == titleNameLower) ||
+                                    (p.ItemName != null && p.ItemName.ToLower() == titleNameLower)
                                 ))
                     .ToList();
 

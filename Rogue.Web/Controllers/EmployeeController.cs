@@ -156,6 +156,10 @@ namespace Rogue.Web.Controllers
         public IActionResult SaveOrUpdate(EmployeesViewModel request)
         {
             ApiResponseModel response = new ApiResponseModel();
+            if(!ModelState.IsValid)
+            {
+                return View("Add", request);
+            }
             try
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
