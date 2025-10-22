@@ -998,8 +998,24 @@ $(document).ready(function () {
     });
 
     $(document).on("submit", "#formJobTicket", function (e) {
-        JobTicketValidation();
         e.preventDefault();
+        JobTicketValidation();
+        let allSubCustomerValue = $("#SubCustomerId option").map(function () {
+            return $(this).val();
+        }).get();
+
+        let selectedSubCustomerValue = $('#SubCustomerId').val();
+
+
+
+        if (selectedSubCustomerValue != undefined && selectedSubCustomerValue != null && selectedSubCustomerValue != "") {
+            $('#SubCustomerIdMessage').hide();
+        }
+        else if (allSubCustomerValue.length > 1) {
+            $('#SubCustomerIdMessage').show();
+            toastr.info('Please Select SubCustomerId', "Validation");
+            return;
+        }
         var form = $(this);
         submitFormWithLocation(latitude, longitude);
 
@@ -6724,6 +6740,8 @@ $(document).on("change", "#CustomerId", function () {
                 });
             }
             else if (response.Code === 404) {
+                $("#SubCustomerIdMessage").hide();
+                $("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
                 $("#SubCustomerList").hide();
                 //$("#SubCustomerId").empty().append('<option value="">-- Select --</option>');
             }
@@ -6948,12 +6966,15 @@ function LineItemsValidation() {
     }
 }
 
+
 function JobTicketValidation() {
     $("#formJobTicket").validate({
         ignore: ".ignore",
         rules: {
             CustomerId: { required: true },
-            SubCustomerId: { required: true },
+            SubCustomerId: {
+                required: false
+            },
             JobDate: { required: true },
             BillingTypeId: { required: true },
             SupervisorId: { required: true },
@@ -6992,7 +7013,27 @@ function JobTicketValidation() {
                 LineItemsValidation();
         },
         invalidHandler: function (event, validator) {
+            let allSubCustomerValue = $("#SubCustomerId option").map(function () {
+                return $(this).val();
+            }).get();
+
+            let selectedSubCustomerValue = $('#SubCustomerId').val();
+
+
+
+            if (selectedSubCustomerValue != undefined && selectedSubCustomerValue != null && selectedSubCustomerValue != "") {
+                $('#SubCustomerIdMessage').hide();
+            }
+            else if (allSubCustomerValue.length > 1) {
+                $('#SubCustomerIdMessage').show();
+                if (!isMobileView()) {
+                toastr.info('Please Select SubCustomerId', "Validation");
+                }
+                return;
+            }
+
             if (!isMobileView()) {
+
                 if (validator.errorList.length) {
                     const fieldName = validator.errorList[0].element.name;
                     let message = `Please Select ${fieldName}`;
@@ -7013,7 +7054,7 @@ function JobTicketValidation() {
                 }
                 LineItemsValidation();
             }
-        }
+        },
     });
     if (!isMobileView()) {
         var selectedText = $(".listEmpCharges option:selected").text();

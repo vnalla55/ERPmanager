@@ -480,6 +480,7 @@
 													<label for="SubCustomerId">Sub Customers</label>
 													<div class="form-group">
 														@Html.DropDownListFor(m => m.SubCustomerId, new SelectList(Model.ListOfSubCustomer ?? new List<SelectListItem>(), "Value", "Text"), "-- Select --", new { @class = "form-control", @id = "SubCustomerId" })
+														<span id="SubCustomerIdMessage" style="color : red; display: none;">This field is required.</span>
 														@Html.ValidationMessageFor(a => a.SubCustomerId, "", new { @style = "color:red" })
 														</div>
 												</div>
