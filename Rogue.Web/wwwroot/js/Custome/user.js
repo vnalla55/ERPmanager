@@ -285,7 +285,7 @@ $(document).ready(function () {
     //    e.preventDefault();
 
     //    //////// Payroll Setting ////////////
-    //    //var Option1CustomerIds = $("#Options1CustomersIds").val() != undefined && $("#Options1CustomersIds").val() != '' ? $("#Options1CustomersIds").val().toString().split(',') : '';      
+    //    //var Option1CustomerIds = $("#Options1CustomersIds").val() != undefined && $("#Options1CustomersIds").val() != '' ? $("#Options1CustomersIds").val().toString().split(',') : '';
     //    //$('#opt1CustIds').val(Option1CustomerIds.join(','));
     //    $("#RegularError").hide();
     //    $(".RegularPayTypeError").hide();
@@ -332,9 +332,70 @@ $(document).ready(function () {
     //    });
     //    return false;
     //});
+
+    function ValidateEmployeeForm () {
+        if ($('#parentHorizontalTab .resp-tab-active').text() == "EMPLOYEE INFOEMPLOYEE INFO") {
+            //$("#userRoles").addClass("ignore");
+            //$("#UserName").addClass("ignore");
+            //$("#userRoles").val(1);
+            UserValidation();
+            let form = $('#formUser');
+            if (!form.valid()) {
+                return false;
+            }
+            else {
+                //$("#userRoles").val(null);
+                //$(".error").css("display", "none");
+                //$('#parentHorizontalTab .resp-tab-active').next('li').trigger('click');
+                //HideSaveButton();
+                return true;
+            }
+        } else if (($('#parentHorizontalTab .resp-tab-active').text() == "PAYROLLPAYROLL")) {
+            $("#RegularError").hide();
+            $(".RegularPayTypeError").hide();
+            $(".RegularPayRateError").hide();
+
+            UserValidation();
+            let form = $('#formUser');
+            if (!form.valid()) {
+                return false;
+            }
+
+            if ($('input[name="RegularPayType"]:checked').length === 0) {
+                $("#RegularError").show();
+                $(".RegularPayTypeError").show();
+                return false;
+            } else {
+                var selectedPayRateInput = $('input[name="RegularPayType"]:checked').closest('tr').find('input[type="number"]');
+                if (selectedPayRateInput.val() === "" || selectedPayRateInput.val() < 0) {
+                    $("#RegularError").show();
+                    $(".RegularPayRateError").show();
+                    return false;
+                } else {
+                    return true;
+                }
+            }
+            //$('#parentHorizontalTab .resp-tab-active').next('li').trigger('click');
+            //HideSaveButton();
+        }
+        else {
+            //$('#parentHorizontalTab .resp-tab-active').next('li').trigger('click');
+            //HideSaveButton();
+            UserValidation();
+            let form = $('#formUser');
+            if (!form.valid()) {
+                return false;
+            }
+            return true;
+        }
+    }
+
     $(document).on("submit", "#formUser", function (e) {
         e.preventDefault();
-
+        let isValid = ValidateEmployeeForm();
+        if (!isValid) {
+            return false;
+        }
         var form = $(this);
         form.ajaxSubmit({
             beforeSubmit: function (arr) {
