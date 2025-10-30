@@ -13011,6 +13011,218 @@ namespace Rogue.API.Repository
             return response;
         }
 
+        public async Task<byte[]> BulkGenerateJobTicketPdfs(List<Guid> ticketIds)
+        {
+            try
+            {
+                _logger.LogInformation($"BulkGenerateJobTicketPdfs started with {ticketIds?.Count ?? 0} ticket IDs");
+
+                if (ticketIds == null || !ticketIds.Any())
+                {
+                    throw new ArgumentException("No ticket IDs provided");
+                }
+
+                // Check disk space before starting
+                var rootPath = _hostEnvironment.ContentRootPath;
+                var drive = new DriveInfo(Path.GetPathRoot(rootPath));
+                if (drive.AvailableFreeSpace < 1024 * 1024 * 100) // 100MB minimum
+                {
+                    throw new IOException($"Insufficient disk space. Only {drive.AvailableFreeSpace / (1024*1024)}MB available");
+                }
+
+                SaveDoc doc = new SaveDoc();
+                var pdfFiles = new List<string>();
+                var failedTickets = new List<(Guid id, string error)>();
+                int failureCount = 0;
+                const int maxFailures = 3;
+
+                // Process tickets in smaller batches to manage memory
+                const int batchSize = 10;
+                for (var i = 0; i < ticketIds.Count; i += batchSize)
+                {
+                    var batch = ticketIds.Skip(i).Take(batchSize);
+                    
+                    // Generate PDFs for each ticket in batch
+                    foreach (var ticketId in batch)
+                    {
+                        try
+                        {
+                            var ticket = await db.JobTicket
+                                .FirstOrDefaultAsync(p => p.JobTicketId == ticketId);
+
+                            if (ticket == null)
+                            {
+                                _logger.LogWarning($"Ticket not found: {ticketId}");
+                                failedTickets.Add((ticketId, "Ticket not found"));
+                                continue;
+                            }
+
+                            string pdfFilePath = "";
+                            bool needsGeneration = false;
+
+                            // Check if PDF already exists
+                            if (!string.IsNullOrEmpty(ticket.JobTicketPdf))
+                            {
+                                pdfFilePath = System.IO.Path.Combine(_hostEnvironment.ContentRootPath,
+                                    "Resources", "JobTicketFile", ticket.JobTicketPdf);
+
+                                if (System.IO.File.Exists(pdfFilePath))
+                                {
+                                    _logger.LogInformation($"Using existing PDF for ticket {ticket.JobTicketNo}: {pdfFilePath}");
+
+                                    // Verify PDF is valid
+                                    try
+                                    {
+                                        using var fileStream = File.OpenRead(pdfFilePath);
+                                        if (fileStream.Length == 0)
+                                        {
+                                            _logger.LogWarning($"Existing PDF is empty for ticket {ticket.JobTicketNo}, regenerating");
+                                            needsGeneration = true;
+                                        }
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        _logger.LogWarning($"Error checking existing PDF for ticket {ticket.JobTicketNo}, regenerating: {ex.Message}");
+                                        needsGeneration = true;
+                                    }
+                                }
+                                else
+                                {
+                                    _logger.LogWarning($"PDF file not found on disk for ticket {ticket.JobTicketNo}, regenerating: {pdfFilePath}");
+                                    needsGeneration = true;
+                                }
+                            }
+                            else
+                            {
+                                needsGeneration = true;
+                            }
+
+                            // Generate PDF if needed
+                            if (needsGeneration)
+                            {
+                                var printFileName = Guid.NewGuid();
+                                ticket.JobTicketPdf = printFileName.ToString() + ".pdf";
+
+                                var jtDetails = JobTicketDetailForPrint(ticket.JobTicketId);
+                                if (jtDetails == null)
+                                {
+                                    throw new Exception("Failed to get ticket details for printing");
+                                }
+
+                                StringBuilder FTHtml = new StringBuilder();
+                                FTHtml = TicketDetailHTMLForPrint(jtDetails);
+
+                                if (string.IsNullOrWhiteSpace(Convert.ToString(FTHtml)))
+                                {
+                                    throw new Exception("Generated HTML content is empty");
+                                }
+
+                                await InvoicePDFwithJT(FTHtml.ToString(), printFileName, "JobTicketFile");
+
+                                pdfFilePath = System.IO.Path.Combine(_hostEnvironment.ContentRootPath,
+                                    "Resources", "JobTicketFile", ticket.JobTicketPdf);
+
+                                // Verify generated file
+                                if (!File.Exists(pdfFilePath) || new FileInfo(pdfFilePath).Length == 0)
+                                {
+                                    throw new Exception("PDF generation failed - file not created or empty");
+                                }
+
+                                _logger.LogInformation($"Generated new PDF for ticket {ticket.JobTicketNo}: {pdfFilePath}");
+
+                                db.JobTicket.Update(ticket);
+                                await db.SaveChangesAsync();
+                            }
+
+                            // Add to list if file exists and is valid
+                            if (File.Exists(pdfFilePath) && new FileInfo(pdfFilePath).Length > 0)
+                            {
+                                pdfFiles.Add(pdfFilePath);
+                                _logger.LogInformation($"Added PDF to list: {pdfFilePath}");
+                            }
+                            else
+                            {
+                                throw new Exception($"PDF file not found or empty after generation: {pdfFilePath}");
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError($"Failed to process ticket {ticketId}: {ex}");
+                            failedTickets.Add((ticketId, ex.Message));
+                            failureCount++;
+
+                            if (failureCount >= maxFailures)
+                            {
+                                throw new Exception($"Aborting after {failureCount} failures. Failed tickets: " +
+                                    string.Join(", ", failedTickets.Select(f => $"{f.id}: {f.error}")));
+                            }
+                        }
+                    }
+
+                    // Clear any cached data after batch
+                    GC.Collect();
+                }
+
+                if (!pdfFiles.Any())
+                {
+                    throw new Exception("No PDFs were generated successfully");
+                }
+
+                _logger.LogInformation($"Successfully generated {pdfFiles.Count} PDFs, creating ZIP file...");
+
+                // Create ZIP file in memory
+                using (var memoryStream = new System.IO.MemoryStream())
+                {
+                    using (var archive = new System.IO.Compression.ZipArchive(memoryStream, System.IO.Compression.ZipArchiveMode.Create, true))
+                    {
+                        foreach (var pdfFile in pdfFiles)
+                        {
+                            try
+                            {
+                                // Get ticket number for filename
+                                var fileName = System.IO.Path.GetFileName(pdfFile);
+                                var ticketPdfName = fileName.Replace(".pdf", "");
+                                var ticket = await db.JobTicket.FirstOrDefaultAsync(t => t.JobTicketPdf == fileName);
+                                var displayName = ticket != null
+                                    ? $"FieldTicket_{ticket.JobTicketNo}.pdf"
+                                    : fileName;
+
+                                _logger.LogInformation($"Adding file to ZIP: {displayName} from {pdfFile}");
+
+                                // Add file to archive
+                                var zipEntry = archive.CreateEntry(displayName, System.IO.Compression.CompressionLevel.Optimal);
+                                using (var zipStream = zipEntry.Open())
+                                using (var fileStream = System.IO.File.OpenRead(pdfFile))
+                                {
+                                    await fileStream.CopyToAsync(zipStream);
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                _logger.LogError($"Failed to add file to ZIP: {pdfFile}, Error: {ex.Message}");
+                                // Continue with other files
+                            }
+                        }
+                    }
+
+                    var zipBytes = memoryStream.ToArray();
+                    _logger.LogInformation($"ZIP file created successfully with {zipBytes.Length} bytes");
+
+                    if (zipBytes.Length == 0)
+                    {
+                        throw new Exception("Generated ZIP file is empty");
+                    }
+
+                    return zipBytes;
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketRepo BulkGenerateJobTicketPdfs failed: {ex}");
+                throw;
+            }
+        }
+
         public ApiResponseModel SendInvoiceToCustomer(Guid invoiceId)
         {
             ApiResponseModel response = new ApiResponseModel();
@@ -15475,29 +15687,70 @@ namespace Rogue.API.Repository
         public async System.Threading.Tasks.Task InvoicePDFwithJT(string FTHtml, Guid PrintWithTicketFileName, string imgSubFolder = "JobticketInvoice")
         {
             #region Invocie Summary with FT PDF
+            _logger.LogInformation($"Starting PDF generation for ticket {PrintWithTicketFileName}");
 
-            var folderPath = System.IO.Path.Combine(_hostEnvironment.ContentRootPath, string.Format("{0}/{1}", "Resources", imgSubFolder));
-            if (!System.IO.Directory.Exists(folderPath))
+            if (string.IsNullOrWhiteSpace(FTHtml))
             {
-                System.IO.Directory.CreateDirectory(folderPath);
+                _logger.LogError($"Empty HTML content provided for ticket {PrintWithTicketFileName}");
+                throw new ArgumentException("HTML content cannot be empty");
             }
 
-            if (FTHtml != string.Empty)
+            _logger.LogInformation($"HTML content length: {FTHtml.Length} characters");
+
+            var folderPath = System.IO.Path.Combine(_hostEnvironment.ContentRootPath, string.Format("{0}/{1}", "Resources", imgSubFolder));
+            try
             {
+                if (!System.IO.Directory.Exists(folderPath))
+                {
+                    _logger.LogInformation($"Creating directory: {folderPath}");
+                    System.IO.Directory.CreateDirectory(folderPath);
+                }
+
                 string FTfilename = "/" + PrintWithTicketFileName.ToString() + ".pdf";
+                var fullPath = folderPath + FTfilename;
+
+                // Check disk space
+                var drive = new DriveInfo(Path.GetPathRoot(folderPath));
+                if (drive.AvailableFreeSpace < 1024 * 1024 * 100) // 100MB minimum
+                {
+                    throw new IOException($"Insufficient disk space. Only {drive.AvailableFreeSpace / (1024*1024)}MB available");
+                }
+
+                _logger.LogInformation($"Generating PDF to: {fullPath}");
 
                 var renderer = new HtmlToPdf();
                 renderer.PrintOptions = new PdfPrintOptions
                 {
                     DPI = 300
                 };
+
                 var pdf = await renderer.RenderHtmlAsPdfAsync(FTHtml);
+                if (pdf?.BinaryData == null || pdf.BinaryData.Length == 0)
+                {
+                    throw new Exception("PDF generation produced empty output");
+                }
+
+                _logger.LogInformation($"PDF generated successfully, size: {pdf.BinaryData.Length} bytes");
 
                 byte[] FTpdf = pdf.BinaryData;
 
-                System.IO.FileStream FTfiles = System.IO.File.Create(folderPath + FTfilename);
-                FTfiles.Write(FTpdf, 0, FTpdf.Length);
-                FTfiles.Close();
+                using (var FTfiles = System.IO.File.Create(fullPath))
+                {
+                    await FTfiles.WriteAsync(FTpdf);
+                }
+
+                _logger.LogInformation($"PDF file saved successfully: {fullPath}");
+
+                // Verify file was created
+                if (!File.Exists(fullPath))
+                {
+                    throw new IOException($"PDF file was not created at: {fullPath}");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Failed to generate PDF for ticket {PrintWithTicketFileName}: {ex}");
+                throw;
             }
             #endregion  Invocie Summary with FT PDF
         }

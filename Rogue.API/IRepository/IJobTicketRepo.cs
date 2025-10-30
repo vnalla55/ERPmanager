@@ -553,6 +553,7 @@ namespace Rogue.API.IRepository
         string DownloadInvoiceDocument(long documentId);
         Task<ApiResponseModel> GenerateInvoiceFile(Guid jobTicketInvoiceId);
         Task<ApiResponseModel> GenerateJobTicketPdf(Guid jobTicketId);
+        Task<byte[]> BulkGenerateJobTicketPdfs(List<Guid> ticketIds);
         ApiResponseModel SendInvoiceToCustomer(Guid invoiceId);
         ApiResponseModel SendInvoiceSummaryToCustomer(Guid invoiceId, string summaryUrl);
         ApiResponseModel GetSendInvoiceLink(Guid invoiceId);

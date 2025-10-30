@@ -3064,6 +3064,70 @@ function AllJTApproveOrReject(status) {
     }
 }
 
+//Bulk Download Job Ticket PDFs as ZIP
+function bulkDownloadJobTicketPdfs() {
+    var idSArr = [];
+    var grid = $("#JobTicketGrid").data("kendoGrid");
+
+    grid.tbody.find("input:checked").closest("tr").each(function (index) {
+        var row = $(this);
+        var grid = row.closest(".k-grid").data("kendoGrid");
+        var dataItem = grid.dataItem(row);
+        idSArr.push(dataItem.id);
+    });
+
+    if (idSArr.length > 0) {
+        if (!confirm('Download ' + idSArr.length + ' Field Ticket PDF(s) as ZIP file?')) {
+            return;
+        }
+
+        // Show loading indicator
+        toastr.info("Generating PDFs... This may take a moment.", "Processing");
+
+        // Make AJAX request for PDF download using XMLHttpRequest directly
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/JobTicket/BulkDownloadJobTicketPdfs', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.responseType = 'blob';
+
+        xhr.onload = function() {
+            if (xhr.status === 200) {
+                var blob = xhr.response;
+
+                // Create blob URL and trigger download
+                var url = window.URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'FieldTickets_' + new Date().toISOString().slice(0,19).replace(/[-:]/g,'') + '.zip';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                a.remove();
+
+                // Uncheck all checkboxes after download
+                $('.checkAllJTList').prop('checked', false);
+                $('.check-box-inner').prop('checked', false);
+                toastr.success("PDF download completed.", "Success");
+            } else if (xhr.status === 400) {
+                toastr.error("Bad request: No tickets selected", "Error");
+            } else if (xhr.status === 500) {
+                toastr.error("Server error occurred while generating PDFs", "Error");
+            } else {
+                toastr.error("Failed to download PDFs (Status: " + xhr.status + ")", "Error");
+            }
+        };
+
+        xhr.onerror = function() {
+            toastr.error("Network error occurred while downloading PDFs", "Error");
+        };
+
+        xhr.send(JSON.stringify(idSArr));
+    }
+    else {
+        toastr.info("Please select at least one Job Ticket.", "Validation");
+    }
+}
+
 //function StartTimePic(that) {
 //    var selectedText = $(that).closest('tr').find(".listEmpCharges option:selected").text();
 //    if (selectedText.toLowerCase().startsWith("daily")) {

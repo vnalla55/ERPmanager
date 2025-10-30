@@ -46,6 +46,13 @@ namespace Rogue.Web.Controllers
             {
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 response = _apiHelper.GetAsync("Common/GetUserDashboardData", tokenValue);
+
+                if (response == null)
+                {
+                    _logger.LogError("DashboardController - Index: API response was null");
+                    return View(new UserDashboardViewModel());
+                }
+
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     UserDashboardViewModel data = JsonConvert.DeserializeObject<UserDashboardViewModel>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -59,6 +66,10 @@ namespace Rogue.Web.Controllers
             }
             catch (Exception ex)
             {
+                if (response == null)
+                {
+                    response = new ApiResponseModel();
+                }
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
                 _logger.LogError($"DashboardController - Index  {ex.Message}");
@@ -88,6 +99,13 @@ namespace Rogue.Web.Controllers
 
                 var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
                 response = _apiHelper.GetAsync("Common/GetAllMenuItems?menuName=" + menuName, tokenValue);
+
+                if (response == null)
+                {
+                    _logger.LogError("DashboardController - GetMenuNames: API response was null");
+                    return Json(new ApiResponseModel { Code = (int)HttpStatusCode.InternalServerError, Message = "API response was null" });
+                }
+
                 if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
                 {
                     List<SelectListItem> data = JsonConvert.DeserializeObject<List<SelectListItem>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
@@ -101,6 +119,10 @@ namespace Rogue.Web.Controllers
             }
             catch (Exception ex)
             {
+                if (response == null)
+                {
+                    response = new ApiResponseModel();
+                }
                 response.Code = (int)HttpStatusCode.InternalServerError;
                 response.Message = ex.Message;
                 _logger.LogError($"DashboardController - GetMenuNames  {ex.Message}");

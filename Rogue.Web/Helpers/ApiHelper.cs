@@ -100,7 +100,19 @@ namespace Rogue.Web.Helpers
                 var contentData = new StringContent(body, System.Text.Encoding.UTF8, "application/json");
                 HttpResponseMessage response = _httpClient.PostAsync(endpoint, contentData).Result;
                 string output = response.Content.ReadAsStringAsync().Result;
-                return JsonConvert.DeserializeObject<ApiResponseModel>(output);
+                var result = JsonConvert.DeserializeObject<ApiResponseModel>(output);
+
+                if (result == null)
+                {
+                    _logger.LogError($"ApiHelper - PostAsync: Deserialization returned null for endpoint: {endpoint}");
+                    return new ApiResponseModel
+                    {
+                        Message = "API response deserialization failed",
+                        Code = (int)HttpStatusCode.InternalServerError
+                    };
+                }
+
+                return result;
             }
             catch (Exception ex)
             {
@@ -170,7 +182,19 @@ namespace Rogue.Web.Helpers
                     _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
                 HttpResponseMessage response = _httpClient.GetAsync(endpoint).Result;
                 string output = response.Content.ReadAsStringAsync().Result;
-                return JsonConvert.DeserializeObject<ApiResponseModel>(output);
+                var result = JsonConvert.DeserializeObject<ApiResponseModel>(output);
+
+                if (result == null)
+                {
+                    _logger.LogError($"ApiHelper - GetAsync: Deserialization returned null for endpoint: {endpoint}");
+                    return new ApiResponseModel
+                    {
+                        Message = "API response deserialization failed",
+                        Code = (int)HttpStatusCode.InternalServerError
+                    };
+                }
+
+                return result;
             }
             catch (Exception ex)
             {
@@ -197,7 +221,19 @@ namespace Rogue.Web.Helpers
                     _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", jwtToken);
                 HttpResponseMessage response = _httpClient.DeleteAsync(endpoint).Result;
                 string output = response.Content.ReadAsStringAsync().Result;
-                return JsonConvert.DeserializeObject<ApiResponseModel>(output);
+                var result = JsonConvert.DeserializeObject<ApiResponseModel>(output);
+
+                if (result == null)
+                {
+                    _logger.LogError($"ApiHelper - DeleteAsync: Deserialization returned null for endpoint: {endpoint}");
+                    return new ApiResponseModel
+                    {
+                        Message = "API response deserialization failed",
+                        Code = (int)HttpStatusCode.InternalServerError
+                    };
+                }
+
+                return result;
             }
             catch (Exception ex)
             {

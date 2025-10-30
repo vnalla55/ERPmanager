@@ -27,6 +27,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
 
 namespace Rogue.Web.Controllers
 {
@@ -38,14 +39,16 @@ namespace Rogue.Web.Controllers
         private readonly IApiHelper _apiHelper;
         private readonly HttpClient _httpClient;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly IConfiguration _configuration;
 
-        public JobTicketController(ILogger<JobTicketController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, HttpClient httpClient, IWebHostEnvironment webHostEnvironment)
+        public JobTicketController(ILogger<JobTicketController> logger, IClaimsHelper claimsHelper, IApiHelper apiHelper, HttpClient httpClient, IWebHostEnvironment webHostEnvironment, IConfiguration configuration)
         {
             _logger = logger;
             _claimsHelper = claimsHelper;
             _apiHelper = apiHelper;
             _httpClient = httpClient;
             _webHostEnvironment = webHostEnvironment;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -74,7 +77,7 @@ namespace Rogue.Web.Controllers
 
             var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
             var response = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=JobTicket", tokenValue);
-            if (response.Code == (int)HttpStatusCode.OK && response.Data != null)
+            if (response != null && response.Code == (int)HttpStatusCode.OK && response.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
@@ -94,7 +97,7 @@ namespace Rogue.Web.Controllers
             }
 
             var response1 = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=InvoiceTracker", tokenValue);
-            if (response1.Code == (int)HttpStatusCode.OK && response1.Data != null)
+            if (response1 != null && response1.Code == (int)HttpStatusCode.OK && response1.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response1.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
@@ -114,7 +117,7 @@ namespace Rogue.Web.Controllers
             }
 
             var response2 = _apiHelper.GetAsync("Common/GetGridViewColumnDynamic?gridName=JobTicketApproved", tokenValue);
-            if (response2.Code == (int)HttpStatusCode.OK && response2.Data != null)
+            if (response2 != null && response2.Code == (int)HttpStatusCode.OK && response2.Data != null)
             {
                 List<GridViewColumnDynamicViewModel> gcdv = JsonConvert.DeserializeObject<List<GridViewColumnDynamicViewModel>>(response2.Data.ToString(), new JsonSerializerSettings() { TypeNameHandling = TypeNameHandling.All });
 
@@ -6625,6 +6628,48 @@ namespace Rogue.Web.Controllers
             return File(fileBytes, "application/pdf");
         }
 
+        [HttpPost]
+        public async Task<IActionResult> BulkDownloadJobTicketPdfs([FromBody] List<Guid> ticketIds)
+        {
+            try
+            {
+                if (ticketIds == null || ticketIds.Count == 0)
+                {
+                    return BadRequest("No tickets selected.");
+                }
+
+                var tokenValue = _claimsHelper.GetTokenFromClaims(User.Identity as ClaimsIdentity);
+
+                // Prepare the request content
+                var json = JsonConvert.SerializeObject(ticketIds);
+                var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
+
+                // Call the API endpoint
+                var apiUrl = _configuration["WebApiBaseUrl"] + "/JobTicket/BulkDownloadJobTicketPdfs";
+                var request = new HttpRequestMessage(HttpMethod.Post, apiUrl);
+                request.Headers.Add("Authorization", "Bearer " + tokenValue);
+                request.Content = content;
+
+                var response = await _httpClient.SendAsync(request);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    return StatusCode((int)response.StatusCode, "Failed to generate PDFs.");
+                }
+
+                var fileBytes = await response.Content.ReadAsByteArrayAsync();
+
+                // Generate filename with timestamp
+                var fileName = $"FieldTickets_{DateTime.Now:yyyyMMdd_HHmmss}.zip";
+
+                // Return the ZIP file
+                return File(fileBytes, "application/zip", fileName);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, "An error occurred: " + ex.Message);
+            }
+        }
 
         public IActionResult GetItems(string searchTerm = "", int page = 1, int pageSize = 25)
         {

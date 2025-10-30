@@ -2807,6 +2807,37 @@ namespace Rogue.API.Controllers
             return StatusCode(response.Code, response);
 
         }
+
+        [HttpPost]
+        [Route("BulkDownloadJobTicketPdfs")]
+        public async Task<IActionResult> BulkDownloadJobTicketPdfs([FromBody] List<Guid> ticketIds)
+        {
+            try
+            {
+                _logger.LogInformation($"BulkDownloadJobTicketPdfs called with {ticketIds?.Count ?? 0} ticket IDs");
+
+                if (ticketIds == null || ticketIds.Count == 0)
+                {
+                    _logger.LogWarning("BulkDownloadJobTicketPdfs: No tickets provided");
+                    return BadRequest("No tickets provided.");
+                }
+
+                var zipBytes = await _jobTicketRepo.BulkGenerateJobTicketPdfs(ticketIds);
+
+                if (zipBytes == null || zipBytes.Length == 0)
+                {
+                    return StatusCode((int)HttpStatusCode.InternalServerError, "Failed to generate PDFs.");
+                }
+
+                return File(zipBytes, "application/zip", $"FieldTickets_{DateTime.Now:yyyyMMdd_HHmmss}.zip");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"JobTicketController BulkDownloadJobTicketPdfs - {ex}");
+                return StatusCode((int)HttpStatusCode.InternalServerError, "An error occurred while generating PDFs.");
+            }
+        }
+
         #endregion
 
         #region Download Vendor PO Invoice
