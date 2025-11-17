@@ -76,7 +76,9 @@ Active project plans, roadmaps, and implementation tracking
 **Completed & Archived:**
 - Phase 1.0: Database misspelling fixes (100% complete)
 - Phase 1.1: Stored procedure fixes (100% complete)
-- [View Archive →](../.archive/plans/2025-11-16/)
+- Phase 1.2: Hangfire re-enablement (100% complete)
+- MCP Server Exploration: Decision NOT to build custom MCP servers
+- [View Archive →](../.archive/plans/) (2025-11-16, 2025-11-17)
 
 ---
 
@@ -100,7 +102,8 @@ Comprehensive system audits organized by domain
 - [Risk Assessment Executive Summary](audits/security/RISK_ASSESSMENT_EXECUTIVE_SUMMARY.md) - Critical security issues
 - [Risk Assessment Details](audits/security/README_RISK_ASSESSMENT.md) - Detailed risk analysis
 
-#### [System & Platform Audits](audits/)
+#### [Architectural Decision Audits](audits/)
+- [MCP Recommendation Verification Report](audits/MCP_RECOMMENDATION_VERIFICATION_REPORT.md) - 8-specialist analysis: DO NOT build custom MCP servers
 - [System.Drawing Deprecation Audit](audits/SYSTEM_DRAWING_AUDIT_2025-11-17.md) - Cross-platform compatibility assessment (15 occurrences in 2 files)
 - [System.Drawing Quick Reference](audits/SYSTEM_DRAWING_QUICK_REFERENCE.md) - One-page migration checklist
 - [Audit Summary](audits/AUDIT_SUMMARY_2025-11-17.md) - Executive summary and recommendations
@@ -231,7 +234,9 @@ Documents should be archived when:
 
 **Archive Summary:**
 - **59 files** archived from Phase 1.0/1.1 completion (2025-11-16)
-- **3 batches** of archival reviews completed
+- **9 files** archived from MCP evaluation + Phase 1.2 completion (2025-11-17)
+- **4 batches** of archival reviews completed
+- **Total archived:** 68 files
 
 ---
 

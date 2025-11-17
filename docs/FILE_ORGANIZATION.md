@@ -255,14 +255,29 @@ docs/
 
 **Purpose:** Store completed/historical documentation organized by date
 
-**Structure:** `.archive/YYYY-MM-DD/[category]/`
+**Structure:** `.archive/plans/YYYY-MM-DD/[subcategory]/`
 
 **Archive Triggers:**
 - Implementation plans: After phase complete + 7 days verification
 - Risk assessments: After decision made and documented
-- Audits: When superseded by new audit
+- Audits: When superseded by new audit OR decision made (move major decision audits to `docs/audits/`)
 - Testing docs: After phase complete
 - Migrations: After completion + 30 days
+
+**Recent Archives:**
+- **2025-11-17 - MCP Exploration** (5 files): Decision NOT to build custom MCP servers
+  - Location: `.archive/plans/2025-11-17/mcp-exploration/`
+  - Decision document moved to: `docs/audits/MCP_RECOMMENDATION_VERIFICATION_REPORT.md`
+  - Reason: Planning complete, 8-specialist unanimous recommendation against custom MCP servers
+
+- **2025-11-17 - Phase 1.2 Assessments** (4 files): Post-completion validation reports
+  - Location: `.archive/plans/2025-11-17/phase-1.2-assessments/`
+  - Findings integrated into: `docs/plans/active/DOTNET6_COMPLETION_MASTER_PLAN.md` (Phase 1.3+)
+  - Reason: Phase 1.2 complete (99.24% job success rate), all findings incorporated
+
+- **2025-11-16 - Phase 1.0/1.1 Completion** (59 files): Database misspelling fixes
+  - Location: `.archive/plans/2025-11-16/`
+  - Reason: Phases 1.0 & 1.1 complete, verified, deployed
 
 ---
 
