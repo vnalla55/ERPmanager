@@ -2,7 +2,7 @@
 
 Complete technical documentation, analysis, and implementation guides for the SoloManager construction management system.
 
-**Last Updated:** 2025-11-16 | [📋 File Organization Rules →](FILE_ORGANIZATION.md)
+**Last Updated:** 2025-11-17 | [📋 File Organization Rules →](FILE_ORGANIZATION.md)
 
 ---
 
@@ -63,15 +63,20 @@ Model Context Protocol setup and AI-powered development workflows
 Active project plans, roadmaps, and implementation tracking
 
 **Master Plans:**
-- [.NET 6 Completion Master Plan](plans/active/DOTNET6_COMPLETION_MASTER_PLAN.md) - 7 phases, 440 hours, 11-12 weeks
+- [.NET 6 Completion Master Plan](plans/active/DOTNET6_COMPLETION_MASTER_PLAN.md) - 9 phases (includes Phase 9 optional), 440 hours, 11-12 weeks
 - [Optimization Master Plan V4](plans/active/SOLOMANAGER_OPTIMIZATION_MASTERPLAN_V4.md) - Performance improvement track
-- [Master Plan Alignment Report](plans/active/MASTER_PLAN_ALIGNMENT_REPORT.md) - 88% alignment, quality gate analysis
 
 **Active Implementation Work:**
-- [Hangfire Implementation Checklist](plans/active/HANGFIRE_IMPLEMENTATION_CHECKLIST.md) - 80% complete (4 of 5 tasks)
-- [Testing Gap Executive Summary](plans/active/TESTING_GAP_EXECUTIVE_SUMMARY.md) - 0% coverage, options for resolution
-- [Performance Baseline Report](plans/active/PERFORMANCE_BASELINE_REPORT.md) - Phase 0 baseline metrics
 - [System.Drawing Migration Plan](plans/active/SYSTEM_DRAWING_MIGRATION_PLAN.md) - Phase 1.2.2 cross-platform deprecation fix (11-12 hours)
+- [Phase 1.3 Dependency Analysis](plans/active/PHASE_1_3_DEPENDENCY_ANALYSIS.md) - Bill.com integration (45h, 13.5% complete)
+- [EF Core 6 Requirements Analysis](plans/active/EFCORE6_REQUIREMENTS_ANALYSIS.md) - Phase 8 roadmap (N+1 fixes, compiled models)
+- [Telerik UI Impact Assessment](plans/active/TELERIK_UI_IMPACT_ASSESSMENT.md) - Phase 7 roadmap (AutoMapper migration)
+- [Database Impact Assessment Phase 1.2+](plans/active/DATABASE_IMPACT_ASSESSMENT_PHASE_1.2_ONWARDS.md) - Risk tracking Phases 1.3-7
+- [Resilience Quick Reference](plans/active/RESILIENCE_QUICK_REFERENCE.md) - Phase 1.3 Polly checklist
+- [MVC Component Impact Assessment](plans/active/MVC_COMPONENT_IMPACT_ASSESSMENT.md) - Middleware verification
+
+**Active Audits:**
+- [Performance Baseline Report](audits/performance/PERFORMANCE_BASELINE_REPORT.md) - Phase 0 baseline metrics (reference)
 
 **Completed & Archived:**
 - Phase 1.0: Database misspelling fixes (100% complete)
@@ -234,9 +239,11 @@ Documents should be archived when:
 
 **Archive Summary:**
 - **59 files** archived from Phase 1.0/1.1 completion (2025-11-16)
-- **9 files** archived from MCP evaluation + Phase 1.2 completion (2025-11-17)
-- **4 batches** of archival reviews completed
-- **Total archived:** 68 files
+- **9 files** archived from MCP evaluation + Phase 1.2 (2025-11-17 batch 1)
+- **5 files** archived from Phase 1.2 Hangfire + assessments (2025-11-17 batch 2)
+- **1 file** moved to audits (Performance baseline)
+- **5 batches** of archival reviews completed
+- **Total archived:** 73 files
 
 ---
 
